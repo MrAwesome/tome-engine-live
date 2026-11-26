@@ -33,11 +33,15 @@ gh codespace ports visibility 8000:public -c "$CODESPACE_NAME"
 
 ## API
 
+Full character request schema: [`API.md`](API.md).
+
 | Method | Path | Description |
 | --- | --- | --- |
 | `GET` | `/health` | Worker status, talent count, cache stats, uptime |
 | `GET` | `/talents` | Talent index; accepts `q`, `type`, `limit`, `offset` |
 | `GET` | `/talents/{id}` | Full rendered description; accepts `mastery` |
+| `POST` | `/talents/{id}` | Render for a concrete character context |
+| `POST` | `/talents` | Batch render for one character context |
 | `GET` | `/categories` | Talent category names |
 
 Examples:
@@ -51,6 +55,94 @@ curl 'localhost:8000/talents?type=spell/fire'
 `mastery` defaults to `1.3`; valid values are `0.8`, `1.0`, `1.1`, `1.2`,
 `1.3`, and `1.5`. Rendered descriptions are cached in the Lua worker after the
 first request.
+
+### Character-aware rendering
+
+`POST /talents/{id}` takes a character context and renders one exact variant
+instead of the usual `1-5` talent-level ranges:
+
+```json
+{
+  "mastery": 1.3,
+  "effective_level": 5,
+  "raw_level": 5,
+  "player": {
+    "level": 13,
+    "life": 436,
+    "max_life": 436,
+    "str": 19,
+    "dex": 13,
+    "mag": 20,
+    "wil": 39,
+    "cun": 22,
+    "con": 12,
+    "combat_physspeed": 1.0,
+    "combat_spellspeed": 1.0,
+    "combat_mindspeed": 1.0,
+    "resists": {"all": 3, "FIRE": 26},
+    "resists_cap": {"all": 70, "FIRE": 70},
+    "resists_pen": {"FIRE": 5},
+    "inc_damage": {"FIRE": 21},
+    "healing_factor": 1.019,
+    "size_category": 4
+  },
+  "derived": {
+    "spellpower": 22,
+    "mindpower": 41,
+    "physicalpower": 37,
+    "spell_crit": 7,
+    "mind_crit": 4,
+    "physical_crit": 11,
+    "attack": 41,
+    "physical_save": 21,
+    "spell_save": 23,
+    "mental_save": 23,
+    "armor": 69.2,
+    "armor_hardiness": 87.9,
+    "defense": 5,
+    "ranged_defense": 5,
+    "damage_increase": {"FIRE": 21}
+  }
+}
+```
+
+`player` holds raw `game.player` fields. `derived` holds final accessor
+outputs: values that already include stats, talents, equipment, caps, and
+aggregation. `derived` takes precedence per field; otherwise the engine
+computes from `player`; otherwise baseline defaults are used. Do not put
+final values such as `resists.FIRE` in `player` if they already include
+`resists.all`, or they will be counted twice.
+
+`effective_level` is the post-mastery/post-Adept level used by
+`getTalentLevel()`. `raw_level` is the points shown as `N/5`; send it when
+available. If only one is supplied, the other is synthesized. `mastery`
+defaults to `1.0` in character mode.
+
+Keys in `player` and `derived` may be nested or dotted, e.g.
+`"resists": {"FIRE": 26}` or `"resists.FIRE": 26`. Unknown fields are rejected
+with `400`. Values are numbers (booleans only for `forbid_arcane`).
+
+Batch requests share one character context and return one result per talent:
+
+```json
+{
+  "player": {"level": 13, "str": 19, "mag": 20},
+  "derived": {"spellpower": 22},
+  "talents": [
+    {"id": "T_FLAME", "mastery": 1.3, "effective_level": 5, "raw_level": 5},
+    {"id": "T_FIRE_BREATH", "mastery": 1.3, "effective_level": 0, "raw_level": 0}
+  ]
+}
+```
+
+```json
+{"results": [{"id": "T_FLAME", "ok": true, "talent": {"...": "..."}},
+             {"id": "T_NOPE", "ok": false, "error": "unknown talent: T_NOPE"}]}
+```
+
+Equipment is deferred. Talents that depend on weapon speed, weapon range, or
+shield block still use placeholder/default equipment, so those numbers can be
+approximate. See `PARALLELISM.md` for the planned worker-pool model.
 
 ## Architecture
 

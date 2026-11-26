@@ -4,7 +4,9 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
+import math
 import os
 import re
 import select
@@ -22,6 +24,322 @@ from urllib.parse import parse_qs, unquote, urlparse
 BACKEND_DIR = Path(__file__).resolve().parent
 LUA_DIR = BACKEND_DIR / "lua"
 RUNTIME_DIR = BACKEND_DIR / ".runtime"
+
+MAX_REQUEST_BYTES = 1 << 20
+MAX_BATCH_TALENTS = 200
+
+DAMAGE_TYPES = {
+    "PHYSICAL", "ARCANE", "FIRE", "COLD", "LIGHTNING", "ACID",
+    "NATURE", "BLIGHT", "LIGHT", "DARKNESS", "MIND", "TEMPORAL",
+}
+
+PLAYER_STAT_FIELDS = {"str", "dex", "mag", "wil", "cun", "con", "lck"}
+
+PLAYER_SCALAR_FIELDS = {
+    "level", "life", "max_life", "life_regen",
+    "global_speed", "movement_speed",
+    "combat_physspeed", "combat_spellspeed", "combat_mindspeed",
+    "combat_physcrit", "combat_spellcrit", "combat_mindcrit",
+    "combat_atk", "combat_atk_ranged", "combat_apr",
+    "combat_dam", "combat_damrange",
+    "combat_def", "combat_def_ranged",
+    "combat_armor", "combat_armor_hardiness",
+    "combat_physresist", "combat_spellresist", "combat_mentalresist",
+    "combat_spellpower", "combat_mindpower",
+    "combat_generic_power", "combat_generic_crit",
+    "combat_spell_friendlyfire", "combat_crit_reduction",
+    "fatigue", "min_fatigue",
+    "healing_factor", "healing_factor_max",
+    "size_category", "rank",
+    "sight", "lite", "infravision",
+    "stealth", "see_stealth", "invisible", "see_invisible", "esp_range",
+    "spell_cooldown_reduction",
+    "mana", "max_mana", "stamina", "max_stamina",
+    "equilibrium", "max_equilibrium",
+    "vim", "max_vim", "positive", "max_positive",
+    "negative", "max_negative", "hate", "max_hate",
+    "paradox", "max_paradox", "psi", "max_psi",
+    "feedback", "max_feedback", "insanity", "max_insanity",
+    "steam", "max_steam", "soul", "max_soul",
+    "air", "max_air",
+    "fortress_energy", "max_fortress_energy",
+}
+
+PLAYER_BOOL_FIELDS = {"forbid_arcane"}
+PLAYER_STRING_FIELDS = {"type", "subtype"}
+
+PLAYER_DAMAGE_TABLES = {
+    "resists", "resists_cap", "resists_pen", "inc_damage",
+    "damage_affinity", "flat_damage_armor",
+}
+PLAYER_STAT_TABLES = {"stats", "inc_stats"}
+PLAYER_DESCRIPTOR_FIELDS = {
+    "subclass", "subrace", "class_evolution", "world",
+    "difficulty", "permadeath", "sex",
+}
+
+DERIVED_SCALAR_FIELDS = {
+    "spellpower", "mindpower", "physicalpower", "steampower",
+    "attack", "attack_ranged",
+    "spell_crit", "mind_crit", "physical_crit",
+    "physical_save", "spell_save", "mental_save",
+    "armor", "armor_hardiness", "defense", "ranged_defense", "fatigue",
+    "shield_block",
+    "mana", "max_mana", "stamina", "max_stamina",
+    "equilibrium", "max_equilibrium",
+    "vim", "max_vim", "positive", "max_positive",
+    "negative", "max_negative", "hate", "max_hate",
+    "paradox", "max_paradox", "psi", "max_psi",
+    "feedback", "max_feedback", "insanity", "max_insanity",
+    "steam", "max_steam", "soul", "max_soul",
+}
+
+DERIVED_DAMAGE_TABLES = {
+    "resists", "resist_pen", "damage_increase", "damage_affinity",
+}
+
+
+class RequestError(ValueError):
+    def __init__(self, message: str, status: HTTPStatus = HTTPStatus.BAD_REQUEST):
+        super().__init__(message)
+        self.status = status
+
+
+def _as_mapping(value, path: str) -> dict:
+    if not isinstance(value, dict):
+        raise RequestError(f"{path} must be an object")
+    return value
+
+
+def _number(value, path: str) -> int | float:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise RequestError(f"{path} must be a number")
+    if not math.isfinite(float(value)):
+        raise RequestError(f"{path} must be finite")
+    return value
+
+
+def _optional_number(value, path: str) -> int | float | None:
+    return None if value is None else _number(value, path)
+
+
+def _expand_dotted(mapping: dict, path: str) -> dict:
+    """Expand one level of dotted keys, e.g. resists.FIRE -> resists.FIRE."""
+    out: dict = {}
+    for key, value in mapping.items():
+        if not isinstance(key, str) or not key:
+            raise RequestError(f"{path} keys must be non-empty strings")
+        if "." not in key:
+            out[key] = value
+
+    for key, value in mapping.items():
+        if "." not in key:
+            continue
+        table_name, child = key.split(".", 1)
+        if not table_name or not child or "." in child:
+            raise RequestError(f"{path}.{key} must be a two-level dotted key")
+        existing = out.get(table_name)
+        if existing is None:
+            existing = {}
+            out[table_name] = existing
+        elif not isinstance(existing, dict):
+            raise RequestError(f"{path}.{key} conflicts with {path}.{table_name}")
+        if child in existing:
+            raise RequestError(f"duplicate field: {path}.{key}")
+        existing[child] = value
+    return out
+
+
+def _damage_table(value, path: str) -> dict:
+    raw = _as_mapping(value, path)
+    out = {}
+    for key, val in raw.items():
+        if not isinstance(key, str):
+            raise RequestError(f"{path} keys must be strings")
+        norm = "all" if key.lower() == "all" else key.upper()
+        if norm != "all" and norm not in DAMAGE_TYPES:
+            raise RequestError(
+                f"{path}.{key} is not a known damage type; expected all or one of "
+                + ", ".join(sorted(DAMAGE_TYPES))
+            )
+        if norm in out:
+            raise RequestError(f"duplicate field: {path}.{norm}")
+        out[norm] = _number(val, f"{path}.{key}")
+    return out
+
+
+def _stat_table(value, path: str) -> dict:
+    raw = _as_mapping(value, path)
+    out = {}
+    for key, val in raw.items():
+        if not isinstance(key, str) or key.lower() not in PLAYER_STAT_FIELDS:
+            raise RequestError(f"{path}.{key} is not a known stat")
+        norm = key.lower()
+        out[norm] = _number(val, f"{path}.{key}")
+    return out
+
+
+def _descriptor_table(value, path: str) -> dict:
+    raw = _as_mapping(value, path)
+    out = {}
+    for key, val in raw.items():
+        if key not in PLAYER_DESCRIPTOR_FIELDS:
+            raise RequestError(f"{path}.{key} is not a known descriptor field")
+        if not isinstance(val, str):
+            raise RequestError(f"{path}.{key} must be a string")
+        out[key] = val
+    return out
+
+
+def _normalize_player(value) -> dict:
+    if value is None:
+        return {}
+    raw = _expand_dotted(_as_mapping(value, "player"), "player")
+    out: dict = {}
+    unknown = []
+
+    for key, val in raw.items():
+        if key in PLAYER_STAT_FIELDS:
+            out.setdefault("stats", {})[key] = _number(val, f"player.{key}")
+        elif key in PLAYER_SCALAR_FIELDS:
+            out[key] = _number(val, f"player.{key}")
+        elif key in PLAYER_BOOL_FIELDS:
+            if not isinstance(val, bool):
+                raise RequestError(f"player.{key} must be a boolean")
+            out[key] = val
+        elif key in PLAYER_STRING_FIELDS:
+            if not isinstance(val, str):
+                raise RequestError(f"player.{key} must be a string")
+            out[key] = val
+        elif key in PLAYER_DAMAGE_TABLES:
+            out[key] = _damage_table(val, f"player.{key}")
+        elif key in PLAYER_STAT_TABLES:
+            out[key] = _stat_table(val, f"player.{key}")
+        elif key == "descriptor":
+            out[key] = _descriptor_table(val, "player.descriptor")
+        else:
+            unknown.append(key)
+
+    if unknown:
+        raise RequestError("unknown player field(s): " + ", ".join(sorted(unknown)))
+    return out
+
+
+def _normalize_derived(value) -> dict:
+    if value is None:
+        return {}
+    raw = _expand_dotted(_as_mapping(value, "derived"), "derived")
+    out: dict = {}
+    unknown = []
+
+    for key, val in raw.items():
+        if key in DERIVED_SCALAR_FIELDS:
+            out[key] = _number(val, f"derived.{key}")
+        elif key in DERIVED_DAMAGE_TABLES:
+            out[key] = _damage_table(val, f"derived.{key}")
+        else:
+            unknown.append(key)
+
+    if unknown:
+        raise RequestError("unknown derived field(s): " + ", ".join(sorted(unknown)))
+    return out
+
+
+def _talent_options(item: dict, defaults: dict, path: str) -> dict:
+    item = _as_mapping(item, path)
+    allowed = {"id", "talent", "mastery", "effective_level", "raw_level"}
+    unknown = set(item) - allowed
+    if unknown:
+        raise RequestError(f"unknown {path} field(s): " + ", ".join(sorted(unknown)))
+
+    talent_id = item.get("id", item.get("talent"))
+    if not isinstance(talent_id, str) or not talent_id.strip():
+        raise RequestError(f"{path}.id must be a non-empty string")
+
+    mastery = _optional_number(item.get("mastery", defaults.get("mastery")), f"{path}.mastery")
+    if mastery is None:
+        mastery = 1.0
+    if mastery <= 0 or mastery > 10:
+        raise RequestError(f"{path}.mastery must be greater than 0 and at most 10")
+
+    effective = _optional_number(
+        item.get("effective_level", defaults.get("effective_level")),
+        f"{path}.effective_level",
+    )
+    raw = _optional_number(
+        item.get("raw_level", defaults.get("raw_level")),
+        f"{path}.raw_level",
+    )
+    if effective is None and raw is None:
+        effective = 1.0
+    if effective is None:
+        effective = raw * mastery
+    if raw is None:
+        raw = effective / mastery
+    if effective < 0 or effective > 1000:
+        raise RequestError(f"{path}.effective_level must be between 0 and 1000")
+    if raw < 0 or raw > 1000:
+        raise RequestError(f"{path}.raw_level must be between 0 and 1000")
+
+    return {
+        "id": talent_id.strip().upper(),
+        "mastery": mastery,
+        "effective_level": effective,
+        "raw_level": raw,
+    }
+
+
+def _context_key(player: dict, derived: dict) -> str:
+    canonical = json.dumps(
+        {"player": player, "derived": derived},
+        sort_keys=True,
+        separators=(",", ":"),
+        allow_nan=False,
+    )
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
+def _prepare_character_request(payload: dict, single_id: str | None = None) -> dict:
+    payload = _as_mapping(payload, "request body")
+    allowed = {"player", "derived", "mastery", "effective_level", "raw_level"}
+    if single_id is None:
+        allowed.add("talents")
+    unknown = set(payload) - allowed
+    if unknown:
+        raise RequestError("unknown request field(s): " + ", ".join(sorted(unknown)))
+
+    player = _normalize_player(payload.get("player"))
+    derived = _normalize_derived(payload.get("derived"))
+    defaults = {
+        "mastery": payload.get("mastery"),
+        "effective_level": payload.get("effective_level"),
+        "raw_level": payload.get("raw_level"),
+    }
+
+    if single_id is not None:
+        item = dict(defaults)
+        item["id"] = single_id
+        talents = [_talent_options(item, {}, "talent")]
+    else:
+        raw_talents = payload.get("talents")
+        if not isinstance(raw_talents, list) or not raw_talents:
+            raise RequestError("talents must be a non-empty array")
+        if len(raw_talents) > MAX_BATCH_TALENTS:
+            raise RequestError(
+                f"at most {MAX_BATCH_TALENTS} talents may be requested at once",
+                HTTPStatus.REQUEST_ENTITY_TOO_LARGE,
+            )
+        talents = [
+            _talent_options(item, defaults, f"talents[{index}]")
+            for index, item in enumerate(raw_talents)
+        ]
+
+    return {
+        "player": player,
+        "derived": derived,
+        "context_key": _context_key(player, derived),
+        "talents": talents,
+    }
 
 
 def detect_version(root: Path) -> str:
@@ -267,7 +585,7 @@ class ApiHandler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Access-Control-Allow-Origin", "*")
-        self.send_header("Access-Control-Allow-Methods", "GET, OPTIONS")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
         self.send_header("Access-Control-Allow-Headers", "Content-Type")
         self.send_header("Cache-Control", "no-store")
         self.end_headers()
@@ -276,10 +594,71 @@ class ApiHandler(BaseHTTPRequestHandler):
     def do_OPTIONS(self) -> None:  # noqa: N802
         self.send_response(HTTPStatus.NO_CONTENT)
         self.send_header("Access-Control-Allow-Origin", "*")
-        self.send_header("Access-Control-Allow-Methods", "GET, OPTIONS")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
         self.send_header("Access-Control-Allow-Headers", "Content-Type")
         self.send_header("Content-Length", "0")
         self.end_headers()
+
+    def read_json_body(self) -> dict:
+        length_header = self.headers.get("Content-Length")
+        if length_header is None:
+            raise RequestError("Content-Length is required")
+        try:
+            length = int(length_header)
+        except ValueError as exc:
+            raise RequestError("Content-Length must be an integer") from exc
+        if length < 0:
+            raise RequestError("Content-Length must be non-negative")
+        if length > MAX_REQUEST_BYTES:
+            raise RequestError(
+                f"request body too large; maximum is {MAX_REQUEST_BYTES} bytes",
+                HTTPStatus.REQUEST_ENTITY_TOO_LARGE,
+            )
+        data = self.rfile.read(length)
+        if len(data) != length:
+            raise RequestError("request body was truncated")
+        try:
+            payload = json.loads(data.decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+            raise RequestError(f"invalid JSON body: {exc}") from exc
+        return _as_mapping(payload, "request body")
+
+    def do_POST(self) -> None:  # noqa: N802
+        parsed = urlparse(self.path)
+        path = parsed.path.rstrip("/") or "/"
+
+        try:
+            if path == "/talents":
+                payload = _prepare_character_request(self.read_json_body())
+                response = self.worker.request({"op": "describe_many", **payload})
+                if not response.get("ok"):
+                    raise RuntimeError(response.get("error", "worker error"))
+                self.send_json(HTTPStatus.OK, {"results": response.get("results", [])})
+            elif path.startswith("/talents/"):
+                talent_id = unquote(path[len("/talents/") :])
+                payload = _prepare_character_request(self.read_json_body(), single_id=talent_id)
+                response = self.worker.request({"op": "describe_many", **payload})
+                if not response.get("ok"):
+                    raise RuntimeError(response.get("error", "worker error"))
+                results = response.get("results", [])
+                if len(results) != 1:
+                    raise RuntimeError("worker returned an unexpected batch result")
+                result = results[0]
+                if not result.get("ok"):
+                    self.send_json(
+                        HTTPStatus.NOT_FOUND,
+                        {"error": result.get("error", "unknown talent")},
+                    )
+                else:
+                    self.send_json(HTTPStatus.OK, result["talent"])
+            else:
+                self.send_json(HTTPStatus.NOT_FOUND, {"error": "not found"})
+        except RequestError as exc:
+            self.send_json(exc.status, {"error": str(exc)})
+        except TimeoutError as exc:
+            self.send_json(HTTPStatus.GATEWAY_TIMEOUT, {"error": str(exc)})
+        except Exception as exc:
+            self.send_json(HTTPStatus.SERVICE_UNAVAILABLE, {"error": str(exc)})
 
     def do_GET(self) -> None:  # noqa: N802
         parsed = urlparse(self.path)
@@ -296,6 +675,8 @@ class ApiHandler(BaseHTTPRequestHandler):
                             "GET /health",
                             "GET /talents?q=fire&type=spell",
                             "GET /talents/{id}?mastery=1.3",
+                            "POST /talents/{id}",
+                            "POST /talents",
                             "GET /categories",
                         ],
                     },

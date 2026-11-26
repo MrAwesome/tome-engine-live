@@ -41,7 +41,8 @@ for line in io.stdin:lines() do
                 if not id then
                     fail('missing talent id')
                 else
-                    local dok, result, err = pcall(descriptions.describe, id, req.mastery)
+                    local opts = (req.player or req.derived or req.context_key or req.effective_level or req.raw_level) and req or req.mastery
+                    local dok, result, err = pcall(descriptions.describe, id, opts)
                     if not dok then
                         fail(result)
                     elseif not result then
@@ -49,6 +50,15 @@ for line in io.stdin:lines() do
                     else
                         reply({ ok = true, talent = result })
                     end
+                end
+            elseif op == 'describe_many' then
+                local dok, results, err = pcall(descriptions.describe_many, req)
+                if not dok then
+                    fail(results)
+                elseif not results then
+                    fail(err or 'describe_many failed')
+                else
+                    reply({ ok = true, results = results })
                 end
             elseif op == 'get' then
                 local id = req.id or req.talent

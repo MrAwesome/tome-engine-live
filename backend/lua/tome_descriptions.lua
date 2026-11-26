@@ -48,6 +48,8 @@ spoilers = {
     used = {
     },
 
+    character = nil,
+
     usedParadoxOnly = function(self)
         return #table.keys(self.used) == 1 and self.used.paradox
     end,
@@ -189,6 +191,52 @@ if Actor.T_BOULDER_ROCK then
 end
 
 local player = game.player
+local base = {
+    getStat = player.getStat,
+    combatAttack = player.combatAttack,
+    combatAttackRanged = player.combatAttackRanged,
+    combatPhysicalpower = player.combatPhysicalpower,
+    combatSpellpower = player.combatSpellpower,
+    combatMindpower = player.combatMindpower,
+    combatSteampower = player.combatSteampower,
+    combatPhysicalResist = player.combatPhysicalResist,
+    combatSpellResist = player.combatSpellResist,
+    combatMentalResist = player.combatMentalResist,
+    combatSpellCrit = player.combatSpellCrit,
+    combatMindCrit = player.combatMindCrit,
+    combatCrit = player.combatCrit,
+    combatDefense = player.combatDefense,
+    combatDefenseRanged = player.combatDefenseRanged,
+    combatArmor = player.combatArmor,
+    combatArmorHardiness = player.combatArmorHardiness,
+    combatFatigue = player.combatFatigue,
+    combatGetResist = player.combatGetResist,
+    combatGetResistPen = player.combatGetResistPen,
+    combatGetDamageIncrease = player.combatGetDamageIncrease,
+    combatGetAffinity = player.combatGetAffinity,
+    getTalentMastery = player.getTalentMastery,
+    getMana = player.getMana,
+    getMaxMana = player.getMaxMana,
+    getStamina = player.getStamina,
+    getMaxStamina = player.getMaxStamina,
+    getEquilibrium = player.getEquilibrium,
+    getMaxEquilibrium = player.getMaxEquilibrium,
+    getVim = player.getVim,
+    getMaxVim = player.getMaxVim,
+    getPositive = player.getPositive,
+    getMaxPositive = player.getMaxPositive,
+    getNegative = player.getNegative,
+    getMaxNegative = player.getMaxNegative,
+    getHate = player.getHate,
+    getMaxHate = player.getMaxHate,
+    getFeedback = player.getFeedback,
+    getMaxFeedback = player.getMaxFeedback,
+    getInsanity = player.getInsanity,
+    getMaxInsanity = player.getMaxInsanity,
+    getMaxSteam = player.getMaxSteam,
+    getMaxParadox = player.getMaxParadox,
+    getMaxSoul = player.getMaxSoul,
+}
 local player_metatable = getmetatable(player)
 setmetatable(player, {
     __index = function(t, k)
@@ -204,7 +252,82 @@ player.level = nil
 player.max_life = nil
 player.life = nil
 
+local function deep_copy(value)
+    if type(value) ~= 'table' then return value end
+    local out = {}
+    for k, v in pairs(value) do out[k] = deep_copy(v) end
+    return out
+end
+
+local function derived_value(name)
+    local ctx = spoilers.character
+    return ctx and ctx.derived and ctx.derived[name] or nil
+end
+
+local function apply_character(req)
+    req = req or {}
+    local fields = req.player or {}
+    local ctx = {
+        player = fields,
+        derived = req.derived or {},
+        context_key = req.context_key or '',
+    }
+    local saved = {}
+
+    local function save(target, key)
+        saved[#saved+1] = { target = target, key = key, value = rawget(target, key) }
+    end
+
+    local function set_field(target, key, value)
+        save(target, key)
+        rawset(target, key, value)
+    end
+
+    local table_fields = {
+        resists = true, resists_cap = true, resists_pen = true,
+        inc_damage = true, damage_affinity = true, flat_damage_armor = true,
+        stats = true, inc_stats = true, descriptor = true,
+    }
+
+    for key, value in pairs(fields) do
+        if not table_fields[key] then
+            set_field(player, key, deep_copy(value))
+        end
+    end
+
+    if fields.stats then
+        for stat, value in pairs(fields.stats) do
+            local def = Actor.stats_def[stat]
+            if def then set_field(player.stats, def.id, value) end
+        end
+    end
+    if fields.inc_stats then
+        for stat, value in pairs(fields.inc_stats) do
+            local def = Actor.stats_def[stat]
+            if def then set_field(player.inc_stats, def.id, value) end
+        end
+    end
+    for _, field in ipairs({'resists', 'resists_cap', 'resists_pen', 'inc_damage', 'damage_affinity', 'flat_damage_armor'}) do
+        if fields[field] ~= nil then set_field(player, field, deep_copy(fields[field])) end
+    end
+    if fields.descriptor ~= nil then set_field(player, 'descriptor', deep_copy(fields.descriptor)) end
+
+    spoilers.character = ctx
+
+    return function()
+        for i = #saved, 1, -1 do
+            local item = saved[i]
+            rawset(item.target, item.key, item.value)
+        end
+        spoilers.character = nil
+    end
+end
+
 player.getStat = function(self, stat, scale, raw, no_inc)
+    if spoilers.character then
+        return base.getStat(self, stat, scale, raw, no_inc)
+    end
+
     spoilers.used.stat = spoilers.used.stat or {}
     spoilers.used.stat[Actor.stats_def[stat].id] = true
 
@@ -224,12 +347,36 @@ player.getStat = function(self, stat, scale, raw, no_inc)
 end
 
 player.combatAttack = function(self, weapon, ammo)
+    if spoilers.character then
+        local value = derived_value('attack')
+        if value ~= nil then return value end
+        if base.combatAttack then return base.combatAttack(self, weapon, ammo) end
+        return 0
+    end
     spoilers.used.attack = true
+    return spoilers.active.stat_power
+end
+
+player.combatAttackRanged = function(self, weapon, ammo)
+    if spoilers.character then
+        local value = derived_value('attack_ranged')
+        if value == nil then value = derived_value('attack') end
+        if value ~= nil then return value end
+        if base.combatAttackRanged then return base.combatAttackRanged(self, weapon, ammo) end
+        return 0
+    end
+    if base.combatAttackRanged then return base.combatAttackRanged(self, weapon, ammo) end
     return spoilers.active.stat_power
 end
 
 player.combatPhysicalpower = function(self, mod, weapon, add)
     mod = mod or 1
+    if spoilers.character then
+        local value = derived_value('physicalpower')
+        if value ~= nil then return (value + (add or 0)) * mod end
+        if base.combatPhysicalpower then return base.combatPhysicalpower(self, mod, weapon, add) end
+        return 0
+    end
     if add then tip.util.logError("Unsupported add to combatPhysicalpower") end
     spoilers.used.physicalpower = true
     return spoilers.active.stat_power * mod
@@ -237,6 +384,12 @@ end
 
 player.combatSpellpower = function(self, mod, add)
     mod = mod or 1
+    if spoilers.character then
+        local value = derived_value('spellpower')
+        if value ~= nil then return (value + (add or 0)) * mod end
+        if base.combatSpellpower then return base.combatSpellpower(self, mod, add) end
+        return 0
+    end
     if add then tip.util.logError("Unsupported add to combatSpellpower") end
     spoilers.used.spellpower = true
     return spoilers.active.stat_power * mod
@@ -244,6 +397,12 @@ end
 
 player.combatMindpower = function(self, mod, add)
     mod = mod or 1
+    if spoilers.character then
+        local value = derived_value('mindpower')
+        if value ~= nil then return (value + (add or 0)) * mod end
+        if base.combatMindpower then return base.combatMindpower(self, mod, add) end
+        return 0
+    end
     if add then tip.util.logError("Unsupported add to combatMindpower") end
     spoilers.used.mindpower = true
     return spoilers.active.stat_power * mod
@@ -251,55 +410,309 @@ end
 
 player.combatSteampower = function(self, mod, add)
     mod = mod or 1
+    if spoilers.character then
+        local value = derived_value('steampower')
+        if value ~= nil then return (value + (add or 0)) * mod end
+        if base.combatSteampower then return base.combatSteampower(self, mod, add) end
+        return 0
+    end
     if add then tip.util.logError("Unsupported add to combatSteampower") end
     spoilers.used.steampower = true
     return spoilers.active.stat_power * mod
 end
 
-player.combatPhysicalResist = function(self, fake)
+player.combatPhysicalResist = function(self, fake, add)
+    if spoilers.character then
+        local value = derived_value('physical_save')
+        if value ~= nil then return value + (add or 0) end
+        if base.combatPhysicalResist then return base.combatPhysicalResist(self, fake, add) end
+        return 0
+    end
     spoilers.used.combat_physresist = true
     return spoilers.active.stat_power
 end
 
-player.combatSpellResist = function(self, fake)
+player.combatSpellResist = function(self, fake, add)
+    if spoilers.character then
+        local value = derived_value('spell_save')
+        if value ~= nil then return value + (add or 0) end
+        if base.combatSpellResist then return base.combatSpellResist(self, fake, add) end
+        return 0
+    end
     spoilers.used.combat_spellresist = true
     return spoilers.active.stat_power
 end
 
-player.combatMentalResist = function(self, fake)
+player.combatMentalResist = function(self, fake, add)
+    if spoilers.character then
+        local value = derived_value('mental_save')
+        if value ~= nil then return value + (add or 0) end
+        if base.combatMentalResist then return base.combatMentalResist(self, fake, add) end
+        return 0
+    end
     spoilers.used.combat_mentalresist = true
     return spoilers.active.stat_power
 end
 
+player.combatSpellCrit = function(self)
+    if spoilers.character then
+        local value = derived_value('spell_crit')
+        if value ~= nil then return value end
+        if base.combatSpellCrit then return base.combatSpellCrit(self) end
+        return 0
+    end
+    if base.combatSpellCrit then return base.combatSpellCrit(self) end
+    return 0
+end
+
+player.combatMindCrit = function(self, add)
+    if spoilers.character then
+        local value = derived_value('mind_crit')
+        if value ~= nil then return value + (add or 0) end
+        if base.combatMindCrit then return base.combatMindCrit(self, add) end
+        return 0
+    end
+    if base.combatMindCrit then return base.combatMindCrit(self, add) end
+    return 0
+end
+
+player.combatCrit = function(self, weapon)
+    if spoilers.character then
+        local value = derived_value('physical_crit')
+        if value ~= nil then return value end
+        if base.combatCrit then return base.combatCrit(self, weapon) end
+        return 0
+    end
+    if base.combatCrit then return base.combatCrit(self, weapon) end
+    return 0
+end
+
+player.combatDefense = function(self, fake, add)
+    if spoilers.character then
+        local value = derived_value('defense')
+        if value ~= nil then return value + (add or 0) end
+        if base.combatDefense then return base.combatDefense(self, fake, add) end
+        return 0
+    end
+    if base.combatDefense then return base.combatDefense(self, fake, add) end
+    return 0
+end
+
+player.combatDefenseRanged = function(self, fake, add)
+    if spoilers.character then
+        local value = derived_value('ranged_defense')
+        if value ~= nil then return value + (add or 0) end
+        if base.combatDefenseRanged then return base.combatDefenseRanged(self, fake, add) end
+        return 0
+    end
+    if base.combatDefenseRanged then return base.combatDefenseRanged(self, fake, add) end
+    return 0
+end
+
+player.combatArmor = function(self)
+    if spoilers.character then
+        local value = derived_value('armor')
+        if value ~= nil then return value end
+        if base.combatArmor then return base.combatArmor(self) end
+        return 0
+    end
+    if base.combatArmor then return base.combatArmor(self) end
+    return 0
+end
+
+player.combatArmorHardiness = function(self)
+    if spoilers.character then
+        local value = derived_value('armor_hardiness')
+        if value ~= nil then return value end
+        if base.combatArmorHardiness then return base.combatArmorHardiness(self) end
+        return 0
+    end
+    if base.combatArmorHardiness then return base.combatArmorHardiness(self) end
+    return 0
+end
+
+player.combatFatigue = function(self)
+    if spoilers.character then
+        local value = derived_value('fatigue')
+        if value ~= nil then return value end
+        if base.combatFatigue then return base.combatFatigue(self) end
+        return 0
+    end
+    if base.combatFatigue then return base.combatFatigue(self) end
+    return 0
+end
+
+local function derived_damage_value(name, kind)
+    local table_value = spoilers.character and spoilers.character.derived and spoilers.character.derived[name]
+    if not table_value then return nil end
+    if table_value[kind] ~= nil then return table_value[kind] end
+    if kind ~= 'all' and table_value.all ~= nil then return table_value.all end
+    return nil
+end
+
+player.combatGetResist = function(self, kind)
+    if spoilers.character then
+        local value = derived_damage_value('resists', kind)
+        if value ~= nil then return value end
+        if base.combatGetResist then return base.combatGetResist(self, kind) end
+        return 0
+    end
+    if base.combatGetResist then return base.combatGetResist(self, kind) end
+    return 0
+end
+
+player.combatGetResistPen = function(self, kind, straight)
+    if spoilers.character then
+        local value = derived_damage_value('resist_pen', kind)
+        if value ~= nil then return value end
+        if base.combatGetResistPen then return base.combatGetResistPen(self, kind, straight) end
+        return 0
+    end
+    if base.combatGetResistPen then return base.combatGetResistPen(self, kind, straight) end
+    return 0
+end
+
+player.combatGetDamageIncrease = function(self, kind, straight)
+    if spoilers.character then
+        local value = derived_damage_value('damage_increase', kind)
+        if value ~= nil then return value end
+        if base.combatGetDamageIncrease then return base.combatGetDamageIncrease(self, kind, straight) end
+        return 0
+    end
+    if base.combatGetDamageIncrease then return base.combatGetDamageIncrease(self, kind, straight) end
+    return 0
+end
+
+player.combatGetAffinity = function(self, kind)
+    if spoilers.character then
+        local value = derived_damage_value('damage_affinity', kind)
+        if value ~= nil then return value end
+        if base.combatGetAffinity then return base.combatGetAffinity(self, kind) end
+        return 0
+    end
+    if base.combatGetAffinity then return base.combatGetAffinity(self, kind) end
+    return 0
+end
+
 player.combatShieldBlock = function(self)
+    if spoilers.character then
+        local value = derived_value('shield_block')
+        if value ~= nil then return value end
+        return 0
+    end
     spoilers.used._shield_block = true
     return spoilers.active._shield_block
 end
 
 player.getParadox = function(self)
+    if spoilers.character then
+        local value = derived_value('paradox')
+        if value == nil then value = rawget(player, 'paradox') end
+        return value or 0
+    end
     spoilers.used.paradox = true
     return spoilers.active.paradox
 end
 
 player.getPsi = function(self)
+    if spoilers.character then
+        local value = derived_value('psi')
+        if value == nil then value = rawget(player, 'psi') end
+        return value or 0
+    end
     spoilers.used.psi = true
     return spoilers.active.psi
 end
 
 player.getMaxPsi = function(self)
+    if spoilers.character then
+        local value = derived_value('max_psi')
+        if value == nil then value = rawget(player, 'max_psi') end
+        return value or 100
+    end
     spoilers.used.max_psi = true
     return spoilers.active.max_psi
 end
 
 player.getSteam = function(self)
+    if spoilers.character then
+        local value = derived_value('steam')
+        if value == nil then value = rawget(player, 'steam') end
+        return value or 0
+    end
     spoilers.used.steam = true
     return spoilers.active.steam
 end
 
 player.isTalentActive = function() return false end
 player.hasEffect = function() return false end
-player.getSoul = function() return math.huge end
-player.knowTalent = function() return false end
+player.getSoul = function(self)
+    if spoilers.character then
+        local value = derived_value('soul')
+        if value == nil then value = rawget(player, 'soul') end
+        return value or math.huge
+    end
+    return math.huge
+end
+
+local function install_resource_getter(lua_name, field_name, base_name)
+    local base_fn = base[base_name]
+    player[lua_name] = function(self)
+        if spoilers.character then
+            local value = derived_value(field_name)
+            if value == nil then value = rawget(player, field_name) end
+            if value ~= nil then return value end
+            if base_fn then return base_fn(self) end
+            return 0
+        end
+        if base_fn then return base_fn(self) end
+        return 0
+    end
+end
+
+for _, spec in ipairs({
+    { 'getMana', 'mana' },
+    { 'getMaxMana', 'max_mana' },
+    { 'getStamina', 'stamina' },
+    { 'getMaxStamina', 'max_stamina' },
+    { 'getEquilibrium', 'equilibrium' },
+    { 'getMaxEquilibrium', 'max_equilibrium' },
+    { 'getVim', 'vim' },
+    { 'getMaxVim', 'max_vim' },
+    { 'getPositive', 'positive' },
+    { 'getMaxPositive', 'max_positive' },
+    { 'getNegative', 'negative' },
+    { 'getMaxNegative', 'max_negative' },
+    { 'getHate', 'hate' },
+    { 'getMaxHate', 'max_hate' },
+    { 'getFeedback', 'feedback' },
+    { 'getMaxFeedback', 'max_feedback' },
+    { 'getInsanity', 'insanity' },
+    { 'getMaxInsanity', 'max_insanity' },
+    { 'getMaxSteam', 'max_steam' },
+    { 'getMaxParadox', 'max_paradox' },
+    { 'getMaxSoul', 'max_soul' },
+}) do
+    install_resource_getter(spec[1], spec[2], spec[1])
+end
+
+player.knowTalent = function(self, id)
+    if type(id) == 'table' then id = id.id end
+    if spoilers.character then
+        if id == spoilers.active.talent_id and (spoilers.active.effective_level or 0) > 0 then return true end
+        return (self.talents and self.talents[id] or 0) > 0
+    end
+    return false
+end
+
+player.getTalentMastery = function(self, t)
+    if spoilers.character and t then
+        local tid = type(t) == 'table' and t.id or t
+        if tid == spoilers.active.talent_id then return spoilers.active.mastery end
+    end
+    if base.getTalentMastery then return base.getTalentMastery(self, t) end
+    return 1
+end
 
 player.getInscriptionData = function()
     return {
@@ -334,8 +747,13 @@ player.getTalentLevel = function(self, id)
     if id == spoilers.active.talent_id then
         spoilers.used.talent = true
         spoilers.used.mastery = true
+        if spoilers.character then
+            return spoilers.active.effective_level or 0
+        end
         return spoilers.active.talent_level * spoilers.active.mastery
     elseif spoilers.talent_passthrough[spoilers.active.talent_id] and spoilers.talent_passthrough[spoilers.active.talent_id][id] then
+        return ActorTalents.getTalentLevel(player, id)
+    elseif spoilers.character then
         return ActorTalents.getTalentLevel(player, id)
     else
         return 0
@@ -346,9 +764,14 @@ player.getTalentLevelRaw = function(self, id)
     if type(id) == "table" then id = id.id end
     if id == spoilers.active.talent_id then
         spoilers.used.talent = true
+        if spoilers.character then
+            return spoilers.active.raw_level or 0
+        end
         return spoilers.active.talent_level
     elseif spoilers.talent_passthrough[spoilers.active.talent_id] and spoilers.talent_passthrough[spoilers.active.talent_id][id] then
         return ActorTalents.getTalentLevelRaw(player, id)
+    elseif spoilers.character and self.talents then
+        return self.talents[id] or 0
     else
         return 0
     end
@@ -368,6 +791,12 @@ function getByTalentLevel(actor, f)
     local result = {}
 
     spoilers.used = {}
+    if spoilers.character then
+        local this_result = f()
+        if this_result then return tostring(this_result) end
+        return nil
+    end
+
     for i, v in ipairs(spoilers.all_active) do
         table.merge(spoilers.active, v)
         local this_result = f()
@@ -457,7 +886,8 @@ local function clone_player_talents()
     end
 end
 
-local function render_talent(tid, mastery)
+local function render_talent(tid, mastery, opts)
+    opts = opts or {}
     local orig_t = Actor.talents_def[tid]
     if not orig_t then return nil, "unknown talent: " .. tostring(tid) end
 
@@ -492,28 +922,47 @@ local function render_talent(tid, mastery)
     local info_text = {}
     local info_errors = {}
     spoilers.used = {}
-    for i, v in ipairs(spoilers.all_active) do
-        table.merge(spoilers.active, v)
+    if spoilers.character then
         local status, err = pcall(function()
-            info_text[i] = t.info(player, t):escapeHtml():toTString():tokenize(" ()[]")
+            info_text[1] = t.info(player, t):escapeHtml():toTString():tokenize(" ()[]")
         end)
-
         if not status then
-            info_text[i] = 'Error while processing.'
+            info_text[1] = 'Error while processing.'
             info_errors[#info_errors+1] = tostring(err)
             io.stderr:write(("Error while processing %s: %s\n"):format(tid, tostring(err)))
         end
-    end
-    table.merge(spoilers.active, spoilers.default_active)
-
-    t.info_text = tip.util.multiDiff(info_text, function(s, res)
-        for i = 1, #s do
-            s[i] = s[i]:gsub("(%d%d+)%.(%d)%d*", function(a, b) return tonumber(b) >= 5 and tostring(tonumber(a) + 1) or a end)
+        t.info_text = info_text[1]
+        if type(t.info_text) == 'table' then
+            t.info_text = t.info_text:toString()
+        elseif type(t.info_text) ~= 'string' then
+            info_errors[#info_errors+1] = 'info returned ' .. type(t.info_text)
+            io.stderr:write(("Bad info text for %s: %s\n"):format(tid, type(t.info_text)))
+            t.info_text = ''
         end
-        res:add(spoilers:formatResults(s, res))
-    end):toString()
+    else
+        for i, v in ipairs(spoilers.all_active) do
+            table.merge(spoilers.active, v)
+            local status, err = pcall(function()
+                info_text[i] = t.info(player, t):escapeHtml():toTString():tokenize(" ()[]")
+            end)
 
-    if t.id == Actor.T_EXTRACT_GEMS then
+            if not status then
+                info_text[i] = 'Error while processing.'
+                info_errors[#info_errors+1] = tostring(err)
+                io.stderr:write(("Error while processing %s: %s\n"):format(tid, tostring(err)))
+            end
+        end
+        table.merge(spoilers.active, spoilers.default_active)
+
+        t.info_text = tip.util.multiDiff(info_text, function(s, res)
+            for i = 1, #s do
+                s[i] = s[i]:gsub("(%d%d+)%.(%d)%d*", function(a, b) return tonumber(b) >= 5 and tostring(tonumber(a) + 1) or a end)
+            end
+            res:add(spoilers:formatResults(s, res))
+        end):toString()
+    end
+
+    if not spoilers.character and t.id == Actor.T_EXTRACT_GEMS then
         spoilers.active.talent_level = 5
         t.info_text = t.info(player, t):escapeHtml()
         spoilers.active.talent_level = nil
@@ -568,7 +1017,7 @@ local function render_talent(tid, mastery)
             if display_speed then
                 uspeed = display_speed
             elseif no_energy and type(no_energy) == "boolean" and no_energy == true then
-                uspeed = "Instant"
+                uspeed = spoilers.character and "Instant (0% of a turn)" or "Instant"
             else
                 local speed = player:getTalentSpeed(t)
                 local speed_type = player:getTalentSpeedType(t)
@@ -577,7 +1026,11 @@ local function render_talent(tid, mastery)
                 else
                     speed_type = 'Special'
                 end
-                uspeed = speed_type
+                if spoilers.character then
+                    uspeed = ("%s (%d%% of a turn)"):format(speed_type, math.floor(speed * 100 + 0.5))
+                else
+                    uspeed = speed_type
+                end
             end
             t.use_speed = uspeed
         end
@@ -644,17 +1097,43 @@ clone_player_talents()
 build_index()
 
 local cache = {}
+local cache_order = {}
 local cache_hits = 0
 local cache_misses = 0
+local MAX_CACHE = 5000
 
-local function normalize_mastery(value)
-    if value == nil then value = 1.3 end
+local function normalize_mastery(value, allow_any)
+    if value == nil then value = allow_any and 1.0 or 1.3 end
     local n = tonumber(value)
     if not n then return nil end
+    if allow_any then
+        if n <= 0 or n > 10 then return nil end
+        return n
+    end
     for _, m in ipairs(masteries) do
         if math.abs(m - n) < 0.0001 then return m end
     end
     return nil
+end
+
+local function cache_get(key)
+    local hit = cache[key]
+    if not hit then return nil end
+    cache_hits = cache_hits + 1
+    local copy = {}
+    for k, v in pairs(hit) do copy[k] = v end
+    return copy
+end
+
+local function cache_put(key, value)
+    if cache[key] == nil then
+        if #cache_order >= MAX_CACHE then
+            local old = table.remove(cache_order, 1)
+            cache[old] = nil
+        end
+        cache_order[#cache_order + 1] = key
+    end
+    cache[key] = value
 end
 
 local function serialize_talent(t)
@@ -707,26 +1186,95 @@ function M.get(id)
     return index[id]
 end
 
-function M.describe(id, mastery)
+local function describe_internal(id, opts)
     id = tostring(id or ''):upper()
     local item = index[id]
     if not item then return nil, "unknown talent: " .. id end
 
-    mastery = normalize_mastery(mastery)
+    local character_mode = spoilers.character ~= nil
+    local mastery = normalize_mastery(opts.mastery, character_mode)
     if not mastery then
+        if character_mode then
+            return nil, "invalid mastery; expected a number greater than 0 and at most 10"
+        end
         return nil, "invalid mastery; expected one of: " .. table.concat(masteries, ", ")
     end
 
-    local key = id .. '|' .. tostring(mastery)
-    if cache[key] then
-        cache_hits = cache_hits + 1
-        local hit = {}
-        for k, v in pairs(cache[key]) do hit[k] = v end
-        return hit
+    local effective_level = nil
+    local raw_level = nil
+    if character_mode then
+        effective_level = tonumber(opts.effective_level)
+        raw_level = tonumber(opts.raw_level)
+        if effective_level == nil and raw_level == nil then effective_level = 1.0 end
+        if effective_level == nil then effective_level = raw_level * mastery end
+        if raw_level == nil then raw_level = effective_level / mastery end
+        if effective_level < 0 or effective_level > 1000 then
+            return nil, "effective_level must be between 0 and 1000"
+        end
+        if raw_level < 0 or raw_level > 1000 then
+            return nil, "raw_level must be between 0 and 1000"
+        end
+    end
+
+    local key
+    local cacheable = true
+    if character_mode then
+        if not opts.context_key or opts.context_key == '' then
+            cacheable = false
+        else
+            key = table.concat({
+                id, tostring(mastery), tostring(effective_level), tostring(raw_level),
+                opts.context_key,
+            }, '|')
+        end
+    else
+        key = id .. '|' .. tostring(mastery)
+    end
+
+    if cacheable then
+        local cached = cache_get(key)
+        if cached then return cached end
     end
 
     cache_misses = cache_misses + 1
-    local ok, t, errors, elapsed = pcall(render_talent, id, mastery)
+    local orig_t = Actor.talents_def[id]
+    local category = orig_t and orig_t.type[1] or nil
+    local old_mastery_bonus
+    if character_mode and category then
+        old_mastery_bonus = player.talents_types_mastery[category]
+        player.talents_types_mastery[category] = mastery - 1
+    end
+    local saved_talents = {}
+    if character_mode and orig_t then
+        local target_ids = { id }
+        local active_id = id
+        if spoilers.alt_talent[id] then active_id = spoilers.alt_talent[id] end
+        if category and spoilers.alt_talent_type[category] then active_id = spoilers.alt_talent_type[category] end
+        if orig_t.name and orig_t.name:starts('Jumpgate') then active_id = Actor.T_JUMPGATE_TELEPORT end
+        target_ids[#target_ids + 1] = active_id
+        for _, target_id in ipairs(target_ids) do
+            if saved_talents[target_id] == nil then
+                saved_talents[target_id] = { present = player.talents[target_id] ~= nil, value = player.talents[target_id] }
+                player.talents[target_id] = raw_level
+            end
+        end
+    end
+    if character_mode then
+        spoilers.active.effective_level = effective_level
+        spoilers.active.raw_level = raw_level
+    end
+
+    local ok, t, errors, elapsed = pcall(render_talent, id, mastery, opts)
+
+    if character_mode then
+        for target_id, saved in pairs(saved_talents) do
+            player.talents[target_id] = saved.present and saved.value or nil
+        end
+        if category then player.talents_types_mastery[category] = old_mastery_bonus end
+        spoilers.active.effective_level = nil
+        spoilers.active.raw_level = nil
+    end
+
     if not ok then
         return nil, tostring(t)
     end
@@ -734,12 +1282,60 @@ function M.describe(id, mastery)
 
     local out = serialize_talent(t)
     out.mastery = mastery
+    if character_mode then
+        out.effective_level = effective_level
+        out.raw_level = raw_level
+    end
     out.generated_ms = math.floor((elapsed or 0) * 1000 + 0.5)
     if errors and #errors > 0 then
         out.warnings = errors
     end
-    cache[key] = out
+    if cacheable then cache_put(key, out) end
     return out
+end
+
+function M.describe(id, mastery_or_opts)
+    local opts
+    if type(mastery_or_opts) == 'table' then
+        opts = mastery_or_opts
+    else
+        opts = { mastery = mastery_or_opts }
+    end
+
+    local restore = nil
+    if opts.player or opts.derived or opts.context_key or opts.effective_level or opts.raw_level then
+        restore = apply_character(opts)
+    end
+
+    local result, err = describe_internal(id, opts)
+    if restore then restore() end
+    return result, err
+end
+
+function M.describe_many(req)
+    req = req or {}
+    local restore = apply_character(req)
+    local results = {}
+    local ok, err = pcall(function()
+        for _, item in ipairs(req.talents or {}) do
+            local id = tostring(item.id or item.talent or ''):upper()
+            local opts = {
+                mastery = item.mastery,
+                effective_level = item.effective_level,
+                raw_level = item.raw_level,
+                context_key = req.context_key,
+            }
+            local talent, render_err = describe_internal(id, opts)
+            if talent then
+                results[#results + 1] = { id = id, ok = true, talent = talent }
+            else
+                results[#results + 1] = { id = id, ok = false, error = render_err or 'failed to render talent' }
+            end
+        end
+    end)
+    restore()
+    if not ok then return nil, err end
+    return results
 end
 
 function M.stats()
@@ -752,6 +1348,7 @@ function M.stats()
         cached_descriptions = c,
         cache_hits = cache_hits,
         cache_misses = cache_misses,
+        cache_limit = MAX_CACHE,
         masteries = masteries,
     }
 end

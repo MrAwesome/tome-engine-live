@@ -47,13 +47,16 @@ Renderer: `backend/lua/tome_descriptions.lua`
 
 - Derived from `~/code/tometips/talent_spoilers.lua` (GPLv3; license copied to
   `backend/lua/TOMETIPS-GPLv3.md`).
-- `M.describe(id, mastery)` renders one talent/mastery at a time and caches it.
+- `M.describe(id, opts)` and `M.describe_many(req)` render and cache
+  descriptions. `opts` may be a mastery number for legacy GET requests or a
+  table with character context for POST requests.
 - Engine bootstrap is in `backend/lua/tip/`.
 
-## Current hardcoded model
+## Two render modes
 
-The renderer is still built around the assumptions from the static spoiler
-generator:
+### Legacy range mode (GET)
+
+`GET /talents/{id}` keeps the static-spoiler behavior:
 
 - `spoilers.active` contains fixed values such as `stat_power`, `paradox`,
   `psi`, `max_psi`, `_shield_block`, `_archery_range`, `steam`, `_level`,
@@ -65,35 +68,38 @@ generator:
 - `determineDisabled()` asserts exactly 9 results.
 - `usedMessage()` formats the tooltip and assumes the same 9-value model.
 - `player.getStat`, `player.combatSpellpower`, `player.combatMindpower`, etc.
-  currently all read the single `spoilers.active.stat_power` value.
-- `spoilers.used` records which inputs actually affected the description
-  (`stat`, `spellpower`, `talent`, `level`, `paradox`, etc.).
+  read the single `spoilers.active.stat_power` value unless
+  `spoilers.character` is set.
+
+### Character mode (POST)
+
+`POST /talents/{id}` and `POST /talents` set `spoilers.character` for one
+request (or one batch), then render a single fixed variant:
+
+- `apply_character()` stores/restores raw `player` fields from the `player`
+  object and sets `spoilers.character`.
+- `derived` holds final accessor overrides (powers, saves, crit, resists,
+  damage increase). Precedence is `derived` → engine-computed from raw
+  `player` → baseline default.
+- `effective_level` overrides `getTalentLevel()`; `raw_level` overrides
+  `getTalentLevelRaw()` and `player.talents[id]` during the render.
+- `getByTalentLevel()` returns one value instead of the 9-variant range.
+- Cache keys include the per-talent levels plus the Python-computed
+  `context_key` hash. The cache is bounded by `MAX_CACHE`.
+- Equipment is not exposed yet; weapon speed/range/shield-block dependent
+  talents still use placeholders.
 
 ## Adding request parameters
 
 The HTTP/worker/cache plumbing is easy; the renderer is the hard part.
 
-1. Parse and validate the new query parameter in `server.py`'s `/talents/{id}`
-   branch.
+1. Add the field to the whitelist/normalizer in `server.py`.
 2. Add it to the worker request payload.
-3. Extend `M.describe` and `render_talent` in `tome_descriptions.lua`.
-4. **Include every parameter in the cache key** (`id .. '|' .. mastery ...`);
-   currently the key is only talent + mastery.
-5. Reset `spoilers.active` to full defaults at the start of every render. Some
-   fields currently persist between requests because they are constant.
-6. Decouple powers/stats if exposing them independently:
-   - `combatSpellpower` should read `spoilers.active.spellpower`.
-   - `combatMindpower` should read `spoilers.active.mindpower`.
-   - `combatPhysicalpower`, `combatSteampower`, accuracy, and saves need their
-     own fields.
-   - `getStat` needs per-stat values (or a documented fallback to `stat_power`).
-   - `usedMessage()` also needs updating because it displays `stat_power`.
-7. Decide whether a request with explicit values should still return ranges.
-   `all_active` and `determineDisabled()` currently *require* 9 variants. If the
-   goal is a single exact description, add a separate fixed-value path or
-   generalize these functions instead of just forcing one value.
-8. Bound the description cache if adding many parameter combinations; cache
-   entries are currently unbounded.
+3. Apply it in `apply_character()` or a `player.*` accessor branch.
+4. **Include every parameter in the cache key** (character mode keys include
+   `context_key`; Python hashes canonical `player` + `derived`).
+5. Reset mutated fields after every render, including error paths.
+6. Keep the legacy range path unchanged unless explicitly changing GET output.
 
 Useful extension points, by name:
 
@@ -102,7 +108,9 @@ Useful extension points, by name:
 - `determineDisabled`
 - `usedMessage`
 - `player.getStat` and `player.combat*`
+- `apply_character`
 - `M.describe`
+- `M.describe_many`
 - `serialize_talent`
 
 ## Test notes
@@ -115,6 +123,17 @@ cd backend && ./start.sh
 curl localhost:8000/health
 curl 'localhost:8000/talents/T_FLAME?mastery=1.3'
 curl 'localhost:8000/talents?q=fire&limit=5'
+```
+
+Character smoke test:
+
+```sh
+curl -X POST localhost:8000/talents/T_FIRE_BREATH \
+  -H 'Content-Type: application/json' \
+  -d '{"mastery":1.3,"effective_level":0,"raw_level":0,
+       "player":{"level":13,"str":19,"wil":39,"cun":22},
+       "derived":{"spellpower":22,"mindpower":41,"mind_crit":4,
+                  "damage_increase":{"FIRE":21}}}'
 ```
 
 Local validation against ToME 1.7.6:
