@@ -151,6 +151,9 @@ approximate. See `PARALLELISM.md` for the planned worker-pool model.
 - `backend/lua/tome_descriptions.lua` — on-demand talent renderer derived from
   [tometips](https://github.com/tometips/tometips)' `talent_spoilers.lua`.
 - `backend/lua/tip/` — ToME engine bootstrap copied from tometips.
+- `backend/talent_names.json` — generated English/localized talent-name → id map.
+- `backend/generate_talent_names.py` — regenerates that map from the local ToME
+  source tree (via `backend/lua/talent_name_map.lua`).
 - `backend/.runtime/` — generated symlink tree pointing at `~/t-engine4`; ignored by git.
 
 At startup the server discovers the ToME version and installed DLC from the
@@ -160,6 +163,16 @@ source tree, builds `backend/.runtime`, starts LuaJIT once, and waits for the
 
 The Python HTTP layer does not need any third-party packages. The Lua worker
 needs `luajit` and `lpeg`.
+
+Regenerate the talent-name map after changing the ToME source tree or addons:
+
+```sh
+TOME_ROOT=~/t-engine4 python3 backend/generate_talent_names.py
+```
+
+It includes the 1,845 talents exposed by the API index (the same set returned by
+`/talents`) and the four translated locales shipped with the engine
+(`ja_JP`, `ko_KR`, `zh_hans`, `zh_hant`). Duplicate names map to arrays of ids.
 
 ## Licensing
 
