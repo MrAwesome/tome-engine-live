@@ -174,6 +174,83 @@ It includes the 1,845 talents exposed by the API index (the same set returned by
 `/talents`) and the four translated locales shipped with the engine
 (`ja_JP`, `ko_KR`, `zh_hans`, `zh_hant`). Duplicate names map to arrays of ids.
 
+### Talent name map
+
+`backend/talent_names.json` is a generated UTF-8 JSON lookup table. It is not
+served by the HTTP API; it is an offline index for resolving talent names back
+to canonical ids.
+
+Top-level fields:
+
+- `version` — ToME version the map was generated from, e.g. `"1.7.6"`.
+- `languages` — locale keys present in the map, always starting with `"en"`
+  followed by the translated locales in sorted order.
+- `talent_count` — number of talents in `talents` and in the public API index.
+- `addons` — DLC/addon keys included, in `versions.lua` load order.
+- `talents` — id → talent record.
+- `names` — language → name → array of ids.
+
+Example:
+
+```json
+{
+  "version": "1.7.6",
+  "languages": ["en", "ja_JP", "ko_KR", "zh_hans", "zh_hant"],
+  "talent_count": 1845,
+  "addons": ["ashes-urhrok-1.1.4", "..."],
+  "talents": {
+    "T_FLAME": {
+      "name": "Flame",
+      "translations": {
+        "ja_JP": "フレイム",
+        "ko_KR": "불꽃",
+        "zh_hans": "火球术",
+        "zh_hant": "火球術"
+      }
+    }
+  },
+  "names": {
+    "en": {"Frenzy": ["T_DREM_FRENZY", "T_FRENZY"]},
+    "zh_hans": {"狂热": ["T_DREM_FRENZY", "T_FRENZY"]}
+  }
+}
+```
+
+Talent records:
+
+- `name` — English display name with engine color markup removed.
+- `raw_name` — only present when `name` differs from the engine string, e.g.
+  evolution talents that stored `#LIGHT_STEEL_BLUE#...` and a suffix.
+- `translations` — locale → localized display name. Only active translations
+  from the loaded locale files are included. Missing or empty translations are
+  omitted rather than replaced with English.
+
+Name index behavior:
+
+- Every value is a sorted array, even when only one talent has that name.
+- Duplicate names are expected. Examples include `Frenzy` → `T_DREM_FRENZY` and
+  `T_FRENZY`, summon/turret variants, and old talent versions.
+- Names are exact and case-sensitive. There is no normalization, fuzzy
+  matching, or substring lookup.
+- `names.en` covers every talent in `talents`.
+- Non-English maps contain only talents with an actual translation in that
+  locale, so their coverage is smaller. Some locales intentionally leave text
+  untranslated inside `--[==[ ... ]==]` comments; those entries are ignored.
+- Evolution talents are indexed both with and without their suffix, e.g.
+  `High Thaumaturgist` and `High Thaumaturgist (Class Evolution)`, and the same
+  applies to the localized suffix.
+
+Generation details:
+
+- Scope matches the API index: hidden `hide="always"` talents, inscription level
+  variants, and other filtered entries from `shouldSkipTalent` are excluded.
+- Locale files load in engine order: engine locale, ToME module locale, then
+  each DLC in `versions.lua` order.
+- Lookup follows `engine/I18N.lua`: the `"talent name"` tag wins, with the
+  untagged `nil` fallback used when no tagged translation exists.
+- Output is deterministic (keys sorted, arrays sorted). Re-running against the
+  same source tree produces an identical file.
+
 ## Licensing
 
 The copied ToME/tometips Lua code is GPLv3; see
