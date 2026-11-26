@@ -913,9 +913,20 @@ input[type="checkbox"] {
   font-size: .7rem;
 }
 
+.category-subtitle-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
 .category-subtitle {
+  min-width: 0;
+  overflow: hidden;
   color: var(--ink-soft);
   font-size: .82rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .category-controls {
@@ -949,6 +960,44 @@ input[type="checkbox"] {
 
 .inline-field.is-mastery input {
   width: 82px;
+}
+
+.inline-field.is-toggle {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  cursor: pointer;
+  text-transform: none;
+}
+
+.inline-field.is-toggle input {
+  width: auto;
+  min-width: 0;
+  min-height: 0;
+  accent-color: var(--gold);
+}
+
+.point-legend {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 34px;
+  font-size: .72rem;
+}
+
+.point-legend .muted {
+  margin-right: 1px;
+}
+
+.point-legend .talent-point {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font-size: .72rem;
 }
 
 .category-controls .button {
@@ -1104,6 +1153,22 @@ input[type="checkbox"] {
   color: var(--ink);
 }
 
+.talent-point {
+  font-weight: 700;
+}
+
+.talent-point-1 { color: #8bb9e1; }
+.talent-point-2 { color: #7fd18b; }
+.talent-point-3 { color: #f1d58d; }
+.talent-point-4 { color: #e0a066; }
+.talent-point-5 { color: #e18b7d; }
+
+.talent-description acronym.talent-points {
+  cursor: help;
+  text-decoration: none;
+  border-bottom: 1px dotted var(--line);
+}
+
 .talent-description table {
   width: 100%;
   max-width: 100%;
@@ -1212,9 +1277,11 @@ input[type="checkbox"] {
 }
 
 .render-note {
+  flex: none;
   color: var(--ink-faint);
   font-size: .72rem;
   text-align: right;
+  white-space: nowrap;
 }
 
 .site-footer {

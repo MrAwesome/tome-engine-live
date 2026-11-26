@@ -45,12 +45,17 @@ Open `http://localhost:8000/` after `./start.sh`:
   exposes every accepted `player` and `derived` field.
 - Category mastery and per-talent points/effective levels are editable. Vault
   talent levels are applied automatically when the vault sheet exposes them.
+- By default the category view shows descriptions for talent levels 1–5 at
+  once, with each point level colour-coded. Toggle **1–5 points** off to edit a
+  single points/effective level instead.
+- The **Adept** checkbox beside the category mastery selector applies the
+  prodigy's `+1.5` talent levels. It is off by default.
 
-The username flow needs the separate player-character service on port `8001`.
-When the UI is served on port `8000`, it defaults to the matching `:8001` URL
-(including the Codespaces `-8001` forwarded host); otherwise it assumes same
-origin. The URL can be overridden under **Connection** and is stored in
-`localStorage`.
+The username flow works through the main service: `GET /players/...` is proxied
+to the te4.org listing, so no second process is needed. The separate
+player-character service on port `8001` still exists for standalone use; set
+its URL under **Connection** only if you want the UI to call it directly. The
+override is stored in `localStorage`.
 
 Anyone embedding the API elsewhere can override the static directory with
 `FRONTEND_DIR=/path/to/frontend ./start.sh`.
@@ -70,6 +75,7 @@ Full character request schema: [`API.md`](API.md).
 | `GET` | `/categories` | Talent category names |
 | `GET` | `/vault?url=...` | Parse a te4.org character vault entry |
 | `POST` | `/vault` | Parse a te4.org character vault entry |
+| `GET` | `/players/{username}/characters` | Proxy a user's recent vault characters |
 
 Examples:
 
@@ -142,7 +148,8 @@ first request.
 
 `backend/player_characters_server.py` is a separate stdlib-only service that
 lists a te4.org player's recent character vault entries. It does not need ToME,
-LuaJIT, or the engine worker:
+LuaJIT, or the engine worker. The main `server.py` also exposes the same route
+as a proxy, so running this separately is optional:
 
 ```sh
 cd backend

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#17130f">
-  <title>Tome Tips Live</title>
+  <title>Hit Da Rod Live</title>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="stylesheet" href="/styles.css">
@@ -13,10 +13,10 @@
 <body>
   <header class="site-header">
     <div class="brand">
-      <span class="brand-mark" aria-hidden="true">T</span>
+      <span class="brand-mark" aria-hidden="true">H</span>
       <div>
-        <h1>Tome Tips <span>Live</span></h1>
-        <p>Character-aware talent spoilers, rendered by the ToME engine.</p>
+        <h1>Hit Da Rod</h1>
+        <p>Rendered <u>live</u> by an actual ToME instance</p>
       </div>
     </div>
     <div class="health" id="health" title="Backend status">
@@ -34,11 +34,21 @@
         </div>
 
         <div class="segmented" role="tablist" aria-label="Character source">
-          <button class="segment is-active" id="tab-vault" role="tab" aria-selected="true" data-pane="vault">Vault link</button>
-          <button class="segment" id="tab-user" role="tab" aria-selected="false" data-pane="user">te4.org user</button>
+          <button class="segment is-active" id="tab-user" role="tab" aria-selected="true" data-pane="user">te4.org username</button>
+          <button class="segment" id="tab-vault" role="tab" aria-selected="false" data-pane="vault">Vault link</button>
         </div>
 
-        <div class="tab-pane" id="pane-vault" role="tabpanel">
+        <div class="tab-pane" id="pane-user" role="tabpanel">
+          <label class="field-label" for="username">te4.org username</label>
+          <div class="input-row">
+            <input id="username" type="text" spellcheck="false" autocomplete="off"
+                   placeholder="e.g. knifebutton, lalalalr, minmay, tsugua">
+            <button class="button primary" id="user-load" type="button">Find</button>
+          </div>
+          <div class="character-list" id="character-list" hidden></div>
+        </div>
+
+        <div class="tab-pane" id="pane-vault" role="tabpanel" hidden>
           <label class="field-label" for="vault-url">Character vault URL</label>
           <div class="input-row">
             <input id="vault-url" type="url" inputmode="url" spellcheck="false"
@@ -46,16 +56,6 @@
             <button class="button primary" id="vault-load" type="button">Load</button>
           </div>
           <p class="hint">Paste a public te4.org character sheet.</p>
-        </div>
-
-        <div class="tab-pane" id="pane-user" role="tabpanel" hidden>
-          <label class="field-label" for="username">te4.org username</label>
-          <div class="input-row">
-            <input id="username" type="text" spellcheck="false" autocomplete="off"
-                   placeholder="e.g. gleesus">
-            <button class="button primary" id="user-load" type="button">Find</button>
-          </div>
-          <div class="character-list" id="character-list" hidden></div>
         </div>
 
         <div class="status-line" id="character-status" role="status" aria-live="polite"></div>
@@ -113,10 +113,10 @@
           <summary>Connection</summary>
           <label class="field-label" for="characters-base">Player character service</label>
           <div class="input-row">
-            <input id="characters-base" type="url" spellcheck="false" placeholder="http://localhost:8001">
+            <input id="characters-base" type="url" spellcheck="false" placeholder="Blank = use this server">
             <button class="button small" id="save-settings" type="button">Save</button>
           </div>
-          <p class="hint">Separate service used to list a user's vault characters. Defaults to port 8001.</p>
+          <p class="hint">Leave blank to use this server's <code>/players</code> proxy. Only set a URL when running the separate character service yourself.</p>
         </details>
       </section>
     </aside>

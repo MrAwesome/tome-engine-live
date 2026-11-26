@@ -247,10 +247,22 @@ talents.
 | `mastery` | number | both | Default talent mastery. Greater than `0`, at most `10`. Default `1.0`. |
 | `effective_level` | number | both | Default effective talent level. `0` to `1000`. |
 | `raw_level` | number | both | Default raw talent points. `0` to `1000`. |
+| `show_points` | boolean | both | Character mode only. Render descriptions for talent levels 1–5 instead of one fixed level. Default `false`. |
+| `adept` | boolean | both | Character mode only. Apply the Adept prodigy: `+1.5` raw talent levels (`all_talents_bonus_level`). Default `false`. |
 
 For `POST /talents`, `mastery`, `effective_level`, and `raw_level` at the top
 level are defaults for entries that omit them. Each `talents[]` entry overrides
 its own value.
+
+With `show_points: true`, the character stats and powers stay fixed while the
+talent level varies from 1 to 5. Differing values are returned as coloured
+`span.talent-point` elements inside an `acronym.talent-points`, one class per
+point level (`talent-point-1` … `talent-point-5`).
+
+`adept: true` adds `1.5 * mastery` to the resolved effective level and sets
+`player.all_talents_bonus_level` for referenced talents. When `effective_level`
+is supplied it is treated as authoritative; the UI includes the Adept bonus in
+that value itself.
 
 For `POST /talents/{id}`, the same fields apply directly to the path talent.
 
@@ -465,6 +477,8 @@ non-`all` kind that is absent, the `all` value is used as fallback.
 | `mastery` | number | Resolved mastery. |
 | `effective_level` | number | Present for character requests. |
 | `raw_level` | number | Present for character requests. |
+| `show_points` | boolean | Present when the description uses the 1–5 point display. |
+| `adept` | boolean | Present when the Adept prodigy is applied. |
 | `range` | string | Present for non-passive talents. |
 | `cooldown` | number | Present when the talent has a cooldown. |
 | `cost` | string | Present when the talent has resource costs. |

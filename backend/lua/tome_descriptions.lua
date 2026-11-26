@@ -150,6 +150,32 @@ spoilers = {
         return '<acronym class="' .. css_class .. '" title="' .. message .. '">' .. new_result .. '</acronym>'
     end,
 
+    pointMessage = function(self)
+        local msg = { 'Values for', 'talent levels 1-5' }
+        if self.active.mastery then
+            msg[#msg+1] = ('talent mastery %.2f'):format(self.active.mastery)
+        end
+        if self.character then msg[#msg+1] = 'current character' end
+        return table.concat(msg, '\r')
+    end,
+
+    formatPointResults = function(self, results)
+        if table.allSame(results) then return results[1] end
+        local parts = {}
+        local trailing = ''
+        for i, v in ipairs(results) do
+            local base, suffix = v:match('^(.-)([%.,]+)$')
+            if base and base ~= '' then
+                v = base
+                if i == #results and suffix:find('[%.;:]') then trailing = suffix end
+            end
+            parts[#parts+1] = ('<span class="talent-point talent-point-%d" data-points="%d" title="%d point%s">%s</span>')
+                :format(i, i, i, i == 1 and '' or 's', v)
+        end
+        return '<acronym class="talent-points" title="' .. self:pointMessage() .. '">'
+            .. table.concat(parts, ', ') .. trailing .. '</acronym>'
+    end,
+
     blacklist_talent_type = {
         ["chronomancy/temporal-archery"] = true,
         ["psionic/psi-archery"] = true,
@@ -271,6 +297,8 @@ local function apply_character(req)
         player = fields,
         derived = req.derived or {},
         context_key = req.context_key or '',
+        show_points = req.show_points and true or false,
+        adept = req.adept and true or false,
     }
     local saved = {}
 
@@ -311,6 +339,10 @@ local function apply_character(req)
         if fields[field] ~= nil then set_field(player, field, deep_copy(fields[field])) end
     end
     if fields.descriptor ~= nil then set_field(player, 'descriptor', deep_copy(fields.descriptor)) end
+
+    -- Adept is `all_talents_bonus_level = 1.5`, added to raw talent levels
+    -- before mastery.  Applying the attribute also covers referenced talents.
+    if ctx.adept then set_field(player, 'all_talents_bonus_level', 1.5) end
 
     spoilers.character = ctx
 
@@ -792,6 +824,29 @@ function getByTalentLevel(actor, f)
 
     spoilers.used = {}
     if spoilers.character then
+        if spoilers.character.show_points and not spoilers.active.point_variant then
+            local saved_raw = spoilers.active.raw_level
+            local saved_effective = spoilers.active.effective_level
+            local mastery = spoilers.active.mastery
+            local adept_bonus = spoilers.character.adept and 1.5 * mastery or 0
+            local point_results = {}
+            for i = 1, 5 do
+                spoilers.active.raw_level = i
+                spoilers.active.effective_level = i * mastery + adept_bonus
+                local this_result = f()
+                if this_result then point_results[#point_results+1] = tostring(this_result) end
+            end
+            spoilers.active.raw_level = saved_raw
+            spoilers.active.effective_level = saved_effective
+
+            if next(point_results) == nil then
+                return nil
+            elseif table.allSame(point_results) then
+                return point_results[1]
+            else
+                return spoilers:formatPointResults(point_results):gsub('\r', '<br>')
+            end
+        end
         local this_result = f()
         if this_result then return tostring(this_result) end
         return nil
@@ -923,21 +978,62 @@ local function render_talent(tid, mastery, opts)
     local info_errors = {}
     spoilers.used = {}
     if spoilers.character then
-        local status, err = pcall(function()
-            info_text[1] = t.info(player, t):escapeHtml():toTString():tokenize(" ()[]")
-        end)
-        if not status then
-            info_text[1] = 'Error while processing.'
-            info_errors[#info_errors+1] = tostring(err)
-            io.stderr:write(("Error while processing %s: %s\n"):format(tid, tostring(err)))
-        end
-        t.info_text = info_text[1]
-        if type(t.info_text) == 'table' then
-            t.info_text = t.info_text:toString()
-        elseif type(t.info_text) ~= 'string' then
-            info_errors[#info_errors+1] = 'info returned ' .. type(t.info_text)
-            io.stderr:write(("Bad info text for %s: %s\n"):format(tid, type(t.info_text)))
-            t.info_text = ''
+        if spoilers.character.show_points then
+            local saved_raw = spoilers.active.raw_level
+            local saved_effective = spoilers.active.effective_level
+            local mastery = spoilers.active.mastery
+            local adept_bonus = spoilers.character.adept and 1.5 * mastery or 0
+            local ids = { tid }
+            if spoilers.active.talent_id ~= tid then ids[#ids+1] = spoilers.active.talent_id end
+            local saved_talents = {}
+            for _, id in ipairs(ids) do
+                saved_talents[id] = { present = player.talents[id] ~= nil, value = player.talents[id] }
+            end
+
+            spoilers.active.point_variant = true
+            for i = 1, 5 do
+                for _, id in ipairs(ids) do player.talents[id] = i end
+                spoilers.active.raw_level = i
+                spoilers.active.effective_level = i * mastery + adept_bonus
+                local status, err = pcall(function()
+                    info_text[i] = t.info(player, t):escapeHtml():toTString():tokenize(" ()[]")
+                end)
+                if not status then
+                    info_text[i] = 'Error while processing.'
+                    info_errors[#info_errors+1] = tostring(err)
+                    io.stderr:write(("Error while processing %s: %s\n"):format(tid, tostring(err)))
+                end
+            end
+            spoilers.active.point_variant = nil
+            for id, saved in pairs(saved_talents) do
+                player.talents[id] = saved.present and saved.value or nil
+            end
+            spoilers.active.raw_level = saved_raw
+            spoilers.active.effective_level = saved_effective
+
+            t.info_text = tip.util.multiDiff(info_text, function(s, res)
+                for i = 1, #s do
+                    s[i] = s[i]:gsub("(%d%d+)%.(%d)%d*", function(a, b) return tonumber(b) >= 5 and tostring(tonumber(a) + 1) or a end)
+                end
+                res:add(spoilers:formatPointResults(s))
+            end):toString()
+        else
+            local status, err = pcall(function()
+                info_text[1] = t.info(player, t):escapeHtml():toTString():tokenize(" ()[]")
+            end)
+            if not status then
+                info_text[1] = 'Error while processing.'
+                info_errors[#info_errors+1] = tostring(err)
+                io.stderr:write(("Error while processing %s: %s\n"):format(tid, tostring(err)))
+            end
+            t.info_text = info_text[1]
+            if type(t.info_text) == 'table' then
+                t.info_text = t.info_text:toString()
+            elseif type(t.info_text) ~= 'string' then
+                info_errors[#info_errors+1] = 'info returned ' .. type(t.info_text)
+                io.stderr:write(("Bad info text for %s: %s\n"):format(tid, type(t.info_text)))
+                t.info_text = ''
+            end
         end
     else
         for i, v in ipairs(spoilers.all_active) do
@@ -1214,6 +1310,12 @@ local function describe_internal(id, opts)
         if raw_level < 0 or raw_level > 1000 then
             return nil, "raw_level must be between 0 and 1000"
         end
+        -- Callers that omit effective_level get the Adept bonus here.  When
+        -- effective_level is supplied it is authoritative (the UI includes
+        -- the bonus itself so its point inputs stay consistent).
+        if opts.adept and opts.effective_level == nil then
+            effective_level = effective_level + 1.5 * mastery
+        end
     end
 
     local key
@@ -1224,6 +1326,8 @@ local function describe_internal(id, opts)
         else
             key = table.concat({
                 id, tostring(mastery), tostring(effective_level), tostring(raw_level),
+                opts.show_points and 'points' or 'single',
+                opts.adept and 'adept' or 'normal',
                 opts.context_key,
             }, '|')
         end
@@ -1285,6 +1389,8 @@ local function describe_internal(id, opts)
     if character_mode then
         out.effective_level = effective_level
         out.raw_level = raw_level
+        if opts.show_points then out.show_points = true end
+        if opts.adept then out.adept = true end
     end
     out.generated_ms = math.floor((elapsed or 0) * 1000 + 0.5)
     if errors and #errors > 0 then
@@ -1303,7 +1409,7 @@ function M.describe(id, mastery_or_opts)
     end
 
     local restore = nil
-    if opts.player or opts.derived or opts.context_key or opts.effective_level or opts.raw_level then
+    if opts.player or opts.derived or opts.context_key or opts.effective_level or opts.raw_level or opts.show_points or opts.adept then
         restore = apply_character(opts)
     end
 
@@ -1323,6 +1429,8 @@ function M.describe_many(req)
                 mastery = item.mastery,
                 effective_level = item.effective_level,
                 raw_level = item.raw_level,
+                show_points = req.show_points,
+                adept = req.adept,
                 context_key = req.context_key,
             }
             local talent, render_err = describe_internal(id, opts)

@@ -10,7 +10,13 @@ const DEFAULT_POINTS = 5;
 const MAX_POINTS = 20;
 const MAX_SEARCH_CATEGORIES = 8;
 const MAX_SEARCH_TALENTS = 20;
-const CHARACTERS_SETTING = 'tome.charactersBase';
+// Several unrelated talent trees are all displayed as "other" (273 talents
+// total), so grouping by display name creates one category too large to render
+// in a single batch. Hide those trees until they can be grouped by type.
+const HIDDEN_CATEGORY_NAMES = new Set(['other']);
+const CHARACTERS_SETTING = 'hitdarod.charactersBase';
+const SHOW_POINTS_SETTING = 'hitdarod.showPoints';
+const ADEPT_SETTING = 'hitdarod.adept';
 
 const STAT_KEYS = [
   ['str', 'Strength'],
@@ -302,14 +308,9 @@ function debounce(fn, delay) {
 }
 
 function defaultCharactersBase() {
-  const url = new URL(window.location.href);
-  if (url.hostname.endsWith('.app.github.dev')) {
-    return `${url.protocol}//${url.hostname.replace(/-8000\./, '-8001.')}`;
-  }
-  if (url.port === '8000') {
-    return `${url.protocol}//${url.hostname}:8001`;
-  }
-  return url.origin;
+  // The main service proxies /players/... to the te4.org listing, so the
+  // same origin works locally and through Codespaces/port forwarding.
+  return '';
 }
 
 function normaliseBase(value) {
@@ -352,6 +353,8 @@ const state = {
   searchItems: [],
   searchActive: -1,
   charactersBase: normaliseBase(storageGet(CHARACTERS_SETTING) || defaultCharactersBase()),
+  showPoints: storageGet(SHOW_POINTS_SETTING) !== 'false',
+  adept: storageGet(ADEPT_SETTING) === 'true',
   requestSerial: 0,
   vaultRequestSerial: 0,
   userRequestSerial: 0,
@@ -601,10 +604,6 @@ async function loadUserCharacters() {
     setStatus('Enter a te4.org username first.', 'error');
     return;
   }
-  if (!state.charactersBase) {
-    setStatus('Set the player character service URL under Connection first.', 'error');
-    return;
-  }
 
   const serial = ++state.userRequestSerial;
   setBusy(elements.userLoad, true, 'Finding...');
@@ -614,7 +613,9 @@ async function loadUserCharacters() {
 
   try {
     const data = await apiFetchAt(
-      state.charactersBase + '/players/' + encodeURIComponent(username) + '/characters?limit=20',
+      characterServiceUrl(
+        '/players/' + encodeURIComponent(username) + '/characters?limit=20',
+      ),
     );
     if (serial !== state.userRequestSerial) return;
     const characters = Array.isArray(data.characters) ? data.characters : [];
@@ -635,9 +636,24 @@ async function loadUserCharacters() {
   }
 }
 
+function characterServiceUrl(path) {
+  return state.charactersBase ? state.charactersBase + path : path;
+}
+
 async function apiFetchAt(url) {
-  const response = await fetch(url);
-  const text = await response.text();
+  let response;
+  let text;
+  try {
+    response = await fetch(url);
+    text = await response.text();
+  } catch {
+    const error = new Error(
+      'Could not reach the character service. Leave the Connection field blank '
+      + 'to use this server, or check that the separate service is running.',
+    );
+    error.status = 0;
+    throw error;
+  }
   let data;
   try {
     data = text ? JSON.parse(text) : {};
@@ -857,9 +873,16 @@ function applyInputEdit(input) {
  * Talent index and search
  * ------------------------------------------------------------------ */
 
+function isHiddenCategory(name) {
+  return HIDDEN_CATEGORY_NAMES.has(String(name || '').trim().toLowerCase());
+}
+
 function buildCategoryIndex(talents, categoryNames) {
   state.categoryMap = new Map();
-  state.index = Array.isArray(talents) ? talents : [];
+  state.index = (Array.isArray(talents) ? talents : []).filter((talent) => {
+    const type = Array.isArray(talent.type) ? talent.type : [];
+    return !isHiddenCategory(talent.category || type[0]);
+  });
 
   for (const talent of state.index) {
     const type = Array.isArray(talent.type) ? talent.type : [];
@@ -874,7 +897,7 @@ function buildCategoryIndex(talents, categoryNames) {
   }
 
   for (const name of categoryNames) {
-    if (!name || state.categoryMap.has(name)) continue;
+    if (!name || isHiddenCategory(name) || state.categoryMap.has(name)) continue;
     state.categoryMap.set(name, { name, type: name, talents: [] });
   }
 
@@ -1107,6 +1130,29 @@ function categoryMastery(category) {
   return DEFAULT_MASTERY;
 }
 
+function adeptBonus(mastery) {
+  return state.adept ? 1.5 * mastery : 0;
+}
+
+function setAdept(enabled) {
+  const wasAdept = state.adept;
+  state.adept = Boolean(enabled);
+  storageSet(ADEPT_SETTING, state.adept ? 'true' : 'false');
+
+  if (state.view) {
+    const bonus = 1.5 * state.view.mastery;
+    const delta = (state.adept ? bonus : 0) - (wasAdept ? bonus : 0);
+    for (const [id, level] of state.view.levels) {
+      level.effective = Math.max(0, Math.min(1000, level.effective + delta));
+      const effectiveInput = elements.results.querySelector(
+        '[data-level-id="' + CSS.escape(id) + '"][data-level-kind="effective"]',
+      );
+      if (effectiveInput) effectiveInput.value = formatNumber(level.effective);
+    }
+  }
+  scheduleRender();
+}
+
 function createLevelState(category) {
   const mastery = categoryMastery(category);
   const levels = new Map();
@@ -1120,6 +1166,7 @@ function createLevelState(category) {
     let effective = vaultTalent && validNumber(vaultTalent.effective_level)
       ? Number(vaultTalent.effective_level)
       : raw * mastery;
+    effective += adeptBonus(mastery);
     effective = Math.max(0, Math.min(1000, effective));
     levels.set(talent.id, { raw, effective });
   }
@@ -1197,8 +1244,11 @@ function renderCategoryFrame() {
   const tierText = Array.from(tierCounts.keys()).length
     ? Array.from(tierCounts.keys()).sort((a, b) => Number(a) - Number(b)).join(', ')
     : '';
-  header.append(el('div', 'category-subtitle',
+  const subtitleRow = el('div', 'category-subtitle-row');
+  subtitleRow.append(el('div', 'category-subtitle',
     category.talents.length + ' talents' + (tierText ? ' · tiers ' + tierText : '')));
+  subtitleRow.append(el('div', 'render-note'));
+  header.append(subtitleRow);
 
   const controls = el('div', 'category-controls');
 
@@ -1206,13 +1256,43 @@ function renderCategoryFrame() {
   masteryField.append(el('span', '', 'Mastery'));
   const masteryInput = document.createElement('input');
   masteryInput.type = 'number';
-  masteryInput.step = '0.05';
-  masteryInput.min = '0.01';
+  masteryInput.step = '0.1';
+  masteryInput.min = '0.1';
   masteryInput.max = '10';
   masteryInput.value = formatNumber(view.mastery);
   masteryInput.id = 'category-mastery';
   masteryField.append(masteryInput);
   controls.append(masteryField);
+
+  const adeptField = el('label', 'inline-field is-toggle');
+  adeptField.title = 'Adept prodigy: +1.5 talent levels';
+  const adeptInput = document.createElement('input');
+  adeptInput.type = 'checkbox';
+  adeptInput.id = 'adept-toggle';
+  adeptInput.checked = state.adept;
+  adeptField.append(adeptInput, el('span', '', 'Adept'));
+  controls.append(adeptField);
+
+  adeptInput.addEventListener('change', () => setAdept(adeptInput.checked));
+
+  const pointsToggle = el('label', 'inline-field is-toggle');
+  const pointsToggleInput = document.createElement('input');
+  pointsToggleInput.type = 'checkbox';
+  pointsToggleInput.id = 'show-points';
+  pointsToggleInput.checked = state.showPoints;
+  pointsToggle.append(pointsToggleInput, el('span', '', '1–5 points'));
+  controls.append(pointsToggle);
+
+  if (state.showPoints) {
+    const legend = el('span', 'point-legend');
+    legend.append(el('span', 'muted', 'Points:'));
+    for (let point = 1; point <= 5; point += 1) {
+      const chip = el('span', 'talent-point talent-point-' + point, String(point));
+      chip.title = point === 1 ? '1 point' : point + ' points';
+      legend.append(chip);
+    }
+    controls.append(legend);
+  }
 
   const pointsField = el('label', 'inline-field');
   pointsField.append(el('span', '', 'All points'));
@@ -1224,12 +1304,12 @@ function renderCategoryFrame() {
   pointsInput.value = String(DEFAULT_POINTS);
   pointsInput.id = 'category-points';
   pointsField.append(pointsInput);
-  controls.append(pointsField);
+  if (!state.showPoints) controls.append(pointsField);
 
   const applyButton = el('button', 'button small', 'Apply to all');
   applyButton.type = 'button';
   applyButton.id = 'apply-points';
-  controls.append(applyButton);
+  if (!state.showPoints) controls.append(applyButton);
 
   if (state.vault) {
     const resetButton = el('button', 'button small subtle', 'Reset to vault');
@@ -1251,7 +1331,7 @@ function renderCategoryFrame() {
     if (!Number.isFinite(value) || value <= 0 || value > 10) return;
     view.mastery = value;
     for (const [id, level] of view.levels) {
-      level.effective = Math.max(0, Math.min(1000, level.raw * view.mastery));
+      level.effective = Math.max(0, Math.min(1000, level.raw * view.mastery + adeptBonus(view.mastery)));
       const effectiveInput = elements.results.querySelector(
         '[data-level-id="' + CSS.escape(id) + '"][data-level-kind="effective"]',
       );
@@ -1272,7 +1352,7 @@ function renderCategoryFrame() {
     pointsInput.value = formatNumber(points);
     for (const [id, level] of view.levels) {
       level.raw = points;
-      level.effective = Math.max(0, Math.min(1000, points * view.mastery));
+      level.effective = Math.max(0, Math.min(1000, points * view.mastery + adeptBonus(view.mastery)));
       const rawInput = elements.results.querySelector(
         '[data-level-id="' + CSS.escape(id) + '"][data-level-kind="raw"]',
       );
@@ -1283,6 +1363,13 @@ function renderCategoryFrame() {
       if (effectiveInput) effectiveInput.value = formatNumber(level.effective);
     }
     scheduleRender();
+  });
+
+  pointsToggleInput.addEventListener('change', () => {
+    state.showPoints = pointsToggleInput.checked;
+    storageSet(SHOW_POINTS_SETTING, state.showPoints ? 'true' : 'false');
+    renderCategoryFrame();
+    requestTalentRender();
   });
 
   const resetButton = byId('reset-vault-levels');
@@ -1381,7 +1468,7 @@ function buildTalentCard(talent) {
   effectiveField.append(effectiveInput);
   levels.append(effectiveField);
 
-  head.append(levels);
+  if (!state.showPoints) head.append(levels);
   card.append(head);
 
   const body = el('div', 'talent-body');
@@ -1392,7 +1479,7 @@ function buildTalentCard(talent) {
     const value = Number(rawInput.value);
     if (!Number.isFinite(value)) return;
     level.raw = Math.max(0, Math.min(1000, value));
-    level.effective = Math.max(0, Math.min(1000, level.raw * view.mastery));
+    level.effective = Math.max(0, Math.min(1000, level.raw * view.mastery + adeptBonus(view.mastery)));
     effectiveInput.value = formatNumber(level.effective);
     scheduleRender();
   });
@@ -1435,6 +1522,8 @@ async function requestTalentRender() {
   const payload = {
     player: state.context.player,
     derived: state.context.derived,
+    show_points: state.showPoints,
+    adept: state.adept,
     talents: view.category.talents.map((talent) => {
       const level = view.levels.get(talent.id) || { raw: 0, effective: 0 };
       return {
@@ -1485,9 +1574,10 @@ async function requestTalentRender() {
 function setRenderNote(text, error = false) {
   let note = elements.results.querySelector('.category-header .render-note');
   if (!note) {
+    const row = elements.results.querySelector('.category-header .category-subtitle-row');
+    if (!row) return;
     note = el('div', 'render-note');
-    const header = elements.results.querySelector('.category-header');
-    if (header) header.append(note);
+    row.append(note);
   }
   note.textContent = text || '';
   note.style.color = error ? 'var(--red)' : '';
@@ -1520,7 +1610,11 @@ function renderTalentBody(talent, result) {
   const addMeta = (label, value) => {
     if (value === undefined || value === null || value === '') return;
     const chip = el('span', 'meta-chip');
-    chip.append(el('strong', '', label + ': '), document.createTextNode(String(value)));
+    const text = String(value);
+    const target = el('span', 'meta-value');
+    if (text.includes('<')) target.innerHTML = sanitizeHtml(text);
+    else target.textContent = text;
+    chip.append(el('strong', '', label + ': '), target);
     meta.append(chip);
   };
   addMeta('Range', data.range);
@@ -1606,17 +1700,25 @@ elements.charactersBase.addEventListener('keydown', (event) => {
 });
 
 elements.saveSettings.addEventListener('click', () => {
-  const value = normaliseBase(elements.charactersBase.value);
-  try {
-    new URL(value);
-  } catch {
-    setStatus('Character service URL is not valid.', 'error');
-    return;
+  const raw = elements.charactersBase.value.trim();
+  const value = raw ? normaliseBase(raw) : '';
+  if (value) {
+    try {
+      new URL(value);
+    } catch {
+      setStatus('Character service URL is not valid.', 'error');
+      return;
+    }
   }
   state.charactersBase = value;
   elements.charactersBase.value = state.charactersBase;
   storageSet(CHARACTERS_SETTING, state.charactersBase);
-  setStatus('Character service URL saved.', 'ok');
+  setStatus(
+    state.charactersBase
+      ? 'Character service URL saved.'
+      : 'Using this server for character lookups.',
+    'ok',
+  );
 });
 
 elements.advancedFields.addEventListener('input', (event) => {

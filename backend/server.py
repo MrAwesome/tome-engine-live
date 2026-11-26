@@ -22,6 +22,12 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlparse
 
+from player_characters import (
+    DEFAULT_LIMIT as DEFAULT_CHARACTER_LIMIT,
+    DEFAULT_TIMEOUT as DEFAULT_CHARACTER_TIMEOUT,
+    CharactersError,
+    list_characters,
+)
 from vault import VaultError, load_vault
 
 BACKEND_DIR = Path(__file__).resolve().parent
@@ -262,7 +268,7 @@ def _normalize_derived(value) -> dict:
     return out
 
 
-def _talent_options(item: dict, defaults: dict, path: str) -> dict:
+def _talent_options(item: dict, defaults: dict, path: str, adept: bool = False) -> dict:
     item = _as_mapping(item, path)
     allowed = {"id", "talent", "mastery", "effective_level", "raw_level"}
     unknown = set(item) - allowed
@@ -293,6 +299,8 @@ def _talent_options(item: dict, defaults: dict, path: str) -> dict:
         effective = raw * mastery
     if raw is None:
         raw = effective / mastery
+    if adept and item.get("effective_level", defaults.get("effective_level")) is None:
+        effective = (raw + 1.5) * mastery
     if effective < 0 or effective > 1000:
         raise RequestError(f"{path}.effective_level must be between 0 and 1000")
     if raw < 0 or raw > 1000:
@@ -318,12 +326,20 @@ def _context_key(player: dict, derived: dict) -> str:
 
 def _prepare_character_request(payload: dict, single_id: str | None = None) -> dict:
     payload = _as_mapping(payload, "request body")
-    allowed = {"player", "derived", "mastery", "effective_level", "raw_level"}
+    allowed = {"player", "derived", "mastery", "effective_level", "raw_level", "show_points", "adept"}
     if single_id is None:
         allowed.add("talents")
     unknown = set(payload) - allowed
     if unknown:
         raise RequestError("unknown request field(s): " + ", ".join(sorted(unknown)))
+
+    show_points = payload.get("show_points", False)
+    if not isinstance(show_points, bool):
+        raise RequestError("show_points must be a boolean")
+
+    adept = payload.get("adept", False)
+    if not isinstance(adept, bool):
+        raise RequestError("adept must be a boolean")
 
     player = _normalize_player(payload.get("player"))
     derived = _normalize_derived(payload.get("derived"))
@@ -336,7 +352,7 @@ def _prepare_character_request(payload: dict, single_id: str | None = None) -> d
     if single_id is not None:
         item = dict(defaults)
         item["id"] = single_id
-        talents = [_talent_options(item, {}, "talent")]
+        talents = [_talent_options(item, {}, "talent", adept)]
     else:
         raw_talents = payload.get("talents")
         if not isinstance(raw_talents, list) or not raw_talents:
@@ -347,7 +363,7 @@ def _prepare_character_request(payload: dict, single_id: str | None = None) -> d
                 HTTPStatus.REQUEST_ENTITY_TOO_LARGE,
             )
         talents = [
-            _talent_options(item, defaults, f"talents[{index}]")
+            _talent_options(item, defaults, f"talents[{index}]", adept)
             for index, item in enumerate(raw_talents)
         ]
 
@@ -355,6 +371,8 @@ def _prepare_character_request(payload: dict, single_id: str | None = None) -> d
         "player": player,
         "derived": derived,
         "context_key": _context_key(player, derived),
+        "show_points": show_points,
+        "adept": adept,
         "talents": talents,
     }
 
@@ -786,6 +804,7 @@ class ApiHandler(BaseHTTPRequestHandler):
                             "GET /categories",
                             "GET /vault?url=https://te4.org/characters/...",
                             "POST /vault",
+                            "GET /players/{username}/characters?limit=10",
                         ],
                     },
                 )
@@ -819,6 +838,22 @@ class ApiHandler(BaseHTTPRequestHandler):
                 if not response.get("ok"):
                     raise RuntimeError(response.get("error", "worker error"))
                 self.send_json(HTTPStatus.OK, {"categories": response["categories"]})
+            elif path.startswith("/players/") and path.endswith("/characters"):
+                unknown = set(query) - {"limit"}
+                if unknown:
+                    raise RequestError(
+                        "unknown query parameter(s): " + ", ".join(sorted(unknown))
+                    )
+                username = unquote(path[len("/players/") : -len("/characters")])
+                limits = query.get("limit", [str(DEFAULT_CHARACTER_LIMIT)])
+                if len(limits) != 1:
+                    raise RequestError("limit must be specified at most once")
+                listing = list_characters(
+                    username,
+                    limits[0],
+                    timeout=self.server.characters_timeout,  # type: ignore[attr-defined]
+                )
+                self.send_json(HTTPStatus.OK, listing.to_dict())
             elif path == "/talents":
                 payload = {"op": "list"}
                 if query.get("q"):
@@ -862,6 +897,8 @@ class ApiHandler(BaseHTTPRequestHandler):
                 self.send_json(HTTPStatus.NOT_FOUND, {"error": "not found"})
         except VaultError as exc:
             self.send_json(exc.status, {"error": str(exc)})
+        except CharactersError as exc:
+            self.send_json(exc.status, {"error": str(exc)})
         except RequestError as exc:
             self.send_json(exc.status, {"error": str(exc)})
         except TimeoutError as exc:
@@ -877,6 +914,7 @@ class ApiServer(ThreadingHTTPServer):
     version: str
     tome_root: Path
     started_at: float
+    characters_timeout: float
 
 
 def parse_args() -> argparse.Namespace:
@@ -887,6 +925,11 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--version", default=os.environ.get("TOME_VERSION"))
     parser.add_argument("--luajit", default=os.environ.get("LUAJIT", "luajit"))
     parser.add_argument("--startup-timeout", type=float, default=float(os.environ.get("STARTUP_TIMEOUT", "120")))
+    parser.add_argument(
+        "--characters-timeout",
+        type=float,
+        default=float(os.environ.get("CHARACTERS_TIMEOUT", str(DEFAULT_CHARACTER_TIMEOUT))),
+    )
     return parser.parse_args()
 
 
@@ -906,6 +949,7 @@ def main() -> int:
     server.version = version
     server.tome_root = root
     server.started_at = time.monotonic()
+    server.characters_timeout = args.characters_timeout
 
     def shutdown(signum, frame):  # noqa: ARG001
         print("Shutting down ...", flush=True)

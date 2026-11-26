@@ -8,6 +8,9 @@ The listing is intentionally thin. It returns enough metadata for a UI to show
 a choice, then the caller passes the selected `character_vault_link` to the
 vault parser (`GET /vault?url=...` or `POST /vault`).
 
+The main talent server (`server.py`) exposes the same route as a proxy, so the
+UI works without starting this service separately.
+
 ## Run
 
 ```sh

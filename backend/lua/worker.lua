@@ -41,7 +41,7 @@ for line in io.stdin:lines() do
                 if not id then
                     fail('missing talent id')
                 else
-                    local opts = (req.player or req.derived or req.context_key or req.effective_level or req.raw_level) and req or req.mastery
+                    local opts = (req.player or req.derived or req.context_key or req.effective_level or req.raw_level or req.show_points or req.adept) and req or req.mastery
                     local dok, result, err = pcall(descriptions.describe, id, opts)
                     if not dok then
                         fail(result)

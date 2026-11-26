@@ -1,6 +1,6 @@
 {
-  "name": "Tome Tips Live",
-  "short_name": "Tome Tips",
+  "name": "Hit Da Rod Live",
+  "short_name": "Hit Da Rod",
   "description": "Character-aware talent spoilers rendered by the ToME engine.",
   "start_url": "/",
   "display": "standalone",

@@ -64,8 +64,9 @@ Frontend: `frontend/`
   `talent_categories`; the UI maps them onto the selected category.
 - Descriptions are sanitized with `DOMParser` before insertion; engine colour
   markup is preserved.
-- Character listing calls the separate service on port `8001`; the base URL is
-  configurable in the UI and defaults from the current host/port.
+- Character listing calls the main service's `/players/{username}/characters`
+  proxy by default; the Connection field can point at the separate service on
+  port `8001` instead.
 
 ## Vault import
 
@@ -138,8 +139,15 @@ request (or one batch), then render a single fixed variant:
 - `effective_level` overrides `getTalentLevel()`; `raw_level` overrides
   `getTalentLevelRaw()` and `player.talents[id]` during the render.
 - `getByTalentLevel()` returns one value instead of the 9-variant range.
-- Cache keys include the per-talent levels plus the Python-computed
-  `context_key` hash. The cache is bounded by `MAX_CACHE`.
+- `show_points: true` renders five variants for talent levels 1–5 while keeping
+  the character context fixed. Differing values become `span.talent-point`
+  elements (`talent-point-1` … `talent-point-5`); fixed values stay plain.
+- `adept: true` simulates the Adept prodigy by setting
+  `player.all_talents_bonus_level = 1.5`. The UI includes the resulting
+  `1.5 * mastery` bonus in `effective_level`; the backend adds it only when
+  `effective_level` is omitted.
+- Cache keys include the per-talent levels, `show_points`, `adept`, plus the
+  Python-computed `context_key` hash. The cache is bounded by `MAX_CACHE`.
 - Equipment is not exposed yet; weapon speed/range/shield-block dependent
   talents still use placeholders.
 
