@@ -8,6 +8,10 @@ This is the canonical request schema for character-aware rendering:
 Legacy `GET /talents/{id}?mastery=...` is documented in `README.md` and uses
 the range renderer instead.
 
+The vault import endpoints (`GET /vault?url=...` and `POST /vault`) return
+`player` and `derived` objects in exactly this schema. See
+[Character vault import](#character-vault-import).
+
 ## Endpoints
 
 ### `POST /talents/{id}`
@@ -55,6 +59,165 @@ Response:
 ```
 
 A valid batch request returns HTTP `200` even when individual talents fail.
+
+### Character vault import
+
+`GET /vault?url=...` and `POST /vault` fetch and parse a public te4.org
+character vault entry. The result is a character context for the talent API,
+not a rendered talent response.
+
+`POST /vault` body:
+
+```json
+{
+  "url": "https://te4.org/characters/369201/tome/557d72bc-495b-40d3-99df-549c70d55a15"
+}
+```
+
+`GET /vault?url=https%3A%2F%2Fte4.org%2F...` accepts the same URL as a query
+parameter. Exactly one `url` parameter is allowed.
+
+Response:
+
+```json
+{
+  "url": "https://te4.org/characters/369201/tome/557d72bc-495b-40d3-99df-549c70d55a15",
+  "character": {
+    "level": 13,
+    "size_category": 4,
+    "race": "Doomelf",
+    "class": "Wyrmic",
+    "campaign": "Maj'Eyal",
+    "difficulty": "Insane",
+    "permadeath": "Roguelike",
+    "sex": "Female",
+    "game": "Tales of Maj'Eyal: Age of Ascendancy 1.7.6",
+    "game_version": "1.7.6",
+    "mode": "Insane Roguelike"
+  },
+  "addons": ["Test Addon 1.2.3"],
+  "talents": [
+    {
+      "name": "Fire Breath",
+      "id": "T_FIRE_BREATH",
+      "ids": ["T_FIRE_BREATH"],
+      "category": "Wild-gift / Fire drake aspect",
+      "section": "Class Talents",
+      "source": "class",
+      "raw_level": 2,
+      "effective_level": 2.0,
+      "mastery": 1.3
+    },
+    {
+      "name": "Stunning Blow",
+      "id": null,
+      "ids": ["T_STUNNING_BLOW", "T_STUNNING_BLOW_ASSAULT"],
+      "category": "Technique / Two-handed assault",
+      "section": "Class Talents",
+      "source": "class",
+      "raw_level": 0,
+      "effective_level": 0.0,
+      "mastery": 1.3
+    }
+  ],
+  "talent_categories": [
+    {
+      "name": "Wild-gift / Fire drake aspect",
+      "section": "Class Talents",
+      "source": "class",
+      "mastery": 1.3
+    }
+  ],
+  "player": {
+    "level": 13,
+    "size_category": 4,
+    "descriptor": {
+      "world": "Maj'Eyal",
+      "difficulty": "Insane",
+      "permadeath": "Roguelike",
+      "sex": "Female",
+      "subrace": "Doomelf",
+      "subclass": "Wyrmic"
+    },
+    "stats": {"str": 19, "dex": 13, "mag": 20, "wil": 39, "cun": 22, "con": 12},
+    "life": 436,
+    "max_life": 436,
+    "combat_dam": 12,
+    "resists": {"all": 3, "FIRE": 26},
+    "resists_cap": {"all": 70, "FIRE": 70},
+    "inc_damage": {"FIRE": 21}
+  },
+  "derived": {
+    "physicalpower": 25,
+    "spellpower": 22,
+    "mindpower": 41,
+    "spell_crit": 7,
+    "mind_crit": 4,
+    "attack": 41,
+    "physical_crit": 11,
+    "armor": 69.199896014275,
+    "armor_hardiness": 87.903125182002,
+    "defense": 5,
+    "ranged_defense": 5,
+    "fatigue": 23,
+    "physical_save": 21,
+    "spell_save": 23,
+    "mental_save": 23,
+    "resists": {"all": 3, "FIRE": 26},
+    "resist_pen": {"FIRE": 5},
+    "damage_increase": {"FIRE": 21}
+  },
+  "warnings": []
+}
+```
+
+`player` and `derived` can be passed directly to `POST /talents` or
+`POST /talents/{id}`.
+
+`talents` lists the character's class and generic talents with parsed
+`raw_level` (the `x/5` points value), `effective_level` (from the tooltip), and
+the category `mastery`. Names are resolved against the generated
+`backend/talent_names.json`. `ids` contains every candidate ID (duplicates
+preserved). `id` is set only when exactly one candidate exists; ambiguous or
+unknown names leave it `null` (and unknown names have an empty `ids` array).
+`talent_categories` lists each category row, including categories with no
+talents.
+
+#### Vault rules and limitations
+
+- Only `https://te4.org/characters/<user>/tome/<uuid>` URLs are accepted.
+  Credentials, non-default ports, query strings, fragments, and
+  percent-encoded paths are rejected.
+- Redirects are followed only when they point at another valid te4.org
+  character URL. Responses are size-limited and time-limited.
+- The vault page is parsed as HTML, never executed. Values are parsed as
+  finite numbers; invalid or unknown values become `warnings` entries.
+- Unknown addon resources, damage types, or sheet sections are ignored so the
+  import still produces a valid talent request. Talent names are matched
+  case-insensitively after NFKC/whitespace normalization; there is no fuzzy
+  matching.
+- The talent list is best-effort. Malformed talent rows are skipped and
+  reported in `warnings`; a sheet with no talent rows still returns empty
+  `talents` and `talent_categories` arrays.
+- The parsed page is what te4.org displays. Some final values are available
+  only as `derived` values (for example armour, saves, crit chance, and
+  resistances). Raw `player` fields are populated when the sheet exposes the
+  corresponding input, such as stats, life, resources, speeds, and size.
+- Equipped-item physical power is imported as raw `player.combat_dam`.
+  `derived.physicalpower` is then approximated from effective Strength plus
+  that gear value using ToME's combat-stat rescaling. Training and talent
+  physical-power bonuses are not included yet.
+- Other equipment stats are not imported. Weapon-speed, weapon-range,
+  shield-block, and equipment-dependent talent text still use renderer
+  placeholders.
+
+| Status | Cause |
+| --- | --- |
+| `400` | Missing/invalid `url`, unknown request field, or unsafe URL. |
+| `404` | te4.org reports the vault entry as missing. |
+| `413` | The vault page is larger than 4 MiB. |
+| `502` | te4.org returned a non-HTML response, an unexpected status, or a page without a character sheet. |
+| `504` | Fetching the vault page timed out. |
 
 ## Common rules
 

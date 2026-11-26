@@ -31,18 +31,45 @@ Codespace:
 gh codespace ports visibility 8000:public -c "$CODESPACE_NAME"
 ```
 
+## Frontend
+
+`frontend/` is a build-free HTML/CSS/JS UI served by the talent API at `/`.
+Open `http://localhost:8000/` after `./start.sh`:
+
+- Search autocompletes both talent categories and individual talents.
+- Selecting a category renders every talent in it; selecting a talent opens its
+  whole category and highlights the chosen one.
+- Paste a te4.org vault link, or enter a te4.org username to pick from that
+  user's recent characters. The vault parser supplies the character context.
+- Physical, spell, and mind power are visible by default. The advanced panel
+  exposes every accepted `player` and `derived` field.
+- Category mastery and per-talent points/effective levels are editable. Vault
+  talent levels are applied automatically when the vault sheet exposes them.
+
+The username flow needs the separate player-character service on port `8001`.
+When the UI is served on port `8000`, it defaults to the matching `:8001` URL
+(including the Codespaces `-8001` forwarded host); otherwise it assumes same
+origin. The URL can be overridden under **Connection** and is stored in
+`localStorage`.
+
+Anyone embedding the API elsewhere can override the static directory with
+`FRONTEND_DIR=/path/to/frontend ./start.sh`.
+
 ## API
 
 Full character request schema: [`API.md`](API.md).
 
 | Method | Path | Description |
 | --- | --- | --- |
+| `GET` | `/` | Frontend UI when `frontend/` is present; otherwise endpoint index |
 | `GET` | `/health` | Worker status, talent count, cache stats, uptime |
 | `GET` | `/talents` | Talent index; accepts `q`, `type`, `limit`, `offset` |
 | `GET` | `/talents/{id}` | Full rendered description; accepts `mastery` |
 | `POST` | `/talents/{id}` | Render for a concrete character context |
 | `POST` | `/talents` | Batch render for one character context |
 | `GET` | `/categories` | Talent category names |
+| `GET` | `/vault?url=...` | Parse a te4.org character vault entry |
+| `POST` | `/vault` | Parse a te4.org character vault entry |
 
 Examples:
 
@@ -50,11 +77,93 @@ Examples:
 curl localhost:8000/talents/T_FLAME?mastery=1.3
 curl 'localhost:8000/talents?q=fire&limit=10'
 curl 'localhost:8000/talents?type=spell/fire'
+curl -X POST localhost:8000/vault \
+  -H 'Content-Type: application/json' \
+  -d '{"url":"https://te4.org/characters/369201/tome/557d72bc-495b-40d3-99df-549c70d55a15"}'
 ```
+
+### Character vault import
+
+`GET /vault?url=...` and `POST /vault` parse a public te4.org character
+sheet. The response contains `player` and `derived` objects in the same shape
+as a `POST /talents` request, plus character metadata and parser warnings:
+
+```json
+{
+  "url": "https://te4.org/characters/369201/tome/557d72bc-495b-40d3-99df-549c70d55a15",
+  "character": {"level": 13, "race": "Doomelf", "class": "Wyrmic"},
+  "addons": ["..."],
+  "talents": [
+    {
+      "name": "Fire Breath",
+      "id": "T_FIRE_BREATH",
+      "ids": ["T_FIRE_BREATH"],
+      "category": "Wild-gift / Fire drake aspect",
+      "section": "Class Talents",
+      "source": "class",
+      "raw_level": 2,
+      "effective_level": 2.0,
+      "mastery": 1.3
+    }
+  ],
+  "talent_categories": [
+    {
+      "name": "Wild-gift / Fire drake aspect",
+      "section": "Class Talents",
+      "source": "class",
+      "mastery": 1.3
+    }
+  ],
+  "player": {"level": 13, "stats": {"str": 19}},
+  "derived": {"spellpower": 22, "mindpower": 41},
+  "warnings": []
+}
+```
+
+Only `https://te4.org/characters/<user>/tome/<uuid>` URLs are accepted.
+Equipped-item physical power is summed into `player.combat_dam` and used to
+approximate `derived.physicalpower` from Strength. Values from addon-specific
+sections that the talent API does not understand are skipped and reported in
+`warnings`; they do not make the import fail.
+
+`talents` contains parsed class/generic talent names, raw points, effective
+tooltip level, category, and mastery. IDs come from
+`backend/talent_names.json`; ambiguous names keep all candidates in `ids` and
+leave `id` as `null`.
+
+See [`API.md`](API.md#character-vault-import) for the full response shape and
+error statuses.
 
 `mastery` defaults to `1.3`; valid values are `0.8`, `1.0`, `1.1`, `1.2`,
 `1.3`, and `1.5`. Rendered descriptions are cached in the Lua worker after the
 first request.
+
+### Player character listing service
+
+`backend/player_characters_server.py` is a separate stdlib-only service that
+lists a te4.org player's recent character vault entries. It does not need ToME,
+LuaJIT, or the engine worker:
+
+```sh
+cd backend
+./start-characters.sh
+```
+
+It listens on `0.0.0.0:8001` by default. Resolve a username to its recent
+characters:
+
+```sh
+curl 'localhost:8001/players/gleesus/characters?limit=10'
+```
+
+Each entry contains `character_name`, `game`, `last_updated`,
+`character_vault_link`, and `is_dead`. The full response shape, field semantics,
+and error statuses are documented in
+[`docs/player-characters-api.md`](docs/player-characters-api.md).
+
+`character_name` is the full listing label, `last_updated` is te4.org's raw
+relative time, and `is_dead` is inferred from the red link colour on the
+listing. Pass `character_vault_link` to `POST /vault` to parse the entry.
 
 ### Character-aware rendering
 
@@ -146,7 +255,13 @@ approximate. See `PARALLELISM.md` for the planned worker-pool model.
 
 ## Architecture
 
+- `frontend/` — build-free UI served by the API; renders categories and
+  character-aware talent descriptions.
 - `backend/server.py` — stdlib Python HTTP server, CORS, request validation.
+- `backend/vault.py` — te4.org character vault fetcher/parser for `/vault`.
+- `backend/player_characters.py` — te4.org player listing fetcher/parser.
+- `backend/player_characters_server.py` — separate stdlib HTTP service for
+  `/players/{username}/characters` on port `8001`.
 - `backend/lua/worker.lua` — hot LuaJIT process; JSON-lines protocol over stdin/stdout.
 - `backend/lua/tome_descriptions.lua` — on-demand talent renderer derived from
   [tometips](https://github.com/tometips/tometips)' `talent_spoilers.lua`.

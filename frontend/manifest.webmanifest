@@ -1,0 +1,16 @@
+{
+  "name": "Tome Tips Live",
+  "short_name": "Tome Tips",
+  "description": "Character-aware talent spoilers rendered by the ToME engine.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#120f0c",
+  "theme_color": "#17130f",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

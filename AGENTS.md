@@ -30,6 +30,7 @@ version from `game/modules/tome/init.lua`.
 HTTP: `backend/server.py` (Python stdlib only)
 
 - Serves `/health`, `/talents`, `/talents/{id}`, `/categories`.
+- Serves `frontend/` at `/` when present (`FRONTEND_DIR` overrides the path).
 - Adds CORS headers.
 - Builds `backend/.runtime` on startup: symlinks `engine`, `mod`, `data`,
   `thirdparty`, and every detected ToME DLC into a fake version directory.
@@ -51,6 +52,59 @@ Renderer: `backend/lua/tome_descriptions.lua`
   descriptions. `opts` may be a mastery number for legacy GET requests or a
   table with character context for POST requests.
 - Engine bootstrap is in `backend/lua/tip/`.
+
+Frontend: `frontend/`
+
+- Build-free `index.html`, `styles.css`, `app.js`; served by `server.py` at `/`.
+- Loads the whole `/talents` index once, groups it client-side by the
+  `category` field, and autocompletes categories plus talents.
+- Category view uses `POST /talents` with one shared character context and
+  per-talent `mastery`, `raw_level`, and `effective_level`.
+- Vault responses supply `player`, `derived`, `talents`, and
+  `talent_categories`; the UI maps them onto the selected category.
+- Descriptions are sanitized with `DOMParser` before insertion; engine colour
+  markup is preserved.
+- Character listing calls the separate service on port `8001`; the base URL is
+  configurable in the UI and defaults from the current host/port.
+
+## Vault import
+
+`backend/vault.py` handles `GET /vault?url=...` and `POST /vault`.
+
+- `parse_vault_url()` accepts only canonical te4.org character URLs.
+- `fetch_vault_html()` enforces HTTPS, public DNS answers, redirects back to
+  valid vault URLs, a 15-second default timeout, and a 4 MiB response limit.
+- `parse_vault_html()` uses `html.parser` to extract `div.charsheet`
+  heading/table pairs, then maps the sheet into the `player` / `derived`
+  schema from `API.md`.
+- Values that addons add but the talent API does not understand are skipped
+  and listed in `warnings`.
+- Equipped-item physical power is summed into `player.combat_dam`; the parser
+  then approximates `derived.physicalpower` with ToME's combat-stat rescaling.
+  Other equipment stats are deliberately not imported. Training/talent
+  physical-power bonuses are still not included.
+- `VaultSheet.sections` keeps the raw parsed table rows. The same pass emits
+  `talents` (name, raw/effective level, category, resolved IDs) and
+  `talent_categories` for the frontend; names resolve through
+  `talent_names.json`.
+
+Tests: `python3 -m unittest discover -s backend -p 'test_*.py'`.
+
+## Player character listing
+
+`backend/player_characters.py` and `backend/player_characters_server.py` are a
+separate stdlib-only service for `GET /players/{username}/characters?limit=10`.
+
+- No ToME, LuaJIT, or engine worker; default port `8001`.
+- Resolves the username on `https://te4.org/users/<name>`, then scrapes
+  `/user/<uid>/characters` and follows the site's next-page links.
+- Returns `character_name` (full listing label), `game`, `last_updated` (raw
+  relative site text), `character_vault_link`, and `is_dead` (red-link
+  heuristic). The vault link is accepted by `GET/POST /vault`.
+- Only the fixed `te4.org` host is fetched; redirects, response size, and
+  timeout are bounded.
+- Tests: `backend/test_player_characters.py`.
+- API docs: `docs/player-characters-api.md`.
 
 ## Two render modes
 

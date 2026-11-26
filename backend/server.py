@@ -7,6 +7,7 @@ import argparse
 import hashlib
 import json
 import math
+import mimetypes
 import os
 import re
 import select
@@ -21,9 +22,25 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlparse
 
+from vault import VaultError, load_vault
+
 BACKEND_DIR = Path(__file__).resolve().parent
 LUA_DIR = BACKEND_DIR / "lua"
 RUNTIME_DIR = BACKEND_DIR / ".runtime"
+FRONTEND_DIR = Path(
+    os.environ.get("FRONTEND_DIR", str(BACKEND_DIR.parent / "frontend"))
+).expanduser().resolve()
+
+STATIC_MIME_TYPES = {
+    ".css": "text/css; charset=utf-8",
+    ".html": "text/html; charset=utf-8",
+    ".js": "text/javascript; charset=utf-8",
+    ".json": "application/json; charset=utf-8",
+    ".svg": "image/svg+xml",
+    ".png": "image/png",
+    ".ico": "image/x-icon",
+    ".webmanifest": "application/manifest+json",
+}
 
 MAX_REQUEST_BYTES = 1 << 20
 MAX_BATCH_TALENTS = 200
@@ -342,6 +359,44 @@ def _prepare_character_request(payload: dict, single_id: str | None = None) -> d
     }
 
 
+def _vault_response(sheet) -> dict:
+    descriptor = sheet.descriptor
+    metadata = sheet.metadata
+    character = {
+        "level": sheet.player.get("level"),
+        "size_category": sheet.player.get("size_category"),
+        "race": descriptor.get("subrace"),
+        "class": descriptor.get("subclass"),
+        "campaign": descriptor.get("world"),
+        "difficulty": descriptor.get("difficulty"),
+        "permadeath": descriptor.get("permadeath"),
+        "sex": descriptor.get("sex"),
+        "game": metadata.get("game"),
+        "game_version": metadata.get("game_version"),
+        "mode": metadata.get("mode"),
+    }
+    return {
+        "url": sheet.url,
+        "character": {key: value for key, value in character.items() if value is not None},
+        "addons": sheet.addons,
+        "player": sheet.player,
+        "derived": sheet.derived,
+        "talents": sheet.talents,
+        "talent_categories": sheet.talent_categories,
+        "warnings": sheet.warnings,
+    }
+
+
+def _vault_url_from_body(body: dict) -> object:
+    body = _as_mapping(body, "request body")
+    unknown = set(body) - {"url"}
+    if unknown:
+        raise RequestError("unknown request field(s): " + ", ".join(sorted(unknown)))
+    if "url" not in body:
+        raise RequestError("url is required")
+    return body["url"]
+
+
 def detect_version(root: Path) -> str:
     init = root / "game/modules/tome/init.lua"
     try:
@@ -623,12 +678,49 @@ class ApiHandler(BaseHTTPRequestHandler):
             raise RequestError(f"invalid JSON body: {exc}") from exc
         return _as_mapping(payload, "request body")
 
+    def serve_static(self, path: str) -> bool:
+        """Serve a file from ``frontend/`` without allowing path traversal."""
+        if not FRONTEND_DIR.is_dir():
+            return False
+
+        relative = "index.html" if path == "/" else unquote(path.lstrip("/"))
+        if not relative:
+            relative = "index.html"
+
+        try:
+            candidate = (FRONTEND_DIR / relative).resolve()
+            candidate.relative_to(FRONTEND_DIR)
+        except (OSError, ValueError):
+            return False
+
+        if candidate.is_dir():
+            candidate = candidate / "index.html"
+        if not candidate.is_file():
+            return False
+
+        content_type = STATIC_MIME_TYPES.get(candidate.suffix.lower())
+        if not content_type:
+            content_type = mimetypes.guess_type(candidate.name)[0] or "application/octet-stream"
+        body = candidate.read_bytes()
+
+        self.send_response(HTTPStatus.OK)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", "no-cache")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.end_headers()
+        self.wfile.write(body)
+        return True
+
     def do_POST(self) -> None:  # noqa: N802
         parsed = urlparse(self.path)
         path = parsed.path.rstrip("/") or "/"
 
         try:
-            if path == "/talents":
+            if path == "/vault":
+                sheet = load_vault(_vault_url_from_body(self.read_json_body()))
+                self.send_json(HTTPStatus.OK, _vault_response(sheet))
+            elif path == "/talents":
                 payload = _prepare_character_request(self.read_json_body())
                 response = self.worker.request({"op": "describe_many", **payload})
                 if not response.get("ok"):
@@ -653,6 +745,8 @@ class ApiHandler(BaseHTTPRequestHandler):
                     self.send_json(HTTPStatus.OK, result["talent"])
             else:
                 self.send_json(HTTPStatus.NOT_FOUND, {"error": "not found"})
+        except VaultError as exc:
+            self.send_json(exc.status, {"error": str(exc)})
         except RequestError as exc:
             self.send_json(exc.status, {"error": str(exc)})
         except TimeoutError as exc:
@@ -666,6 +760,18 @@ class ApiHandler(BaseHTTPRequestHandler):
         query = parse_qs(parsed.query)
 
         try:
+            static_paths = {
+                "/index.html",
+                "/app.js",
+                "/styles.css",
+                "/favicon.svg",
+                "/favicon.ico",
+                "/manifest.webmanifest",
+            }
+            if path == "/" or path in static_paths or path.startswith("/assets/"):
+                if self.serve_static(path):
+                    return
+
             if path == "/":
                 self.send_json(
                     HTTPStatus.OK,
@@ -678,6 +784,8 @@ class ApiHandler(BaseHTTPRequestHandler):
                             "POST /talents/{id}",
                             "POST /talents",
                             "GET /categories",
+                            "GET /vault?url=https://te4.org/characters/...",
+                            "POST /vault",
                         ],
                     },
                 )
@@ -695,6 +803,17 @@ class ApiHandler(BaseHTTPRequestHandler):
                     }
                 )
                 self.send_json(HTTPStatus.OK, stats)
+            elif path == "/vault":
+                unknown = set(query) - {"url"}
+                if unknown:
+                    raise RequestError(
+                        "unknown query parameter(s): " + ", ".join(sorted(unknown))
+                    )
+                urls = query.get("url", [])
+                if len(urls) != 1:
+                    raise RequestError("exactly one url query parameter is required")
+                sheet = load_vault(urls[0])
+                self.send_json(HTTPStatus.OK, _vault_response(sheet))
             elif path == "/categories":
                 response = self.worker.request({"op": "categories"})
                 if not response.get("ok"):
@@ -741,6 +860,10 @@ class ApiHandler(BaseHTTPRequestHandler):
                     self.send_json(HTTPStatus.OK, response["talent"])
             else:
                 self.send_json(HTTPStatus.NOT_FOUND, {"error": "not found"})
+        except VaultError as exc:
+            self.send_json(exc.status, {"error": str(exc)})
+        except RequestError as exc:
+            self.send_json(exc.status, {"error": str(exc)})
         except TimeoutError as exc:
             self.send_json(HTTPStatus.GATEWAY_TIMEOUT, {"error": str(exc)})
         except Exception as exc:
