@@ -127,7 +127,7 @@ spoilers = {
             css_class = 'talent-variable'
         end
 
-        return (self:usedParadoxOnly() and "Value for\n" or "Values for\n") .. table.concat(msg, ",\n"), css_class
+        return (self:usedParadoxOnly() and "Value for&#10;" or "Values for&#10;") .. table.concat(msg, ",&#10;"), css_class
     end,
 
     determineDisabled = function(self, results)
@@ -156,7 +156,7 @@ spoilers = {
             msg[#msg+1] = ('talent mastery %.2f'):format(self.active.mastery)
         end
         if self.character then msg[#msg+1] = 'current character' end
-        return table.concat(msg, '\n')
+        return table.concat(msg, '&#10;')
     end,
 
     formatPointResults = function(self, results)
