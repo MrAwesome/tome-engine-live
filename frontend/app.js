@@ -1288,7 +1288,6 @@ function renderCategoryFrame() {
     legend.append(el('span', 'muted', 'Points:'));
     for (let point = 1; point <= 5; point += 1) {
       const chip = el('span', 'talent-point talent-point-' + point, String(point));
-      chip.title = point === 1 ? '1 point' : point + ' points';
       legend.append(chip);
     }
     controls.append(legend);

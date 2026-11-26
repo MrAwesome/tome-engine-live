@@ -127,7 +127,7 @@ spoilers = {
             css_class = 'talent-variable'
         end
 
-        return (self:usedParadoxOnly() and "Value for\r" or "Values for\r") .. table.concat(msg, ",\r"), css_class
+        return (self:usedParadoxOnly() and "Value for\n" or "Values for\n") .. table.concat(msg, ",\n"), css_class
     end,
 
     determineDisabled = function(self, results)
@@ -156,7 +156,7 @@ spoilers = {
             msg[#msg+1] = ('talent mastery %.2f'):format(self.active.mastery)
         end
         if self.character then msg[#msg+1] = 'current character' end
-        return table.concat(msg, '\r')
+        return table.concat(msg, '\n')
     end,
 
     formatPointResults = function(self, results)
@@ -169,8 +169,8 @@ spoilers = {
                 v = base
                 if i == #results and suffix:find('[%.;:]') then trailing = suffix end
             end
-            parts[#parts+1] = ('<span class="talent-point talent-point-%d" data-points="%d" title="%d point%s">%s</span>')
-                :format(i, i, i, i == 1 and '' or 's', v)
+            parts[#parts+1] = ('<span class="talent-point talent-point-%d" data-points="%d">%s</span>')
+                :format(i, i, v)
         end
         return '<acronym class="talent-points" title="' .. self:pointMessage() .. '">'
             .. table.concat(parts, ', ') .. trailing .. '</acronym>'
