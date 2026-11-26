@@ -5,7 +5,9 @@ set -euo pipefail
 
 REPO=${REPO:-MrAwesome/tome-engine-live}
 TARBALL=${TARBALL:-$HOME/te4-plus-dlc.tar.zstd}
-MACHINE=${MACHINE:-}
+# `gh codespace create` cannot prompt for a machine in non-interactive use, so
+# default to the standard 4-core box. Override with MACHINE=... if needed.
+MACHINE=${MACHINE:-standardLinux32gb}
 IDLE_TIMEOUT=${IDLE_TIMEOUT:-240m}
 
 if [[ ! -f "$TARBALL" ]]; then

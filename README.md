@@ -13,7 +13,8 @@ scripts/init-codespace.sh
 
 The script finds or creates a Codespace for this repository, uploads
 `~/te4-plus-dlc.tar.zstd`, and extracts it into `~/t-engine4` in the Codespace.
-Override the defaults with `CODESPACE`, `MACHINE`, `TARBALL`, or `REPO`.
+The default machine is `standardLinux32gb` (4 cores, 16 GB); override the
+defaults with `CODESPACE`, `MACHINE`, `TARBALL`, or `REPO`.
 
 Then inside the Codespace:
 
