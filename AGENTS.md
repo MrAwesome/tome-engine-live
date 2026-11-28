@@ -6,6 +6,15 @@
 engine. It renders talent descriptions on demand instead of materializing the
 whole `tometips` JSON site.
 
+## Reference
+
+On the dev machine:
+* The T-Engine code is available in `~/code/t-engine4`
+    * The Lua portion of the engine lives in `~/code/t-engine4/game/engines/default`
+* The ToME code lives in `~/code/t-engine4/game/modules/tome/`
+* The DLC code lives in `~/code/t-engine4/game/addons/{tome-ashes-urhrok,tome-cults,tome-orcs,tome-possessors}`
+    * DLC content should be treated as first-class, equivalent to the base game
+
 ## Run
 
 Inside the Codespace, after `scripts/init-codespace.sh` has extracted ToME into
