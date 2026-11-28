@@ -8,6 +8,10 @@ This is the canonical request schema for character-aware rendering:
 Legacy `GET /talents/{id}?mastery=...` is documented in `README.md` and uses
 the range renderer instead.
 
+Engine background for builders (talent levels, mastery, level-up points,
+birth descriptors, derived-stat formulas) is in
+[`docs/character-model.md`](docs/character-model.md).
+
 The vault import endpoints (`GET /vault?url=...` and `POST /vault`) return
 `player` and `derived` objects in exactly this schema. See
 [Character vault import](#character-vault-import).

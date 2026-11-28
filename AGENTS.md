@@ -14,6 +14,15 @@ On the dev machine:
 * The ToME code lives in `~/code/t-engine4/game/modules/tome/`
 * The DLC code lives in `~/code/t-engine4/game/addons/{tome-ashes-urhrok,tome-cults,tome-orcs,tome-possessors}`
     * DLC content should be treated as first-class, equivalent to the base game
+* Before building character-creation/modification features, read
+  `docs/character-model.md`: talent level vs mastery, level-up point grants,
+  birth descriptors, derived-stat formulas, and renderer integration traps.
+
+## Documentation rule
+
+Keep `docs/character-model.md` current. When you learn a non-obvious engine fact
+that cost time to discover, add one cited line there (file + symbol, not a full
+Lua excerpt). Do not leave it only in a chat, commit message, or code comment.
 
 ## Run
 

@@ -3,6 +3,16 @@
 A small REST API that keeps the ToME engine loaded in a LuaJIT worker and
 renders talent descriptions on demand.
 
+## Documentation
+
+- [`API.md`](API.md) — canonical character request schema.
+- [`docs/character-model.md`](docs/character-model.md) — engine map for
+  character building: talents, mastery, level-up points, derived stats.
+- [`docs/parallelism.md`](docs/parallelism.md) — planned worker pool and
+  per-request state rules.
+- [`docs/player-characters-api.md`](docs/player-characters-api.md) — te4.org
+  character listing service.
+
 ## Codespace setup
 
 From this checkout on the host:
@@ -91,58 +101,18 @@ curl -X POST localhost:8000/vault \
 ### Character vault import
 
 `GET /vault?url=...` and `POST /vault` parse a public te4.org character
-sheet. The response contains `player` and `derived` objects in the same shape
-as a `POST /talents` request, plus character metadata and parser warnings:
+sheet. The response contains `player` and `derived` objects ready for a
+character request, plus `character`, `addons`, `talents`,
+`talent_categories`, and parser warnings.
 
-```json
-{
-  "url": "https://te4.org/characters/369201/tome/557d72bc-495b-40d3-99df-549c70d55a15",
-  "character": {"level": 13, "race": "Doomelf", "class": "Wyrmic"},
-  "addons": ["..."],
-  "talents": [
-    {
-      "name": "Fire Breath",
-      "id": "T_FIRE_BREATH",
-      "ids": ["T_FIRE_BREATH"],
-      "category": "Wild-gift / Fire drake aspect",
-      "section": "Class Talents",
-      "source": "class",
-      "raw_level": 2,
-      "effective_level": 2.0,
-      "mastery": 1.3
-    }
-  ],
-  "talent_categories": [
-    {
-      "name": "Wild-gift / Fire drake aspect",
-      "section": "Class Talents",
-      "source": "class",
-      "mastery": 1.3
-    }
-  ],
-  "player": {"level": 13, "stats": {"str": 19}},
-  "derived": {"spellpower": 22, "mindpower": 41},
-  "warnings": []
-}
-```
+Only canonical `https://te4.org/characters/<user>/tome/<uuid>` URLs are
+accepted. The parser is deliberately lossy: equipment, training bonuses, and
+some derived values are not on the sheet, so imported numbers are
+best-effort. Equipped-item physical power is folded into `player.combat_dam`.
+Ambiguous talent names keep every candidate in `ids` and leave `id` as
+`null`; unknown addon sections are skipped and reported in `warnings`.
 
-Only `https://te4.org/characters/<user>/tome/<uuid>` URLs are accepted.
-Equipped-item physical power is summed into `player.combat_dam` and used to
-approximate `derived.physicalpower` from Strength. Values from addon-specific
-sections that the talent API does not understand are skipped and reported in
-`warnings`; they do not make the import fail.
-
-`talents` contains parsed class/generic talent names, raw points, effective
-tooltip level, category, and mastery. IDs come from
-`backend/talent_names.json`; ambiguous names keep all candidates in `ids` and
-leave `id` as `null`.
-
-See [`API.md`](API.md#character-vault-import) for the full response shape and
-error statuses.
-
-`mastery` defaults to `1.3`; valid values are `0.8`, `1.0`, `1.1`, `1.2`,
-`1.3`, and `1.5`. Rendered descriptions are cached in the Lua worker after the
-first request.
+Full response shape and error statuses: [`API.md`](API.md#character-vault-import).
 
 ### Player character listing service
 
@@ -174,91 +144,35 @@ listing. Pass `character_vault_link` to `POST /vault` to parse the entry.
 
 ### Character-aware rendering
 
-`POST /talents/{id}` takes a character context and renders one exact variant
-instead of the usual `1-5` talent-level ranges:
-
-```json
-{
-  "mastery": 1.3,
-  "effective_level": 5,
-  "raw_level": 5,
-  "player": {
-    "level": 13,
-    "life": 436,
-    "max_life": 436,
-    "str": 19,
-    "dex": 13,
-    "mag": 20,
-    "wil": 39,
-    "cun": 22,
-    "con": 12,
-    "combat_physspeed": 1.0,
-    "combat_spellspeed": 1.0,
-    "combat_mindspeed": 1.0,
-    "resists": {"all": 3, "FIRE": 26},
-    "resists_cap": {"all": 70, "FIRE": 70},
-    "resists_pen": {"FIRE": 5},
-    "inc_damage": {"FIRE": 21},
-    "healing_factor": 1.019,
-    "size_category": 4
-  },
-  "derived": {
-    "spellpower": 22,
-    "mindpower": 41,
-    "physicalpower": 37,
-    "spell_crit": 7,
-    "mind_crit": 4,
-    "physical_crit": 11,
-    "attack": 41,
-    "physical_save": 21,
-    "spell_save": 23,
-    "mental_save": 23,
-    "armor": 69.2,
-    "armor_hardiness": 87.9,
-    "defense": 5,
-    "ranged_defense": 5,
-    "damage_increase": {"FIRE": 21}
-  }
-}
-```
-
-`player` holds raw `game.player` fields. `derived` holds final accessor
-outputs: values that already include stats, talents, equipment, caps, and
-aggregation. `derived` takes precedence per field; otherwise the engine
-computes from `player`; otherwise baseline defaults are used. Do not put
-final values such as `resists.FIRE` in `player` if they already include
-`resists.all`, or they will be counted twice.
-
-`effective_level` is the post-mastery/post-Adept level used by
-`getTalentLevel()`. `raw_level` is the points shown as `N/5`; send it when
-available. If only one is supplied, the other is synthesized. `mastery`
-defaults to `1.0` in character mode.
-
-Keys in `player` and `derived` may be nested or dotted, e.g.
-`"resists": {"FIRE": 26}` or `"resists.FIRE": 26`. Unknown fields are rejected
-with `400`. Values are numbers (booleans only for `forbid_arcane`).
-
-Batch requests share one character context and return one result per talent:
+`POST /talents/{id}` renders one exact variant instead of the usual `1-5`
+ranges; `POST /talents` does the same for a batch sharing one context:
 
 ```json
 {
   "player": {"level": 13, "str": 19, "mag": 20},
   "derived": {"spellpower": 22},
   "talents": [
-    {"id": "T_FLAME", "mastery": 1.3, "effective_level": 5, "raw_level": 5},
-    {"id": "T_FIRE_BREATH", "mastery": 1.3, "effective_level": 0, "raw_level": 0}
+    {"id": "T_FLAME", "mastery": 1.3, "raw_level": 5, "effective_level": 6.5}
   ]
 }
 ```
 
-```json
-{"results": [{"id": "T_FLAME", "ok": true, "talent": {"...": "..."}},
-             {"id": "T_NOPE", "ok": false, "error": "unknown talent: T_NOPE"}]}
-```
+`player` holds raw actor fields. `derived` holds final accessor outputs and
+wins per field; otherwise the engine computes from `player`. `effective_level`
+is post-mastery/post-Adept and `raw_level` is spent points; supply both for
+exact results. Keys may be nested or dotted (`"resists.FIRE"`). Unknown fields
+are rejected with `400`.
 
-Equipment is deferred. Talents that depend on weapon speed, weapon range, or
-shield block still use placeholder/default equipment, so those numbers can be
-approximate. See `PARALLELISM.md` for the planned worker-pool model.
+Equipment is deferred: weapon speed/range and shield-block dependent text use
+placeholders. See [`docs/character-model.md`](docs/character-model.md) for the
+engine model behind these fields and [`API.md`](API.md) for the full schema,
+bounds, and response shapes.
+
+### Legacy range rendering
+
+`GET /talents/{id}?mastery=...` keeps the static 1-5 range output. `mastery`
+defaults to `1.3`; valid values are `0.8`, `1.0`, `1.1`, `1.2`, `1.3`, and
+`1.5`. Descriptions are cached in the Lua worker after the first request.
 
 ## Architecture
 
