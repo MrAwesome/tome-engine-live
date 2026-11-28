@@ -50,9 +50,10 @@ There should be a "Browse" subtab under search, with sections for:
 
 ## Convenience
 
-There are several options that should be available easily from the search (subtab for "tweaks"/"quick changes"/something? no idea the right name).
+There are several options that should be available easily from the search (subtab for "tweaks"/"quick changes"/something? no idea the right name, no idea the right UI style. would love input.).
 
-Adept: Checkbox, should immediately learn/unlearn the Adept prodigy (note that passives have a bug with this, see the Adept Passive Fix addon: https://te4.org/games/addons/tome/adept_passive_fix )
+* Adept: Checkbox, should immediately learn/unlearn the Adept prodigy (note that passives have a bug with this, see the Adept Passive Fix addon: https://te4.org/games/addons/tome/adept_passive_fix )
+* Antimagic
 
 If the player knows `is: spell` talents, the Antimagic 
 
@@ -60,7 +61,7 @@ If the player knows `is: spell` talents, the Antimagic
 
 For any talent, there should be a 3-dot context menu offering: Learn (if not known), "Set Exact Effective TL", 
 
-If a talent is known, it should have prominent -/+ button for increasing/
+If a talent is known, 
 
 For any category, zzzzzzzzzzzz
 
@@ -69,6 +70,16 @@ For any category, zzzzzzzzzzzz
 We should keep talent descriptions/info in memory so that we can load search / talent page results very quickly without needing to reload from the server on every display change. (But any changes to any stat/talent/point/whatever that could potentially change description/etc values should trigger a reload.)
 
 Remember that changing talents can change player stats/attributes as well, so if anything changes, we need to re-fetch all of our player data from the engine. We can fetch in the background, so we don't need to slow down or blank the interface immediately on change.
+
+## Masteries
+
+When a new class is selected, we need to set the masteries for its categories to their correct values (e.g. Throwing Knives on Rogue vs. Marauder), and make any default point allocations (this part doesn't matter much, but on some characters there are mandatory talents like the first point in Solipsism on Solipsist)
+
+(When we import from the vault, just set the masteries / talent levels from there.)
+
+Individual talent effective mastery should be fixed by default, but we should allow users to set it precisely - what could the UI for that look like?
+
+We want to allow users to add a precise x.xx number (usually positive, can be negative) modifier 
 
 ## Other Concerns
 
@@ -94,23 +105,16 @@ We should cache: all presets, all presets with Adept applied, all basic race/cla
 
 Trying to leave the page without changes saved to your character should pop up a dialog (the usual browser dialog or our own?) asking if you want to leave / if you want to save changes to your character or not. (Should never happen on unnamed presets, or if the user has done minimal interaction like checking the Adept checkbox only, etc. If the user makes a lot of changes to a preset for some reason, maybe we could think about a "do you want to save this character" dialog for that too, but only if a significant amount of stat tweaking happened.)
 
-## Masteries
-
-When a new class is selected, we need to set the masteries for its categories to their correct values (e.g. Throwing Knives on Rogue vs. Marauder), and make any default point allocations (this part doesn't matter much, but on some characters there are mandatory talents like the first point in Solipsism on Solipsist)
-
-(When we import from the vault, just set the masteries / talent levels from there.)
-
-Individual talent effective mastery should be fixed by default, but we should allow users to set it precisely - what could the UI for that look like?
-
-We want to allow users to add a precise x.xx number (usually positive, can be negative) modifier 
-
 ## Future Functionality
 
-Someday I'd like to be able to do inventory/loadout management as well, where you can wear/remove items from your inventory and load/wear fixedarts and vanilla weapons/gear.
+* Someday I'd like to be able to do inventory/loadout management as well, where you can wear/remove items from your inventory and load/wear fixedarts and vanilla weapons/gear.
 
-Beyond that, being able to generate randarts like the "Random Object" flow in dev mode would be really nice.
+* Beyond that, being able to generate randarts like the "Random Object" flow in dev mode would be really nice.
 
-Would be nice if we could estimate the stats/points remaining available to a character and actually give the exact number remaining.
+* Would be nice if we could estimate the stats/points remaining available to a character and actually give the exact number remaining.
 
-We can pull in talent description clarification notes from the wiki, as many in-game talent descriptions are incorrect. (All the wiki text is available on the dev machine in `~/code/tome-wiki-updates/talents/*/page/`, but note that many wiki pages are very outdated, so we'd need to audit the notes for accuracy/relevance.)
-(We can also generate our own notes via analysis)
+* We can pull in talent description clarification notes from the wiki, as many in-game talent descriptions are incorrect. (All the wiki text is available on the dev machine in `~/code/tome-wiki-updates/talents/*/page/`, but note that many wiki pages are very outdated, so we'd need to audit the notes for accuracy/relevance.)
+    * (We can also generate our own notes via analysis)
+
+* I'd like to be able to display the race/class info like tometips does, but I'm worries about making the interface too cluttered with different tabs. Maybe a "Basic Info" tab somewhere? This can be a todo for later.
+
