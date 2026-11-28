@@ -50,6 +50,17 @@ STATIC_MIME_TYPES = {
 
 MAX_REQUEST_BYTES = 1 << 20
 MAX_BATCH_TALENTS = 200
+# Bounds for values that are forwarded to the permanently-loaded engine.  The
+# engine is Lua (double arithmetic), so finite-but-absurd numbers can overflow
+# formulas, produce gigantic output, or drive loops that assume a sane level.
+MAX_ABS_NUMBER = 1_000_000_000.0
+MAX_LEVEL = 1000
+MAX_TALENT_ID_LENGTH = 64
+MAX_TEXT_LENGTH = 100
+MAX_QUERY_LENGTH = 100
+MAX_LIST_LIMIT = 1000
+MAX_LIST_OFFSET = 1_000_000
+MAX_WORKER_LINE_BYTES = 16 * 1024 * 1024
 
 DAMAGE_TYPES = {
     "PHYSICAL", "ARCANE", "FIRE", "COLD", "LIGHTNING", "ACID",
@@ -137,13 +148,91 @@ def _as_mapping(value, path: str) -> dict:
 def _number(value, path: str) -> int | float:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise RequestError(f"{path} must be a number")
-    if not math.isfinite(float(value)):
+    try:
+        number = float(value)
+    except OverflowError as exc:
+        raise RequestError(
+            f"{path} must be within +/-{MAX_ABS_NUMBER:g}"
+        ) from exc
+    if not math.isfinite(number):
         raise RequestError(f"{path} must be finite")
+    if abs(number) > MAX_ABS_NUMBER:
+        raise RequestError(
+            f"{path} must be within +/-{MAX_ABS_NUMBER:g}"
+        )
     return value
 
 
 def _optional_number(value, path: str) -> int | float | None:
     return None if value is None else _number(value, path)
+
+
+def _bounded_text(value, path: str, max_length: int, *, allow_empty: bool = True) -> str:
+    if not isinstance(value, str):
+        raise RequestError(f"{path} must be a string")
+    if len(value) > max_length:
+        raise RequestError(f"{path} must be at most {max_length} characters")
+    if any(ord(char) < 0x20 or ord(char) == 0x7F for char in value):
+        raise RequestError(f"{path} must not contain control characters")
+    if not allow_empty and not value:
+        raise RequestError(f"{path} must be a non-empty string")
+    return value
+
+
+def _talent_id(value, path: str) -> str:
+    if not isinstance(value, str) or not value.strip():
+        raise RequestError(f"{path} must be a non-empty string")
+    return _bounded_text(
+        value.strip(), path, MAX_TALENT_ID_LENGTH, allow_empty=False
+    )
+
+
+def _query_value(query: dict, name: str) -> str | None:
+    values = query.get(name)
+    if not values:
+        return None
+    if len(values) > 1:
+        raise RequestError(f"{name} must be specified at most once")
+    return values[0]
+
+
+def _query_text(query: dict, name: str, max_length: int = MAX_QUERY_LENGTH) -> str | None:
+    raw = _query_value(query, name)
+    return None if raw is None else _bounded_text(raw, name, max_length)
+
+
+def _query_int(
+    query: dict,
+    name: str,
+    default: int | None,
+    minimum: int,
+    maximum: int,
+) -> int | None:
+    raw = _query_value(query, name)
+    if raw is None:
+        return default
+    text = _bounded_text(raw, name, 20)
+    try:
+        value = int(text)
+    except ValueError as exc:
+        raise RequestError(f"{name} must be an integer") from exc
+    if not minimum <= value <= maximum:
+        raise RequestError(f"{name} must be between {minimum} and {maximum}")
+    return value
+
+
+def _query_mastery(query: dict) -> int | float | None:
+    raw = _query_value(query, "mastery")
+    if raw is None:
+        return None
+    text = _bounded_text(raw, "mastery", 32)
+    try:
+        value = _number(float(text), "mastery")
+    except ValueError as exc:
+        raise RequestError("mastery must be a number") from exc
+    if value <= 0 or value > 10:
+        raise RequestError("mastery must be greater than 0 and at most 10")
+    return value
 
 
 def _expand_dotted(mapping: dict, path: str) -> dict:
@@ -208,9 +297,7 @@ def _descriptor_table(value, path: str) -> dict:
     for key, val in raw.items():
         if key not in PLAYER_DESCRIPTOR_FIELDS:
             raise RequestError(f"{path}.{key} is not a known descriptor field")
-        if not isinstance(val, str):
-            raise RequestError(f"{path}.{key} must be a string")
-        out[key] = val
+        out[key] = _bounded_text(val, f"{path}.{key}", MAX_TEXT_LENGTH)
     return out
 
 
@@ -225,15 +312,16 @@ def _normalize_player(value) -> dict:
         if key in PLAYER_STAT_FIELDS:
             out.setdefault("stats", {})[key] = _number(val, f"player.{key}")
         elif key in PLAYER_SCALAR_FIELDS:
-            out[key] = _number(val, f"player.{key}")
+            value = _number(val, f"player.{key}")
+            if key == "level" and not 0 <= value <= MAX_LEVEL:
+                raise RequestError(f"player.level must be between 0 and {MAX_LEVEL}")
+            out[key] = value
         elif key in PLAYER_BOOL_FIELDS:
             if not isinstance(val, bool):
                 raise RequestError(f"player.{key} must be a boolean")
             out[key] = val
         elif key in PLAYER_STRING_FIELDS:
-            if not isinstance(val, str):
-                raise RequestError(f"player.{key} must be a string")
-            out[key] = val
+            out[key] = _bounded_text(val, f"player.{key}", MAX_TEXT_LENGTH)
         elif key in PLAYER_DAMAGE_TABLES:
             out[key] = _damage_table(val, f"player.{key}")
         elif key in PLAYER_STAT_TABLES:
@@ -276,8 +364,7 @@ def _talent_options(item: dict, defaults: dict, path: str, adept: bool = False) 
         raise RequestError(f"unknown {path} field(s): " + ", ".join(sorted(unknown)))
 
     talent_id = item.get("id", item.get("talent"))
-    if not isinstance(talent_id, str) or not talent_id.strip():
-        raise RequestError(f"{path}.id must be a non-empty string")
+    talent_id = _talent_id(talent_id, f"{path}.id")
 
     mastery = _optional_number(item.get("mastery", defaults.get("mastery")), f"{path}.mastery")
     if mastery is None:
@@ -551,6 +638,11 @@ class LineReader:
                     return line.decode("utf-8", errors="replace")
                 return ""
             self.buf += chunk
+            if len(self.buf) > MAX_WORKER_LINE_BYTES:
+                self.buf = b""
+                raise RuntimeError(
+                    f"Lua worker response exceeded {MAX_WORKER_LINE_BYTES} bytes"
+                )
         line, self.buf = self.buf.split(b"\n", 1)
         return line.decode("utf-8", errors="replace")
 
@@ -692,6 +784,8 @@ class ApiHandler(BaseHTTPRequestHandler):
             raise RequestError("request body was truncated")
         try:
             payload = json.loads(data.decode("utf-8"))
+        except RecursionError as exc:
+            raise RequestError("JSON body is nested too deeply") from exc
         except (UnicodeDecodeError, json.JSONDecodeError) as exc:
             raise RequestError(f"invalid JSON body: {exc}") from exc
         return _as_mapping(payload, "request body")
@@ -856,24 +950,22 @@ class ApiHandler(BaseHTTPRequestHandler):
                 self.send_json(HTTPStatus.OK, listing.to_dict())
             elif path == "/talents":
                 payload = {"op": "list"}
-                if query.get("q"):
-                    payload["q"] = query["q"][0]
-                if query.get("type"):
-                    payload["type"] = query["type"][0]
+                q = _query_text(query, "q")
+                type_prefix = _query_text(query, "type")
+                if q:
+                    payload["q"] = q
+                if type_prefix:
+                    payload["type"] = type_prefix
                 response = self.worker.request(payload)
                 if not response.get("ok"):
                     raise RuntimeError(response.get("error", "worker error"))
                 talents = response.get("talents", [])
 
-                try:
-                    offset = max(0, int(query.get("offset", ["0"])[0]))
-                    limit = int(query["limit"][0]) if query.get("limit") else None
-                except ValueError:
-                    self.send_json(HTTPStatus.BAD_REQUEST, {"error": "offset and limit must be integers"})
-                    return
+                offset = _query_int(query, "offset", 0, 0, MAX_LIST_OFFSET)
+                limit = _query_int(query, "limit", None, 0, MAX_LIST_LIMIT)
                 total = len(talents)
                 if limit is not None:
-                    talents = talents[offset : offset + max(0, limit)]
+                    talents = talents[offset : offset + limit]
                 else:
                     talents = talents[offset:]
                 self.send_json(
@@ -881,8 +973,10 @@ class ApiHandler(BaseHTTPRequestHandler):
                     {"count": len(talents), "total": total, "offset": offset, "talents": talents},
                 )
             elif path.startswith("/talents/"):
-                talent_id = unquote(path[len("/talents/") :])
-                mastery = query.get("mastery", [None])[0]
+                talent_id = _talent_id(
+                    unquote(path[len("/talents/") :]), "talent id"
+                )
+                mastery = _query_mastery(query)
                 response = self.worker.request(
                     {"op": "describe", "id": talent_id, "mastery": mastery}
                 )

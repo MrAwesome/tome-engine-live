@@ -227,6 +227,16 @@ talents.
 - Unknown fields are rejected with `400`. The error names the offending fields.
 - Numeric fields must be finite JSON numbers. Booleans and numeric strings are
   rejected.
+- Numeric values forwarded to the engine are limited to `+/-1,000,000,000`.
+  `player.level` is limited to `0`–`1000`.
+- Text fields are limited to 100 characters and may not contain control
+  characters. Talent IDs are limited to 64 characters.
+- JSON bodies nested too deeply are rejected with `400` instead of risking a
+  parser recursion failure.
+- `GET /talents` accepts `q` and `type` up to 100 characters, `offset` from `0`
+  to `1,000,000`, and `limit` from `0` to `1000`.
+- `GET /talents/{id}` accepts a numeric `mastery` greater than `0` and at most
+  `10`; the legacy renderer still only serves its fixed mastery set.
 - `player` and `derived` are optional and default to `{}`.
 - `player` and `derived` keys may be nested or dotted. Dotted keys support
   exactly one dot:
@@ -509,7 +519,7 @@ Each `results[]` entry is one of:
 
 | Status | Cause |
 | --- | --- |
-| `400` | Invalid JSON, body not an object, unknown field, wrong type, bad damage type, invalid level/mastery, empty `talents`. |
+| `400` | Invalid JSON, body not an object, unknown field, wrong type, bad damage type, invalid level/mastery, empty `talents`, or a value outside the documented bounds. |
 | `404` | `POST /talents/{id}` named an unknown talent. |
 | `413` | Body over 1 MiB or more than 200 batch talents. |
 | `504` | Lua worker timed out. |
