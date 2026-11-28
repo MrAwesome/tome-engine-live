@@ -31,7 +31,7 @@ LISTING_HTML = """
 <tbody>
  <tr class="odd"><td><a href="/characters/369201/tome/557d72bc-495b-40d3-99df-549c70d55a15">Debuffy the level 13 Doomelf Wyrmic</a></td><td>tome</td><td>10 hours 23 min ago</td> </tr>
  <tr class="even"><td><a href="/characters/369201/tome/e75aee68-fc81-4ea2-a243-30bb928dc436" style="color:#FF0000">Daella the level 13 Ogre Archmage</a></td><td>tome</td><td>1 day 1 hour ago</td> </tr>
- <tr class="odd"><td><a href="/characters/369201/tome/1f341b53-8040-4cd7-b19d-7b8fcb8c5cdc">Orvar &amp; friends the level 5 Cornac Archer</a></td><td>tome</td><td>2 days 2 hours ago</td> </tr>
+ <tr class="odd"><td><a href="/characters/369201/tome/1f341b53-8040-4cd7-b19d-7b8fcb8c5cdc" style="color:#00FF00">Orvar &amp; friends the level 5 Cornac Archer</a></td><td>tome</td><td>2 days 2 hours ago</td> </tr>
  <tr class="even"><td>not a character</td><td>tome</td><td>now</td> </tr>
 </tbody>
 </table>
@@ -113,11 +113,15 @@ class ListingTests(unittest.TestCase):
         self.assertEqual(entries[0].game, "tome")
         self.assertEqual(entries[0].last_updated, "10 hours 23 min ago")
         self.assertFalse(entries[0].is_dead)
+        self.assertFalse(entries[0].is_winner)
         self.assertTrue(entries[1].is_dead)
+        self.assertFalse(entries[1].is_winner)
         self.assertEqual(
             entries[2].character_name,
             "Orvar & friends the level 5 Cornac Archer",
         )
+        self.assertFalse(entries[2].is_dead)
+        self.assertTrue(entries[2].is_winner)
         self.assertEqual(next_href, "/user/369201/characters?page=1")
 
     def test_ignores_non_character_rows_and_missing_next_link(self):
@@ -132,6 +136,14 @@ class ListingTests(unittest.TestCase):
         for style in ("", "color:#FFCC00", "color:#00FF00"):
             with self.subTest(style=style):
                 self.assertFalse(player_characters._is_red(style))
+
+    def test_winner_colour_heuristics(self):
+        for style in ("color:#00FF00", "color: #0f0", "COLOR: green", "color:rgb(0, 255, 0)"):
+            with self.subTest(style=style):
+                self.assertTrue(player_characters._is_green(style))
+        for style in ("", "color:#FFCC00", "color:#FF0000"):
+            with self.subTest(style=style):
+                self.assertFalse(player_characters._is_green(style))
 
 
 class ListCharactersTests(unittest.TestCase):
@@ -155,6 +167,8 @@ class ListCharactersTests(unittest.TestCase):
             result.characters[3].character_name,
             "UnlockDoomelf the level 39 Cornac Archmage",
         )
+        self.assertTrue(result.characters[2].is_winner)
+        self.assertIn("is_winner", result.characters[2].to_dict())
 
     def test_default_limit_is_ten(self):
         self.assertEqual(player_characters.DEFAULT_LIMIT, 10)

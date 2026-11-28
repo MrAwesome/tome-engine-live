@@ -134,13 +134,14 @@ curl 'localhost:8001/players/gleesus/characters?limit=10'
 ```
 
 Each entry contains `character_name`, `game`, `last_updated`,
-`character_vault_link`, and `is_dead`. The full response shape, field semantics,
-and error statuses are documented in
+`character_vault_link`, `is_dead`, and `is_winner`. The full response shape,
+field semantics, and error statuses are documented in
 [`docs/player-characters-api.md`](docs/player-characters-api.md).
 
 `character_name` is the full listing label, `last_updated` is te4.org's raw
-relative time, and `is_dead` is inferred from the red link colour on the
-listing. Pass `character_vault_link` to `POST /vault` to parse the entry.
+relative time, and `is_dead` / `is_winner` are inferred from the red and green
+link colours on the listing. Pass `character_vault_link` to `POST /vault` to
+parse the entry.
 
 ### Character-aware rendering
 

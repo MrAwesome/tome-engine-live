@@ -118,8 +118,9 @@ separate stdlib-only service for `GET /players/{username}/characters?limit=10`.
 - Resolves the username on `https://te4.org/users/<name>`, then scrapes
   `/user/<uid>/characters` and follows the site's next-page links.
 - Returns `character_name` (full listing label), `game`, `last_updated` (raw
-  relative site text), `character_vault_link`, and `is_dead` (red-link
-  heuristic). The vault link is accepted by `GET/POST /vault`.
+  relative site text), `character_vault_link`, `is_dead` (red-link
+  heuristic), and `is_winner` (green-link heuristic). The vault link is
+  accepted by `GET/POST /vault`.
 - Only the fixed `te4.org` host is fetched; redirects, response size, and
   timeout are bounded.
 - Tests: `backend/test_player_characters.py`.

@@ -79,14 +79,16 @@ Response:
       "game": "tome",
       "last_updated": "10 hours 37 min ago",
       "character_vault_link": "https://te4.org/characters/369201/tome/557d72bc-495b-40d3-99df-549c70d55a15",
-      "is_dead": false
+      "is_dead": false,
+      "is_winner": false
     },
     {
       "character_name": "Daella the level 13 Ogre Archmage",
       "game": "tome",
       "last_updated": "1 day 1 hour ago",
       "character_vault_link": "https://te4.org/characters/369201/tome/e75aee68-fc81-4ea2-a243-30bb928dc436",
-      "is_dead": true
+      "is_dead": true,
+      "is_winner": false
     }
   ]
 }
@@ -105,6 +107,7 @@ Fields:
 | `characters[].last_updated` | string | The raw relative time shown by te4.org, e.g. `10 hours 37 min ago`. It is not an absolute timestamp. |
 | `characters[].character_vault_link` | string | Absolute URL of the vault entry, accepted by the vault parser. |
 | `characters[].is_dead` | boolean | Best-effort inference from the red link colour te4.org uses for dead characters. `false` when the colour is absent or not red. |
+| `characters[].is_winner` | boolean | Best-effort inference from the green link colour te4.org uses for winning characters. `false` when the colour is absent or not green. |
 
 ## Errors
 
@@ -147,7 +150,8 @@ curl 'localhost:8000/vault?url=https%3A%2F%2Fte4.org%2Fcharacters%2F369201%2Ftom
   failures are reported as `502` rather than guessed at.
 - `last_updated` is relative and can only be interpreted relative to the time
   of the request. Use it for display and ordering, not as a stable timestamp.
-- `is_dead` is a visual heuristic. It is reliable for the current red
-  `#FF0000` link colour, but it is not an official flag.
+- `is_dead` and `is_winner` are visual heuristics. They are reliable for the
+  current red `#FF0000` and green `#00FF00` link colours, but they are not
+  official flags.
 - There is no authentication and no server-side cache. Do not use this service
   as a high-volume proxy for te4.org.

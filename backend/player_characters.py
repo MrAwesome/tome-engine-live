@@ -11,8 +11,9 @@ Only the fixed te4.org host is fetched.  Parsing uses the standard library HTML
 parser; page text is never evaluated or interpolated into anything executable.
 
 The listing exposes just enough data to choose a character vault entry:
-``character_name``, ``game``, ``last_updated``, ``character_vault_link``, and
-``is_dead``.  The vault parser in :mod:`vault` handles the entry itself.
+``character_name``, ``game``, ``last_updated``, ``character_vault_link``,
+``is_dead``, and ``is_winner``.  The vault parser in :mod:`vault` handles the
+entry itself.
 """
 
 from __future__ import annotations
@@ -75,6 +76,7 @@ class CharacterEntry:
     last_updated: str
     character_vault_link: str
     is_dead: bool
+    is_winner: bool
 
     def to_dict(self) -> dict:
         return {
@@ -83,6 +85,7 @@ class CharacterEntry:
             "last_updated": self.last_updated,
             "character_vault_link": self.character_vault_link,
             "is_dead": self.is_dead,
+            "is_winner": self.is_winner,
         }
 
 
@@ -407,24 +410,49 @@ def _character_link(href: str, base_url: str) -> tuple[str, str, str] | None:
     return link, match.group("game"), match.group("uid")
 
 
-def _is_red(style: str) -> bool:
-    """Best-effort detection of the red inline colour used for dead characters."""
+def _colour(style: str) -> tuple[int, int, int] | None:
+    """Return the inline ``color`` value as an RGB triple, if parseable."""
     match = re.search(r"(?:^|;)\s*color\s*:\s*([^;]+)", style, re.IGNORECASE)
     if not match:
-        return False
+        return None
     value = match.group(1).strip().casefold().replace(" ", "")
     if value in ("red", "#f00", "#ff0000", "rgb(255,0,0)"):
-        return True
+        return (255, 0, 0)
+    if value in ("green", "lime", "#0f0", "#00ff00", "rgb(0,255,0)"):
+        return (0, 255, 0)
 
     hex_match = re.fullmatch(r"#([0-9a-f]{3}|[0-9a-f]{6})", value)
-    if not hex_match:
+    if hex_match:
+        digits = hex_match.group(1)
+        if len(digits) == 3:
+            red, green, blue = (int(char * 2, 16) for char in digits)
+        else:
+            red, green, blue = (int(digits[index : index + 2], 16) for index in (0, 2, 4))
+        return red, green, blue
+
+    rgb_match = re.fullmatch(r"rgb\((\d{1,3}),(\d{1,3}),(\d{1,3})\)", value)
+    if not rgb_match:
+        return None
+    red, green, blue = (int(part) for part in rgb_match.groups())
+    return red, green, blue
+
+
+def _is_red(style: str) -> bool:
+    """Best-effort detection of the red inline colour used for dead characters."""
+    colour = _colour(style)
+    if colour is None:
         return False
-    digits = hex_match.group(1)
-    if len(digits) == 3:
-        red, green, blue = (int(char * 2, 16) for char in digits)
-    else:
-        red, green, blue = (int(digits[index : index + 2], 16) for index in (0, 2, 4))
+    red, green, blue = colour
     return red >= 180 and green <= 90 and blue <= 90
+
+
+def _is_green(style: str) -> bool:
+    """Best-effort detection of the green inline colour used for winners."""
+    colour = _colour(style)
+    if colour is None:
+        return False
+    red, green, blue = colour
+    return green >= 180 and red <= 90 and blue <= 90
 
 
 def _next_page_href(anchors: list[_Link]) -> str | None:
@@ -490,6 +518,7 @@ def parse_listing_html(
                 last_updated=updated_cell.text,
                 character_vault_link=vault_link,
                 is_dead=_is_red(link.style) or _is_red(name_cell.style),
+                is_winner=_is_green(link.style) or _is_green(name_cell.style),
             )
         )
 
