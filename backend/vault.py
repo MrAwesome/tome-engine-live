@@ -331,6 +331,44 @@ _DESCRIPTOR_FIELDS = {
     "sex": "sex",
 }
 
+# ``game/modules/tome/data/birth/races/undead.lua`` defines the Ghoul,
+# Skeleton and Lich subraces below the top-level Undead race.  The vault sheet
+# displays the subrace in its Race row, so this is a name-based best effort.
+_UNDEAD_SUBRACES = frozenset({"ghoul", "skeleton", "lich"})
+
+# The page title is ``<name> the level <N> <race> <class> by <user>``.  The
+# title container's user link is skipped while parsing, leaving a trailing
+# ``by`` that this expression removes.
+_RAW_LABEL_BY_RE = re.compile(r"\s+by\s*$", re.IGNORECASE)
+_RAW_LABEL_NAME_RE = re.compile(
+    r"^(?P<name>.+?)\s+the\s+level\s+[0-9]+\b",
+    re.IGNORECASE,
+)
+_TITLE_ELEMENT_RE = re.compile(
+    r"<title[^>]*>(?P<title>.*?)</title>",
+    re.IGNORECASE | re.DOTALL,
+)
+_TAG_RE = re.compile(r"<[^>]+>")
+
+
+def _raw_label_from_title(
+    title: str, *, strip_author: bool = False
+) -> tuple[str | None, str | None]:
+    """Return ``(name, raw_label)`` from a page title or title heading."""
+    value = _display_name(_TAG_RE.sub(" ", title))
+    # A browser ``<title>`` appends the site name after a pipe.
+    value = value.split("|", 1)[0].strip()
+    if strip_author:
+        # The full ``<title>`` has ``by <user>``; the title-container heading
+        # has only a trailing ``by`` because its user link was skipped.
+        value = re.sub(r"\s+by\s+.*$", "", value, flags=re.IGNORECASE).strip()
+    raw_label = _RAW_LABEL_BY_RE.sub("", value)
+    if not raw_label:
+        return None, None
+    match = _RAW_LABEL_NAME_RE.match(raw_label)
+    name = match.group("name").strip() if match else raw_label
+    return (name or None), raw_label
+
 
 class VaultError(ValueError):
     """A vault import error with an HTTP status suitable for the API."""
@@ -370,10 +408,57 @@ class VaultSheet:
     sections: list[tuple[str, list[list[Cell]]]] = field(default_factory=list, repr=False)
     talents: list[dict] = field(default_factory=list)
     talent_categories: list[dict] = field(default_factory=list)
+    # Parsed display metadata and the canonical CharacterDoc ``base`` seed.
+    name: str | None = None
+    raw_label: str | None = None
+    undead: bool | None = None
+    antimagic_adept: bool | None = None
+    base: dict = field(default_factory=dict)
 
     def to_talent_request(self) -> dict:
         """Return the part of a talent request this parser can populate."""
         return {"player": self.player, "derived": self.derived}
+
+    def character_fields(self) -> dict:
+        """Return the enriched ``/vault`` character fields that are known."""
+        fields = {
+            "name": self.name,
+            "raw_label": self.raw_label,
+            "undead": self.undead,
+            "antimagic_adept": self.antimagic_adept,
+        }
+        return {key: value for key, value in fields.items() if value is not None}
+
+    def to_response(self) -> dict:
+        """Build the complete ``/vault`` response for this sheet."""
+        descriptor = self.descriptor
+        metadata = self.metadata
+        character = {
+            "level": self.player.get("level"),
+            "size_category": self.player.get("size_category"),
+            "race": descriptor.get("subrace"),
+            "class": descriptor.get("subclass"),
+            "campaign": descriptor.get("world"),
+            "difficulty": descriptor.get("difficulty"),
+            "permadeath": descriptor.get("permadeath"),
+            "sex": descriptor.get("sex"),
+            "game": metadata.get("game"),
+            "game_version": metadata.get("game_version"),
+            "mode": metadata.get("mode"),
+        }
+        character = {key: value for key, value in character.items() if value is not None}
+        character.update(self.character_fields())
+        return {
+            "url": self.url,
+            "character": character,
+            "addons": self.addons,
+            "player": self.player,
+            "derived": self.derived,
+            "base": self.base,
+            "talents": self.talents,
+            "talent_categories": self.talent_categories,
+            "warnings": self.warnings,
+        }
 
 
 def parse_vault_url(raw: object) -> VaultURL:
@@ -692,10 +777,24 @@ class _SheetParser(HTMLParser):
         self._item_div_stack: list[bool] = []
         self._item_tooltip_depth = 0
         self._table_depth = 0
+        self.title = ""
+        self._title_parts: list[str] | None = None
+        self._title_depth = 0
+        self._title_link_depth = 0
 
     def handle_starttag(self, tag: str, attrs) -> None:  # noqa: ANN001
         tag = tag.casefold()
         attr_map = {key.casefold(): (value or "") for key, value in attrs}
+
+        if self._title_parts is not None:
+            if tag == "div":
+                self._title_depth += 1
+            elif tag == "a":
+                self._title_link_depth += 1
+        elif tag == "div" and attr_map.get("id") == "title-container":
+            self._title_parts = []
+            self._title_depth = 1
+            self._title_link_depth = 0
 
         if tag == "div":
             classes = attr_map.get("class", "").split()
@@ -744,6 +843,16 @@ class _SheetParser(HTMLParser):
 
     def handle_endtag(self, tag: str) -> None:
         tag = tag.casefold()
+        if self._title_parts is not None:
+            if tag == "a":
+                self._title_link_depth = max(0, self._title_link_depth - 1)
+            elif tag == "div":
+                self._title_depth -= 1
+                if self._title_depth <= 0:
+                    self.title = _text(self._title_parts)
+                    self._title_parts = None
+                    self._title_depth = 0
+                    self._title_link_depth = 0
         if tag == "h4" and self._heading_parts is not None:
             self._heading = _text(self._heading_parts)
             self._heading_parts = None
@@ -809,6 +918,8 @@ class _SheetParser(HTMLParser):
                 self._item_tooltip_depth = 0
 
     def handle_data(self, data: str) -> None:
+        if self._title_parts is not None and self._title_link_depth == 0:
+            self._title_parts.append(data)
         if self._heading_parts is not None:
             self._heading_parts.append(data)
         if self._cell_parts is not None:
@@ -886,6 +997,7 @@ def _extract_talents(
         section = heading
         source = _talent_section_source(heading)
         category: str | None = None
+        category_entry: dict | None = None
         mastery: int | float | None = None
 
         for row in rows:
@@ -903,14 +1015,15 @@ def _extract_talents(
                 if category_name and category_mastery is not None:
                     category = category_name
                     mastery = category_mastery
-                    categories.append(
-                        {
-                            "name": category,
-                            "section": section,
-                            "source": source,
-                            "mastery": mastery,
-                        }
-                    )
+                    category_entry = {
+                        "name": category,
+                        "known": True,
+                        "section": section,
+                        "source": source,
+                        "mastery": mastery,
+                        "talents": [],
+                    }
+                    categories.append(category_entry)
                 elif category_name or points_text:
                     warn(
                         "ignored malformed talent category row in "
@@ -930,10 +1043,11 @@ def _extract_talents(
                 warn(f"could not read talent level for {name!r}")
 
             candidate_ids = sorted(name_index.get(_label(name), ()))
+            talent_id = candidate_ids[0] if len(candidate_ids) == 1 else None
             talents.append(
                 {
                     "name": name,
-                    "id": candidate_ids[0] if len(candidate_ids) == 1 else None,
+                    "id": talent_id,
                     "ids": candidate_ids,
                     "category": category,
                     "section": section,
@@ -943,8 +1057,68 @@ def _extract_talents(
                     "mastery": mastery,
                 }
             )
+            if category_entry is not None:
+                category_entry["talents"].append(
+                    {
+                        "name": name,
+                        "id": talent_id,
+                        "raw_level": raw_level,
+                        "effective_level": _effective_talent_level(cell),
+                    }
+                )
 
     return talents, categories
+
+
+def _has_antimagic_adept(talents: Iterable[dict]) -> bool:
+    """Best-effort check for the quest-granted Antimagic Adept passive."""
+    for talent in talents:
+        if talent.get("id") == "T_ANTIMAGIC_ADEPT":
+            return True
+        name = talent.get("name")
+        if isinstance(name, str) and _label(name) == _label("Antimagic Adept"):
+            return True
+    return False
+
+
+def _base_fields(
+    talents: Iterable[dict],
+    categories: Iterable[dict],
+    stats: dict | None = None,
+) -> dict:
+    """Build the imported CharacterDoc ``base`` seed from parsed vault rows.
+
+    Vault data is lossy: equipment and training are already folded into the
+    displayed stats and are not re-imported as separate item state.  Mastery is
+    copied verbatim; the builder must not recompute or correct it.
+    """
+    talents_base: dict[str, int | float] = {}
+    for talent in talents:
+        talent_id = talent.get("id")
+        raw_level = talent.get("raw_level")
+        if not isinstance(talent_id, str) or not talent_id:
+            continue
+        if not isinstance(raw_level, (int, float)) or raw_level <= 0:
+            continue
+        talents_base[talent_id] = raw_level
+
+    categories_base: dict[str, dict] = {}
+    for category in categories:
+        name = category.get("name")
+        if not isinstance(name, str) or not name:
+            continue
+        categories_base[name] = {
+            "known": bool(category.get("known", True)),
+            "mastery": category.get("mastery"),
+        }
+
+    return {
+        "stats": dict(stats or {}),
+        "inc_stats": {},
+        "talents": talents_base,
+        "talents_types": categories_base,
+        "permanent_items": [],
+    }
 
 
 def parse_vault_html(html_text: str, *, url: str = "") -> VaultSheet:
@@ -970,6 +1144,17 @@ def parse_vault_html(html_text: str, *, url: str = "") -> VaultSheet:
             "vault page did not contain a character sheet",
             HTTPStatus.BAD_GATEWAY,
         )
+
+    title_text = parser.title
+    if not title_text:
+        match = _TITLE_ELEMENT_RE.search(html_text)
+        if match:
+            title_text = match.group("title")
+    name, raw_label = (
+        _raw_label_from_title(title_text, strip_author=True)
+        if title_text
+        else (None, None)
+    )
 
     player: dict = {}
     derived: dict = {}
@@ -1251,6 +1436,15 @@ def parse_vault_html(html_text: str, *, url: str = "") -> VaultSheet:
     # Talents are a separate pass over the retained section rows.
     talents, talent_categories = _extract_talents(sections, warn)
 
+    subrace = descriptor.get("subrace")
+    undead = (
+        str(subrace).casefold() in _UNDEAD_SUBRACES
+        if isinstance(subrace, str) and subrace
+        else None
+    )
+    antimagic_adept = _has_antimagic_adept(talents)
+    base = _base_fields(talents, talent_categories, player.get("stats"))
+
     # Empty containers are noise in API responses.
     for mapping_name in ("player", "derived"):
         mapping = player if mapping_name == "player" else derived
@@ -1268,6 +1462,11 @@ def parse_vault_html(html_text: str, *, url: str = "") -> VaultSheet:
         talents=talents,
         talent_categories=talent_categories,
         sections=sections,
+        name=name,
+        raw_label=raw_label,
+        undead=undead,
+        antimagic_adept=antimagic_adept,
+        base=base,
     )
 
 

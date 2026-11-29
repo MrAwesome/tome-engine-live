@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import json
 import sys
 import unittest
 from pathlib import Path
@@ -13,9 +14,18 @@ sys.path.insert(0, str(BACKEND_DIR))
 import server  # noqa: E402
 import vault  # noqa: E402
 
+FIXTURES_DIR = BACKEND_DIR / "fixtures"
+VAULT_EXAMPLE_PATH = FIXTURES_DIR / "vault-example.json"
+VAULT_EXAMPLE_URL = (
+    "https://te4.org/characters/369201/tome/"
+    "557d72bc-495b-40d3-99df-549c70d55a15"
+)
+
 
 SAMPLE_HTML = """
 <html><body>
+<div id="title-container"><h2>Debuffy the level 13 Doomelf Wyrmic by
+<a href="/users/gleesus">Gleesus</a></h2></div>
 <div class="charsheet">
 <h4>Character</h4>
 <table>
@@ -230,6 +240,81 @@ class VaultParserTests(unittest.TestCase):
         self.assertEqual(self.sheet.metadata["game_version"], "1.7.6")
         self.assertEqual(self.sheet.addons, ["Test Addon 1.2.3"])
 
+    def test_title_yields_bare_name_and_raw_label(self):
+        self.assertEqual(self.sheet.name, "Debuffy")
+        self.assertEqual(
+            self.sheet.raw_label,
+            "Debuffy the level 13 Doomelf Wyrmic",
+        )
+        self.assertFalse(self.sheet.undead)
+        self.assertFalse(self.sheet.antimagic_adept)
+
+    def test_browser_title_is_the_raw_label_fallback(self):
+        sheet = vault.parse_vault_html(
+            """
+            <html><head>
+            <title>Bluff the level 38 Cornac Rogue by Gleesus | Tales of Maj'Eyal</title>
+            </head><body>
+            <div class="charsheet"><h4>Character</h4><table>
+            <tr><td>Race</td><td>Cornac</td></tr>
+            <tr><td>Class</td><td>Rogue</td></tr>
+            </table></div></body></html>
+            """
+        )
+        self.assertEqual(sheet.name, "Bluff")
+        self.assertEqual(sheet.raw_label, "Bluff the level 38 Cornac Rogue")
+        self.assertFalse(sheet.undead)
+
+    def test_undead_is_best_effort_from_the_race_subrace(self):
+        sheet = vault.parse_vault_html(
+            """
+            <div class="charsheet"><h4>Character</h4><table>
+            <tr><td>Race</td><td>Skeleton</td></tr>
+            <tr><td>Class</td><td>Archmage</td></tr>
+            </table></div>
+            """
+        )
+        self.assertTrue(sheet.undead)
+
+    def test_antimagic_adept_is_detected_from_the_talent_row(self):
+        sheet = vault.parse_vault_html(
+            """
+            <div class="charsheet"><h4>Generic Talents</h4><table>
+            <tr><td><strong>Wild-gift / Other</strong></td><td>1.00</td></tr>
+            <tr><td><ul><li class='qtip-link'><div class='qtip-tooltip'>
+            Antimagic Adept<br />Effective talent level: 1.0<br />
+            Description: Mana Clash removes sustains.<br />
+            </div>Antimagic Adept</li></ul></td><td>1/1</td></tr>
+            </table></div>
+            """
+        )
+        self.assertTrue(sheet.antimagic_adept)
+
+    def test_base_contains_canonical_characterdoc_seed_fields(self):
+        self.assertEqual(
+            self.sheet.base,
+            {
+                "stats": {
+                    "str": 19,
+                    "dex": 13.5,
+                    "con": 12,
+                    "mag": 20,
+                    "wil": 39,
+                    "cun": 22,
+                },
+                "inc_stats": {},
+                "talents": {
+                    "T_FIRE_BREATH": 2,
+                    "T_THICK_SKIN": 3,
+                },
+                "talents_types": {
+                    "Wild-gift / Fire drake aspect": {"known": True, "mastery": 1.3},
+                    "Technique / Combat training": {"known": True, "mastery": 1.1},
+                },
+                "permanent_items": [],
+            },
+        )
+
     def test_stats_resources_and_speeds(self):
         self.assertEqual(
             self.sheet.player["stats"],
@@ -324,15 +409,45 @@ class VaultParserTests(unittest.TestCase):
             [
                 {
                     "name": "Wild-gift / Fire drake aspect",
+                    "known": True,
                     "section": "Class Talents",
                     "source": "class",
                     "mastery": 1.3,
+                    "talents": [
+                        {
+                            "name": "Fire Breath",
+                            "id": "T_FIRE_BREATH",
+                            "raw_level": 2,
+                            "effective_level": 2.0,
+                        },
+                        {
+                            "name": "Stunning Blow",
+                            "id": None,
+                            "raw_level": 0,
+                            "effective_level": 0.0,
+                        },
+                        {
+                            "name": "Unresolved Mystery",
+                            "id": None,
+                            "raw_level": 1,
+                            "effective_level": 1.0,
+                        },
+                    ],
                 },
                 {
                     "name": "Technique / Combat training",
+                    "known": True,
                     "section": "Generic Talents",
                     "source": "generic",
                     "mastery": 1.1,
+                    "talents": [
+                        {
+                            "name": "Thick Skin",
+                            "id": "T_THICK_SKIN",
+                            "raw_level": 3,
+                            "effective_level": 3.5,
+                        }
+                    ],
                 },
             ],
         )
@@ -427,6 +542,36 @@ class VaultResponseTests(unittest.TestCase):
             "Wild-gift / Fire drake aspect",
         )
         self.assertIn("warnings", response)
+
+    def test_response_builder_adds_enriched_fields(self):
+        sheet = vault.parse_vault_html(SAMPLE_HTML, url=VAULT_EXAMPLE_URL)
+        response = sheet.to_response()
+        self.assertEqual(response["character"]["name"], "Debuffy")
+        self.assertEqual(
+            response["character"]["raw_label"],
+            "Debuffy the level 13 Doomelf Wyrmic",
+        )
+        self.assertFalse(response["character"]["undead"])
+        self.assertFalse(response["character"]["antimagic_adept"])
+        self.assertEqual(response["base"]["talents"]["T_FIRE_BREATH"], 2)
+        self.assertTrue(response["talent_categories"][0]["known"])
+        self.assertEqual(
+            response["talent_categories"][0]["talents"][0]["id"],
+            "T_FIRE_BREATH",
+        )
+
+        # The existing response keys must keep their current values.
+        legacy = server._vault_response(sheet)
+        for key in ("url", "addons", "player", "derived", "talents",
+                    "talent_categories", "warnings"):
+            self.assertEqual(response[key], legacy[key])
+        for key, value in legacy["character"].items():
+            self.assertEqual(response["character"][key], value)
+
+    def test_checked_in_fixture_matches_the_parser(self):
+        fixture = json.loads(VAULT_EXAMPLE_PATH.read_text(encoding="utf-8"))
+        sheet = vault.parse_vault_html(SAMPLE_HTML, url=VAULT_EXAMPLE_URL)
+        self.assertEqual(fixture, sheet.to_response())
 
 
 if __name__ == "__main__":
