@@ -316,6 +316,8 @@ are integrated; that avoids measuring performance of a moving target.
   non-empty; invalid campaign returns 400
 - Context: S/M; precompute name pools, do not reimplement the generator at
   request time
+- Status: done 2026-11-29 (GET /builder/random-character wired; 87 backend
+  tests; merged)
 
 ## T1.6 — Frontend shell, router, design tokens
 

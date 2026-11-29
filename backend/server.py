@@ -23,6 +23,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlparse
 
 from builder_catalog import CatalogService
+from builder_random import handle_random_character
 from player_characters import (
     DEFAULT_LIMIT as DEFAULT_CHARACTER_LIMIT,
     DEFAULT_TIMEOUT as DEFAULT_CHARACTER_TIMEOUT,
@@ -879,6 +880,16 @@ class ApiHandler(BaseHTTPRequestHandler):
         query = parse_qs(parsed.query)
 
         try:
+            if path == "/builder/random-character":
+                unknown = set(query) - {"campaign"}
+                if unknown:
+                    raise RequestError(
+                        "unknown query parameter(s): " + ", ".join(sorted(unknown))
+                    )
+                status, body = handle_random_character(query)
+                self.send_json(status, body)
+                return
+
             if path == "/builder/catalog":
                 result = self.server.catalog.get(  # type: ignore[attr-defined]
                     if_none_match=self.headers.get("If-None-Match")
