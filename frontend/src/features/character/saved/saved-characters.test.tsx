@@ -1,0 +1,130 @@
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+
+import type { CharacterSummary } from "../../../db/index";
+import { SavedCharacters } from "./saved-characters";
+
+const CREATED_AT = "2026-11-29T12:00:00.000Z";
+
+function summary(
+  overrides: Partial<CharacterSummary> = {},
+): CharacterSummary {
+  return {
+    id: "vault-hero",
+    name: "Vault Hero",
+    origin: "vault",
+    level: 13,
+    schema: 1,
+    createdAt: CREATED_AT,
+    updatedAt: CREATED_AT,
+    ...overrides,
+  };
+}
+
+describe("SavedCharacters", () => {
+  it("reloads the list on refresh so a newly saved character appears", async () => {
+    const second = summary({
+      id: "second-hero",
+      name: "Second Hero",
+      updatedAt: "2026-11-29T12:30:00.000Z",
+    });
+    const list = vi
+      .fn<() => Promise<CharacterSummary[]>>()
+      .mockResolvedValueOnce([summary()])
+      .mockResolvedValueOnce([summary(), second]);
+
+    render(<SavedCharacters list={list} />);
+
+    expect(await screen.findByText("Vault Hero")).toBeInTheDocument();
+    expect(screen.queryByText("Second Hero")).not.toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Refresh saved characters" }),
+    );
+
+    expect(await screen.findByText("Second Hero")).toBeInTheDocument();
+    expect(list).toHaveBeenCalledTimes(2);
+  });
+
+  it("requires confirmation before resetting a vault import", async () => {
+    const list = vi
+      .fn<() => Promise<CharacterSummary[]>>()
+      .mockResolvedValue([summary()]);
+    const onResetToVault = vi
+      .fn<(id: string) => Promise<void>>()
+      .mockResolvedValue(undefined);
+
+    render(
+      <SavedCharacters list={list} onResetToVault={onResetToVault} />,
+    );
+
+    await screen.findByText("Vault Hero");
+    fireEvent.click(
+      screen.getByRole("button", { name: "Reset to vault for Vault Hero" }),
+    );
+
+    expect(onResetToVault).not.toHaveBeenCalled();
+    expect(
+      screen.getByRole("group", {
+        name: "Confirm reset to vault for Vault Hero",
+      }),
+    ).toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Confirm reset to vault for Vault Hero",
+      }),
+    );
+
+    await waitFor(() =>
+      expect(onResetToVault).toHaveBeenCalledWith("vault-hero"),
+    );
+    await waitFor(() => expect(list).toHaveBeenCalledTimes(2));
+  });
+
+  it("requires confirmation before endgamifying", async () => {
+    const list = vi
+      .fn<() => Promise<CharacterSummary[]>>()
+      .mockResolvedValue([summary()]);
+    const onEndgamify = vi
+      .fn<(id: string) => Promise<void>>()
+      .mockResolvedValue(undefined);
+
+    render(<SavedCharacters list={list} onEndgamify={onEndgamify} />);
+
+    await screen.findByText("Vault Hero");
+    fireEvent.click(
+      screen.getByRole("button", { name: "Endgamify for Vault Hero" }),
+    );
+
+    expect(onEndgamify).not.toHaveBeenCalled();
+    expect(
+      screen.getByRole("group", {
+        name: "Confirm endgamify for Vault Hero",
+      }),
+    ).toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Confirm endgamify for Vault Hero",
+      }),
+    );
+
+    await waitFor(() =>
+      expect(onEndgamify).toHaveBeenCalledWith("vault-hero"),
+    );
+  });
+
+  it("does not offer reset for a character with no vault origin", async () => {
+    const list = vi
+      .fn<() => Promise<CharacterSummary[]>>()
+      .mockResolvedValue([summary({ origin: "new", name: "Fresh Hero" })]);
+
+    render(<SavedCharacters list={list} onResetToVault={vi.fn()} />);
+
+    await screen.findByText("Fresh Hero");
+    expect(
+      screen.queryByRole("button", { name: "Reset to vault for Fresh Hero" }),
+    ).not.toBeInTheDocument();
+  });
+});

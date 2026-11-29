@@ -1,0 +1,174 @@
+/* Import screen (T2.6). Tokens come from styles/tokens.css. */
+
+.character-import {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.character-import__header,
+.character-import__section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background: var(--color-bg-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.character-import__header h2,
+.character-import__section h3 {
+  color: var(--color-accent-strong);
+}
+
+.character-import__header p {
+  max-width: 60rem;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.character-import__form {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.character-import__form label {
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.character-import__form input {
+  width: 100%;
+  max-width: 44rem;
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-bg-sunken);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
+.character-import__hint,
+.character-import__meta {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.character-import__error {
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-bg-sunken);
+  border: 1px solid var(--color-danger);
+  border-radius: var(--radius-md);
+  color: var(--color-danger);
+  font-size: var(--text-sm);
+}
+
+.character-import__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.character-import__entry {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  padding: var(--space-3);
+  background: var(--color-bg-sunken);
+  border: 1px solid var(--color-border);
+  border-left-width: 4px;
+  border-radius: var(--radius-md);
+}
+
+.character-import__entry--dead {
+  border-left-color: var(--color-danger);
+}
+
+.character-import__entry--winner {
+  border-left-color: var(--color-success);
+}
+
+.character-import__entry-main {
+  display: flex;
+  flex: 1 1 22rem;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.character-import__name {
+  overflow-wrap: anywhere;
+  color: var(--color-text);
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.character-import__entry--dead .character-import__name {
+  color: var(--color-danger);
+}
+
+.character-import__entry--winner .character-import__name {
+  color: var(--color-success);
+}
+
+.character-import__badges {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.character-import__badge {
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid currentColor;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.character-import__badge--dead {
+  color: var(--color-danger);
+}
+
+.character-import__badge--winner {
+  color: var(--color-success);
+}
+
+.character-import button {
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-bg-sunken);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+}
+
+.character-import button:hover:not(:disabled) {
+  border-color: var(--color-accent);
+}
+
+.character-import button:focus-visible {
+  outline: 2px solid var(--color-accent-strong);
+  outline-offset: 2px;
+}
+
+.character-import button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.character-import__status {
+  min-height: 1.5em;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
