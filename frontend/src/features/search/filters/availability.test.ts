@@ -1,0 +1,213 @@
+import { describe, expect, it } from "vitest";
+
+import catalogJson from "../../../../fixtures/catalog.json";
+import type {
+  Campaign,
+  Catalog,
+  CharacterDoc,
+  CharacterOp,
+} from "../../../lib/types";
+import {
+  buildSearchAvailability,
+  categoryMatchesScope,
+  filterCategoriesForScope,
+  filterTalentsForScope,
+  preferredSourceKind,
+  talentMatchesScope,
+} from "./availability";
+
+const catalog = catalogJson as unknown as Catalog;
+
+function makeCharacter(
+  overrides: {
+    campaign?: Campaign;
+    race?: string;
+    subrace?: string;
+    className?: string;
+    subclass?: string;
+    categories?: CharacterDoc["base"]["talents_types"];
+    talents?: Record<string, number>;
+    ops?: CharacterOp[];
+  } = {},
+): CharacterDoc {
+  const now = "2026-01-01T00:00:00.000Z";
+
+  return {
+    schema: 1,
+    id: "test-character",
+    name: "Test Character",
+    origin: "new",
+    identity: {
+      race: overrides.race ?? "Cornac",
+      subrace: overrides.subrace ?? "Cornac",
+      class: overrides.className ?? "Adventurer",
+      subclass: overrides.subclass ?? "Adventurer",
+      sex: "Female",
+    },
+    campaign: {
+      world: overrides.campaign ?? "Maj'Eyal",
+      difficulty: "Insane",
+      permadeath: "Roguelike",
+    },
+    level: 50,
+    base: {
+      stats: {},
+      inc_stats: {},
+      talents: overrides.talents ?? {},
+      talents_types: overrides.categories ?? {},
+      permanent_items: [],
+    },
+    ops: overrides.ops ?? [],
+    overrides: { derived: {}, effective_levels: {}, mastery: {} },
+    pools: { mode: "computed", manual: {} },
+    toggles: {
+      adept: false,
+      adept_passive_fix: true,
+      antimagic: false,
+      antimagic_adept: false,
+      christmas: false,
+      writhing_ring: false,
+      heart: "none",
+      elixir_focus: false,
+      elixir_foundations: false,
+      elixir_brawn: false,
+      elixir_stoneskin: false,
+    },
+    meta: { createdAt: now, updatedAt: now, engineVersion: "1.7.6", dlcs: [] },
+  };
+}
+
+function alchemist(overrides: Parameters<typeof makeCharacter>[0] = {}) {
+  return makeCharacter({
+    race: "Mage",
+    subrace: "Alchemist",
+    className: "Mage",
+    subclass: "Alchemist",
+    ...overrides,
+  });
+}
+
+describe("buildSearchAvailability", () => {
+  it("includes optional categories in Available and prefers optional source kinds", () => {
+    const availability = buildSearchAvailability(
+      catalog,
+      alchemist(),
+      "available",
+    );
+
+    const chants = availability.categories.get("celestial/chants");
+    expect(chants).toMatchObject({
+      available: true,
+      optional: true,
+      sourceKind: "optional-escort",
+    });
+    expect(chants?.sourceKinds).toEqual(["class", "optional-escort"]);
+    expect(availability.availableCategoryIds.has("celestial/chants")).toBe(true);
+
+    const fireAlchemy = availability.categories.get("spell/fire-alchemy");
+    expect(fireAlchemy).toMatchObject({
+      available: true,
+      optional: false,
+      sourceKind: "class",
+    });
+    expect(availability.knownCategoryIds.has("spell/fire-alchemy")).toBe(true);
+
+    // Another class's tree is neither optional nor this Alchemist's class tree.
+    expect(availability.availableCategoryIds.has("spell/fire")).toBe(false);
+  });
+
+  it("keeps unknown class/race trees available but not known", () => {
+    const availability = buildSearchAvailability(
+      catalog,
+      alchemist(),
+      "available",
+    );
+
+    expect(availability.availableCategoryIds.has("spell/advanced-golemancy")).toBe(
+      true,
+    );
+    expect(availability.knownCategoryIds.has("spell/advanced-golemancy")).toBe(
+      false,
+    );
+  });
+
+  it("filters optional categories by campaign", () => {
+    const orcs = buildSearchAvailability(
+      catalog,
+      makeCharacter({ campaign: "Orcs" }),
+      "available",
+    );
+
+    expect(orcs.categories.get("celestial/chants")?.available).toBe(true);
+    expect(orcs.categories.get("corruption/vile-life")?.available).toBe(false);
+  });
+
+  it("uses document knowledge and ops for Known", () => {
+    const character = makeCharacter({
+      categories: {
+        "celestial/chants": { known: true, mastery: 1 },
+        "cunning/poisons": { known: false, mastery: 1 },
+      },
+      talents: { T_FLAME: 3 },
+      ops: [
+        { op: "learn_category", id: "cunning/poisons" },
+        { op: "learn_talent", id: "T_DUAL_STRIKE", level: 2 },
+      ],
+    });
+    const availability = buildSearchAvailability(catalog, character, "known");
+
+    expect(availability.scope).toBe("known");
+    expect(availability.knownCategoryIds.has("celestial/chants")).toBe(true);
+    expect(availability.knownCategoryIds.has("cunning/poisons")).toBe(true);
+    expect(availability.knownTalentIds.has("T_FLAME")).toBe(true);
+    expect(availability.knownTalentIds.has("T_DUAL_STRIKE")).toBe(true);
+
+    expect(
+      talentMatchesScope(availability, {
+        id: "T_FLAME",
+        categoryId: "spell/fire",
+      }),
+    ).toBe(true);
+    expect(
+      talentMatchesScope(availability, {
+        id: "T_SHOOT",
+        categoryId: "base/class",
+      }),
+    ).toBe(false);
+  });
+
+  it("resets a category to its descriptor default", () => {
+    const character = alchemist({
+      ops: [
+        { op: "unlearn_category", id: "spell/fire-alchemy" },
+        { op: "reset_category", id: "spell/fire-alchemy" },
+      ],
+    });
+    const availability = buildSearchAvailability(catalog, character, "known");
+
+    expect(availability.knownCategoryIds.has("spell/fire-alchemy")).toBe(true);
+  });
+
+  it("forces All without a character and then filters nothing", () => {
+    const availability = buildSearchAvailability(catalog, null, "known");
+
+    expect(availability.scope).toBe("all");
+    expect(filterCategoriesForScope(catalog.categories, availability)).toHaveLength(
+      catalog.categories.length,
+    );
+    expect(filterTalentsForScope(catalog.talents, availability)).toHaveLength(
+      catalog.talents.length,
+    );
+    expect(categoryMatchesScope(availability, "spell/fire")).toBe(true);
+  });
+});
+
+describe("preferredSourceKind", () => {
+  it("ranks optional sources above class and race", () => {
+    expect(preferredSourceKind(["class", "race"])).toBe("class");
+    expect(preferredSourceKind(["class", "optional-quest"])).toBe(
+      "optional-quest",
+    );
+    expect(preferredSourceKind([])).toBeNull();
+  });
+});
