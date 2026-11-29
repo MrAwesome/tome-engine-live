@@ -360,3 +360,23 @@ curl -X POST localhost:8000/talents/T_FIRE_BREATH \
 
 If you learn a non-obvious engine fact while building character features, add
 one cited line here rather than leaving it in a chat or a commit message.
+
+- Class evolutions are `uberTalent` entries with `is_class_evolution = "<subclass>"`
+  (`game/modules/tome/data/talents/uber/*.lua`; Sun Paladin Fallen/Avatar of a
+  Distant Sun, Archmage High Thaumaturgist, Orcs Technomancer); their granted
+  trees belong only to that subclass.
+- A quest/chats grant wrapped in `if p.descriptor.subclass == "X"` is not a
+  generic option; drop it only when X already owns the category in birth data
+  (e.g. `spell/storm` for Archmage in `data/quests/lightning-overload.lua`),
+  otherwise keep it.
+- Birth dolls: the Birther composes `"dolls_"..moddable_attachement_spots.."_"..
+  (sexless and "all" / "female" / "male")` (`dialogs/Birther.lua`
+  `resetAttachementSpots`) and the doll spot tables live in
+  `data/gfx/shockbolt/attachements.lua`; class icons are
+  `data/gfx/class-icons/<slug>.png` with `unknown_32_bg.png` fallback.
+- Live actor layer order (shadow, base, lower body, upper body, then hands/quiver
+  /weapon fronts) comes from `Actor:updateModdableTile`; equipment tiles resolve
+  through `resolvers.moddable_tile`, so starter kits decide the doll's gear.
+- Talent catalog display names come from `backend/talent_names.json`; ids in
+  `categories[].talentIds` without a `talents[]` entry have no resolved name
+  (249 of 2,094 in ToME 1.7.6) and are the "internal talents" the builder hides.
