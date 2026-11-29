@@ -364,6 +364,8 @@ are integrated; that avoids measuring performance of a moving target.
 - Accept: unit test with mocked `fetch`; switching `late` ↔ `late-adept`
   changes bundle URL and does not call snapshot
 - Context: M
+- Status: done 2026-11-29 (index/category cache, engine-key URLs, no snapshot
+  calls; 28 frontend tests; merged)
 
 ## T1.9 — Export frontend fixtures
 
