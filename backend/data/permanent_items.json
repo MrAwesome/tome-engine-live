@@ -1,0 +1,169 @@
+{
+  "schema": 1,
+  "permanentItems": [
+    {
+      "id": "ORB_UNDEATH",
+      "name": "Orb of Undeath (Orb of Command)",
+      "icon": "object/artifact/orb_undeath.png",
+      "carrierStats": {
+        "dex": 6
+      },
+      "source": "game/modules/tome/data/general/objects/quest-artifacts.lua"
+    },
+    {
+      "id": "ORB_DRAGON",
+      "name": "Dragon Orb (Orb of Command)",
+      "icon": "object/artifact/orb_dragon.png",
+      "carrierStats": {
+        "cun": 6
+      },
+      "source": "game/modules/tome/data/general/objects/quest-artifacts.lua"
+    },
+    {
+      "id": "ORB_ELEMENTS",
+      "name": "Elemental Orb (Orb of Command)",
+      "icon": "object/artifact/elemental_orb.png",
+      "carrierStats": {
+        "mag": 6
+      },
+      "source": "game/modules/tome/data/general/objects/quest-artifacts.lua"
+    },
+    {
+      "id": "ORB_DESTRUCTION",
+      "name": "Orb of Destruction (Orb of Command)",
+      "icon": "object/artifact/orb_destruction.png",
+      "carrierStats": {
+        "str": 6
+      },
+      "source": "game/modules/tome/data/general/objects/quest-artifacts.lua"
+    }
+  ],
+  "permanentActions": [
+    {
+      "id": "heart",
+      "name": "Heart of the Sandworm Queen",
+      "kind": "consumable",
+      "description": "Consume the heart to gain three stat points, one class talent point, one generic talent point, and the wild-gift/harmony category.",
+      "icon": "object/artifact/queen_heart.png",
+      "logLine": "You consume the heart and feel the knowledge of this very old creature fill you!",
+      "eligibility": "Requires defeating the Sandworm Queen (Maj'Eyal)."
+    },
+    {
+      "id": "corrupt_heart",
+      "name": "Corrupt the Heart of the Sandworm Queen",
+      "kind": "quest",
+      "description": "Corrupt the heart at the Mark of the Spellblaze instead of consuming it.",
+      "icon": "object/artifact/queen_heart.png",
+      "logLine": "The altar warps the heart with blight.",
+      "eligibility": "Requires the Heart of the Sandworm Queen and the Mark of the Spellblaze (Maj'Eyal)."
+    },
+    {
+      "id": "corrupted_heart",
+      "name": "Corrupted heart of the Sandworm Queen",
+      "kind": "consumable",
+      "description": "Consume the corrupted heart to gain three stat points, one class talent point, one generic talent point, and the corruption/vile-life category.",
+      "icon": "object/artifact/corrupted_queen_heart.png",
+      "logLine": "You consume the heart and feel the corruption fill you!",
+      "eligibility": "Requires the corrupted heart from the Mark of the Spellblaze (Maj'Eyal)."
+    },
+    {
+      "id": "wyrm_bile",
+      "name": "Wyrm Bile",
+      "kind": "consumable",
+      "description": "Drink the bile to gain one category point and randomly shift all six primary stats by -3 to +6.",
+      "icon": "object/artifact/vial_wyrm_bile.png",
+      "logLine": "You drink the wyrm bile and feel forever transformed!",
+      "eligibility": "Dropped in the Sandworm Lair (Maj'Eyal)."
+    },
+    {
+      "id": "elixir_focus",
+      "name": "Elixir of Focus",
+      "kind": "consumable",
+      "description": "Drink to gain two additional class talent points.",
+      "icon": "object/elixir_of_focus.png",
+      "logLine": "You drink the elixir and feel forever transformed!",
+      "eligibility": "Reward from the Brotherhood of Alchemists quest (Maj'Eyal)."
+    },
+    {
+      "id": "elixir_foundations",
+      "name": "Elixir of Foundations",
+      "kind": "consumable",
+      "description": "Drink to gain two additional generic talent points.",
+      "icon": "object/elixir_of_foundations.png",
+      "logLine": "You drink the elixir and feel forever transformed!",
+      "eligibility": "Reward from the Brotherhood of Alchemists quest (Maj'Eyal)."
+    },
+    {
+      "id": "elixir_brawn",
+      "name": "Elixir of Brawn",
+      "kind": "consumable",
+      "description": "Drink to permanently increase strength and constitution by three.",
+      "icon": "object/elixir_of_brawn.png",
+      "logLine": "You drink the elixir and feel forever transformed!",
+      "eligibility": "Reward from the Brotherhood of Alchemists quest (Maj'Eyal)."
+    },
+    {
+      "id": "elixir_stoneskin",
+      "name": "Elixir of Stoneskin",
+      "kind": "consumable",
+      "description": "Drink to permanently increase armor by four.",
+      "icon": "object/elixir_of_stoneskin.png",
+      "logLine": "You drink the elixir and feel forever transformed!",
+      "eligibility": "Reward from the Brotherhood of Alchemists quest (Maj'Eyal)."
+    },
+    {
+      "id": "antimagic",
+      "name": "Antimagic",
+      "kind": "antimagic",
+      "description": "Join the Antimagic Brotherhood, learn wild-gift/antimagic, and give up arcane magic.",
+      "icon": "talents/antimagic.png",
+      "logLine": "You join the Antimagic Brotherhood.",
+      "eligibility": "Requires completing the Antimagic quest without using arcane magic."
+    },
+    {
+      "id": "antimagic_adept",
+      "name": "Antimagic Adept",
+      "kind": "antimagic",
+      "description": "Gain the Antimagic Adept prodigy effect in addition to the Antimagic Brotherhood benefits.",
+      "icon": "talents/antimagic.png",
+      "logLine": "You deepen your devotion to antimagic.",
+      "eligibility": "Requires Antimagic and the Antimagic Adept prodigy."
+    },
+    {
+      "id": "orb_undeath",
+      "name": "Orb of Undeath (Orb of Command)",
+      "kind": "quest",
+      "description": "Use the orb to learn the secrets of the Rak'shor Pride and gain its carrier bonus of +6 Dexterity.",
+      "icon": "object/artifact/orb_undeath.png",
+      "logLine": "You use the Orb of Undeath.",
+      "eligibility": "Requires the Orb of Undeath, carried after defeating the Rak'shor Pride leader."
+    },
+    {
+      "id": "orb_dragon",
+      "name": "Dragon Orb (Orb of Command)",
+      "kind": "quest",
+      "description": "Use the orb to learn the secrets of the Gorbat Pride and gain its carrier bonus of +6 Cunning.",
+      "icon": "object/artifact/orb_dragon.png",
+      "logLine": "You use the Dragon Orb.",
+      "eligibility": "Requires the Dragon Orb, carried after defeating the Gorbat Pride leader."
+    },
+    {
+      "id": "orb_elements",
+      "name": "Elemental Orb (Orb of Command)",
+      "kind": "quest",
+      "description": "Use the orb to learn the secrets of the Vor Pride and gain its carrier bonus of +6 Magic.",
+      "icon": "object/artifact/elemental_orb.png",
+      "logLine": "You use the Elemental Orb.",
+      "eligibility": "Requires the Elemental Orb, carried after defeating the Vor Pride leader."
+    },
+    {
+      "id": "orb_destruction",
+      "name": "Orb of Destruction (Orb of Command)",
+      "kind": "quest",
+      "description": "Use the orb to learn the secrets of the Grushnak Pride and gain its carrier bonus of +6 Strength.",
+      "icon": "object/artifact/orb_destruction.png",
+      "logLine": "You use the Orb of Destruction.",
+      "eligibility": "Requires the Orb of Destruction, carried after defeating the Grushnak Pride leader."
+    }
+  ]
+}

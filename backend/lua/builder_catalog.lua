@@ -13,6 +13,7 @@ require 'tip.engine'
 
 local Birther = require 'engine.Birther'
 local ActorTalents = require 'engine.interface.ActorTalents'
+local Actor = require 'mod.class.Actor'
 
 local M = {}
 
@@ -392,37 +393,66 @@ local function build_talents(category_by_id)
     return talents
 end
 
-local function build_prodigies()
-    local prodigies = {}
-    for tid, t in pairs(ActorTalents.talents_def) do
-        if t.uber == true then
-            local ok, description = pcall(t.info, game.player, t)
-            if not ok or type(description) ~= 'string' then description = '' end
-            -- Eye of the Tiger's info iterates a hash table of per-school
-            -- lines, so the order changes between processes.  Keep the
-            -- leading "All ..." lines sorted; leave the trailing note alone.
-            if tid == 'T_EYE_OF_THE_TIGER' then
-                local leads, rest = {}, {}
-                for line in (description .. '\n'):gmatch('(.-)\n') do
-                    line = line:gsub('%s+$', '')
-                    if line:match('^All ') then leads[#leads + 1] = line
-                    elseif line ~= '' then rest[#rest + 1] = line end
-                end
-                table.sort(leads)
-                for _, line in ipairs(rest) do leads[#leads + 1] = line end
-                description = table.concat(leads, '\n')
-            end
-            local entry = map{
-                id = tid,
-                name = t.name,
-                categoryId = t.type[1],
-                description = description,
-            }
-            local image = image_of(t)
-            if image then entry.image = image end
-            prodigies[#prodigies + 1] = entry
-        end
+-- Prodigy descriptions are rendered once into an immutable catalog.  The live
+-- description service replaces player.getStat() with the spoiler stat_power
+-- value, which would make the catalog depend on request context (and differ
+-- from the T0.4 spike).  Render against a fixed baseline actor instead.
+local catalog_player
+local function get_catalog_player()
+    if not catalog_player then
+        catalog_player = Actor.new{
+            body = {
+                INVEN = 1000,
+                QS_MAINHAND = 1, QS_OFFHAND = 1, MAINHAND = 1, OFFHAND = 1,
+                FINGER = 2, NECK = 1, LITE = 1, BODY = 1, HEAD = 1, CLOAK = 1,
+                HANDS = 1, BELT = 1, FEET = 1, TOOL = 1, QUIVER = 1, QS_QUIVER = 1,
+            },
+            wards = {},
+            preferred_paradox = 0,
+        }
+        catalog_player.x, catalog_player.y = 0, 0
     end
+    return catalog_player
+end
+
+local function build_prodigies()
+    local previous_player = game.player
+    game.player = get_catalog_player()
+    local ok, prodigies = pcall(function()
+        local prodigies = {}
+        for tid, t in pairs(ActorTalents.talents_def) do
+            if t.uber == true then
+                local dok, description = pcall(t.info, game.player, t)
+                if not dok or type(description) ~= 'string' then description = '' end
+                -- Eye of the Tiger's info iterates a hash table of per-school
+                -- lines, so the order changes between processes.  Keep the
+                -- leading "All ..." lines sorted; leave the trailing note alone.
+                if tid == 'T_EYE_OF_THE_TIGER' then
+                    local leads, rest = {}, {}
+                    for line in (description .. '\n'):gmatch('(.-)\n') do
+                        line = line:gsub('%s+$', '')
+                        if line:match('^All ') then leads[#leads + 1] = line
+                        elseif line ~= '' then rest[#rest + 1] = line end
+                    end
+                    table.sort(leads)
+                    for _, line in ipairs(rest) do leads[#leads + 1] = line end
+                    description = table.concat(leads, '\n')
+                end
+                local entry = map{
+                    id = tid,
+                    name = t.name,
+                    categoryId = t.type[1],
+                    description = description,
+                }
+                local image = image_of(t)
+                if image then entry.image = image end
+                prodigies[#prodigies + 1] = entry
+            end
+        end
+        return prodigies
+    end)
+    game.player = previous_player
+    if not ok then error(prodigies) end
     table.sort(prodigies, function(a, b) return a.id < b.id end)
     return prodigies
 end
