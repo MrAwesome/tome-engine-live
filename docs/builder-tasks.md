@@ -53,6 +53,13 @@ Shared files: only the integration owner edits `backend/server.py`,
   `frontend/package.json`, `vite.config.ts`, global CSS tokens, and
   `docs/builder-contract.md`.
 
+Route registration follows the same rule. A card whose Output names a new HTTP
+route (`/builder/catalog`, `/builder/snapshot`, `/builder/random-character`,
+`/builder/presets/*`) writes its handler module only and reports the exact
+route, method, and response type in its handoff. The integration owner adds the
+`server.py` dispatch entry immediately after merge; the child never edits
+`server.py` for routing.
+
 ## Waves
 
 | Wave | Tasks | Parallelism |
@@ -116,18 +123,28 @@ are integrated; that avoids measuring performance of a moving target.
 - Depends: T0.1
 - Parallel: no (integration; shared files)
 - Write: `frontend/package.json`, `vite.config.ts`, `tsconfig.json`,
-  `index.html`, `frontend/src/main.tsx`, `frontend/src/app/*`,
+  `frontend/index.html`, `frontend/src/main.tsx`, `frontend/src/app/*`,
   `frontend/src/lib/types.ts`, `frontend/src/lib/api.ts`,
   `frontend/src/styles/tokens.css`, `frontend/src/styles/global.css`,
+  `frontend/vitest.config.ts`,
   `backend/server.py` static-serving branch, `backend/lua/worker.lua` op
   dispatch stubs, `backend/tools/dev.sh`
 - Read: contract §characterdoc, §catalog, §snapshot, §errors;
   `backend/server.py` static serving; `backend/lua/worker.lua`
-- Output: Vite app builds; `server.py` serves `frontend/dist`; worker dispatches
+- Output: Vite app with root `frontend/` and build output `frontend/dist`;
+  `server.py` serves `frontend/dist` at `/` when it exists and falls back to
+  `frontend-legacy/` otherwise (never edit `frontend-legacy/`); worker dispatches
   `builder_snapshot`, `builder_catalog`, `builder_random`, `builder_presets`
-  to new modules (stubs may return “not implemented”)
-- Accept: `npm run build`; `python3 -m py_compile backend/server.py`;
-  `curl localhost:8000/health`; unknown op returns a clean error
+  to new modules (stubs may return “not implemented”). Pin every dependency the
+  later cards assume: `react`, `react-dom`, `dexie`; dev: `vite`, `typescript`,
+  `vitest`, `jsdom`, `@testing-library/react`, `@testing-library/jest-dom`,
+  `fake-indexeddb`, `@playwright/test`. Add the `test` script and a Vitest
+  config with the jsdom environment so T1.7, T2.3, T3.3 never need
+  `package.json` edits.
+- Accept: `npm run build`; `npm test -- --run`;
+  `python3 -m py_compile backend/server.py`; `curl localhost:8000/health`;
+  `curl localhost:8000/` serves the built `frontend/dist` index; unknown op
+  returns a clean error
 - Context: large; shared-file handoff required
 
 ## T0.3 — Snapshot replay spike
@@ -175,13 +192,14 @@ are integrated; that avoids measuring performance of a moving target.
 - Parallel: yes
 - Write: `backend/builder_presets.py`,
   `backend/fixtures/preset-late.json`,
-  `backend/fixtures/preset-late-category-fire.json`,
+  `backend/fixtures/preset-late-category-spell-fire.json`,
   `backend/tools/build_presets.py`
 - Read: contract §preset-bundles, §cache-keys;
   `backend/server.py` `/talents` POST; `API.md` batch response
 - Do not read: frontend, snapshot
 - Output: generate index + one category for `late` and `late-adept`; measure
-  gzip size; serve immutable URLs with `?v=<engineKey>`
+  gzip size; use the `spell/fire` → `spell-fire` slug rule; emit the URL layout
+  and leave route serving to the integration owner
 - Accept: bundle validates; `late-adept` differs from `late` on a
   talent-sensitive sample; size recorded in the task handoff
 - Context: M
@@ -195,12 +213,14 @@ are integrated; that avoids measuring performance of a moving target.
 - Size: M
 - Depends: T0.1
 - Parallel: yes
-- Write: `backend/vault.py`, `backend/test_vault.py`
+- Write: `backend/vault.py`, `backend/test_vault.py`,
+  `backend/fixtures/vault-example.json`
 - Read: contract §vault-additions; `backend/vault.py` `VaultSheet`,
   `parse_vault_html`, `_DERIVED_SCALARS`; `docs/player-characters-api.md`
 - Do not read: frontend, catalog, snapshot
 - Output: bare `name`, `raw_label`, `undead`, best-effort `antimagic_adept`,
-  category `known` flags, canonical `base` fields
+  category `known` flags, canonical `base` fields; plus one checked-in
+  `vault-example.json` parsed from a saved fixture HTML page (no network)
 - Accept: `python3 -m unittest backend.test_vault`; existing tests still pass
 - Context: M
 
@@ -262,6 +282,7 @@ are integrated; that avoids measuring performance of a moving target.
 - Parallel: yes
 - Write: `backend/builder_random.py`,
   `backend/data/name_pools.json`,
+  `backend/fixtures/random-character.json`,
   `backend/test_builder_random.py`
 - Read: contract §random-character; catalog race/class data;
   `game/modules/tome/class/GameState.lua` random-name functions;
@@ -536,12 +557,16 @@ are integrated; that avoids measuring performance of a moving target.
 - Depends: T2.1
 - Parallel: yes
 - Write: `backend/worker_pool.py`, `backend/cache.py`,
-  `backend/test_worker_pool.py`, integration edits to `server.py`/`worker.lua`
+  `backend/test_worker_pool.py`, `backend/tools/pool_adapter_notes.md`
 - Read: `docs/parallelism.md`; `backend/server.py` LuaWorker;
   contract §cache-keys
-- Output: bounded pool, per-request lease, retry once, shared LRU, health state
-- Accept: concurrency test; worker-death retry; `/health` reports pool
-- Context: M/L; integration owner shared-file edit
+- Output: bounded pool, per-request lease, retry once, shared LRU, health state.
+  `pool_adapter_notes.md` states the exact `LuaWorker` call sites, constructor
+  signature, and `/health` fields the integration owner must wire.
+- Accept: concurrency test; worker-death retry against the modules directly
+- Context: M/L; the integration owner applies the `server.py`/`worker.lua`
+  wiring after merge. The child does not edit shared files, so this task can
+  stay parallel.
 
 ## T3.3 — E2E, performance, toasts
 
@@ -569,16 +594,17 @@ are integrated; that avoids measuring performance of a moving target.
 - Accept: rerun produces identical file; no hand-edited numbers
 - Context: S
 
-## T3.5 — Docs, AGENTS, archive old frontend
+## T3.5 — Docs and run instructions
 
 - Size: M
 - Depends: all
 - Parallel: no (integration)
-- Write: `AGENTS.md`, `README.md`, `docs/README.md`, archive/move
-  `frontend/` PoC, update run instructions
+- Write: `AGENTS.md`, `README.md`, `docs/README.md`, update run instructions
 - Read: final task board; contract; plan §9
-- Output: accurate docs, builder task instructions, no stale frontend
-  references
+- Output: accurate docs, builder task instructions, no stale `frontend/`
+  references. The legacy PoC already lives at `frontend-legacy/` (commit
+  `ea2e5a5`); this card only decides whether to keep it as the fallback or
+  retire it once the builder reaches parity, and documents that choice.
 - Accept: docs links resolve; `npm run build` + backend smoke pass
 - Context: M
 

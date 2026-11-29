@@ -194,6 +194,10 @@ Follow `docs/builder-tasks.md` **Start here**:
   server; run at most two or three extra workers.
 - Never run one full engine per child just to read a fixture.
 - Prefer fixtures for frontend and data-only tasks.
+- Assign each backend child a distinct `PORT` (for example 8010, 8011, 8012) in
+  its prompt; never let two children bind 8000. Kept-free convention: the
+  orchestrator owns 8000, children use 8010+ and stop their service before
+  reporting.
 
 ## Token budget
 

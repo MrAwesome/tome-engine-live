@@ -1,5 +1,5 @@
 ---
-description: Orchestrates the ToME character builder: contract, task dispatch, review, merge
+description: "Orchestrates the ToME character builder: contract, task dispatch, review, merge"
 mode: primary
 permissions:
   - action: edit

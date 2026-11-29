@@ -52,8 +52,12 @@ gh codespace ports visibility 8000:public -c "$CODESPACE_NAME"
 
 ## Frontend
 
-`frontend/` is a build-free HTML/CSS/JS UI served by the talent API at `/`.
-Open `http://localhost:8000/` after `./start.sh`:
+`frontend/` becomes the React + Vite + TypeScript builder. `server.py` serves
+`frontend/dist` at `/` once it is built and falls back to `frontend-legacy/`
+(the former build-free UI) until then, so `http://localhost:8000/` keeps
+working during the build-out.
+
+The bullets below describe the legacy UI in `frontend-legacy/`:
 
 - Search autocompletes both talent categories and individual talents.
 - Selecting a category renders every talent in it; selecting a talent opens its
@@ -77,7 +81,7 @@ its URL under **Connection** only if you want the UI to call it directly. The
 override is stored in `localStorage`.
 
 Anyone embedding the API elsewhere can override the static directory with
-`FRONTEND_DIR=/path/to/frontend ./start.sh`.
+`FRONTEND_DIR=/path/to/site ./start.sh`.
 
 ## API
 
@@ -85,7 +89,7 @@ Full character request schema: [`API.md`](API.md).
 
 | Method | Path | Description |
 | --- | --- | --- |
-| `GET` | `/` | Frontend UI when `frontend/` is present; otherwise endpoint index |
+| `GET` | `/` | `frontend/dist` when built, else `frontend-legacy/`, else endpoint index |
 | `GET` | `/health` | Worker status, talent count, cache stats, uptime |
 | `GET` | `/talents` | Talent index; accepts `q`, `type`, `limit`, `offset` |
 | `GET` | `/talents/{id}` | Full rendered description; accepts `mastery` |
@@ -186,8 +190,10 @@ defaults to `1.3`; valid values are `0.8`, `1.0`, `1.1`, `1.2`, `1.3`, and
 
 ## Architecture
 
-- `frontend/` — build-free UI served by the API; renders categories and
-  character-aware talent descriptions.
+- `frontend/` — React + Vite + TypeScript builder (in progress); `frontend/dist`
+  is served by the API at `/`.
+- `frontend-legacy/` — previous build-free UI, kept as the served fallback and
+  as a working reference implementation.
 - `backend/server.py` — stdlib Python HTTP server, CORS, request validation.
 - `backend/vault.py` — te4.org character vault fetcher/parser for `/vault`.
 - `backend/player_characters.py` — te4.org player listing fetcher/parser.

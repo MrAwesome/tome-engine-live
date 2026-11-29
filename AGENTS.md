@@ -65,7 +65,8 @@ version from `game/modules/tome/init.lua`.
 HTTP: `backend/server.py` (Python stdlib only)
 
 - Serves `/health`, `/talents`, `/talents/{id}`, `/categories`.
-- Serves `frontend/` at `/` when present (`FRONTEND_DIR` overrides the path).
+- Serves the built builder UI from `frontend/dist` at `/` when it exists, else
+  the legacy PoC in `frontend-legacy/` (`FRONTEND_DIR` overrides the path).
 - Adds CORS headers.
 - Builds `backend/.runtime` on startup: symlinks `engine`, `mod`, `data`,
   `thirdparty`, and every detected ToME DLC into a fake version directory.
@@ -88,20 +89,24 @@ Renderer: `backend/lua/tome_descriptions.lua`
   table with character context for POST requests.
 - Engine bootstrap is in `backend/lua/tip/`.
 
-Frontend: `frontend/`
+Frontend: `frontend/` (builder, under construction) and `frontend-legacy/`
 
-- Build-free `index.html`, `styles.css`, `app.js`; served by `server.py` at `/`.
-- Loads the whole `/talents` index once, groups it client-side by the
-  `category` field, and autocompletes categories plus talents.
-- Category view uses `POST /talents` with one shared character context and
-  per-talent `mastery`, `raw_level`, and `effective_level`.
+- `frontend/` is the React + Vite + TypeScript builder app described in
+  `docs/builder-plan.md`; `frontend/dist` is what `server.py` serves at `/`.
+- `frontend-legacy/` is the former build-free `index.html`, `styles.css`,
+  `app.js` UI (commit `ea2e5a5`). It is still served when `frontend/dist` is
+  absent, so the talent browser keeps working during the build-out.
+- Legacy behavior: loads the whole `/talents` index once, groups it client-side
+  by the `category` field, and autocompletes categories plus talents.
+- Legacy category view uses `POST /talents` with one shared character context
+  and per-talent `mastery`, `raw_level`, and `effective_level`.
 - Vault responses supply `player`, `derived`, `talents`, and
-  `talent_categories`; the UI maps them onto the selected category.
-- Descriptions are sanitized with `DOMParser` before insertion; engine colour
-  markup is preserved.
-- Character listing calls the main service's `/players/{username}/characters`
-  proxy by default; the Connection field can point at the separate service on
-  port `8001` instead.
+  `talent_categories`; the legacy UI maps them onto the selected category.
+- Legacy descriptions are sanitized with `DOMParser` before insertion; engine
+  colour markup is preserved.
+- Legacy character listing calls the main service's
+  `/players/{username}/characters` proxy by default; the Connection field can
+  point at the separate service on port `8001` instead.
 
 ## Vault import
 

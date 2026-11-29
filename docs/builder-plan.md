@@ -79,7 +79,7 @@ must not slow down normal searching.
 | Area | Decision |
 | --- | --- |
 | Framework | React + Vite + TypeScript. |
-| Old UI | Replace `frontend/`; archive the PoC after parity. |
+| Old UI | Replaced: `frontend/` is the builder; the PoC moved to `frontend-legacy/` (`ea2e5a5`) and stays as the served fallback until parity. |
 | Top-level destinations | Search, Character, Sheet, Talents, Prodigies. Options behind a gear. |
 | Default mode | Preset mode, Search → Browse, search box focused on desktop. |
 | Presets | Early level 10 / 10 stats; Mid level 25 / 50 stats; Late level 50 / 100 stats. Luck 50. |
@@ -585,7 +585,7 @@ Detailed cards, dependencies, acceptance commands, and context budgets are in
 | 0 | Contract + risky spikes | schemas, fixtures, Vite shell, snapshot spike, catalog spike, preset bundle spike |
 | 1 | Data + shell | vault/listing, catalog, optional categories, masteries, random character, search shell, fuzzy index, preset loader |
 | 2 | Character features | snapshot endpoint, document store, IndexedDB, Browse/results, character, sheet, talents, prodigies, permanent actions, options |
-| 3 | Integration/perf/QA | invalidation, background render queue, worker pool/cache, E2E/perf, stats doc, docs/AGENTS, archive old UI |
+| 3 | Integration/perf/QA | invalidation, background render queue, worker pool/cache, E2E/perf, stats doc, docs/AGENTS, decide legacy-UI fate |
 
 Exit criteria:
 
