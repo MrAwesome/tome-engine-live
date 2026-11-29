@@ -12,6 +12,7 @@ const flame: DetailTalent = {
   description: "<p>Conjures a bolt of flame.</p>",
   tier: 1,
   points: 5,
+  image: "flame.png",
 };
 
 const flameshock: DetailTalent = {
@@ -153,9 +154,10 @@ describe("TalentDetailPanel hover preview", () => {
 });
 
 describe("TalentDetailPanel controls", () => {
-  it("renders mastery buttons and talent point levels 1-5", () => {
+  it("keeps talent-box actions behind the 3-dot menu", () => {
     const onMasteryChange = vi.fn();
     const onRawLevelChange = vi.fn();
+    const onCopyLink = vi.fn();
 
     render(
       <TalentDetailPanel
@@ -165,35 +167,137 @@ describe("TalentDetailPanel controls", () => {
         onMasteryChange={onMasteryChange}
         rawLevel={2}
         onRawLevelChange={onRawLevelChange}
+        onCopyLink={onCopyLink}
       />,
     );
 
-    const masteryGroup = screen.getByRole("group", { name: "Category mastery" });
-    const masteryOneThree = within(masteryGroup).getByRole("button", {
-      name: "Mastery 1.3",
-    });
+    // No inline action buttons until the menu opens.
     expect(
-      within(masteryGroup).getByRole("button", { name: "Mastery 1.0" }),
-    ).toHaveAttribute("aria-pressed", "true");
-    expect(masteryOneThree).toHaveAttribute("aria-pressed", "false");
+      screen.queryByRole("button", { name: "Mastery 1.0" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Copy Deep Link" }),
+    ).not.toBeInTheDocument();
 
-    fireEvent.click(masteryOneThree);
-    expect(onMasteryChange).toHaveBeenCalledWith(1.3);
+    fireEvent.click(
+      screen.getByRole("button", { name: "More actions for Flame" }),
+    );
 
-    const levelGroup = screen.getByRole("group", { name: "Talent level" });
+    const menu = screen.getByRole("menu", { name: "More actions for Flame" });
+    expect(
+      within(menu).getByRole("menuitemradio", { name: "Mastery 1.0" }),
+    ).toHaveAttribute("aria-checked", "true");
+    expect(
+      within(menu).getByRole("menuitemradio", { name: "Mastery 1.3" }),
+    ).toHaveAttribute("aria-checked", "false");
     for (const level of [1, 2, 3, 4, 5]) {
       expect(
-        within(levelGroup).getByRole("button", { name: `Talent level ${level}` }),
+        within(menu).getByRole("menuitemradio", {
+          name: `Talent level ${level}`,
+        }),
       ).toBeInTheDocument();
     }
     expect(
-      within(levelGroup).getByRole("button", { name: "Talent level 2" }),
-    ).toHaveAttribute("aria-pressed", "true");
+      within(menu).getByRole("menuitemradio", { name: "Talent level 2" }),
+    ).toHaveAttribute("aria-checked", "true");
 
     fireEvent.click(
-      within(levelGroup).getByRole("button", { name: "Talent level 5" }),
+      within(menu).getByRole("menuitemradio", { name: "Mastery 1.3" }),
+    );
+    expect(onMasteryChange).toHaveBeenCalledWith(1.3);
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "More actions for Flame" }),
+    );
+    fireEvent.click(
+      within(
+        screen.getByRole("menu", { name: "More actions for Flame" }),
+      ).getByRole("menuitemradio", { name: "Talent level 5" }),
     );
     expect(onRawLevelChange).toHaveBeenCalledWith(5);
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "More actions for Flame" }),
+    );
+    fireEvent.click(
+      within(
+        screen.getByRole("menu", { name: "More actions for Flame" }),
+      ).getByRole("menuitem", { name: "Copy Deep Link" }),
+    );
+    expect(onCopyLink).toHaveBeenCalledWith("T_FLAME");
+  });
+
+  it("moves through the menu with the keyboard and restores focus on Escape", () => {
+    render(
+      <TalentDetailPanel
+        talent={flame}
+        commonMasteries={[1, 1.3]}
+        mastery={1}
+        onMasteryChange={() => {}}
+      />,
+    );
+
+    const trigger = screen.getByRole("button", {
+      name: "More actions for Flame",
+    });
+    fireEvent.click(trigger);
+
+    const menu = screen.getByRole("menu", { name: "More actions for Flame" });
+    const first = within(menu).getByRole("menuitemradio", {
+      name: "Mastery 1.0",
+    });
+    expect(document.activeElement).toBe(first);
+
+    fireEvent.keyDown(menu, { key: "ArrowDown" });
+    expect(document.activeElement).toBe(
+      within(menu).getByRole("menuitemradio", { name: "Mastery 1.3" }),
+    );
+
+    fireEvent.keyDown(menu, { key: "Escape" });
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    expect(document.activeElement).toBe(trigger);
+  });
+
+  it("renders the talent icon from /images/talents", () => {
+    const { container } = render(
+      <TalentDetailPanel talent={flame} commonMasteries={[1]} />,
+    );
+
+    const icon = container.querySelector<HTMLImageElement>(
+      ".talent-detail__icon img",
+    );
+    expect(icon).not.toBeNull();
+    expect(icon?.getAttribute("src")).toBe("/images/talents/flame.png");
+    expect(icon?.getAttribute("alt")).toBe("");
+  });
+
+  it("falls back to an initial tile when the talent has no image", () => {
+    const { container } = render(
+      <TalentDetailPanel
+        talent={{ ...flame, image: undefined }}
+        commonMasteries={[1]}
+      />,
+    );
+
+    const icon = container.querySelector(".talent-detail__icon");
+    expect(icon).toHaveTextContent("F");
+    expect(icon?.querySelector("img")).toBeNull();
+  });
+
+  it("navigates to the category from the header", () => {
+    const onNavigateCategory = vi.fn();
+
+    render(
+      <TalentDetailPanel
+        talent={flame}
+        commonMasteries={[1]}
+        onNavigateCategory={onNavigateCategory}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "fire" }));
+    expect(onNavigateCategory).toHaveBeenCalledWith("spell/fire");
   });
 
   it("renders point-variant spans from the description and prunes unsafe HTML", () => {
@@ -222,26 +326,6 @@ describe("TalentDetailPanel controls", () => {
     expect(screen.getByText("Effective level 6.5")).toBeInTheDocument();
   });
 
-  it("navigates to the category and copies the deep link", () => {
-    const onNavigateCategory = vi.fn();
-    const onCopyLink = vi.fn();
-
-    render(
-      <TalentDetailPanel
-        talent={flame}
-        commonMasteries={[1]}
-        onNavigateCategory={onNavigateCategory}
-        onCopyLink={onCopyLink}
-      />,
-    );
-
-    fireEvent.click(screen.getByRole("button", { name: "fire" }));
-    expect(onNavigateCategory).toHaveBeenCalledWith("spell/fire");
-
-    fireEvent.click(screen.getByRole("button", { name: "Copy deep link" }));
-    expect(onCopyLink).toHaveBeenCalledWith("T_FLAME");
-  });
-
   it("shows loading, error, and placeholder states", () => {
     const { rerender } = render(
       <TalentDetailPanel talent={null} commonMasteries={[1]} />,
@@ -264,5 +348,30 @@ describe("TalentDetailPanel controls", () => {
     expect(
       screen.queryByRole("region", { name: "Talent description" }),
     ).not.toBeInTheDocument();
+  });
+});
+
+const sourceFiles = import.meta.glob("../../../**/*", {
+  query: "?raw",
+  import: "default",
+  eager: true,
+}) as Record<string, string>;
+
+describe("source tree", () => {
+  it("contains no forbidden local-file URL references", () => {
+    // Built from pieces so this guard's own source never matches the needle.
+    const forbidden = ["file", ":", "///"].join("");
+    const paths = Object.keys(sourceFiles);
+
+    expect(paths.length).toBeGreaterThan(50);
+
+    const offenders = paths.filter((path) =>
+      sourceFiles[path].includes(forbidden),
+    );
+
+    expect(
+      offenders,
+      `Found forbidden local-file URLs in: ${offenders.join(", ")}`,
+    ).toEqual([]);
   });
 });

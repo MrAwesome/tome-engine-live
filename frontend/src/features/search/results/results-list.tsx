@@ -14,9 +14,16 @@ import type { SearchHit } from "../index/types";
 import { GROUP_THRESHOLD, groupSearchHits } from "./grouping";
 import "./results.css";
 
+/** A hit may carry the catalog image file name used by the talent icon. */
+export type SearchResultHit = SearchHit & { image?: string };
+
+function talentImageUrl(image: string): string {
+  return `/images/talents/${image}`;
+}
+
 export interface SearchResultsProps {
   /** Hits from `FuzzySearchIndex.search()` or the fuzzy worker. */
-  hits: SearchHit[];
+  hits: SearchResultHit[];
   /** Echoed query, used in the count and empty state. */
   query?: string;
   /** Category grouping threshold; defaults to eight. */
@@ -49,7 +56,7 @@ function ResultRow({
   onHoverTalent,
   onSelectCategory,
 }: {
-  hit: SearchHit;
+  hit: SearchResultHit;
   active: boolean;
   showCategoryLink: boolean;
   onSelectTalent: (hit: SearchHit) => void;
@@ -68,6 +75,17 @@ function ResultRow({
         onFocus={() => onHoverTalent?.(hit)}
         onBlur={() => onHoverTalent?.(null)}
       >
+        <span className="results__icon" aria-hidden="true">
+          {hit.image ? (
+            <img
+              src={talentImageUrl(hit.image)}
+              alt=""
+              loading="lazy"
+            />
+          ) : (
+            hit.label.charAt(0).toUpperCase()
+          )}
+        </span>
         <span className="results__label">{hit.label}</span>
         <span className="results__meta">
           {showCategoryLink ? (

@@ -12,6 +12,7 @@
 
 import { useEffect, useState } from "react";
 
+import { ContextMenu, type ContextMenuAction } from "./context-menu";
 import { sanitizeTalentDescription, talentPointVariants } from "./description";
 import {
   TALENT_POINT_LEVELS,
@@ -48,6 +49,11 @@ function formatMastery(value: number): string {
 
 function formatLevel(value: number): string {
   return Number.isInteger(value) ? String(value) : value.toFixed(1);
+}
+
+/** Catalog images are bare file names; icons are served under /images/talents. */
+export function talentImageUrl(image: string): string {
+  return `/images/talents/${image}`;
 }
 
 export function TalentDetailPanel({
@@ -91,6 +97,38 @@ export function TalentDetailPanel({
   const pointVariants = talentPointVariants(safeDescription);
   const activeMastery = mastery ?? commonMasteries[0] ?? 1.0;
 
+  const actions: ContextMenuAction[] = [];
+  if (displayed) {
+    for (const value of commonMasteries) {
+      actions.push({
+        id: `mastery-${value}`,
+        label: `Mastery ${formatMastery(value)}`,
+        kind: "radio",
+        checked: Math.abs(value - activeMastery) < 1e-9,
+        onSelect: () => onMasteryChange?.(value),
+        disabled: !onMasteryChange,
+      });
+    }
+    if (onRawLevelChange) {
+      for (const level of TALENT_POINT_LEVELS) {
+        actions.push({
+          id: `level-${level}`,
+          label: `Talent level ${level}`,
+          kind: "radio",
+          checked: rawLevel === level,
+          onSelect: () => onRawLevelChange(level),
+        });
+      }
+    }
+    if (onCopyLink) {
+      actions.push({
+        id: "copy-deep-link",
+        label: "Copy Deep Link",
+        onSelect: () => onCopyLink(displayed.id),
+      });
+    }
+  }
+
   return (
     <aside
       className="talent-detail"
@@ -101,72 +139,48 @@ export function TalentDetailPanel({
       {displayed ? (
         <>
           <header className="talent-detail__header">
-            <p className="talent-detail__eyebrow">
-              {onNavigateCategory ? (
-                <button
-                  type="button"
-                  className="talent-detail__category"
-                  onClick={() => onNavigateCategory(displayed.categoryId)}
-                >
-                  {displayed.categoryName}
-                </button>
-              ) : (
-                <span>{displayed.categoryName}</span>
-              )}
-              {displayed.tier !== undefined ? (
-                <span className="talent-detail__tier"> · tier {displayed.tier}</span>
-              ) : null}
-            </p>
-            <h2 className="talent-detail__title">{displayed.name}</h2>
-            <p className="talent-detail__id">{displayed.id}</p>
+            <div className="talent-detail__heading">
+              <span className="talent-detail__icon" aria-hidden="true">
+                {displayed.image ? (
+                  <img
+                    src={talentImageUrl(displayed.image)}
+                    alt=""
+                    loading="lazy"
+                  />
+                ) : (
+                  displayed.name.charAt(0).toUpperCase()
+                )}
+              </span>
+              <div className="talent-detail__heading-text">
+                <p className="talent-detail__eyebrow">
+                  {onNavigateCategory ? (
+                    <button
+                      type="button"
+                      className="talent-detail__category"
+                      onClick={() => onNavigateCategory(displayed.categoryId)}
+                    >
+                      {displayed.categoryName}
+                    </button>
+                  ) : (
+                    <span>{displayed.categoryName}</span>
+                  )}
+                  {displayed.tier !== undefined ? (
+                    <span className="talent-detail__tier">
+                      {" "}
+                      · tier {displayed.tier}
+                    </span>
+                  ) : null}
+                </p>
+                <h2 className="talent-detail__title">{displayed.name}</h2>
+                <p className="talent-detail__id">{displayed.id}</p>
+              </div>
+              <ContextMenu
+                label={`More actions for ${displayed.name}`}
+                actions={actions}
+                className="talent-detail__menu"
+              />
+            </div>
           </header>
-
-          {commonMasteries.length > 0 ? (
-            <div
-              className="talent-detail__mastery"
-              role="group"
-              aria-label="Category mastery"
-            >
-              <span className="talent-detail__field-label">Mastery</span>
-              {commonMasteries.map((value) => (
-                <button
-                  key={value}
-                  type="button"
-                  className="talent-detail__mastery-button"
-                  aria-label={`Mastery ${formatMastery(value)}`}
-                  aria-pressed={
-                    Math.abs(value - activeMastery) < 1e-9 ? "true" : "false"
-                  }
-                  disabled={!onMasteryChange}
-                  onClick={() => onMasteryChange?.(value)}
-                >
-                  {formatMastery(value)}
-                </button>
-              ))}
-            </div>
-          ) : null}
-
-          {onRawLevelChange ? (
-            <div
-              className="talent-detail__levels"
-              role="group"
-              aria-label="Talent level"
-            >
-              <span className="talent-detail__field-label">Talent points</span>
-              {TALENT_POINT_LEVELS.map((level) => (
-                <button
-                  key={level}
-                  type="button"
-                  className={`talent-detail__level-button talent-detail__level-button--${level}`}
-                  aria-label={`Talent level ${level}`}
-                  aria-pressed={rawLevel === level ? "true" : "false"}
-                  onClick={() => onRawLevelChange(level)}
-                >
-                  {level}
-                </button>
-              ))}
-            </div>
-          ) : null}
 
           {effectiveLevel !== undefined ? (
             <p className="talent-detail__effective">
@@ -226,16 +240,6 @@ export function TalentDetailPanel({
                 <li key={warning}>{warning}</li>
               ))}
             </ul>
-          ) : null}
-
-          {onCopyLink ? (
-            <button
-              type="button"
-              className="talent-detail__copy"
-              onClick={() => onCopyLink(displayed.id)}
-            >
-              Copy deep link
-            </button>
           ) : null}
         </>
       ) : (
