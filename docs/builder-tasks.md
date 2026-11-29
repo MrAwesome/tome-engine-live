@@ -328,6 +328,8 @@ are integrated; that avoids measuring performance of a moving target.
   placeholder, gear/modal host, mobile bottom tabs, focus-visible styles
 - Accept: `npm run build`; routes render; keyboard tab order sane
 - Context: M
+- Status: done 2026-11-29 (17 frontend tests; build passes after `npm ci`;
+  gear is a modal, not a route; merged)
 
 ## T1.7 — Fuzzy search index worker
 
