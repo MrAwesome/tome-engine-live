@@ -110,6 +110,11 @@ class ListingTests(unittest.TestCase):
             entries[0].character_name,
             "Debuffy the level 13 Doomelf Wyrmic",
         )
+        self.assertEqual(entries[0].name, "Debuffy")
+        self.assertEqual(entries[0].level, 13)
+        self.assertEqual(entries[0].race, "Doomelf")
+        self.assertEqual(entries[0].character_class, "Wyrmic")
+        self.assertEqual(entries[0].to_dict()["class"], "Wyrmic")
         self.assertEqual(entries[0].game, "tome")
         self.assertEqual(entries[0].last_updated, "10 hours 23 min ago")
         self.assertFalse(entries[0].is_dead)
@@ -120,9 +125,53 @@ class ListingTests(unittest.TestCase):
             entries[2].character_name,
             "Orvar & friends the level 5 Cornac Archer",
         )
+        self.assertEqual(entries[2].name, "Orvar & friends")
+        self.assertEqual(entries[2].level, 5)
+        self.assertEqual(entries[2].race, "Cornac")
+        self.assertEqual(entries[2].character_class, "Archer")
         self.assertFalse(entries[2].is_dead)
         self.assertTrue(entries[2].is_winner)
         self.assertEqual(next_href, "/user/369201/characters?page=1")
+
+    def test_label_parsing_handles_multiword_race_and_class(self):
+        self.assertEqual(
+            player_characters._parse_character_label(
+                "Bluff the level 38 Kruk Yeti Sun Paladin"
+            ),
+            ("Bluff", 38, "Kruk Yeti", "Sun Paladin"),
+        )
+        self.assertEqual(
+            player_characters._parse_character_label("Solo the level 1 Orc"),
+            ("Solo", 1, "Orc", None),
+        )
+        self.assertEqual(
+            player_characters._parse_character_label(
+                "Golem the level 20 Runic Golem Brawler"
+            ),
+            ("Golem", 20, "Runic Golem", "Brawler"),
+        )
+        self.assertEqual(
+            player_characters._parse_character_label(
+                "Tutorial the level 1 Tutorial Human Adventurer"
+            ),
+            ("Tutorial", 1, "Tutorial Human", "Adventurer"),
+        )
+
+    def test_label_parsing_falls_back_and_reports_unknown(self):
+        self.assertEqual(
+            player_characters._parse_character_label("Solo the level 1 Oddball"),
+            ("Solo", 1, "Oddball", None),
+        )
+        self.assertEqual(
+            player_characters._parse_character_label(
+                "Two Words the level 2 Weird Thing"
+            ),
+            ("Two Words", 2, "Weird", "Thing"),
+        )
+        self.assertEqual(
+            player_characters._parse_character_label("not a character"),
+            (None, None, None, None),
+        )
 
     def test_ignores_non_character_rows_and_missing_next_link(self):
         entries, next_href = player_characters.parse_listing_html(NO_NEXT_LINK_HTML)
@@ -167,6 +216,10 @@ class ListCharactersTests(unittest.TestCase):
             result.characters[3].character_name,
             "UnlockDoomelf the level 39 Cornac Archmage",
         )
+        self.assertEqual(result.characters[3].name, "UnlockDoomelf")
+        self.assertEqual(result.characters[3].level, 39)
+        self.assertEqual(result.characters[3].race, "Cornac")
+        self.assertEqual(result.characters[3].character_class, "Archmage")
         self.assertTrue(result.characters[2].is_winner)
         self.assertIn("is_winner", result.characters[2].to_dict())
 
