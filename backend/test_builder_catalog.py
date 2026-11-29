@@ -89,7 +89,7 @@ class MergeTests(unittest.TestCase):
 
     def test_optional_categories_merge_into_categories(self) -> None:
         optional = {entry["id"]: entry for entry in self.catalog["optionalCategories"]}
-        self.assertEqual(len(optional), 46)
+        self.assertEqual(len(optional), 45)
         self.assertIn("wild-gift/antimagic", optional)
         self.assertEqual(optional["wild-gift/antimagic"]["source"], "optional-quest")
         self.assertIn(
@@ -98,6 +98,20 @@ class MergeTests(unittest.TestCase):
         self.assertIn(
             "optional-escort", self.category_by_id["celestial/chants"]["sourceKinds"]
         )
+
+    def test_evolution_categories_carry_eligibility(self) -> None:
+        optional = {entry["id"]: entry for entry in self.catalog["optionalCategories"]}
+        self.assertEqual(optional["celestial/dark-sun"]["eligibility"], "Sun Paladin")
+        self.assertEqual(optional["spell/thaumaturgy"]["eligibility"], "Archmage")
+        self.assertEqual(optional["spell/galvanic-technomancy"]["eligibility"], "Archmage")
+        self.assertEqual(optional["undead/lich"]["eligibility"], "Lich")
+        # The Archmage-only quest grant is not a campaign-wide optional source.
+        self.assertNotIn("spell/storm", optional)
+        self.assertEqual(
+            self.category_by_id["spell/storm"]["sourceKinds"], ["class"]
+        )
+        # Categories no evolution grants stay ungated.
+        self.assertNotIn("eligibility", optional["wild-gift/antimagic"])
 
     def test_common_masteries_include_t14_values_and_one(self) -> None:
         self.assertEqual(
