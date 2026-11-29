@@ -479,6 +479,7 @@ are integrated; that avoids measuring performance of a moving target.
   detail panel, hover delay, pointer-freeze over detail panel, mastery buttons
 - Accept: typo search test; hover delay/freeze test; group threshold test
 - Context: M
+- Status: done 2026-11-29 (60 frontend tests; sanitized detail panel; merged)
 
 ## T2.6 — Character tab: create, random, import, saved
 
