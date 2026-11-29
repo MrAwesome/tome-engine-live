@@ -1,0 +1,29 @@
+/* Created-character avatar (T4.15). Tokens live in styles/tokens.css. */
+
+.character-avatar {
+  --character-avatar-size: 4rem;
+  position: relative;
+  display: inline-block;
+  flex: 0 0 auto;
+  width: var(--character-avatar-size);
+  height: var(--character-avatar-size);
+  overflow: hidden;
+  vertical-align: middle;
+}
+
+.character-avatar__layer,
+.character-avatar__fallback {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  pointer-events: none;
+  user-select: none;
+}
+
+.character-avatar__fallback {
+  object-fit: cover;
+  border-radius: var(--radius-sm, 4px);
+}
