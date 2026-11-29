@@ -26,6 +26,7 @@ export function CharacterScreen() {
     characterStore,
     snapshot,
     snapshotState,
+    snapshotStale,
   } = useBuilderState();
   const [savedRevision, setSavedRevision] = useState(0);
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -57,18 +58,24 @@ export function CharacterScreen() {
     }
   };
 
+  const snapshotText = !character.doc
+    ? null
+    : snapshotState.error
+      ? `Snapshot unavailable: ${snapshotState.error}`
+      : snapshot
+        ? snapshotStale
+          ? `Updating snapshot for ${character.doc.name || "this character"}…`
+          : `Snapshot ready for ${character.doc.name || "this character"} · level ${character.doc.level} · ToME ${snapshot.engine.version}`
+        : snapshotState.loading
+          ? "Rendering snapshot…"
+          : "No snapshot yet.";
+
   return (
     <section className="screen screen--wide character-screen" aria-labelledby="character-title">
       <header className="screen__header">
-        <div>
-          <h1 id="character-title" className="screen__title">
-            Character
-          </h1>
-          <p className="screen__summary">
-            Create a random character, import a vault sheet, or open a saved
-            build. Character data stays in this browser until you export it.
-          </p>
-        </div>
+        <h1 id="character-title" className="screen__title">
+          Character
+        </h1>
         {character.doc ? (
           <button
             type="button"
@@ -99,33 +106,9 @@ export function CharacterScreen() {
               {character.dirty ? " · unsaved changes" : " · saved"}
             </p>
             <p className="screen__status" role="status">
-              {snapshotState.error
-                ? `Snapshot: ${snapshotState.error}`
-                : snapshot
-                  ? `Snapshot ready · ${snapshot.contextKey}`
-                  : snapshotState.loading
-                    ? "Rendering snapshot…"
-                    : "No snapshot yet."}
+              {snapshotText}
             </p>
           </div>
-          <nav className="character-screen__links" aria-label="Character sections">
-            <a className="button" href="#/sheet">
-              Sheet
-            </a>
-            <a className="button" href="#/talents">
-              Talents
-            </a>
-            <a className="button" href="#/prodigies">
-              Prodigies
-            </a>
-            <button
-              type="button"
-              className="button"
-              onClick={() => characterStore.undo()}
-            >
-              Undo last change
-            </button>
-          </nav>
         </section>
       ) : null}
 

@@ -3,22 +3,13 @@ import { useCallback, useState } from "react";
 import { BottomTabs } from "../components/bottom-tabs";
 import { CharacterChip } from "../components/character-chip";
 import { OptionsModal } from "../components/options-modal";
-import { PresetSelector } from "../components/preset-selector";
 import { showToast, ToastHost } from "../components/toast/toast";
 import { BuilderProvider, useBuilderState } from "./builder-state";
 import { Router, ROUTES, useHashRoute } from "./router";
 
 function ShellContent() {
   const active = useHashRoute();
-  const {
-    preset,
-    adept,
-    setPreset,
-    setAdept,
-    settings,
-    updateSettings,
-    resetSettings,
-  } = useBuilderState();
+  const { settings, updateSettings, resetSettings } = useBuilderState();
   const [optionsOpen, setOptionsOpen] = useState(false);
 
   const closeOptions = useCallback(() => setOptionsOpen(false), []);
@@ -52,12 +43,6 @@ function ShellContent() {
           ))}
         </nav>
         <div className="shell__controls">
-          <PresetSelector
-            preset={preset}
-            adept={adept}
-            onPresetChange={setPreset}
-            onAdeptChange={setAdept}
-          />
           <CharacterChip />
           <button
             type="button"
