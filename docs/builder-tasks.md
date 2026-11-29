@@ -696,7 +696,8 @@ are integrated; that avoids measuring performance of a moving target.
 
 # Wave 4 — UX feedback pass
 
-Status: planned. Maps to the item IDs in `/tmp/opencode/builder-ui-feedback.md`
+Status: done 2026-11-29 (all 16 cards merged; see each card's Status line).
+Maps to the item IDs in `/tmp/opencode/builder-ui-feedback.md`
 (rev 7). Wave 5 holds **P1**/**P1a** (presets editable), **P2** (advanced-display
 descriptions), and the backlog items; do not start those here.
 
@@ -884,6 +885,11 @@ after T4.4 + T4.9; T4.16 last.
 - Accept: `python3 backend/tools/validate_fixtures.py --check`;
   `python3 -m unittest backend.test_scan_categories -v`
 - Context: M
+- Status: done 2026-11-29. Evolution gating landed as `optionalCategories[]
+  .eligibility` (Sun Paladin/Archmage/Lich, 14 of 45 entries); `spell/storm`
+  removed, `cunning/poisons` kept; `internal_talents.json` holds the 249 ids.
+  `builder_catalog.py` passes `eligibility` through (authorized scope
+  extension).
 
 ## T4.9 — Search scope filtering and source labels
 
@@ -904,6 +910,11 @@ after T4.4 + T4.9; T4.16 last.
   keeps the plain `quest` wording
 - Accept: `npm test -- --run`
 - Context: M
+- Status: done 2026-11-29. Advanced families and 249 internal ids hidden behind
+  `includeAdvanced`; `race/parasite` displays as `omnomnom`; subclass-gated
+  optional categories marked unavailable. Follow-up: the hide list is
+  duplicated in `talents/model.ts` instead of importing from
+  `search/filters/availability`.
 
 ## T4.10 — Vault doll layers
 
@@ -991,6 +1002,10 @@ after T4.4 + T4.9; T4.16 last.
   position client-side
 - Accept: `npm test -- --run`; `npm run build`
 - Context: L; split router from layout if the diff grows
+- Status: done 2026-11-29. `#/talent/<id>` and `#/search/category/<path>`
+  resolve and push history; Browse scroller offset is restored from history
+  state on Back; unknown ids show a not-found pane; `?q=` deep links keep the
+  category context. Tests use `createElement` because the card mandates `.ts`.
 
 ## T4.14 — Birth doll data for created characters
 
@@ -1034,6 +1049,10 @@ after T4.4 + T4.9; T4.16 last.
   in `frontend/src/components/character-chip.tsx` rather than editing it
 - Accept: `npm test -- --run`; `npm run build`
 - Context: M
+- Status: done 2026-11-29. `CharacterAvatar` stacks Birther layers from
+  `/images/...` using a projection of `birth_dolls.json`, guarded by a drift
+  test; integration owner wired it into `character-chip.tsx` (authorized scope
+  extension).
 
 ## T4.16 — Wave 4 QA gate
 
@@ -1050,6 +1069,10 @@ after T4.4 + T4.9; T4.16 last.
   the existing budgets
 - Accept: `npm test -- --run`; `npm run test:e2e`; `npm run build`
 - Context: M
+- Status: done 2026-11-29. Mocked `wave4.spec.ts` (18 tests) covers deep
+  links, split/mobile, internal-family filtering, rename, vault dolls, avatar;
+  `builder.spec.ts` updated to the T4.1/T4.4 chrome (12 tests). Suite: 290 unit
+  tests, 30/30 e2e, build 503.42 kB / 150.48 kB gzip.
 
 ---
 
