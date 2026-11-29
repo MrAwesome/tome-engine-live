@@ -437,6 +437,7 @@ are integrated; that avoids measuring performance of a moving target.
   “custom presets may be slower” transition warning
 - Accept: unit tests for materialisation, undo, reset, toggle sync
 - Context: M
+- Status: done 2026-11-29 (framework-free store; 63 frontend tests; merged)
 
 ## T2.3 — IndexedDB persistence and autosave
 
