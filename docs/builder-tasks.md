@@ -499,6 +499,11 @@ are integrated; that avoids measuring performance of a moving target.
   reset-to-vault confirm, endgamify
 - Accept: E2E happy path with mocked API; saved reload; reset confirm
 - Context: L; split import from saved list if needed
+- Status: done 2026-11-29, split during execution:
+  - T2.6a create/random merged (197 frontend tests at the time).
+  - T2.6b vault import + saved list merged (196 frontend tests at the time).
+  - App shell wires both through the shared store; full frontend suite after
+    integration: 229 tests.
 
 ## T2.7 — Sheet tab
 
@@ -604,6 +609,10 @@ are integrated; that avoids measuring performance of a moving target.
   background known/available render, batch ≤25
 - Accept: tests for coalescing and ordering; no layout shift
 - Context: M
+- Status: done 2026-11-29 for `renderQueue.ts` (198 frontend tests at the time;
+  merged). Deviation: `src/lib/invalidation.ts` was not created because the
+  child could not write `lib/`; the app shell tracks snapshot freshness inline
+  in `builder-state.tsx`. A later pass can extract that state into the module.
 
 ## T3.2 — Worker pool and shared cache
 
@@ -621,6 +630,9 @@ are integrated; that avoids measuring performance of a moving target.
 - Context: M/L; the integration owner applies the `server.py`/`worker.lua`
   wiring after merge. The child does not edit shared files, so this task can
   stay parallel.
+- Status: modules done and merged 2026-11-29 (15 module tests; 122 backend
+  tests). `server.py` still uses the single `LuaWorker`: pool/cache wiring is
+  the remaining integration step recorded in `backend/tools/pool_adapter_notes.md`.
 
 ## T3.3 — E2E, performance, toasts
 
