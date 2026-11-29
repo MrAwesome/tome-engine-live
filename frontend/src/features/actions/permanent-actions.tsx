@@ -3,8 +3,9 @@
  *
  * Contract: `docs/builder-contract.md` §CharacterOp/§Catalog; plan §6.7, §7.7,
  * §7.8. Actions are one-way. Every enabled click awaits `saveDraft` before the
- * document mutation, then emits exact catalog log text (and carrier stats for
- * the Orbs of Command) through `onOutput`.
+ * document mutation, then emits catalog log text (normalized where legacy copy
+ * still names the obsolete "Antimagic Brotherhood") and carrier stats for the
+ * Orbs of Command through `onOutput`.
  */
 
 import { useEffect, useId, useState } from "react";
@@ -14,7 +15,9 @@ import type { CharacterDoc, Stat } from "../../lib/types";
 import {
   formatCarrierStats,
   getPermanentActionAvailability,
+  isPermanentActionVisible,
   PERMANENT_ACTION_GROUPS,
+  permanentActionCopy,
   permanentActionEntry,
 } from "./eligibility";
 import type {
@@ -50,9 +53,9 @@ function buildOutput(
   const availability = getPermanentActionAvailability(action, doc, catalog);
   return {
     action,
-    message: entry?.logLine ?? entry?.name ?? action,
-    description: entry?.description ?? "",
-    logLine: entry?.logLine ?? null,
+    message: permanentActionCopy(entry?.logLine ?? entry?.name ?? action),
+    description: permanentActionCopy(entry?.description ?? ""),
+    logLine: entry?.logLine ? permanentActionCopy(entry.logLine) : null,
     itemId: availability.itemId,
     carrierStats: availability.carrierStats,
     ...(roll ? { roll } : {}),
@@ -192,6 +195,7 @@ export function PermanentActionsDialog({
 
         {PERMANENT_ACTION_GROUPS.map((group) => {
           const rows = group.actions.flatMap((action) => {
+            if (!isPermanentActionVisible(action, doc)) return [];
             const entry = permanentActionEntry(catalog, action);
             if (!entry) return [];
             return [
@@ -258,7 +262,7 @@ export function PermanentActionsDialog({
                         id={descriptionId}
                         className="permanent-actions__description"
                       >
-                        {entry.description}
+                        {permanentActionCopy(entry.description)}
                       </p>
 
                       {availability.reason ? (
@@ -271,7 +275,7 @@ export function PermanentActionsDialog({
                         </p>
                       ) : entry.eligibility ? (
                         <p className="permanent-actions__eligibility">
-                          {entry.eligibility}
+                          {permanentActionCopy(entry.eligibility)}
                         </p>
                       ) : null}
 

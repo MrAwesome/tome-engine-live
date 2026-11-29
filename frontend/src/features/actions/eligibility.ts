@@ -106,6 +106,26 @@ function hasAntimagic(doc: CharacterDoc): boolean {
   );
 }
 
+/**
+ * Catalog copy still carries the obsolete "Antimagic Brotherhood" faction name.
+ * Replace it at the display/output boundary until the fixture is regenerated.
+ */
+export function permanentActionCopy(text: string): string {
+  return text.replace(
+    /\b(?:the )?Antimagic Brotherhood\b/gi,
+    "the antimagic path",
+  );
+}
+
+/** Antimagic Adept is only meaningful once the character has joined antimagic. */
+export function isPermanentActionVisible(
+  action: PermanentAction,
+  doc: CharacterDoc | null,
+): boolean {
+  if (action === "antimagic_adept") return doc?.toggles.antimagic === true;
+  return true;
+}
+
 function knownCategoryIds(doc: CharacterDoc): Set<string> {
   const known = new Set<string>();
   for (const [id, entry] of Object.entries(doc.base.talents_types)) {
@@ -130,7 +150,10 @@ function categoryType(
   );
 }
 
-/** Known arcane categories that block joining the Brotherhood. */
+/**
+ * Known arcane categories, kept for callers that display arcane investment.
+ * They no longer block antimagic eligibility.
+ */
 export function arcaneKnowledgeCategoryIds(
   doc: CharacterDoc,
   catalog: PermanentActionsCatalog,
@@ -270,7 +293,7 @@ export function getPermanentActionAvailability(
     }
     case "antimagic": {
       if (hasAntimagic(doc)) {
-        return disabled(action, "Already joined the Antimagic Brotherhood.", {
+        return disabled(action, "Already joined the antimagic path.", {
           ...extras,
           completed: true,
         });
@@ -285,15 +308,7 @@ export function getPermanentActionAvailability(
       if (isUndeadCharacter(doc, catalog)) {
         return disabled(
           action,
-          "Undead characters cannot join the Antimagic Brotherhood.",
-          extras,
-        );
-      }
-      const arcane = arcaneKnowledgeCategoryIds(doc, catalog);
-      if (arcane.length > 0) {
-        return disabled(
-          action,
-          `Unlearn arcane talent categories first: ${arcane.join(", ")}.`,
+          "Undead characters cannot join the antimagic path.",
           extras,
         );
       }
@@ -306,10 +321,10 @@ export function getPermanentActionAvailability(
           completed: true,
         });
       }
-      if (!hasAntimagic(doc)) {
+      if (!doc.toggles.antimagic) {
         return disabled(
           action,
-          "Join the Antimagic Brotherhood before taking Antimagic Adept.",
+          "Join the antimagic path before taking Antimagic Adept.",
           extras,
         );
       }

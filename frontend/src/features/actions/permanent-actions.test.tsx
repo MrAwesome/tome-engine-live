@@ -177,7 +177,7 @@ describe("PermanentActionsDialog", () => {
     ).toHaveTextContent(/undead characters cannot join/i);
   });
 
-  it("explains that known arcane categories block antimagic", () => {
+  it("allows antimagic with known arcane categories", () => {
     renderDialog({
       doc: makeDoc({
         level: 20,
@@ -189,10 +189,49 @@ describe("PermanentActionsDialog", () => {
       }),
     });
 
-    expect(screen.getByTestId("permanent-action-antimagic")).toBeDisabled();
+    expect(screen.getByTestId("permanent-action-antimagic")).toBeEnabled();
     expect(
-      screen.getByTestId("permanent-action-reason-antimagic"),
-    ).toHaveTextContent(/spell\/fire/);
+      screen.queryByTestId("permanent-action-reason-antimagic"),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByText(/unlearn/i)).not.toBeInTheDocument();
+  });
+
+  it("does not show the obsolete Antimagic Brotherhood wording", async () => {
+    const onOutput = vi.fn<(output: PermanentActionOutput) => void>();
+    renderDialog({ onOutput });
+
+    expect(
+      screen.queryByText(/Antimagic Brotherhood/i),
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByTestId("permanent-action-antimagic"));
+
+    await waitFor(() => {
+      expect(onOutput).toHaveBeenCalledTimes(1);
+    });
+    const output = onOutput.mock.calls[0][0];
+    expect(output.message).toMatch(/antimagic path/i);
+    expect(output.logLine).not.toMatch(/Brotherhood/i);
+    expect(output.description).not.toMatch(/Brotherhood/i);
+  });
+
+  it("hides Antimagic Adept until antimagic is set", () => {
+    renderDialog();
+
+    expect(
+      screen.queryByTestId("permanent-action-row-antimagic_adept"),
+    ).not.toBeInTheDocument();
+  });
+
+  it("shows Antimagic Adept after antimagic is set", () => {
+    renderDialog({
+      doc: makeDoc({ toggles: { antimagic: true } }),
+    });
+
+    expect(
+      screen.getByTestId("permanent-action-row-antimagic_adept"),
+    ).toBeInTheDocument();
+    expect(screen.getByTestId("permanent-action-antimagic_adept")).toBeEnabled();
   });
 
   it("applies orb carrier stats from catalog permanentItems", async () => {
