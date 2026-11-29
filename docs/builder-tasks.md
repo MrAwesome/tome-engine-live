@@ -272,6 +272,8 @@ are integrated; that avoids measuring performance of a moving target.
 - Accept: fixture validates; repeated calls byte-identical; unknown DLC absent
   gracefully; all four orbs present with carrier stats
 - Context: M
+- Status: done 2026-11-29 (GET /builder/catalog wired; 390 categories, 1,845
+  talents, 62 prodigies; ETag/304 verified; merged)
 
 ## T1.4 — Optional categories and common masteries
 

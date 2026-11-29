@@ -22,6 +22,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlparse
 
+from builder_catalog import CatalogService
 from player_characters import (
     DEFAULT_LIMIT as DEFAULT_CHARACTER_LIMIT,
     DEFAULT_TIMEOUT as DEFAULT_CHARACTER_TIMEOUT,
@@ -878,6 +879,19 @@ class ApiHandler(BaseHTTPRequestHandler):
         query = parse_qs(parsed.query)
 
         try:
+            if path == "/builder/catalog":
+                result = self.server.catalog.get(  # type: ignore[attr-defined]
+                    if_none_match=self.headers.get("If-None-Match")
+                )
+                self.send_response(result.status)
+                for header, value in result.headers.items():
+                    self.send_header(header, value)
+                self.send_header("Access-Control-Allow-Methods", "GET, OPTIONS")
+                self.end_headers()
+                if result.body:
+                    self.wfile.write(result.body)
+                return
+
             if path == "/builder" or path.startswith("/builder/"):
                 # Builder route dispatch entry; feature handlers are not wired
                 # yet, so every /builder/* request gets the contract 404.
@@ -1026,6 +1040,7 @@ class ApiServer(ThreadingHTTPServer):
     tome_root: Path
     started_at: float
     characters_timeout: float
+    catalog: CatalogService
 
 
 def parse_args() -> argparse.Namespace:
@@ -1061,6 +1076,7 @@ def main() -> int:
     server.tome_root = root
     server.started_at = time.monotonic()
     server.characters_timeout = args.characters_timeout
+    server.catalog = CatalogService(worker.request)
 
     def shutdown(signum, frame):  # noqa: ARG001
         print("Shutting down ...", flush=True)

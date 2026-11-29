@@ -288,6 +288,9 @@ equipment). A new UI feature may need engine bootstrap changes in
 - DLC prodigies live under addon trees such as
   `game/addons/tome-orcs/tome-orcs/data/talents/uber`; scan the base and every
   installed addon, not only `game/modules/tome/data/talents/uber`.
+- The worker's `json4lua` encoder serializes empty Lua maps as `[]`
+  (`backend/lua/lib/json4lua`); normalize birth descriptor maps such as
+  `stats`, `talents`, and `descriptorChoices` back to objects in Python.
 - `unlockable_talents_types` entries are optional class trees; starting
   `talents_types` are not optional, but a tree that is both starting and
   quest/trainer-unlocked still counts as optional for the builder.
