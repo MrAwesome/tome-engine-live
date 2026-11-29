@@ -647,6 +647,7 @@ are integrated; that avoids measuring performance of a moving target.
   by all/class/generic/campaign, category sizes, optional sources, prodigies
 - Accept: rerun produces identical file; no hand-edited numbers
 - Context: S
+- Status: done 2026-11-29 (`--check` byte-identical; merged)
 
 ## T3.5 — Docs and run instructions
 
