@@ -1,11 +1,17 @@
 ---
 description: Runs engine scans and produces deterministic data files for the builder
 mode: subagent
-steps: 35
+steps: 50
 permissions:
   - action: "*"
     resource: "*"
     effect: deny
+  - action: external_directory
+    resource: "~/code/**"
+    effect: allow
+  - action: external_directory
+    resource: "~/.local/share/opencode/worktree/**"
+    effect: allow
   - action: read
     resource: "**"
     effect: allow
