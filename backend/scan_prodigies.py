@@ -23,6 +23,11 @@ Run from the repository root::
 The output is canonical JSON: sorted object keys, sorted lists, UTF-8, one
 trailing newline.  No timestamps or local paths are written, so two scans are
 byte-identical.
+
+``--strip-catalog`` post-processes the generated catalog fixtures after the
+engine spike: every generated string loses its ToME colour markup, and both
+fixture copies are rewritten from the same canonical bytes so they stay
+identical.
 """
 
 from __future__ import annotations
@@ -41,6 +46,13 @@ DATA_FILENAME = "prodigy_grants.json"
 
 _REPO_BACKEND = Path(__file__).resolve().parent
 DEFAULT_OUTPUT = _REPO_BACKEND / "data" / DATA_FILENAME
+CATALOG_PATHS = (
+    _REPO_BACKEND / "fixtures" / "catalog.json",
+    _REPO_BACKEND.parent / "frontend" / "fixtures" / "catalog.json",
+)
+
+# Engine markup: #GOLD#text#LAST#, #{italic}#text#{normal}#, and #RRGGBB#.
+MARKUP_RE = re.compile(r"#(?:\{[a-z_]+\}|[0-9A-Fa-f]{6}|[A-Za-z_][A-Za-z0-9_]*)#")
 
 _NAME_FIELD = re.compile(r'(?m)^\s*name\s*=\s*"([^"]*)"')
 _ANY_QUOTED_FIELD = {
@@ -358,6 +370,33 @@ def write_data(path: Path | str, value: Any) -> None:
     path.write_bytes(canonical_json(value))
 
 
+def strip_markup(value: Any) -> Any:
+    """Return ``value`` with ToME colour markup removed from every string."""
+    if isinstance(value, str):
+        return MARKUP_RE.sub("", value)
+    if isinstance(value, list):
+        return [strip_markup(item) for item in value]
+    if isinstance(value, dict):
+        return {key: strip_markup(item) for key, item in value.items()}
+    return value
+
+
+def write_catalog_fixtures(paths: Iterable[Path | str] = CATALOG_PATHS) -> None:
+    """Strip colour markup from the catalog and rewrite every fixture copy.
+
+    The first path is the source.  All copies are written from the same
+    canonical bytes so the backend and frontend fixtures stay identical.
+    """
+    destinations = [Path(path) for path in paths]
+    if not destinations:
+        raise ValueError("no catalog fixture paths supplied")
+    catalog = json.loads(destinations[0].read_text(encoding="utf-8"))
+    payload = canonical_json(strip_markup(catalog))
+    for path in destinations:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(payload)
+
+
 def main(argv: Iterable[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -378,7 +417,17 @@ def main(argv: Iterable[str] | None = None) -> int:
         action="store_true",
         help="do not write; exit 1 if the output file is not current",
     )
+    parser.add_argument(
+        "--strip-catalog",
+        action="store_true",
+        help="strip ToME colour markup from the catalog fixtures and rewrite "
+        "both canonical copies",
+    )
     args = parser.parse_args(list(argv) if argv is not None else None)
+
+    if args.strip_catalog:
+        write_catalog_fixtures()
+        return 0
 
     root = args.engine_root or _engine_root()
     payload = canonical_json(scan_engine(root))

@@ -11678,17 +11678,17 @@
     },
     {
       "categoryId": "uber/strength",
-      "description": "During your studies of celestial forces you came in contact with an entity far beyond Eyal: the living incarnation of a Star!\nBy allying yourself with it you can gain its power!\n\nGrants multiple benefits:\n- The strength of your bond is so strong that you can now #GOLD#wield a two-handed weapon and a shield together#LAST#\n- 50% of all damage you deal is converted to #GOLD#light damage#LAST#\n- #GOLD#Gravitic Effulgence#LAST#: whenever your Weapon of Light hits the damage is now a radius 2 sphere and all foes in range 5 are drawn to it. (You can toggle this effect)\n- The damage and chance to trigger of #GOLD#Searing Sight#LAST# is doubled\n- Whenever #GOLD#Sun's Vengeance#LAST# triggers the remaining cooldown of Judgement is reduced by 6.\n- If you also know #GOLD#Irresistible Sun#LAST#, it will set the fire and light resistances of those affected to 0%\n\n#{italic}##GOLD#Will you bind yourself to the Distant Sun?#{normal}#\n",
+      "description": "During your studies of celestial forces you came in contact with an entity far beyond Eyal: the living incarnation of a Star!\nBy allying yourself with it you can gain its power!\n\nGrants multiple benefits:\n- The strength of your bond is so strong that you can now wield a two-handed weapon and a shield together\n- 50% of all damage you deal is converted to light damage\n- Gravitic Effulgence: whenever your Weapon of Light hits the damage is now a radius 2 sphere and all foes in range 5 are drawn to it. (You can toggle this effect)\n- The damage and chance to trigger of Searing Sight is doubled\n- Whenever Sun's Vengeance triggers the remaining cooldown of Judgement is reduced by 6.\n- If you also know Irresistible Sun, it will set the fire and light resistances of those affected to 0%\n\nWill you bind yourself to the Distant Sun?\n",
       "grantedTalents": [
         "T_GRAVITIC_EFFULGENCE"
       ],
       "id": "T_AVATAR_OF_A_DISTANT_SUN",
       "image": "avatar_of_a_distant_sun.png",
-      "name": "#LIGHT_STEEL_BLUE#Avatar of a Distant Sun (Class Evolution)"
+      "name": "Avatar of a Distant Sun (Class Evolution)"
     },
     {
       "categoryId": "uber/magic",
-      "description": "You infuse blighted energies into all of your summons, granting them Bone Shield (level 3) and a bonus to Spellpower equal to your Magic.\nYour Wilder Summons and Necrotic Minions will gain special corrupted talents (level 3), other summons will gain 10% Blight damage conversion and Virulent Disease (level 3).\n#GREEN#Wilder Summons:#LAST#\n- War Hound: Gnaw\n- Jelly: Curse of Defencelessness\n- Minotaur: Ruin\n- Golem: Acid Blood\n- Ritch: Life Tap\n- Hydra: Blood Spray\n- Rimebark: Poison Storm\n- Fire Drake: Flame of Urh’Rok\n- Turtle: Elemental Discord\n- Spider: Blood Grasp\n#GREY#Necrotic Minions:#LAST#\n- Skeleton Mages: Bone Spear\n- Skeleton Archers: Bone Spike\n- Skeleton Warriors: Ruin\n- Bone Giants: Bone Spike and Ruin\n- Ghouls: Virulent Disease\n- Dread: Slumber\n\n",
+      "description": "You infuse blighted energies into all of your summons, granting them Bone Shield (level 3) and a bonus to Spellpower equal to your Magic.\nYour Wilder Summons and Necrotic Minions will gain special corrupted talents (level 3), other summons will gain 10% Blight damage conversion and Virulent Disease (level 3).\nWilder Summons:\n- War Hound: Gnaw\n- Jelly: Curse of Defencelessness\n- Minotaur: Ruin\n- Golem: Acid Blood\n- Ritch: Life Tap\n- Hydra: Blood Spray\n- Rimebark: Poison Storm\n- Fire Drake: Flame of Urh’Rok\n- Turtle: Elemental Discord\n- Spider: Blood Grasp\nNecrotic Minions:\n- Skeleton Mages: Bone Spear\n- Skeleton Archers: Bone Spike\n- Skeleton Warriors: Ruin\n- Bone Giants: Bone Spike and Ruin\n- Ghouls: Virulent Disease\n- Dread: Slumber\n\n",
       "id": "T_BLIGHTED_SUMMONING",
       "image": "blighted_summoning.png",
       "name": "Blighted Summoning"
@@ -11737,14 +11737,14 @@
     },
     {
       "categoryId": "uber/cunning",
-      "description": "Surround yourself with an elemental aura that stores damage you deal.\nWhenever you have stored 16 damage of one type you unleash a powerful blast at a random enemy dealing 10 damage of that type in radius 3 and granting you one of the following effects:\n\nPhysical:\t\tCleanses 1 physical debuff and grant immunity to physical debuffs for 2 turns.\n#PURPLE#Arcane:#LAST#\t\tIncreases your mind and spell action speeds by 30% for 3 turns.\n#LIGHT_RED#Fire:#LAST#\t\tIncreases all damage dealt by 30% for 3 turns.\n#1133F3#Cold:#LAST#\t\tTurns your skin into ice for 3 turns increasing armor by 10 and dealing 100 ice damage to attackers.\n#ROYAL_BLUE#Lightning:#LAST#\tIncreases your movement speed by 200% for 2 turns.\n#YELLOW#Light:#LAST#\t\tReduces all cooldowns by 20% for 3 turns.\n#LIGHT_GREEN#Nature:#LAST#\t\tCleanses 1 magical debuff and grant immunity to magical debuffs for 2 turns.\n\nEach effect can only happen once per 10 player turns.  This does not count as a typical cooldown.\nThe damage and some effect powers increase with your Cunning and the threshold with your level.\n",
+      "description": "Surround yourself with an elemental aura that stores damage you deal.\nWhenever you have stored 16 damage of one type you unleash a powerful blast at a random enemy dealing 10 damage of that type in radius 3 and granting you one of the following effects:\n\nPhysical:\t\tCleanses 1 physical debuff and grant immunity to physical debuffs for 2 turns.\nArcane:\t\tIncreases your mind and spell action speeds by 30% for 3 turns.\nFire:\t\tIncreases all damage dealt by 30% for 3 turns.\nCold:\t\tTurns your skin into ice for 3 turns increasing armor by 10 and dealing 100 ice damage to attackers.\nLightning:\tIncreases your movement speed by 200% for 2 turns.\nLight:\t\tReduces all cooldowns by 20% for 3 turns.\nNature:\t\tCleanses 1 magical debuff and grant immunity to magical debuffs for 2 turns.\n\nEach effect can only happen once per 10 player turns.  This does not count as a typical cooldown.\nThe damage and some effect powers increase with your Cunning and the threshold with your level.\n",
       "id": "T_ELEMENTAL_SURGE",
       "image": "elemental_surge.png",
       "name": "Elemental Surge"
     },
     {
       "categoryId": "uber/cunning",
-      "description": "Surround yourself with a malevolent aura that stores damage you deal.\nWhenever you have stored 16 damage of one type you unleash a powerful blast at a random enemy dealing 10 damage of that type in radius 3 and applying one of the following effects:\n\nPhysical:\t\tSlows combat, mind, and spell speed by 20%.\n#GREEN#Acid:#LAST#  Deals 10 acid damage each turn for 5 turns (50 total).\n#DARK_GREEN#Blight:#LAST#  Deals 1 blight damage each turn for 5 turns and reduces strength, constitution, and dexterity by 5.\n#GREY#Darkness:#LAST#  Reduces damage dealt by 1% for 5 turns.\n#LIGHT_STEEL_BLUE#Temporal:#LAST#  Slows global action speed by 1% for 5 turns.\n#ORANGE#Mind:#LAST#  Confuses (power 1%) for 5 turns.\n\nEach effect can only happen once per 10 player turns.  This does not count as a typical cooldown.\nThe damage and effect power increase with your Cunning, the threshold with your level, and the apply power is the highest of your mind or spell power.\n",
+      "description": "Surround yourself with a malevolent aura that stores damage you deal.\nWhenever you have stored 16 damage of one type you unleash a powerful blast at a random enemy dealing 10 damage of that type in radius 3 and applying one of the following effects:\n\nPhysical:\t\tSlows combat, mind, and spell speed by 20%.\nAcid:  Deals 10 acid damage each turn for 5 turns (50 total).\nBlight:  Deals 1 blight damage each turn for 5 turns and reduces strength, constitution, and dexterity by 5.\nDarkness:  Reduces damage dealt by 1% for 5 turns.\nTemporal:  Slows global action speed by 1% for 5 turns.\nMind:  Confuses (power 1%) for 5 turns.\n\nEach effect can only happen once per 10 player turns.  This does not count as a typical cooldown.\nThe damage and effect power increase with your Cunning, the threshold with your level, and the apply power is the highest of your mind or spell power.\n",
       "id": "T_ENDLESS_WOES",
       "image": "endless_woes.png",
       "name": "Endless Woes"
@@ -11772,7 +11772,7 @@
     },
     {
       "categoryId": "uber/willpower",
-      "description": "The code of the Sun Paladins can be a heavy burden.\t Wouldn't you like to let go?\n#{italic}##GREY#To give in to the darkness?#LAST##{normal}#\n\n#CRIMSON#This evolution fundamentally alters your class and character in a huge way. Do not take it lightly.#LAST#\n\nAny offensive combat techniques or unlockable Celestial talent trees you know will be exchanged for cursed versions, allowing you to cut a bloody trail through enemies, turning your radiance to gloom, and more while also gaining new combat styles and defenses.\n\nThe following talent trees are swapped:\n- #GOLD#Radiance#LAST# turns into #CRIMSON#Gloom#LAST#: Project onto others your own hate, hindering them\n- #GOLD#Guardian#LAST# turns into #CRIMSON#Crimson Templar#LAST#: Use the power of blood to control and defeat the fools that oppose you\n- #GOLD#Crusader#LAST# turns into #CRIMSON#Dark Sun#LAST#: Call upon the energies of dead suns to crush your foes\n\nYou will learn the following talents trees:\n- #CRIMSON#Bloodstained#LAST#: Make your foes bleed!\n- #CRIMSON#Darkside#LAST#: Every light casts a shadow, yours is powerful indeed\n- #CRIMSON#Hatred#LAST#: Manifest your hatred through bleeding\n- #CRIMSON#Dirge#LAST#: Sing of death and sorrow to strengthen your resolve\n\nYou will forget the following talent trees, refunding any talent points: Shield Offense, Two-handed Assault.\nAlso the cost of any talents of the Combat Techniques tree will be converted to hate instead of stamina.\n",
+      "description": "The code of the Sun Paladins can be a heavy burden.\t Wouldn't you like to let go?\nTo give in to the darkness?\n\nThis evolution fundamentally alters your class and character in a huge way. Do not take it lightly.\n\nAny offensive combat techniques or unlockable Celestial talent trees you know will be exchanged for cursed versions, allowing you to cut a bloody trail through enemies, turning your radiance to gloom, and more while also gaining new combat styles and defenses.\n\nThe following talent trees are swapped:\n- Radiance turns into Gloom: Project onto others your own hate, hindering them\n- Guardian turns into Crimson Templar: Use the power of blood to control and defeat the fools that oppose you\n- Crusader turns into Dark Sun: Call upon the energies of dead suns to crush your foes\n\nYou will learn the following talents trees:\n- Bloodstained: Make your foes bleed!\n- Darkside: Every light casts a shadow, yours is powerful indeed\n- Hatred: Manifest your hatred through bleeding\n- Dirge: Sing of death and sorrow to strengthen your resolve\n\nYou will forget the following talent trees, refunding any talent points: Shield Offense, Two-handed Assault.\nAlso the cost of any talents of the Combat Techniques tree will be converted to hate instead of stamina.\n",
       "grantedCategories": [
         "celestial/dark-sun",
         "celestial/darkside",
@@ -11788,7 +11788,7 @@
       ],
       "id": "T_FALLEN",
       "image": "fallen.png",
-      "name": "#LIGHT_STEEL_BLUE#Fallen (Class Evolution)"
+      "name": "Fallen (Class Evolution)"
     },
     {
       "categoryId": "uber/cunning",
@@ -11834,13 +11834,13 @@
     },
     {
       "categoryId": "uber/magic",
-      "description": "Thaumaturgists have unlocked a deeper understanding of their spells, allowing them to combine the elements into new ways and to empower them.\nThe spells Flame, Manathrust, Lightning, Pulverizing Auger and Ice Shards are permanently turned into 3-wide beams spells.\nIn addition they have access to the unique Thaumaturgy class tree:\n- Orb of Thaumaturgy: a temporary orb that duplicates any beam spells that you cast\n- Multicaster: When casting a beam spell adds a chance to also cast an other archmage spell\n- Slipstream: Allows movement when casting beams\n- Elemental Array Burst: a powerful, multi-elemental beam spell that can inflict all elemental ailments and can not be resisted\n#CRIMSON#The fine spellcasting required for wide beams and all thaumaturgy spells can only happen while wearing cloth. Anything heavier will hinder the casting too much.",
+      "description": "Thaumaturgists have unlocked a deeper understanding of their spells, allowing them to combine the elements into new ways and to empower them.\nThe spells Flame, Manathrust, Lightning, Pulverizing Auger and Ice Shards are permanently turned into 3-wide beams spells.\nIn addition they have access to the unique Thaumaturgy class tree:\n- Orb of Thaumaturgy: a temporary orb that duplicates any beam spells that you cast\n- Multicaster: When casting a beam spell adds a chance to also cast an other archmage spell\n- Slipstream: Allows movement when casting beams\n- Elemental Array Burst: a powerful, multi-elemental beam spell that can inflict all elemental ailments and can not be resisted\nThe fine spellcasting required for wide beams and all thaumaturgy spells can only happen while wearing cloth. Anything heavier will hinder the casting too much.",
       "grantedCategories": [
         "spell/thaumaturgy"
       ],
       "id": "T_HIGH_THAUMATURGIST",
       "image": "high_thaumaturgist.png",
-      "name": "#LIGHT_STEEL_BLUE#High Thaumaturgist (Class Evolution)"
+      "name": "High Thaumaturgist (Class Evolution)"
     },
     {
       "categoryId": "uber/strength",
@@ -11867,7 +11867,7 @@
       ],
       "id": "T_LICH",
       "image": "lich.png",
-      "name": "#SANDY_BROWN#Lich (Race Evolution)"
+      "name": "Lich (Race Evolution)"
     },
     {
       "categoryId": "uber/willpower",
@@ -11906,7 +11906,7 @@
     },
     {
       "categoryId": "uber/magic",
-      "description": "Your study of arcane forces has let you develop a new way of applying your aptitude for trapping and poisons.\n\nYou gain 1.0 mastery in the Cunning/Poisons and Cunning/Trapping talent trees.\nYour Venomous Strike talent cooldown is reduced by 3.\nYour Lure talent cooldown is reduced by 5.\n\nYou learn the following talents:\n\n#YELLOW#Vulnerability Poison#LAST#\nWhenever you apply Deadly Poison, you also apply an unresistable magical poison dealing 20.00 arcane damage (based on your Magic) each turn. This poison reduces all damage resistance by 10% and poison immunity by 50%.\n\n#YELLOW#Gravitic Trap#LAST#\nLay a trap that creates a radius 5 gravitic anomaly when triggered by foes approaching within range 1.  Each turn, the anomaly deals 20.00 temporal damage (based on your Magic) to foes while pulling them towards its center (accuracy/spellpower vs physical save).\nEach anomaly lasts 2 turns (up to the amount of time since the last anomaly dissipated, based on your Trap Mastery skill).\nThe trap may trigger more than once, but requires at least 2 turns to recharge between activations.\nThis design does not require advanced preparation to use.\n",
+      "description": "Your study of arcane forces has let you develop a new way of applying your aptitude for trapping and poisons.\n\nYou gain 1.0 mastery in the Cunning/Poisons and Cunning/Trapping talent trees.\nYour Venomous Strike talent cooldown is reduced by 3.\nYour Lure talent cooldown is reduced by 5.\n\nYou learn the following talents:\n\nVulnerability Poison\nWhenever you apply Deadly Poison, you also apply an unresistable magical poison dealing 20.00 arcane damage (based on your Magic) each turn. This poison reduces all damage resistance by 10% and poison immunity by 50%.\n\nGravitic Trap\nLay a trap that creates a radius 5 gravitic anomaly when triggered by foes approaching within range 1.  Each turn, the anomaly deals 20.00 temporal damage (based on your Magic) to foes while pulling them towards its center (accuracy/spellpower vs physical save).\nEach anomaly lasts 2 turns (up to the amount of time since the last anomaly dissipated, based on your Trap Mastery skill).\nThe trap may trigger more than once, but requires at least 2 turns to recharge between activations.\nThis design does not require advanced preparation to use.\n",
       "id": "T_MYSTICAL_CUNNING",
       "image": "vulnerability_poison.png",
       "name": "Mystical Cunning"
@@ -11951,7 +11951,7 @@
       ],
       "id": "T_RAKSHOR_CUNNING",
       "image": "rakshor_cunning.png",
-      "name": "#SANDY_BROWN#Rak'Shor's Cunning (Race Evolution)"
+      "name": "Rak'Shor's Cunning (Race Evolution)"
     },
     {
       "categoryId": "uber/willpower",
@@ -12035,7 +12035,7 @@
     },
     {
       "categoryId": "uber/magic",
-      "description": "Technomancers are Archmages that dabble in steam technology to enhance their already formidable arsenal of spells.\nOnce this class evolution is taken, you gain the following:\n- Arcane Dynamo tinker schematic\n- Steamtech/Physics category (unlocked)\n- Steamtech/Chemistry category (locked)\n- An Automated Portable Extractor (A.P.E.)\n- One point in the Physics talent Smith and two in Mechanical and Electricity\n- Spell/Galvanic Technomancy category (locked) - deals with fire and lightning\n- Spell/Terrene Technomancy category (locked) - deals with earth and water\n- Spell/Occult Technomancy category (locked) - deals with time and arcane\n- The ability to unlock one of the three Technomancy categories for free\n\nOnce put in a robe, the Arcane Dynamo will regenerate Steam each time mana is spent and increase Spellpower based on current steam level.\n\n#{bold}#As soon as this evolution is used you will need to craft the Arcane Dynamo to place in a robe to benefit from all the powers of the Technomancer.#{normal}#",
+      "description": "Technomancers are Archmages that dabble in steam technology to enhance their already formidable arsenal of spells.\nOnce this class evolution is taken, you gain the following:\n- Arcane Dynamo tinker schematic\n- Steamtech/Physics category (unlocked)\n- Steamtech/Chemistry category (locked)\n- An Automated Portable Extractor (A.P.E.)\n- One point in the Physics talent Smith and two in Mechanical and Electricity\n- Spell/Galvanic Technomancy category (locked) - deals with fire and lightning\n- Spell/Terrene Technomancy category (locked) - deals with earth and water\n- Spell/Occult Technomancy category (locked) - deals with time and arcane\n- The ability to unlock one of the three Technomancy categories for free\n\nOnce put in a robe, the Arcane Dynamo will regenerate Steam each time mana is spent and increase Spellpower based on current steam level.\n\nAs soon as this evolution is used you will need to craft the Arcane Dynamo to place in a robe to benefit from all the powers of the Technomancer.",
       "grantedCategories": [
         "spell/galvanic-technomancy",
         "spell/occult-technomancy",
@@ -12050,7 +12050,7 @@
       ],
       "id": "T_TECHNOMANCER",
       "image": "technomancer.png",
-      "name": "#LIGHT_STEEL_BLUE#Technomancer (Class Evolution)"
+      "name": "Technomancer (Class Evolution)"
     },
     {
       "categoryId": "uber/magic",
@@ -14046,7 +14046,7 @@
       "hidden": true,
       "id": "T_AVATAR_OF_A_DISTANT_SUN",
       "image": "avatar_of_a_distant_sun.png",
-      "name": "#LIGHT_STEEL_BLUE#Avatar of a Distant Sun (Class Evolution)",
+      "name": "Avatar of a Distant Sun (Class Evolution)",
       "points": 1,
       "sourceKinds": [
         "optional-prodigy"
@@ -19941,7 +19941,7 @@
       "hidden": true,
       "id": "T_FALLEN",
       "image": "fallen.png",
-      "name": "#LIGHT_STEEL_BLUE#Fallen (Class Evolution)",
+      "name": "Fallen (Class Evolution)",
       "points": 1,
       "sourceKinds": [
         "optional-prodigy"
@@ -22378,7 +22378,7 @@
       "hidden": true,
       "id": "T_HIGH_THAUMATURGIST",
       "image": "high_thaumaturgist.png",
-      "name": "#LIGHT_STEEL_BLUE#High Thaumaturgist (Class Evolution)",
+      "name": "High Thaumaturgist (Class Evolution)",
       "points": 1,
       "sourceKinds": [
         "optional-prodigy"
@@ -23896,7 +23896,7 @@
       "hidden": true,
       "id": "T_LICH",
       "image": "lich.png",
-      "name": "#SANDY_BROWN#Lich (Race Evolution)",
+      "name": "Lich (Race Evolution)",
       "points": 1,
       "sourceKinds": [
         "optional-prodigy"
@@ -27431,7 +27431,7 @@
       "hidden": true,
       "id": "T_RAKSHOR_CUNNING",
       "image": "rakshor_cunning.png",
-      "name": "#SANDY_BROWN#Rak'Shor's Cunning (Race Evolution)",
+      "name": "Rak'Shor's Cunning (Race Evolution)",
       "points": 1,
       "sourceKinds": [
         "optional-prodigy"
@@ -32133,7 +32133,7 @@
       "hidden": true,
       "id": "T_TECHNOMANCER",
       "image": "technomancer.png",
-      "name": "#LIGHT_STEEL_BLUE#Technomancer (Class Evolution)",
+      "name": "Technomancer (Class Evolution)",
       "points": 1,
       "sourceKinds": [
         "optional-prodigy"
