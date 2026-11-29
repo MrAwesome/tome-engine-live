@@ -16,7 +16,9 @@
 - [`builder-orchestrator.md`](builder-orchestrator.md) — OpenCode V2
   orchestrator playbook: subagents, worktrees, dispatch, review, and merge.
 - [`interesting-statistics.md`](interesting-statistics.md) — generated ToME
-  content/mastery statistics (not generated yet).
+  content/mastery statistics (`backend/scan_stats.py --check`).
+- [`builder-perf.md`](builder-perf.md) — builder performance budgets and the
+  measured preset/catalog checks.
 
 Root docs:
 

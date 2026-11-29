@@ -20,7 +20,7 @@ renders talent descriptions on demand.
 - [`docs/builder-orchestrator.md`](docs/builder-orchestrator.md) — OpenCode
   orchestrator playbook.
 - [`docs/interesting-statistics.md`](docs/interesting-statistics.md) —
-  generated ToME statistics (not generated yet).
+  generated ToME content/mastery statistics.
 
 ## Codespace setup
 
@@ -50,12 +50,26 @@ Codespace:
 gh codespace ports visibility 8000:public -c "$CODESPACE_NAME"
 ```
 
-## Frontend
+## Builder frontend
 
-`frontend/` becomes the React + Vite + TypeScript builder. `server.py` serves
-`frontend/dist` at `/` once it is built and falls back to `frontend-legacy/`
-(the former build-free UI) until then, so `http://localhost:8000/` keeps
-working during the build-out.
+`frontend/` is the React + Vite + TypeScript character builder. Search is the
+default destination and preset browsing works without creating a character:
+choose Early/Mid/Late and Adept in the header, then browse categories or fuzzy
+search by name/ID. The character destination adds random creation, vault import,
+and IndexedDB saves; Sheet, Talents, and Prodigies use engine snapshots.
+
+```sh
+cd frontend
+npm ci
+npm test -- --run
+npm run build       # writes frontend/dist, served by server.py at /
+npm run dev         # optional; Vite proxies /builder, /talents, /vault to :8000
+```
+
+`server.py` serves `frontend/dist` when present and keeps
+`frontend-legacy/` as the fallback. Build the builder once before relying on
+`http://localhost:8000/`; the legacy files remain intentionally until the
+builder reaches parity on every old workflow.
 
 The bullets below describe the legacy UI in `frontend-legacy/`:
 
@@ -99,6 +113,11 @@ Full character request schema: [`API.md`](API.md).
 | `GET` | `/vault?url=...` | Parse a te4.org character vault entry |
 | `POST` | `/vault` | Parse a te4.org character vault entry |
 | `GET` | `/players/{username}/characters` | Proxy a user's recent vault characters |
+| `GET` | `/builder/catalog` | Builder catalog with campaigns, races, classes, categories, talents, prodigies |
+| `POST` | `/builder/snapshot` | Replay a `CharacterDoc` and return the character snapshot |
+| `GET` | `/builder/random-character` | Random legal race/class combo and name |
+| `GET` | `/builder/presets/{context}/index.json` | Preset category index (`early`, `mid`, `late`, plus `-adept`) |
+| `GET` | `/builder/presets/{context}/category/{slug}.json` | Rendered preset category bundle |
 
 Examples:
 
@@ -190,8 +209,9 @@ defaults to `1.3`; valid values are `0.8`, `1.0`, `1.1`, `1.2`, `1.3`, and
 
 ## Architecture
 
-- `frontend/` — React + Vite + TypeScript builder (in progress); `frontend/dist`
-  is served by the API at `/`.
+- `frontend/` — React + Vite + TypeScript builder; `frontend/dist` is served by
+  the API at `/`. Search, Character, Sheet, Talents, and Prodigies share one
+  app state provider (`frontend/src/app/builder-state.tsx`).
 - `frontend-legacy/` — previous build-free UI, kept as the served fallback and
   as a working reference implementation.
 - `backend/server.py` — stdlib Python HTTP server, CORS, request validation.
@@ -199,6 +219,9 @@ defaults to `1.3`; valid values are `0.8`, `1.0`, `1.1`, `1.2`, `1.3`, and
 - `backend/player_characters.py` — te4.org player listing fetcher/parser.
 - `backend/player_characters_server.py` — separate stdlib HTTP service for
   `/players/{username}/characters` on port `8001`.
+- `backend/builder_catalog.py`, `backend/builder_snapshot.py`,
+  `backend/preset_service.py` — builder catalog, snapshot replay, and preset
+  bundle serving.
 - `backend/lua/worker.lua` — hot LuaJIT process; JSON-lines protocol over stdin/stdout.
 - `backend/lua/tome_descriptions.lua` — on-demand talent renderer derived from
   [tometips](https://github.com/tometips/tometips)' `talent_spoilers.lua`.
