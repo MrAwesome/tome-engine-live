@@ -188,6 +188,8 @@ are integrated; that avoids measuring performance of a moving target.
 - Accept: fixture validates; Maj'Eyal and Orcs campaigns present when loaded;
   at least one DLC race/class is detected; talent count close to 1,845
 - Context: L; split DLC-loading probe from catalog serialization if needed
+- Status: done 2026-11-29 (builder-backend; catalog 2 campaigns, 12 races,
+  14 classes, 390 categories, 1,845 talents, 62 prodigies; merged)
 
 ## T0.5 — Preset bundle spike
 

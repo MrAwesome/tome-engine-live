@@ -279,6 +279,10 @@ equipment). A new UI feature may need engine bootstrap changes in
 - Adept is `T_ADEPT` under `uber/cunning`
   (`game/modules/tome/data/talents/uber/cun.lua:500`), so prodigy detection
   scans `uber/*`, not a `prodigies/*` tree.
+- Some talent/prodigy descriptions iterate hash tables, so line order varies
+  between processes (`T_EYE_OF_THE_TIGER` in
+  `game/modules/tome/data/talents/uber/cun.lua:480`). Canonicalize descriptions
+  before writing deterministic fixtures.
 - Imported sheets are lossy and rarely include unused points, equipment, or
   training; treat them as a starting approximation, not a save-game replica.
 
