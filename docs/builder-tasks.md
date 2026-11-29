@@ -423,6 +423,8 @@ are integrated; that avoids measuring performance of a moving target.
 - Accept: fixture validates; deterministic; error path restores fake player;
   unknown IDs warn, not 500
 - Context: L; split validation from Lua replay if needed
+- Status: done 2026-11-29 (route wired; 107 backend tests; real-worker restore
+  and `T_FLAME` render verified; merged)
 
 ## T2.2 — Character store and op reducers
 

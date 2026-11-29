@@ -137,6 +137,8 @@ Per level gained:
 - Category point at levels 10, 20, and 34, then every 30 levels after 50.
 - Prodigy point at levels 25 and 42.
 - Level 50: `+10` stat points, `+3` class points, `+3` generic points.
+- Learning a category or raising its mastery by 0.2 each spends one category
+  point (`game/modules/tome/dialogs/LevelupDialog.lua`, `learnType`).
 
 Overrides:
 

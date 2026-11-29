@@ -24,6 +24,7 @@ from urllib.parse import parse_qs, unquote, urlparse
 
 from builder_catalog import CatalogService
 from builder_random import handle_random_character
+from builder_snapshot import SnapshotService
 from player_characters import (
     DEFAULT_LIMIT as DEFAULT_CHARACTER_LIMIT,
     DEFAULT_TIMEOUT as DEFAULT_CHARACTER_TIMEOUT,
@@ -830,6 +831,25 @@ class ApiHandler(BaseHTTPRequestHandler):
         path = parsed.path.rstrip("/") or "/"
 
         try:
+            if path == "/builder/snapshot":
+                try:
+                    payload = self.read_json_body()
+                except RequestError as exc:
+                    self.send_json(
+                        exc.status,
+                        {"error": str(exc), "code": "invalid_request"},
+                    )
+                    return
+                response = self.server.snapshot.handle(payload)  # type: ignore[attr-defined]
+                self.send_response(response.status)
+                for header, value in response.headers.items():
+                    self.send_header(header, value)
+                self.send_header("Access-Control-Allow-Methods", "POST, OPTIONS")
+                self.send_header("Access-Control-Allow-Headers", "Content-Type")
+                self.end_headers()
+                self.wfile.write(response.body)
+                return
+
             if path == "/builder" or path.startswith("/builder/"):
                 # Builder routes are integration-owner owned; handlers land per
                 # task card, so unimplemented paths use the contract 404 shape.
@@ -1052,6 +1072,7 @@ class ApiServer(ThreadingHTTPServer):
     started_at: float
     characters_timeout: float
     catalog: CatalogService
+    snapshot: SnapshotService
 
 
 def parse_args() -> argparse.Namespace:
@@ -1088,6 +1109,7 @@ def main() -> int:
     server.started_at = time.monotonic()
     server.characters_timeout = args.characters_timeout
     server.catalog = CatalogService(worker.request)
+    server.snapshot = SnapshotService(worker.request)
 
     def shutdown(signum, frame):  # noqa: ARG001
         print("Shutting down ...", flush=True)
