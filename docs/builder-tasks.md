@@ -464,6 +464,8 @@ are integrated; that avoids measuring performance of a moving target.
 - Accept: component test; 100+ categories render without mounting all talents;
   expand/collapse preserved across preset switch
 - Context: M
+- Status: done 2026-11-29 (fixed-height virtualization; 40 frontend tests;
+  merged)
 
 ## T2.5 — Search Results and detail panel
 
