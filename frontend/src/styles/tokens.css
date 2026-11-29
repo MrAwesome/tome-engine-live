@@ -75,5 +75,7 @@
 
   /* Layout */
   --header-height: 3.5rem;
+  --bottom-tabs-height: 3.75rem;
   --content-max: 96rem;
+  --tap-target: 2.75rem;
 }
