@@ -167,6 +167,8 @@ are integrated; that avoids measuring performance of a moving target.
 - Accept: two runs produce identical JSON; a normal `/talents/T_FLAME` render
   still works after snapshotting
 - Context: L; split restore logic from op application if needed
+- Status: done 2026-11-29 (builder-backend; integration review fixed derived
+  stats and merged)
 
 ## T0.4 — Catalog spike
 

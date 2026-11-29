@@ -274,6 +274,11 @@ equipment). A new UI feature may need engine bootstrap changes in
   hand.
 - Antimagic is the `forbid_arcane` flag. Spell talents are blocked through
   `is_spell` / `power_source.arcane` checks, not a separate spell list.
+- Category `learnTalentType` does not run `on_learn`; only talent definitions
+  do (`game/engines/default/engine/interface/ActorTalents.lua:learnTalentType`).
+- Adept is `T_ADEPT` under `uber/cunning`
+  (`game/modules/tome/data/talents/uber/cun.lua:500`), so prodigy detection
+  scans `uber/*`, not a `prodigies/*` tree.
 - Imported sheets are lossy and rarely include unused points, equipment, or
   training; treat them as a starting approximation, not a save-game replica.
 
