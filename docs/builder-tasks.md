@@ -1,6 +1,6 @@
 # Builder task board
 
-Status: active; Wave 0 and Wave 1 done, Wave 2 next.
+Status: active; Wave 0 and Wave 1 done, Wave 2 in progress.
 
 This is the dispatch surface for parallel subagents. The authoritative
 interfaces live in [`builder-contract.md`](builder-contract.md); the product
