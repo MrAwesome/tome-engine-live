@@ -13,10 +13,33 @@ meant as budgets/regression signals, not guarantees.
 | `GET /builder/presets/*/category/*.json` | 2–4 KB | <1 KB | 7–14 ms cold, ~1 ms cached | worker renders one category; immutable ETag |
 | `POST /builder/snapshot` | ~6 KB | 1.3 KB | 5 ms | empty character; scales with op count |
 
-The app bundle is 479 KB raw / 142 KB gzip JavaScript and 63 KB raw / 9 KB gzip
-CSS, plus the catalog and preset responses. The preset index is small enough to
-fetch on every context change; category bundles are fetched only when a bucket
-expands or a talent detail opens.
+The current app bundle is 503.42 KB raw / 150.48 KB gzip JavaScript and 71.32 KB
+raw / 9.86 KB gzip CSS, plus the catalog and preset responses. That is above the
+previous 479 KB / 142 KB JavaScript reference recorded before wave 4; the
+measured build is now the regression budget. The preset index is small enough
+to fetch on every context change; category bundles are fetched only when a
+bucket expands or a talent detail opens.
+
+### Mocked e2e flow request counts
+
+Measured 2026-11-29 by `frontend/e2e/wave4.spec.ts` against the checked-in
+fixtures on Chromium (Playwright desktop and 360x640). Counts include the
+development server's React StrictMode duplicate catalog fetch; production
+builds fetch the catalog once.
+
+| Flow | catalog | preset index | category | snapshot | `/vault` | images | Budget check |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| Landing / search | 2 | 1 | 0 | 0 | 0 | 0 | no category, snapshot, or image |
+| `#/talent/T_FIREFLASH` (desktop split) | 2 | 1 | 1 | 0 | 0 | 1 talent icon | one category bundle, one icon |
+| `#/search/category/spell%2Ffire` | 2 | 1 | 1 | 0 | 0 | 0 | one category bundle |
+| `#/talent/T_FIREFLASH` (360x640) | 2 | 1 | 1 | 0 | 0 | 1 talent icon | one category bundle, one icon |
+| Create character (Human/Cornac/Warrior/Arcane Blade/Female) | 2 | 1 | 0 | 1 | 0 | 5 avatar layers | one snapshot, five doll layers |
+| Rename saved character and reopen | 2 | 1 | 0 | 2 | 0 | 5 avatar layers | one snapshot on create, one on reopen |
+| Vault import (Doomelf Wyrmic) | 2 | 1 | 0 | 1 | 1 | 5 avatar layers | one snapshot, five doll layers |
+
+The mock fixture bodies used by these flows remain within the request budgets
+above: catalog 840,187 B, preset index 77,117 B, category 2,298 B, snapshot
+6,357 B, and vault 4,887 B.
 
 ## Preset browsing
 

@@ -15,10 +15,21 @@ test("preset browsing works without a character and Adept swaps the bundle", asy
   await expect(page.getByRole("region", { name: "Category browser" })).toBeVisible();
   await expect(page.locator(".browse__summary")).toContainText("early");
 
+  await page.locator(".character-chip__trigger").click();
+  await expect(page.getByRole("group", { name: "Presets" })).toBeVisible();
+  await expect(page.getByRole("group", { name: "Imported" })).toBeVisible();
+  await expect(page.getByRole("group", { name: "Created" })).toBeVisible();
+
+  const adeptIndex = page.waitForRequest(
+    /\/builder\/presets\/early-adept\/index\.json/,
+  );
   await page.getByRole("checkbox", { name: "Adept" }).check();
+  await adeptIndex;
   await expect(page.locator(".browse__summary")).toContainText("early · Adept");
 
-  await page.locator("#preset-select").selectOption("late");
+  const lateIndex = page.waitForRequest(/\/builder\/presets\/late-adept\/index\.json/);
+  await page.getByRole("button", { name: "Late preset", exact: true }).click();
+  await lateIndex;
   await expect(page.locator(".browse__summary")).toContainText("late · Adept");
 });
 
@@ -41,7 +52,8 @@ test("switching preset refreshes the open talent description", async ({ page }) 
   await page.getByLabel("Find a talent or category").fill("T_FIREFLASH");
   await page.getByRole("button", { name: /T_FIREFLASH/ }).first().click();
   await expect(page.getByLabel("Talent description")).toContainText("140.45");
-  await page.locator("#preset-select").selectOption("late");
+  await page.locator(".character-chip__trigger").click();
+  await page.getByRole("button", { name: "Late preset", exact: true }).click();
   await expect(page.getByLabel("Talent description")).toContainText("999.99");
 });
 
