@@ -12,7 +12,8 @@ parser; page text is never evaluated or interpolated into anything executable.
 
 The listing exposes just enough data to choose a character vault entry:
 ``character_name``, ``game``, ``last_updated``, ``character_vault_link``,
-``is_dead``, and ``is_winner``.  The vault parser in :mod:`vault` handles the
+``is_dead``, and ``is_winner``, plus the parsed ``name``, ``level``, ``race``,
+and ``class`` label fields.  The vault parser in :mod:`vault` handles the
 entry itself.
 """
 
@@ -60,6 +61,41 @@ _CHARACTER_PATH_RE = re.compile(
 
 _INVALID_USERNAME_RE = re.compile(r"[\x00-\x1f\x7f/\\?#]")
 
+# te4.org renders each listing label as "<name> the level <N> <race> <class>".
+_CHARACTER_LABEL_RE = re.compile(
+    r"^(?P<name>.+) the level (?P<level>\d+) (?P<rest>.+)$",
+    re.IGNORECASE,
+)
+
+# Race names that contain a space, plus the single-word races, so that labels
+# like "Kruk Yeti Sun Paladin" split at the race/class boundary instead of
+# guessing from the class name.  Ordered longest-first for prefix matching.
+_KNOWN_RACES = tuple(
+    sorted(
+        (
+            "Cornac",
+            "Higher",
+            "Shalore",
+            "Thalore",
+            "Halfling",
+            "Dwarf",
+            "Yeek",
+            "Ghoul",
+            "Skeleton",
+            "Ogre",
+            "Doomelf",
+            "Drem",
+            "Kruk Yeti",
+            "Runic Golem",
+            "Tutorial Human",
+            "Whitehoof",
+            "Orc",
+        ),
+        key=lambda race: (-len(race.split()), -len(race)),
+    )
+)
+
+
 
 class CharactersError(ValueError):
     """A character-list error with an HTTP status suitable for the API."""
@@ -77,10 +113,18 @@ class CharacterEntry:
     character_vault_link: str
     is_dead: bool
     is_winner: bool
+    name: str | None = None
+    level: int | None = None
+    race: str | None = None
+    character_class: str | None = None
 
     def to_dict(self) -> dict:
         return {
             "character_name": self.character_name,
+            "name": self.name,
+            "level": self.level,
+            "race": self.race,
+            "class": self.character_class,
             "game": self.game,
             "last_updated": self.last_updated,
             "character_vault_link": self.character_vault_link,
@@ -186,6 +230,40 @@ class _ListingParser(HTMLParser):
 
 def _clean(text: str) -> str:
     return " ".join(text.split())
+
+
+def _split_race_class(rest: str) -> tuple[str, str | None]:
+    """Split the race/class tail of a listing label at the race boundary."""
+    folded = rest.casefold()
+    for race in _KNOWN_RACES:
+        if folded == race.casefold():
+            return rest, None
+        prefix = race.casefold() + " "
+        if folded.startswith(prefix):
+            return rest[: len(race)], rest[len(race) + 1 :]
+
+    # Unknown race: the first word is the race and the remainder the class.
+    parts = rest.split(" ", 1)
+    if len(parts) == 1:
+        return parts[0], None
+    return parts[0], parts[1]
+
+
+def _parse_character_label(
+    label: str,
+) -> tuple[str | None, int | None, str | None, str | None]:
+    """Parse ``<name> the level <N> <race> <class>``; ``None`` where absent."""
+    match = _CHARACTER_LABEL_RE.match(label)
+    if match is None:
+        return None, None, None, None
+
+    name = match.group("name").strip()
+    rest = match.group("rest").strip()
+    if not name or not rest:
+        return (name or None), int(match.group("level")), None, None
+
+    race, character_class = _split_race_class(rest)
+    return name, int(match.group("level")), race, character_class
 
 
 def normalize_username(raw: object) -> str:
@@ -511,9 +589,14 @@ def parse_listing_html(
         if not name:
             continue
 
+        bare_name, level, race, character_class = _parse_character_label(name)
         entries.append(
             CharacterEntry(
                 character_name=name,
+                name=bare_name,
+                level=level,
+                race=race,
+                character_class=character_class,
                 game=game_cell.text,
                 last_updated=updated_cell.text,
                 character_vault_link=vault_link,
