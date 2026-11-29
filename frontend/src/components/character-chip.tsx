@@ -12,6 +12,7 @@ import { useBuilderState } from "../app/builder-state";
 import { listCharacters, loadCharacter } from "../db";
 import type { CharacterSummary } from "../db";
 import type { CharacterDoc, PresetId } from "../lib/types";
+import { CharacterAvatar } from "../features/character/avatar/avatar";
 import { PRESET_OPTIONS } from "./preset-selector";
 
 type RowKind = "preset" | "imported" | "created";
@@ -302,6 +303,16 @@ export function CharacterChip() {
           setActionsFor(null);
         }}
       >
+        {doc ? (
+          <CharacterAvatar
+            race={doc.identity.race}
+            subrace={doc.identity.subrace}
+            characterClass={doc.identity.subclass || doc.identity.class}
+            sex={doc.identity.sex}
+            size={24}
+            label={currentLabel}
+          />
+        ) : null}
         <span className="character-chip__label">Character:</span>
         <span className="character-chip__value">{currentLabel}</span>
         <span className="character-chip__caret" aria-hidden="true">
