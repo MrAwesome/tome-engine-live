@@ -453,6 +453,8 @@ are integrated; that avoids measuring performance of a moving target.
   draft recovery, schema version field
 - Accept: unit/integration test with fake-indexeddb; reload recovers draft
 - Context: M
+- Status: done 2026-11-29 (105 frontend tests; Dexie schema and autosave;
+  merged)
 
 ## T2.4 — Search Browse UI
 
@@ -509,6 +511,8 @@ are integrated; that avoids measuring performance of a moving target.
   override indicator/reset; pool bump/reset; carried orbs
 - Accept: component tests for override/reset and pool manual mode
 - Context: M
+- Status: done 2026-11-29 (98 frontend tests; sheet tabs and pool manual mode;
+  merged)
 
 ## T2.8 — Talents tab
 
@@ -521,6 +525,8 @@ are integrated; that avoids measuring performance of a moving target.
   category learn/mastery/reset, protected last point, granted-talents view
 - Accept: component test for point add/remove and protected last point
 - Context: M
+- Status: done 2026-11-29 (94 frontend tests; one-purchase mastery cap;
+  merged)
 
 ## T2.9 — Prodigies tab
 
@@ -549,6 +555,8 @@ are integrated; that avoids measuring performance of a moving target.
 - Accept: component test asserts draft save precedes mutation; disabled
   antimagic reasons; orbs add carrier stats
 - Context: M
+- Status: done 2026-11-29 (98 frontend tests; one-way dialog with eligibility
+  and Wyrm Bile rolls; merged)
 
 ## T2.11 — Options and settings
 
@@ -577,6 +585,8 @@ are integrated; that avoids measuring performance of a moving target.
   remembered choice; character-mode indicator/reset
 - Accept: unit test for source-kind inclusion; no character forces All
 - Context: M
+- Status: done 2026-11-29 (106 frontend tests; source precedence and forced All;
+  merged)
 
 ---
 
