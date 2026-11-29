@@ -1,0 +1,359 @@
+import { createElement } from "react";
+
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import catalogJson from "../../fixtures/catalog.json";
+import lateFireJson from "../../fixtures/preset-late-category-spell-fire.json";
+import lateIndexJson from "../../fixtures/preset-late.json";
+import type {
+  Catalog,
+  PresetCategory,
+  PresetIndex,
+} from "../lib/types";
+import { DEFAULT_SETTINGS } from "../lib/settings";
+import { useBuilderState, type BuilderStateValue } from "./builder-state";
+import {
+  categoryHref,
+  categoryPathFromHash,
+  navigate,
+  parseHash,
+  routeFromHash,
+  searchHref,
+  talentHref,
+  talentIdFromHash,
+} from "./router";
+import { SearchScreen } from "./screens/search";
+
+vi.mock("./builder-state", () => ({
+  useBuilderState: vi.fn(),
+}));
+
+const useBuilderStateMock = vi.mocked(useBuilderState);
+const catalog = catalogJson as unknown as Catalog;
+const lateIndex = lateIndexJson as unknown as PresetIndex;
+const lateFire = lateFireJson as unknown as PresetCategory;
+
+/** Keep Browse focused on the deep-linked category so its row is on screen. */
+const focusedIndex: PresetIndex = {
+  ...lateIndex,
+  categories: lateIndex.categories.filter(
+    (category) => category.id === "spell/fire",
+  ),
+};
+
+function makeLoadCategory() {
+  return vi.fn<BuilderStateValue["loadPresetCategory"]>(
+    async (context, categoryId) => {
+      if (categoryId === "spell/fire") {
+        return {
+          status: "ready",
+          data: lateFire,
+          context,
+          engineKey: `${lateFire.engine.version}:${lateFire.engine.dlcHash}`,
+          source: "cache",
+        };
+      }
+      return {
+        status: "error",
+        error: { error: "not loaded in this test", code: "test" },
+      };
+    },
+  );
+}
+
+function builderValue(): BuilderStateValue {
+  return {
+    catalog,
+    catalogState: { loading: false, error: null },
+    presetIndex: focusedIndex,
+    presetState: { loading: false, error: null },
+    preset: "late",
+    adept: false,
+    setPreset: vi.fn(),
+    setAdept: vi.fn(),
+    presetContext: "late",
+    loadPresetCategory: makeLoadCategory(),
+    character: {
+      mode: "preset",
+      preset: "late",
+      presetAdept: false,
+      doc: null,
+      dirty: false,
+      docHash: null,
+      transitionNotice: null,
+      lastOpIndex: null,
+      seedOpCount: 0,
+    },
+    characterStore: {} as BuilderStateValue["characterStore"],
+    snapshot: null,
+    snapshotState: { loading: false, error: null },
+    snapshotStale: false,
+    fuzzyIndex: null,
+    settings: { ...DEFAULT_SETTINGS },
+    updateSettings: vi.fn(() => ({ ...DEFAULT_SETTINGS })),
+    resetSettings: vi.fn(() => ({ ...DEFAULT_SETTINGS })),
+  };
+}
+
+function stubCompactLayout(compact: boolean) {
+  vi.stubGlobal(
+    "matchMedia",
+    vi.fn((query: string) => ({
+      matches: query === "(max-width: 900px)" ? compact : false,
+      media: query,
+      onchange: null,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    })),
+  );
+}
+
+beforeEach(() => {
+  window.history.replaceState(null, "", "#/search");
+  useBuilderStateMock.mockReturnValue(builderValue());
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+describe("search deep-link parsing", () => {
+  it("keeps talent and category links on the Search screen", () => {
+    expect(routeFromHash("#/talent/T_FLAME").id).toBe("search");
+    expect(routeFromHash("#/search/category/spell/fire").id).toBe("search");
+  });
+
+  it("extracts a decoded talent id", () => {
+    expect(talentIdFromHash(parseHash("#/talent/T_FLAME"))).toBe("T_FLAME");
+    expect(talentIdFromHash(parseHash("#/search"))).toBeNull();
+  });
+
+  it("rejoins slash-separated and encoded category paths", () => {
+    expect(
+      categoryPathFromHash(parseHash("#/search/category/spell/fire")),
+    ).toBe("spell/fire");
+    expect(
+      categoryPathFromHash(parseHash("#/search/category/wild-gift%2Ffire")),
+    ).toBe("wild-gift/fire");
+    expect(categoryPathFromHash(parseHash("#/search"))).toBeNull();
+  });
+
+  it("builds canonical hrefs with the active query", () => {
+    expect(talentHref("T_FLAME")).toBe("#/talent/T_FLAME");
+    expect(talentHref("T_FLAME", "fire")).toBe("#/talent/T_FLAME?q=fire");
+    expect(categoryHref("spell/fire")).toBe("#/search/category/spell/fire");
+    expect(categoryHref("spell/fire", "fire")).toBe(
+      "#/search/category/spell/fire?q=fire",
+    );
+    expect(searchHref("flame")).toBe("#/search?q=flame");
+  });
+
+  it("navigates by pushing a hash entry and notifying the router", () => {
+    const onChange = vi.fn();
+    window.addEventListener("hashchange", onChange);
+
+    navigate(talentHref("T_FLAME"));
+
+    expect(window.location.hash).toBe("#/talent/T_FLAME");
+    expect(onChange).toHaveBeenCalledTimes(1);
+
+    navigate(searchHref("fire"), { replace: true });
+    expect(window.location.hash).toBe("#/search?q=fire");
+    window.removeEventListener("hashchange", onChange);
+  });
+});
+
+describe("SearchScreen deep links", () => {
+  it("opens a talent inside its expanded category", async () => {
+    window.history.replaceState(null, "", "#/talent/T_FLAME");
+    render(createElement(SearchScreen));
+
+    const toggle = await screen.findByTestId("browse-category-spell/fire");
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+
+    expect(
+      await screen.findByRole("heading", { name: "Flame" }),
+    ).toBeInTheDocument();
+    expect(screen.getByTestId("search-results")).not.toHaveAttribute("hidden");
+    expect(screen.getByTestId("search-detail")).not.toHaveAttribute("hidden");
+  });
+
+  it("opens a category deep link and expands it", async () => {
+    window.history.replaceState(null, "", "#/search/category/spell/fire");
+    render(createElement(SearchScreen));
+
+    const toggle = await screen.findByTestId("browse-category-spell/fire");
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    expect(
+      await screen.findByRole("button", { name: "Open Flame" }),
+    ).toBeInTheDocument();
+  });
+
+  it("keeps the category context for a result-list talent deep link", async () => {
+    window.history.replaceState(null, "", "#/talent/T_FLAME?q=fire");
+    render(createElement(SearchScreen));
+
+    expect(
+      await screen.findByRole("heading", { name: "Flame" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("searchbox")).toHaveValue("fire");
+    expect(screen.getByTestId("search-body")).toHaveAttribute(
+      "data-browse-category",
+      "spell/fire",
+    );
+  });
+
+  it("updates the category hash when a category is selected", async () => {
+    window.history.replaceState(null, "", "#/talent/T_FLAME");
+    render(createElement(SearchScreen));
+
+    await screen.findByRole("heading", { name: "Flame" });
+    fireEvent.click(
+      within(screen.getByTestId("search-detail")).getByRole("button", {
+        name: "fire",
+      }),
+    );
+
+    await waitFor(() => {
+      expect(window.location.hash).toBe("#/search/category/spell/fire");
+    });
+    expect(
+      await screen.findByTestId("browse-category-spell/fire"),
+    ).toHaveAttribute("aria-expanded", "true");
+  });
+
+  it("shows a not-found state for an unknown talent and clears the old view", async () => {
+    window.history.replaceState(null, "", "#/talent/T_FLAME");
+    render(createElement(SearchScreen));
+
+    await screen.findByRole("heading", { name: "Flame" });
+
+    window.history.replaceState(null, "", "#/talent/T_MISSING");
+    window.dispatchEvent(new Event("hashchange"));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      /Talent “T_MISSING” was not found/,
+    );
+    expect(
+      screen.queryByRole("heading", { name: "Flame" }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole("searchbox")).toHaveValue("");
+  });
+
+  it("does not expand an unknown category path", async () => {
+    window.history.replaceState(null, "", "#/search/category/not/a/category");
+    render(createElement(SearchScreen));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      /Category “not\/a\/category” was not found/,
+    );
+    expect(screen.getByTestId("search-body")).not.toHaveAttribute(
+      "data-browse-category",
+    );
+  });
+
+  it("writes the talent hash on selection and restores the list on back", async () => {
+    window.history.replaceState(null, "", "#/search/category/spell/fire");
+    render(createElement(SearchScreen));
+
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Open Flame" }),
+    );
+
+    await waitFor(() => {
+      expect(window.location.hash).toBe("#/talent/T_FLAME");
+    });
+    expect(
+      await screen.findByRole("heading", { name: "Flame" }),
+    ).toBeInTheDocument();
+
+    // Browser Back returns to the category entry; the screen rebuilds that
+    // pane client-side without a server round-trip.
+    window.history.replaceState(null, "", "#/search/category/spell/fire");
+    window.dispatchEvent(new Event("hashchange"));
+
+    await waitFor(() => {
+      expect(window.location.hash).toBe("#/search/category/spell/fire");
+    });
+    expect(
+      await screen.findByRole("button", { name: "Open Flame" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("heading", { name: "Flame" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("restores the Browse scroller offset from the history entry after Back", async () => {
+    window.history.replaceState(null, "", "#/search");
+    render(createElement(SearchScreen));
+
+    fireEvent.click(await screen.findByTestId("browse-category-spell/fire"));
+    await screen.findByRole("button", { name: "Open Flame" });
+
+    const scroller = screen.getByTestId("browse-scroller");
+    Object.defineProperty(scroller, "scrollTop", {
+      configurable: true,
+      get: () => 260,
+      set: () => undefined,
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "Open Flame" }));
+    await waitFor(() => {
+      expect(window.location.hash).toBe("#/talent/T_FLAME");
+    });
+
+    window.history.back();
+
+    await waitFor(() => {
+      expect(window.location.hash).toBe("#/search");
+    });
+    const restored = await screen.findByTestId("browse-scroller");
+    await waitFor(() => {
+      expect(restored).toHaveAttribute("data-restored-scroll", "260");
+    });
+  });
+
+  it("uses real browser Back for Back to results when an entry exists", async () => {
+    stubCompactLayout(true);
+    window.history.replaceState(null, "", "#/search");
+    render(createElement(SearchScreen));
+
+    fireEvent.click(await screen.findByTestId("browse-category-spell/fire"));
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Open Flame" }),
+    );
+    await screen.findByRole("heading", { name: "Flame" });
+
+    const backSpy = vi
+      .spyOn(window.history, "back")
+      .mockImplementation(() => undefined);
+    fireEvent.click(screen.getByRole("button", { name: "Back to results" }));
+    expect(backSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows one pane on mobile and returns to the results", async () => {
+    stubCompactLayout(true);
+    window.history.replaceState(null, "", "#/talent/T_FLAME");
+    render(createElement(SearchScreen));
+
+    expect(
+      await screen.findByRole("heading", { name: "Flame" }),
+    ).toBeInTheDocument();
+    expect(screen.getByTestId("search-results")).toHaveAttribute("hidden");
+    expect(screen.getByTestId("search-detail")).not.toHaveAttribute("hidden");
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Back to results" }),
+    );
+
+    await waitFor(() => {
+      expect(window.location.hash).toBe("#/search");
+    });
+    expect(screen.queryByTestId("search-detail")).not.toBeInTheDocument();
+    expect(screen.getByTestId("search-results")).not.toHaveAttribute("hidden");
+  });
+});
