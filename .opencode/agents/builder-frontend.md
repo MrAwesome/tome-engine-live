@@ -37,6 +37,15 @@ permissions:
     resource: "frontend/src/lib/settings.ts"
     effect: allow
   - action: edit
+    resource: "frontend/src/app/**"
+    effect: allow
+  - action: edit
+    resource: "frontend/src/styles/**"
+    effect: allow
+  - action: external_directory
+    resource: "~/.local/share/opencode/worktree/**"
+    effect: allow
+  - action: edit
     resource: "frontend/e2e/**"
     effect: allow
   - action: edit
@@ -75,9 +84,10 @@ Rules:
 - Develop against `frontend/fixtures/**` only; never start the Python service or
   the Lua engine for a frontend task.
 - Write only the card's Write list. Do not edit `frontend/package.json`,
-  `vite.config.ts`, `frontend/src/app/**`, `frontend/src/lib/types.ts`,
-  `frontend/src/lib/api.ts`, global CSS, or generated fixtures. If a dependency
-  is missing, stop and report it.
+  `vite.config.ts`, `frontend/src/lib/types.ts`, `frontend/src/lib/api.ts`,
+  global CSS, or generated fixtures. `frontend/src/app/**` and
+  `frontend/src/styles/**` are writable only when the card's Write list names
+  those files (T4.1, T4.13). If a dependency is missing, stop and report it.
 - No cross-feature imports: import from `frontend/src/lib/*`, `frontend/src/db/*`
   or contract-typed props only.
 - Match the existing component, test, and styling conventions. Add or update the

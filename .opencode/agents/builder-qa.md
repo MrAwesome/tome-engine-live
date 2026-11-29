@@ -33,26 +33,11 @@ permissions:
   - action: edit
     resource: "frontend/package.json"
     effect: deny
-  - action: shell
-    resource: "npm run *"
+  - action: external_directory
+    resource: "~/.local/share/opencode/worktree/**"
     effect: allow
   - action: shell
-    resource: "npm test *"
-    effect: allow
-  - action: shell
-    resource: "npx playwright test *"
-    effect: allow
-  - action: shell
-    resource: "python3 *"
-    effect: allow
-  - action: shell
-    resource: "curl *"
-    effect: allow
-  - action: shell
-    resource: "rg *"
-    effect: allow
-  - action: shell
-    resource: "git status *"
+    resource: "*"
     effect: allow
 ---
 
