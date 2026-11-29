@@ -26,8 +26,9 @@ Lua excerpt). Do not leave it only in a chat, commit message, or code comment.
 
 ## Builder work
 
-The character builder is planned in `docs/builder-plan.md`, but agents should
-not read the full plan for ordinary tasks.
+The character builder lives in `frontend/` and is described by
+`docs/builder-plan.md`; agents should not read the full plan for ordinary
+tasks.
 
 - Read `docs/builder-contract.md` and only your card in
   `docs/builder-tasks.md`; use the card's Read/Do-not-read lists.
@@ -60,11 +61,24 @@ TOME_ROOT=/path/to/t-engine4 TOME_VERSION=1.7.6 PORT=8000 ./start.sh
 The service defaults to `~/t-engine4`, port `8000`, and auto-detects the ToME
 version from `game/modules/tome/init.lua`.
 
+Builder checks:
+
+```sh
+cd frontend
+npm test -- --run
+npm run test:e2e
+npm run build
+```
+
+`npm run build` writes `frontend/dist`, which the backend serves at `/`.
+
 ## Architecture
 
 HTTP: `backend/server.py` (Python stdlib only)
 
-- Serves `/health`, `/talents`, `/talents/{id}`, `/categories`.
+- Serves `/health`, `/talents`, `/talents/{id}`, `/categories`, `/vault`, and
+  the builder endpoints (`/builder/catalog`, `/builder/snapshot`,
+  `/builder/random-character`, `/builder/presets/*`).
 - Serves the built builder UI from `frontend/dist` at `/` when it exists, else
   the legacy PoC in `frontend-legacy/` (`FRONTEND_DIR` overrides the path).
 - Adds CORS headers.
@@ -89,10 +103,15 @@ Renderer: `backend/lua/tome_descriptions.lua`
   table with character context for POST requests.
 - Engine bootstrap is in `backend/lua/tip/`.
 
-Frontend: `frontend/` (builder, under construction) and `frontend-legacy/`
+Frontend: `frontend/` (builder) and `frontend-legacy/`
 
 - `frontend/` is the React + Vite + TypeScript builder app described in
   `docs/builder-plan.md`; `frontend/dist` is what `server.py` serves at `/`.
+  Search is the landing route and preset browsing works without a character;
+  Character, Sheet, Talents, and Prodigies share
+  `frontend/src/app/builder-state.tsx`.
+- `frontend/e2e/` holds mocked Playwright flows; `docs/builder-perf.md` records
+  request budgets and the icon audit.
 - `frontend-legacy/` is the former build-free `index.html`, `styles.css`,
   `app.js` UI (commit `ea2e5a5`). It is still served when `frontend/dist` is
   absent, so the talent browser keeps working during the build-out.

@@ -1,0 +1,68 @@
+# Builder performance
+
+Measured 2026-11-29 against ToME 1.7.6 with all four DLCs on the local
+development machine. Numbers are single-process, warm-cache samples and are
+meant as budgets/regression signals, not guarantees.
+
+## Request budgets
+
+| Request | Body | gzip reference | Warm wall time | Notes |
+| --- | ---: | ---: | ---: | --- |
+| `GET /builder/catalog` | 840,698 B | 105,043 B | 106 ms | server-side catalog cache after first worker call |
+| `GET /builder/presets/early/index.json` | 78,478 B | ~6.9 KB | 60 ms | first call; later calls are memory-cached |
+| `GET /builder/presets/*/category/*.json` | 2–4 KB | <1 KB | 7–14 ms cold, ~1 ms cached | worker renders one category; immutable ETag |
+| `POST /builder/snapshot` | ~6 KB | 1.3 KB | 5 ms | empty character; scales with op count |
+
+The app bundle is 479 KB raw / 142 KB gzip JavaScript and 63 KB raw / 9 KB gzip
+CSS, plus the catalog and preset responses. The preset index is small enough to
+fetch on every context change; category bundles are fetched only when a bucket
+expands or a talent detail opens.
+
+## Preset browsing
+
+- Index and category responses are immutable per
+  `version + dlcHash + context + categoryId`; the server sets
+  `Cache-Control: public, max-age=31536000, immutable` and a strong `ETag`.
+  `If-None-Match` returns `304`.
+- The client keeps an in-memory index/category cache. After one successful
+  load, the same browser session keeps browsing after the backend drops:
+  uncached categories return `cached-miss`, cached categories still render.
+- There is no service worker and no persistent bundle cache across a full page
+  reload. A cold reload requires the service. This is deliberate until the
+  bundle format is versioned client-side.
+- Early/mid/late currently share the late snapshot context on the server; only
+  preset labels differ. Per-preset derived contexts are tracked in
+  `docs/character-model.md` as a known deviation.
+
+## Preset-only path
+
+Search is the landing route and never posts a snapshot. Adept toggles the
+context and swaps the preset index/category bundle without materialising a
+character. The first non-preset edit creates a character and only then does the
+shell start `POST /builder/snapshot` (180 ms debounce).
+
+## Icon audit
+
+- The catalog carries 1,845 talent `image` file names.
+- Every rendered talent icon is gated on a caller-supplied `iconUrl`; when none
+  is supplied the UI renders a letter tile instead of loading an image.
+- Both current icon renderers (`CategoryBrowser` and `TalentsTab`) use
+  `loading="lazy"`, empty `alt`, and a fixed small tile. No catalog icon is
+  decoded eagerly on first paint.
+- Threshold: do not eagerly fetch icons for collapsed categories or virtual
+  rows that are outside the overscan window. Any future icon endpoint should
+  serve small PNG/WebP tiles and keep the lazy attribute.
+
+## Automated checks
+
+```sh
+cd frontend
+npm test -- --run          # unit/component suite
+npm run test:e2e           # Playwright desktop + 360x640 mobile
+npm run build              # typecheck + production bundle
+```
+
+The Playwright suite mocks builder responses, so it does not need the Python
+worker. It covers preset browsing, Adept switching, talent click-through,
+cached-category use during a backend outage, options feedback, and the mobile
+layout.

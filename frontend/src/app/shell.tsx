@@ -4,6 +4,7 @@ import { BottomTabs } from "../components/bottom-tabs";
 import { CharacterChip } from "../components/character-chip";
 import { OptionsModal } from "../components/options-modal";
 import { PresetSelector } from "../components/preset-selector";
+import { showToast, ToastHost } from "../components/toast/toast";
 import { BuilderProvider, useBuilderState } from "./builder-state";
 import { Router, ROUTES, useHashRoute } from "./router";
 
@@ -79,8 +80,12 @@ function ShellContent() {
         onClose={closeOptions}
         settings={settings}
         onSettingsChange={updateSettings}
-        onResetSettings={resetSettings}
+        onResetSettings={() => {
+          resetSettings();
+          showToast("Settings reset to defaults.", { tone: "success" });
+        }}
       />
+      <ToastHost />
     </div>
   );
 }

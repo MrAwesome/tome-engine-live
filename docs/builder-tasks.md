@@ -653,6 +653,11 @@ are integrated; that avoids measuring performance of a moving target.
 - Accept: E2E green on desktop + 360×640; budgets recorded; backend-down preset
   mode works from cache; icon audit recorded in `docs/builder-perf.md`
 - Context: L
+- Status: done 2026-11-29. Added `frontend/playwright.config.ts`, five mocked
+  flows run on desktop and mobile (10 tests), a global toast host wired to
+  settings/save/import actions, and `docs/builder-perf.md`. Unit suite: 232
+  tests. Deferred: persistent preset cache across a full reload and a service
+  worker; cached in-session browsing during a backend outage is covered.
 
 ## T3.4 — Interesting statistics generator
 
@@ -680,6 +685,9 @@ are integrated; that avoids measuring performance of a moving target.
   retire it once the builder reaches parity, and documents that choice.
 - Accept: docs links resolve; `npm run build` + backend smoke pass
 - Context: M
+- Status: done 2026-11-29. Updated `README.md`, `AGENTS.md`, and
+  `docs/README.md`; builder routes, frontend commands, E2E, and legacy fallback
+  are documented. Kept `frontend-legacy/` as the fallback after `frontend/dist`.
 
 ---
 

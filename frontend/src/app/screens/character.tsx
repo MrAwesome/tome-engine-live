@@ -3,6 +3,7 @@
 import { useState } from "react";
 
 import { useBuilderState } from "../builder-state";
+import { showToast } from "../../components/toast/toast";
 import { saveCharacter } from "../../db";
 import {
   CharacterCreate,
@@ -44,6 +45,7 @@ export function CharacterScreen() {
       await saveCharacter(character.doc);
       characterStore.markSaved();
       refreshSaved();
+      showToast("Character saved.", { tone: "success" });
     } catch (error) {
       setSaveError(
         error instanceof Error ? error.message : "Could not save this character.",
@@ -145,6 +147,7 @@ export function CharacterScreen() {
           characterStore.importDoc(doc, { dirty: true });
           refreshSaved();
           window.scrollTo({ top: 0, behavior: "smooth" });
+          showToast("Vault character imported.", { tone: "success" });
         }}
       />
 
@@ -153,14 +156,17 @@ export function CharacterScreen() {
         onOpen={(record) => {
           characterStore.load(record.doc);
           window.scrollTo({ top: 0, behavior: "smooth" });
+          showToast("Loaded saved character.", { tone: "success" });
         }}
         onResetToVault={async (id) => {
           await resetSavedToVault(characterStore, id);
           refreshSaved();
+          showToast("Saved character reset to its vault state.", { tone: "success" });
         }}
         onEndgamify={async (id) => {
           await endgamifySaved(characterStore, id);
           refreshSaved();
+          showToast("Endgame actions applied.", { tone: "success" });
         }}
       />
     </section>
