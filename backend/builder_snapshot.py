@@ -533,6 +533,11 @@ def _engine_error(where: str, message: str) -> None:
 
 
 def _engine_object(value: Any, where: str) -> dict[str, Any]:
+    # json4lua encodes an empty Lua table as `[]`; the engine uses empty
+    # tables for maps such as an empty category list. Treat only that exact
+    # shape as an empty object; non-empty arrays are still rejected.
+    if value == []:
+        return {}
     if not isinstance(value, Mapping):
         _engine_error(where, "expected an object")
     return dict(value)

@@ -172,6 +172,18 @@ class SnapshotFixtureTests(unittest.TestCase):
         )
         self.assertEqual(builder_snapshot.canonical_json(snapshot), FIXTURE_PATH.read_bytes())
 
+    def test_empty_engine_maps_normalise_to_empty_objects(self) -> None:
+        snapshot = copy.deepcopy(self.fixture)
+        snapshot["known"]["categories"] = []
+        snapshot["known"]["talents"] = []
+        snapshot["effectiveLevels"] = []
+        out = builder_snapshot.normalise_snapshot(
+            snapshot, permanent_items=self.permanent_items
+        )
+        self.assertEqual(out["known"]["categories"], {})
+        self.assertEqual(out["known"]["talents"], {})
+        self.assertEqual(out["effectiveLevels"], {})
+
     def test_fixture_has_contract_pool_and_warning_fields(self) -> None:
         pools = self.fixture["pools"]
         for key in ("stats", "class", "generic", "category", "prodigy"):
