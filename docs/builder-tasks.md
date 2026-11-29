@@ -234,6 +234,9 @@ are integrated; that avoids measuring performance of a moving target.
   `vault-example.json` parsed from a saved fixture HTML page (no network)
 - Accept: `python3 -m unittest backend.test_vault`; existing tests still pass
 - Context: M
+- Status: done 2026-11-29 (25 vault tests, 60 backend tests; merged)
+- Follow-up: `base.talents_types` keys are vault display names; T1.9/T2.2
+  must remap them to engine category IDs with the catalog.
 
 ## T1.2 — Listing enrichment
 
@@ -287,6 +290,8 @@ are integrated; that avoids measuring performance of a moving target.
 - Accept: unit test; known samples (`wild-gift/antimagic`,
   `wild-gift/fungus`, `cunning/poisons`, `spell/thaumaturgy`) present
 - Context: M
+- Status: done 2026-11-29 (46 optional categories, 236 mastery lists; 48
+  backend tests; merged)
 
 ## T1.5 — Random character and name endpoint
 
@@ -380,6 +385,8 @@ are integrated; that avoids measuring performance of a moving target.
 - Do not read: frontend, vault, snapshot
 - Output: deterministic mapping for Mental Tyranny, Temporal Form anomalies,
   Tricks of the Trade, Lichform, and other grants
+- Status: done 2026-11-29 (all 62 catalog prodigies, base + DLC; 48 backend
+  tests; merged)
 - Accept: unit test; known samples present; unknown grants listed in warnings
 - Context: S
 

@@ -401,6 +401,14 @@ character: {
   undead?: boolean;
   antimagic_adept?: boolean; // best effort
 }
+base?: {
+  stats: Partial<Record<Stat, number>>;
+  inc_stats: Partial<Record<Stat, number>>;
+  talents: Record<string, number>;
+  // Vault display names until the importer remaps them to category IDs.
+  talents_types: Record<string, { known: boolean; mastery: number }>;
+  permanent_items: string[];
+};
 talent_categories: Array<{
   name: string;
   known: boolean;

@@ -478,31 +478,8 @@ def _prepare_character_request(payload: dict, single_id: str | None = None) -> d
 
 
 def _vault_response(sheet) -> dict:
-    descriptor = sheet.descriptor
-    metadata = sheet.metadata
-    character = {
-        "level": sheet.player.get("level"),
-        "size_category": sheet.player.get("size_category"),
-        "race": descriptor.get("subrace"),
-        "class": descriptor.get("subclass"),
-        "campaign": descriptor.get("world"),
-        "difficulty": descriptor.get("difficulty"),
-        "permadeath": descriptor.get("permadeath"),
-        "sex": descriptor.get("sex"),
-        "game": metadata.get("game"),
-        "game_version": metadata.get("game_version"),
-        "mode": metadata.get("mode"),
-    }
-    return {
-        "url": sheet.url,
-        "character": {key: value for key, value in character.items() if value is not None},
-        "addons": sheet.addons,
-        "player": sheet.player,
-        "derived": sheet.derived,
-        "talents": sheet.talents,
-        "talent_categories": sheet.talent_categories,
-        "warnings": sheet.warnings,
-    }
+    """Return the complete vault response, including builder fields."""
+    return sheet.to_response()
 
 
 def _vault_url_from_body(body: dict) -> object:

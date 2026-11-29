@@ -285,6 +285,12 @@ equipment). A new UI feature may need engine bootstrap changes in
   before writing deterministic fixtures.
 - `game/modules/tome/data/talents/misc/tutorial.lua` registers a `tutorial`
   pseudo-type with no `/` in its ID; exclude it from builder category IDs.
+- DLC prodigies live under addon trees such as
+  `game/addons/tome-orcs/tome-orcs/data/talents/uber`; scan the base and every
+  installed addon, not only `game/modules/tome/data/talents/uber`.
+- `unlockable_talents_types` entries are optional class trees; starting
+  `talents_types` are not optional, but a tree that is both starting and
+  quest/trainer-unlocked still counts as optional for the builder.
 - Imported sheets are lossy and rarely include unused points, equipment, or
   training; treat them as a starting approximation, not a save-game replica.
 
