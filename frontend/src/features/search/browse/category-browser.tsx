@@ -74,6 +74,8 @@ export interface CategoryBrowserProps {
   /** Maps a catalog `image` file name to a URL. Falls back to an initial tile. */
   iconUrl?: (image: string) => string;
   onCategoryToggle?: (categoryId: string, expanded: boolean) => void;
+  /** Optional click-through from an expanded preset talent to the detail panel. */
+  onSelectTalent?: (talentId: string, categoryId: string) => void;
 }
 
 const DEFAULT_VIEWPORT_HEIGHT = 640;
@@ -145,6 +147,7 @@ export function CategoryBrowser({
   viewportHeight,
   iconUrl,
   onCategoryToggle,
+  onSelectTalent,
 }: CategoryBrowserProps) {
   const tree = useMemo(() => buildBrowseTree(catalog, index), [catalog, index]);
   const categoryOrder = useMemo(() => flattenCategories(tree), [tree]);
@@ -514,27 +517,47 @@ export function CategoryBrowser({
                     </p>
                   ) : (
                     <ul role="list" className="browse-talents">
-                      {row.body.talents.map((talent) => (
-                        <li
-                          key={talent.id}
-                          className="browse-talent"
-                          data-testid={`browse-talent-${talent.id}`}
-                        >
-                          <span className="browse-talent__name">{talent.name}</span>
-                          <span
-                            className="browse-talent__level"
-                            aria-label={`talent level ${talent.rawLevel} of ${talent.points}`}
+                      {row.body.talents.map((talent) => {
+                        const content = (
+                          <>
+                            <span className="browse-talent__name">{talent.name}</span>
+                            <span
+                              className="browse-talent__level"
+                              aria-label={`talent level ${talent.rawLevel} of ${talent.points}`}
+                            >
+                              {talent.rawLevel > 0 ? talent.rawLevel : "_"}/{talent.points}
+                            </span>
+                            <span
+                              className="browse-talent__mastery"
+                              aria-label={`mastery ${talent.mastery}`}
+                            >
+                              {formatMastery(talent.mastery)}
+                            </span>
+                          </>
+                        );
+                        return (
+                          <li
+                            key={talent.id}
+                            className="browse-talent"
+                            data-testid={`browse-talent-${talent.id}`}
                           >
-                            {talent.rawLevel > 0 ? talent.rawLevel : "_"}/{talent.points}
-                          </span>
-                          <span
-                            className="browse-talent__mastery"
-                            aria-label={`mastery ${talent.mastery}`}
-                          >
-                            {formatMastery(talent.mastery)}
-                          </span>
-                        </li>
-                      ))}
+                            {onSelectTalent ? (
+                              <button
+                                type="button"
+                                className="browse-talent__open"
+                                aria-label={`Open ${talent.name}`}
+                                onClick={() =>
+                                  onSelectTalent(talent.id, row.categoryId)
+                                }
+                              >
+                                {content}
+                              </button>
+                            ) : (
+                              content
+                            )}
+                          </li>
+                        );
+                      })}
                     </ul>
                   )}
                 </div>

@@ -31,3 +31,105 @@
   color: var(--color-text-muted);
   font-size: var(--text-sm);
 }
+
+/* Integrated search screen */
+.search-screen {
+  max-width: none;
+  width: 100%;
+}
+
+.screen__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.search-screen__query {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: min(26rem, 100%);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.search-screen__query input {
+  width: 100%;
+  min-height: var(--tap-target);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-sunken);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.search-screen__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.search-screen__body[data-has-detail="true"] {
+  grid-template-columns: minmax(0, 1.1fr) minmax(22rem, 0.9fr);
+}
+
+.search-screen__results,
+.search-screen__detail {
+  min-width: 0;
+}
+
+.screen__status,
+.screen__error {
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-raised);
+  color: var(--color-text-muted);
+}
+
+.screen__error {
+  border: 1px solid var(--color-danger);
+  color: var(--color-danger);
+}
+
+@media (max-width: 900px) {
+  .search-screen__body[data-has-detail="true"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.screen--wide {
+  max-width: none;
+  width: 100%;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap-target);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.button:hover {
+  background: var(--color-surface-hover);
+}
+
+.button--secondary {
+  border-color: var(--color-accent);
+  color: var(--color-accent-strong);
+}
+
+.button:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}

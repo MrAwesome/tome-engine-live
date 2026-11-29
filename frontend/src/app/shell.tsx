@@ -4,13 +4,20 @@ import { BottomTabs } from "../components/bottom-tabs";
 import { CharacterChip } from "../components/character-chip";
 import { OptionsModal } from "../components/options-modal";
 import { PresetSelector } from "../components/preset-selector";
-import type { PresetId } from "../lib/types";
+import { BuilderProvider, useBuilderState } from "./builder-state";
 import { Router, ROUTES, useHashRoute } from "./router";
 
-export function Shell() {
+function ShellContent() {
   const active = useHashRoute();
-  const [preset, setPreset] = useState<PresetId>("early");
-  const [adept, setAdept] = useState(false);
+  const {
+    preset,
+    adept,
+    setPreset,
+    setAdept,
+    settings,
+    updateSettings,
+    resetSettings,
+  } = useBuilderState();
   const [optionsOpen, setOptionsOpen] = useState(false);
 
   const closeOptions = useCallback(() => setOptionsOpen(false), []);
@@ -67,7 +74,21 @@ export function Shell() {
         <Router />
       </main>
       <BottomTabs activeId={active.id} />
-      <OptionsModal open={optionsOpen} onClose={closeOptions} />
+      <OptionsModal
+        open={optionsOpen}
+        onClose={closeOptions}
+        settings={settings}
+        onSettingsChange={updateSettings}
+        onResetSettings={resetSettings}
+      />
     </div>
+  );
+}
+
+export function Shell() {
+  return (
+    <BuilderProvider>
+      <ShellContent />
+    </BuilderProvider>
   );
 }
