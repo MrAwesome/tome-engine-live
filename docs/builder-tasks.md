@@ -725,6 +725,10 @@ after T4.4 + T4.9; T4.16 last.
   sub-headers above controls
 - Accept: `npm test -- --run`; `npm run build`
 - Context: M; shared-file handoff required
+- Status: done 2026-11-29. Single Character dropdown with grouped presets,
+  kebab reset menu, human-readable snapshot; reviewed with only LOW notes
+  (unused `PresetSelector` component, chip hover CSS lives in global
+  `components.css`).
 
 ## T4.2 — Character rename
 
@@ -742,6 +746,10 @@ after T4.4 + T4.9; T4.16 last.
   `updatedAt`; empty/duplicate names rejected with a test
 - Accept: `npm test -- --run`
 - Context: S
+- Status: done 2026-11-29. Rename wired through `db/characters.ts` and the saved
+  list plus inline Character-page rename; review follow-up: renaming the open
+  character does not refresh the store doc, so a later Save can restore the old
+  name (deck: wave 5 backlog).
 
 ## T4.3 — Talents tab trims
 
@@ -761,6 +769,9 @@ after T4.4 + T4.9; T4.16 last.
   `frontend/src/features/search/detail` is the one allowed cross-feature import)
 - Accept: `npm test -- --run`; `npm run build`
 - Context: M
+- Status: done 2026-11-29. Granted plumbing removed (tab, panel, view, board
+  field, props). Follow-up for wave 5: `learnCategoryOp`, `CategoryView.canLearn`
+  and the `unknown`/`optional` board groups are now unused exports.
 
 ## T4.4 — Talent box menu, icons, file:/// guard
 
@@ -783,6 +794,10 @@ after T4.4 + T4.9; T4.16 last.
   contains `file:///`
 - Accept: `npm test -- --run`; `npm run build`
 - Context: M
+- Status: done 2026-11-29. 3-dot context menu, `/images/talents/<image>` icons
+  with initial-tile fallback, guard test rooted at `frontend/src` with a
+  non-empty assertion. Prodigy hits still carry no image data; follow-up for
+  the search index.
 
 ## T4.5 — Antimagic eligibility fixes
 
@@ -802,6 +817,10 @@ after T4.4 + T4.9; T4.16 last.
   `doc.antimagic` is set. Update tests to the new rules.
 - Accept: `npm test -- --run`
 - Context: S
+- Status: done 2026-11-29. Fixture wording is normalized at display time
+  (`permanentActionCopy`); follow-up for wave 5: fix
+  `backend/data/permanent_items.json` wording and regenerate, then drop the
+  shim.
 
 ## T4.6 — Drop the stat soft-cap warning
 
@@ -819,6 +838,9 @@ after T4.4 + T4.9; T4.16 last.
   and clamping unchanged; delete or rewrite the tests that assert the warning
 - Accept: `npm test -- --run`
 - Context: S
+- Status: done 2026-11-29. Also dropped the `statSoftCapWarning` re-export from
+  `frontend/src/features/sheet/index.ts` (authorized by the orchestrator).
+  `statSoftCaps()` remains but is now unused by app code.
 
 ## T4.7 — Strip colour markup from generated names
 
@@ -837,6 +859,9 @@ after T4.4 + T4.9; T4.16 last.
 - Accept: `python3 backend/tools/validate_fixtures.py --check`;
   `rg -c '#[A-Z_]+#' backend/fixtures/catalog.json` returns 0
 - Context: S
+- Status: done 2026-11-29. Stripping lives in `scan_prodigies.py
+  --strip-catalog` as a post-pass; follow-up for wave 5: move it into
+  `backend/lua/builder_catalog.lua` so regeneration preserves it.
 
 ## T4.8 — Evolution gating and internal-talent list
 
@@ -898,6 +923,9 @@ after T4.4 + T4.9; T4.16 last.
 - Accept: `python3 -m unittest backend.test_vault -v`;
   `python3 backend/tools/validate_fixtures.py --check`
 - Context: M
+- Status: done 2026-11-29. `icon_layers` documented in contract §Vault by the
+  integration owner; reviewed with LOW notes only (no explicit empty-list
+  test; fixture re-sorted by the exporter).
 
 ## T4.11 — Vault import interaction
 

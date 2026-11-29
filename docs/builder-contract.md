@@ -287,7 +287,7 @@ interface Catalog {
     name: string;
     source: SourceKind;
     campaigns: Campaign[];
-    eligibility?: string;          // human-readable note
+    eligibility?: string;          // enabling birth descriptor, e.g. "Sun Paladin"
     description: string;
   }>;
   permanentItems: Array<{
@@ -315,6 +315,17 @@ interface Catalog {
 
 `commonMasteries` always contains `1.0`. `sourceKinds` may be empty for
 hidden/debug content.
+
+`optionalCategories[].eligibility`, when present, is the display name of the
+birth descriptor that enables the category (for example `"Sun Paladin"`). It is
+set for class-evolution categories from engine `is_class_evolution`/quest guards
+and a curated allowlist; entries without it stay ungated. Frontends must hide a
+gated entry when the character's subclass or subrace does not match the named
+descriptor.
+
+`backend/data/internal_talents.json` lists the catalog talent ids whose display
+names do not resolve. Frontends use it to filter those ids from search and
+availability without engine access.
 
 ## Preset bundles
 
@@ -409,6 +420,11 @@ base?: {
   talents_types: Record<string, { known: boolean; mastery: number }>;
   permanent_items: string[];
 };
+// Top-level vault doll layers, in stacking order. Each entry is a local image
+// path (`/images/gfx-tome/...`, `/images/gfx-ashes/...`, or another DLC
+// prefix); absent when the vault page has no `div.chardoll`. Not part of
+// `player` or `derived`.
+icon_layers?: string[];
 talent_categories: Array<{
   name: string;
   known: boolean;
