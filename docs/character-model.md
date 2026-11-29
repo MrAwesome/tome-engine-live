@@ -324,6 +324,15 @@ equipment). A new UI feature may need engine bootstrap changes in
 8. Level-up rules are campaign-specific; Infinite Dungeon overrides them.
 9. Talent `points` is a spend cap, not a display cap.
 10. Loaded addons change talent IDs and categories; never hardcode a list.
+11. Permanent actions are not ordinary talents: the Heart/Corrupted Heart add
+    3 stat points plus one class and one generic point, Wyrm Bile adds one
+    category point, and the elixirs/Orbs mutate pools or carrier stats. The
+    replay ledger lives in `backend/lua/builder_state.lua`
+    (`apply_permanent_action`, `_builder_pool_bonus`).
+12. Preset bundles are rendered from the catalog plus the late snapshot context
+    (`backend/preset_service.py`); early/mid currently share that context, so
+    only preset level/stat labels differ until per-preset derived contexts are
+    generated.
 
 ## Ground truth and testing
 
