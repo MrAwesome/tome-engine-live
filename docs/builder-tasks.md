@@ -1,6 +1,6 @@
 # Builder task board
 
-Status: active; Wave 0 done, Wave 1 in progress.
+Status: active; Wave 0 and Wave 1 done, Wave 2 next.
 
 This is the dispatch surface for parallel subagents. The authoritative
 interfaces live in [`builder-contract.md`](builder-contract.md); the product
@@ -349,6 +349,8 @@ are integrated; that avoids measuring performance of a moving target.
 - Accept: `npm test -- --run`; sample typos (`firebreath`, `flame`, `scoundrl`)
   return expected top hits; index build under 100 ms for 1,845 talents
 - Context: S/M
+- Status: done 2026-11-29 (36 frontend tests; fixture index <100 ms; worker
+  protocol; merged)
 
 ## T1.8 — Preset bundle client loader
 
