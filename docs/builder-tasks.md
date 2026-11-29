@@ -51,7 +51,9 @@ Shared files: only the integration owner edits `backend/server.py`,
   `frontend/src/app/router.tsx`, `frontend/src/app/shell.tsx`,
   `frontend/src/lib/types.ts`, `frontend/src/lib/api.ts`,
   `frontend/package.json`, `vite.config.ts`, global CSS tokens, and
-  `docs/builder-contract.md`.
+  `docs/builder-contract.md`. T1.6 is the one-time exception: it owns
+  `frontend/src/app/**` and `frontend/src/styles/**`; later feature tasks must
+  not edit those files.
 
 Route registration follows the same rule. A card whose Output names a new HTTP
 route (`/builder/catalog`, `/builder/snapshot`, `/builder/random-character`,
