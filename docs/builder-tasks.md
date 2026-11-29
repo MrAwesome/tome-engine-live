@@ -1,0 +1,598 @@
+# Builder task board
+
+Status: draft for review. Not committed.
+
+This is the dispatch surface for parallel subagents. The authoritative
+interfaces live in [`builder-contract.md`](builder-contract.md); the product
+plan lives in [`builder-plan.md`](builder-plan.md); the OpenCode dispatch loop
+lives in [`builder-orchestrator.md`](builder-orchestrator.md).
+
+**Agents: read only your task card, the contract sections named in it, and the
+listed source symbols. Do not read the whole plan or contract.**
+
+## Dispatch template
+
+```text
+You are implementing <task-id> from docs/builder-tasks.md.
+Read: docs/builder-tasks.md#<anchor>, docs/builder-contract.md#<section>,
+      <source paths/symbols listed in the card>.
+Do not read: the full plan, other task cards, unrelated feature folders.
+Worktree: builder/<task-id>. Branch: builder/<task-id>.
+Write only the files listed under Write. Do not edit shared files.
+Run the Acceptance commands. Finish with the ≤10-line handoff format.
+```
+
+## Size and context policy
+
+| Size | Write files | Read budget | Rule |
+| --- | --- | --- | --- |
+| S | 1–2 | ≤ 8k tokens | one card + one contract section |
+| M | 3–5 | ≤ 15k tokens | one card + contract section + 2–4 symbols |
+| L | 6–8 | ≤ 25k tokens | split before dispatch if possible |
+
+- Use `rg -n 'symbol' path` instead of reading whole files.
+- Find contract sections with `rg -n '^## ' docs/builder-contract.md`, then
+  read only that slice (offset/limit), not the whole file.
+- Frontend tasks run from `frontend/fixtures/`; no engine needed.
+- If a task needs more context than its budget, stop and split it.
+- One task = one worktree = one merge.
+
+Quality guards:
+
+- No refactors outside the card's file list.
+- No new runtime dependency without the integration owner.
+- No hand-edited generated fixtures or content lists.
+- No cross-feature imports; use `frontend/src/lib/*` or the contract.
+- Every task adds or updates a test for its acceptance path.
+- Reviewer reads the diff + acceptance output only, not the whole repo.
+
+Shared files: only the integration owner edits `backend/server.py`,
+  `backend/lua/worker.lua`, `backend/lua/tome_descriptions.lua`,
+  `frontend/src/app/router.tsx`, `frontend/src/app/shell.tsx`,
+  `frontend/src/lib/types.ts`, `frontend/src/lib/api.ts`,
+  `frontend/package.json`, `vite.config.ts`, global CSS tokens, and
+  `docs/builder-contract.md`.
+
+## Waves
+
+| Wave | Tasks | Parallelism |
+| --- | --- | --- |
+| 0 | T0.1 → T0.2 → T0.3/T0.4/T0.5 | 1 then 3 |
+| 1 | T1.1–T1.10 | 8–9 agents |
+| 2 | T2.1–T2.12 | 8–10 agents, frozen shell |
+| 3 | T3.1–T3.5 | 3–4 agents |
+
+Suggested dispatch order:
+
+- Wave 0: integration owner does T0.1 + T0.2; then backend agents do T0.3,
+  T0.4, T0.5.
+- Wave 1: T1.1, T1.2, T1.4, T1.5, T1.6, T1.7, T1.8, T1.10; T1.3 after
+  T1.10; T1.9 after T1.3.
+- Wave 2: T2.1 first; then T2.2/T2.3, T2.4/T2.5, T2.6, T2.7, T2.8, T2.9,
+  T2.10, T2.11; T2.12 last.
+- Wave 3: T3.1, T3.2, T3.4; T3.3/T3.5 after the rest.
+
+## Start here
+
+1. Review and accept `docs/builder-contract.md`; freeze anchor names and fixture
+   formats.
+2. Run **T0.1** (contract validator + fixture dirs) and **T0.2** (build
+   skeleton, static serving, worker op stubs).
+3. Run **T0.3** (snapshot replay spike). Stop and review before any feature
+   work if temp-actor isolation fails.
+4. Run **T0.4** (catalog/DLC birth spike) and **T0.5** (preset bundle spike) in
+   parallel.
+5. Review spike sizes, determinism, and restore behaviour; adjust the contract
+   once.
+6. Dispatch Wave 1 in the order listed above; keep frontend agents on fixtures.
+7. Start Wave 2 only after T2.1 (snapshot endpoint) and T1.9 (fixtures) are
+   merged.
+
+Do not start Wave 3 until the character document, snapshot, and search paths
+are integrated; that avoids measuring performance of a moving target.
+
+---
+
+# Wave 0 — contract and spikes
+
+## T0.1 — Freeze contract, fixtures, validator
+
+- Size: L
+- Depends: —
+- Parallel: no (integration)
+- Write: `docs/builder-contract.md`, `docs/builder-tasks.md`,
+  `backend/tools/validate_fixtures.py`, `backend/fixtures/.gitkeep`,
+  `frontend/fixtures/.gitkeep`
+- Read: `docs/builder-plan.md` §4–8 (only for this task), `API.md`,
+  `backend/server.py` request validation
+- Output: contract with stable anchors; fixture validator with a `--check`
+  mode; placeholder fixtures
+- Accept: `python3 backend/tools/validate_fixtures.py --check` exits 0
+- Context: large; run once, then never re-read
+
+## T0.2 — Build skeleton and shared frontend libs
+
+- Size: L
+- Depends: T0.1
+- Parallel: no (integration; shared files)
+- Write: `frontend/package.json`, `vite.config.ts`, `tsconfig.json`,
+  `index.html`, `frontend/src/main.tsx`, `frontend/src/app/*`,
+  `frontend/src/lib/types.ts`, `frontend/src/lib/api.ts`,
+  `frontend/src/styles/tokens.css`, `frontend/src/styles/global.css`,
+  `backend/server.py` static-serving branch, `backend/lua/worker.lua` op
+  dispatch stubs, `backend/tools/dev.sh`
+- Read: contract §characterdoc, §catalog, §snapshot, §errors;
+  `backend/server.py` static serving; `backend/lua/worker.lua`
+- Output: Vite app builds; `server.py` serves `frontend/dist`; worker dispatches
+  `builder_snapshot`, `builder_catalog`, `builder_random`, `builder_presets`
+  to new modules (stubs may return “not implemented”)
+- Accept: `npm run build`; `python3 -m py_compile backend/server.py`;
+  `curl localhost:8000/health`; unknown op returns a clean error
+- Context: large; shared-file handoff required
+
+## T0.3 — Snapshot replay spike
+
+- Size: L
+- Depends: T0.1, T0.2
+- Parallel: yes
+- Write: `backend/lua/builder_state.lua`, `backend/fixtures/snapshot-late.json`,
+  `backend/tools/spike_snapshot.lua`
+- Read: contract §characterdoc, §characterop, §snapshot;
+  `docs/character-model.md` §talent model, §level-up, §birth;
+  `backend/lua/tip/engine.lua` (`game.player`, `Actor.new`);
+  `ActorTalents:learnTalent`, `learnTalentType`, `setTalentTypeMastery`
+- Do not read: frontend, vault, catalog
+- Output: build a Cornac Adventurer at level 50, apply a category/talent with
+  `on_learn`, apply Adept, dump `player`/`derived`/known/effective, restore the
+  fake player; deterministic fixture
+- Accept: two runs produce identical JSON; a normal `/talents/T_FLAME` render
+  still works after snapshotting
+- Context: L; split restore logic from op application if needed
+
+## T0.4 — Catalog spike
+
+- Size: L
+- Depends: T0.1, T0.2
+- Parallel: yes
+- Write: `backend/lua/builder_catalog.lua`,
+  `backend/fixtures/catalog.json`, `backend/tools/spike_catalog.lua`
+- Read: contract §catalog, §shared-identity;
+  `backend/lua/tip/engine.lua` (`tip.dlc`, birth loading);
+  `game/modules/tome/data/birth/descriptors.lua` end-of-file loads;
+  `CultsDLC.lua`, `OrcCampaign.lua`, `PossessorsDLC.lua`,
+  `DemonologistsDLC.lua` birth loads
+- Do not read: frontend, vault, snapshot
+- Output: catalog with campaigns, races, classes, categories, talents,
+  prodigies; DLC birth data present when the DLC is installed
+- Accept: fixture validates; Maj'Eyal and Orcs campaigns present when loaded;
+  at least one DLC race/class is detected; talent count close to 1,845
+- Context: L; split DLC-loading probe from catalog serialization if needed
+
+## T0.5 — Preset bundle spike
+
+- Size: M
+- Depends: T0.1, T0.2
+- Parallel: yes
+- Write: `backend/builder_presets.py`,
+  `backend/fixtures/preset-late.json`,
+  `backend/fixtures/preset-late-category-fire.json`,
+  `backend/tools/build_presets.py`
+- Read: contract §preset-bundles, §cache-keys;
+  `backend/server.py` `/talents` POST; `API.md` batch response
+- Do not read: frontend, snapshot
+- Output: generate index + one category for `late` and `late-adept`; measure
+  gzip size; serve immutable URLs with `?v=<engineKey>`
+- Accept: bundle validates; `late-adept` differs from `late` on a
+  talent-sensitive sample; size recorded in the task handoff
+- Context: M
+
+---
+
+# Wave 1 — data and shell
+
+## T1.1 — Vault enrichment
+
+- Size: M
+- Depends: T0.1
+- Parallel: yes
+- Write: `backend/vault.py`, `backend/test_vault.py`
+- Read: contract §vault-additions; `backend/vault.py` `VaultSheet`,
+  `parse_vault_html`, `_DERIVED_SCALARS`; `docs/player-characters-api.md`
+- Do not read: frontend, catalog, snapshot
+- Output: bare `name`, `raw_label`, `undead`, best-effort `antimagic_adept`,
+  category `known` flags, canonical `base` fields
+- Accept: `python3 -m unittest backend.test_vault`; existing tests still pass
+- Context: M
+
+## T1.2 — Listing enrichment
+
+- Size: S
+- Depends: T0.1
+- Parallel: yes
+- Write: `backend/player_characters.py`,
+  `backend/test_player_characters.py`
+- Read: contract §vault-additions; current `CharacterEntry` parsing;
+  `docs/player-characters-api.md`
+- Output: parsed `name`, `level`, `race`, `class`; keep `character_name`
+- Accept: `python3 -m unittest backend.test_player_characters`
+- Context: S
+
+## T1.3 — Catalog endpoint production
+
+- Size: M
+- Depends: T0.4, T1.10
+- Parallel: yes
+- Write: `backend/builder_catalog.py`,
+  `backend/lua/builder_catalog.lua`, `backend/test_builder_catalog.py`,
+  `backend/fixtures/catalog.json`, `backend/data/permanent_items.json`
+- Read: contract §catalog; T0.4 spike; `backend/data/prodigy_grants.json`;
+  `backend/server.py` GET routing;
+  `game/modules/tome/data/general/objects/quest-artifacts.lua` (four Orbs)
+- Do not read: frontend, snapshot, vault
+- Output: `GET /builder/catalog`; stable ordering; ETag; version/DLC identity;
+  `permanentItems`/`permanentActions` for the four Orbs and consumables
+- Accept: fixture validates; repeated calls byte-identical; unknown DLC absent
+  gracefully; all four orbs present with carrier stats
+- Context: M
+
+## T1.4 — Optional categories and common masteries
+
+- Size: M
+- Depends: T0.4
+- Parallel: yes
+- Write: `backend/scan_categories.py`,
+  `backend/data/optional_categories.json`,
+  `backend/data/category_masteries.json`,
+  `backend/test_scan_categories.py`
+- Read: contract §catalog (`optionalCategories`, `commonMasteries`);
+  `rg 'learnTalentType' game/modules/tome/data/{quests,chats,talents}`;
+  `unlockable_talents_types` in birth descriptors;
+  `game/modules/tome/data/chats/worldly-knowledge.lua`
+- Do not read: frontend, snapshot, vault
+- Output: deterministic JSON with source kind and campaign; mastery values
+  always include 1.0
+- Accept: unit test; known samples (`wild-gift/antimagic`,
+  `wild-gift/fungus`, `cunning/poisons`, `spell/thaumaturgy`) present
+- Context: M
+
+## T1.5 — Random character and name endpoint
+
+- Size: S/M
+- Depends: T1.3
+- Parallel: yes
+- Write: `backend/builder_random.py`,
+  `backend/data/name_pools.json`,
+  `backend/test_builder_random.py`
+- Read: contract §random-character; catalog race/class data;
+  `game/modules/tome/class/GameState.lua` random-name functions;
+  `game/engines/default/engine/NameGenerator2.lua` file format
+- Output: valid non-Adventurer/non-Wanderer combo; game-style name; campaign
+  and difficulty defaults. Precompute name pools; do not call
+  `NameGenerator2` at request time (the tip worker stubs `fs.open`).
+- Accept: 100 generated combos never include Adventurer/Wanderer; names are
+  non-empty; invalid campaign returns 400
+- Context: S/M; precompute name pools, do not reimplement the generator at
+  request time
+
+## T1.6 — Frontend shell, router, design tokens
+
+- Size: M
+- Depends: T0.2
+- Parallel: yes
+- Write: `frontend/src/app/*` (except shared files frozen by T0.2),
+  `frontend/src/components/*`, `frontend/src/styles/*`
+- Read: contract §characterdoc, §catalog; T0.2 shell; plan §6.1, §6.9
+- Do not read: backend feature tasks, other feature folders
+- Output: five-destination shell, hash router, preset selector, character chip
+  placeholder, gear/modal host, mobile bottom tabs, focus-visible styles
+- Accept: `npm run build`; routes render; keyboard tab order sane
+- Context: M
+
+## T1.7 — Fuzzy search index worker
+
+- Size: S/M
+- Depends: T1.6
+- Parallel: yes
+- Write: `frontend/src/features/search/index/*`,
+  `frontend/src/workers/fuzzy.worker.ts`,
+  `frontend/src/features/search/index/*.test.ts`
+- Read: contract §catalog; `frontend/fixtures/catalog.json`; plan §6.2
+- Output: index over talent names/IDs/category names; typo-tolerant; exact and
+  substring rank first; Web Worker API
+- Accept: `npm test -- --run`; sample typos (`firebreath`, `flame`, `scoundrl`)
+  return expected top hits; index build under 100 ms for 1,845 talents
+- Context: S/M
+
+## T1.8 — Preset bundle client loader
+
+- Size: M
+- Depends: T0.5, T1.6
+- Parallel: yes
+- Write: `frontend/src/data/presets/*`,
+  `frontend/src/data/presets/*.test.ts`
+- Read: contract §preset-bundles; T0.5 fixtures; plan §4.4
+- Output: load index, load category on demand, cache in memory, handle
+  backend-down/cached-miss states, expose Adept context key, stamp `?v=` with
+  `engineKey`
+- Accept: unit test with mocked `fetch`; switching `late` ↔ `late-adept`
+  changes bundle URL and does not call snapshot
+- Context: M
+
+## T1.9 — Export frontend fixtures
+
+- Size: S
+- Depends: T1.3, T1.10, T0.5
+- Parallel: yes
+- Write: `backend/tools/export_frontend_fixtures.py`,
+  `frontend/fixtures/*`
+- Read: contract §fixtures; T1.3/T0.5 outputs
+- Output: frontend-ready catalog, preset index/category, snapshot, random,
+  vault fixtures
+- Accept: `python3 backend/tools/export_frontend_fixtures.py --check` exits 0;
+  frontend tests use only fixtures
+- Context: S
+
+## T1.10 — Prodigy-granted talents/categories map
+
+- Size: S
+- Depends: T0.4
+- Parallel: yes
+- Write: `backend/scan_prodigies.py`,
+  `backend/data/prodigy_grants.json`,
+  `backend/test_scan_prodigies.py`
+- Read: contract §catalog (`prodigies.grantedTalents`,
+  `grantedCategories`); `rg -n 'learnTalent|learnTalentType'
+  game/modules/tome/data/talents/uber`
+- Do not read: frontend, vault, snapshot
+- Output: deterministic mapping for Mental Tyranny, Temporal Form anomalies,
+  Tricks of the Trade, Lichform, and other grants
+- Accept: unit test; known samples present; unknown grants listed in warnings
+- Context: S
+
+---
+
+# Wave 2 — character features
+
+## T2.1 — Snapshot endpoint production
+
+- Size: L
+- Depends: T0.3, T1.3
+- Parallel: yes (after T0.3)
+- Write: `backend/builder_snapshot.py`,
+  `backend/lua/builder_state.lua`, `backend/test_builder_snapshot.py`,
+  `backend/fixtures/snapshot-late.json`
+- Read: contract §characterdoc/§op/§snapshot; T0.3 spike;
+  `docs/character-model.md` §level-up/§birth
+- Output: validated `POST /builder/snapshot`; pools; warnings with op index;
+  restore on error
+- Accept: fixture validates; deterministic; error path restores fake player;
+  unknown IDs warn, not 500
+- Context: L; split validation from Lua replay if needed
+
+## T2.2 — Character store and op reducers
+
+- Size: M
+- Depends: T1.6
+- Parallel: yes
+- Write: `frontend/src/features/character/state/*`,
+  `frontend/src/features/character/state/*.test.ts`
+- Read: contract §characterdoc/§op; plan §4.2
+- Output: create/import/preset-materialise; append ops; undo last op; reset
+  category; toggle projection; dirty flag; `docHash`; gentle
+  “custom presets may be slower” transition warning
+- Accept: unit tests for materialisation, undo, reset, toggle sync
+- Context: M
+
+## T2.3 — IndexedDB persistence and autosave
+
+- Size: M
+- Depends: T2.2
+- Parallel: yes
+- Write: `frontend/src/db/*`, `frontend/src/features/character/persistence/*`,
+  tests
+- Read: contract §characterdoc; plan §6.3; T2.2 store API
+- Output: Dexie schema, UUID save/list/load/delete/duplicate, autosave debounce,
+  draft recovery, schema version field
+- Accept: unit/integration test with fake-indexeddb; reload recovers draft
+- Context: M
+
+## T2.4 — Search Browse UI
+
+- Size: M
+- Depends: T1.6, T1.7, T1.8, T1.9
+- Parallel: yes (owns `features/search/browse`)
+- Write: `frontend/src/features/search/browse/*`
+- Read: contract §catalog/§preset-bundles; frontend fixtures; plan §6.2
+- Output: category type/category tree, collapsed icon row, expand, virtualization,
+  optional/source badges
+- Accept: component test; 100+ categories render without mounting all talents;
+  expand/collapse preserved across preset switch
+- Context: M
+
+## T2.5 — Search Results and detail panel
+
+- Size: M
+- Depends: T1.6, T1.7, T1.8, T1.9
+- Parallel: yes (owns `features/search/results` + `detail`)
+- Write: `frontend/src/features/search/results/*`,
+  `frontend/src/features/search/detail/*`
+- Read: contract §catalog/§preset-bundles; plan §6.2
+- Output: fuzzy result list, ≤8 grouping threshold, category navigation,
+  detail panel, hover delay, pointer-freeze over detail panel, mastery buttons
+- Accept: typo search test; hover delay/freeze test; group threshold test
+- Context: M
+
+## T2.6 — Character tab: create, random, import, saved
+
+- Size: L
+- Depends: T2.2, T2.3, T1.1, T1.2, T1.5
+- Parallel: yes
+- Write: `frontend/src/features/character/create/*`,
+  `frontend/src/features/character/import/*`,
+  `frontend/src/features/character/saved/*`
+- Read: contract §characterdoc/§random/§vault; plan §6.3
+- Output: random combo pre-selected, reroll combo/name, campaign/difficulty,
+  vault link and username flow with load-more/dead-winner colours, saved list,
+  reset-to-vault confirm, endgamify
+- Accept: E2E happy path with mocked API; saved reload; reset confirm
+- Context: L; split import from saved list if needed
+
+## T2.7 — Sheet tab
+
+- Size: M
+- Depends: T2.1, T2.2
+- Parallel: yes
+- Write: `frontend/src/features/sheet/*`
+- Read: contract §snapshot; plan §6.4, §7.3
+- Output: General/Attack/Defense/Talents/Equipment subtabs; editable fields;
+  override indicator/reset; pool bump/reset; carried orbs
+- Accept: component tests for override/reset and pool manual mode
+- Context: M
+
+## T2.8 — Talents tab
+
+- Size: M
+- Depends: T2.1, T2.2, T1.4
+- Parallel: yes
+- Write: `frontend/src/features/talents/*`
+- Read: contract §snapshot; plan §6.5, §7.4; `LevelupDialog` unlearn rules
+- Output: desktop 4-panel, mobile stepper, known/unknown/optional categories,
+  category learn/mastery/reset, protected last point, granted-talents view
+- Accept: component test for point add/remove and protected last point
+- Context: M
+
+## T2.9 — Prodigies tab
+
+- Size: M
+- Depends: T2.1, T2.2, T1.10
+- Parallel: yes
+- Write: `frontend/src/features/prodigies/*`
+- Read: contract §snapshot/§catalog; plan §6.6, §7.6
+- Output: slots 25/42 + Christmas + ring, prodigy list, learn/forget, Adept
+  character-mode cost, granted-talent links
+- Accept: point totals match snapshot; Christmas +1; ring slot independent
+- Context: M
+
+## T2.10 — Permanent actions dialog
+
+- Size: M
+- Depends: T2.1, T2.2, T1.3, T1.9
+- Parallel: yes
+- Write: `frontend/src/features/actions/*`
+- Read: contract §characterop/§catalog (`permanentItems`); plan §6.7, §7.7,
+  §7.8
+- Output: one-way buttons for heart/bile/elixirs/antimagic/antimagic adept/
+  four orbs; draft save before click; disabled with reason; log/toast output
+- Accept: component test asserts draft save precedes mutation; disabled
+  antimagic reasons; orbs add carrier stats
+- Context: M
+
+## T2.11 — Options and settings
+
+- Size: S
+- Depends: T1.6
+- Parallel: yes
+- Write: `frontend/src/features/options/*`,
+  `frontend/src/lib/settings.ts`
+- Read: plan §6.8; contract §errors
+- Output: persisted local settings, hover delay, group threshold, fuzzy
+  threshold, search scope default, hidden/debug toggle, cheat levels, reset
+  data, privacy note
+- Accept: unit test for persistence/defaults; no layout shift on save
+- Context: S
+
+## T2.12 — Character-mode search filters and availability
+
+- Size: M
+- Depends: T2.2, T2.4, T2.5, T1.4
+- Parallel: last in Wave 2
+- Write: `frontend/src/features/search/filters/*`
+- Read: contract §catalog (`optionalCategories`); plan §6.2, §7.4
+- Output: Available/Known/All modes; optional categories included in Available;
+  remembered choice; character-mode indicator/reset
+- Accept: unit test for source-kind inclusion; no character forces All
+- Context: M
+
+---
+
+# Wave 3 — integration, performance, QA
+
+## T3.1 — Invalidation and background render queue
+
+- Size: M
+- Depends: T2.1, T2.4, T2.5, T2.7, T2.8, T2.10
+- Parallel: yes
+- Write: `frontend/src/data/renderQueue.ts`,
+  `frontend/src/lib/invalidation.ts`, tests
+- Read: plan §4.5; contract §cache-keys
+- Output: debounce/coalesce, stale snapshot indicator, visible-first queue,
+  background known/available render, batch ≤25
+- Accept: tests for coalescing and ordering; no layout shift
+- Context: M
+
+## T3.2 — Worker pool and shared cache
+
+- Size: M/L
+- Depends: T2.1
+- Parallel: yes
+- Write: `backend/worker_pool.py`, `backend/cache.py`,
+  `backend/test_worker_pool.py`, integration edits to `server.py`/`worker.lua`
+- Read: `docs/parallelism.md`; `backend/server.py` LuaWorker;
+  contract §cache-keys
+- Output: bounded pool, per-request lease, retry once, shared LRU, health state
+- Accept: concurrency test; worker-death retry; `/health` reports pool
+- Context: M/L; integration owner shared-file edit
+
+## T3.3 — E2E, performance, toasts
+
+- Size: L
+- Depends: all
+- Parallel: no (QA)
+- Write: `frontend/e2e/*`, `frontend/src/components/toast/*`,
+  `docs/builder-perf.md`, `frontend/playwright.config.ts`
+- Read: plan §11–12; contract §errors
+- Output: Playwright flows, preset-offline check, perf measurements, toast host,
+  icon-size audit with lazy-load thresholds
+- Accept: E2E green on desktop + 360×640; budgets recorded; backend-down preset
+  mode works from cache; icon audit recorded in `docs/builder-perf.md`
+- Context: L
+
+## T3.4 — Interesting statistics generator
+
+- Size: S
+- Depends: T1.3, T1.4
+- Parallel: yes
+- Write: `backend/scan_stats.py`, `docs/interesting-statistics.md`
+- Read: catalog + `category_masteries.json`; plan §8
+- Output: deterministic Markdown tables: category counts, mastery distribution
+  by all/class/generic/campaign, category sizes, optional sources, prodigies
+- Accept: rerun produces identical file; no hand-edited numbers
+- Context: S
+
+## T3.5 — Docs, AGENTS, archive old frontend
+
+- Size: M
+- Depends: all
+- Parallel: no (integration)
+- Write: `AGENTS.md`, `README.md`, `docs/README.md`, archive/move
+  `frontend/` PoC, update run instructions
+- Read: final task board; contract; plan §9
+- Output: accurate docs, builder task instructions, no stale frontend
+  references
+- Accept: docs links resolve; `npm run build` + backend smoke pass
+- Context: M
+
+---
+
+# Handoff format
+
+```text
+TASK: <id>
+FILES: <paths>
+ACCEPT: <command> -> <pass/fail>
+DEVIATIONS: <contract deviations or "none">
+FOLLOW-UP: <owner/task or "none">
+```
+
+If a task blocks, write the blocker and the exact missing contract decision in
+`docs/builder-tasks.md`; do not negotiate it only in chat.

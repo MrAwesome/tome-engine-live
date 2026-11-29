@@ -7,6 +7,16 @@
   per-request state rules.
 - [`player-characters-api.md`](player-characters-api.md) — the separate
   te4.org character listing service.
+- [`builder-plan.md`](builder-plan.md) — character builder scope,
+  architecture, API additions, milestones, and parallel workstreams.
+- [`builder-contract.md`](builder-contract.md) — frozen builder schemas,
+  fixtures, cache keys, and change process.
+- [`builder-tasks.md`](builder-tasks.md) — parallel task board with context
+  budgets, file ownership, and acceptance commands.
+- [`builder-orchestrator.md`](builder-orchestrator.md) — OpenCode V2
+  orchestrator playbook: subagents, worktrees, dispatch, review, and merge.
+- [`interesting-statistics.md`](interesting-statistics.md) — generated ToME
+  content/mastery statistics (not generated yet).
 
 Root docs:
 

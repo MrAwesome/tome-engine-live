@@ -24,6 +24,23 @@ Keep `docs/character-model.md` current. When you learn a non-obvious engine fact
 that cost time to discover, add one cited line there (file + symbol, not a full
 Lua excerpt). Do not leave it only in a chat, commit message, or code comment.
 
+## Builder work
+
+The character builder is planned in `docs/builder-plan.md`, but agents should
+not read the full plan for ordinary tasks.
+
+- Read `docs/builder-contract.md` and only your card in
+  `docs/builder-tasks.md`; use the card's Read/Do-not-read lists.
+- Orchestrators use `docs/builder-orchestrator.md` for OpenCode subagent,
+  worktree, review, and merge rules.
+- One task = one worktree = one merge. Write only the files listed on the
+  card. Shared files (`backend/server.py`, `backend/lua/worker.lua`,
+  `backend/lua/tome_descriptions.lua`, app shell, shared types, `package.json`,
+  global CSS) are integration-owner-only.
+- Use generated fixtures for frontend work; use `rg -n 'symbol' path` instead
+  of reading whole files. End with the ≤10-line handoff format from the task
+  board.
+
 ## Run
 
 Inside the Codespace, after `scripts/init-codespace.sh` has extracted ToME into

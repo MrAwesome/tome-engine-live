@@ -12,6 +12,15 @@ renders talent descriptions on demand.
   per-request state rules.
 - [`docs/player-characters-api.md`](docs/player-characters-api.md) — te4.org
   character listing service.
+- [`docs/builder-plan.md`](docs/builder-plan.md) — character builder plan:
+  scope, architecture, API additions, milestones, parallel workstreams.
+- [`docs/builder-contract.md`](docs/builder-contract.md) — frozen builder
+  schemas and fixtures.
+- [`docs/builder-tasks.md`](docs/builder-tasks.md) — parallel task board.
+- [`docs/builder-orchestrator.md`](docs/builder-orchestrator.md) — OpenCode
+  orchestrator playbook.
+- [`docs/interesting-statistics.md`](docs/interesting-statistics.md) —
+  generated ToME statistics (not generated yet).
 
 ## Codespace setup
 
