@@ -247,6 +247,8 @@ are integrated; that avoids measuring performance of a moving target.
 - Output: parsed `name`, `level`, `race`, `class`; keep `character_name`
 - Accept: `python3 -m unittest backend.test_player_characters`
 - Context: S
+- Status: done 2026-11-29 (name/level/race/class parsed; 47 backend tests;
+  merged)
 
 ## T1.3 — Catalog endpoint production
 
