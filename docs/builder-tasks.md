@@ -380,6 +380,8 @@ are integrated; that avoids measuring performance of a moving target.
 - Accept: `python3 backend/tools/export_frontend_fixtures.py --check` exits 0;
   frontend tests use only fixtures
 - Context: S
+- Status: done 2026-11-29 (6 fixtures, 924 KB; `--check` and validator pass;
+  merged)
 
 ## T1.10 — Prodigy-granted talents/categories map
 
