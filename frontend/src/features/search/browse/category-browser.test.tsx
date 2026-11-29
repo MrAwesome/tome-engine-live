@@ -1,0 +1,163 @@
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+
+import catalogJson from "../../../../fixtures/catalog.json";
+import lateFireJson from "../../../../fixtures/preset-late-category-spell-fire.json";
+import lateIndexJson from "../../../../fixtures/preset-late.json";
+import type {
+  Catalog,
+  PresetCategory,
+  PresetContext,
+  PresetIndex,
+} from "../../../lib/types";
+import {
+  CategoryBrowser,
+  type BrowseCategoryLoader,
+  type CategoryBrowserProps,
+} from "./category-browser";
+import {
+  buildBrowseRows,
+  buildBrowseTree,
+  flattenCategories,
+} from "./category-tree";
+
+const catalog = catalogJson as unknown as Catalog;
+const lateIndex = lateIndexJson as unknown as PresetIndex;
+const lateFire = lateFireJson as unknown as PresetCategory;
+
+function errorLoader() {
+  return vi.fn<BrowseCategoryLoader>(async () => ({
+    status: "error",
+    error: { error: "not loaded in this test", code: "test" },
+  }));
+}
+
+function renderBrowser(overrides: Partial<CategoryBrowserProps> = {}) {
+  const props: CategoryBrowserProps = {
+    catalog,
+    index: lateIndex,
+    context: "late",
+    loadCategory: errorLoader(),
+    ...overrides,
+  };
+  return render(<CategoryBrowser {...props} />);
+}
+
+describe("buildBrowseTree", () => {
+  it("groups the preset index by category type without losing categories", () => {
+    const tree = buildBrowseTree(catalog, lateIndex);
+    const types = tree.map((group) => group.type);
+
+    expect(new Set(types).size).toBe(types.length);
+    expect(flattenCategories(tree)).toHaveLength(lateIndex.categories.length);
+
+    const rows = buildBrowseRows(tree, {
+      expanded: new Set(),
+      bodies: {},
+      context: "late",
+    });
+    expect(rows.filter((row) => row.kind === "category")).toHaveLength(
+      lateIndex.categories.length,
+    );
+    expect(rows.some((row) => row.kind === "body")).toBe(false);
+  });
+});
+
+describe("CategoryBrowser", () => {
+  it("windows 100+ categories and mounts no talents while collapsed", () => {
+    expect(lateIndex.categories.length).toBeGreaterThan(100);
+    const loadCategory = errorLoader();
+
+    renderBrowser({ viewportHeight: 600, loadCategory });
+
+    const mountedCategories = screen.getAllByTestId(/^browse-category-row-/);
+    expect(mountedCategories.length).toBeGreaterThan(0);
+    expect(mountedCategories.length).toBeLessThan(100);
+    expect(screen.queryAllByTestId(/^browse-talent-/)).toHaveLength(0);
+    expect(loadCategory).not.toHaveBeenCalled();
+
+    const lastCategory = lateIndex.categories[lateIndex.categories.length - 1];
+    expect(
+      screen.queryByTestId(`browse-category-row-${lastCategory.id}`),
+    ).not.toBeInTheDocument();
+  });
+
+  it("keeps expansion state when the preset context changes", async () => {
+    const calls: Array<[PresetContext, string]> = [];
+    const loadCategory = vi.fn<BrowseCategoryLoader>(async (context, categoryId) => {
+      calls.push([context, categoryId]);
+      if (categoryId === lateFire.category.id) {
+        return { status: "ready", data: lateFire };
+      }
+      return {
+        status: "error",
+        error: { error: `missing ${categoryId}`, code: "unknown_category" },
+      };
+    });
+
+    const view = renderBrowser({ viewportHeight: 100_000, loadCategory });
+    const fireButton = screen.getByTestId("browse-category-spell/fire");
+
+    expect(fireButton).toHaveAttribute("aria-expanded", "false");
+    fireEvent.click(fireButton);
+    expect(fireButton).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByTestId("browse-body-spell/fire")).toBeInTheDocument();
+    expect(await screen.findByTestId("browse-talent-T_FLAME")).toBeInTheDocument();
+
+    const adeptIndex: PresetIndex = { ...lateIndex, adept: true };
+    view.rerender(
+      <CategoryBrowser
+        catalog={catalog}
+        index={adeptIndex}
+        context="late-adept"
+        loadCategory={loadCategory}
+        viewportHeight={100_000}
+      />,
+    );
+
+    expect(screen.getByTestId("browse-category-spell/fire")).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
+    await waitFor(() => {
+      expect(calls).toContainEqual(["late-adept", "spell/fire"]);
+    });
+
+    fireEvent.click(screen.getByTestId("browse-category-spell/fire"));
+    expect(screen.getByTestId("browse-category-spell/fire")).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
+
+    view.rerender(
+      <CategoryBrowser
+        catalog={catalog}
+        index={lateIndex}
+        context="late"
+        loadCategory={loadCategory}
+        viewportHeight={100_000}
+      />,
+    );
+    expect(screen.getByTestId("browse-category-spell/fire")).toHaveAttribute(
+      "aria-expanded",
+      "false",
+    );
+  });
+
+  it("renders optional and class source badges", () => {
+    const optionalCategory = flattenCategories(
+      buildBrowseTree(catalog, lateIndex),
+    ).find((category) => category.sourceKinds.some((kind) => kind.startsWith("optional-")));
+
+    expect(optionalCategory).toBeDefined();
+
+    renderBrowser({ viewportHeight: 100_000 });
+
+    expect(
+      screen.getByTestId(`browse-source-${optionalCategory!.id}`),
+    ).toHaveTextContent(/Optional/i);
+    expect(screen.getByTestId("browse-source-spell/fire")).toHaveTextContent(
+      "Class",
+    );
+  });
+});
