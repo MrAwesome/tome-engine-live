@@ -4,13 +4,35 @@
  * Preset mode loads category bundles and never posts a character snapshot.
  * Character mode adds scope filtering and renders descriptions with the latest
  * snapshot context.
+ *
+ * Routing (T4.13): `#/talent/<id>` opens a talent inside its category and
+ * `#/search/category/<path>` opens a category. Every committed selection pushes
+ * a history entry, so Back returns to the previous results and scroll position.
+ * Desktop and wide tablet show the list beside the detail; the compact layout
+ * keeps both panes mounted and hides one so scroll state survives Back.
  */
 
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 
 import { useBuilderState } from "../builder-state";
-import { useHashLocation } from "../router";
-import { CategoryBrowser } from "../../features/search/browse";
+import { makeCategoryIdResolver } from "../category-lookup";
+import {
+  categoryHref,
+  categoryPathFromHash,
+  navigate,
+  searchHref,
+  talentHref,
+  talentIdFromHash,
+  useHashLocation,
+} from "../router";
+import {
+  BODY_PADDING,
+  CategoryBrowser,
+  TALENT_ROW_HEIGHT,
+  buildBrowseRows,
+  buildBrowseTree,
+  type BrowseBodyMap,
+} from "../../features/search/browse";
 import { TalentDetailPanel, type DetailTalent } from "../../features/search/detail";
 import {
   SearchScopeControls,
@@ -22,13 +44,35 @@ import {
 import type { SearchHit } from "../../features/search/index/types";
 import { SearchResults } from "../../features/search/results";
 import { postTalent } from "../../lib/api";
-import type { Catalog, CharacterDoc, Snapshot } from "../../lib/types";
+import type {
+  Catalog,
+  CharacterDoc,
+  PresetCategory,
+  Snapshot,
+} from "../../lib/types";
+
+const COMPACT_QUERY = "(max-width: 900px)";
 
 function categoryName(catalog: Catalog | null, categoryId: string): string {
   return (
     catalog?.categories.find((category) => category.id === categoryId)?.name ??
     categoryId
   );
+}
+
+function hitFromCatalog(catalog: Catalog, talentId: string): SearchHit | null {
+  const talent = catalog.talents.find((entry) => entry.id === talentId);
+  if (!talent) return null;
+  return {
+    kind: "talent",
+    id: talent.id,
+    label: talent.name,
+    categoryId: talent.categoryId,
+    categoryName: categoryName(catalog, talent.categoryId),
+    score: 1,
+    match: "exact",
+    matchedField: "name",
+  };
 }
 
 function detailFromPreset(
@@ -130,6 +174,107 @@ function filterCatalogForScope(
   };
 }
 
+/** Compact (single-pane) layout: one CSS breakpoint shared with screens.css. */
+function useCompactLayout(): boolean {
+  const [compact, setCompact] = useState(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+      return false;
+    }
+    return window.matchMedia(COMPACT_QUERY).matches;
+  });
+
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+      return undefined;
+    }
+    const media = window.matchMedia(COMPACT_QUERY);
+    const onChange = () => setCompact(media.matches);
+    onChange();
+    if (typeof media.addEventListener === "function") {
+      media.addEventListener("change", onChange);
+      return () => media.removeEventListener("change", onChange);
+    }
+    media.addListener(onChange);
+    return () => media.removeListener(onChange);
+  }, []);
+
+  return compact;
+}
+
+function restoreWindowScroll(top: number): void {
+  if (typeof window === "undefined") return;
+  const apply = () => {
+    try {
+      window.scrollTo(0, top);
+    } catch {
+      // jsdom has no layout; the state assertions still cover the flow.
+    }
+  };
+  if (typeof window.requestAnimationFrame === "function") {
+    window.requestAnimationFrame(apply);
+  } else {
+    apply();
+  }
+}
+
+interface SearchScrollSnapshot {
+  /** Virtualised Browse scroller offset. */
+  browse?: number;
+  /** Page offset of the fuzzy result list. */
+  results?: number;
+}
+
+interface SearchHistoryState {
+  searchScroll?: SearchScrollSnapshot;
+  /** Monotonic app entry index; 0 means this was the first builder entry. */
+  searchEntryIndex?: number;
+  [key: string]: unknown;
+}
+
+function readHistoryState(): SearchHistoryState {
+  if (typeof window === "undefined") return {};
+  const state = window.history.state;
+  return state && typeof state === "object"
+    ? (state as SearchHistoryState)
+    : {};
+}
+
+function readSearchScroll(): SearchScrollSnapshot | null {
+  const snapshot = readHistoryState().searchScroll;
+  if (!snapshot) return null;
+  return snapshot.browse === undefined && snapshot.results === undefined
+    ? null
+    : snapshot;
+}
+
+/** Save an offset on the *current* entry before pushing the detail entry. */
+function writeSearchScroll(patch: SearchScrollSnapshot): void {
+  if (typeof window === "undefined") return;
+  const state = readHistoryState();
+  window.history.replaceState(
+    { ...state, searchScroll: { ...state.searchScroll, ...patch } },
+    "",
+  );
+}
+
+function readSearchEntryIndex(): number {
+  const index = readHistoryState().searchEntryIndex;
+  return typeof index === "number" ? index : 0;
+}
+
+function stampCurrentEntry(): void {
+  if (typeof window === "undefined") return;
+  if (typeof readHistoryState().searchEntryIndex === "number") return;
+  window.history.replaceState(
+    { ...readHistoryState(), searchEntryIndex: 0 },
+    "",
+  );
+}
+
+type NotFoundLink =
+  | { kind: "talent"; id: string }
+  | { kind: "category"; path: string };
+
 export function SearchScreen() {
   const {
     catalog,
@@ -148,12 +293,30 @@ export function SearchScreen() {
   });
   const inputId = useId();
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const browseRef = useRef<HTMLDivElement | null>(null);
+  const resultsRef = useRef<HTMLDivElement | null>(null);
+  const backButtonRef = useRef<HTMLButtonElement | null>(null);
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<SearchHit | null>(null);
   const [detail, setDetail] = useState<DetailTalent | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
   const [detailError, setDetailError] = useState<string | null>(null);
+  const [notFound, setNotFound] = useState<NotFoundLink | null>(null);
+  const [historyScroll, setHistoryScroll] = useState<SearchScrollSnapshot | null>(
+    null,
+  );
+  const [browseCategoryId, setBrowseCategoryId] = useState<string | null>(null);
+  const [browseTalentId, setBrowseTalentId] = useState<string | null>(null);
   const location = useHashLocation();
+  const compact = useCompactLayout();
+
+  const deepTalentId = talentIdFromHash(location);
+  const deepCategoryPath = categoryPathFromHash(location);
+  const deepQuery = location.query.get("q");
+
+  useEffect(() => {
+    stampCurrentEntry();
+  }, []);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -193,21 +356,160 @@ export function SearchScreen() {
     };
   }, [presetIndex, availability]);
 
-  const hits = useMemo(() => {
-    if (!fuzzyIndex || !query.trim() || !availability) return [];
-    return fuzzyIndex
-      .search(query, { limit: 150 })
-      .filter((hit) =>
-        hit.kind === "category"
-          ? categoryMatchesScope(availability, hit.categoryId)
-          : talentMatchesScope(availability, hit),
-      );
-  }, [fuzzyIndex, query, availability]);
+  /**
+   * Resolve the hash into screen state.
+   *
+   * `#/talent/<id>` opens the talent inside its category; `?q=` additionally
+   * restores the result list that produced the selection. Unknown talent and
+   * category links clear the previous state and show a not-found message.
+   * `#/search/category/<path>` opens that category. Scroll offsets come from the
+   * history entry, so Back restores the list (including Browse's own scroller).
+   */
+  useEffect(() => {
+    if (!catalog) return;
+
+    const savedScroll = readSearchScroll();
+    setHistoryScroll(savedScroll);
+
+    if (deepTalentId) {
+      const hit = hitFromCatalog(catalog, deepTalentId);
+      if (!hit) {
+        setQuery("");
+        setSelected(null);
+        setDetail(null);
+        setDetailError(null);
+        setBrowseCategoryId(null);
+        setBrowseTalentId(null);
+        setNotFound({ kind: "talent", id: deepTalentId });
+        return;
+      }
+
+      setNotFound(null);
+      setQuery(deepQuery ?? "");
+      setDetailError(null);
+      // Keep the owning category even for result-list deep links, so clearing
+      // the query lands on the talent inside its expanded category.
+      setBrowseCategoryId(hit.categoryId);
+      setBrowseTalentId(hit.id);
+      setSelected((current) => (current?.id === hit.id ? current : hit));
+      return;
+    }
+
+    if (deepCategoryPath !== null) {
+      const resolve = makeCategoryIdResolver(catalog);
+      const categoryId = resolve(deepCategoryPath);
+      if (!categoryId) {
+        setQuery("");
+        setSelected(null);
+        setDetail(null);
+        setBrowseCategoryId(null);
+        setBrowseTalentId(null);
+        setNotFound({ kind: "category", path: deepCategoryPath });
+        return;
+      }
+
+      setNotFound(null);
+      setQuery("");
+      setSelected(null);
+      setDetail(null);
+      setBrowseCategoryId(categoryId);
+      setBrowseTalentId(null);
+      return;
+    }
+
+    setNotFound(null);
+    setQuery(deepQuery ?? "");
+    setSelected(null);
+    setDetail(null);
+    setBrowseCategoryId(null);
+    setBrowseTalentId(null);
+  }, [catalog, deepTalentId, deepCategoryPath, deepQuery]);
 
   const openTalent = (hit: SearchHit) => {
+    setNotFound(null);
     setSelected(hit);
     setDetail(null);
     setDetailError(null);
+  };
+
+  const browseScroller = () =>
+    browseRef.current?.querySelector<HTMLElement>(
+      '[data-testid="browse-scroller"]',
+    ) ?? null;
+
+  /** Persist the list offset on the entry we are about to leave. */
+  const rememberListScroll = (view: "results" | "browse") => {
+    if (typeof window === "undefined") return;
+    if (view === "browse") {
+      const scroller = browseScroller();
+      writeSearchScroll({ browse: scroller?.scrollTop ?? 0 });
+      return;
+    }
+    const container = resultsRef.current;
+    const local = container?.scrollTop ?? 0;
+    writeSearchScroll({ results: local > 0 ? local : window.scrollY });
+  };
+
+  const pushEntry = (href: string) => {
+    navigate(href, {
+      state: { searchEntryIndex: readSearchEntryIndex() + 1 },
+    });
+  };
+
+  const commitTalent = (hit: SearchHit, from: "results" | "browse") => {
+    rememberListScroll(from === "browse" ? "browse" : "results");
+    openTalent(hit);
+    setBrowseCategoryId(hit.categoryId);
+    setBrowseTalentId(hit.id);
+    pushEntry(talentHref(hit.id, from === "results" ? query : ""));
+  };
+
+  const openCategory = (categoryId: string) => {
+    rememberListScroll(query.trim() ? "results" : "browse");
+    setNotFound(null);
+    setQuery("");
+    setSelected(null);
+    setDetail(null);
+    setBrowseCategoryId(categoryId);
+    setBrowseTalentId(null);
+    pushEntry(categoryHref(categoryId));
+  };
+
+  const closeDetail = () => {
+    // Match browser Back when this entry was pushed from another builder entry.
+    if (typeof window !== "undefined" && readSearchEntryIndex() > 0) {
+      window.history.back();
+      return;
+    }
+    setSelected(null);
+    setDetail(null);
+    setNotFound(null);
+    navigate(searchHref(query), {
+      replace: true,
+      state: { searchEntryIndex: 0 },
+    });
+  };
+
+  const updateQuery = (next: string) => {
+    const current = selected;
+    setNotFound(null);
+    setQuery(next);
+    setSelected(null);
+    setDetail(null);
+    if (!next.trim()) {
+      // Clearing the query returns to Browse, keeping the selected talent's
+      // category (and its entry) in view.
+      setBrowseCategoryId(current?.categoryId ?? browseCategoryId);
+      setBrowseTalentId(current?.id ?? browseTalentId);
+    } else {
+      setBrowseCategoryId(null);
+      setBrowseTalentId(null);
+    }
+    if (typeof window !== "undefined") {
+      // Typing is not a selection: replace the current entry so Back still
+      // returns to the result list that predated this search.
+      window.history.replaceState(readHistoryState(), "", searchHref(next));
+    }
   };
 
   useEffect(() => {
@@ -256,39 +558,125 @@ export function SearchScreen() {
     loadPresetCategory,
   ]);
 
+  /** Restore the fuzzy result list offset recorded on this history entry. */
   useEffect(() => {
-    const [kind, rawId] = location.segments;
-    if (kind !== "talent" || !rawId || !catalog || !fuzzyIndex) return;
-    const talentId = decodeURIComponent(rawId);
-    const talent = catalog.talents.find((entry) => entry.id === talentId);
-    if (!talent) return;
-    const category = catalog.categories.find(
-      (entry) => entry.id === talent.categoryId,
-    );
-    setQuery(talent.name);
-    openTalent({
-      kind: "talent",
-      id: talent.id,
-      label: talent.name,
-      categoryId: talent.categoryId,
-      categoryName: category?.name ?? talent.categoryId,
-      score: 1,
-      match: "exact",
-      matchedField: "name",
-    });
-    // openTalent is intentionally not a dependency: this effect only reacts to
-    // a new deep link or the first catalog load.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [location.segments[0], location.segments[1], catalog, fuzzyIndex]);
+    if (historyScroll?.results === undefined) return;
+    if (!query.trim()) return;
+    const top = historyScroll.results;
+    restoreWindowScroll(top);
+    const container = resultsRef.current;
+    if (!container) return;
+    container.scrollTop = top;
+    container.dataset.restoredScroll = String(top);
+  }, [historyScroll]);
 
-  const openCategory = (categoryId: string) => {
-    setQuery("");
-    setSelected(null);
-    setDetail(null);
-    const url = new URL(window.location.href);
-    url.hash = `#/search/category/${categoryId}`;
-    window.history.replaceState(null, "", url);
-  };
+  /**
+   * Scroll the virtualised Browse list.
+   *
+   * A Back entry restores its recorded offset exactly. A fresh deep link instead
+   * scrolls to the category or talent row using `buildBrowseRows`, the same
+   * fixed-height model the browser uses, so the target offset is known before
+   * the remote row mounts.
+   */
+  useEffect(() => {
+    if (!visibleCatalog || !visibleIndex) return undefined;
+
+    const scroller = browseScroller();
+    if (!scroller) return undefined;
+
+    if (historyScroll?.browse !== undefined) {
+      scroller.scrollTop = historyScroll.browse;
+      scroller.dataset.restoredScroll = String(historyScroll.browse);
+      return undefined;
+    }
+
+    if (!browseCategoryId) return undefined;
+
+    let cancelled = false;
+    const scrollTo = (talents: PresetCategory["talents"] | null) => {
+      const tree = buildBrowseTree(visibleCatalog, visibleIndex);
+      const bodies: BrowseBodyMap = {};
+      if (talents) {
+        bodies[browseCategoryId] = {
+          context: presetContext,
+          body: { status: "ready", talents },
+        };
+      }
+      const rows = buildBrowseRows(tree, {
+        expanded: new Set([browseCategoryId]),
+        bodies,
+        context: presetContext,
+      });
+      const categoryRow = rows.find(
+        (row) => row.kind === "category" && row.category.id === browseCategoryId,
+      );
+      const bodyRow = rows.find(
+        (row) => row.kind === "body" && row.categoryId === browseCategoryId,
+      );
+
+      let top = categoryRow?.top ?? 0;
+      if (browseTalentId && bodyRow && talents) {
+        const index = talents.findIndex(
+          (talent) => talent.id === browseTalentId,
+        );
+        if (index >= 0) {
+          top = bodyRow.top + BODY_PADDING + index * TALENT_ROW_HEIGHT;
+        }
+      }
+      // The native scroll event updates the browser's own scrollTop state, so
+      // the virtualised window re-renders around the requested entry.
+      scroller.scrollTop = Math.max(0, top - 8);
+    };
+
+    scrollTo(null);
+    if (!browseTalentId) return undefined;
+
+    void loadPresetCategory(presetContext, browseCategoryId).then((result) => {
+      if (cancelled || result.status !== "ready" || !result.data) return;
+      const talents = result.data.talents;
+      const apply = () => {
+        if (!cancelled) scrollTo(talents);
+      };
+      // The browser remounts its body row when the same bundle resolves, so
+      // re-apply after that render and after the virtualised window updates.
+      if (typeof window.requestAnimationFrame === "function") {
+        window.requestAnimationFrame(() => {
+          apply();
+          window.requestAnimationFrame(apply);
+        });
+      } else {
+        apply();
+      }
+    });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    browseCategoryId,
+    browseTalentId,
+    visibleCatalog,
+    visibleIndex,
+    presetContext,
+    loadPresetCategory,
+    historyScroll,
+    query,
+  ]);
+
+  useEffect(() => {
+    if (compact && selected) backButtonRef.current?.focus();
+  }, [compact, selected?.id]);
+
+  const hits = useMemo(() => {
+    if (!fuzzyIndex || !query.trim() || !availability) return [];
+    return fuzzyIndex
+      .search(query, { limit: 150 })
+      .filter((hit) =>
+        hit.kind === "category"
+          ? categoryMatchesScope(availability, hit.categoryId)
+          : talentMatchesScope(availability, hit),
+      );
+  }, [fuzzyIndex, query, availability]);
 
   const commonMasteries = useMemo(() => {
     if (!selected || !catalog) return [1];
@@ -297,6 +685,10 @@ export function SearchScreen() {
         ?.commonMasteries ?? [1]
     );
   }, [catalog, selected]);
+
+  const detailOpen = Boolean(selected);
+  const detailVisible = detailOpen || notFound !== null;
+  const showDetailPane = detailVisible || Boolean(query.trim());
 
   return (
     <section className="screen search-screen" aria-labelledby="search-title">
@@ -320,11 +712,7 @@ export function SearchScreen() {
             value={query}
             placeholder="Try fire, T_FLAME, or spell/fire"
             autoComplete="off"
-            onChange={(event) => {
-              setQuery(event.currentTarget.value);
-              setSelected(null);
-              setDetail(null);
-            }}
+            onChange={(event) => updateQuery(event.currentTarget.value)}
           />
         </label>
       </header>
@@ -348,45 +736,44 @@ export function SearchScreen() {
       ) : null}
 
       {catalog && visibleCatalog ? (
-        <div className="search-screen__body" data-has-detail={Boolean(query.trim())}>
-          <div className="search-screen__results">
+        <div
+          className="search-screen__body"
+          data-testid="search-body"
+          data-has-detail={showDetailPane}
+          data-browse-category={browseCategoryId ?? undefined}
+        >
+          <div
+            id="search-results"
+            ref={resultsRef}
+            className="search-screen__results"
+            data-testid="search-results"
+            hidden={compact && detailVisible}
+          >
             {query.trim() ? (
               <SearchResults
                 hits={hits}
                 query={query}
                 groupThreshold={settings.groupThreshold}
                 activeTalentId={selected?.id ?? null}
-                onSelectTalent={(hit) => void openTalent(hit)}
+                onSelectTalent={(hit) => commitTalent(hit, "results")}
                 onSelectCategory={openCategory}
               />
             ) : presetIndex && visibleIndex && visibleCatalog.categories.length > 0 ? (
-              <CategoryBrowser
-                catalog={visibleCatalog}
-                index={visibleIndex}
-                context={presetContext}
-                loadCategory={loadPresetCategory}
-                viewportHeight={640}
-                onSelectTalent={(talentId, categoryId) => {
-                  const category = visibleCatalog.categories.find(
-                    (entry) => entry.id === categoryId,
-                  );
-                  const talent = visibleCatalog.talents.find(
-                    (entry) => entry.id === talentId,
-                  );
-                  if (!category || !talent) return;
-                  setQuery(talent.name);
-                  openTalent({
-                    kind: "talent",
-                    id: talent.id,
-                    label: talent.name,
-                    categoryId,
-                    categoryName: category.name,
-                    score: 1,
-                    match: "exact",
-                    matchedField: "name",
-                  });
-                }}
-              />
+              <div ref={browseRef}>
+                <CategoryBrowser
+                  key={browseCategoryId ? `category:${browseCategoryId}` : "all"}
+                  catalog={visibleCatalog}
+                  index={visibleIndex}
+                  context={presetContext}
+                  loadCategory={loadPresetCategory}
+                  initialExpanded={browseCategoryId ? [browseCategoryId] : undefined}
+                  viewportHeight={640}
+                  onSelectTalent={(talentId) => {
+                    const hit = hitFromCatalog(visibleCatalog, talentId);
+                    if (hit) commitTalent(hit, "browse");
+                  }}
+                />
+              </div>
             ) : presetState.loading ? (
               <p className="screen__status" role="status">
                 Loading preset categories...
@@ -398,18 +785,41 @@ export function SearchScreen() {
             )}
           </div>
 
-          {query.trim() ? (
-            <div className="search-screen__detail">
-              <TalentDetailPanel
-                talent={detail}
-                hoverDelayMs={settings.hoverDelayMs}
-                commonMasteries={commonMasteries}
-                loading={detailLoading}
-                error={detailError}
-                onCopyLink={(talentId) => {
-                  window.location.hash = `#/talent/${encodeURIComponent(talentId)}`;
-                }}
-              />
+          {showDetailPane ? (
+            <div
+              className="search-screen__detail"
+              data-testid="search-detail"
+              hidden={compact && !detailVisible}
+            >
+              {compact && detailVisible ? (
+                <button
+                  ref={backButtonRef}
+                  type="button"
+                  className="button button--secondary search-screen__back"
+                  onClick={closeDetail}
+                >
+                  Back to results
+                </button>
+              ) : null}
+              {notFound ? (
+                <p className="screen__error" role="alert">
+                  {notFound.kind === "talent"
+                    ? `Talent “${notFound.id}” was not found.`
+                    : `Category “${notFound.path}” was not found.`}
+                </p>
+              ) : (
+                <TalentDetailPanel
+                  talent={detail}
+                  hoverDelayMs={settings.hoverDelayMs}
+                  commonMasteries={commonMasteries}
+                  loading={detailLoading}
+                  error={detailError}
+                  onNavigateCategory={openCategory}
+                  onCopyLink={(talentId) => {
+                    pushEntry(talentHref(talentId, query));
+                  }}
+                />
+              )}
             </div>
           ) : null}
         </div>
