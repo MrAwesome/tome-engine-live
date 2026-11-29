@@ -124,28 +124,85 @@ describe("gear and options", () => {
   });
 });
 
-describe("header controls", () => {
-  it("changes preset and Adept and shows the character placeholder", () => {
+describe("character dropdown", () => {
+  it("opens one Character control with all three groups", () => {
     render(<Shell />);
 
-    const preset = screen.getByRole("combobox", { name: "Preset" });
-    expect(preset).toHaveValue("early");
-    fireEvent.change(preset, { target: { value: "late" } });
-    expect(preset).toHaveValue("late");
+    const chip = screen.getByRole("group", { name: "Current character" });
+    const trigger = within(chip).getByRole("button", { name: /^Character:/ });
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+
+    fireEvent.click(trigger);
+
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+    for (const group of ["Presets", "Imported", "Created"]) {
+      expect(within(chip).getByRole("group", { name: group })).toBeInTheDocument();
+    }
+
+    const presets = within(chip).getByRole("group", { name: "Presets" });
+    expect(within(presets).getAllByText("⚡")).toHaveLength(3);
+    expect(within(chip).queryByRole("link", { name: "Manage" })).not.toBeInTheDocument();
+  });
+
+  it("selects a preset and keeps Adept in the dropdown", () => {
+    render(<Shell />);
+
+    fireEvent.click(screen.getByRole("button", { name: /^Character:/ }));
+    const openPresets = screen.getByRole("group", { name: "Presets" });
+    fireEvent.click(within(openPresets).getByRole("button", { name: "Late preset" }));
+
+    fireEvent.click(screen.getByRole("button", { name: /^Character:/ }));
+    const presets = screen.getByRole("group", { name: "Presets" });
+    expect(within(presets).getByRole("button", { name: "Late preset" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(within(presets).getByRole("button", { name: "Early preset" })).toHaveAttribute(
+      "aria-pressed",
+      "false",
+    );
 
     const adept = screen.getByRole("checkbox", { name: "Adept" });
     expect(adept).not.toBeChecked();
     fireEvent.click(adept);
     expect(adept).toBeChecked();
-
-    const chip = screen.getByRole("group", { name: "Current character" });
-    expect(within(chip).getByText("No character")).toBeInTheDocument();
-    expect(within(chip).getByRole("link", { name: "Start" })).toHaveAttribute(
-      "href",
-      "#/character",
-    );
   });
 
+  it("keeps reset actions behind the 3-dot menu", () => {
+    render(<Shell />);
+
+    fireEvent.click(screen.getByRole("button", { name: /^Character:/ }));
+    expect(
+      screen.queryByRole("button", { name: "Reset to preset" }),
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Actions for Early preset" }));
+
+    const actions = screen.getByRole("group", { name: "Actions for Early preset" });
+    expect(within(actions).getByRole("button", { name: "Reset to preset" })).toBeEnabled();
+    expect(within(actions).getByRole("button", { name: "Reset to saved" })).toBeDisabled();
+    expect(within(actions).getByRole("button", { name: "Reset to vault" })).toBeDisabled();
+  });
+});
+
+describe("character screen chrome", () => {
+  it("drops the links row, undo action, and explanatory summary", () => {
+    window.location.hash = "#/character";
+    render(<Shell />);
+
+    expect(
+      screen.queryByRole("navigation", { name: "Character sections" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Undo last change" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(/Create a random character, import a vault sheet/i),
+    ).not.toBeInTheDocument();
+  });
+});
+
+describe("header tab order", () => {
   it("puts the skip link first and keeps controls in the tab order", () => {
     render(<Shell />);
 
@@ -158,7 +215,9 @@ describe("header controls", () => {
     expect(focusable[0]).toHaveClass("skip-link");
     expect(focusable[0]).toHaveAttribute("href", "#main");
     expect(focusable).toContain(screen.getByRole("button", { name: "Options" }));
-    expect(focusable).toContain(screen.getByRole("combobox", { name: "Preset" }));
+    expect(focusable).toContain(
+      screen.getByRole("button", { name: /^Character:/ }),
+    );
     expect(focusable.every((element) => element.tabIndex >= 0)).toBe(true);
 
     fireEvent.click(screen.getByRole("link", { name: "Skip to content" }));

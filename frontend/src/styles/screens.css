@@ -133,3 +133,43 @@
   outline: var(--focus-ring-width) solid var(--focus-ring-color);
   outline-offset: var(--focus-ring-offset);
 }
+
+/* Character screen: current-build summary without a links row. */
+.character-screen {
+  gap: var(--space-5);
+}
+
+.character-screen .screen__header {
+  align-items: center;
+}
+
+.character-screen__current {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-raised);
+}
+
+.character-screen__current-title {
+  margin-bottom: var(--space-1);
+  color: var(--color-accent-strong);
+  font-size: var(--text-xl);
+}
+
+.character-screen__current .screen__status {
+  margin-top: var(--space-2);
+  padding: 0;
+  background: transparent;
+  font-size: var(--text-sm);
+}
+
+@media (max-width: 760px) {
+  .character-screen__current {
+    padding: var(--space-3);
+  }
+}

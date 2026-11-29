@@ -1,4 +1,4 @@
-/** Preset selector for the header. Adept is the only preset-level toggle. */
+/** Preset metadata shared by the header character dropdown. */
 
 import type { PresetId } from "../lib/types";
 
@@ -8,6 +8,16 @@ export const PRESET_OPTIONS: ReadonlyArray<{ id: PresetId; label: string }> = [
   { id: "late", label: "Late" },
 ];
 
+export function presetLabel(preset: PresetId): string {
+  return PRESET_OPTIONS.find((option) => option.id === preset)?.label ?? preset;
+}
+
+/**
+ * Compact preset context control.
+ *
+ * The character dropdown owns preset browsing, but the preset bundle still
+ * needs a keyboard-reachable selector for cached bundle changes.
+ */
 export function PresetSelector({
   preset,
   adept,

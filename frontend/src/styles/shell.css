@@ -1,4 +1,4 @@
-/* App shell: header, destination tabs, mobile bottom tabs. */
+/* App shell: header, destination tabs, character dropdown, mobile bottom tabs. */
 
 .skip-link {
   position: absolute;
@@ -111,6 +111,219 @@
   padding: var(--space-6) var(--space-5);
 }
 
+/* Character dropdown. The base chip styles live in components.css; this owns
+   the menu, group rows, and the 3-dot category action popover. */
+.character-chip {
+  position: relative;
+}
+
+.character-chip__trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--tap-target);
+  padding: var(--space-1) var(--space-2) var(--space-1) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.character-chip__trigger:hover,
+.character-chip__trigger[aria-expanded="true"] {
+  background: var(--color-surface-hover);
+  border-color: var(--color-accent);
+}
+
+.character-chip__trigger:focus-visible,
+.character-chip__select:focus-visible,
+.character-chip__kebab:focus-visible,
+.character-chip__action:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.character-chip__label {
+  color: var(--color-text-faint);
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.character-chip__value {
+  max-width: 16rem;
+  overflow: hidden;
+  color: var(--color-text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.character-chip__caret {
+  color: var(--color-text-faint);
+  font-size: var(--text-xs);
+}
+
+.character-chip__menu {
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  right: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: min(22rem, calc(100vw - var(--space-6)));
+  max-height: min(70vh, 32rem);
+  overflow: auto;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-raised);
+  box-shadow: var(--shadow-lg);
+}
+
+.character-chip__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.character-chip__group-title {
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  color: var(--color-text-faint);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.character-chip__empty {
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+  color: var(--color-text-faint);
+  font-size: var(--text-sm);
+}
+
+.character-chip__row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  border-radius: var(--radius-md);
+}
+
+.character-chip__row[data-current="true"] {
+  background: var(--color-surface);
+}
+
+.character-chip__select {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  min-height: var(--tap-target);
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+.character-chip__select:hover {
+  background: var(--color-surface-hover);
+}
+
+.character-chip__select[aria-pressed="true"] {
+  color: var(--color-accent-strong);
+  font-weight: 600;
+}
+
+.character-chip__marker {
+  flex: none;
+  color: var(--color-accent);
+}
+
+.character-chip__kebab {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  inline-size: calc(var(--tap-target) - var(--space-2));
+  block-size: calc(var(--tap-target) - var(--space-2));
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: var(--text-lg);
+  line-height: 1;
+  cursor: pointer;
+}
+
+.character-chip__kebab:hover,
+.character-chip__kebab[aria-expanded="true"] {
+  background: var(--color-surface-hover);
+  color: var(--color-text);
+}
+
+.character-chip__actions {
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  right: 0;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 11rem;
+  padding: var(--space-1);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-raised);
+  box-shadow: var(--shadow-md);
+}
+
+.character-chip__action {
+  min-height: var(--tap-target);
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+.character-chip__action:hover:not(:disabled) {
+  background: var(--color-surface-hover);
+}
+
+.character-chip__action:disabled {
+  color: var(--color-text-faint);
+  cursor: not-allowed;
+}
+
+.character-chip__adept {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--tap-target);
+  padding: var(--space-1) var(--space-2);
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  cursor: pointer;
+  user-select: none;
+}
+
 /* Bottom tabs are the narrow-screen navigation; desktop uses the header nav. */
 .bottom-tabs {
   display: none;
@@ -134,6 +347,21 @@
     flex: 1 1 100%;
     gap: var(--space-2);
     margin-left: 0;
+  }
+
+  .character-chip {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .character-chip__trigger {
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  .character-chip__menu {
+    right: auto;
+    left: 0;
   }
 
   .shell__main {
@@ -177,5 +405,13 @@
 @media (max-width: 420px) {
   .shell__brand {
     font-size: var(--text-sm);
+  }
+
+  .character-chip__label {
+    display: none;
+  }
+
+  .character-chip__value {
+    max-width: 9rem;
   }
 }
