@@ -2,9 +2,9 @@
  * Sheet > General (T2.7).
  *
  * Level, identity, stats, vitals and builder-owned pools. Stats follow plan §7.3:
- * 1–100 hard bound, level soft caps warn without clamping, and `inc_stats` stays
- * behind an advanced disclosure. Pool values remain builder-owned: manual mode
- * replaces the displayed remaining totals only.
+ * a 1–100 hard bound, and `inc_stats` stays behind an advanced disclosure. Pool
+ * values remain builder-owned: manual mode replaces the displayed remaining
+ * totals only.
  */
 
 import { useId } from "react";
@@ -21,8 +21,6 @@ import {
   formatSheetNumber,
   poolValue,
   resourceRows,
-  statSoftCapWarning,
-  statSoftCaps,
   statValue,
   type PoolId,
 } from "./helpers";
@@ -94,23 +92,12 @@ function StatsSection({
   onSetStat: GeneralPanelProps["onSetStat"];
 }) {
   const headingId = useId();
-  const caps = statSoftCaps(doc.level);
-  const warnings = STAT_IDS.flatMap((stat) => {
-    const value = statValue(doc, snapshot, stat, "stats");
-    const warning = statSoftCapWarning(value, doc.level);
-    return warning ? [{ stat, value, warning }] : [];
-  });
 
   return (
     <section className="sheet-section" aria-labelledby={headingId}>
       <header className="sheet-section__header">
         <h3 id={headingId}>Stats</h3>
-        <p>
-          Hard bound 1–100. Level soft caps are{" "}
-          {formatSheetNumber(caps.levelup)} and{" "}
-          {formatSheetNumber(caps.scaled)} at level {formatSheetNumber(doc.level)}.
-          Values above them are allowed and only warned. Luck defaults to 50.
-        </p>
+        <p>Hard bound 1–100. Luck defaults to 50.</p>
       </header>
 
       <div className="sheet-field-grid">
@@ -130,20 +117,6 @@ function StatsSection({
           );
         })}
       </div>
-
-      {warnings.length > 0 ? (
-        <div className="sheet-warning" role="status">
-          <p>Soft-cap warnings:</p>
-          <ul>
-            {warnings.map(({ stat, value, warning }) => (
-              <li key={stat}>
-                <strong>{STAT_LABELS[stat]}</strong> is {formatSheetNumber(value)}.{" "}
-                {warning}
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
 
       <details className="sheet-details">
         <summary>Advanced: innate stat bonuses (inc_stats)</summary>

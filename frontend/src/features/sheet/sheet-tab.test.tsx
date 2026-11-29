@@ -145,7 +145,7 @@ describe("SheetTab pool manual mode", () => {
 });
 
 describe("SheetTab stats", () => {
-  it("warns above the level soft cap and enforces the 1-100 hard bound", () => {
+  it("enforces the 1-100 hard bound above the old soft cap", () => {
     const onSetStat = vi.fn();
     const highSnapshot: Snapshot = {
       ...snapshot,
@@ -171,7 +171,7 @@ describe("SheetTab stats", () => {
 
     const strength = screen.getByRole("spinbutton", { name: "Strength" });
     expect(strength).toHaveValue(95);
-    expect(screen.getByText(/Soft-cap warnings:/)).toBeInTheDocument();
+    expect(screen.queryByText(/Soft-cap warnings:/)).not.toBeInTheDocument();
 
     fireEvent.change(strength, { target: { value: "120" } });
     fireEvent.blur(strength);

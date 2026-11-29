@@ -9,7 +9,6 @@ import {
   isOrbItem,
   parseNumberInput,
   poolValue,
-  statSoftCapWarning,
   statSoftCaps,
 } from "./helpers";
 import { makeDoc } from "./test-doc";
@@ -25,13 +24,11 @@ describe("sheet numeric helpers", () => {
     expect(parseNumberInput("1.6")).toBe(1.6);
   });
 
-  it("warns above the higher soft cap without changing the value", () => {
+  it("computes the level soft caps", () => {
     const caps = statSoftCaps(50);
     expect(caps.levelup).toBe(60);
     expect(caps.scaled).toBeCloseTo(90);
     expect(caps.warningThreshold).toBeCloseTo(90);
-    expect(statSoftCapWarning(90, 50)).toBeNull();
-    expect(statSoftCapWarning(95, 50)).toMatch(/soft cap/);
   });
 });
 

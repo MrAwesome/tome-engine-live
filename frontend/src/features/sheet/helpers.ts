@@ -329,8 +329,8 @@ export interface StatSoftCaps {
 
 /**
  * Plan §7.3: level-up soft caps are `60 + max(0, level - 50)` and
- * `level * 1.4 + 20`. The engine still allows values above them, so this helper
- * only feeds a warning. The UI never silently clamps soft-cap values.
+ * `level * 1.4 + 20`. The engine still allows values above them, and the UI
+ * never silently clamps soft-cap values.
  */
 export function statSoftCaps(level: number): StatSoftCaps {
   const safeLevel = Number.isFinite(level) ? Math.max(1, level) : 1;
@@ -341,17 +341,6 @@ export function statSoftCaps(level: number): StatSoftCaps {
     scaled,
     warningThreshold: Math.max(levelup, scaled),
   };
-}
-
-export function statSoftCapWarning(
-  value: number,
-  level: number,
-): string | null {
-  const caps = statSoftCaps(level);
-  if (value <= caps.warningThreshold) return null;
-  return `Above the level ${formatSheetNumber(level)} soft cap (${formatSheetNumber(
-    caps.warningThreshold,
-  )}); the engine still allows this.`;
 }
 
 export interface KnownTalentRow {
