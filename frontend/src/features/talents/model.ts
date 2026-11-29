@@ -115,6 +115,31 @@ const SOURCE_LABELS: Record<SourceKind, string> = {
   "optional-campaign": "Optional · campaign",
 };
 
+/** Keep in sync with `search/filters/availability.ts` and the catalog. */
+const ADVANCED_CATEGORY_IDS: ReadonlySet<string> = new Set([
+  "misc/objects",
+  "other/objects",
+]);
+
+function isAdvancedCategory(categoryId: string): boolean {
+  return (
+    ADVANCED_CATEGORY_IDS.has(categoryId) ||
+    categoryId.startsWith("inscriptions/")
+  );
+}
+
+/** Display-only names that should not become new source kinds. */
+const CATEGORY_NAME_OVERRIDES: Readonly<Record<string, string>> = {
+  "race/parasite": "omnomnom",
+};
+
+export function displayCategoryName(
+  categoryId: string,
+  fallback: string,
+): string {
+  return CATEGORY_NAME_OVERRIDES[categoryId] ?? fallback;
+}
+
 export function sourceLabel(kind: SourceKind): string {
   return SOURCE_LABELS[kind] ?? kind;
 }
@@ -264,7 +289,7 @@ function makeCategoryView(
   const baseMastery = defaultMastery(doc, category);
   return {
     id: category.id,
-    name: category.name,
+    name: displayCategoryName(category.id, category.name),
     type: category.type,
     generic: category.generic,
     description: category.description,
@@ -348,6 +373,7 @@ export function buildTalentBoard(
   };
 
   for (const id of categoryOrder(snapshot, doc, catalog)) {
+    if (isAdvancedCategory(id)) continue;
     const category = categoriesById.get(id);
     if (!category) continue;
 
@@ -372,6 +398,7 @@ export function buildTalentBoard(
   }
 
   for (const optionalEntry of catalog.optionalCategories) {
+    if (isAdvancedCategory(optionalEntry.id)) continue;
     if (categoriesById.has(optionalEntry.id) || viewById[optionalEntry.id]) {
       continue;
     }

@@ -76,6 +76,21 @@ function withTalentLevels(levels: Record<string, number>): Snapshot {
   };
 }
 
+function withKnownCategories(ids: string[]): CharacterDoc {
+  return {
+    ...doc,
+    base: {
+      ...doc.base,
+      talents_types: {
+        ...doc.base.talents_types,
+        ...Object.fromEntries(
+          ids.map((id) => [id, { known: true, mastery: 1 }]),
+        ),
+      },
+    },
+  };
+}
+
 function catalogWithNoUnlearnLast(talentId: string): Catalog {
   return {
     ...catalog,
@@ -187,6 +202,36 @@ describe("TalentsTab", () => {
     ).not.toBeInTheDocument();
 
     expect(screen.getByTestId(`talents-category-${CATEGORY_ID}`)).toBeInTheDocument();
+  });
+
+  it("labels the parasite category and hides advanced families", () => {
+    render(
+      <TalentsTab
+        catalog={catalog}
+        snapshot={withTalentLevels({})}
+        doc={withKnownCategories([
+          "race/parasite",
+          "misc/objects",
+          "other/objects",
+          "inscriptions/runes",
+        ])}
+        onOp={vi.fn()}
+      />,
+    );
+
+    expect(
+      screen.getByTestId("talents-category-race/parasite"),
+    ).toHaveTextContent("omnomnom");
+
+    for (const categoryId of [
+      "misc/objects",
+      "other/objects",
+      "inscriptions/runes",
+    ]) {
+      expect(
+        screen.queryByTestId(`talents-category-${categoryId}`),
+      ).not.toBeInTheDocument();
+    }
   });
 
   it("trains or resets known categories", () => {
