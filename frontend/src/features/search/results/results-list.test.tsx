@@ -5,7 +5,7 @@ import catalogJson from "../../../../fixtures/catalog.json";
 import type { Catalog } from "../../../lib/types";
 import { FuzzySearchIndex } from "../index/fuzzy-index";
 import type { SearchHit } from "../index/types";
-import { SearchResults } from "./results-list";
+import { SearchResults, type SearchResultHit } from "./results-list";
 
 const catalog = catalogJson as unknown as Catalog;
 
@@ -152,6 +152,48 @@ describe("SearchResults", () => {
     expect(
       screen.getAllByRole("button", { name: "Open category fire" }),
     ).toHaveLength(9);
+  });
+
+  it("renders talent icons from /images/talents", () => {
+    const hits: SearchResultHit[] = [
+      {
+        ...fakeTalentHit("T_FLAME", "spell/fire", "fire", 500),
+        image: "flame.png",
+      },
+    ];
+
+    render(
+      <SearchResults
+        hits={hits}
+        query="flame"
+        onSelectTalent={() => {}}
+        onSelectCategory={() => {}}
+      />,
+    );
+
+    const row = screen.getByText("T_FLAME").closest("button");
+    expect(row).not.toBeNull();
+    const icon = row?.querySelector<HTMLImageElement>(".results__icon img");
+    expect(icon?.getAttribute("src")).toBe("/images/talents/flame.png");
+    expect(icon?.getAttribute("alt")).toBe("");
+  });
+
+  it("falls back to an initial tile when a talent has no image", () => {
+    const hits = [fakeTalentHit("T_FLAME", "spell/fire", "fire", 500)];
+
+    render(
+      <SearchResults
+        hits={hits}
+        query="flame"
+        onSelectTalent={() => {}}
+        onSelectCategory={() => {}}
+      />,
+    );
+
+    const row = screen.getByText("T_FLAME").closest("button");
+    const icon = row?.querySelector(".results__icon");
+    expect(icon).toHaveTextContent("F");
+    expect(icon?.querySelector("img")).toBeNull();
   });
 
   it("shows an empty state for a query with no hits", () => {

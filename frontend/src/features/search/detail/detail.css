@@ -17,6 +17,43 @@
   gap: var(--space-1);
 }
 
+.talent-detail__heading {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.talent-detail__icon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  overflow: hidden;
+  background: var(--color-bg-sunken);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text-muted);
+  font-weight: 600;
+}
+
+.talent-detail__icon img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.talent-detail__heading-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.talent-detail__menu {
+  flex: 0 0 auto;
+}
+
 .talent-detail__eyebrow {
   color: var(--color-text-muted);
   font-size: var(--text-sm);
@@ -45,58 +82,6 @@
   color: var(--color-text-faint);
   font-family: var(--font-mono);
   font-size: var(--text-xs);
-}
-
-.talent-detail__field-label {
-  margin-inline-end: var(--space-1);
-  color: var(--color-text-faint);
-  font-size: var(--text-xs);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.talent-detail__mastery,
-.talent-detail__levels {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-1);
-}
-
-.talent-detail__mastery-button,
-.talent-detail__level-button {
-  min-width: var(--tap-target);
-  min-height: var(--tap-target);
-  padding: 0 var(--space-2);
-  font-size: var(--text-sm);
-}
-
-.talent-detail__mastery-button[aria-pressed="true"],
-.talent-detail__level-button[aria-pressed="true"] {
-  background: var(--color-accent);
-  border-color: var(--color-accent-strong);
-  color: var(--color-accent-contrast);
-  font-weight: 600;
-}
-
-.talent-detail__level-button--1 {
-  border-bottom-color: var(--color-point-1);
-}
-
-.talent-detail__level-button--2 {
-  border-bottom-color: var(--color-point-2);
-}
-
-.talent-detail__level-button--3 {
-  border-bottom-color: var(--color-point-3);
-}
-
-.talent-detail__level-button--4 {
-  border-bottom-color: var(--color-point-4);
-}
-
-.talent-detail__level-button--5 {
-  border-bottom-color: var(--color-point-5);
 }
 
 .talent-detail__effective {
@@ -205,8 +190,68 @@
   font-size: var(--text-xs);
 }
 
-.talent-detail__copy {
-  align-self: flex-start;
+/* 3-dot menu shared by the talent box. */
+.context-menu {
+  position: relative;
+  display: inline-flex;
+}
+
+.context-menu__trigger {
+  min-width: var(--tap-target);
   min-height: var(--tap-target);
-  color: var(--color-link);
+  padding: 0 var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--text-lg);
+  line-height: 1;
+}
+
+.context-menu__trigger:hover {
+  background: var(--color-surface-hover);
+}
+
+.context-menu__trigger:focus-visible,
+.context-menu__item:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.context-menu__menu {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + var(--space-1));
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  min-width: 11rem;
+  padding: var(--space-1);
+  background: var(--color-bg-raised);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+}
+
+.context-menu__item {
+  min-height: var(--tap-target);
+  padding: var(--space-1) var(--space-3);
+  background: none;
+  border: 0;
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.context-menu__item:hover:not(:disabled) {
+  background: var(--color-surface-hover);
+}
+
+.context-menu__item[aria-checked="true"] {
+  color: var(--color-accent-strong);
+  font-weight: 600;
+}
+
+.context-menu__item:disabled {
+  color: var(--color-text-faint);
+  cursor: default;
 }
