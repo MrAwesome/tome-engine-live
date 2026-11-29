@@ -283,6 +283,8 @@ equipment). A new UI feature may need engine bootstrap changes in
   between processes (`T_EYE_OF_THE_TIGER` in
   `game/modules/tome/data/talents/uber/cun.lua:480`). Canonicalize descriptions
   before writing deterministic fixtures.
+- `game/modules/tome/data/talents/misc/tutorial.lua` registers a `tutorial`
+  pseudo-type with no `/` in its ID; exclude it from builder category IDs.
 - Imported sheets are lossy and rarely include unused points, equipment, or
   training; treat them as a starting approximation, not a save-game replica.
 

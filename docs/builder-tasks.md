@@ -209,6 +209,11 @@ are integrated; that avoids measuring performance of a moving target.
 - Accept: bundle validates; `late-adept` differs from `late` on a
   talent-sensitive sample; size recorded in the task handoff
 - Context: M
+- Status: done 2026-11-29 (builder-backend; late index 77,117 B / 6,919 B
+  gzip, spell-fire bundle 2,298 B / 770 B gzip; `late-adept` verified in a
+  temp dir; merged)
+- Note: the `tutorial` pseudo-type is omitted because its ID has no
+  `<school>/<tree>` shape. The client must read `categories[].bundle`.
 
 ---
 
