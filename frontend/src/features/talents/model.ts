@@ -80,27 +80,6 @@ export interface PoolRow {
   value: number;
 }
 
-export interface GrantedTalentView {
-  id: string;
-  name: string;
-  categoryId: string | null;
-  sourceId: string;
-  sourceName: string;
-  learned: boolean;
-}
-
-export interface GrantedCategoryView {
-  id: string;
-  name: string;
-  sourceId: string;
-  sourceName: string;
-}
-
-export interface GrantedView {
-  talents: GrantedTalentView[];
-  categories: GrantedCategoryView[];
-}
-
 export interface TalentBoard {
   known: CategoryView[];
   unknown: CategoryView[];
@@ -110,7 +89,6 @@ export interface TalentBoard {
   pools: PoolRow[];
   manualApplied: boolean;
   poolSources: Record<string, number>;
-  granted: GrantedView;
 }
 
 export interface TalentPointPlan {
@@ -343,56 +321,6 @@ function categoryOrder(
   return order;
 }
 
-function buildGrantedView(
-  catalog: Catalog,
-  snapshot: Snapshot,
-): GrantedView {
-  const sourceIds = new Set(snapshot.prodigies.known);
-  if (snapshot.prodigies.ringGranted) {
-    sourceIds.add(snapshot.prodigies.ringGranted);
-  }
-
-  const talents: GrantedTalentView[] = [];
-  const categories: GrantedCategoryView[] = [];
-  const seenTalents = new Set<string>();
-  const seenCategories = new Set<string>();
-  const talentsById = new Map(catalog.talents.map((talent) => [talent.id, talent]));
-  const categoriesById = new Map(
-    catalog.categories.map((category) => [category.id, category]),
-  );
-
-  for (const prodigy of catalog.prodigies) {
-    if (!sourceIds.has(prodigy.id)) continue;
-
-    for (const talentId of prodigy.grantedTalents ?? []) {
-      if (seenTalents.has(talentId)) continue;
-      seenTalents.add(talentId);
-      const talent = talentsById.get(talentId);
-      talents.push({
-        id: talentId,
-        name: talent?.name ?? talentId,
-        categoryId: talent?.categoryId ?? null,
-        sourceId: prodigy.id,
-        sourceName: prodigy.name,
-        learned: (snapshot.known.talents[talentId] ?? 0) > 0,
-      });
-    }
-
-    for (const categoryId of prodigy.grantedCategories ?? []) {
-      if (seenCategories.has(categoryId)) continue;
-      seenCategories.add(categoryId);
-      categories.push({
-        id: categoryId,
-        name: categoriesById.get(categoryId)?.name ?? categoryId,
-        sourceId: prodigy.id,
-        sourceName: prodigy.name,
-      });
-    }
-  }
-
-  return { talents, categories };
-}
-
 export function buildTalentBoard(
   catalog: Catalog,
   snapshot: Snapshot,
@@ -476,7 +404,6 @@ export function buildTalentBoard(
     })),
     manualApplied: snapshot.pools.manualApplied,
     poolSources: snapshot.pools.sources,
-    granted: buildGrantedView(catalog, snapshot),
   };
 }
 

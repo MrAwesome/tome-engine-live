@@ -48,10 +48,6 @@ export function TalentsScreen() {
         snapshot={snapshot}
         doc={character.doc}
         onOp={(op) => characterStore.append(op)}
-        onOpenProdigies={() => {
-          window.location.hash = "#/prodigies";
-        }}
-        initialHideUnknown={character.doc.identity.class === "Adventurer"}
       />
     </section>
   );
