@@ -253,6 +253,11 @@ local function initialise_base(player, character, warnings)
     player.life = player.max_life
 
     builder_state(player)
+    player._builder_pool_bonus = {
+        stats = 0, class = 0, generic = 0, category = 0, prodigy = 0,
+    }
+    player._builder_stat_bonus = 0
+    player._builder_permanent_done = {}
     player._builder_permanent_items = {}
     for _, id in ipairs(base.permanent_items or {}) do
         player._builder_permanent_items[id] = true
@@ -469,28 +474,138 @@ local ORB_ITEMS = {
     orb_destruction = 'ORB_DESTRUCTION',
 }
 
-local PERMANENT_TOGGLES = {
-    elixir_focus = 'elixir_focus',
-    elixir_foundations = 'elixir_foundations',
-    elixir_brawn = 'elixir_brawn',
-    elixir_stoneskin = 'elixir_stoneskin',
-    antimagic = 'antimagic',
-    antimagic_adept = 'antimagic_adept',
+local ORB_CARRIER_STATS = {
+    orb_undeath = { dex = 6 },
+    orb_dragon = { cun = 6 },
+    orb_elements = { mag = 6 },
+    orb_destruction = { str = 6 },
 }
 
+local function add_pool_bonus(player, kind, amount)
+    local bonus = player._builder_pool_bonus
+    if not bonus then return end
+    bonus[kind] = (bonus[kind] or 0) + (amount or 0)
+end
+
+local function add_inc_stat(player, stat, amount)
+    local id = stat_id(stat)
+    player.inc_stats = player.inc_stats or {}
+    player.inc_stats[id] = (player.inc_stats[id] or 0) + (amount or 0)
+    if id ~= stat then player.inc_stats[stat] = nil end
+end
+
+local function grant_category_mastery(player, id, bonus, warnings, index)
+    if not (player.talents_types and player.talents_types[id]) then
+        return learn_category(player, id, warnings, index, true)
+    end
+    local mastery = get_mastery(player, id) + (bonus or 0)
+    if type(player.setTalentTypeMastery) == 'function' then
+        pcall(player.setTalentTypeMastery, player, id, mastery)
+    else
+        player.talents_types_mastery = player.talents_types_mastery or {}
+        player.talents_types_mastery[id] = mastery - 1
+    end
+    return true
+end
+
+local function grant_talent_once(player, id, warnings, index)
+    if (player.talents and player.talents[id] or 0) <= 0 then
+        learn_talent(player, id, 1, warnings, index, true)
+    end
+end
+
 local function apply_permanent_action(player, action, warnings, index)
+    local done = player._builder_permanent_done or {}
+    player._builder_permanent_done = done
+    if done[action] then return end
+    done[action] = true
+
     local item = ORB_ITEMS[action]
     if item then
         player._builder_permanent_items[item] = true
+        local stats = ORB_CARRIER_STATS[action] or {}
+        for stat, value in pairs(stats) do add_inc_stat(player, stat, value) end
         return
     end
-    local toggle = PERMANENT_TOGGLES[action]
-    if toggle then
-        player._builder_toggles[toggle] = true
+
+    if action == 'heart' or action == 'corrupted_heart' then
+        add_pool_bonus(player, 'stats', 3)
+        add_pool_bonus(player, 'class', 1)
+        add_pool_bonus(player, 'generic', 1)
+        player._builder_toggles.heart = action == 'heart' and 'nature' or 'corrupted'
+        if action == 'heart' then
+            grant_category_mastery(player, 'wild-gift/harmony', 0.2, warnings, index)
+        else
+            grant_category_mastery(player, 'corruption/vile-life', 0.2, warnings, index)
+        end
         return
     end
-    -- Heart states are not modelled in the snapshot context; report it rather
-    -- than silently pretending the build has the heart's bonuses.
+
+    if action == 'corrupt_heart' then
+        player._builder_toggles.heart = 'corrupted'
+        return
+    end
+
+    if action == 'wyrm_bile' then
+        add_pool_bonus(player, 'category', 1)
+        local roll = player._builder_wyrm_roll
+        if type(roll) == 'table' then
+            for stat_index, stat in ipairs({ 'str', 'dex', 'mag', 'wil', 'cun', 'con' }) do
+                local delta = math.floor(tonumber(roll[stat_index]) or 0)
+                if delta ~= 0 then
+                    local id = stat_id(stat)
+                    local before = tonumber(player.stats[id]) or DEFAULT_STATS[stat]
+                    local after = math.max(1, math.min(100, before + delta))
+                    player.stats[id] = after
+                    if id ~= stat then player.stats[stat] = nil end
+                    if after > before then
+                        player._builder_stat_bonus =
+                            (player._builder_stat_bonus or 0) + (after - before)
+                    end
+                end
+            end
+        else
+            add_warning(warnings, 'missing_roll',
+                'wyrm_bile needs a stored stat roll for deterministic replay',
+                { opIndex = index })
+        end
+        return
+    end
+
+    if action == 'elixir_focus' then
+        add_pool_bonus(player, 'class', 2)
+        player._builder_toggles.elixir_focus = true
+        return
+    end
+    if action == 'elixir_foundations' then
+        add_pool_bonus(player, 'generic', 2)
+        player._builder_toggles.elixir_foundations = true
+        return
+    end
+    if action == 'elixir_brawn' then
+        add_inc_stat(player, 'str', 3)
+        add_inc_stat(player, 'con', 3)
+        player._builder_toggles.elixir_brawn = true
+        return
+    end
+    if action == 'elixir_stoneskin' then
+        player.combat_armor = (tonumber(player.combat_armor) or 0) + 4
+        player._builder_toggles.elixir_stoneskin = true
+        return
+    end
+    if action == 'antimagic' or action == 'antimagic_adept' then
+        player.forbid_arcane = true
+        player._builder_toggles.antimagic = true
+        grant_category_mastery(player, 'wild-gift/antimagic', 0.1, warnings, index)
+        grant_talent_once(player, 'T_RESOLVE', warnings, index)
+        if action == 'antimagic_adept' then
+            player._builder_toggles.antimagic_adept = true
+            grant_category_mastery(player, 'wild-gift/fungus', 0.1, warnings, index)
+            grant_talent_once(player, 'T_ANTIMAGIC_ADEPT', warnings, index)
+        end
+        return
+    end
+
     add_warning(warnings, 'unsupported_op',
         ('permanent_action %s does not change the snapshot context'):format(tostring(action)),
         { opIndex = index })
@@ -599,7 +714,9 @@ local function apply_op(player, op, index, warnings)
             end
         end
     elseif name == 'permanent_action' then
+        player._builder_wyrm_roll = op.roll
         apply_permanent_action(player, op.action, warnings, index)
+        player._builder_wyrm_roll = nil
     else
         add_warning(warnings, 'unsupported_op',
             ('unsupported op %s'):format(tostring(name)),
@@ -797,7 +914,7 @@ end
 
 local function stats_spent(player, character)
     local base = (character.base and character.base.stats) or {}
-    local spent = 0
+    local spent = -(player._builder_stat_bonus or 0)
     for _, stat in ipairs(STATS) do
         local base_value = stat_value(base, stat)
         if base_value == nil then base_value = DEFAULT_STATS[stat] end
@@ -811,22 +928,24 @@ end
 
 local function pools_context(player, character)
     local totals = pool_totals(player.level)
+    local bonus = player._builder_pool_bonus or {}
+    local sources = {
+        stats = totals.stats + (bonus.stats or 0),
+        class = totals.class + (bonus.class or 0),
+        generic = totals.generic + (bonus.generic or 0),
+        category = totals.category + (bonus.category or 0),
+        prodigy = totals.prodigy + (bonus.prodigy or 0),
+    }
     local spent = builder_state(player)
     local pools = {
-        stats = totals.stats - stats_spent(player, character),
-        class = totals.class - (spent.class or 0),
-        generic = totals.generic - (spent.generic or 0),
-        category = totals.category - (spent.category or 0),
-        prodigy = totals.prodigy - (spent.prodigy or 0),
+        stats = sources.stats - stats_spent(player, character),
+        class = sources.class - (spent.class or 0),
+        generic = sources.generic - (spent.generic or 0),
+        category = sources.category - (spent.category or 0),
+        prodigy = sources.prodigy - (spent.prodigy or 0),
         manualApplied = player._builder_pools
             and player._builder_pools.mode == 'manual' or false,
-        sources = {
-            stats = totals.stats,
-            class = totals.class,
-            generic = totals.generic,
-            category = totals.category,
-            prodigy = totals.prodigy,
-        },
+        sources = sources,
     }
     if pools.manualApplied then
         local manual = player._builder_pools.manual or {}

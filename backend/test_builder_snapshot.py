@@ -370,6 +370,37 @@ class EngineSnapshotTests(unittest.TestCase):
         self.assertEqual([warning["opIndex"] for warning in warnings], [0, 1])
         self.assert_flame_renders()
 
+    def test_permanent_actions_update_pools_and_context(self) -> None:
+        doc = character_doc()
+        doc["ops"] = [
+            {"op": "permanent_action", "action": "heart"},
+            {"op": "permanent_action", "action": "wyrm_bile", "roll": [1, 0, 0, 0, 0, 0]},
+            {"op": "permanent_action", "action": "elixir_focus"},
+            {"op": "permanent_action", "action": "elixir_foundations"},
+            {"op": "permanent_action", "action": "elixir_brawn"},
+            {"op": "permanent_action", "action": "elixir_stoneskin"},
+            {"op": "permanent_action", "action": "orb_undeath"},
+        ]
+        service = builder_snapshot.SnapshotService(
+            self.request, permanent_items=builder_snapshot.load_permanent_items()
+        )
+        response = service.handle({"character": doc})
+        self.assertEqual(response.status, 200, response.body)
+        snapshot = response.document
+        self.assertEqual(snapshot["pools"]["sources"]["stats"], 163)
+        self.assertEqual(snapshot["pools"]["sources"]["class"], 66)
+        self.assertEqual(snapshot["pools"]["sources"]["generic"], 47)
+        self.assertEqual(snapshot["pools"]["sources"]["category"], 4)
+        self.assertEqual(snapshot["context"]["player"]["stats"]["str"], 13)
+        self.assertEqual(snapshot["context"]["player"]["inc_stats"]["str"], 3)
+        self.assertEqual(snapshot["context"]["player"]["inc_stats"]["dex"], 6)
+        self.assertEqual(snapshot["context"]["player"]["combat_armor"], 4)
+        self.assertTrue(snapshot["known"]["categories"]["wild-gift/harmony"]["known"])
+        self.assertIn("ORB_UNDEATH", [
+            item["id"] for item in snapshot["items"]["permanent"]
+        ])
+        self.assert_flame_renders()
+
     def test_replay_is_deterministic_and_error_path_restores_player(self) -> None:
         doc = character_doc()
         doc["ops"] = [
