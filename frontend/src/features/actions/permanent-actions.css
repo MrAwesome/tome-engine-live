@@ -1,0 +1,183 @@
+/* Permanent-actions dialog (T2.10). Tokens live in styles/tokens.css. */
+
+.permanent-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.permanent-actions__warning {
+  padding: var(--space-3);
+  background: var(--color-bg-sunken);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+}
+
+.permanent-actions__heading,
+.permanent-actions__group-title {
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-md);
+}
+
+.permanent-actions__warning p,
+.permanent-actions__description,
+.permanent-actions__eligibility,
+.permanent-actions__roll-hint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.permanent-actions__error {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-danger);
+  background: var(--color-bg-raised);
+  border: 1px solid var(--color-danger);
+  border-radius: var(--radius-sm);
+}
+
+.permanent-actions__status {
+  min-height: 1.5em;
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.permanent-actions__result {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  background: var(--color-bg-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.permanent-actions__result p {
+  margin: 0;
+}
+
+.permanent-actions__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.permanent-actions__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.permanent-actions__row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  background: var(--color-bg-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.permanent-actions__button {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  text-align: start;
+  font-weight: 600;
+}
+
+.permanent-actions__button:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.permanent-actions__button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.permanent-actions__name {
+  flex: 1 1 12rem;
+}
+
+.permanent-actions__kind {
+  color: var(--color-text-faint);
+  font-size: var(--text-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.permanent-actions__used {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  font-weight: 400;
+  text-transform: uppercase;
+}
+
+.permanent-actions__reason {
+  margin: 0;
+  color: var(--color-warning);
+  font-size: var(--text-sm);
+}
+
+.permanent-actions__carrier {
+  margin: 0;
+  color: var(--color-accent-strong);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.permanent-actions__roll {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-3);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-sm);
+}
+
+.permanent-actions__roll legend {
+  padding-inline: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.permanent-actions__roll-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+  gap: var(--space-2);
+}
+
+.permanent-actions__roll-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.permanent-actions__roll-field label {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.permanent-actions__roll-field input {
+  width: 100%;
+  padding: var(--space-1) var(--space-2);
+  color: inherit;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.permanent-actions__roll-field input:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: 1px;
+}
