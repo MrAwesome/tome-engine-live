@@ -1,8 +1,9 @@
 /** Character destination: create, import, saved list, and current-build actions. */
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
 import { useBuilderState } from "../builder-state";
+import { makeCategoryIdResolver } from "../category-lookup";
 import { showToast } from "../../components/toast/toast";
 import { saveCharacter } from "../../db";
 import {
@@ -30,6 +31,7 @@ export function CharacterScreen() {
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
+  const categoryIdFor = useMemo(() => makeCategoryIdResolver(catalog), [catalog]);
   const refreshSaved = () => setSavedRevision((value) => value + 1);
 
   const create = (request: CreateCharacterRequest) => {
@@ -143,6 +145,7 @@ export function CharacterScreen() {
       )}
 
       <CharacterImport
+        categoryIdFor={categoryIdFor}
         onImport={(doc) => {
           characterStore.importDoc(doc, { dirty: true });
           refreshSaved();
@@ -159,7 +162,7 @@ export function CharacterScreen() {
           showToast("Loaded saved character.", { tone: "success" });
         }}
         onResetToVault={async (id) => {
-          await resetSavedToVault(characterStore, id);
+          await resetSavedToVault(characterStore, id, { categoryIdFor });
           refreshSaved();
           showToast("Saved character reset to its vault state.", { tone: "success" });
         }}

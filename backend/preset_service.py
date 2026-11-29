@@ -86,6 +86,7 @@ class PresetService:
         self._snapshot_path = Path(snapshot_path) if snapshot_path else SNAPSHOT_PATH
         self._catalog: Mapping[str, Any] | None = None
         self._snapshot: Mapping[str, Any] | None = None
+        self._contexts: dict[str, Mapping[str, Any]] = {}
         self._cache: dict[tuple[str, str | None], PresetResult] = {}
 
     # -- public API -----------------------------------------------------
@@ -183,8 +184,7 @@ class PresetService:
         talent_ids = [str(talent_id) for talent_id in category.get("talentIds", ())]
         common = category.get("commonMasteries") or [1.0]
         mastery = max(float(value) for value in common)
-        snapshot = self._snapshot_document()
-        context_block = snapshot.get("context") or {}
+        context_block = self._preset_context(preset)
         request = {
             "op": "describe_many",
             "player": context_block.get("player") or {},
@@ -251,16 +251,13 @@ class PresetService:
                 row["warnings"] = [str(value) for value in talent["warnings"]]
             rendered.append(row)
 
-        document = builder_presets.make_category(
+        return builder_presets.make_category(
             engine=catalog["engine"],
             preset=preset,
             adept=adept,
             category=category,
             talents=rendered,
         )
-        document["presetLevel"] = PRESET_LEVELS[preset]
-        document["presetStat"] = PRESET_STATS[preset]
-        return document
 
     # -- source documents ----------------------------------------------
 
@@ -276,6 +273,87 @@ class PresetService:
                 raise PresetRenderError("catalog is missing its engine identity")
             self._catalog = document
         return self._catalog
+
+    def _preset_context(self, preset: str) -> Mapping[str, Any]:
+        """Build one level/stat context per preset and cache it.
+
+        Preset browsing must not create a character in the client. Internally a
+        synthetic document is replayed once so descriptions use derived powers
+        that match the preset's level and stats instead of sharing the late
+        fixture.
+        """
+        cached = self._contexts.get(preset)
+        if cached is not None:
+            return cached
+
+        level = PRESET_LEVELS[preset]
+        stat = PRESET_STATS[preset]
+        document = {
+            "schema": 1,
+            "id": f"00000000-0000-4000-8000-0000000000{level:02d}",
+            "name": f"{preset.title()} preset",
+            "origin": "preset",
+            "identity": {
+                "race": "Human",
+                "subrace": "Cornac",
+                "class": "Adventurer",
+                "subclass": "Adventurer",
+                "sex": "Female",
+            },
+            "campaign": {
+                "world": "Maj'Eyal",
+                "difficulty": "Insane",
+                "permadeath": "Roguelike",
+            },
+            "level": level,
+            "base": {
+                "stats": {
+                    "str": stat,
+                    "dex": stat,
+                    "mag": stat,
+                    "wil": stat,
+                    "cun": stat,
+                    "con": stat,
+                },
+                "inc_stats": {},
+                "talents": {},
+                "talents_types": {},
+                "permanent_items": [],
+            },
+            "ops": [],
+            "overrides": {"derived": {}, "effective_levels": {}, "mastery": {}},
+            "pools": {"mode": "computed", "manual": {}},
+            "toggles": {
+                "adept": False,
+                "adept_passive_fix": True,
+                "antimagic": False,
+                "antimagic_adept": False,
+                "christmas": False,
+                "writhing_ring": False,
+                "heart": "none",
+                "elixir_focus": False,
+                "elixir_foundations": False,
+                "elixir_brawn": False,
+                "elixir_stoneskin": False,
+            },
+        }
+        envelope = self._worker_request(
+            {"op": "builder_snapshot", "character": document}
+        )
+        if not isinstance(envelope, Mapping) or not envelope.get("ok"):
+            # Keep preset browsing usable if the snapshot op is unavailable;
+            # the checked-in late context is the next-best deterministic seed.
+            return self._snapshot_context()
+        result = envelope.get("result")
+        context = result.get("context") if isinstance(result, Mapping) else None
+        if not isinstance(context, Mapping):
+            return self._snapshot_context()
+        self._contexts[preset] = context
+        return context
+
+    def _snapshot_context(self) -> Mapping[str, Any]:
+        snapshot = self._snapshot_document()
+        return snapshot.get("context") or {}
 
     def _snapshot_document(self) -> Mapping[str, Any]:
         if self._snapshot is None:
@@ -293,6 +371,7 @@ class PresetService:
     def invalidate(self) -> None:
         self._catalog = None
         self._snapshot = None
+        self._contexts.clear()
         self._cache.clear()
 
 

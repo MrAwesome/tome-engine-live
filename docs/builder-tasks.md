@@ -636,9 +636,11 @@ are integrated; that avoids measuring performance of a moving target.
 - Context: M/L; the integration owner applies the `server.py`/`worker.lua`
   wiring after merge. The child does not edit shared files, so this task can
   stay parallel.
-- Status: modules done and merged 2026-11-29 (15 module tests; 122 backend
-  tests). `server.py` still uses the single `LuaWorker`: pool/cache wiring is
-  the remaining integration step recorded in `backend/tools/pool_adapter_notes.md`.
+- Status: modules merged and pool wired 2026-11-29 (15 module tests; 133
+  backend tests). `TOME_WORKERS` selects the pool size (default 1), `/health`
+  merges pool fields, and pool overload maps to 429. The shared
+  `DescriptionCache` is not yet used by the legacy `/talents` routes; catalog,
+  snapshot, and preset services already cache their own responses.
 
 ## T3.3 — E2E, performance, toasts
 

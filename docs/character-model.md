@@ -298,6 +298,8 @@ equipment). A new UI feature may need engine bootstrap changes in
   quest/trainer-unlocked still counts as optional for the builder.
 - Imported sheets are lossy and rarely include unused points, equipment, or
   training; treat them as a starting approximation, not a save-game replica.
+  Vault category labels use `Type / Name`; `frontend/src/app/category-lookup.ts`
+  maps them onto catalog IDs before `CharacterDoc` import.
 
 ## Known gaps a builder will hit
 
@@ -329,10 +331,10 @@ equipment). A new UI feature may need engine bootstrap changes in
     category point, and the elixirs/Orbs mutate pools or carrier stats. The
     replay ledger lives in `backend/lua/builder_state.lua`
     (`apply_permanent_action`, `_builder_pool_bonus`).
-12. Preset bundles are rendered from the catalog plus the late snapshot context
-    (`backend/preset_service.py`); early/mid currently share that context, so
-    only preset level/stat labels differ until per-preset derived contexts are
-    generated.
+12. Preset bundles are rendered from the catalog plus one synthetic snapshot
+    per preset (`backend/preset_service.py`). Early/mid/late replay level
+    10/25/50 with all stats 10/50/100 (luck 50), so their derived powers and
+    descriptions differ; Adept only changes the render option.
 
 ## Ground truth and testing
 

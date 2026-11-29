@@ -58,6 +58,9 @@ Local overrides:
 TOME_ROOT=/path/to/t-engine4 TOME_VERSION=1.7.6 PORT=8000 ./start.sh
 ```
 
+`TOME_WORKERS` selects the engine worker-pool size (default `1`; each worker is
+a full engine VM). `/health` reports pool state.
+
 The service defaults to `~/t-engine4`, port `8000`, and auto-detects the ToME
 version from `game/modules/tome/init.lua`.
 

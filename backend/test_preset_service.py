@@ -57,6 +57,20 @@ class PresetServiceTest(unittest.TestCase):
 
         def worker(request: dict[str, Any]) -> dict[str, Any]:
             self.requests.append(request)
+            if request.get("op") == "builder_snapshot":
+                character = request["character"]
+                return {
+                    "ok": True,
+                    "result": {
+                        "context": {
+                            "player": {
+                                "level": character["level"],
+                                "stats": character["base"]["stats"],
+                            },
+                            "derived": {"spellpower": character["level"]},
+                        }
+                    },
+                }
             return {
                 "ok": True,
                 "results": [
@@ -113,11 +127,23 @@ class PresetServiceTest(unittest.TestCase):
         document = json.loads(result.body)
         self.assertTrue(document["adept"])
         self.assertEqual(document["preset"], "late")
-        self.assertEqual(document["presetLevel"], 50)
-        self.assertEqual(document["presetStat"], 100)
         self.assertEqual(document["talents"][0]["mastery"], 1.3)
-        self.assertTrue(self.requests[-1]["adept"])
-        self.assertEqual(self.requests[-1]["player"]["level"], 50)
+        describe = [request for request in self.requests if request.get("op") == "describe_many"]
+        self.assertTrue(describe[-1]["adept"])
+        self.assertEqual(describe[-1]["player"]["level"], 50)
+        self.assertEqual(describe[-1]["player"]["stats"]["str"], 100)
+
+    def test_each_preset_uses_its_own_level_and_stat_context(self) -> None:
+        early = json.loads(self.service.get("early/category/spell-fire.json").body)
+        mid = json.loads(self.service.get("mid/category/spell-fire.json").body)
+        self.assertEqual(early["preset"], "early")
+        self.assertEqual(mid["preset"], "mid")
+
+        describe = [request for request in self.requests if request.get("op") == "describe_many"]
+        self.assertEqual(describe[0]["player"]["level"], 10)
+        self.assertEqual(describe[0]["player"]["stats"]["str"], 10)
+        self.assertEqual(describe[1]["player"]["level"], 25)
+        self.assertEqual(describe[1]["player"]["stats"]["str"], 50)
 
     def test_category_is_cached_and_honours_etag(self) -> None:
         first = self.service.get("mid/category/spell-fire.json")

@@ -30,9 +30,9 @@ expands or a talent detail opens.
 - There is no service worker and no persistent bundle cache across a full page
   reload. A cold reload requires the service. This is deliberate until the
   bundle format is versioned client-side.
-- Early/mid/late currently share the late snapshot context on the server; only
-  preset labels differ. Per-preset derived contexts are tracked in
-  `docs/character-model.md` as a known deviation.
+- Each preset replays its own synthetic level/stat context on the server
+  (10/10, 25/50, 50/100), so early/mid/late descriptions differ. The replay is
+  cached per preset; the late fixture is only a fallback.
 
 ## Preset-only path
 

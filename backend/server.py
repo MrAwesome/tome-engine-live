@@ -26,6 +26,7 @@ from builder_catalog import CatalogService
 from builder_random import handle_random_character
 from builder_snapshot import SnapshotService
 from preset_service import PresetError, PresetService
+from worker_pool import WorkerPool, WorkerPoolError
 from player_characters import (
     DEFAULT_LIMIT as DEFAULT_CHARACTER_LIMIT,
     DEFAULT_TIMEOUT as DEFAULT_CHARACTER_TIMEOUT,
@@ -732,7 +733,7 @@ class ApiHandler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
     @property
-    def worker(self) -> LuaWorker:
+    def worker(self) -> LuaWorker | WorkerPool:
         return self.server.worker  # type: ignore[attr-defined]
 
     def log_message(self, fmt: str, *args) -> None:
@@ -892,6 +893,8 @@ class ApiHandler(BaseHTTPRequestHandler):
             self.send_json(exc.status, {"error": str(exc)})
         except TimeoutError as exc:
             self.send_json(HTTPStatus.GATEWAY_TIMEOUT, {"error": str(exc)})
+        except WorkerPoolError as exc:
+            self.send_json(exc.status, {"error": str(exc), "code": exc.code})
         except Exception as exc:
             self.send_json(HTTPStatus.SERVICE_UNAVAILABLE, {"error": str(exc)})
 
@@ -983,19 +986,29 @@ class ApiHandler(BaseHTTPRequestHandler):
                     },
                 )
             elif path == "/health":
-                response = self.worker.request({"op": "stats"})
-                if not response.get("ok"):
-                    raise RuntimeError(response.get("error", "worker error"))
-                stats = response.get("stats", {})
-                stats.update(
+                pool = getattr(self.server, "pool", None)
+                pool_health = pool.health() if pool is not None else {}
+                try:
+                    response = self.worker.request({"op": "stats"})
+                except Exception as exc:
+                    if not pool_health:
+                        raise
+                    pool_health["stats_error"] = str(exc)
+                else:
+                    if not response.get("ok"):
+                        raise RuntimeError(response.get("error", "worker error"))
+                    pool_health.update(response.get("stats", {}))
+                pool_health.update(
                     {
-                        "status": "ok",
                         "version": self.server.version,  # type: ignore[attr-defined]
                         "tome_root": str(self.server.tome_root),  # type: ignore[attr-defined]
                         "uptime_s": round(time.monotonic() - self.server.started_at, 1),  # type: ignore[attr-defined]
                     }
                 )
-                self.send_json(HTTPStatus.OK, stats)
+                if pool_health.get("status") in {"unavailable", "closed"}:
+                    self.send_json(HTTPStatus.SERVICE_UNAVAILABLE, pool_health)
+                else:
+                    self.send_json(HTTPStatus.OK, pool_health)
             elif path == "/vault":
                 unknown = set(query) - {"url"}
                 if unknown:
@@ -1079,6 +1092,8 @@ class ApiHandler(BaseHTTPRequestHandler):
             self.send_json(exc.status, {"error": str(exc)})
         except TimeoutError as exc:
             self.send_json(HTTPStatus.GATEWAY_TIMEOUT, {"error": str(exc)})
+        except WorkerPoolError as exc:
+            self.send_json(exc.status, {"error": str(exc), "code": exc.code})
         except Exception as exc:
             self.send_json(HTTPStatus.SERVICE_UNAVAILABLE, {"error": str(exc)})
 
@@ -1086,7 +1101,8 @@ class ApiHandler(BaseHTTPRequestHandler):
 class ApiServer(ThreadingHTTPServer):
     daemon_threads = True
     allow_reuse_address = True
-    worker: LuaWorker
+    worker: LuaWorker | WorkerPool
+    pool: WorkerPool
     version: str
     tome_root: Path
     started_at: float
@@ -1120,11 +1136,16 @@ def main() -> int:
     version = args.version or detect_version(root)
     prepare_runtime(root, version)
 
-    worker = LuaWorker(root, version, args.luajit, timeout=args.startup_timeout)
-    worker.start()
+    workers = max(1, int(os.environ.get("TOME_WORKERS", "1")))
+    worker = WorkerPool(
+        lambda: LuaWorker(root, version, args.luajit, timeout=args.startup_timeout),
+        size=workers,
+        acquire_timeout=args.startup_timeout,
+    )
 
     server = ApiServer((args.host, args.port), ApiHandler)
     server.worker = worker
+    server.pool = worker
     server.version = version
     server.tome_root = root
     server.started_at = time.monotonic()

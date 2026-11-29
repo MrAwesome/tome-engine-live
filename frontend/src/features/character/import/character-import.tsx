@@ -36,6 +36,8 @@ export interface CharacterImportProps {
   pageSize?: number;
   now?: () => string;
   idFactory?: () => string;
+  /** Maps vault display labels to engine category IDs. */
+  categoryIdFor?: (name: string) => string | undefined;
 }
 
 function messageOf(error: unknown): string {
@@ -49,6 +51,7 @@ export function CharacterImport({
   pageSize = 10,
   now = () => new Date().toISOString(),
   idFactory,
+  categoryIdFor,
 }: CharacterImportProps) {
   const headingId = useId();
   const vaultHeadingId = useId();
@@ -76,6 +79,7 @@ export function CharacterImport({
     const doc = vaultToCharacterDoc(vault, {
       id: idFactory?.(),
       now: now(),
+      categoryIdFor,
     });
     await onImport(doc, { kind: "vault", url: vault.url });
     return doc;
@@ -161,6 +165,7 @@ export function CharacterImport({
         id: idFactory?.(),
         now: now(),
         name: character.name,
+        categoryIdFor,
       });
       await onImport(doc, {
         kind: "player",

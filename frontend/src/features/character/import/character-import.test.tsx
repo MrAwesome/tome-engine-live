@@ -139,6 +139,11 @@ describe("CharacterImport vault link", () => {
   it("rejects a non-vault URL and imports a canonical one", async () => {
     const loadVault = vi.fn<VaultLoader>().mockResolvedValue(vault);
     const onImport = vi.fn();
+    const categoryIdFor = vi.fn((name: string) =>
+      name === "Wild-gift / Fire drake aspect"
+        ? "wild-gift/fire-drake-aspect"
+        : undefined,
+    );
 
     render(
       <CharacterImport
@@ -147,6 +152,7 @@ describe("CharacterImport vault link", () => {
         onImport={onImport}
         now={() => "2026-11-29T12:00:00.000Z"}
         idFactory={() => "vault-import"}
+        categoryIdFor={categoryIdFor}
       />,
     );
 
@@ -166,7 +172,13 @@ describe("CharacterImport vault link", () => {
       id: "vault-import",
       name: "Debuffy",
       origin: "vault",
+      base: {
+        talents_types: {
+          "wild-gift/fire-drake-aspect": { known: true, mastery: 1.3 },
+        },
+      },
     });
+    expect(categoryIdFor).toHaveBeenCalledWith("Wild-gift / Fire drake aspect");
     expect(onImport.mock.calls[0][1]).toEqual({
       kind: "vault",
       url: vault.url,
