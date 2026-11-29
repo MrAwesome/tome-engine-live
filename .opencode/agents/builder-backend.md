@@ -1,11 +1,17 @@
 ---
 description: Implements one Python/Lua builder task in its own file set
 mode: subagent
-steps: 45
+steps: 70
 permissions:
   - action: "*"
     resource: "*"
     effect: deny
+  - action: external_directory
+    resource: "~/code/**"
+    effect: allow
+  - action: external_directory
+    resource: "~/.local/share/opencode/worktree/**"
+    effect: allow
   - action: read
     resource: "**"
     effect: allow
@@ -50,6 +56,9 @@ permissions:
     effect: allow
   - action: shell
     resource: "git status *"
+    effect: allow
+  - action: shell
+    resource: "*"
     effect: allow
 ---
 
