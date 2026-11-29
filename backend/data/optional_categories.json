@@ -1,0 +1,423 @@
+{
+  "categories": [
+    {
+      "campaigns": [
+        "Maj'Eyal",
+        "Orcs"
+      ],
+      "description": "Chant the glory of the Sun.",
+      "id": "celestial/chants",
+      "name": "chants",
+      "source": "optional-escort"
+    },
+    {
+      "campaigns": [
+        "Maj'Eyal"
+      ],
+      "description": "Celestial combat techniques inspired by the dark places that are not empty.",
+      "id": "celestial/dark-sun",
+      "name": "Dark Sun",
+      "source": "optional-prodigy"
+    },
+    {
+      "campaigns": [
+        "Maj'Eyal"
+      ],
+      "description": "Signature magics of the Fallen.  The sun shines for the guilty and the innocent alike.",
+      "id": "celestial/darkside",
+      "name": "Darkside",
+      "source": "optional-prodigy"
+    },
+    {
+      "campaigns": [
+        "Maj'Eyal"
+      ],
+      "description": "Sing of death and damnation.",
+      "id": "celestial/dirge",
+      "name": "Dirges",
+      "source": "optional-prodigy"
+    },
+    {
+      "campaigns": [
+        "Maj'Eyal"
+      ],
+      "description": "Allows you to glimpse the future, or become more aware of the present.",
+      "id": "chronomancy/chronomancy",
+      "name": "Chronomancy",
+      "source": "optional-escort"
+    },
+    {
+      "campaigns": [
+        "Maj'Eyal"
+      ],
+      "description": "Curse your foes, hindering and crippling them.",
+      "id": "corruption/curses",
+      "name": "curses",
+      "source": "optional-escort"
+    },
+    {
+      "campaigns": [
+        "Maj'Eyal"
+      ],
+      "description": "Hex your foes, hindering and crippling them.",
+      "id": "corruption/hexes",
+      "name": "hexes",
+      "source": "optional-quest"
+    },
+    {
+      "campaigns": [
+        "Maj'Eyal"
+      ],
+      "description": "Manipulate life for your vile needs.",
+      "id": "corruption/vile-life",
+      "name": "vile life",
+      "source": "optional-campaign"
+    },
+    {
+      "campaigns": [
+        "Maj'Eyal"
+      ],
+      "description": "The knowledge of poisons and how to apply them to 'good' effects.",
+      "id": "cunning/poisons",
+      "name": "poisons",
+      "source": "optional-trainer"
+    },
+    {
+      "campaigns": [
+        "Maj'Eyal"
+      ],
+      "description": "The use of ungentlemanly techniques.",
+      "id": "cunning/scoundrel",
+      "name": "scoundrel",
+      "source": "optional-prodigy"
+    },
+    {
+      "campaigns": [
+        "Maj'Eyal"
+      ],
+      "description": "Allows the user to enter stealth.",
+      "id": "cunning/stealth",
+      "name": "stealth",
+      "source": "optional-prodigy"
+    },
+    {
+      "campaigns": [
+        "Maj'Eyal"
+      ],
+      "description": "The knowledge of the dangers of the world, and how to best avoid them.",
+      "id": "cunning/survival",
+      "name": "survival",
+      "source": "optional-escort"
+    },
+    {
+      "campaigns": [
+        "Maj'Eyal"
+      ],
+      "description": "You, like your weapons, are tainted forever.",
+      "id": "cursed/bloodstained",
+      "name": "Bloodstained",
+      "source": "optional-prodigy"
+    },
+    {
+      "campaigns": [
+        "Maj'Eyal"
+      ],
+      "description": "Blood is power. Let the rivers run red.",
+      "id": "cursed/crimson-templar",
+      "name": "Crimson Templar",
+      "source": "optional-prodigy"
+    },
+    {
+      "campaigns": [
+        "Maj'Eyal"
+      ],
+      "description": "The things you surround yourself with soon wither away.",
+      "id": "cursed/cursed-aura",
+      "name": "cursed aura",
+      "source": "optional-campaign"
+    },
+    {
+      "campaigns": [
+        "Maj'Eyal"
+      ],
+      "description": "All those in your sight must share your despair.",
+      "id": "cursed/gloom",
+      "name": "gloom",
+      "source": "optional-prodigy"
+    },
+    {
+      "campaigns": [
+        "Maj'Eyal"
+      ],
+      "description": "All the things in this dark world are contemptible.  Let yourself hate them and find the power therein.",
+      "id": "cursed/hatred",
+      "name": "Hatred",
+      "source": "optional-prodigy"
+    },
+    {
+      "campaigns": [
+        "Maj'Eyal"
+      ],
+      "description": "Drolem basic capacity.",
+      "id": "golem/drolem",
+      "name": "drolem",
+      "source": "optional-campaign"
+    },
+    {
+      "campaigns": [
+        "Maj'Eyal"
+      ],
+      "description": "Glass Golem basic capacity.",
+      "id": "golem/glass",
+      "name": "glass",
+      "source": "optional-campaign"
+    },
+    {
+      "campaigns": [
+        "Maj'Eyal"
+      ],
+      "description": "Use energy to move yourself and others.",
+      "id": "psionic/augmented-mobility",
+      "name": "augmented mobility",
+      "source": "optional-escort"
+    },
+    {
+      "campaigns": [
+        "Maj'Eyal"
+      ],
+      "description": "Manipulate the sleep cycles of yourself and your enemies.",
+      "id": "psionic/dreaming",
+      "name": "dreaming",
+      "source": "optional-escort"
+    },
+    {
+      "campaigns": [
+        "Maj'Eyal"
+      ],
+      "description": "Store feedback as you get damaged and use it to protect and heal your body.",
+      "id": "psionic/feedback",
+      "name": "feedback",
+      "source": "optional-escort"
+    },
+    {
+      "campaigns": [
+        "Maj'Eyal"
+      ],
+      "description": "The various racial bonuses a character can have.. when its head is cut off and replaced with a parasite.",
+      "id": "race/parasite",
+      "name": "parasite",
+      "source": "optional-trainer"
+    },
+    {
+      "campaigns": [
+        "Maj'Eyal"
+      ],
+      "description": "Divination allows the caster to sense its surroundings, and find hidden things.",
+      "id": "spell/divination",
+      "name": "divination",
+      "source": "optional-escort"
+    },
+    {
+      "campaigns": [
+        "Orcs"
+      ],
+      "description": "Combine the power of steamtech and arcane forces to destroy your foes with fire and lightning.",
+      "id": "spell/galvanic-technomancy",
+      "name": "galvanic technomancy",
+      "source": "optional-prodigy"
+    },
+    {
+      "campaigns": [
+        "Orcs"
+      ],
+      "description": "Combine the power of steamtech and arcane forces to destroy your foes with arcane and time.",
+      "id": "spell/occult-technomancy",
+      "name": "occult technomancy",
+      "source": "optional-prodigy"
+    },
+    {
+      "campaigns": [
+        "Maj'Eyal"
+      ],
+      "description": "Harness the power of magical staves.",
+      "id": "spell/staff-combat",
+      "name": "staff combat",
+      "source": "optional-trainer"
+    },
+    {
+      "campaigns": [
+        "Maj'Eyal"
+      ],
+      "description": "Alchemical control over stone and gems.",
+      "id": "spell/stone-alchemy",
+      "name": "stone alchemy",
+      "source": "optional-escort"
+    },
+    {
+      "campaigns": [
+        "Maj'Eyal"
+      ],
+      "description": "Harness the power of the storm to incinerate your foes.",
+      "id": "spell/storm",
+      "name": "storm",
+      "source": "optional-quest"
+    },
+    {
+      "campaigns": [
+        "Orcs"
+      ],
+      "description": "Combine the power of steamtech and arcane forces to destroy your foes with earth and water.",
+      "id": "spell/terrene-technomancy",
+      "name": "terrene technomancy",
+      "source": "optional-prodigy"
+    },
+    {
+      "campaigns": [
+        "Maj'Eyal"
+      ],
+      "description": "The pinacle of spellcasting.",
+      "id": "spell/thaumaturgy",
+      "name": "thaumaturgy",
+      "source": "optional-prodigy"
+    },
+    {
+      "campaigns": [
+        "Orcs"
+      ],
+      "description": "Take on the defining aspects of an Undead Drake.",
+      "id": "spell/undead-drake",
+      "name": "undead drake",
+      "source": "optional-campaign"
+    },
+    {
+      "campaigns": [
+        "Orcs"
+      ],
+      "description": "Close combat mecharachnid abilities.",
+      "id": "steamtech/assault",
+      "name": "assault",
+      "source": "optional-campaign"
+    },
+    {
+      "campaigns": [
+        "Orcs"
+      ],
+      "description": "Learn the chemistry side of steamtech.",
+      "id": "steamtech/chemistry",
+      "name": "chemistry",
+      "source": "optional-prodigy"
+    },
+    {
+      "campaigns": [
+        "Orcs"
+      ],
+      "description": "Learn the mechanical side of steamtech.",
+      "id": "steamtech/physics",
+      "name": "physics",
+      "source": "optional-prodigy"
+    },
+    {
+      "campaigns": [
+        "Maj'Eyal",
+        "Orcs"
+      ],
+      "description": "Teaches to use various armours, weapons and improves health.",
+      "id": "technique/combat-training",
+      "name": "combat training",
+      "source": "optional-trainer"
+    },
+    {
+      "campaigns": [
+        "Maj'Eyal"
+      ],
+      "description": "Physical conditioning.",
+      "id": "technique/conditioning",
+      "name": "conditioning",
+      "source": "optional-escort"
+    },
+    {
+      "campaigns": [
+        "Maj'Eyal"
+      ],
+      "description": "Ultimate talents you may only know one.",
+      "id": "uber/magic",
+      "name": "magic",
+      "source": "optional-quest"
+    },
+    {
+      "campaigns": [
+        "Maj'Eyal",
+        "Orcs"
+      ],
+      "description": "Ghoul's innate abilities.",
+      "id": "undead/ghoul",
+      "name": "ghoul",
+      "source": "optional-prodigy"
+    },
+    {
+      "campaigns": [
+        "Maj'Eyal"
+      ],
+      "description": "Liches innate abilities.",
+      "id": "undead/lich",
+      "name": "lich",
+      "source": "optional-prodigy"
+    },
+    {
+      "campaigns": [
+        "Maj'Eyal",
+        "Orcs"
+      ],
+      "description": "Skeleton's innate abilities.",
+      "id": "undead/skeleton",
+      "name": "skeleton",
+      "source": "optional-prodigy"
+    },
+    {
+      "campaigns": [
+        "Maj'Eyal"
+      ],
+      "description": "The way to combat magic, or even nullify it.",
+      "id": "wild-gift/antimagic",
+      "name": "antimagic",
+      "source": "optional-quest"
+    },
+    {
+      "campaigns": [
+        "Maj'Eyal"
+      ],
+      "description": "Be at one with nature.",
+      "id": "wild-gift/call",
+      "name": "call of the wild",
+      "source": "optional-escort"
+    },
+    {
+      "campaigns": [
+        "Maj'Eyal"
+      ],
+      "description": "By covering yourself in fungus, you better your healing.",
+      "id": "wild-gift/fungus",
+      "name": "fungus",
+      "source": "optional-trainer"
+    },
+    {
+      "campaigns": [
+        "Maj'Eyal"
+      ],
+      "description": "Nature heals and cleans you.",
+      "id": "wild-gift/harmony",
+      "name": "harmony",
+      "source": "optional-campaign"
+    },
+    {
+      "campaigns": [
+        "Maj'Eyal"
+      ],
+      "description": "Learn to channel your mental power through mindstars, forming powerful psionic blades.",
+      "id": "wild-gift/mindstar-mastery",
+      "name": "mindstar mastery",
+      "source": "optional-trainer"
+    }
+  ],
+  "schema": 1
+}
