@@ -161,7 +161,62 @@ local function pool_totals(level)
     }
 end
 
-local function initialise_base(player, character)
+-- A builder replay pays points the way LevelupDialog does: level-ups grant the
+-- totals, learning a talent costs one class/generic/prodigy point per raw
+-- level, and learning or improving a category costs one category point.
+-- ActorTalents:learnTalent() itself never spends points, so the replay has to
+-- keep the ledger beside the fake actor.  Only op-driven spending is refunded;
+-- base (birth/vault) talents are free and therefore have nothing to refund.
+local function builder_state(player)
+    player._builder_spent = player._builder_spent
+        or { class = 0, generic = 0, category = 0, prodigy = 0 }
+    player._builder_charged = player._builder_charged or {}
+    player._builder_category_charged = player._builder_category_charged or {}
+    player._builder_mastery_charged = player._builder_mastery_charged or {}
+    return player._builder_spent
+end
+
+local function add_spent(player, kind, amount)
+    if not amount or amount == 0 then return end
+    local spent = builder_state(player)
+    spent[kind] = (spent[kind] or 0) + amount
+end
+
+local function charge_talent(player, id, amount, kind)
+    if amount <= 0 then return end
+    add_spent(player, kind, amount)
+    player._builder_charged[id] = (player._builder_charged[id] or 0) + amount
+end
+
+local function refund_talent(player, id, amount, kind)
+    if amount <= 0 then return end
+    local charged = player._builder_charged[id] or 0
+    local refund = math.min(amount, charged)
+    if refund <= 0 then return end
+    charged = charged - refund
+    player._builder_charged[id] = charged > 0 and charged or nil
+    add_spent(player, kind, -refund)
+end
+
+local function talent_point_kind(def)
+    local category = talent_category(def)
+    -- Prodigies live under uber/* (e.g. T_ADEPT is uber/cunning).
+    if type(category) == 'string' and category:match('^uber/') then
+        return 'prodigy'
+    end
+    if def and def.generic then return 'generic' end
+    return 'class'
+end
+
+local function add_warning(warnings, code, message, extra)
+    local warning = { code = code, message = message }
+    if extra then
+        for key, value in pairs(extra) do warning[key] = value end
+    end
+    warnings[#warnings + 1] = warning
+end
+
+local function initialise_base(player, character, warnings)
     local base = character.base or {}
     player.name = character.name or 'Noname'
     player.level = math.max(0, math.floor(tonumber(character.level) or 1))
@@ -197,19 +252,49 @@ local function initialise_base(player, character)
     player.max_life = 100 + player.level * 10 + con * 5
     player.life = player.max_life
 
+    builder_state(player)
+    player._builder_permanent_items = {}
+    for _, id in ipairs(base.permanent_items or {}) do
+        player._builder_permanent_items[id] = true
+    end
+    player._builder_toggles = copy(character.toggles or {})
+    local overrides = character.overrides or {}
+    player._builder_overrides = {
+        derived = copy(overrides.derived or {}),
+        effective_levels = copy(overrides.effective_levels or {}),
+        mastery = copy(overrides.mastery or {}),
+    }
+    local pools = character.pools or {}
+    player._builder_pools = {
+        mode = pools.mode == 'manual' and 'manual' or 'computed',
+        manual = copy(pools.manual or {}),
+    }
+
     for _, id in ipairs(sorted_keys(base.talents or {})) do
-        player.talents[id] = base.talents[id]
+        if player.talents_def and player.talents_def[id] then
+            player.talents[id] = base.talents[id]
+        else
+            add_warning(warnings, 'talent_unknown',
+                ('unknown talent %s in base'):format(tostring(id)),
+                { talentId = id })
+        end
     end
 
     for _, category in ipairs(sorted_keys(base.talents_types or {})) do
         local entry = base.talents_types[category] or {}
         if entry.known ~= false then
-            player.talents_types[category] = true
-            if is_number(entry.mastery) then
-                if type(player.setTalentTypeMastery) == 'function' then
-                    pcall(player.setTalentTypeMastery, player, category, entry.mastery)
-                else
-                    player.talents_types_mastery[category] = entry.mastery - 1
+            if not (player.talents_types_def and player.talents_types_def[category]) then
+                add_warning(warnings, 'category_unknown',
+                    ('unknown talent category %s in base'):format(tostring(category)),
+                    { categoryId = category })
+            else
+                player.talents_types[category] = true
+                if is_number(entry.mastery) then
+                    if type(player.setTalentTypeMastery) == 'function' then
+                        pcall(player.setTalentTypeMastery, player, category, entry.mastery)
+                    else
+                        player.talents_types_mastery[category] = entry.mastery - 1
+                    end
                 end
             end
         end
@@ -223,15 +308,7 @@ local function initialise_base(player, character)
     player.unused_prodigies = totals.prodigy
 end
 
-local function add_warning(warnings, code, message, extra)
-    local warning = { code = code, message = message }
-    if extra then
-        for key, value in pairs(extra) do warning[key] = value end
-    end
-    warnings[#warnings + 1] = warning
-end
-
-local function learn_category(player, id, warnings, op_index)
+local function learn_category(player, id, warnings, op_index, free)
     local def = player.talents_types_def and player.talents_types_def[id]
     if player.talents_types and player.talents_types[id] then return true end
     if not def then
@@ -257,10 +334,14 @@ local function learn_category(player, id, warnings, op_index)
             ('on_learn failed for category %s'):format(id),
             { opIndex = op_index, categoryId = id })
     end
+    if not free then
+        add_spent(player, 'category', 1)
+        player._builder_category_charged[id] = true
+    end
     return true
 end
 
-local function learn_talent(player, id, level, warnings, op_index)
+local function learn_talent(player, id, level, warnings, op_index, free)
     local def = player.talents_def and player.talents_def[id]
     if not def then
         add_warning(warnings, 'talent_unknown',
@@ -294,31 +375,43 @@ local function learn_talent(player, id, level, warnings, op_index)
             ('on_learn failed for talent %s'):format(id),
             { opIndex = op_index, talentId = id })
     end
+    local added = (player.talents[id] or 0) - before
+    if added > 0 and not free then
+        charge_talent(player, id, math.min(requested, added), talent_point_kind(def))
+    end
     return true
 end
 
 local function unlearn_talent(player, id, level, warnings, op_index)
     local def = player.talents_def and player.talents_def[id]
     local current = player.talents[id] or 0
-    if current <= 0 then return false end
+    if current <= 0 then
+        if not def then
+            add_warning(warnings, 'talent_unknown',
+                ('unknown talent %s'):format(tostring(id)),
+                { opIndex = op_index, talentId = id })
+        end
+        return false
+    end
     local amount = level and math.max(1, math.floor(level)) or current
+    local after = current
     if type(player.unlearnTalent) == 'function' then
         local ok = pcall(player.unlearnTalent, player, id, amount)
-        if ok then return true end
+        if ok then
+            after = player.talents[id] or 0
+        end
     end
-    player.talents[id] = math.max(0, current - amount)
-    if player.talents[id] == 0 and def and type(def.on_unlearn) == 'function' then
-        pcall(def.on_unlearn, player, def)
+    if after == current then
+        player.talents[id] = math.max(0, current - amount)
+        after = player.talents[id]
+        if after == 0 and def and type(def.on_unlearn) == 'function' then
+            pcall(def.on_unlearn, player, def)
+        end
+    end
+    if def then
+        refund_talent(player, id, current - after, talent_point_kind(def))
     end
     return true
-end
-
-local function set_mastery(player, id, mastery)
-    if type(player.setTalentTypeMastery) == 'function' then
-        pcall(player.setTalentTypeMastery, player, id, mastery)
-    else
-        player.talents_types_mastery[id] = mastery - 1
-    end
 end
 
 local function get_mastery(player, category)
@@ -327,6 +420,80 @@ local function get_mastery(player, category)
         if ok and is_number(value) then return value end
     end
     return 1 + (player.talents_types_mastery and player.talents_types_mastery[category] or 0)
+end
+
+local function set_mastery(player, id, mastery, warnings, op_index)
+    local def = player.talents_types_def and player.talents_types_def[id]
+    if not def then
+        if warnings then
+            add_warning(warnings, 'category_unknown',
+                ('unknown talent category %s'):format(tostring(id)),
+                { opIndex = op_index, categoryId = id })
+        end
+        return
+    end
+
+    local before = get_mastery(player, id)
+    local raised = mastery > before + 1e-9
+    local lowered = mastery <= 1 + 1e-9
+    if raised and not player._builder_mastery_charged[id] then
+        add_spent(player, 'category', 1)
+        player._builder_mastery_charged[id] = true
+    elseif lowered and player._builder_mastery_charged[id] then
+        player._builder_mastery_charged[id] = nil
+        add_spent(player, 'category', -1)
+    end
+
+    if type(player.setTalentTypeMastery) == 'function' then
+        pcall(player.setTalentTypeMastery, player, id, mastery)
+    else
+        player.talents_types_mastery[id] = mastery - 1
+    end
+end
+
+local function refund_category_points(player, id)
+    if player._builder_category_charged[id] then
+        player._builder_category_charged[id] = nil
+        add_spent(player, 'category', -1)
+    end
+    if player._builder_mastery_charged[id] then
+        player._builder_mastery_charged[id] = nil
+        add_spent(player, 'category', -1)
+    end
+end
+
+local ORB_ITEMS = {
+    orb_undeath = 'ORB_UNDEATH',
+    orb_dragon = 'ORB_DRAGON',
+    orb_elements = 'ORB_ELEMENTS',
+    orb_destruction = 'ORB_DESTRUCTION',
+}
+
+local PERMANENT_TOGGLES = {
+    elixir_focus = 'elixir_focus',
+    elixir_foundations = 'elixir_foundations',
+    elixir_brawn = 'elixir_brawn',
+    elixir_stoneskin = 'elixir_stoneskin',
+    antimagic = 'antimagic',
+    antimagic_adept = 'antimagic_adept',
+}
+
+local function apply_permanent_action(player, action, warnings, index)
+    local item = ORB_ITEMS[action]
+    if item then
+        player._builder_permanent_items[item] = true
+        return
+    end
+    local toggle = PERMANENT_TOGGLES[action]
+    if toggle then
+        player._builder_toggles[toggle] = true
+        return
+    end
+    -- Heart states are not modelled in the snapshot context; report it rather
+    -- than silently pretending the build has the heart's bonuses.
+    add_warning(warnings, 'unsupported_op',
+        ('permanent_action %s does not change the snapshot context'):format(tostring(action)),
+        { opIndex = index })
 end
 
 local function apply_op(player, op, index, warnings)
@@ -358,37 +525,81 @@ local function apply_op(player, op, index, warnings)
         player[field][id] = op.value
         if id ~= op.stat then player[field][op.stat] = nil end
     elseif name == 'learn_category' then
-        learn_category(player, op.id, warnings, index)
+        learn_category(player, op.id, warnings, index, op.free)
     elseif name == 'unlearn_category' then
-        player.talents_types[op.id] = nil
-        player.talents_types_mastery[op.id] = nil
+        local def = player.talents_types_def and player.talents_types_def[op.id]
+        if not def then
+            add_warning(warnings, 'category_unknown',
+                ('unknown talent category %s'):format(tostring(op.id)),
+                { opIndex = index, categoryId = op.id })
+        elseif player.talents_types[op.id] then
+            player.talents_types[op.id] = nil
+            player.talents_types_mastery[op.id] = nil
+            refund_category_points(player, op.id)
+        end
     elseif name == 'reset_category' then
+        local def = player.talents_types_def and player.talents_types_def[op.id]
+        if not def then
+            add_warning(warnings, 'category_unknown',
+                ('unknown talent category %s'):format(tostring(op.id)),
+                { opIndex = index, categoryId = op.id })
+        end
         for _, id in ipairs(sorted_keys(player.talents or {})) do
-            local def = player.talents_def and player.talents_def[id]
-            if talent_category(def) == op.id then
+            local talent_def = player.talents_def and player.talents_def[id]
+            if talent_category(talent_def) == op.id then
                 unlearn_talent(player, id, nil, warnings, index)
             end
         end
+        refund_category_points(player, op.id)
         player.talents_types[op.id] = nil
         player.talents_types_mastery[op.id] = nil
-        set_mastery(player, op.id, 1)
+        if type(player.setTalentTypeMastery) == 'function' then
+            pcall(player.setTalentTypeMastery, player, op.id, 1)
+        else
+            player.talents_types_mastery[op.id] = 0
+        end
     elseif name == 'learn_talent' then
-        learn_talent(player, op.id, op.level, warnings, index)
+        learn_talent(player, op.id, op.level, warnings, index, op.free)
     elseif name == 'unlearn_talent' then
         unlearn_talent(player, op.id, op.level, warnings, index)
     elseif name == 'set_talent' then
-        player.talents[op.id] = math.max(0, tonumber(op.raw) or 0)
+        local def = player.talents_def and player.talents_def[op.id]
+        local raw = math.max(0, tonumber(op.raw) or 0)
+        local before = player.talents[op.id] or 0
+        player.talents[op.id] = raw
+        if not def then
+            add_warning(warnings, 'talent_unknown',
+                ('unknown talent %s'):format(tostring(op.id)),
+                { opIndex = index, talentId = op.id })
+        elseif raw > before then
+            charge_talent(player, op.id, raw - before, talent_point_kind(def))
+        elseif raw < before then
+            refund_talent(player, op.id, before - raw, talent_point_kind(def))
+        end
     elseif name == 'set_mastery' then
-        set_mastery(player, op.id, tonumber(op.mastery) or 1)
+        set_mastery(player, op.id, tonumber(op.mastery) or 1, warnings, index)
     elseif name == 'toggle' then
-        -- Applied after ops so a later toggle wins.
-    elseif name == 'set_override' or name == 'clear_override'
-        or name == 'set_pool_mode' then
-        -- Applied after ops.
+        if player._builder_toggles and op.name then
+            player._builder_toggles[op.name] = op.value and true or false
+        end
+    elseif name == 'set_override' then
+        local target = player._builder_overrides and player._builder_overrides[op.target]
+        if target and op.id then
+            local value = tonumber(op.value)
+            if value then target[op.id] = value end
+        end
+    elseif name == 'clear_override' then
+        local target = player._builder_overrides and player._builder_overrides[op.target]
+        if target and op.id then target[op.id] = nil end
+    elseif name == 'set_pool_mode' then
+        if player._builder_pools then
+            player._builder_pools.mode = op.mode == 'manual' and 'manual' or 'computed'
+            if op.values ~= nil then
+                player._builder_pools.manual = copy(op.values)
+            end
+        end
     elseif name == 'permanent_action' then
-        add_warning(warnings, 'unsupported_op',
-            ('permanent_action %s is not implemented by the T0.3 spike'):format(tostring(op.action)),
-            { opIndex = index })
+        apply_permanent_action(player, op.action, warnings, index)
     else
         add_warning(warnings, 'unsupported_op',
             ('unsupported op %s'):format(tostring(name)),
@@ -396,8 +607,9 @@ local function apply_op(player, op, index, warnings)
     end
 end
 
-local function choose_adept(player, toggles, warnings)
-    local adept = toggles and toggles.adept or false
+local function choose_adept(player, warnings)
+    local toggles = player._builder_toggles or {}
+    local adept = toggles.adept or false
     local known = (player.talents.T_ADEPT or 0) > 0
     if adept and not known then
         learn_talent(player, 'T_ADEPT', 1, warnings)
@@ -574,23 +786,40 @@ local function known_prodigies(player)
     return out
 end
 
-local function permanent_items(character)
+local function permanent_items(player)
     local out = {}
-    for _, id in ipairs((character.base and character.base.permanent_items) or {}) do
+    local ids = player._builder_permanent_items or {}
+    for _, id in ipairs(sorted_keys(ids)) do
         out[#out + 1] = { id = id, name = id, carrierStats = {} }
     end
     return out
 end
 
+local function stats_spent(player, character)
+    local base = (character.base and character.base.stats) or {}
+    local spent = 0
+    for _, stat in ipairs(STATS) do
+        local base_value = stat_value(base, stat)
+        if base_value == nil then base_value = DEFAULT_STATS[stat] end
+        local current = stat_value(player.stats, stat)
+        if is_number(current) and is_number(base_value) and current > base_value then
+            spent = spent + (current - base_value)
+        end
+    end
+    return spent
+end
+
 local function pools_context(player, character)
     local totals = pool_totals(player.level)
+    local spent = builder_state(player)
     local pools = {
-        stats = player.unused_stats or 0,
-        class = player.unused_talents or 0,
-        generic = player.unused_generics or 0,
-        category = player.unused_talents_types or 0,
-        prodigy = player.unused_prodigies or 0,
-        manualApplied = character.pools and character.pools.mode == 'manual' or false,
+        stats = totals.stats - stats_spent(player, character),
+        class = totals.class - (spent.class or 0),
+        generic = totals.generic - (spent.generic or 0),
+        category = totals.category - (spent.category or 0),
+        prodigy = totals.prodigy - (spent.prodigy or 0),
+        manualApplied = player._builder_pools
+            and player._builder_pools.mode == 'manual' or false,
         sources = {
             stats = totals.stats,
             class = totals.class,
@@ -600,7 +829,7 @@ local function pools_context(player, character)
         },
     }
     if pools.manualApplied then
-        local manual = character.pools and character.pools.manual or {}
+        local manual = player._builder_pools.manual or {}
         for key, value in pairs(manual) do
             if pools[key] ~= nil and is_number(value) then pools[key] = value end
         end
@@ -611,7 +840,7 @@ end
 local function build_snapshot(character)
     local warnings = {}
     local player = new_player()
-    initialise_base(player, character)
+    initialise_base(player, character, warnings)
 
     game.player = player
 
@@ -628,16 +857,21 @@ local function build_snapshot(character)
         end
     end
 
-    local toggles = character.toggles or {}
-    choose_adept(player, toggles, warnings)
+    choose_adept(player, warnings)
 
-    local overrides = character.overrides or {}
+    local toggles = player._builder_toggles or {}
+    local overrides = player._builder_overrides or {
+        derived = {}, effective_levels = {}, mastery = {},
+    }
+    local pools = pools_context(player, character)
+
     local context = {
         player = player_context(player),
         derived = derived_context(player),
     }
     for _, id in ipairs(sorted_keys(overrides.derived or {})) do
-        context.derived[id] = overrides.derived[id]
+        local value = tonumber(overrides.derived[id])
+        if value then context.derived[id] = value end
     end
 
     local engine = engine_identity()
@@ -651,7 +885,8 @@ local function build_snapshot(character)
     }
     for _, category in ipairs(sorted_keys(overrides.mastery or {})) do
         if known.categories[category] then
-            known.categories[category].mastery = overrides.mastery[category]
+            local value = tonumber(overrides.mastery[category])
+            if value then known.categories[category].mastery = value end
         end
     end
 
@@ -662,11 +897,11 @@ local function build_snapshot(character)
         context = context,
         known = known,
         effectiveLevels = effective_levels(player, overrides.effective_levels),
-        pools = pools_context(player, character),
+        pools = pools,
         prodigies = {
             known = known_prodigies(player),
             ringGranted = json.null,
-            points = player.unused_prodigies or 0,
+            points = pools.prodigy,
             slots = {
                 level25 = player.level >= 25,
                 level42 = player.level >= 42,
@@ -675,7 +910,7 @@ local function build_snapshot(character)
             },
         },
         items = {
-            permanent = permanent_items(character),
+            permanent = permanent_items(player),
         },
         warnings = warnings,
     }
@@ -710,7 +945,14 @@ function M.handle(req)
     if type(character) ~= 'table' then
         return { ok = false, code = 'bad_request', error = 'missing character document' }
     end
+    if character.schema ~= nil and character.schema ~= SCHEMA then
+        return { ok = false, code = 'bad_request', error = 'unsupported character schema' }
+    end
 
+    -- The snapshot is built on a throw-away actor.  `game.player` is the only
+    -- piece of global renderer state replay touches, so restore it (and the
+    -- spoiler scope) on every exit path, including Lua errors.  This is what
+    -- keeps a following /talents/T_FLAME render working.
     local saved_player = game.player
     local saved_spoilers = spoilers and spoilers.character
     local ok, result = pcall(build_snapshot, character)
@@ -719,6 +961,9 @@ function M.handle(req)
 
     if not ok then
         return { ok = false, code = 'snapshot_error', error = tostring(result) }
+    end
+    if type(result) ~= 'table' then
+        return { ok = false, code = 'snapshot_error', error = 'snapshot returned no result' }
     end
     return result
 end
