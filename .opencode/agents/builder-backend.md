@@ -28,6 +28,9 @@ permissions:
     resource: "backend/**"
     effect: allow
   - action: edit
+    resource: "frontend/fixtures/**"
+    effect: allow
+  - action: edit
     resource: "docs/character-model.md"
     effect: allow
   - action: edit
