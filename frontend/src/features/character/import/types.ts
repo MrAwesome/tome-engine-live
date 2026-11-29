@@ -23,6 +23,11 @@ export interface PlayerCharacter {
   level?: number;
   race?: string;
   class?: string;
+  /**
+   * Ordered local doll layers when a listing source can supply the same
+   * `icon_layers` payload as `/vault` (T4.10). Absent on the proxy listing.
+   */
+  icon_layers?: string[];
 }
 
 export interface PlayerCharactersResponse {
@@ -33,6 +38,15 @@ export interface PlayerCharactersResponse {
 }
 
 /**
+ * `/vault` responses carry the T4.10 ordered doll stack at the top level. The
+ * shared `VaultResponse` predates that field, so the feature widens it locally
+ * instead of editing `lib/api.ts`.
+ */
+export type VaultResponseWithLayers = VaultResponse & {
+  icon_layers?: string[];
+};
+
+/**
  * The listing endpoint has `limit` but no offset; load-more grows the limit and
  * replaces the array. The loader owns any paging differences in the proxy.
  */
@@ -41,7 +55,7 @@ export type PlayerCharactersLoader = (
   limit: number,
 ) => Promise<PlayerCharactersResponse>;
 
-export type VaultLoader = (url: string) => Promise<VaultResponse>;
+export type VaultLoader = (url: string) => Promise<VaultResponseWithLayers>;
 
 export type ImportSource =
   | { kind: "vault"; url: string }
