@@ -1,0 +1,924 @@
+{
+  "masteries": {
+    "celestial/chants": [
+      1.0,
+      1.2,
+      1.3
+    ],
+    "celestial/combat": [
+      1.0,
+      1.3
+    ],
+    "celestial/cosmic": [
+      1.0,
+      1.3
+    ],
+    "celestial/dark-sun": [
+      1.0
+    ],
+    "celestial/darkside": [
+      1.0
+    ],
+    "celestial/dirge": [
+      1.0
+    ],
+    "celestial/eclipse": [
+      1.0,
+      1.3
+    ],
+    "celestial/energies": [
+      1.0,
+      1.3
+    ],
+    "celestial/hymns": [
+      1.0,
+      1.3
+    ],
+    "celestial/light": [
+      1.0,
+      1.3
+    ],
+    "celestial/reflection": [
+      1.0,
+      1.3
+    ],
+    "celestial/sol": [
+      1.0,
+      1.3
+    ],
+    "celestial/star-fury": [
+      1.0,
+      1.3
+    ],
+    "celestial/sun": [
+      1.0,
+      1.3
+    ],
+    "celestial/sunlight": [
+      1.0,
+      1.3
+    ],
+    "celestial/twilight": [
+      1.0,
+      1.3
+    ],
+    "chronomancy/blade-threading": [
+      1.0,
+      1.3
+    ],
+    "chronomancy/bow-threading": [
+      1.0,
+      1.3
+    ],
+    "chronomancy/chronomancy": [
+      1.0,
+      1.3
+    ],
+    "chronomancy/fate-weaving": [
+      1.0,
+      1.3
+    ],
+    "chronomancy/gravity": [
+      1.0,
+      1.3
+    ],
+    "chronomancy/guardian": [
+      1.0,
+      1.3
+    ],
+    "chronomancy/matter": [
+      1.0,
+      1.3
+    ],
+    "chronomancy/spacetime-folding": [
+      1.0,
+      1.3
+    ],
+    "chronomancy/spacetime-weaving": [
+      1.0,
+      1.3
+    ],
+    "chronomancy/speed-control": [
+      1.0,
+      1.3
+    ],
+    "chronomancy/temporal-combat": [
+      1.0,
+      1.3
+    ],
+    "chronomancy/timetravel": [
+      1.0,
+      1.3
+    ],
+    "corruption/black-magic": [
+      1.0,
+      1.3
+    ],
+    "corruption/blight": [
+      1.0,
+      1.3
+    ],
+    "corruption/blood": [
+      1.0,
+      1.3
+    ],
+    "corruption/bone": [
+      1.0,
+      1.3
+    ],
+    "corruption/brutality": [
+      1.0,
+      1.3
+    ],
+    "corruption/curses": [
+      1.0,
+      1.3
+    ],
+    "corruption/demonic-pact": [
+      1.0,
+      1.3
+    ],
+    "corruption/demonic-strength": [
+      1.0,
+      1.3
+    ],
+    "corruption/doom-shield": [
+      1.0,
+      1.3
+    ],
+    "corruption/heart-of-fire": [
+      1.0,
+      1.3
+    ],
+    "corruption/hexes": [
+      1.0,
+      1.1,
+      1.3
+    ],
+    "corruption/infernal-combat": [
+      1.0,
+      1.3
+    ],
+    "corruption/oppression": [
+      1.0,
+      1.3
+    ],
+    "corruption/plague": [
+      1.0,
+      1.3
+    ],
+    "corruption/reaving-combat": [
+      1.0,
+      1.3
+    ],
+    "corruption/sanguisuge": [
+      1.0,
+      1.3
+    ],
+    "corruption/scourge": [
+      1.0,
+      1.3
+    ],
+    "corruption/shadowflame": [
+      1.0,
+      1.3
+    ],
+    "corruption/torment": [
+      1.0,
+      1.3
+    ],
+    "corruption/torture": [
+      1.0,
+      1.3
+    ],
+    "corruption/vile-life": [
+      1.0
+    ],
+    "corruption/vim": [
+      1.0,
+      1.3
+    ],
+    "cunning/called-shots": [
+      1.0,
+      1.3
+    ],
+    "cunning/dirty": [
+      1.0,
+      1.3
+    ],
+    "cunning/lethality": [
+      1.0,
+      1.3
+    ],
+    "cunning/poisons": [
+      1.0,
+      1.3
+    ],
+    "cunning/scoundrel": [
+      0.9,
+      1.0,
+      1.3
+    ],
+    "cunning/shadow-magic": [
+      1.0,
+      1.3
+    ],
+    "cunning/stealth": [
+      1.0,
+      1.3
+    ],
+    "cunning/survival": [
+      1.0,
+      1.3
+    ],
+    "cunning/tactical": [
+      1.0,
+      1.3
+    ],
+    "cunning/trapping": [
+      1.0,
+      1.3
+    ],
+    "cursed/bloodstained": [
+      1.0
+    ],
+    "cursed/crimson-templar": [
+      1.0
+    ],
+    "cursed/cursed-aura": [
+      1.0
+    ],
+    "cursed/cursed-form": [
+      1.0
+    ],
+    "cursed/dark-sustenance": [
+      1.0,
+      1.3
+    ],
+    "cursed/darkness": [
+      1.0,
+      1.3
+    ],
+    "cursed/endless-hunt": [
+      1.0,
+      1.3
+    ],
+    "cursed/force-of-will": [
+      1.0,
+      1.3
+    ],
+    "cursed/gestures": [
+      1.0,
+      1.3
+    ],
+    "cursed/gloom": [
+      1.0,
+      1.3
+    ],
+    "cursed/hatred": [
+      1.0
+    ],
+    "cursed/predator": [
+      1.0,
+      1.3
+    ],
+    "cursed/punishments": [
+      1.0,
+      1.3
+    ],
+    "cursed/shadows": [
+      1.0,
+      1.3
+    ],
+    "cursed/slaughter": [
+      1.0,
+      1.3
+    ],
+    "cursed/strife": [
+      1.0,
+      1.3
+    ],
+    "demented/beyond-sanity": [
+      1.0,
+      1.3
+    ],
+    "demented/calamity": [
+      1.0,
+      1.3
+    ],
+    "demented/controlled-horrors": [
+      1.0,
+      1.3
+    ],
+    "demented/disfigured-face": [
+      1.0,
+      1.3
+    ],
+    "demented/doom": [
+      1.0,
+      1.3
+    ],
+    "demented/entropy": [
+      1.0,
+      1.3
+    ],
+    "demented/horrific-body": [
+      1.0,
+      1.3
+    ],
+    "demented/madness": [
+      1.0,
+      1.3
+    ],
+    "demented/nether": [
+      1.0,
+      1.3
+    ],
+    "demented/path-of-horror": [
+      1.0,
+      1.3
+    ],
+    "demented/tentacles": [
+      1.0,
+      1.3
+    ],
+    "demented/timethief": [
+      1.0,
+      1.3
+    ],
+    "demented/void": [
+      1.0,
+      1.3
+    ],
+    "golem/arcane": [
+      1.0,
+      1.3
+    ],
+    "golem/drolem": [
+      1.0
+    ],
+    "golem/fighting": [
+      1.0,
+      1.3
+    ],
+    "golem/glass": [
+      1.0
+    ],
+    "psionic/absorption": [
+      1.0,
+      1.3
+    ],
+    "psionic/action-at-a-distance": [
+      1.0,
+      1.3
+    ],
+    "psionic/augmented-mobility": [
+      1.0,
+      1.3
+    ],
+    "psionic/augmented-striking": [
+      1.0,
+      1.3
+    ],
+    "psionic/battle-psionics": [
+      1.0,
+      1.3
+    ],
+    "psionic/distortion": [
+      1.0,
+      1.3
+    ],
+    "psionic/dream-smith": [
+      1.0,
+      1.3
+    ],
+    "psionic/dreaming": [
+      1.0,
+      1.3
+    ],
+    "psionic/feedback": [
+      1.0,
+      1.3
+    ],
+    "psionic/finer-energy-manipulations": [
+      1.0,
+      1.3
+    ],
+    "psionic/focus": [
+      1.0,
+      1.3
+    ],
+    "psionic/gestalt": [
+      1.0,
+      1.3
+    ],
+    "psionic/mentalism": [
+      1.0,
+      1.3
+    ],
+    "psionic/possession": [
+      1.0,
+      1.3
+    ],
+    "psionic/projection": [
+      1.0,
+      1.3
+    ],
+    "psionic/psi-fighting": [
+      1.0,
+      1.3
+    ],
+    "psionic/psionic-fog": [
+      1.0,
+      1.3
+    ],
+    "psionic/psionic-menace": [
+      1.0,
+      1.3
+    ],
+    "psionic/psychic-assault": [
+      1.0,
+      1.3
+    ],
+    "psionic/psychic-blows": [
+      1.0,
+      1.3
+    ],
+    "psionic/ravenous-mind": [
+      1.0,
+      1.3
+    ],
+    "psionic/slumber": [
+      1.0,
+      1.3
+    ],
+    "psionic/solipsism": [
+      1.0,
+      1.3
+    ],
+    "psionic/thought-forms": [
+      1.0,
+      1.3
+    ],
+    "psionic/voracity": [
+      1.0,
+      1.3
+    ],
+    "race/doomelf": [
+      1.0
+    ],
+    "race/drem": [
+      1.0
+    ],
+    "race/dwarf": [
+      1.0
+    ],
+    "race/halfling": [
+      1.0
+    ],
+    "race/higher": [
+      1.0
+    ],
+    "race/krog": [
+      1.0
+    ],
+    "race/orc": [
+      1.0
+    ],
+    "race/parasite": [
+      1.0
+    ],
+    "race/shalore": [
+      1.0
+    ],
+    "race/thalore": [
+      1.0
+    ],
+    "race/whitehooves": [
+      1.0
+    ],
+    "race/yeek": [
+      1.0
+    ],
+    "race/yeti": [
+      1.0
+    ],
+    "spell/acid-alchemy": [
+      1.0,
+      1.3
+    ],
+    "spell/aegis": [
+      1.0,
+      1.3
+    ],
+    "spell/air": [
+      1.0,
+      1.3
+    ],
+    "spell/animus": [
+      1.0,
+      1.3
+    ],
+    "spell/arcane": [
+      1.0,
+      1.3
+    ],
+    "spell/conveyance": [
+      1.0,
+      1.3
+    ],
+    "spell/death": [
+      1.0,
+      1.3
+    ],
+    "spell/divination": [
+      1.0,
+      1.3
+    ],
+    "spell/dreadmaster": [
+      1.0,
+      1.3
+    ],
+    "spell/earth": [
+      1.0,
+      1.3
+    ],
+    "spell/eldritch-shield": [
+      1.0,
+      1.3
+    ],
+    "spell/enhancement": [
+      1.0,
+      1.3
+    ],
+    "spell/explosives": [
+      1.0,
+      1.3
+    ],
+    "spell/fire": [
+      1.0,
+      1.3
+    ],
+    "spell/fire-alchemy": [
+      1.0,
+      1.3
+    ],
+    "spell/frost-alchemy": [
+      1.0,
+      1.3
+    ],
+    "spell/galvanic-technomancy": [
+      1.0,
+      1.3
+    ],
+    "spell/glacial-waste": [
+      1.0,
+      1.3
+    ],
+    "spell/golemancy": [
+      1.0,
+      1.3
+    ],
+    "spell/grave": [
+      1.0,
+      1.3
+    ],
+    "spell/master-of-bones": [
+      1.0,
+      1.3
+    ],
+    "spell/master-of-flesh": [
+      1.0,
+      1.3
+    ],
+    "spell/necrosis": [
+      1.0,
+      1.3
+    ],
+    "spell/nightfall": [
+      1.0,
+      1.3
+    ],
+    "spell/occult-technomancy": [
+      1.0,
+      1.3
+    ],
+    "spell/phantasm": [
+      1.0,
+      1.3
+    ],
+    "spell/spectre": [
+      1.0,
+      1.3
+    ],
+    "spell/staff-combat": [
+      1.0,
+      1.3
+    ],
+    "spell/stone-alchemy": [
+      1.0,
+      1.3
+    ],
+    "spell/storm": [
+      1.0,
+      1.3
+    ],
+    "spell/temporal": [
+      1.0,
+      1.3
+    ],
+    "spell/terrene-technomancy": [
+      1.0,
+      1.3
+    ],
+    "spell/thaumaturgy": [
+      1.0,
+      1.3
+    ],
+    "spell/undead-drake": [
+      1.0,
+      1.3
+    ],
+    "spell/water": [
+      1.0,
+      1.3
+    ],
+    "steamtech/assault": [
+      1.0
+    ],
+    "steamtech/avoidance": [
+      1.0,
+      1.3
+    ],
+    "steamtech/battle-machinery": [
+      1.0,
+      1.3
+    ],
+    "steamtech/battlefield-management": [
+      1.0,
+      1.3
+    ],
+    "steamtech/blacksmith": [
+      1.0,
+      1.2
+    ],
+    "steamtech/bullets-mastery": [
+      1.0,
+      1.3
+    ],
+    "steamtech/butchery": [
+      1.0,
+      1.3
+    ],
+    "steamtech/chemistry": [
+      1.0,
+      1.2
+    ],
+    "steamtech/demolition": [
+      1.0,
+      1.3
+    ],
+    "steamtech/elusiveness": [
+      1.0,
+      1.3
+    ],
+    "steamtech/engineering": [
+      1.0,
+      1.2
+    ],
+    "steamtech/gadgets": [
+      1.0,
+      1.3
+    ],
+    "steamtech/gunner-training": [
+      1.0,
+      1.3
+    ],
+    "steamtech/gunslinging": [
+      1.0,
+      1.3
+    ],
+    "steamtech/heavy-weapons": [
+      1.0,
+      1.3
+    ],
+    "steamtech/magnetism": [
+      1.0,
+      1.3
+    ],
+    "steamtech/mechstar": [
+      1.0,
+      1.3
+    ],
+    "steamtech/physics": [
+      1.0,
+      1.2
+    ],
+    "steamtech/psytech-gunnery": [
+      1.0,
+      1.3
+    ],
+    "steamtech/sawmaiming": [
+      1.0,
+      1.3
+    ],
+    "steamtech/thoughts-of-iron": [
+      1.0,
+      1.3
+    ],
+    "steamtech/turrets": [
+      1.0,
+      1.3
+    ],
+    "technique/2hweapon-assault": [
+      1.0,
+      1.3
+    ],
+    "technique/archery-training": [
+      1.0,
+      1.3
+    ],
+    "technique/archery-utility": [
+      1.0,
+      1.3
+    ],
+    "technique/buckler-training": [
+      1.0,
+      1.3
+    ],
+    "technique/combat-techniques-active": [
+      1.0,
+      1.3
+    ],
+    "technique/combat-techniques-passive": [
+      1.0,
+      1.3
+    ],
+    "technique/combat-training": [
+      1.0,
+      1.3
+    ],
+    "technique/conditioning": [
+      1.0,
+      1.3
+    ],
+    "technique/dualweapon-attack": [
+      1.0,
+      1.3
+    ],
+    "technique/duelist": [
+      1.0,
+      1.3
+    ],
+    "technique/finishing-moves": [
+      1.0,
+      1.3
+    ],
+    "technique/magical-combat": [
+      1.0,
+      1.3
+    ],
+    "technique/marksmanship": [
+      1.0,
+      1.3
+    ],
+    "technique/mobility": [
+      1.0,
+      1.3
+    ],
+    "technique/pugilism": [
+      1.0,
+      1.3
+    ],
+    "technique/reflexes": [
+      1.0,
+      1.3
+    ],
+    "technique/shield-defense": [
+      1.0,
+      1.3
+    ],
+    "technique/shield-offense": [
+      1.0,
+      1.3
+    ],
+    "technique/skirmisher-slings": [
+      1.0,
+      1.3
+    ],
+    "technique/strength-of-the-berserker": [
+      1.0,
+      1.3
+    ],
+    "technique/throwing-knives": [
+      1.0,
+      1.3
+    ],
+    "technique/thuggery": [
+      1.0,
+      1.3
+    ],
+    "technique/tireless-combatant": [
+      1.0,
+      1.3
+    ],
+    "technique/unarmed-training": [
+      1.0,
+      1.3
+    ],
+    "uber/magic": [
+      1.0
+    ],
+    "undead/ghoul": [
+      1.0,
+      1.1
+    ],
+    "undead/lich": [
+      1.0
+    ],
+    "undead/skeleton": [
+      1.0,
+      1.1
+    ],
+    "wild-gift/antimagic": [
+      1.0,
+      1.2,
+      1.3
+    ],
+    "wild-gift/call": [
+      1.0,
+      1.3
+    ],
+    "wild-gift/cold-drake": [
+      1.0,
+      1.3
+    ],
+    "wild-gift/dwarven-nature": [
+      1.0,
+      1.3
+    ],
+    "wild-gift/earthen-power": [
+      1.0,
+      1.3
+    ],
+    "wild-gift/earthen-vines": [
+      1.0,
+      1.3
+    ],
+    "wild-gift/fire-drake": [
+      1.0,
+      1.3
+    ],
+    "wild-gift/fungus": [
+      1.0
+    ],
+    "wild-gift/harmony": [
+      1.0
+    ],
+    "wild-gift/mindstar-mastery": [
+      1.0,
+      1.3
+    ],
+    "wild-gift/moss": [
+      1.0,
+      1.3
+    ],
+    "wild-gift/mucus": [
+      1.0,
+      1.3
+    ],
+    "wild-gift/ooze": [
+      1.0,
+      1.3
+    ],
+    "wild-gift/sand-drake": [
+      1.0,
+      1.3
+    ],
+    "wild-gift/slime": [
+      1.0,
+      1.3
+    ],
+    "wild-gift/storm-drake": [
+      1.0,
+      1.3
+    ],
+    "wild-gift/summon-distance": [
+      1.0,
+      1.3
+    ],
+    "wild-gift/summon-melee": [
+      1.0,
+      1.3
+    ],
+    "wild-gift/summon-utility": [
+      1.0,
+      1.3
+    ],
+    "wild-gift/venom-drake": [
+      1.0,
+      1.3
+    ]
+  },
+  "schema": 1
+}
