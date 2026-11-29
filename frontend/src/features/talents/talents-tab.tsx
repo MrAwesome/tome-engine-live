@@ -10,6 +10,7 @@
 
 import { useEffect, useId, useMemo, useState } from "react";
 
+import { postTalent } from "../../lib/api";
 import type {
   CharacterDoc,
   CharacterOp,
@@ -18,10 +19,14 @@ import type {
   SourceKind,
 } from "../../lib/types";
 import {
+  TalentDetailPanel,
+  type DetailTalent,
+  type TalentPointLevel,
+} from "../search/detail";
+import {
   buildTalentBoard,
   exactMasteryOp,
   formatMastery,
-  learnCategoryOp,
   nextMastery,
   planTalentPoint,
   resetCategoryOp,
@@ -30,7 +35,6 @@ import {
   trainMasteryOp,
   visibleTalents,
   type CategoryView,
-  type GrantedView,
   type TalentView,
 } from "./model";
 import "./talents.css";
@@ -49,16 +53,12 @@ export interface TalentsTabProps {
   snapshot: Snapshot;
   doc: CharacterDoc;
   onOp: (op: CharacterOp) => void;
-  onOpenProdigies?: () => void;
   /** Maps a catalog `image` file name to a URL. Falls back to an initial tile. */
   iconUrl?: (image: string) => string;
-  /** Defaults to true for Adventurer, per plan §6.5. */
-  initialHideUnknown?: boolean;
   initialStep?: TalentStep;
 }
 
 interface CategoryActions {
-  onLearn: (category: CategoryView) => void;
   onTrain: (category: CategoryView) => void;
   onReset: (category: CategoryView) => void;
   onExact: (categoryId: string, mastery: number) => void;
@@ -197,9 +197,7 @@ function CategoryCard({
 
   return (
     <article
-      className={`talents-category${
-        category.known ? "" : " talents-category--unknown"
-      }`}
+      className="talents-category"
       data-testid={`talents-category-${category.id}`}
     >
       <header className="talents-category__header">
@@ -209,9 +207,6 @@ function CategoryCard({
             kinds={category.sourceKinds}
             optionalSource={optional?.source}
           />
-          <span className="talents-category__state">
-            {category.known ? "Known" : "Unknown"}
-          </span>
           <span
             className="talents-category__mastery-value"
             aria-label={`Mastery ${category.mastery}`}
@@ -234,17 +229,6 @@ function CategoryCard({
       </header>
 
       <div className="talents-category__actions">
-        {category.canLearn ? (
-          <button
-            type="button"
-            className="talents-button talents-button--primary"
-            aria-label={`Learn ${category.name} category`}
-            data-testid={`talents-learn-${category.id}`}
-            onClick={() => actions.onLearn(category)}
-          >
-            Learn category
-          </button>
-        ) : null}
         {category.canTrainMastery ? (
           <button
             type="button"
@@ -273,99 +257,91 @@ function CategoryCard({
         ) : null}
       </div>
 
-      {category.known ? (
-        <>
-          {talents.length === 0 ? (
-            <p className="talents-category__empty">No talents available.</p>
-          ) : (
-            <ul className="talents-list" aria-label={`${category.name} talents`}>
-              {talents.map((talent) => {
-                const noteId = `talent-note-list-${safeId(talent.id)}`;
-                const isSelected = selectedTalentId === talent.id;
-                return (
-                  <li
-                    key={talent.id}
-                    className={`talents-talent${isSelected ? " talents-talent--selected" : ""}`}
-                    data-testid={`talents-talent-${talent.id}`}
-                    onContextMenu={(event) => {
-                      event.preventDefault();
-                      if (talent.canRemove) actions.onRemove(talent);
-                    }}
-                  >
-                    <TalentIcon talent={talent} iconUrl={iconUrl} />
-                    <button
-                      type="button"
-                      className="talents-talent__name"
-                      aria-label={`Show ${talent.name} details`}
-                      onClick={() => actions.onSelect(talent)}
-                    >
-                      {talent.name}
-                    </button>
-                    <span
-                      className="talents-talent__level"
-                      aria-label={`${talent.raw} of ${talent.points} points`}
-                    >
-                      {talent.raw}/{talent.points}
-                    </span>
-                    {talent.effective !== undefined ? (
-                      <span
-                        className="talents-talent__effective"
-                        aria-label={`Effective level ${formatLevel(talent.effective)}`}
-                      >
-                        eff {formatLevel(talent.effective)}
-                      </span>
-                    ) : null}
-                    <span className="talents-talent__steppers">
-                      <button
-                        type="button"
-                        className="talents-step"
-                        aria-label={`Remove point from ${talent.name}`}
-                        aria-describedby={
-                          talent.protectionMessage ? noteId : undefined
-                        }
-                        data-testid={`talent-remove-${talent.id}`}
-                        disabled={!talent.canRemove}
-                        onClick={() => actions.onRemove(talent)}
-                      >
-                        −
-                      </button>
-                      <button
-                        type="button"
-                        className="talents-step"
-                        aria-label={`Add point to ${talent.name}`}
-                        data-testid={`talent-add-${talent.id}`}
-                        disabled={!talent.canAdd}
-                        onClick={() => actions.onAdd(talent)}
-                      >
-                        +
-                      </button>
-                    </span>
-                    {talent.protectionMessage ? (
-                      <span
-                        id={noteId}
-                        className={`talents-talent__note talents-talent__note--${talent.protection}`}
-                        data-testid={`talent-protected-${talent.id}`}
-                      >
-                        {talent.protectionMessage}
-                      </span>
-                    ) : null}
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-          {hiddenCount > 0 ? (
-            <p className="talents-category__hint">
-              {hiddenCount} hidden talent{hiddenCount === 1 ? "" : "s"} not shown.
-            </p>
-          ) : null}
-          <MasteryEditor category={category} onExact={actions.onExact} />
-        </>
+      {talents.length === 0 ? (
+        <p className="talents-category__empty">No talents available.</p>
       ) : (
-        <p className="talents-category__empty">
-          Learn this category to spend talent points in it.
-        </p>
+        <ul className="talents-list" aria-label={`${category.name} talents`}>
+          {talents.map((talent) => {
+            const noteId = `talent-note-list-${safeId(talent.id)}`;
+            const isSelected = selectedTalentId === talent.id;
+            return (
+              <li
+                key={talent.id}
+                className={`talents-talent${isSelected ? " talents-talent--selected" : ""}`}
+                data-testid={`talents-talent-${talent.id}`}
+                onContextMenu={(event) => {
+                  event.preventDefault();
+                  if (talent.canRemove) actions.onRemove(talent);
+                }}
+              >
+                <TalentIcon talent={talent} iconUrl={iconUrl} />
+                <button
+                  type="button"
+                  className="talents-talent__name"
+                  aria-label={`Show ${talent.name} details`}
+                  onClick={() => actions.onSelect(talent)}
+                >
+                  {talent.name}
+                </button>
+                <span
+                  className="talents-talent__level"
+                  aria-label={`${talent.raw} of ${talent.points} points`}
+                >
+                  {talent.raw}/{talent.points}
+                </span>
+                {talent.effective !== undefined ? (
+                  <span
+                    className="talents-talent__effective"
+                    aria-label={`Effective level ${formatLevel(talent.effective)}`}
+                  >
+                    eff {formatLevel(talent.effective)}
+                  </span>
+                ) : null}
+                <span className="talents-talent__steppers">
+                  <button
+                    type="button"
+                    className="talents-step"
+                    aria-label={`Remove point from ${talent.name}`}
+                    aria-describedby={
+                      talent.protectionMessage ? noteId : undefined
+                    }
+                    data-testid={`talent-remove-${talent.id}`}
+                    disabled={!talent.canRemove}
+                    onClick={() => actions.onRemove(talent)}
+                  >
+                    −
+                  </button>
+                  <button
+                    type="button"
+                    className="talents-step"
+                    aria-label={`Add point to ${talent.name}`}
+                    data-testid={`talent-add-${talent.id}`}
+                    disabled={!talent.canAdd}
+                    onClick={() => actions.onAdd(talent)}
+                  >
+                    +
+                  </button>
+                </span>
+                {talent.protectionMessage ? (
+                  <span
+                    id={noteId}
+                    className={`talents-talent__note talents-talent__note--${talent.protection}`}
+                    data-testid={`talent-protected-${talent.id}`}
+                  >
+                    {talent.protectionMessage}
+                  </span>
+                ) : null}
+              </li>
+            );
+          })}
+        </ul>
       )}
+      {hiddenCount > 0 ? (
+        <p className="talents-category__hint">
+          {hiddenCount} hidden talent{hiddenCount === 1 ? "" : "s"} not shown.
+        </p>
+      ) : null}
+      <MasteryEditor category={category} onExact={actions.onExact} />
     </article>
   );
 }
@@ -451,178 +427,12 @@ function PoolPanel({
   );
 }
 
-function TalentDetail({
-  talent,
-  category,
-  actions,
-  iconUrl,
-}: {
-  talent: TalentView;
-  category: CategoryView | undefined;
-  actions: CategoryActions;
-  iconUrl?: (image: string) => string;
-}) {
-  const noteId = `talent-note-detail-${safeId(talent.id)}`;
-  const addPlan = planTalentPoint(talent, "add");
-  const removePlan = planTalentPoint(talent, "remove");
-
-  return (
-    <div className="talents-detail" data-testid={`talent-detail-${talent.id}`}>
-      <div className="talents-detail__heading">
-        <TalentIcon talent={talent} iconUrl={iconUrl} />
-        <div>
-          <h3 className="talents-detail__name">{talent.name}</h3>
-          <p className="talents-detail__category">
-            {category?.name ?? talent.categoryId} · tier {talent.tier}
-          </p>
-        </div>
-      </div>
-      <dl className="talents-detail__facts">
-        <div>
-          <dt>Raw level</dt>
-          <dd>
-            {talent.raw}/{talent.points}
-          </dd>
-        </div>
-        <div>
-          <dt>Effective level</dt>
-          <dd>
-            {talent.effective === undefined
-              ? "not known"
-              : formatLevel(talent.effective)}
-          </dd>
-        </div>
-        <div>
-          <dt>Category mastery</dt>
-          <dd>{category ? formatMastery(category.mastery) : "unknown"}</dd>
-        </div>
-        <div>
-          <dt>Sources</dt>
-          <dd>
-            {talent.sourceKinds.length > 0
-              ? talent.sourceKinds.map(sourceLabel).join(", ")
-              : "special"}
-          </dd>
-        </div>
-      </dl>
-      {talent.protectionMessage ? (
-        <p
-          id={noteId}
-          className={`talents-detail__note talents-detail__note--${talent.protection}`}
-        >
-          {talent.protectionMessage}
-        </p>
-      ) : null}
-      <div className="talents-detail__actions">
-        <button
-          type="button"
-          className="talents-button"
-          aria-label={`Remove point from ${talent.name}`}
-          aria-describedby={
-            talent.protectionMessage ? noteId : undefined
-          }
-          data-testid={`detail-talent-remove-${talent.id}`}
-          disabled={!talent.canRemove}
-          onClick={() => actions.onRemove(talent)}
-        >
-          − Remove point
-        </button>
-        <button
-          type="button"
-          className="talents-button talents-button--primary"
-          aria-label={`Add point to ${talent.name}`}
-          data-testid={`detail-talent-add-${talent.id}`}
-          disabled={!talent.canAdd}
-          onClick={() => actions.onAdd(talent)}
-        >
-          + Add point
-        </button>
-      </div>
-      {!addPlan.op && addPlan.reason ? (
-        <p className="talents-detail__hint">{addPlan.reason}</p>
-      ) : null}
-      {!removePlan.op && removePlan.reason ? (
-        <p className="talents-detail__hint">{removePlan.reason}</p>
-      ) : null}
-    </div>
-  );
-}
-
-function GrantedPanel({
-  granted,
-  onSelectTalent,
-  onOpenProdigies,
-}: {
-  granted: GrantedView;
-  onSelectTalent: (talentId: string) => void;
-  onOpenProdigies?: () => void;
-}) {
-  return (
-    <div className="talents-granted" data-testid="talents-granted">
-      <p className="talents-granted__intro">
-        Talents and categories granted by known prodigies or transformations.
-      </p>
-      {granted.categories.length > 0 ? (
-        <section aria-label="Granted categories">
-          <h4 className="talents-granted__title">Granted categories</h4>
-          <ul className="talents-granted__list">
-            {granted.categories.map((category) => (
-              <li key={`${category.sourceId}-${category.id}`}>
-                <span>{category.name}</span>
-                <span className="talents-granted__source">
-                  {category.sourceName}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
-      {granted.talents.length === 0 ? (
-        <p className="talents-granted__empty">
-          No talents are granted by the known prodigies.
-        </p>
-      ) : (
-        <section aria-label="Granted talents">
-          <h4 className="talents-granted__title">Granted talents</h4>
-          <ul className="talents-granted__list">
-            {granted.talents.map((talent) => (
-              <li key={`${talent.sourceId}-${talent.id}`}>
-                <button
-                  type="button"
-                  className="talents-granted__link"
-                  onClick={() => onSelectTalent(talent.id)}
-                >
-                  {talent.name}
-                </button>
-                <span className="talents-granted__source">
-                  {talent.sourceName} · {talent.learned ? "learned" : "not learned"}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-      {onOpenProdigies ? (
-        <button
-          type="button"
-          className="talents-button"
-          onClick={onOpenProdigies}
-        >
-          Open Prodigies
-        </button>
-      ) : null}
-    </div>
-  );
-}
-
 export function TalentsTab({
   catalog,
   snapshot,
   doc,
   onOp,
-  onOpenProdigies,
   iconUrl,
-  initialHideUnknown,
   initialStep = "class",
 }: TalentsTabProps) {
   const board = useMemo(
@@ -630,28 +440,67 @@ export function TalentsTab({
     [catalog, snapshot, doc],
   );
   const groups = useMemo(() => splitCategories(board), [board]);
-  const [hideUnknown, setHideUnknown] = useState(
-    () => initialHideUnknown ?? doc.identity.class === "Adventurer",
-  );
   const [step, setStep] = useState<TalentStep>(initialStep);
   const [selectedTalentId, setSelectedTalentId] = useState<string | null>(() => {
     const first = Object.keys(snapshot.known.talents)[0];
     return first && board.talentById[first] ? first : null;
   });
-  const [detailView, setDetailView] = useState<"talent" | "granted">("talent");
+  const [description, setDescription] = useState<string | null>(null);
+  const [descriptionWarnings, setDescriptionWarnings] = useState<string[]>([]);
+  const [descriptionError, setDescriptionError] = useState<string | null>(null);
+  const [descriptionLoading, setDescriptionLoading] = useState(false);
 
   const selectedTalent = selectedTalentId
     ? board.talentById[selectedTalentId]
     : undefined;
+  const selectedCategory = selectedTalent
+    ? board.categoryById[selectedTalent.categoryId]
+    : undefined;
+
+  useEffect(() => {
+    if (step !== "detail" || !selectedTalent) return undefined;
+
+    let cancelled = false;
+    setDescriptionLoading(true);
+    setDescriptionError(null);
+    setDescription(null);
+    setDescriptionWarnings([]);
+
+    postTalent(selectedTalent.id, {
+      player: snapshot.context.player,
+      derived: snapshot.context.derived,
+      mastery: selectedCategory?.mastery,
+      raw_level: selectedTalent.raw,
+      effective_level: selectedTalent.effective,
+    })
+      .then((response) => {
+        if (cancelled) return;
+        setDescription(response.description);
+        setDescriptionWarnings(response.warnings ?? []);
+      })
+      .catch((error: unknown) => {
+        if (cancelled) return;
+        setDescriptionError(
+          error instanceof Error
+            ? error.message
+            : "Could not load the description.",
+        );
+      })
+      .finally(() => {
+        if (!cancelled) setDescriptionLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [step, selectedTalent, selectedCategory?.mastery, snapshot.context]);
 
   const selectTalent = (talentId: string) => {
     setSelectedTalentId(talentId);
-    setDetailView("talent");
     if (board.talentById[talentId]) setStep("detail");
   };
 
   const actions: CategoryActions = {
-    onLearn: (category) => onOp(learnCategoryOp(category.id)),
     onTrain: (category) => {
       const op = trainMasteryOp(category);
       if (op) onOp(op);
@@ -674,6 +523,44 @@ export function TalentsTab({
     onSelect: (talent) => selectTalent(talent.id),
   };
 
+  const setTalentLevel = (level: TalentPointLevel) => {
+    if (!selectedTalent) return;
+
+    const target = Math.min(level, selectedTalent.points);
+    if (target === selectedTalent.raw) return;
+
+    if (target > selectedTalent.raw) {
+      onOp(
+        selectedTalent.raw === 0
+          ? { op: "learn_talent", id: selectedTalent.id, level: target }
+          : { op: "set_talent", id: selectedTalent.id, raw: target },
+      );
+      return;
+    }
+
+    if (selectedTalent.protection === "protected") return;
+    onOp({ op: "set_talent", id: selectedTalent.id, raw: target });
+  };
+
+  const detailTalent: DetailTalent | null = selectedTalent
+    ? {
+        id: selectedTalent.id,
+        name: selectedTalent.name,
+        categoryId: selectedTalent.categoryId,
+        categoryName: selectedCategory?.name ?? selectedTalent.categoryId,
+        description,
+        tier: selectedTalent.tier,
+        points: selectedTalent.points,
+        image: selectedTalent.image,
+        warnings: descriptionWarnings,
+      }
+    : null;
+
+  const commonMasteries = selectedCategory
+    ? (catalog.categories.find((category) => category.id === selectedCategory.id)
+        ?.commonMasteries ?? [selectedCategory.defaultMastery])
+    : [1];
+
   const stepIndex = STEPS.findIndex((entry) => entry.id === step);
   const previous = STEPS[Math.max(0, stepIndex - 1)];
   const nextStep = STEPS[Math.min(STEPS.length - 1, stepIndex + 1)];
@@ -685,30 +572,7 @@ export function TalentsTab({
       <header className="talents__header">
         <div>
           <h2 className="talents__title">Talents</h2>
-          <p className="talents__summary">
-            {board.known.length} known · {board.unknown.length} unknown ·{" "}
-            {board.optional.length} optional
-          </p>
-        </div>
-        <div className="talents__header-actions">
-          <button
-            type="button"
-            className="talents-button"
-            aria-pressed={hideUnknown}
-            onClick={() => setHideUnknown((value) => !value)}
-          >
-            {hideUnknown ? "Show unknown" : "Hide unknown"}
-          </button>
-          <button
-            type="button"
-            className="talents-button"
-            onClick={() => {
-              setDetailView("granted");
-              setStep("detail");
-            }}
-          >
-            Granted talents ({board.granted.talents.length})
-          </button>
+          <p className="talents__summary">{board.known.length} categories</p>
         </div>
       </header>
 
@@ -773,23 +637,13 @@ export function TalentsTab({
             selectedTalentId={selectedTalentId}
             iconUrl={iconUrl}
           />
-          {!hideUnknown ? (
-            <CategoryGroup
-              title="Unknown class categories"
-              categories={groups.classUnknown}
-              empty="No unknown class categories."
-              actions={actions}
-              selectedTalentId={selectedTalentId}
-              iconUrl={iconUrl}
-            />
-          ) : null}
         </section>
 
         <section
           className="talents__panel talents__panel--generic"
           data-panel="generic"
           data-active={active("generic")}
-          aria-label="Generic and optional categories"
+          aria-label="Generic categories"
         >
           <CategoryGroup
             title="Generic categories"
@@ -799,26 +653,6 @@ export function TalentsTab({
             selectedTalentId={selectedTalentId}
             iconUrl={iconUrl}
           />
-          {!hideUnknown ? (
-            <>
-              <CategoryGroup
-                title="Unknown generic categories"
-                categories={groups.genericUnknown}
-                empty="No unknown generic categories."
-                actions={actions}
-                selectedTalentId={selectedTalentId}
-                iconUrl={iconUrl}
-              />
-              <CategoryGroup
-                title="Optional categories"
-                categories={board.optional}
-                empty="No optional categories are available."
-                actions={actions}
-                selectedTalentId={selectedTalentId}
-                iconUrl={iconUrl}
-              />
-            </>
-          ) : null}
         </section>
 
         <section
@@ -827,39 +661,22 @@ export function TalentsTab({
           data-active={active("detail")}
           aria-label="Talent details"
         >
-          <div className="talents-panel__head">
-            <h3 className="talents-panel__title">Details</h3>
-            <div className="talents-detail__views" role="group" aria-label="Detail view">
-              <button
-                type="button"
-                className="talents-button"
-                aria-pressed={detailView === "talent"}
-                onClick={() => setDetailView("talent")}
-              >
-                Talent
-              </button>
-              <button
-                type="button"
-                className="talents-button"
-                aria-pressed={detailView === "granted"}
-                onClick={() => setDetailView("granted")}
-              >
-                Granted
-              </button>
-            </div>
-          </div>
-          {detailView === "granted" ? (
-            <GrantedPanel
-              granted={board.granted}
-              onSelectTalent={selectTalent}
-              onOpenProdigies={onOpenProdigies}
-            />
-          ) : selectedTalent ? (
-            <TalentDetail
-              talent={selectedTalent}
-              category={board.categoryById[selectedTalent.categoryId]}
-              actions={actions}
-              iconUrl={iconUrl}
+          <h3 className="talents-panel__title">Details</h3>
+          {detailTalent ? (
+            <TalentDetailPanel
+              talent={detailTalent}
+              commonMasteries={commonMasteries}
+              mastery={selectedCategory?.mastery}
+              onMasteryChange={
+                selectedCategory
+                  ? (value) => actions.onExact(selectedCategory.id, value)
+                  : undefined
+              }
+              rawLevel={selectedTalent?.raw}
+              onRawLevelChange={setTalentLevel}
+              effectiveLevel={selectedTalent?.effective}
+              loading={descriptionLoading}
+              error={descriptionError}
             />
           ) : (
             <p className="talents-detail__empty">

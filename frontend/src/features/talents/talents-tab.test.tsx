@@ -1,16 +1,25 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import catalogJson from "../../../fixtures/catalog.json";
 import snapshotJson from "../../../fixtures/snapshot-late.json";
+import { postTalent } from "../../lib/api";
 import type { CharacterDoc, Catalog, Snapshot } from "../../lib/types";
 import { TalentsTab } from "./talents-tab";
 
+vi.mock("../../lib/api", () => ({
+  postTalent: vi.fn(),
+}));
+
 const catalog = catalogJson as unknown as Catalog;
 const snapshot = snapshotJson as unknown as Snapshot;
+const postTalentMock = vi.mocked(postTalent);
 
 const TALENT_ID = "T_ARMOUR_TRAINING";
 const CATEGORY_ID = "technique/combat-training";
+const TALENT_NAME =
+  catalog.talents.find((talent) => talent.id === TALENT_ID)?.name ??
+  "Heavy Armour Training";
 
 const doc: CharacterDoc = {
   schema: 1,
@@ -82,6 +91,10 @@ function catalogWithNoUnlearnLast(talentId: string): Catalog {
 }
 
 describe("TalentsTab", () => {
+  beforeEach(() => {
+    postTalentMock.mockReset();
+  });
+
   it("adds and removes a talent point with the matching character ops", () => {
     const onOp = vi.fn();
     const view = render(
@@ -90,7 +103,6 @@ describe("TalentsTab", () => {
         snapshot={withTalentLevels({})}
         doc={doc}
         onOp={onOp}
-        initialHideUnknown={false}
       />,
     );
 
@@ -112,7 +124,6 @@ describe("TalentsTab", () => {
         snapshot={withTalentLevels({ [TALENT_ID]: 1 })}
         doc={doc}
         onOp={onOp}
-        initialHideUnknown={false}
       />,
     );
 
@@ -131,7 +142,6 @@ describe("TalentsTab", () => {
         snapshot={withTalentLevels({ [TALENT_ID]: 1 })}
         doc={doc}
         onOp={onOp}
-        initialHideUnknown={false}
       />,
     );
 
@@ -152,7 +162,34 @@ describe("TalentsTab", () => {
     });
   });
 
-  it("learns unknown optional categories and trains or resets known ones", () => {
+  it("shows only known categories, without hide-unknown or granted controls", () => {
+    render(
+      <TalentsTab
+        catalog={catalog}
+        snapshot={withTalentLevels({})}
+        doc={doc}
+        onOp={vi.fn()}
+      />,
+    );
+
+    expect(
+      screen.queryByRole("button", { name: /hide unknown/i }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /show unknown/i }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /granted/i }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByTestId("talents-granted")).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /learn .* category/i }),
+    ).not.toBeInTheDocument();
+
+    expect(screen.getByTestId(`talents-category-${CATEGORY_ID}`)).toBeInTheDocument();
+  });
+
+  it("trains or resets known categories", () => {
     const onOp = vi.fn();
     render(
       <TalentsTab
@@ -160,15 +197,12 @@ describe("TalentsTab", () => {
         snapshot={withTalentLevels({})}
         doc={doc}
         onOp={onOp}
-        initialHideUnknown={false}
       />,
     );
 
-    fireEvent.click(screen.getByTestId("talents-learn-celestial/chants"));
-    expect(onOp).toHaveBeenLastCalledWith({
-      op: "learn_category",
-      id: "celestial/chants",
-    });
+    expect(
+      screen.queryByTestId("talents-learn-celestial/chants"),
+    ).not.toBeInTheDocument();
 
     fireEvent.click(screen.getByTestId(`talents-mastery-${CATEGORY_ID}`));
     expect(onOp).toHaveBeenLastCalledWith({
@@ -182,5 +216,34 @@ describe("TalentsTab", () => {
       op: "reset_category",
       id: CATEGORY_ID,
     });
+  });
+
+  it("renders the shared detail panel with the talent description", async () => {
+    postTalentMock.mockResolvedValue({
+      id: TALENT_ID,
+      name: TALENT_NAME,
+      description: "<p>Armour training description</p>",
+    });
+
+    render(
+      <TalentsTab
+        catalog={catalog}
+        snapshot={withTalentLevels({})}
+        doc={doc}
+        onOp={vi.fn()}
+      />,
+    );
+
+    fireEvent.click(
+      screen.getByRole("button", { name: `Show ${TALENT_NAME} details` }),
+    );
+
+    expect(
+      await screen.findByText("Armour training description"),
+    ).toBeInTheDocument();
+    expect(postTalentMock).toHaveBeenCalledWith(
+      TALENT_ID,
+      expect.objectContaining({ mastery: 1, raw_level: 0 }),
+    );
   });
 });
