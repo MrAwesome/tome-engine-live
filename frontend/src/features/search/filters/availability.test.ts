@@ -8,6 +8,7 @@ import type {
   CharacterOp,
 } from "../../../lib/types";
 import {
+  INTERNAL_TALENT_IDS,
   buildSearchAvailability,
   categoryMatchesScope,
   filterCategoriesForScope,
@@ -17,6 +18,15 @@ import {
 } from "./availability";
 
 const catalog = catalogJson as unknown as Catalog;
+
+const HIDDEN_CATEGORY_IDS = [
+  "misc/objects",
+  "other/objects",
+  "inscriptions/implants",
+  "inscriptions/infusions",
+  "inscriptions/runes",
+  "inscriptions/taints",
+];
 
 function makeCharacter(
   overrides: {
@@ -188,15 +198,96 @@ describe("buildSearchAvailability", () => {
     expect(availability.knownCategoryIds.has("spell/fire-alchemy")).toBe(true);
   });
 
-  it("forces All without a character and then filters nothing", () => {
+  it("does not offer subclass-gated optional categories to another subclass", () => {
+    const alchemistAvailability = buildSearchAvailability(
+      catalog,
+      alchemist(),
+      "available",
+    );
+
+    expect(
+      alchemistAvailability.categories.get("celestial/dark-sun")?.available,
+    ).toBe(false);
+    expect(
+      alchemistAvailability.availableCategoryIds.has("celestial/dark-sun"),
+    ).toBe(false);
+
+    const sunPaladin = makeCharacter({
+      race: "Celestial",
+      subrace: "Sun Paladin",
+      className: "Celestial",
+      subclass: "Sun Paladin",
+    });
+    const paladinAvailability = buildSearchAvailability(
+      catalog,
+      sunPaladin,
+      "available",
+    );
+
+    expect(paladinAvailability.availableCategoryIds.has("celestial/dark-sun")).toBe(
+      true,
+    );
+    expect(paladinAvailability.categories.get("celestial/dark-sun")).toMatchObject({
+      available: true,
+      optional: true,
+      eligibility: "Sun Paladin",
+    });
+  });
+
+  it("hides advanced families and internal ids unless advanced search is enabled", () => {
     const availability = buildSearchAvailability(catalog, null, "known");
+
+    for (const id of HIDDEN_CATEGORY_IDS) {
+      expect(categoryMatchesScope(availability, id)).toBe(false);
+      expect(availability.categories.get(id)?.available).toBe(false);
+    }
+    expect(categoryMatchesScope(availability, "race/parasite")).toBe(true);
+
+    const internalTalent = { id: "T_MANA_POOL", categoryId: "spell/fire" };
+    expect(talentMatchesScope(availability, internalTalent)).toBe(false);
+    expect(
+      talentMatchesScope(availability, {
+        id: "T_ACTIVATE_OBJECT_1",
+        categoryId: "misc/objects",
+      }),
+    ).toBe(false);
+
+    expect(
+      categoryMatchesScope(availability, "misc/objects", {
+        includeAdvanced: true,
+      }),
+    ).toBe(true);
+    expect(
+      talentMatchesScope(availability, internalTalent, {
+        includeAdvanced: true,
+      }),
+    ).toBe(true);
+  });
+
+  it("pins the internal talent id list copied from the backend fixture", () => {
+    expect(INTERNAL_TALENT_IDS.size).toBe(249);
+    expect(INTERNAL_TALENT_IDS.has("T_MANA_POOL")).toBe(true);
+    expect(INTERNAL_TALENT_IDS.has("T_IMPLANT:_MEDICAL_INJECTOR_6")).toBe(true);
+  });
+
+  it("forces All without a character and then filters only advanced content", () => {
+    const availability = buildSearchAvailability(catalog, null, "known");
+    const hiddenCategories = catalog.categories.filter((category) =>
+      HIDDEN_CATEGORY_IDS.includes(category.id),
+    );
 
     expect(availability.scope).toBe("all");
     expect(filterCategoriesForScope(catalog.categories, availability)).toHaveLength(
-      catalog.categories.length,
+      catalog.categories.length - hiddenCategories.length,
     );
-    expect(filterTalentsForScope(catalog.talents, availability)).toHaveLength(
-      catalog.talents.length,
+    expect(
+      filterTalentsForScope(catalog.talents, availability),
+    ).toHaveLength(
+      catalog.talents.filter(
+        (talent) =>
+          !HIDDEN_CATEGORY_IDS.includes(talent.categoryId) &&
+          !INTERNAL_TALENT_IDS.has(talent.id),
+      ).length,
     );
     expect(categoryMatchesScope(availability, "spell/fire")).toBe(true);
   });

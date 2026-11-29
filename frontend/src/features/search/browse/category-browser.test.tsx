@@ -20,6 +20,7 @@ import {
   buildBrowseTree,
   flattenCategories,
 } from "./category-tree";
+import { isAdvancedCategory } from "../filters/availability";
 
 const catalog = catalogJson as unknown as Catalog;
 const lateIndex = lateIndexJson as unknown as PresetIndex;
@@ -44,12 +45,15 @@ function renderBrowser(overrides: Partial<CategoryBrowserProps> = {}) {
 }
 
 describe("buildBrowseTree", () => {
-  it("groups the preset index by category type without losing categories", () => {
+  it("groups the preset index by category type without losing visible categories", () => {
     const tree = buildBrowseTree(catalog, lateIndex);
     const types = tree.map((group) => group.type);
+    const visible = lateIndex.categories.filter(
+      (category) => !isAdvancedCategory(category.id),
+    );
 
     expect(new Set(types).size).toBe(types.length);
-    expect(flattenCategories(tree)).toHaveLength(lateIndex.categories.length);
+    expect(flattenCategories(tree)).toHaveLength(visible.length);
 
     const rows = buildBrowseRows(tree, {
       expanded: new Set(),
@@ -57,9 +61,52 @@ describe("buildBrowseTree", () => {
       context: "late",
     });
     expect(rows.filter((row) => row.kind === "category")).toHaveLength(
-      lateIndex.categories.length,
+      visible.length,
     );
     expect(rows.some((row) => row.kind === "body")).toBe(false);
+  });
+
+  it("hides advanced families by default and restores them for advanced search", () => {
+    const hiddenIds = [
+      "misc/objects",
+      "other/objects",
+      "inscriptions/implants",
+      "inscriptions/infusions",
+      "inscriptions/runes",
+      "inscriptions/taints",
+    ];
+    const indexWithOther: PresetIndex = {
+      ...lateIndex,
+      categories: [
+        ...lateIndex.categories,
+        {
+          id: "other/objects",
+          name: "object powers",
+          type: "other",
+          generic: false,
+          talentCount: 1,
+          bundle: "category/other-objects.json",
+        },
+      ],
+    };
+
+    const defaultIds = new Set(
+      flattenCategories(buildBrowseTree(catalog, indexWithOther)).map(
+        (category) => category.id,
+      ),
+    );
+    for (const id of hiddenIds) {
+      expect(defaultIds.has(id)).toBe(false);
+    }
+
+    const advancedIds = new Set(
+      flattenCategories(
+        buildBrowseTree(catalog, indexWithOther, { includeAdvanced: true }),
+      ).map((category) => category.id),
+    );
+    for (const id of hiddenIds) {
+      expect(advancedIds.has(id)).toBe(true);
+    }
   });
 });
 
@@ -159,5 +206,22 @@ describe("CategoryBrowser", () => {
     expect(screen.getByTestId("browse-source-spell/fire")).toHaveTextContent(
       "Class",
     );
+  });
+
+  it("labels race/parasite without changing the source badge wording", () => {
+    renderBrowser({ viewportHeight: 100_000 });
+
+    expect(screen.getByTestId("browse-category-race/parasite")).toHaveTextContent(
+      "omnomnom",
+    );
+    expect(screen.getByTestId("browse-source-race/parasite")).toHaveTextContent(
+      "Optional · trainer",
+    );
+    expect(screen.getByTestId("browse-source-corruption/hexes")).toHaveTextContent(
+      /quest/i,
+    );
+    expect(
+      screen.queryByTestId("browse-category-row-misc/objects"),
+    ).not.toBeInTheDocument();
   });
 });

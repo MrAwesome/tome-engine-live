@@ -14,6 +14,12 @@ import type {
   PresetIndex,
   SourceKind,
 } from "../../../lib/types";
+import {
+  displayCategoryName,
+  isSearchCategoryVisible,
+  isSearchTalentVisible,
+  type VisibilityOptions,
+} from "../filters/availability";
 
 export const ICON_PREVIEW_COUNT = 4;
 export const TYPE_ROW_HEIGHT = 44;
@@ -133,10 +139,10 @@ function talentIcons(
   catalogTalentsById: Map<string, Catalog["talents"][number]>,
   catalogTalentsByCategory: Map<string, Catalog["talents"]>,
   talentIds: string[] | undefined,
+  options: VisibilityOptions,
 ): BrowseIcon[] {
-  const ordered = talentIds && talentIds.length > 0
-    ? talentIds
-    : (catalogTalentsByCategory.get(categoryId) ?? []).map((talent) => talent.id);
+  const ordered = (talentIds ?? (catalogTalentsByCategory.get(categoryId) ?? []).map((talent) => talent.id))
+    .filter((id) => isSearchTalentVisible({ id, categoryId }, options));
 
   return ordered
     .slice(0, ICON_PREVIEW_COUNT)
@@ -153,9 +159,14 @@ function talentIcons(
 /**
  * Group the preset index by category type, enriching each entry with catalog
  * metadata. Categories without catalog metadata still render: the index is the
- * source of truth for the available set.
+ * source of truth for the visible set. Advanced-only families are skipped unless
+ * the caller opts in.
  */
-export function buildBrowseTree(catalog: Catalog, index: PresetIndex): BrowseTypeGroup[] {
+export function buildBrowseTree(
+  catalog: Catalog,
+  index: PresetIndex,
+  options: VisibilityOptions = {},
+): BrowseTypeGroup[] {
   const catalogCategories = new Map(
     catalog.categories.map((category) => [category.id, category]),
   );
@@ -176,19 +187,33 @@ export function buildBrowseTree(catalog: Catalog, index: PresetIndex): BrowseTyp
   const groups = new Map<string, BrowseCategory[]>();
 
   for (const entry of index.categories) {
+    if (!isSearchCategoryVisible(entry.id, options)) continue;
+
     const meta = catalogCategories.get(entry.id);
     const type = entry.type || meta?.type || "other";
+    const hiddenTalents = (meta?.talentIds ?? []).filter(
+      (id) => !isSearchTalentVisible({ id, categoryId: entry.id }, options),
+    ).length;
     const category: BrowseCategory = {
       id: entry.id,
-      name: entry.name || meta?.name || entry.id,
+      name: displayCategoryName(entry.id, entry.name || meta?.name || entry.id),
       type,
       generic: entry.generic || meta?.generic || false,
       description: meta?.description ?? "",
-      talentCount: entry.talentCount ?? meta?.talentIds.length ?? 0,
+      talentCount: Math.max(
+        0,
+        (entry.talentCount ?? meta?.talentIds.length ?? 0) - hiddenTalents,
+      ),
       sourceKinds: meta?.sourceKinds ?? [],
       commonMasteries: meta?.commonMasteries ?? [1.0],
       minLevel: meta?.min_lev,
-      icons: talentIcons(entry.id, catalogTalentsById, catalogTalentsByCategory, meta?.talentIds),
+      icons: talentIcons(
+        entry.id,
+        catalogTalentsById,
+        catalogTalentsByCategory,
+        meta?.talentIds,
+        options,
+      ),
     };
 
     const bucket = groups.get(type);
