@@ -1,6 +1,7 @@
 # Builder task board
 
-Status: active; Wave 0 and Wave 1 done, Wave 2 in progress.
+Status: active; Wave 0 and Wave 1 done, Wave 2 in progress; Wave 4 (UX feedback
+pass) planned and dispatchable.
 
 This is the dispatch surface for parallel subagents. The authoritative
 interfaces live in [`builder-contract.md`](builder-contract.md); the product
@@ -690,6 +691,327 @@ are integrated; that avoids measuring performance of a moving target.
 - Status: done 2026-11-29. Updated `README.md`, `AGENTS.md`, and
   `docs/README.md`; builder routes, frontend commands, E2E, and legacy fallback
   are documented. Kept `frontend-legacy/` as the fallback after `frontend/dist`.
+
+---
+
+# Wave 4 — UX feedback pass
+
+Status: planned. Maps to the item IDs in `/tmp/opencode/builder-ui-feedback.md`
+(rev 7). Wave 5 holds **P1**/**P1a** (presets editable), **P2** (advanced-display
+descriptions), and the backlog items; do not start those here.
+
+Order: T4.1, T4.2, T4.3, T4.4, T4.5, T4.6, T4.7, T4.14 in parallel; then T4.8;
+then T4.9, T4.10, T4.11, T4.12 in parallel; T4.15 after T4.12 + T4.14; T4.13
+after T4.4 + T4.9; T4.16 last.
+
+## T4.1 — Chrome cleanup, character dropdown, reset labels
+
+- Feedback: N1–N6, V2, V3, C1–C3
+- Size: M
+- Depends: —
+- Parallel: no (integration; shared shell)
+- Write: `frontend/src/app/shell.tsx`, `frontend/src/components/preset-selector.tsx`,
+  `frontend/src/components/character-chip.tsx`,
+  `frontend/src/app/screens/character.tsx`, `frontend/src/styles/shell.css`,
+  `frontend/src/styles/screens.css`, `frontend/src/app/shell.test.tsx`
+- Read: contract §characterdoc; `rg -n 'export' frontend/src/app/builder-state.tsx`
+- Do not read: `frontend/src/features/**`, backend services
+- Output: one `Character:` dropdown with `Presets` / `Imported` / `Created`
+  groups and a lightning-bolt marker on presets; no `Manage` button; no
+  `Undo last change`; no `character-screen__links` row; human-readable snapshot
+  text instead of `1.7.6:56056ea6:f3abda70`; category actions behind a 3-dot menu
+  with `Reset to preset` / `Reset to saved` / `Reset to vault` per character
+  kind, `Reset to saved` disabled when no saved doc exists; delete explanatory
+  sub-headers above controls
+- Accept: `npm test -- --run`; `npm run build`
+- Context: M; shared-file handoff required
+
+## T4.2 — Character rename
+
+- Feedback: C4
+- Size: S
+- Depends: —
+- Parallel: yes
+- Write: `frontend/src/features/character/saved/saved-characters.tsx`,
+  `saved-characters.css`, `saved-characters.test.tsx`,
+  `frontend/src/db/characters.ts`, `frontend/src/db/characters.test.ts`
+- Read: contract §characterdoc `CharacterSummary`; `rg -n 'export' frontend/src/db/index.ts`
+- Do not read: app shell, search, backend
+- Output: pencil affordance per character row plus inline rename on the Character
+  page; persistence updates `CharacterDoc.name`, the IndexedDB summary, and
+  `updatedAt`; empty/duplicate names rejected with a test
+- Accept: `npm test -- --run`
+- Context: S
+
+## T4.3 — Talents tab trims
+
+- Feedback: T1, T2, T3
+- Size: M
+- Depends: —
+- Parallel: yes
+- Write: `frontend/src/features/talents/talents-tab.tsx`,
+  `frontend/src/features/talents/talents-tab.test.tsx`,
+  `frontend/src/features/talents/talents.css`
+- Read: contract §catalog; `rg -n 'unknown|granted|detail' frontend/src/features/talents -g '!*.test.*'`
+- Do not read: app shell, backend
+- Output: drop the `hide unknown` / `show unknown` toggle and always render the
+  categories known to the character with no locked concept; delete the `Granted`
+  tab, `GrantedPanel`, and `GrantedView` plumbing; the `Details` tab renders the
+  same description component the search panel uses (single import from
+  `frontend/src/features/search/detail` is the one allowed cross-feature import)
+- Accept: `npm test -- --run`; `npm run build`
+- Context: M
+
+## T4.4 — Talent box menu, icons, file:/// guard
+
+- Feedback: M1, I5, E1, E1a
+- Size: M
+- Depends: —
+- Parallel: yes
+- Write: `frontend/src/features/search/detail/talent-detail-panel.tsx`,
+  `talent-detail-panel.test.tsx`, `detail.css`, a new
+  `frontend/src/features/search/detail/context-menu.tsx`,
+  `frontend/src/features/search/results/results-list.tsx`,
+  `results-list.test.tsx`, `results.css`
+- Read: contract §catalog talent `image`; `rg -n 'file:///' frontend/src`
+- Do not read: `frontend/src/app/**`, backend
+- Output: all talent-box actions move behind a 3-dot menu containing the edit
+  actions plus `Copy Deep Link`; no inline action buttons; talent and prodigy
+  icons render from `/images/talents/<image>`; locate and remove the `file:///`
+  reference if it lives in these files, otherwise report the exact path in the
+  handoff and leave it alone; add a test asserting no file under `frontend/src`
+  contains `file:///`
+- Accept: `npm test -- --run`; `npm run build`
+- Context: M
+
+## T4.5 — Antimagic eligibility fixes
+
+- Feedback: A1, A2, A3
+- Size: S
+- Depends: —
+- Parallel: yes
+- Write: `frontend/src/features/actions/eligibility.ts`,
+  `frontend/src/features/actions/permanent-actions.test.tsx`,
+  `frontend/src/features/actions/permanent-actions.tsx`
+- Read: contract §characterdoc `antimagic`/`antimagic_adept`;
+  `rg -n 'arcaneKnowledgeCategoryIds|Brotherhood' frontend/src/features/actions`
+- Do not read: search, talents, backend
+- Output: known arcane **categories** no longer block or cause an "unlearn"
+  message; the non-existent "Antimagic Brotherhood" wording is gone everywhere
+  in this feature; the Antimagic Adept action is hidden unless
+  `doc.antimagic` is set. Update tests to the new rules.
+- Accept: `npm test -- --run`
+- Context: S
+
+## T4.6 — Drop the stat soft-cap warning
+
+- Feedback: W1
+- Size: S
+- Depends: —
+- Parallel: yes
+- Write: `frontend/src/features/sheet/helpers.ts`,
+  `frontend/src/features/sheet/helpers.test.ts`,
+  `frontend/src/features/sheet/general-panel.tsx`,
+  `frontend/src/features/sheet/sheet-tab.test.tsx`
+- Read: `rg -n 'soft cap|statSoftCapWarning' frontend/src/features/sheet`
+- Do not read: other features, backend
+- Output: remove `statSoftCapWarning` and its UI copy; keep the 1–100 hard bound
+  and clamping unchanged; delete or rewrite the tests that assert the warning
+- Accept: `npm test -- --run`
+- Context: S
+
+## T4.7 — Strip colour markup from generated names
+
+- Feedback: T4 (data half)
+- Size: S
+- Depends: —
+- Parallel: yes
+- Write: `backend/scan_prodigies.py`, `backend/fixtures/catalog.json`,
+  `frontend/fixtures/catalog.json`
+- Read: `rg -n 'name' backend/scan_prodigies.py`;
+  `backend/tools/validate_fixtures.py`
+- Do not read: runtime rendering code, frontend features
+- Output: generated catalog names carry no `#...#` markup (6 prodigies are
+  affected today); fixture regeneration is scripted, never hand-edited; both
+  fixture copies stay byte-identical
+- Accept: `python3 backend/tools/validate_fixtures.py --check`;
+  `rg -c '#[A-Z_]+#' backend/fixtures/catalog.json` returns 0
+- Context: S
+
+## T4.8 — Evolution gating and internal-talent list
+
+- Feedback: D1, S7 support data
+- Size: M
+- Depends: T4.7 (fixture conflict)
+- Parallel: no
+- Write: `backend/scan_categories.py`, `backend/data/optional_categories.json`,
+  `backend/fixtures/catalog.json`, `frontend/fixtures/catalog.json`,
+  a new `backend/data/internal_talents.json`, `backend/test_scan_categories.py`
+- Read: contract §catalog; `docs/character-model.md` §birth;
+  `rg -n 'evolution' backend/scan_categories.py backend/data`
+- Do not read: frontend features, runtime renderers
+- Output: class-evolution categories are gated to their own class (Sun Paladin
+  evolutions only for Sun Paladin), derived from engine birth/evolution data with
+  a curated allowlist for the cases the scan cannot prove; optional sources stay
+  truthful (`spell/storm` no longer offered as a Wyrmic quest option); emit
+  `internal_talents.json` listing every catalog id whose display name does not
+  resolve (249 today) so the frontend can filter without engine access
+- Accept: `python3 backend/tools/validate_fixtures.py --check`;
+  `python3 -m unittest backend.test_scan_categories -v`
+- Context: M
+
+## T4.9 — Search scope filtering and source labels
+
+- Feedback: S7, D2, D3
+- Size: M
+- Depends: T4.8
+- Parallel: yes
+- Write: `frontend/src/features/search/filters/availability.ts`,
+  `availability.test.ts`, `frontend/src/features/search/browse/category-tree.ts`,
+  `category-browser.test.tsx`, `frontend/src/features/talents/model.ts`,
+  `frontend/src/features/talents/talents-tab.test.tsx`
+- Read: contract §catalog; `backend/data/internal_talents.json`
+- Do not read: app screens, backend generators
+- Output: hide the `misc/objects`, `other/objects`, and `inscriptions/*` families
+  and every id in `internal_talents.json` from search and availability; keep them
+  available to a future advanced-search toggle; label `race/parasite` as
+  `omnomnom` via a display override instead of a new source kind; quest gating
+  keeps the plain `quest` wording
+- Accept: `npm test -- --run`
+- Context: M
+
+## T4.10 — Vault doll layers
+
+- Feedback: I2 (parse half)
+- Size: M
+- Depends: —
+- Parallel: yes
+- Write: `backend/vault.py`, `backend/test_vault.py`,
+  `backend/fixtures/vault-example.json`
+- Read: `rg -n 'charsheet|chardoll|sections' backend/vault.py`;
+  contract §vault
+- Do not read: frontend features, image tooling
+- Output: parse `div.chardoll` image stacks into an ordered `icon_layers` list of
+  local paths (`/images/gfx-tome/...`, `/images/gfx-ashes/...`, other DLC
+  prefixes as found), leaving `player`/`derived` untouched; update the example
+  fixture through the normal regeneration path, not by hand
+- Accept: `python3 -m unittest backend.test_vault -v`;
+  `python3 backend/tools/validate_fixtures.py --check`
+- Context: M
+
+## T4.11 — Vault import interaction
+
+- Feedback: I1, I3, I4
+- Size: M
+- Depends: T4.10 (payload shape)
+- Parallel: yes
+- Write: `frontend/src/features/character/import/character-import.tsx`,
+  `character-import.css`, `character-import.test.tsx`,
+  `frontend/src/features/character/import/loaders.ts`,
+  `frontend/src/features/character/import/types.ts`
+- Read: contract §vault; `rg -n 'export' frontend/src/features/character/import`
+- Do not read: app shell, db layer, backend
+- Output: a single input accepting either a vault URL or a username; the whole
+  vault row is the import affordance with hover/active/focus states (no small
+  per-row Import button); the character name links to the vault page; the row
+  renders the doll layers from `/images/...` stacked exactly like the vault
+- Accept: `npm test -- --run`; `npm run build`
+- Context: M
+
+## T4.12 — Local image sync pipeline
+
+- Feedback: I2 (infrastructure half)
+- Size: M
+- Depends: —
+- Parallel: yes
+- Write: `scripts/sync-images.py`, `.gitignore`
+- Read: `AGENTS.md` §Run; the `_64`/`ascii_` naming under
+  `game/modules/tome/data/gfx/shockbolt/player`
+- Do not read: frontend features, backend renderers
+- Output: copy talent icons (`gfx/talents/*.png` → `frontend/public/images/talents/`),
+  class icons and the attachment/doll image sets used by `birth_dolls.json`
+  (`class-icons/` under `frontend/public/images/`), and the player layer trees for the base game plus every detected DLC into a
+  gitignored `frontend/public/images/`, preserving the `/images/gfx-tome/...`,
+  `/images/gfx-ashes/...` layout the vault uses; `--check` mode reports missing
+  files without copying; re-runs are idempotent; no engine needed at runtime
+  once `dist` is built
+- Accept: `python3 scripts/sync-images.py --check` after a sync;
+  `npm run build`; `dist/images/talents/` non-empty
+- Context: M
+
+## T4.13 — Search split view and deep links
+
+- Feedback: S3, S4, S5, S6
+- Size: L
+- Depends: T4.4, T4.9
+- Parallel: no (integration; router + screen)
+- Write: `frontend/src/app/router.tsx`, `frontend/src/app/screens/search.tsx`,
+  `frontend/src/app/router.test.ts` (create if absent)
+- Read: contract §routing if present; `rg -n 'parseHash|navigate' frontend/src/app/router.tsx`
+- Do not read: feature internals beyond exported props
+- Output: `#/talent/<id>` and `#/search/category/<path>` resolve and update the
+  hash on every selection; a talent opens inside its category, scrolled to the
+  right entry; desktop and wide tablet keep results beside the detail, mobile
+  shows one pane and browser back restores the previous result list and scroll
+  position client-side
+- Accept: `npm test -- --run`; `npm run build`
+- Context: L; split router from layout if the diff grows
+
+## T4.14 — Birth doll data for created characters
+
+- Feedback: I2b
+- Size: L
+- Depends: —
+- Parallel: yes
+- Write: `backend/scan_dolls.py`, `backend/data/birth_dolls.json`,
+  `backend/test_scan_dolls.py`
+- Read: `game/modules/tome/dialogs/Birther.lua` (`moddable_attachement_spots`,
+  `attachement_spots`, class icon paths near line 60),
+  `game/modules/tome/data/birth/races/*.lua` (`moddable_attachement_spots`,
+  `moddable_attachement_spots_sexless`),
+  `game/modules/tome/data/gfx/shockbolt/attachements.lua` (`dolls.*` tables)
+- Do not read: frontend, vault, image tooling
+- Output: `birth_dolls.json` giving, per race/subrace, the base doll image set and
+  sexless flag, and per class the class icon slug; plus the attachment image names
+  the Birther stacks for a fresh character (confirm first what the Birther actually
+  draws — a Skirmisher should come out with shield and sling). Deterministic;
+  regenerated by script only
+- Accept: `python3 -m unittest backend.test_scan_dolls -v` (two runs byte-identical)
+- Context: L; split the Birther probe from serialization if needed
+
+## T4.15 — Created-character avatar
+
+- Feedback: I2b
+- Size: M
+- Depends: T4.12, T4.14
+- Parallel: yes
+- Write: `frontend/src/features/character/avatar/avatar.tsx`,
+  `frontend/src/features/character/avatar/avatar.css`,
+  `frontend/src/features/character/avatar/avatar.test.tsx`
+- Read: `backend/data/birth_dolls.json`; contract §catalog race/class ids
+- Do not read: app shell, vault import, backend generators
+- Output: a stacked-image avatar component that takes a race/subrace and class and
+  renders the Birther-style combination from `/images/...` with the correct order
+  and fallbacks; report the one-line wiring change the integration owner must make
+  in `frontend/src/components/character-chip.tsx` rather than editing it
+- Accept: `npm test -- --run`; `npm run build`
+- Context: M
+
+## T4.16 — Wave 4 QA gate
+
+- Feedback: S2, plus regression cover for the wave
+- Size: M
+- Depends: T4.1–T4.15
+- Parallel: no
+- Write: `frontend/e2e/wave4.spec.ts`, `docs/builder-perf.md`
+- Read: `frontend/e2e/` existing specs; `docs/builder-perf.md` budgets
+- Do not read: feature source
+- Output: mocked e2e covering deep-linked talent, category deep link, split vs
+  mobile layout, filtered internal talents absent from results, rename flow, vault
+  doll rendering, and the created-character avatar; record request counts against
+  the existing budgets
+- Accept: `npm test -- --run`; `npm run test:e2e`; `npm run build`
+- Context: M
 
 ---
 

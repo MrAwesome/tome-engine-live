@@ -3,7 +3,9 @@
 Status: active.
 
 This is the detailed playbook. The selectable OpenCode primary agent that
-points here lives at `.opencode/agents/builder-orchestrator.md`.
+points here lives at `.opencode/agents/builder-orchestrator.md`. Generic
+context-hygiene and delegation rules live in
+[`orchestrator-guidelines.md`](orchestrator-guidelines.md); read that once too.
 
 You are the primary agent for the character-builder work. You do not implement
 feature tasks yourself. You freeze the contract, dispatch one task per child
