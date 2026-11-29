@@ -1,0 +1,309 @@
+{
+  "prodigies": {
+    "T_ADEPT": {
+      "grantedCategories": [],
+      "grantedTalents": []
+    },
+    "T_AETHER_PERMEATION": {
+      "grantedCategories": [],
+      "grantedTalents": []
+    },
+    "T_ARCANE_AMPLIFICATION_DRONE": {
+      "grantedCategories": [],
+      "grantedTalents": []
+    },
+    "T_ARCANE_MIGHT": {
+      "grantedCategories": [],
+      "grantedTalents": []
+    },
+    "T_ARMOUR_OF_SHADOWS": {
+      "grantedCategories": [],
+      "grantedTalents": []
+    },
+    "T_AUTOMATED_REFLEX_SYSTEM": {
+      "grantedCategories": [],
+      "grantedTalents": []
+    },
+    "T_AVATAR_OF_A_DISTANT_SUN": {
+      "grantedCategories": [],
+      "grantedTalents": [
+        "T_GRAVITIC_EFFULGENCE"
+      ]
+    },
+    "T_BLIGHTED_SUMMONING": {
+      "grantedCategories": [],
+      "grantedTalents": []
+    },
+    "T_BLOODSPRING": {
+      "grantedCategories": [],
+      "grantedTalents": []
+    },
+    "T_CAUTERIZE": {
+      "grantedCategories": [],
+      "grantedTalents": []
+    },
+    "T_CORRUPTED_SHELL": {
+      "grantedCategories": [],
+      "grantedTalents": []
+    },
+    "T_CRAFTY_HANDS": {
+      "grantedCategories": [],
+      "grantedTalents": []
+    },
+    "T_DRACONIC_BODY": {
+      "grantedCategories": [],
+      "grantedTalents": []
+    },
+    "T_DRACONIC_WILL": {
+      "grantedCategories": [],
+      "grantedTalents": []
+    },
+    "T_ELEMENTAL_SURGE": {
+      "grantedCategories": [],
+      "grantedTalents": []
+    },
+    "T_ENDLESS_WOES": {
+      "grantedCategories": [],
+      "grantedTalents": []
+    },
+    "T_ETERNAL_GUARD": {
+      "grantedCategories": [],
+      "grantedTalents": []
+    },
+    "T_ETHEREAL_FORM": {
+      "grantedCategories": [],
+      "grantedTalents": []
+    },
+    "T_EYE_OF_THE_TIGER": {
+      "grantedCategories": [],
+      "grantedTalents": []
+    },
+    "T_FALLEN": {
+      "grantedCategories": [
+        "celestial/dark-sun",
+        "celestial/darkside",
+        "celestial/dirge",
+        "cursed/bloodstained",
+        "cursed/crimson-templar",
+        "cursed/gloom",
+        "cursed/hatred"
+      ],
+      "grantedTalents": [
+        "T_DIRGE_ACOLYTE",
+        "T_SELF_SACRIFICE"
+      ]
+    },
+    "T_FAST_AS_LIGHTNING": {
+      "grantedCategories": [],
+      "grantedTalents": []
+    },
+    "T_FLEXIBLE_COMBAT": {
+      "grantedCategories": [],
+      "grantedTalents": []
+    },
+    "T_FUNGAL_BLOOD": {
+      "grantedCategories": [],
+      "grantedTalents": []
+    },
+    "T_GARKUL_S_REVENGE": {
+      "grantedCategories": [],
+      "grantedTalents": []
+    },
+    "T_GIANT_LEAP": {
+      "grantedCategories": [],
+      "grantedTalents": []
+    },
+    "T_HIDDEN_RESOURCES": {
+      "grantedCategories": [],
+      "grantedTalents": []
+    },
+    "T_HIGH_THAUMATURGIST": {
+      "grantedCategories": [
+        "spell/thaumaturgy"
+      ],
+      "grantedTalents": []
+    },
+    "T_IRRESISTIBLE_SUN": {
+      "grantedCategories": [],
+      "grantedTalents": []
+    },
+    "T_LEGACY_OF_THE_NALOREN": {
+      "grantedCategories": [],
+      "grantedTalents": []
+    },
+    "T_LICH": {
+      "grantedCategories": [
+        "undead/lich"
+      ],
+      "grantedTalents": [
+        "T_NEVERENDING_UNLIFE"
+      ]
+    },
+    "T_LUCKY_DAY": {
+      "grantedCategories": [],
+      "grantedTalents": []
+    },
+    "T_MASSIVE_BLOW": {
+      "grantedCategories": [],
+      "grantedTalents": []
+    },
+    "T_MASTER_OF_DISASTERS": {
+      "grantedCategories": [],
+      "grantedTalents": []
+    },
+    "T_MENTAL_TYRANNY": {
+      "grantedCategories": [],
+      "grantedTalents": []
+    },
+    "T_METEORIC_CRASH": {
+      "grantedCategories": [],
+      "grantedTalents": []
+    },
+    "T_MYSTICAL_CUNNING": {
+      "grantedCategories": [],
+      "grantedTalents": []
+    },
+    "T_NEVER_STOP_RUNNING": {
+      "grantedCategories": [],
+      "grantedTalents": []
+    },
+    "T_NO_FATIGUE": {
+      "grantedCategories": [],
+      "grantedTalents": []
+    },
+    "T_PAIN_ENHANCEMENT_SYSTEM": {
+      "grantedCategories": [],
+      "grantedTalents": []
+    },
+    "T_RAKSHOR_CUNNING": {
+      "grantedCategories": [
+        "undead/ghoul",
+        "undead/skeleton"
+      ],
+      "grantedTalents": [
+        "T_BONE_ARMOUR",
+        "T_GHOUL",
+        "T_GHOULISH_LEAP",
+        "T_GNAW",
+        "T_RESILIENT_BONES",
+        "T_RETCH",
+        "T_SKELETON",
+        "T_SKELETON_REASSEMBLE"
+      ]
+    },
+    "T_RANGE_AMPLIFICATION_DEVICE": {
+      "grantedCategories": [],
+      "grantedTalents": []
+    },
+    "T_REVISIONIST_HISTORY": {
+      "grantedCategories": [],
+      "grantedTalents": [
+        "T_REVISIONIST_HISTORY_BACK"
+      ]
+    },
+    "T_ROLL_WITH_IT": {
+      "grantedCategories": [],
+      "grantedTalents": []
+    },
+    "T_SECRETS_OF_TELOS": {
+      "grantedCategories": [],
+      "grantedTalents": []
+    },
+    "T_SPECTRAL_SHIELD": {
+      "grantedCategories": [],
+      "grantedTalents": []
+    },
+    "T_SPELL_FEEDBACK": {
+      "grantedCategories": [],
+      "grantedTalents": []
+    },
+    "T_SPINE_OF_THE_WORLD": {
+      "grantedCategories": [],
+      "grantedTalents": []
+    },
+    "T_STEAMROLLER": {
+      "grantedCategories": [],
+      "grantedTalents": []
+    },
+    "T_SUBCUTANEOUS_METALLISATION": {
+      "grantedCategories": [],
+      "grantedTalents": []
+    },
+    "T_SUPERPOWER": {
+      "grantedCategories": [],
+      "grantedTalents": []
+    },
+    "T_SWIFT_HANDS": {
+      "grantedCategories": [],
+      "grantedTalents": []
+    },
+    "T_TECHNOMANCER": {
+      "grantedCategories": [
+        "spell/galvanic-technomancy",
+        "spell/occult-technomancy",
+        "spell/terrene-technomancy",
+        "steamtech/chemistry",
+        "steamtech/physics"
+      ],
+      "grantedTalents": [
+        "T_ELECTRICITY",
+        "T_MECHANICAL",
+        "T_SMITH"
+      ]
+    },
+    "T_TEMPORAL_FORM": {
+      "grantedCategories": [],
+      "grantedTalents": [
+        "T_ANOMALY_FLAWED_DESIGN",
+        "T_ANOMALY_GRAVITY_PULL",
+        "T_ANOMALY_REARRANGE",
+        "T_ANOMALY_TEMPORAL_STORM",
+        "T_ANOMALY_WORMHOLE"
+      ]
+    },
+    "T_THROUGH_THE_CROWD": {
+      "grantedCategories": [],
+      "grantedTalents": []
+    },
+    "T_TITAN_S_SMASH": {
+      "grantedCategories": [],
+      "grantedTalents": []
+    },
+    "T_TRICKS_OF_THE_TRADE": {
+      "grantedCategories": [
+        "cunning/scoundrel",
+        "cunning/stealth"
+      ],
+      "grantedTalents": []
+    },
+    "T_TRICKY_DEFENSES": {
+      "grantedCategories": [],
+      "grantedTalents": []
+    },
+    "T_UNBREAKABLE_WILL": {
+      "grantedCategories": [],
+      "grantedTalents": []
+    },
+    "T_VITAL_SHOT": {
+      "grantedCategories": [],
+      "grantedTalents": []
+    },
+    "T_WINDBLADE": {
+      "grantedCategories": [],
+      "grantedTalents": []
+    },
+    "T_WINDTOUCHED_SPEED": {
+      "grantedCategories": [],
+      "grantedTalents": []
+    },
+    "T_WORLDLY_KNOWLEDGE": {
+      "grantedCategories": [],
+      "grantedTalents": []
+    }
+  },
+  "schema": 1,
+  "warnings": [
+    "T_BLIGHTED_SUMMONING: skipped 25 learnTalent call(s) targeting other actors (who)",
+    "T_THROUGH_THE_CROWD: skipped 1 learnTalent call(s) targeting other actors (actor)"
+  ]
+}
