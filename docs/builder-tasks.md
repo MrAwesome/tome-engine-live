@@ -561,6 +561,8 @@ are integrated; that avoids measuring performance of a moving target.
   data, privacy note
 - Accept: unit test for persistence/defaults; no layout shift on save
 - Context: S
+- Status: done 2026-11-29 (116 frontend tests; versioned local settings and
+  options form; merged)
 
 ## T2.12 — Character-mode search filters and availability
 
