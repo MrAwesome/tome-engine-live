@@ -64,5 +64,6 @@ npm run build              # typecheck + production bundle
 
 The Playwright suite mocks builder responses, so it does not need the Python
 worker. It covers preset browsing, Adept switching, talent click-through,
-cached-category use during a backend outage, options feedback, and the mobile
-layout.
+preset-switch refresh of the open detail, cached-category use during a backend
+outage, options feedback, and the mobile layout (12 tests across desktop and
+360x640).

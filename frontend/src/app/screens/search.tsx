@@ -204,34 +204,57 @@ export function SearchScreen() {
       );
   }, [fuzzyIndex, query, availability]);
 
-  const openTalent = async (hit: SearchHit) => {
+  const openTalent = (hit: SearchHit) => {
     setSelected(hit);
+    setDetail(null);
+    setDetailError(null);
+  };
+
+  useEffect(() => {
+    if (!selected || !catalog) return undefined;
+    let cancelled = false;
     setDetailLoading(true);
     setDetailError(null);
-    try {
-      const preset = await loadPresetDetail(
-        loadPresetCategory,
-        presetContext,
-        catalog,
-        hit,
-      );
-      if (preset) setDetail(preset);
-      if (character.doc && snapshot) {
-        const characterDetail = await loadCharacterDetail(
+
+    void (async () => {
+      try {
+        const preset = await loadPresetDetail(
+          loadPresetCategory,
+          presetContext,
           catalog,
-          character.doc,
-          snapshot,
-          hit,
+          selected,
         );
-        if (characterDetail) setDetail(characterDetail);
+        if (cancelled) return;
+        if (preset) setDetail(preset);
+        if (character.doc && snapshot) {
+          const characterDetail = await loadCharacterDetail(
+            catalog,
+            character.doc,
+            snapshot,
+            selected,
+          );
+          if (cancelled) return;
+          if (characterDetail) setDetail(characterDetail);
+        }
+        if (!preset && !character.doc) setDetailError("No description available.");
+      } catch {
+        if (!cancelled) setDetailError("Could not load this description.");
+      } finally {
+        if (!cancelled) setDetailLoading(false);
       }
-      if (!preset && !character.doc) setDetailError("No description available.");
-    } catch {
-      setDetailError("Could not load this description.");
-    } finally {
-      setDetailLoading(false);
-    }
-  };
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    selected,
+    presetContext,
+    catalog,
+    character.doc,
+    snapshot,
+    loadPresetCategory,
+  ]);
 
   useEffect(() => {
     const [kind, rawId] = location.segments;
@@ -243,7 +266,7 @@ export function SearchScreen() {
       (entry) => entry.id === talent.categoryId,
     );
     setQuery(talent.name);
-    void openTalent({
+    openTalent({
       kind: "talent",
       id: talent.id,
       label: talent.name,
@@ -352,7 +375,7 @@ export function SearchScreen() {
                   );
                   if (!category || !talent) return;
                   setQuery(talent.name);
-                  void openTalent({
+                  openTalent({
                     kind: "talent",
                     id: talent.id,
                     label: talent.name,

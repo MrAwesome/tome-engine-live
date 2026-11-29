@@ -36,6 +36,15 @@ test("clicking a search result renders the preset talent description", async ({
   ).toBeVisible();
 });
 
+test("switching preset refreshes the open talent description", async ({ page }) => {
+  await page.goto("/");
+  await page.getByLabel("Find a talent or category").fill("T_FIREFLASH");
+  await page.getByRole("button", { name: /T_FIREFLASH/ }).first().click();
+  await expect(page.getByLabel("Talent description")).toContainText("140.45");
+  await page.locator("#preset-select").selectOption("late");
+  await expect(page.getByLabel("Talent description")).toContainText("999.99");
+});
+
 test("cached preset categories survive a backend outage", async ({ page }) => {
   await page.goto("/");
   await page.getByLabel("Find a talent or category").fill("T_FIREFLASH");

@@ -42,9 +42,23 @@ export async function mockBuilderApi(page: Page): Promise<void> {
   });
 
   await page.route("**/builder/presets/*/category/*.json*", async (route) => {
-    const slug = route.request().url().match(/category\/([^/?]+)\.json/)?.[1];
+    const url = route.request().url();
+    const context = url.match(/presets\/([^/]+)\//)?.[1] ?? "early";
+    const slug = url.match(/category\/([^/?]+)\.json/)?.[1];
     if (slug === "spell-fire") {
-      await route.fulfill({ json: spellFire });
+      const document = JSON.parse(JSON.stringify(spellFire)) as {
+        talents: Array<{ id: string; description: string }>;
+      };
+      if (context.startsWith("late")) {
+        const talent = document.talents.find((entry) => entry.id === "T_FIREFLASH");
+        if (talent) {
+          talent.description = talent.description.replace(
+            /doing [0-9.]+ fire damage/,
+            "doing 999.99 fire damage",
+          );
+        }
+      }
+      await route.fulfill({ json: document });
       return;
     }
     await route.fulfill({

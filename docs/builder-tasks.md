@@ -656,7 +656,7 @@ are integrated; that avoids measuring performance of a moving target.
   mode works from cache; icon audit recorded in `docs/builder-perf.md`
 - Context: L
 - Status: done 2026-11-29. Added `frontend/playwright.config.ts`, five mocked
-  flows run on desktop and mobile (10 tests), a global toast host wired to
+  flows run on desktop and mobile (12 tests), a global toast host wired to
   settings/save/import actions, and `docs/builder-perf.md`. Unit suite: 232
   tests. Deferred: persistent preset cache across a full reload and a service
   worker; cached in-session browsing during a backend outage is covered.
