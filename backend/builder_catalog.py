@@ -211,15 +211,20 @@ def _validate_optional_categories(raw: Any) -> tuple[Mapping[str, Any], ...]:
         if source not in SOURCE_KIND_ORDER:
             raise CatalogDataError(f"{where}.source is not a contract SourceKind")
         campaigns = [campaign for campaign in _string_array(entry.get("campaigns"), f"{where}.campaigns") if campaign in CAMPAIGNS]
-        result.append(
-            {
-                "id": _require_string(entry.get("id"), f"{where}.id"),
-                "name": _require_string(entry.get("name"), f"{where}.name"),
-                "source": source,
-                "campaigns": campaigns,
-                "description": _require_string(entry.get("description"), f"{where}.description"),
-            }
-        )
+        item = {
+            "id": _require_string(entry.get("id"), f"{where}.id"),
+            "name": _require_string(entry.get("name"), f"{where}.name"),
+            "source": source,
+            "campaigns": campaigns,
+            "description": _require_string(entry.get("description"), f"{where}.description"),
+        }
+        # Class-evolution categories name the birth descriptor that enables
+        # them; the client hides them from every other class.
+        if entry.get("eligibility") is not None:
+            item["eligibility"] = _require_string(
+                entry.get("eligibility"), f"{where}.eligibility"
+            )
+        result.append(item)
     return tuple(result)
 
 
@@ -504,6 +509,8 @@ def merge_catalog(
             "campaigns": list(entry["campaigns"]),
             "description": entry["description"],
         }
+        if entry.get("eligibility") is not None:
+            item["eligibility"] = entry["eligibility"]
         optional_categories.append(item)
 
     for category_id, category in category_by_id.items():

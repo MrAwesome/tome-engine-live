@@ -15,6 +15,7 @@
         "Maj'Eyal"
       ],
       "description": "Celestial combat techniques inspired by the dark places that are not empty.",
+      "eligibility": "Sun Paladin",
       "id": "celestial/dark-sun",
       "name": "Dark Sun",
       "source": "optional-prodigy"
@@ -24,6 +25,7 @@
         "Maj'Eyal"
       ],
       "description": "Signature magics of the Fallen.  The sun shines for the guilty and the innocent alike.",
+      "eligibility": "Sun Paladin",
       "id": "celestial/darkside",
       "name": "Darkside",
       "source": "optional-prodigy"
@@ -33,6 +35,7 @@
         "Maj'Eyal"
       ],
       "description": "Sing of death and damnation.",
+      "eligibility": "Sun Paladin",
       "id": "celestial/dirge",
       "name": "Dirges",
       "source": "optional-prodigy"
@@ -114,6 +117,7 @@
         "Maj'Eyal"
       ],
       "description": "You, like your weapons, are tainted forever.",
+      "eligibility": "Sun Paladin",
       "id": "cursed/bloodstained",
       "name": "Bloodstained",
       "source": "optional-prodigy"
@@ -123,6 +127,7 @@
         "Maj'Eyal"
       ],
       "description": "Blood is power. Let the rivers run red.",
+      "eligibility": "Sun Paladin",
       "id": "cursed/crimson-templar",
       "name": "Crimson Templar",
       "source": "optional-prodigy"
@@ -141,6 +146,7 @@
         "Maj'Eyal"
       ],
       "description": "All those in your sight must share your despair.",
+      "eligibility": "Sun Paladin",
       "id": "cursed/gloom",
       "name": "gloom",
       "source": "optional-prodigy"
@@ -150,6 +156,7 @@
         "Maj'Eyal"
       ],
       "description": "All the things in this dark world are contemptible.  Let yourself hate them and find the power therein.",
+      "eligibility": "Sun Paladin",
       "id": "cursed/hatred",
       "name": "Hatred",
       "source": "optional-prodigy"
@@ -222,6 +229,7 @@
         "Orcs"
       ],
       "description": "Combine the power of steamtech and arcane forces to destroy your foes with fire and lightning.",
+      "eligibility": "Archmage",
       "id": "spell/galvanic-technomancy",
       "name": "galvanic technomancy",
       "source": "optional-prodigy"
@@ -231,6 +239,7 @@
         "Orcs"
       ],
       "description": "Combine the power of steamtech and arcane forces to destroy your foes with arcane and time.",
+      "eligibility": "Archmage",
       "id": "spell/occult-technomancy",
       "name": "occult technomancy",
       "source": "optional-prodigy"
@@ -255,18 +264,10 @@
     },
     {
       "campaigns": [
-        "Maj'Eyal"
-      ],
-      "description": "Harness the power of the storm to incinerate your foes.",
-      "id": "spell/storm",
-      "name": "storm",
-      "source": "optional-quest"
-    },
-    {
-      "campaigns": [
         "Orcs"
       ],
       "description": "Combine the power of steamtech and arcane forces to destroy your foes with earth and water.",
+      "eligibility": "Archmage",
       "id": "spell/terrene-technomancy",
       "name": "terrene technomancy",
       "source": "optional-prodigy"
@@ -276,6 +277,7 @@
         "Maj'Eyal"
       ],
       "description": "The pinacle of spellcasting.",
+      "eligibility": "Archmage",
       "id": "spell/thaumaturgy",
       "name": "thaumaturgy",
       "source": "optional-prodigy"
@@ -303,6 +305,7 @@
         "Orcs"
       ],
       "description": "Learn the chemistry side of steamtech.",
+      "eligibility": "Archmage",
       "id": "steamtech/chemistry",
       "name": "chemistry",
       "source": "optional-prodigy"
@@ -312,6 +315,7 @@
         "Orcs"
       ],
       "description": "Learn the mechanical side of steamtech.",
+      "eligibility": "Archmage",
       "id": "steamtech/physics",
       "name": "physics",
       "source": "optional-prodigy"
@@ -359,6 +363,7 @@
         "Maj'Eyal"
       ],
       "description": "Liches innate abilities.",
+      "eligibility": "Lich",
       "id": "undead/lich",
       "name": "lich",
       "source": "optional-prodigy"
@@ -419,5 +424,8 @@
       "source": "optional-trainer"
     }
   ],
-  "schema": 1
+  "schema": 1,
+  "warnings": [
+    "ignored class-guarded grant: spell/storm in game/modules/tome/data/quests/lightning-overload.lua"
+  ]
 }
