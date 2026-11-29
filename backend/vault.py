@@ -31,7 +31,7 @@ from http import HTTPStatus
 from pathlib import Path
 from typing import Callable, Iterable
 from urllib.error import HTTPError, URLError
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 from urllib.request import (
     HTTPRedirectHandler,
     HTTPSHandler,
@@ -414,6 +414,8 @@ class VaultSheet:
     undead: bool | None = None
     antimagic_adept: bool | None = None
     base: dict = field(default_factory=dict)
+    # Local image paths from ``div.chardoll``, back-to-front.
+    icon_layers: list[str] = field(default_factory=list)
 
     def to_talent_request(self) -> dict:
         """Return the part of a talent request this parser can populate."""
@@ -457,6 +459,7 @@ class VaultSheet:
             "base": self.base,
             "talents": self.talents,
             "talent_categories": self.talent_categories,
+            "icon_layers": self.icon_layers,
             "warnings": self.warnings,
         }
 
@@ -757,6 +760,26 @@ def _damage_key(text: str) -> str | None:
     return _DAMAGE_ALIASES.get(_label(text))
 
 
+def _local_image_path(raw: str) -> str | None:
+    """Return a vetted local ``/images/...`` path for a doll layer."""
+    value = raw.strip()
+    if not value:
+        return None
+    parts = urlsplit(value)
+    if parts.scheme or parts.netloc:
+        if parts.hostname is None or parts.hostname.casefold() != TE4_HOST:
+            return None
+        if parts.scheme.casefold() not in ("http", "https"):
+            return None
+    path = parts.path
+    decoded = unquote(path)
+    if not decoded.startswith("/images/"):
+        return None
+    if any(segment in (".", "..") for segment in decoded.split("/")):
+        return None
+    return path
+
+
 class _SheetParser(HTMLParser):
     """Extract the ``div.charsheet`` heading/table pairs from a vault page."""
 
@@ -781,6 +804,8 @@ class _SheetParser(HTMLParser):
         self._title_parts: list[str] | None = None
         self._title_depth = 0
         self._title_link_depth = 0
+        self.icon_layers: list[str] = []
+        self._chardoll_depth = 0
 
     def handle_starttag(self, tag: str, attrs) -> None:  # noqa: ANN001
         tag = tag.casefold()
@@ -798,10 +823,19 @@ class _SheetParser(HTMLParser):
 
         if tag == "div":
             classes = attr_map.get("class", "").split()
+            if self._chardoll_depth:
+                self._chardoll_depth += 1
+            elif "chardoll" in classes:
+                self._chardoll_depth = 1
             if "charsheet" in classes:
                 self._heading = ""
                 self._heading_parts = None
                 self._table_depth = 0
+
+        if tag == "img" and self._chardoll_depth:
+            layer = _local_image_path(attr_map.get("src", ""))
+            if layer is not None:
+                self.icon_layers.append(layer)
 
         if tag == "h4":
             self._heading_parts = []
@@ -853,6 +887,8 @@ class _SheetParser(HTMLParser):
                     self._title_parts = None
                     self._title_depth = 0
                     self._title_link_depth = 0
+        if tag == "div" and self._chardoll_depth:
+            self._chardoll_depth -= 1
         if tag == "h4" and self._heading_parts is not None:
             self._heading = _text(self._heading_parts)
             self._heading_parts = None
@@ -1467,6 +1503,7 @@ def parse_vault_html(html_text: str, *, url: str = "") -> VaultSheet:
         undead=undead,
         antimagic_adept=antimagic_adept,
         base=base,
+        icon_layers=parser.icon_layers,
     )
 
 

@@ -26,6 +26,22 @@ SAMPLE_HTML = """
 <html><body>
 <div id="title-container"><h2>Debuffy the level 13 Doomelf Wyrmic by
 <a href="/users/gleesus">Gleesus</a></h2></div>
+<div class="chardoll">
+<img src="/images/gfx-tome/shockbolt/player/elf_female/base_shadow_01.png" />
+<img src="/images/gfx-tome/shockbolt/player/elf_female/cloak_behind_07.png" />
+<img src="/images/gfx-ashes/shockbolt/player/elf_female/demonic_01.png" />
+<img src="/images/gfx-tome/shockbolt/player/elf_female/feet_06.png" />
+<img src="/images/gfx-tome/shockbolt/player/elf_female/lower_body_16.png" />
+<img src="/images/gfx-tome/shockbolt/player/elf_female/upper_body_25.png" />
+<img src="/images/gfx-tome/shockbolt/player/elf_female/cloak_shoulder_07.png" />
+<img src="/images/gfx-tome/shockbolt/player/elf_female/hair_shalore_03.png" />
+<img src="/images/gfx-tome/shockbolt/player/elf_female/head_03.png" />
+<img src="/images/gfx-ashes/shockbolt/player/elf_female/horns_01.png" />
+<img src="/images/gfx-tome/shockbolt/player/elf_female/hands_02.png" />
+<img src="/images/gfx-tome/shockbolt/player/elf_female/shotbag_02.png" />
+<img src="/images/gfx-tome/shockbolt/player/elf_female/right_hand_02_02.png" />
+<img src="/images/gfx-tome/shockbolt/player/elf_female/left_hand_10_01.png" />
+</div>
 <div class="charsheet">
 <h4>Character</h4>
 <table>
@@ -315,6 +331,52 @@ class VaultParserTests(unittest.TestCase):
             },
         )
 
+    def test_chardoll_layers_preserve_vault_order_and_dlc_prefixes(self):
+        self.assertEqual(
+            self.sheet.icon_layers,
+            [
+                "/images/gfx-tome/shockbolt/player/elf_female/base_shadow_01.png",
+                "/images/gfx-tome/shockbolt/player/elf_female/cloak_behind_07.png",
+                "/images/gfx-ashes/shockbolt/player/elf_female/demonic_01.png",
+                "/images/gfx-tome/shockbolt/player/elf_female/feet_06.png",
+                "/images/gfx-tome/shockbolt/player/elf_female/lower_body_16.png",
+                "/images/gfx-tome/shockbolt/player/elf_female/upper_body_25.png",
+                "/images/gfx-tome/shockbolt/player/elf_female/cloak_shoulder_07.png",
+                "/images/gfx-tome/shockbolt/player/elf_female/hair_shalore_03.png",
+                "/images/gfx-tome/shockbolt/player/elf_female/head_03.png",
+                "/images/gfx-ashes/shockbolt/player/elf_female/horns_01.png",
+                "/images/gfx-tome/shockbolt/player/elf_female/hands_02.png",
+                "/images/gfx-tome/shockbolt/player/elf_female/shotbag_02.png",
+                "/images/gfx-tome/shockbolt/player/elf_female/right_hand_02_02.png",
+                "/images/gfx-tome/shockbolt/player/elf_female/left_hand_10_01.png",
+            ],
+        )
+
+    def test_chardoll_keeps_only_safe_local_images(self):
+        sheet = vault.parse_vault_html(
+            """
+            <div class="chardoll">
+            <img src="/images/gfx-orcs/shockbolt/player/orc_male/base_01.png" />
+            <img src="https://te4.org/images/gfx-cults/shockbolt/player/human_male/base_01.png" />
+            <img src="https://example.com/images/gfx-tome/nope.png" />
+            <img src="data:image/png;base64,nope" />
+            <img src="/images/../secret.png" />
+            <img src="/images/%2e%2e/secret.png" />
+            <img src="/not-images/gfx-tome/nope.png" />
+            </div>
+            <div class="charsheet"><h4>Character</h4><table>
+            <tr><td>Race</td><td>Orc</td></tr>
+            </table></div>
+            """
+        )
+        self.assertEqual(
+            sheet.icon_layers,
+            [
+                "/images/gfx-orcs/shockbolt/player/orc_male/base_01.png",
+                "/images/gfx-cults/shockbolt/player/human_male/base_01.png",
+            ],
+        )
+
     def test_stats_resources_and_speeds(self):
         self.assertEqual(
             self.sheet.player["stats"],
@@ -536,6 +598,10 @@ class VaultResponseTests(unittest.TestCase):
         self.assertEqual(response["character"]["race"], "Doomelf")
         self.assertEqual(response["player"]["level"], 13)
         self.assertEqual(response["derived"]["spellpower"], 22)
+        self.assertEqual(
+            response["icon_layers"][2],
+            "/images/gfx-ashes/shockbolt/player/elf_female/demonic_01.png",
+        )
         self.assertEqual(response["talents"][0]["name"], "Fire Breath")
         self.assertEqual(
             response["talent_categories"][0]["name"],
