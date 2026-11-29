@@ -31,7 +31,6 @@ export {
   poolValue,
   resourceRows,
   resolvedDerived,
-  statSoftCapWarning,
   statSoftCaps,
   statValue,
 } from "./helpers";
