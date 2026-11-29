@@ -1,6 +1,6 @@
 # Character builder: implementation plan
 
-Status: draft for review. Not committed.
+Status: active; Wave 0 implementation started.
 
 This document consolidates the earlier discussion notes and the answered
 question list; there is no separate step-2 file. Interface contract:

@@ -1,0 +1,79 @@
+/* Design tokens for the builder. Feature cards consume these, never raw hex. */
+
+:root {
+  color-scheme: dark;
+
+  /* Surfaces */
+  --color-bg: #0d1015;
+  --color-bg-raised: #141a22;
+  --color-bg-sunken: #090b0f;
+  --color-surface: #1a222c;
+  --color-surface-hover: #222d39;
+  --color-border: #2c3948;
+  --color-border-strong: #3d4f63;
+
+  /* Text */
+  --color-text: #e6ecf3;
+  --color-text-muted: #9fb0c2;
+  --color-text-faint: #6f8195;
+
+  /* Accents (kept close to ToME's own palette) */
+  --color-accent: #e8c26a;
+  --color-accent-strong: #f4d98f;
+  --color-accent-contrast: #221a06;
+  --color-link: #7fc4ff;
+  --color-danger: #ff7d7d;
+  --color-success: #7fd4a0;
+  --color-warning: #f0b45f;
+
+  /* Talent point colours, mirrors the renderer's 1-5 spans */
+  --color-point-1: #8fb8ff;
+  --color-point-2: #8fe0a1;
+  --color-point-3: #f0d27f;
+  --color-point-4: #f0a46a;
+  --color-point-5: #ef8f8f;
+
+  /* Spacing scale */
+  --space-0: 0;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+
+  /* Radius */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-pill: 999px;
+
+  /* Type scale */
+  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.5rem;
+  --text-2xl: 2rem;
+  --leading-tight: 1.2;
+  --leading-normal: 1.5;
+  --leading-loose: 1.7;
+
+  /* Focus */
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 2px;
+  --focus-ring-color: var(--color-accent-strong);
+
+  /* Elevation */
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 40%);
+  --shadow-md: 0 4px 16px rgb(0 0 0 / 45%);
+  --shadow-lg: 0 12px 40px rgb(0 0 0 / 55%);
+
+  /* Layout */
+  --header-height: 3.5rem;
+  --content-max: 96rem;
+}

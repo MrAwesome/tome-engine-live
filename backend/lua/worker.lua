@@ -24,8 +24,46 @@ local function reply(res)
     io.stdout:flush()
 end
 
-local function fail(message)
-    reply({ ok = false, error = tostring(message) })
+local function fail(message, code)
+    local res = { ok = false, error = tostring(message) }
+    if code then res.code = code end
+    reply(res)
+end
+
+-- Builder operations live in optional modules so this file stays the shared
+-- dispatch surface.  A missing module (or one without a handler yet) answers
+-- `not_implemented` and the worker keeps serving.
+local BUILDER_MODULES = {
+    builder_snapshot = 'builder_state',
+    builder_catalog = 'builder_catalog',
+    builder_random = 'builder_random',
+    builder_presets = 'builder_presets',
+}
+
+local function run_builder(op, req)
+    local module_name = BUILDER_MODULES[op]
+    local loaded, mod = pcall(require, module_name)
+    if not loaded then
+        fail(("builder module '%s' is not available yet"):format(module_name), 'not_implemented')
+        return
+    end
+
+    local handler = type(mod) == 'table' and (mod.handle or mod[op]) or nil
+    if type(handler) ~= 'function' then
+        fail(("%s does not implement %s yet"):format(module_name, op), 'not_implemented')
+        return
+    end
+
+    local ok, result = pcall(handler, req)
+    if not ok then
+        fail(result, 'render_error')
+    elseif type(result) ~= 'table' then
+        fail(("%s returned no result"):format(module_name), 'render_error')
+    elseif result.ok ~= nil then
+        reply(result)
+    else
+        reply({ ok = true, result = result })
+    end
 end
 
 for line in io.stdin:lines() do
@@ -71,8 +109,10 @@ for line in io.stdin:lines() do
                 reply({ ok = true, categories = descriptions.categories() })
             elseif op == 'stats' then
                 reply({ ok = true, stats = descriptions.stats() })
+            elseif BUILDER_MODULES[op] then
+                run_builder(op, req)
             else
-                fail('unknown op: ' .. tostring(op))
+                fail('unknown op: ' .. tostring(op), 'not_implemented')
             end
         end
     end

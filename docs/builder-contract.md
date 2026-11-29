@@ -1,6 +1,6 @@
 # Builder contract
 
-Status: draft for Wave 0 review; freeze after T0.1. Not committed.
+Status: frozen after T0.1 (2026-11-29).
 
 This is the authoritative interface between the builder frontend, the Python
 API, the Lua snapshot worker, and the generated fixtures. It exists so a
@@ -444,3 +444,42 @@ Required generated fixtures:
 
 Fixtures must be regenerated when the engine/DLC set changes. Frontend agents
 must be able to run without ToME by using these fixtures.
+
+### Validator
+
+```sh
+python3 backend/tools/validate_fixtures.py --check
+```
+
+The validator is stdlib-only and scans `backend/fixtures/` and
+`frontend/fixtures/` for `*.json` files (dotfiles such as `.gitkeep` are
+ignored). Filenames select the schema:
+
+| Filename pattern | Schema |
+| --- | --- |
+| `catalog.json`, `catalog-*.json` | §Catalog |
+| `snapshot.json`, `snapshot-*.json` | §Snapshot |
+| `preset-*-category*.json` | §Preset bundles `PresetCategory` |
+| `preset-*.json` (no `category`) | §Preset bundles `PresetIndex` |
+| `random-character*.json` | §Random character (object or array) |
+| `vault-*.json` | §Vault additions (full `/vault` response) |
+| `character-*.json` | §CharacterDoc |
+
+Exit-code contract:
+
+- `0` — every recognised fixture validates; no fixtures present also passes.
+- `1` — at least one fixture is invalid. Each failure prints one line:
+  `file:json-path: message` (for example
+  `catalog.json:$.engine.version: missing required string`).
+- `2` — bad command line or a `--dir` directory that does not exist.
+
+Filenames with no registered schema print `warn: file:$: unknown fixture
+name` and do not fail the run, so new fixtures can land before their schema
+does. Add a schema to `backend/tools/validate_fixtures.py` in the same task
+that introduces a new fixture name.
+
+## Change log
+
+- **2026-11-29 (T0.1)** — contract frozen. No shape changes were needed for
+  Wave 0/1. Added the §Fixtures validator subsection and the exit-code
+  contract; added `backend/fixtures/` and `frontend/fixtures/` placeholders.

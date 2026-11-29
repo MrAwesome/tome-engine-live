@@ -1,6 +1,6 @@
 # Builder task board
 
-Status: draft for review. Not committed.
+Status: active; T0.1–T0.2 done, T0.3 next.
 
 This is the dispatch surface for parallel subagents. The authoritative
 interfaces live in [`builder-contract.md`](builder-contract.md); the product
@@ -116,6 +116,7 @@ are integrated; that avoids measuring performance of a moving target.
   mode; placeholder fixtures
 - Accept: `python3 backend/tools/validate_fixtures.py --check` exits 0
 - Context: large; run once, then never re-read
+- Status: done 2026-11-29 (integration owner)
 
 ## T0.2 — Build skeleton and shared frontend libs
 
@@ -146,6 +147,7 @@ are integrated; that avoids measuring performance of a moving target.
   `curl localhost:8000/` serves the built `frontend/dist` index; unknown op
   returns a clean error
 - Context: large; shared-file handoff required
+- Status: done 2026-11-29 (integration owner)
 
 ## T0.3 — Snapshot replay spike
 

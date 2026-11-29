@@ -1,6 +1,6 @@
 # Builder orchestrator playbook (OpenCode V2)
 
-Status: draft for review. Not committed.
+Status: active.
 
 This is the detailed playbook. The selectable OpenCode primary agent that
 points here lives at `.opencode/agents/builder-orchestrator.md`.

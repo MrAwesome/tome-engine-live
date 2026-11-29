@@ -33,9 +33,12 @@ from vault import VaultError, load_vault
 BACKEND_DIR = Path(__file__).resolve().parent
 LUA_DIR = BACKEND_DIR / "lua"
 RUNTIME_DIR = BACKEND_DIR / ".runtime"
-FRONTEND_DIR = Path(
-    os.environ.get("FRONTEND_DIR", str(BACKEND_DIR.parent / "frontend"))
+FRONTEND_DIST_DIR = Path(
+    os.environ.get("FRONTEND_DIR", str(BACKEND_DIR.parent / "frontend" / "dist"))
 ).expanduser().resolve()
+FRONTEND_LEGACY_DIR = (BACKEND_DIR.parent / "frontend-legacy").resolve()
+# Backwards-compatible name for the configured primary static root.
+FRONTEND_DIR = FRONTEND_DIST_DIR
 
 STATIC_MIME_TYPES = {
     ".css": "text/css; charset=utf-8",
@@ -61,6 +64,16 @@ MAX_QUERY_LENGTH = 100
 MAX_LIST_LIMIT = 1000
 MAX_LIST_OFFSET = 1_000_000
 MAX_WORKER_LINE_BYTES = 16 * 1024 * 1024
+
+
+def static_root() -> Path | None:
+    """Serve the built builder UI, else the legacy UI, else nothing."""
+    if FRONTEND_DIR.is_dir():
+        return FRONTEND_DIR
+    if FRONTEND_LEGACY_DIR.is_dir():
+        return FRONTEND_LEGACY_DIR
+    return None
+
 
 DAMAGE_TYPES = {
     "PHYSICAL", "ARCANE", "FIRE", "COLD", "LIGHTNING", "ACID",
@@ -790,9 +803,14 @@ class ApiHandler(BaseHTTPRequestHandler):
             raise RequestError(f"invalid JSON body: {exc}") from exc
         return _as_mapping(payload, "request body")
 
-    def serve_static(self, path: str) -> bool:
-        """Serve a file from ``frontend/`` without allowing path traversal."""
-        if not FRONTEND_DIR.is_dir():
+    def serve_static(self, path: str, *, spa_fallback: bool = False) -> bool:
+        """Serve a file from the built UI, falling back to ``frontend-legacy/``.
+
+        ``spa_fallback`` serves ``index.html`` for extensionless paths so hash
+        routes and future path routes still boot the app.
+        """
+        root = static_root()
+        if root is None:
             return False
 
         relative = "index.html" if path == "/" else unquote(path.lstrip("/"))
@@ -800,15 +818,19 @@ class ApiHandler(BaseHTTPRequestHandler):
             relative = "index.html"
 
         try:
-            candidate = (FRONTEND_DIR / relative).resolve()
-            candidate.relative_to(FRONTEND_DIR)
+            candidate = (root / relative).resolve()
+            candidate.relative_to(root)
         except (OSError, ValueError):
             return False
 
         if candidate.is_dir():
             candidate = candidate / "index.html"
         if not candidate.is_file():
-            return False
+            if not spa_fallback or Path(relative).suffix:
+                return False
+            candidate = root / "index.html"
+            if not candidate.is_file():
+                return False
 
         content_type = STATIC_MIME_TYPES.get(candidate.suffix.lower())
         if not content_type:
@@ -829,7 +851,14 @@ class ApiHandler(BaseHTTPRequestHandler):
         path = parsed.path.rstrip("/") or "/"
 
         try:
-            if path == "/vault":
+            if path == "/builder" or path.startswith("/builder/"):
+                # Builder routes are integration-owner owned; handlers land per
+                # task card, so unimplemented paths use the contract 404 shape.
+                self.send_json(
+                    HTTPStatus.NOT_FOUND,
+                    {"error": "not found", "code": "not_found"},
+                )
+            elif path == "/vault":
                 sheet = load_vault(_vault_url_from_body(self.read_json_body()))
                 self.send_json(HTTPStatus.OK, _vault_response(sheet))
             elif path == "/talents":
@@ -872,6 +901,15 @@ class ApiHandler(BaseHTTPRequestHandler):
         query = parse_qs(parsed.query)
 
         try:
+            if path == "/builder" or path.startswith("/builder/"):
+                # Builder route dispatch entry; feature handlers are not wired
+                # yet, so every /builder/* request gets the contract 404.
+                self.send_json(
+                    HTTPStatus.NOT_FOUND,
+                    {"error": "not found", "code": "not_found"},
+                )
+                return
+
             static_paths = {
                 "/index.html",
                 "/app.js",
@@ -988,6 +1026,8 @@ class ApiHandler(BaseHTTPRequestHandler):
                 else:
                     self.send_json(HTTPStatus.OK, response["talent"])
             else:
+                if self.serve_static(path, spa_fallback=True):
+                    return
                 self.send_json(HTTPStatus.NOT_FOUND, {"error": "not found"})
         except VaultError as exc:
             self.send_json(exc.status, {"error": str(exc)})
