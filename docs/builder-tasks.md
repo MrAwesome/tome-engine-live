@@ -533,6 +533,8 @@ are integrated; that avoids measuring performance of a moving target.
   character-mode cost, granted-talent links
 - Accept: point totals match snapshot; Christmas +1; ring slot independent
 - Context: M
+- Status: done 2026-11-29 (110 frontend tests; snapshot and estimate views;
+  merged)
 
 ## T2.10 — Permanent actions dialog
 
