@@ -1,0 +1,209 @@
+/* Character create screen (T2.6). Tokens live in styles/tokens.css. */
+
+.character-create {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+  padding: var(--space-4);
+  background: var(--color-bg-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.character-create__header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.character-create__title {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+
+.character-create__lead {
+  max-width: 60ch;
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.character-create__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.character-create__group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-3);
+  margin: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.character-create__legend {
+  padding: 0 var(--space-1);
+  color: var(--color-text-faint);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.character-create__choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.character-create__choice {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--tap-target);
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-bg-sunken);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.character-create__choice:has(input:focus-visible) {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.character-create__choice:has(input:checked) {
+  background: var(--color-surface);
+  border-color: var(--color-accent);
+}
+
+.character-create__preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  background: var(--color-bg-sunken);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+}
+
+.character-create__preview-name {
+  margin: 0;
+  color: var(--color-accent-strong);
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+
+.character-create__preview-line {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.character-create__rolls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.character-create__button,
+.character-create__submit {
+  min-height: var(--tap-target);
+  padding: var(--space-2) var(--space-4);
+  color: var(--color-text);
+  font: inherit;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.character-create__submit {
+  color: var(--color-accent-contrast);
+  font-weight: 600;
+  background: var(--color-accent);
+  border-color: var(--color-accent-strong);
+}
+
+.character-create__button:focus-visible,
+.character-create__submit:focus-visible,
+.character-create__input:focus-visible,
+.character-create__select:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.character-create__button:disabled,
+.character-create__submit:disabled {
+  cursor: progress;
+  opacity: 0.6;
+}
+
+.character-create__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 12rem;
+  flex: 1 1 12rem;
+}
+
+.character-create__label {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.character-create__input,
+.character-create__select {
+  min-height: var(--tap-target);
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-text);
+  font: inherit;
+  background: var(--color-bg-sunken);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+}
+
+.character-create__submit-row {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.character-create__status {
+  min-height: 1.5em;
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.character-create__status[data-tone="success"] {
+  color: var(--color-success);
+}
+
+.character-create__status[data-tone="error"] {
+  color: var(--color-danger);
+}
+
+@media (max-width: 40rem) {
+  .character-create {
+    padding: var(--space-3);
+  }
+
+  .character-create__field {
+    flex-basis: 100%;
+  }
+
+  .character-create__submit-row {
+    justify-content: stretch;
+  }
+
+  .character-create__submit {
+    width: 100%;
+  }
+}
