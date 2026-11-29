@@ -127,4 +127,105 @@ describe("SavedCharacters", () => {
       screen.queryByRole("button", { name: "Reset to vault for Fresh Hero" }),
     ).not.toBeInTheDocument();
   });
+
+  it("renames a character inline from the pencil affordance", async () => {
+    const list = vi
+      .fn<() => Promise<CharacterSummary[]>>()
+      .mockResolvedValueOnce([summary()])
+      .mockResolvedValueOnce([
+        summary({
+          name: "Vault Champion",
+          updatedAt: "2026-11-29T12:45:00.000Z",
+        }),
+      ]);
+    const rename = vi
+      .fn<(id: string, name: string) => Promise<unknown>>()
+      .mockResolvedValue(undefined);
+
+    render(<SavedCharacters list={list} rename={rename} />);
+
+    await screen.findByText("Vault Hero");
+    fireEvent.click(
+      screen.getByRole("button", { name: "Rename Vault Hero" }),
+    );
+
+    const field = screen.getByRole("textbox", { name: "Rename Vault Hero" });
+    fireEvent.change(field, { target: { value: "Vault Champion" } });
+    fireEvent.click(
+      screen.getByRole("button", { name: "Save name for Vault Hero" }),
+    );
+
+    await waitFor(() =>
+      expect(rename).toHaveBeenCalledWith("vault-hero", "Vault Champion"),
+    );
+    expect(await screen.findByText("Vault Champion")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("textbox", { name: "Rename Vault Hero" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("rejects an empty name before persisting it", async () => {
+    const list = vi
+      .fn<() => Promise<CharacterSummary[]>>()
+      .mockResolvedValue([summary()]);
+    const rename = vi
+      .fn<(id: string, name: string) => Promise<unknown>>()
+      .mockResolvedValue(undefined);
+
+    render(<SavedCharacters list={list} rename={rename} />);
+
+    await screen.findByText("Vault Hero");
+    fireEvent.click(
+      screen.getByRole("button", { name: "Rename Vault Hero" }),
+    );
+    fireEvent.change(
+      screen.getByRole("textbox", { name: "Rename Vault Hero" }),
+      {
+        target: { value: "   " },
+      },
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: "Save name for Vault Hero" }),
+    );
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Enter a character name.",
+    );
+    expect(rename).not.toHaveBeenCalled();
+  });
+
+  it("rejects another character's name before persisting it", async () => {
+    const other = summary({
+      id: "other-hero",
+      name: "Other Hero",
+      updatedAt: "2026-11-29T12:10:00.000Z",
+    });
+    const list = vi
+      .fn<() => Promise<CharacterSummary[]>>()
+      .mockResolvedValue([summary(), other]);
+    const rename = vi
+      .fn<(id: string, name: string) => Promise<unknown>>()
+      .mockResolvedValue(undefined);
+
+    render(<SavedCharacters list={list} rename={rename} />);
+
+    await screen.findByText("Other Hero");
+    fireEvent.click(
+      screen.getByRole("button", { name: "Rename Other Hero" }),
+    );
+    fireEvent.change(
+      screen.getByRole("textbox", { name: "Rename Other Hero" }),
+      {
+        target: { value: "vault hero" },
+      },
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: "Save name for Other Hero" }),
+    );
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      'A character named "vault hero" already exists.',
+    );
+    expect(rename).not.toHaveBeenCalled();
+  });
 });

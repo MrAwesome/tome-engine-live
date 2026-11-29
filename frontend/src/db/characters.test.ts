@@ -9,6 +9,7 @@ import {
   duplicateCharacter,
   listCharacters,
   loadCharacter,
+  renameCharacter,
   saveCharacter,
 } from "./characters";
 import { CharacterDatabase } from "./database";
@@ -183,5 +184,60 @@ describe("saved characters", () => {
     await expect(
       duplicateCharacter("uuid-missing", { database: db }),
     ).rejects.toThrow("character not found: uuid-missing");
+  });
+
+  it("renames the document, listing summary, and updatedAt", async () => {
+    const source = makeDoc(
+      "uuid-rename",
+      "Before",
+      "2026-11-29T12:05:00.000Z",
+      [{ op: "set_level", level: 9 }],
+    );
+    await saveCharacter(source, { database: db });
+
+    const renamed = await renameCharacter("uuid-rename", "  After  ", {
+      database: db,
+      now: "2026-11-29T12:45:00.000Z",
+    });
+
+    expect(renamed.name).toBe("After");
+    expect(renamed.updatedAt).toBe("2026-11-29T12:45:00.000Z");
+
+    const loaded = await loadCharacter("uuid-rename", { database: db });
+    expect(loaded?.name).toBe("After");
+    expect(loaded?.doc.name).toBe("After");
+    expect(loaded?.doc.meta.updatedAt).toBe("2026-11-29T12:45:00.000Z");
+    expect(loaded?.doc.meta.createdAt).toBe(CREATED_AT);
+    expect(loaded?.doc.ops).toEqual(source.ops);
+
+    const [summaryRow] = await listCharacters({ database: db });
+    expect(summaryRow).toMatchObject({
+      id: "uuid-rename",
+      name: "After",
+      updatedAt: "2026-11-29T12:45:00.000Z",
+    });
+  });
+
+  it("rejects blank and duplicate names without persisting a rename", async () => {
+    await saveCharacter(
+      makeDoc("uuid-alpha", "Alpha", "2026-11-29T12:05:00.000Z"),
+      { database: db },
+    );
+    await saveCharacter(
+      makeDoc("uuid-beta", "Beta", "2026-11-29T12:10:00.000Z"),
+      { database: db },
+    );
+
+    await expect(
+      renameCharacter("uuid-beta", "   ", { database: db }),
+    ).rejects.toThrow("Character name cannot be empty.");
+    await expect(
+      renameCharacter("uuid-beta", "alpha", { database: db }),
+    ).rejects.toThrow('A character named "alpha" already exists.');
+
+    const loaded = await loadCharacter("uuid-beta", { database: db });
+    expect(loaded?.name).toBe("Beta");
+    expect(loaded?.doc.name).toBe("Beta");
+    expect(loaded?.doc.meta.updatedAt).toBe("2026-11-29T12:10:00.000Z");
   });
 });

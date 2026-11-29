@@ -7,13 +7,21 @@
  * `saved-actions.ts`, which applies the result through the T2.2 store.
  */
 
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type FormEvent,
+} from "react";
 
 import {
   deleteCharacter,
   duplicateCharacter,
   listCharacters,
   loadCharacter,
+  renameCharacter,
   type CharacterRecord,
   type CharacterSummary,
 } from "../../../db/index";
@@ -24,6 +32,8 @@ const defaultLoad = (id: string) => loadCharacter(id);
 const defaultRemove = (id: string) => deleteCharacter(id);
 const defaultDuplicate = (id: string, options?: { name?: string }) =>
   duplicateCharacter(id, options);
+const defaultRename = (id: string, name: string) =>
+  renameCharacter(id, name);
 
 export interface SavedCharactersProps {
   list?: () => Promise<CharacterSummary[]>;
@@ -33,6 +43,7 @@ export interface SavedCharactersProps {
     id: string,
     options?: { name?: string },
   ) => Promise<unknown>;
+  rename?: (id: string, name: string) => Promise<unknown>;
   onOpen?: (record: CharacterRecord) => void | Promise<void>;
   onResetToVault?: (id: string) => void | Promise<unknown>;
   onEndgamify?: (id: string) => void | Promise<unknown>;
@@ -43,6 +54,11 @@ type PendingKind = "delete" | "reset" | "endgamify";
 interface PendingAction {
   kind: PendingKind;
   row: CharacterSummary;
+}
+
+interface RenameDraft {
+  id: string;
+  value: string;
 }
 
 function messageOf(error: unknown): string {
@@ -83,11 +99,15 @@ export function SavedCharacters({
   load = defaultLoad,
   remove = defaultRemove,
   duplicate = defaultDuplicate,
+  rename = defaultRename,
   onOpen,
   onResetToVault,
   onEndgamify,
 }: SavedCharactersProps) {
   const headingId = useId();
+  const renameFieldId = useId();
+  const renameErrorId = useId();
+  const renameInputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef(list ?? defaultList);
   listRef.current = list ?? defaultList;
 
@@ -97,6 +117,9 @@ export function SavedCharacters({
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
   const [pending, setPending] = useState<PendingAction | null>(null);
+  const [renaming, setRenaming] = useState<RenameDraft | null>(null);
+  const [renameError, setRenameError] = useState<string | null>(null);
+  const renamingId = renaming?.id ?? null;
 
   const refresh = useCallback(async (): Promise<void> => {
     setLoading(true);
@@ -115,11 +138,18 @@ export function SavedCharacters({
     void refresh();
   }, [refresh]);
 
+  useEffect(() => {
+    if (!renamingId) return;
+    const input = renameInputRef.current;
+    input?.focus();
+    input?.select();
+  }, [renamingId]);
+
   async function perform(
     key: string,
     action: () => Promise<unknown>,
     message: string,
-  ): Promise<void> {
+  ): Promise<boolean> {
     setBusy(key);
     setError(null);
     setStatus(null);
@@ -128,11 +158,57 @@ export function SavedCharacters({
       setPending(null);
       setStatus(message);
       await refresh();
+      return true;
     } catch (actionError) {
       setError(messageOf(actionError));
+      return false;
     } finally {
       setBusy(null);
     }
+  }
+
+  function startRename(row: CharacterSummary): void {
+    setRenaming({ id: row.id, value: row.name });
+    setRenameError(null);
+  }
+
+  function cancelRename(): void {
+    setRenaming(null);
+    setRenameError(null);
+  }
+
+  function handleRenameSubmit(
+    event: FormEvent<HTMLFormElement>,
+    row: CharacterSummary,
+  ): void {
+    event.preventDefault();
+    if (!renaming) return;
+
+    const nextName = renaming.value.trim();
+    if (!nextName) {
+      setRenameError("Enter a character name.");
+      renameInputRef.current?.focus();
+      return;
+    }
+    const duplicateName = rows.some(
+      (candidate) =>
+        candidate.id !== row.id &&
+        candidate.name.trim().toLowerCase() === nextName.toLowerCase(),
+    );
+    if (duplicateName) {
+      setRenameError(`A character named "${nextName}" already exists.`);
+      renameInputRef.current?.focus();
+      return;
+    }
+
+    setRenameError(null);
+    void perform(
+      `rename:${row.id}`,
+      () => rename(row.id, nextName),
+      `Renamed ${row.name} to ${nextName}.`,
+    ).then((saved) => {
+      if (saved) cancelRename();
+    });
   }
 
   function handleOpen(row: CharacterSummary): void {
@@ -230,10 +306,69 @@ export function SavedCharacters({
         <ul className="saved-characters__list" aria-label="Saved characters">
           {rows.map((row) => {
             const pendingHere = pending?.row.id === row.id ? pending : null;
+            const isRenaming = renamingId === row.id;
             return (
               <li key={row.id} className="saved-characters__entry">
                 <div className="saved-characters__main">
-                  <p className="saved-characters__name">{row.name}</p>
+                  {isRenaming ? (
+                    <form
+                      className="saved-characters__rename"
+                      onSubmit={(event) => handleRenameSubmit(event, row)}
+                    >
+                      <label
+                        className="saved-characters__rename-label"
+                        htmlFor={`${renameFieldId}-${row.id}`}
+                      >
+                        Rename {row.name}
+                      </label>
+                      <input
+                        ref={renameInputRef}
+                        id={`${renameFieldId}-${row.id}`}
+                        type="text"
+                        value={renaming?.value ?? ""}
+                        disabled={disabled}
+                        aria-invalid={renameError ? true : undefined}
+                        aria-describedby={
+                          renameError ? renameErrorId : undefined
+                        }
+                        onChange={(event) =>
+                          setRenaming({
+                            id: row.id,
+                            value: event.currentTarget.value,
+                          })
+                        }
+                        onKeyDown={(event) => {
+                          if (event.key === "Escape") {
+                            event.preventDefault();
+                            cancelRename();
+                          }
+                        }}
+                      />
+                      <div className="saved-characters__rename-actions">
+                        <button type="submit" disabled={disabled}>
+                          Save name for {row.name}
+                        </button>
+                        <button
+                          type="button"
+                          disabled={disabled}
+                          onClick={cancelRename}
+                        >
+                          Cancel rename for {row.name}
+                        </button>
+                      </div>
+                      {renameError ? (
+                        <p
+                          id={renameErrorId}
+                          className="saved-characters__rename-error"
+                          role="alert"
+                        >
+                          {renameError}
+                        </p>
+                      ) : null}
+                    </form>
+                  ) : (
+                    <p className="saved-characters__name">{row.name}</p>
+                  )}
                   <p className="saved-characters__meta">
                     Level {row.level} · {originLabel(row.origin)} · updated{" "}
                     <time dateTime={row.updatedAt}>
@@ -243,6 +378,17 @@ export function SavedCharacters({
                 </div>
 
                 <div className="saved-characters__actions">
+                  <button
+                    type="button"
+                    className="saved-characters__rename-trigger"
+                    aria-label={`Rename ${row.name}`}
+                    aria-expanded={isRenaming}
+                    title={`Rename ${row.name}`}
+                    disabled={disabled}
+                    onClick={() => startRename(row)}
+                  >
+                    <span aria-hidden="true">✎</span>
+                  </button>
                   {onOpen ? (
                     <button
                       type="button"

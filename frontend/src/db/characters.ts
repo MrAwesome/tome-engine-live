@@ -29,6 +29,11 @@ export interface DuplicateCharacterOptions extends DatabaseOptions {
   now?: string;
 }
 
+export interface RenameCharacterOptions extends DatabaseOptions {
+  /** Injectable ISO timestamp for deterministic tests. */
+  now?: string;
+}
+
 /** Build the persisted row from a document without mutating the document. */
 export function characterRecordFromDoc(doc: CharacterDoc): CharacterRecord {
   return {
@@ -101,6 +106,50 @@ export async function listCharacters(
     .reverse()
     .toArray();
   return records.map(validate).map(characterSummaryFromRecord);
+}
+
+/**
+ * Rename one saved character.
+ *
+ * The display name is written to both the document and the listing row, and
+ * `meta.updatedAt` (the row's sort key) is bumped to the rename time. Blank
+ * names and names already used by another saved character are rejected.
+ */
+export async function renameCharacter(
+  id: string,
+  name: string,
+  options: RenameCharacterOptions = {},
+): Promise<CharacterRecord> {
+  const database = options.database ?? getCharacterDatabase();
+  const record = await database.characters.get(id);
+  if (!record) throw new Error(`character not found: ${id}`);
+  validate(record);
+
+  const nextName = name.trim();
+  if (!nextName) throw new Error("Character name cannot be empty.");
+  if (nextName === record.name) return record;
+
+  const clash = await database.characters
+    .filter(
+      (candidate) =>
+        candidate.id !== id &&
+        candidate.name.trim().toLowerCase() === nextName.toLowerCase(),
+    )
+    .first();
+  if (clash) throw new Error(`A character named "${nextName}" already exists.`);
+
+  const now = options.now ?? new Date().toISOString();
+  const renamed: CharacterDoc = {
+    ...record.doc,
+    name: nextName,
+    meta: {
+      ...record.doc.meta,
+      updatedAt: now,
+    },
+  };
+  const next = characterRecordFromDoc(renamed);
+  await database.characters.put(next);
+  return next;
 }
 
 /** Return the full record, or `null` when the UUID does not exist. */

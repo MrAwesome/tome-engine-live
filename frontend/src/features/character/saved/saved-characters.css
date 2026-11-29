@@ -75,6 +75,53 @@
   flex-wrap: wrap;
 }
 
+.saved-characters__rename {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: 100%;
+}
+
+.saved-characters__rename-label {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.saved-characters__rename input {
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-bg-sunken);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.saved-characters__rename input:focus-visible {
+  outline: 2px solid var(--color-accent-strong);
+  outline-offset: 2px;
+}
+
+.saved-characters__rename input[aria-invalid="true"] {
+  border-color: var(--color-danger);
+}
+
+.saved-characters__rename-actions {
+  display: flex;
+  gap: var(--space-1);
+  flex-wrap: wrap;
+}
+
+.saved-characters__rename-error {
+  color: var(--color-danger);
+  font-size: var(--text-xs);
+}
+
+.saved-characters__rename-trigger {
+  min-width: 2.5rem;
+  font-size: var(--text-md);
+}
+
 .saved-characters button {
   padding: var(--space-2) var(--space-3);
   background: var(--color-bg-sunken);
