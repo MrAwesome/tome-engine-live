@@ -62,6 +62,7 @@ and IndexedDB saves; Sheet, Talents, and Prodigies use engine snapshots.
 cd frontend
 npm ci
 npm test -- --run
+npm run test:e2e    # mocked Playwright flows, desktop + mobile
 npm run build       # writes frontend/dist, served by server.py at /
 npm run dev         # optional; Vite proxies /builder, /talents, /vault to :8000
 ```
