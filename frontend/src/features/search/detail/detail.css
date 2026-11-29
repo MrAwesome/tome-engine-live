@@ -1,0 +1,212 @@
+/* Talent detail panel (T2.5). Tokens come from styles/tokens.css. */
+
+.talent-detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-4);
+  background: var(--color-bg-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+}
+
+.talent-detail__header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.talent-detail__eyebrow {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.talent-detail__category {
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--color-accent-strong);
+  font-size: var(--text-sm);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.talent-detail__category:hover {
+  background: none;
+  color: var(--color-accent);
+}
+
+.talent-detail__title {
+  font-size: var(--text-xl);
+}
+
+.talent-detail__id {
+  color: var(--color-text-faint);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.talent-detail__field-label {
+  margin-inline-end: var(--space-1);
+  color: var(--color-text-faint);
+  font-size: var(--text-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.talent-detail__mastery,
+.talent-detail__levels {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.talent-detail__mastery-button,
+.talent-detail__level-button {
+  min-width: var(--tap-target);
+  min-height: var(--tap-target);
+  padding: 0 var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.talent-detail__mastery-button[aria-pressed="true"],
+.talent-detail__level-button[aria-pressed="true"] {
+  background: var(--color-accent);
+  border-color: var(--color-accent-strong);
+  color: var(--color-accent-contrast);
+  font-weight: 600;
+}
+
+.talent-detail__level-button--1 {
+  border-bottom-color: var(--color-point-1);
+}
+
+.talent-detail__level-button--2 {
+  border-bottom-color: var(--color-point-2);
+}
+
+.talent-detail__level-button--3 {
+  border-bottom-color: var(--color-point-3);
+}
+
+.talent-detail__level-button--4 {
+  border-bottom-color: var(--color-point-4);
+}
+
+.talent-detail__level-button--5 {
+  border-bottom-color: var(--color-point-5);
+}
+
+.talent-detail__effective {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.talent-detail__status {
+  color: var(--color-text-muted);
+}
+
+.talent-detail__error {
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-bg-sunken);
+  border: 1px solid var(--color-danger);
+  border-radius: var(--radius-md);
+  color: var(--color-danger);
+}
+
+.talent-detail__description {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  max-width: 60ch;
+  line-height: var(--leading-loose);
+}
+
+.talent-detail__description p {
+  margin: 0;
+}
+
+.talent-detail__description .talent-point {
+  font-weight: 600;
+}
+
+.talent-detail__description .talent-point-1 {
+  color: var(--color-point-1);
+}
+
+.talent-detail__description .talent-point-2 {
+  color: var(--color-point-2);
+}
+
+.talent-detail__description .talent-point-3 {
+  color: var(--color-point-3);
+}
+
+.talent-detail__description .talent-point-4 {
+  color: var(--color-point-4);
+}
+
+.talent-detail__description .talent-point-5 {
+  color: var(--color-point-5);
+}
+
+.talent-detail__empty-description,
+.talent-detail__placeholder {
+  color: var(--color-text-muted);
+}
+
+.talent-detail__point-legend {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.talent-detail__point {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.5rem;
+  min-height: 1.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  font-size: var(--text-xs);
+}
+
+.talent-detail__point--1 {
+  color: var(--color-point-1);
+}
+
+.talent-detail__point--2 {
+  color: var(--color-point-2);
+}
+
+.talent-detail__point--3 {
+  color: var(--color-point-3);
+}
+
+.talent-detail__point--4 {
+  color: var(--color-point-4);
+}
+
+.talent-detail__point--5 {
+  color: var(--color-point-5);
+}
+
+.talent-detail__warnings {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-bg-sunken);
+  border: 1px solid var(--color-warning);
+  border-radius: var(--radius-md);
+  color: var(--color-warning);
+  font-size: var(--text-xs);
+}
+
+.talent-detail__copy {
+  align-self: flex-start;
+  min-height: var(--tap-target);
+  color: var(--color-link);
+}
