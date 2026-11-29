@@ -1,0 +1,229 @@
+{
+  "addons": [
+    "Test Addon 1.2.3"
+  ],
+  "base": {
+    "inc_stats": {},
+    "permanent_items": [],
+    "stats": {
+      "con": 12,
+      "cun": 22,
+      "dex": 13.5,
+      "mag": 20,
+      "str": 19,
+      "wil": 39
+    },
+    "talents": {
+      "T_FIRE_BREATH": 2,
+      "T_THICK_SKIN": 3
+    },
+    "talents_types": {
+      "Technique / Combat training": {
+        "known": true,
+        "mastery": 1.1
+      },
+      "Wild-gift / Fire drake aspect": {
+        "known": true,
+        "mastery": 1.3
+      }
+    }
+  },
+  "character": {
+    "antimagic_adept": false,
+    "campaign": "Maj'Eyal",
+    "class": "Wyrmic",
+    "difficulty": "Insane",
+    "game": "Tales of Maj'Eyal: Age of Ascendancy 1.7.6",
+    "game_version": "1.7.6",
+    "level": 13,
+    "mode": "Insane Roguelike",
+    "name": "Debuffy",
+    "permadeath": "Roguelike",
+    "race": "Doomelf",
+    "raw_label": "Debuffy the level 13 Doomelf Wyrmic",
+    "sex": "Female",
+    "size_category": 4,
+    "undead": false
+  },
+  "derived": {
+    "armor": 69.2,
+    "armor_hardiness": 87.9,
+    "attack": 41,
+    "damage_increase": {
+      "FIRE": 21,
+      "all": 4
+    },
+    "defense": 5,
+    "fatigue": 23,
+    "insanity": 30,
+    "max_insanity": 100,
+    "mental_save": 23,
+    "mind_crit": 4,
+    "mindpower": 41,
+    "physical_crit": 11,
+    "physical_save": 21,
+    "physicalpower": 24,
+    "ranged_defense": 5,
+    "resist_pen": {
+      "FIRE": 5
+    },
+    "resists": {
+      "FIRE": 26,
+      "all": 3
+    },
+    "spell_crit": 7,
+    "spell_save": 23,
+    "spellpower": 22
+  },
+  "player": {
+    "combat_apr": 10,
+    "combat_dam": 9,
+    "combat_physspeed": 1.0,
+    "descriptor": {
+      "difficulty": "Insane",
+      "permadeath": "Roguelike",
+      "sex": "Female",
+      "subclass": "Wyrmic",
+      "subrace": "Doomelf",
+      "world": "Maj'Eyal"
+    },
+    "forbid_arcane": true,
+    "global_speed": 1.0,
+    "healing_factor": 1.0191526171258,
+    "inc_damage": {
+      "FIRE": 21,
+      "all": 4
+    },
+    "insanity": 30,
+    "level": 13,
+    "life": 436,
+    "life_regen": 3.79,
+    "lite": -997,
+    "max_insanity": 100,
+    "max_life": 500,
+    "movement_speed": 1.226,
+    "resists": {
+      "FIRE": 26,
+      "all": 3
+    },
+    "resists_cap": {
+      "FIRE": 70,
+      "all": 70
+    },
+    "resists_pen": {
+      "FIRE": 5
+    },
+    "sight": 10,
+    "size_category": 4,
+    "stats": {
+      "con": 12,
+      "cun": 22,
+      "dex": 13.5,
+      "mag": 20,
+      "str": 19,
+      "wil": 39
+    }
+  },
+  "talent_categories": [
+    {
+      "known": true,
+      "mastery": 1.3,
+      "name": "Wild-gift / Fire drake aspect",
+      "section": "Class Talents",
+      "source": "class",
+      "talents": [
+        {
+          "effective_level": 2.0,
+          "id": "T_FIRE_BREATH",
+          "name": "Fire Breath",
+          "raw_level": 2
+        },
+        {
+          "effective_level": 0.0,
+          "id": null,
+          "name": "Stunning Blow",
+          "raw_level": 0
+        },
+        {
+          "effective_level": 1.0,
+          "id": null,
+          "name": "Unresolved Mystery",
+          "raw_level": 1
+        }
+      ]
+    },
+    {
+      "known": true,
+      "mastery": 1.1,
+      "name": "Technique / Combat training",
+      "section": "Generic Talents",
+      "source": "generic",
+      "talents": [
+        {
+          "effective_level": 3.5,
+          "id": "T_THICK_SKIN",
+          "name": "Thick Skin",
+          "raw_level": 3
+        }
+      ]
+    }
+  ],
+  "talents": [
+    {
+      "category": "Wild-gift / Fire drake aspect",
+      "effective_level": 2.0,
+      "id": "T_FIRE_BREATH",
+      "ids": [
+        "T_FIRE_BREATH"
+      ],
+      "mastery": 1.3,
+      "name": "Fire Breath",
+      "raw_level": 2,
+      "section": "Class Talents",
+      "source": "class"
+    },
+    {
+      "category": "Wild-gift / Fire drake aspect",
+      "effective_level": 0.0,
+      "id": null,
+      "ids": [
+        "T_STUNNING_BLOW",
+        "T_STUNNING_BLOW_ASSAULT"
+      ],
+      "mastery": 1.3,
+      "name": "Stunning Blow",
+      "raw_level": 0,
+      "section": "Class Talents",
+      "source": "class"
+    },
+    {
+      "category": "Wild-gift / Fire drake aspect",
+      "effective_level": 1.0,
+      "id": null,
+      "ids": [],
+      "mastery": 1.3,
+      "name": "Unresolved Mystery",
+      "raw_level": 1,
+      "section": "Class Talents",
+      "source": "class"
+    },
+    {
+      "category": "Technique / Combat training",
+      "effective_level": 3.5,
+      "id": "T_THICK_SKIN",
+      "ids": [
+        "T_THICK_SKIN"
+      ],
+      "mastery": 1.1,
+      "name": "Thick Skin",
+      "raw_level": 3,
+      "section": "Generic Talents",
+      "source": "generic"
+    }
+  ],
+  "url": "https://te4.org/characters/369201/tome/557d72bc-495b-40d3-99df-549c70d55a15",
+  "warnings": [
+    "ignored unknown resource: 'Weird Addon Pool'",
+    "ignored unknown damage type: 'Void'"
+  ]
+}

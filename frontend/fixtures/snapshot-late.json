@@ -1,0 +1,311 @@
+{
+  "context": {
+    "derived": {
+      "armor": 0,
+      "armor_hardiness": 30,
+      "attack": 17,
+      "attack_ranged": 17,
+      "damage_affinity": {
+        "ACID": 0,
+        "ARCANE": 0,
+        "BLIGHT": 0,
+        "COLD": 0,
+        "DARKNESS": 0,
+        "FIRE": 0,
+        "LIGHT": 0,
+        "LIGHTNING": 0,
+        "MIND": 0,
+        "NATURE": 0,
+        "PHYSICAL": 0,
+        "TEMPORAL": 0
+      },
+      "damage_increase": {
+        "ACID": 0,
+        "ARCANE": 0,
+        "BLIGHT": 0,
+        "COLD": 0,
+        "DARKNESS": 0,
+        "FIRE": 0,
+        "LIGHT": 0,
+        "LIGHTNING": 0,
+        "MIND": 0,
+        "NATURE": 0,
+        "PHYSICAL": 0,
+        "TEMPORAL": 0
+      },
+      "defense": 1,
+      "fatigue": 0,
+      "mental_save": 8,
+      "mind_crit": 1.6,
+      "mindpower": 13,
+      "physical_crit": 0.6,
+      "physical_save": 8,
+      "physicalpower": 21,
+      "ranged_defense": 1,
+      "resist_pen": {
+        "ACID": 0,
+        "ARCANE": 0,
+        "BLIGHT": 0,
+        "COLD": 0,
+        "DARKNESS": 0,
+        "FIRE": 0,
+        "LIGHT": 0,
+        "LIGHTNING": 0,
+        "MIND": 0,
+        "NATURE": 0,
+        "PHYSICAL": 0,
+        "TEMPORAL": 0
+      },
+      "resists": {
+        "ACID": 0,
+        "ARCANE": 0,
+        "BLIGHT": 0,
+        "COLD": 0,
+        "DARKNESS": 0,
+        "FIRE": 5,
+        "LIGHT": 0,
+        "LIGHTNING": 0,
+        "MIND": 0,
+        "NATURE": 0,
+        "PHYSICAL": 0,
+        "TEMPORAL": 0
+      },
+      "spell_crit": 1.6,
+      "spell_save": 8,
+      "spellpower": 12,
+      "steampower": 12
+    },
+    "player": {
+      "combat_apr": 0,
+      "combat_armor": 0,
+      "combat_armor_hardiness": 0,
+      "combat_atk": 10,
+      "combat_dam": 10,
+      "combat_def": 0,
+      "combat_mentalresist": 0,
+      "combat_mindcrit": 0,
+      "combat_mindpower": 0,
+      "combat_mindspeed": 1,
+      "combat_physcrit": 0,
+      "combat_physresist": 0,
+      "combat_physspeed": 1,
+      "combat_spellcrit": 0,
+      "combat_spellpower": 0,
+      "combat_spellresist": 0,
+      "combat_spellspeed": 1,
+      "damage_affinity": {
+        "ACID": 0,
+        "ARCANE": 0,
+        "BLIGHT": 0,
+        "COLD": 0,
+        "DARKNESS": 0,
+        "FIRE": 0,
+        "LIGHT": 0,
+        "LIGHTNING": 0,
+        "MIND": 0,
+        "NATURE": 0,
+        "PHYSICAL": 0,
+        "TEMPORAL": 0
+      },
+      "descriptor": {
+        "difficulty": "Insane",
+        "permadeath": "Roguelike",
+        "sex": "Female",
+        "subclass": "Adventurer",
+        "subrace": "Cornac",
+        "world": "Maj'Eyal"
+      },
+      "equilibrium": 0,
+      "esp_range": 10,
+      "fatigue": 0,
+      "flat_damage_armor": {
+        "ACID": 0,
+        "ARCANE": 0,
+        "BLIGHT": 0,
+        "COLD": 0,
+        "DARKNESS": 0,
+        "FIRE": 0,
+        "LIGHT": 0,
+        "LIGHTNING": 0,
+        "MIND": 0,
+        "NATURE": 0,
+        "PHYSICAL": 0,
+        "TEMPORAL": 0
+      },
+      "global_speed": 1,
+      "hate": 100,
+      "healing_factor": 1,
+      "inc_damage": {
+        "ACID": 0,
+        "ARCANE": 0,
+        "BLIGHT": 0,
+        "COLD": 0,
+        "DARKNESS": 0,
+        "FIRE": 0,
+        "LIGHT": 0,
+        "LIGHTNING": 0,
+        "MIND": 0,
+        "NATURE": 0,
+        "PHYSICAL": 0,
+        "TEMPORAL": 0
+      },
+      "inc_stats": {
+        "con": 0,
+        "cun": 0,
+        "dex": 0,
+        "lck": 0,
+        "mag": 0,
+        "str": 0,
+        "wil": 0
+      },
+      "insanity": 100,
+      "level": 50,
+      "life": 660,
+      "life_regen": 0.25,
+      "lite": 0,
+      "mana": 100,
+      "max_hate": 100,
+      "max_insanity": 100,
+      "max_life": 660,
+      "max_mana": 100,
+      "max_negative": 50,
+      "max_positive": 50,
+      "max_psi": 100,
+      "max_soul": 10,
+      "max_stamina": 100,
+      "max_steam": 100,
+      "max_vim": 100,
+      "movement_speed": 1,
+      "negative": 0,
+      "paradox": 300,
+      "positive": 0,
+      "psi": 100,
+      "rank": 2,
+      "resists": {
+        "ACID": 0,
+        "ARCANE": 0,
+        "BLIGHT": 0,
+        "COLD": 0,
+        "DARKNESS": 0,
+        "FIRE": 5,
+        "LIGHT": 0,
+        "LIGHTNING": 0,
+        "MIND": 0,
+        "NATURE": 0,
+        "PHYSICAL": 0,
+        "TEMPORAL": 0
+      },
+      "resists_cap": {
+        "ACID": 70,
+        "ARCANE": 70,
+        "BLIGHT": 70,
+        "COLD": 70,
+        "DARKNESS": 70,
+        "FIRE": 70,
+        "LIGHT": 70,
+        "LIGHTNING": 70,
+        "MIND": 70,
+        "NATURE": 70,
+        "PHYSICAL": 70,
+        "TEMPORAL": 70
+      },
+      "resists_pen": {
+        "ACID": 0,
+        "ARCANE": 0,
+        "BLIGHT": 0,
+        "COLD": 0,
+        "DARKNESS": 0,
+        "FIRE": 0,
+        "LIGHT": 0,
+        "LIGHTNING": 0,
+        "MIND": 0,
+        "NATURE": 0,
+        "PHYSICAL": 0,
+        "TEMPORAL": 0
+      },
+      "sight": 10,
+      "size_category": 3,
+      "soul": 1,
+      "spell_cooldown_reduction": 0,
+      "stamina": 100,
+      "stats": {
+        "con": 12,
+        "cun": 12,
+        "dex": 12,
+        "lck": 50,
+        "mag": 12,
+        "str": 12,
+        "wil": 12
+      },
+      "steam": 100,
+      "vim": 100
+    }
+  },
+  "contextKey": "1.7.6:56056ea6:b5b328b7",
+  "effectiveLevels": {
+    "T_ADEPT": 2.5,
+    "T_EQUILIBRIUM_POOL": 2.5,
+    "T_SHOOT": 2.5,
+    "T_WING_BUFFET": 8.45
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "items": {
+    "permanent": []
+  },
+  "known": {
+    "categories": {
+      "technique/combat-training": {
+        "known": true,
+        "mastery": 1
+      },
+      "wild-gift/fire-drake": {
+        "known": true,
+        "mastery": 1.3
+      }
+    },
+    "talents": {
+      "T_ADEPT": 1,
+      "T_EQUILIBRIUM_POOL": 1,
+      "T_SHOOT": 1,
+      "T_WING_BUFFET": 5
+    }
+  },
+  "pools": {
+    "category": 3,
+    "class": 63,
+    "generic": 44,
+    "manualApplied": false,
+    "prodigy": 2,
+    "sources": {
+      "category": 3,
+      "class": 63,
+      "generic": 44,
+      "prodigy": 2,
+      "stats": 160
+    },
+    "stats": 160
+  },
+  "prodigies": {
+    "known": [
+      "T_ADEPT"
+    ],
+    "points": 2,
+    "slots": {
+      "christmas": false,
+      "level25": true,
+      "level42": true,
+      "ring": false
+    }
+  },
+  "schema": 1,
+  "warnings": []
+}
