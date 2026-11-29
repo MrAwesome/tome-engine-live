@@ -38,13 +38,10 @@ export interface PlayerCharactersResponse {
 }
 
 /**
- * `/vault` responses carry the T4.10 ordered doll stack at the top level. The
- * shared `VaultResponse` predates that field, so the feature widens it locally
- * instead of editing `lib/api.ts`.
+ * Kept for the import flow's local naming; `icon_layers` now lives on the
+ * shared `/vault` response type in `lib/api.ts`.
  */
-export type VaultResponseWithLayers = VaultResponse & {
-  icon_layers?: string[];
-};
+export type VaultResponseWithLayers = VaultResponse;
 
 /**
  * The listing endpoint has `limit` but no offset; load-more grows the limit and

@@ -283,6 +283,12 @@ export interface VaultResponse {
     talents: Array<{ name: string; id: string | null; raw_level: number; effective_level: number }>;
   }>;
   warnings: string[];
+  /**
+   * Ordered back-to-front local doll layer paths (`/images/...`) parsed from
+   * the vault character sheet. Optional because older cached payloads may omit
+   * it.
+   */
+  icon_layers?: string[];
 }
 
 export function getVault(url: string): Promise<VaultResponse> {
