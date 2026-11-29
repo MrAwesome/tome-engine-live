@@ -1,0 +1,309 @@
+"""HTTP-ready preset bundle service.
+
+`backend/builder_presets.py` owns the document shapes and URL layout; this
+module owns the runtime side that the app shell needs: build an index from the
+live catalog, render one category with the worker on demand, and cache both
+behind immutable ETags.
+
+Routing is still the integration owner's job. `PresetService.get` accepts the
+request path below `/builder/presets/` and returns a `PresetResult` whose
+headers can be written by the HTTP handler.
+"""
+
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any, Callable, Mapping
+
+import builder_presets
+from builder_catalog import canonical_json, etag_for
+
+CACHE_CONTROL = "public, max-age=31536000, immutable"
+SNAPSHOT_PATH = Path(__file__).with_name("fixtures") / "snapshot-late.json"
+PRESET_LEVELS = {"early": 10, "mid": 25, "late": 50}
+PRESET_STATS = {"early": 10, "mid": 50, "late": 100}
+PRESET_TALENT_LEVEL = 5
+
+
+class PresetError(RuntimeError):
+    """Base error with an HTTP status and contract error code."""
+
+    def __init__(self, message: str, status: int = 404, code: str = "not_found") -> None:
+        super().__init__(message)
+        self.status = status
+        self.code = code
+
+
+class PresetNotFound(PresetError):
+    pass
+
+
+class PresetRenderError(PresetError):
+    def __init__(self, message: str) -> None:
+        super().__init__(message, 503, "preset_render_error")
+
+
+@dataclass(frozen=True)
+class PresetResult:
+    status: int
+    body: bytes
+    etag: str
+    headers: Mapping[str, str]
+
+
+def _response_headers(body: bytes, etag: str, status: int = 200) -> dict[str, str]:
+    return {
+        "Content-Type": "application/json; charset=utf-8",
+        "Content-Length": str(len(body)),
+        "Cache-Control": CACHE_CONTROL,
+        "ETag": etag,
+        "Access-Control-Allow-Origin": "*",
+        "X-Content-Type-Options": "nosniff",
+        "Access-Control-Allow-Methods": "GET, OPTIONS" if status != 304 else "GET, OPTIONS",
+    }
+
+
+def _etag_matches(header: str | None, etag: str) -> bool:
+    if not header:
+        return False
+    return etag in {part.strip() for part in header.split(",")}
+
+
+class PresetService:
+    """Build and cache preset indexes and category bundles."""
+
+    def __init__(
+        self,
+        worker_request: Callable[[dict[str, Any]], Mapping[str, Any]],
+        catalog_body: Callable[[], bytes],
+        *,
+        snapshot_path: str | Path | None = None,
+    ) -> None:
+        self._worker_request = worker_request
+        self._catalog_body = catalog_body
+        self._snapshot_path = Path(snapshot_path) if snapshot_path else SNAPSHOT_PATH
+        self._catalog: Mapping[str, Any] | None = None
+        self._snapshot: Mapping[str, Any] | None = None
+        self._cache: dict[tuple[str, str | None], PresetResult] = {}
+
+    # -- public API -----------------------------------------------------
+
+    def get(
+        self,
+        relative_path: str,
+        *,
+        if_none_match: str | None = None,
+    ) -> PresetResult:
+        """Serve an index or category path relative to ``/builder/presets/``."""
+        parts = [part for part in relative_path.split("/") if part]
+        if len(parts) == 2 and parts[1] == "index.json":
+            context = parts[0]
+            key = (context, None)
+            return self._cached(key, lambda: self._index_document(context), if_none_match)
+        if len(parts) == 3 and parts[1] == "category" and parts[2].endswith(".json"):
+            context = parts[0]
+            slug = parts[2][: -len(".json")]
+            key = (context, slug)
+            return self._cached(
+                key,
+                lambda: self._category_document(context, slug),
+                if_none_match,
+            )
+        raise PresetNotFound("preset path not found")
+
+    # -- documents ------------------------------------------------------
+
+    def _cached(
+        self,
+        key: tuple[str, str | None],
+        build: Callable[[], dict[str, Any]],
+        if_none_match: str | None,
+    ) -> PresetResult:
+        cached = self._cache.get(key)
+        if cached is None:
+            body = canonical_json(build())
+            etag = etag_for(body)
+            cached = PresetResult(
+                status=200,
+                body=body,
+                etag=etag,
+                headers=_response_headers(body, etag),
+            )
+            self._cache[key] = cached
+        if _etag_matches(if_none_match, cached.etag):
+            return PresetResult(
+                status=304,
+                body=b"",
+                etag=cached.etag,
+                headers=_response_headers(b"", cached.etag, status=304),
+            )
+        return cached
+
+    def _index_document(self, context: str) -> dict[str, Any]:
+        try:
+            preset, adept = builder_presets.parse_context(context)
+        except ValueError as exc:
+            raise PresetNotFound(str(exc)) from None
+        catalog = self._catalog_document()
+        categories = [
+            category
+            for category in catalog.get("categories", ())
+            if isinstance(category, Mapping) and "/" in str(category.get("id", ""))
+        ]
+        return builder_presets.make_index(
+            engine=catalog["engine"],
+            preset=preset,
+            adept=adept,
+            categories=categories,
+        )
+
+    def _category_document(self, context: str, slug: str) -> dict[str, Any]:
+        try:
+            preset, adept = builder_presets.parse_context(context)
+        except ValueError as exc:
+            raise PresetNotFound(str(exc)) from None
+        catalog = self._catalog_document()
+        categories = [
+            category
+            for category in catalog.get("categories", ())
+            if isinstance(category, Mapping) and "/" in str(category.get("id", ""))
+        ]
+        slugs = builder_presets.ensure_unique_slugs(
+            str(category["id"]) for category in categories
+        )
+        category = next(
+            (item for item in categories if slugs[str(item["id"])] == slug),
+            None,
+        )
+        if category is None:
+            raise PresetNotFound(f"unknown preset category slug {slug!r}")
+
+        talent_ids = [str(talent_id) for talent_id in category.get("talentIds", ())]
+        common = category.get("commonMasteries") or [1.0]
+        mastery = max(float(value) for value in common)
+        snapshot = self._snapshot_document()
+        context_block = snapshot.get("context") or {}
+        request = {
+            "op": "describe_many",
+            "player": context_block.get("player") or {},
+            "derived": context_block.get("derived") or {},
+            "adept": adept,
+            "talents": [
+                {
+                    "id": talent_id,
+                    "mastery": mastery,
+                    "raw_level": PRESET_TALENT_LEVEL,
+                }
+                for talent_id in talent_ids
+            ],
+        }
+        envelope = self._worker_request(request)
+        if not isinstance(envelope, Mapping) or not envelope.get("ok"):
+            error = (
+                envelope.get("error", "worker error")
+                if isinstance(envelope, Mapping)
+                else "worker returned a non-object response"
+            )
+            raise PresetRenderError(str(error))
+
+        catalog_talents = {
+            str(talent["id"]): talent
+            for talent in catalog.get("talents", ())
+            if isinstance(talent, Mapping)
+        }
+        rendered = []
+        for item in envelope.get("results", ()):
+            if not isinstance(item, Mapping):
+                continue
+            talent = item.get("talent")
+            talent_id = str(item.get("id", ""))
+            if not item.get("ok") or not isinstance(talent, Mapping):
+                catalog_talent = catalog_talents.get(talent_id, {})
+                rendered.append(
+                    {
+                        "id": talent_id,
+                        "name": str(catalog_talent.get("name", talent_id)),
+                        "points": int(catalog_talent.get("points", 5)),
+                        "mastery": mastery,
+                        "rawLevel": PRESET_TALENT_LEVEL,
+                        "effectiveLevel": PRESET_TALENT_LEVEL * mastery,
+                        "description": "",
+                        "warnings": [str(item.get("error", "renderer failed"))],
+                    }
+                )
+                continue
+            row = {
+                "id": str(talent.get("id", talent_id)),
+                "name": str(talent.get("name", talent_id)),
+                "points": int(talent.get("points", 5)),
+                "mastery": float(talent.get("mastery", mastery)),
+                "rawLevel": int(talent.get("raw_level", PRESET_TALENT_LEVEL)),
+                "effectiveLevel": float(
+                    talent.get("effective_level", PRESET_TALENT_LEVEL * mastery)
+                ),
+                "description": str(talent.get("description", "")),
+            }
+            if talent.get("image"):
+                row["image"] = str(talent["image"])
+            if talent.get("warnings"):
+                row["warnings"] = [str(value) for value in talent["warnings"]]
+            rendered.append(row)
+
+        document = builder_presets.make_category(
+            engine=catalog["engine"],
+            preset=preset,
+            adept=adept,
+            category=category,
+            talents=rendered,
+        )
+        document["presetLevel"] = PRESET_LEVELS[preset]
+        document["presetStat"] = PRESET_STATS[preset]
+        return document
+
+    # -- source documents ----------------------------------------------
+
+    def _catalog_document(self) -> Mapping[str, Any]:
+        if self._catalog is None:
+            try:
+                document = json.loads(self._catalog_body().decode("utf-8"))
+            except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+                raise PresetRenderError(f"catalog is not valid JSON: {exc}") from None
+            if not isinstance(document, Mapping) or not isinstance(
+                document.get("engine"), Mapping
+            ):
+                raise PresetRenderError("catalog is missing its engine identity")
+            self._catalog = document
+        return self._catalog
+
+    def _snapshot_document(self) -> Mapping[str, Any]:
+        if self._snapshot is None:
+            try:
+                document = json.loads(self._snapshot_path.read_text(encoding="utf-8"))
+            except (OSError, json.JSONDecodeError) as exc:
+                raise PresetRenderError(f"preset snapshot is unavailable: {exc}") from None
+            if not isinstance(document, Mapping) or not isinstance(
+                document.get("context"), Mapping
+            ):
+                raise PresetRenderError("preset snapshot has no character context")
+            self._snapshot = document
+        return self._snapshot
+
+    def invalidate(self) -> None:
+        self._catalog = None
+        self._snapshot = None
+        self._cache.clear()
+
+
+__all__ = [
+    "CACHE_CONTROL",
+    "PRESET_LEVELS",
+    "PRESET_STATS",
+    "PRESET_TALENT_LEVEL",
+    "PresetError",
+    "PresetNotFound",
+    "PresetRenderError",
+    "PresetResult",
+    "PresetService",
+]

@@ -25,6 +25,7 @@ from urllib.parse import parse_qs, unquote, urlparse
 from builder_catalog import CatalogService
 from builder_random import handle_random_character
 from builder_snapshot import SnapshotService
+from preset_service import PresetError, PresetService
 from player_characters import (
     DEFAULT_LIMIT as DEFAULT_CHARACTER_LIMIT,
     DEFAULT_TIMEOUT as DEFAULT_CHARACTER_TIMEOUT,
@@ -923,6 +924,25 @@ class ApiHandler(BaseHTTPRequestHandler):
                     self.wfile.write(result.body)
                 return
 
+            if path.startswith("/builder/presets/"):
+                relative = path[len("/builder/presets/") :]
+                try:
+                    result = self.server.presets.get(  # type: ignore[attr-defined]
+                        relative,
+                        if_none_match=self.headers.get("If-None-Match"),
+                    )
+                except PresetError as exc:
+                    self.send_json(exc.status, {"error": str(exc), "code": exc.code})
+                    return
+                self.send_response(result.status)
+                for header, value in result.headers.items():
+                    self.send_header(header, value)
+                self.send_header("Access-Control-Allow-Headers", "Content-Type")
+                self.end_headers()
+                if result.body:
+                    self.wfile.write(result.body)
+                return
+
             if path == "/builder" or path.startswith("/builder/"):
                 # Builder route dispatch entry; feature handlers are not wired
                 # yet, so every /builder/* request gets the contract 404.
@@ -1073,6 +1093,7 @@ class ApiServer(ThreadingHTTPServer):
     characters_timeout: float
     catalog: CatalogService
     snapshot: SnapshotService
+    presets: PresetService
 
 
 def parse_args() -> argparse.Namespace:
@@ -1110,6 +1131,10 @@ def main() -> int:
     server.characters_timeout = args.characters_timeout
     server.catalog = CatalogService(worker.request)
     server.snapshot = SnapshotService(worker.request)
+    server.presets = PresetService(
+        worker.request,
+        lambda: server.catalog.get().body,
+    )
 
     def shutdown(signum, frame):  # noqa: ARG001
         print("Shutting down ...", flush=True)
