@@ -213,7 +213,11 @@ are integrated; that avoids measuring performance of a moving target.
 - Context: M
 - Status: done 2026-11-29 (builder-backend; late index 77,117 B / 6,919 B
   gzip, spell-fire bundle 2,298 B / 770 B gzip; `late-adept` verified in a
-  temp dir; merged)
+  temp dir; merged).
+- Integration: `preset_service.py` now serves all six contexts from the live
+  catalog with worker-rendered category bundles. Early/mid/late currently share
+  the late snapshot context; this is recorded as a deviation in
+  `docs/character-model.md`.
 - Note: the `tutorial` pseudo-type is omitted because its ID has no
   `<school>/<tree>` shape. The client must read `categories[].bundle`.
 
@@ -423,8 +427,10 @@ are integrated; that avoids measuring performance of a moving target.
 - Accept: fixture validates; deterministic; error path restores fake player;
   unknown IDs warn, not 500
 - Context: L; split validation from Lua replay if needed
-- Status: done 2026-11-29 (route wired; 107 backend tests; real-worker restore
-  and `T_FLAME` render verified; merged)
+- Status: done 2026-11-29 (route wired; 127 backend tests; real-worker restore
+  and `T_FLAME` render verified; merged). Permanent actions now replay their
+  pool, category-mastery, stat, armor, Antimagic, and Orb carrier effects in
+  `builder_state.lua`; the earlier `unsupported_op` gap is closed.
 
 ## T2.2 — Character store and op reducers
 
