@@ -253,12 +253,16 @@ class SlotCorrelationTests(unittest.TestCase):
         self.assertNotEqual(slots[0]["transform"], ["offset:8"])
 
     def test_distinct_calls_sharing_a_constant_offset_stay_unsupported(self):
+        # Two different calls reproduce the displayed argument with the same
+        # constant offset (8) in every context, even though their arguments and
+        # results differ between contexts.  The offset is exact, but two call
+        # sites share it, so the call cannot be named and the slot stays sampled.
         contexts = [
             _context(
                 "a",
                 [
                     _call("combatTalentScale", 1, 4.0),
-                    _call("combatTalentScale", 2, 5.0),
+                    _call("combatTalentWeaponDamage", 2, 4.0),
                 ],
                 [12.0],
                 ["12"],
@@ -267,7 +271,7 @@ class SlotCorrelationTests(unittest.TestCase):
                 "b",
                 [
                     _call("combatTalentScale", 1, 8.0),
-                    _call("combatTalentScale", 2, 9.0),
+                    _call("combatTalentWeaponDamage", 2, 8.0),
                 ],
                 [16.0],
                 ["16"],
@@ -277,6 +281,7 @@ class SlotCorrelationTests(unittest.TestCase):
         self.assertEqual(slots[0]["status"], "sampled")
         self.assertEqual(slots[0]["reason_code"], "transform_unsupported")
         self.assertIsNone(slots[0]["call"])
+        self.assertIn("shared by more than one call", slots[0]["reason_detail"])
 
     def test_scale_wins_over_offset(self):
         contexts = [
