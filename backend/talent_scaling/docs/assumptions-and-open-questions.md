@@ -71,8 +71,22 @@ value:
 Record transforms and formatter rounding separately. Do not claim that `%d`
 rounded a value upward.
 
+- 2026-12-01: display truncation is separate from transform inference —
+  `_call_candidates` matches call results against the raw `entry["arg_value"]`
+  (`backend/talent_scaling/record.py:194`), while the rendered token is only
+  stored as `values` (`record.py:229`); a truncated token cannot distinguish
+  `identity` from `floor`, so record both.
+
 English-only extraction is an explicit assumption. Locale argument reordering
 is not modeled in the first pass.
+
+### Number serialization
+
+- 2026-12-01: `combatTalentScale(t, 1, 4)` at talent level 5 evaluates to
+  `3.9999999999999996`; default JSON number formatting rounds that to `4`, so
+  the recorder keeps a `%.17g` exact spelling for call results
+  (`game/modules/tome/class/interface/Combat.lua:combatTalentScale`,
+  `game/modules/tome/data/talents/psionic/voracity.lua:radius`).
 
 ### Target talent levels and mastery
 
