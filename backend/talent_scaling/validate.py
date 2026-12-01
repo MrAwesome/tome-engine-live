@@ -47,6 +47,33 @@ PRIMITIVE_FUNCTIONS = {
     "combatTalentIntervalDamage",
     "rescaleDamage",
     "rescaleCombatStats",
+    # Observation-only accessors (backend/talent_scaling/lua/trace.lua
+    # M.ACTOR_OBSERVATIONS / M.GLOBAL_OBSERVATIONS).  An expectation may name
+    # one of these directly, for example ``self:getTalentRadius(t)``.
+    "getTalentLevel",
+    "getTalentLevelRaw",
+    "getTalentMastery",
+    "getTalentRadius",
+    "getTalentRange",
+    "getStat",
+    "getPsi",
+    "getMaxPsi",
+    "getParadox",
+    "getMaxParadox",
+    "getSteam",
+    "getMaxSteam",
+    "getSoul",
+    "getMaxSoul",
+    "getHp",
+    "getLife",
+    "knowTalent",
+    "isTalentActive",
+    "hasEffect",
+    "combatPhysicalpower",
+    "combatSpellpower",
+    "combatMindpower",
+    "combatSteampower",
+    "damDesc",
 }
 TRANSFORM_NAMES = set(record_module.TRANSFORMS)
 

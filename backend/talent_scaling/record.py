@@ -491,6 +491,32 @@ def _dedupe_calls(calls: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
     return unique
 
 
+def _dedupe_observations(observations: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
+    """Collapse duplicate observation frames from a repeated render.
+
+    Accessor observations are recorded while the instrumented description is
+    rendered.  A talent whose ``info`` closure runs more than once produces the
+    same ``(fn, args, result, depth)`` frame with different ordinals.  Those are
+    one explanation, so keep the lowest ordinal and the recorded parent/depth
+    evidence.  Parent ordinals are not part of the key because they shift with
+    the duplicate render.
+    """
+    seen: set[tuple[str, str, str, Any]] = set()
+    unique: list[dict[str, Any]] = []
+    for observation in observations:
+        key = (
+            str(observation.get("fn")),
+            canonical_dumps(observation.get("args") or []),
+            str(_call_result(observation)),
+            observation.get("depth"),
+        )
+        if key in seen:
+            continue
+        seen.add(key)
+        unique.append(dict(observation))
+    return unique
+
+
 def _context_maps(contexts: Sequence[Mapping[str, Any]]) -> tuple[list[str], list[dict[str, Any]]]:
     ids: list[str] = []
     maps: list[dict[str, Any]] = []
@@ -506,7 +532,7 @@ def _context_maps(contexts: Sequence[Mapping[str, Any]]) -> tuple[list[str], lis
                 "error": record.get("error"),
                 "calls": _dedupe_calls(events.get("calls") or []),
                 "formats": list(events.get("formats") or []),
-                "observations": list(events.get("observations") or []),
+                "observations": _dedupe_observations(events.get("observations") or []),
             }
         )
     return ids, maps
@@ -686,6 +712,62 @@ def _candidate_rows(
     return rows
 
 
+def _observation_candidates(entry: Mapping[str, Any]) -> set[tuple[str, int, str]]:
+    arg_value = entry["arg_value"]
+    candidates: set[tuple[str, int, str]] = set()
+    for observation in entry.get("observations") or []:
+        result = _call_result(observation)
+        if not _is_number(result):
+            continue
+        for transform in infer_transform(result, arg_value):
+            candidates.add(
+                (str(observation.get("fn")), int(observation.get("ordinal", 0)), transform)
+            )
+    return candidates
+
+
+def _observation_evidence(
+    entries: Sequence[Mapping[str, Any]],
+) -> dict[tuple[str, int], dict[str, Any]]:
+    """Keep the recorded depth/parent for each observation attribution."""
+    evidence: dict[tuple[str, int], dict[str, Any]] = {}
+    for entry in entries:
+        for observation in entry.get("observations") or []:
+            result = _call_result(observation)
+            if not _is_number(result):
+                continue
+            key = (str(observation.get("fn")), int(observation.get("ordinal", 0)))
+            evidence.setdefault(
+                key,
+                {"depth": observation.get("depth"), "parent": observation.get("parent")},
+            )
+    return evidence
+
+
+def _observation_rows(
+    candidates: Iterable[tuple[str, int, str]],
+    display: Mapping[str, Any],
+    evidence: Mapping[tuple[str, int], Mapping[str, Any]],
+) -> list[dict[str, Any]]:
+    display_chain = _display_cost(display)
+    rows = []
+    for fn, ordinal, transform in sorted(candidates):
+        transform_chain = 0 if transform == "identity" else 1
+        observed = evidence.get((fn, ordinal)) or {}
+        rows.append(
+            {
+                "fn": fn,
+                "ordinal": ordinal,
+                "transform": transform,
+                "chain": transform_chain + display_chain,
+                "kind": "observation",
+                "depth": observed.get("depth"),
+                "parent": observed.get("parent"),
+            }
+        )
+    return rows
+
+
 def _numeric_slot(
     entries: Sequence[Mapping[str, Any]],
     all_context_ids: Sequence[str],
@@ -722,26 +804,40 @@ def _numeric_slot(
             "reason_detail": "sentinel span was not unique in every context",
         }
 
-    candidate_sets = [_call_candidates(entry) for entry in entries]
-    common = set.intersection(*candidate_sets) if candidate_sets else set()
-    candidate_rows = _candidate_rows(common, display)
-    if len(common) == 1:
-        fn, ordinal, transform = next(iter(common))
+    primitive_sets = [_call_candidates(entry) for entry in entries]
+    observation_sets = [_observation_candidates(entry) for entry in entries]
+    primitive_common = set.intersection(*primitive_sets) if primitive_sets else set()
+    observation_common = set.intersection(*observation_sets) if observation_sets else set()
+    evidence = _observation_evidence(entries)
+    candidate_rows = _candidate_rows(primitive_common, display) + _observation_rows(
+        observation_common, display, evidence
+    )
+
+    def correlated(call: Mapping[str, Any], transform: str) -> dict[str, Any]:
         return {
             **base,
             "status": "correlated",
             "reason_code": None,
             "reason_detail": None,
-            "call": {"fn": fn, "ordinal": ordinal},
+            "call": dict(call),
             "transform": [transform],
             "arg_transform": [transform],
             "transform_candidates": candidate_rows,
         }
-    if len(common) > 1:
+
+    if len(primitive_common) == 1:
+        fn, ordinal, transform = next(iter(primitive_common))
+        return correlated({"fn": fn, "ordinal": ordinal, "kind": "primitive"}, transform)
+    if len(primitive_common) > 1:
+        # Primitive calls keep priority; only an observation that is itself
+        # unique may explain a slot the primitives could not.
+        if len(observation_common) == 1:
+            fn, ordinal, transform = next(iter(observation_common))
+            return correlated({"fn": fn, "ordinal": ordinal, "kind": "observation"}, transform)
         # Proposal §11.3 accepts only a unique exact transform.  A lowest-cost
         # chain is not enough: integral values often fit identity, floor, ceil,
         # and round at the same cost.  Keep every candidate, but stay sampled.
-        ordinals = {(item[0], item[1]) for item in common}
+        ordinals = {(item[0], item[1]) for item in primitive_common}
         reason = "ambiguous_transform" if len(ordinals) == 1 else "ambiguous_call"
         return {
             **base,
@@ -752,6 +848,9 @@ def _numeric_slot(
         }
 
     if all(close(value, values[0]) for value in values[1:]):
+        if len(observation_common) == 1:
+            fn, ordinal, transform = next(iter(observation_common))
+            return correlated({"fn": fn, "ordinal": ordinal, "kind": "observation"}, transform)
         return {
             **base,
             "status": "sampled",
@@ -774,12 +873,16 @@ def _numeric_slot(
             "status": "correlated",
             "reason_code": None,
             "reason_detail": None,
-            "call": {"fn": fn, "ordinal": ordinal},
+            "call": {"fn": fn, "ordinal": ordinal, "kind": "primitive"},
             "transform": [transform],
             "arg_transform": [transform],
-            "transform_candidates": _candidate_rows({(fn, ordinal, transform)}, display),
+            "transform_candidates": _candidate_rows({(fn, ordinal, transform)}, display)
+            + _observation_rows(observation_common, display, evidence),
         }
     if constant_ratios:
+        if len(observation_common) == 1:
+            fn, ordinal, transform = next(iter(observation_common))
+            return correlated({"fn": fn, "ordinal": ordinal, "kind": "observation"}, transform)
         ratios = sorted({round(ratio, 12) for _fn, _ordinal, ratio in constant_ratios})
         if len(ratios) == 1:
             detail = f"constant {ratios[0]:.6g}x transform is outside the supported set"
@@ -793,7 +896,7 @@ def _numeric_slot(
         call = None
         if len(constant_ratios) == 1:
             fn, ordinal, _ratio = constant_ratios[0]
-            call = {"fn": fn, "ordinal": ordinal}
+            call = {"fn": fn, "ordinal": ordinal, "kind": "primitive"}
         return {
             **base,
             "status": "sampled",
@@ -801,6 +904,10 @@ def _numeric_slot(
             "reason_detail": detail,
             "call": call,
         }
+
+    if len(observation_common) == 1:
+        fn, ordinal, transform = next(iter(observation_common))
+        return correlated({"fn": fn, "ordinal": ordinal, "kind": "observation"}, transform)
 
     has_calls = all(entry["calls"] for entry in entries)
     return {
@@ -1025,10 +1132,12 @@ def adjudication_metrics(
             if item.get("status") == "correlated":
                 actual_correlated += 1
                 expected_correlated_here = expected_item is not None and expected_item.get("status") == "correlated"
-                same_call = expected_correlated_here and item.get("call") == {
-                    "fn": expected_item.get("fn"),
-                    "ordinal": expected_item.get("ordinal"),
-                }
+                actual_call = item.get("call") or {}
+                same_call = (
+                    expected_correlated_here
+                    and actual_call.get("fn") == expected_item.get("fn")
+                    and actual_call.get("ordinal") == expected_item.get("ordinal")
+                )
                 same_transform = expected_correlated_here and list(item.get("transform") or []) == list(
                     expected_item.get("transform") or []
                 )
