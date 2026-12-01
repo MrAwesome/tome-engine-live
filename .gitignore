@@ -1,6 +1,9 @@
 __pycache__/
 *.pyc
 backend/.runtime/
+backend/.runtime-scaling/
+backend/talent_scaling/.artifacts/
+backend/talent_scaling/dist/
 frontend/node_modules/
 frontend/dist/
 frontend/coverage/

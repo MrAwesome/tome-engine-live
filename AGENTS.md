@@ -6,6 +6,20 @@
 engine. It renders talent descriptions on demand instead of materializing the
 whole `tometips` JSON site.
 
+## Talent scaling extraction subproject
+
+`backend/talent_scaling/` is a **separate project** for generating private,
+engine-validated scaling annotations for the official ToME wiki. It is not part
+of the runtime service and is not governed by the builder task board.
+
+- Read `backend/talent_scaling/AGENTS.md` before working there.
+- Its design, render scope, assumptions, caveats, and open questions live in
+  `backend/talent_scaling/docs/`.
+- Default source is the read-only `tome-1.7.6` worktree at
+  `/home/glenn/code/t-engine4-worktrees/tome-1.7.6`.
+- Generated artifacts stay private; only reviewed wiki edits are published.
+- Do not fork `t-engine4` for this work.
+
 ## Reference
 
 On the dev machine:

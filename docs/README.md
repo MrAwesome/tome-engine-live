@@ -20,6 +20,17 @@
 - [`builder-perf.md`](builder-perf.md) — builder performance budgets and the
   measured preset/catalog checks.
 
+Separate subproject:
+
+- [`../backend/talent_scaling/AGENTS.md`](../backend/talent_scaling/AGENTS.md)
+  — project instructions for the talent scaling extraction tool.
+- [`../backend/talent_scaling/docs/proposal.md`](../backend/talent_scaling/docs/proposal.md)
+  — scaling extraction design and phases.
+- [`../backend/talent_scaling/docs/render-scope.md`](../backend/talent_scaling/docs/render-scope.md)
+  — first-pass render scope and coverage tracking.
+- [`../backend/talent_scaling/docs/assumptions-and-open-questions.md`](../backend/talent_scaling/docs/assumptions-and-open-questions.md)
+  — assumptions, engine caveats, open questions, and decision log.
+
 Root docs:
 
 - [`../README.md`](../README.md) — run instructions, endpoints, frontend,
