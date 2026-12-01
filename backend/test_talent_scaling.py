@@ -130,6 +130,16 @@ class TransformTests(unittest.TestCase):
         self.assertEqual(record.scale_factor("identity"), None)
         self.assertEqual(record.scale_factor("scale:bogus"), None)
 
+    def test_offset_names_round_trip(self):
+        self.assertEqual(record.offset_transform_name(8.0), "offset:8")
+        self.assertEqual(record.offset_transform_name(-2.0), "offset:-2")
+        self.assertEqual(record.offset_transform_name(0.5), "offset:1/2")
+        self.assertAlmostEqual(record.apply_transform("offset:8", 3.0), 11.0)
+        self.assertAlmostEqual(record.apply_transform("offset:-2", 3.0), 1.0)
+        self.assertAlmostEqual(record.apply_transform("offset:1/2", 3.0), 3.5)
+        self.assertEqual(record.offset_value("offset:bogus"), None)
+        self.assertEqual(record.offset_value("identity"), None)
+
 
 class SlotCorrelationTests(unittest.TestCase):
     def test_correlated_identity_across_contexts(self):
@@ -221,6 +231,71 @@ class SlotCorrelationTests(unittest.TestCase):
         self.assertEqual(slots[0]["status"], "correlated")
         self.assertEqual(slots[0]["call"], {"fn": "combatTalentSpellDamage", "ordinal": 2, "kind": "primitive"})
         self.assertEqual(slots[0]["transform"], ["scale:1/2"])
+
+    def test_constant_offset_becomes_offset_transform(self):
+        contexts = [
+            _context("a", [_call("combatTalentScale", 1, 4.0)], [12.0], ["12"]),
+            _context("b", [_call("combatTalentScale", 1, 8.0)], [16.0], ["16"]),
+        ]
+        slots = record.classify_slots("T_X", contexts)
+        self.assertEqual(slots[0]["status"], "correlated")
+        self.assertEqual(slots[0]["call"], {"fn": "combatTalentScale", "ordinal": 1, "kind": "primitive"})
+        self.assertEqual(slots[0]["transform"], ["offset:8"])
+        self.assertAlmostEqual(record.apply_transform("offset:8", 8.0), 16.0)
+
+    def test_context_dependent_offset_stays_sampled(self):
+        contexts = [
+            _context("a", [_call("combatTalentScale", 1, 4.0)], [12.0], ["12"]),
+            _context("b", [_call("combatTalentScale", 1, 8.0)], [18.0], ["18"]),
+        ]
+        slots = record.classify_slots("T_X", contexts)
+        self.assertEqual(slots[0]["status"], "sampled")
+        self.assertNotEqual(slots[0]["transform"], ["offset:8"])
+
+    def test_distinct_calls_sharing_a_constant_offset_stay_unsupported(self):
+        contexts = [
+            _context(
+                "a",
+                [
+                    _call("combatTalentScale", 1, 4.0),
+                    _call("combatTalentScale", 2, 5.0),
+                ],
+                [12.0],
+                ["12"],
+            ),
+            _context(
+                "b",
+                [
+                    _call("combatTalentScale", 1, 8.0),
+                    _call("combatTalentScale", 2, 9.0),
+                ],
+                [16.0],
+                ["16"],
+            ),
+        ]
+        slots = record.classify_slots("T_X", contexts)
+        self.assertEqual(slots[0]["status"], "sampled")
+        self.assertEqual(slots[0]["reason_code"], "transform_unsupported")
+        self.assertIsNone(slots[0]["call"])
+
+    def test_scale_wins_over_offset(self):
+        contexts = [
+            _context("a", [_call("combatTalentScale", 1, 4.0)], [8.0], ["8"]),
+            _context("b", [_call("combatTalentScale", 1, 8.0)], [16.0], ["16"]),
+        ]
+        slots = record.classify_slots("T_X", contexts)
+        self.assertEqual(slots[0]["status"], "correlated")
+        self.assertEqual(slots[0]["transform"], ["scale:2"])
+
+    def test_negative_offset_spelling(self):
+        contexts = [
+            _context("a", [_call("combatTalentScale", 1, 10.0)], [8.0], ["8"]),
+            _context("b", [_call("combatTalentScale", 1, 20.0)], [18.0], ["18"]),
+        ]
+        slots = record.classify_slots("T_X", contexts)
+        self.assertEqual(slots[0]["status"], "correlated")
+        self.assertEqual(slots[0]["transform"], ["offset:-2"])
+        self.assertAlmostEqual(record.apply_transform("offset:-2", 20.0), 18.0)
 
     def test_exact_result_recovers_floor_boundary(self):
         # JSON number formatting would round 3.9999999999999996 to 4 and make a
@@ -1110,6 +1185,15 @@ class Phase1ValidationTests(unittest.TestCase):
         self.assertEqual(
             validate._expected_transform_names(["*100"]), {"mul100"}
         )
+        self.assertEqual(
+            validate._expected_transform_names(["+8"]), {"offset:8"}
+        )
+        self.assertEqual(
+            validate._expected_transform_names(["- 2"]), {"offset:-2"}
+        )
+        self.assertEqual(
+            validate._expected_transform_names(["+ 0.5"]), {"offset:1/2"}
+        )
 
     def _write_artifacts(self, tmp: Path, records, manifest=None) -> Path:
         artifact = tmp / "artifact"
@@ -1675,15 +1759,18 @@ class DisplayFormattingTests(unittest.TestCase):
         self.assertEqual(slots[0]["reason_code"], "token_mismatch")
         self.assertFalse(slots[0]["display"]["verified"])
 
-    def test_multiple_transforms_fit_is_sampled_with_candidates_recorded(self):
+    def test_integer_transforms_collapse_to_identity(self):
+        # An integer-valued call result makes identity/floor/ceil/round equal:
+        # the argument equals the call result, so the transform is cosmetic.
         contexts = [
             _context("a", [_call("combatTalentScale", 1, 5.0)], [5.0], ["5"]),
             _context("b", [_call("combatTalentScale", 1, 8.0)], [8.0], ["8"]),
         ]
         slots = record.classify_slots("T_X", contexts)
         slot = slots[0]
-        self.assertEqual(slot["status"], "sampled")
-        self.assertEqual(slot["reason_code"], "ambiguous_transform")
+        self.assertEqual(slot["status"], "correlated")
+        self.assertEqual(slot["call"], {"fn": "combatTalentScale", "ordinal": 1, "kind": "primitive"})
+        self.assertEqual(slot["transform"], ["identity"])
         transforms = {item["transform"] for item in slot["transform_candidates"]}
         self.assertEqual(transforms, {"ceil", "floor", "identity", "round"})
         self.assertEqual(slot["display"]["format_rounding_summary"], "none")
