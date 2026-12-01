@@ -429,10 +429,10 @@ export function CharacterCreate({
                   />
                   <span>
                     {preset === "early"
-                      ? "Early"
+                      ? "Early Game"
                       : preset === "mid"
-                        ? "Mid"
-                        : "Late"}
+                        ? "Mid Game"
+                        : "Late Game"}
                   </span>
                 </label>
               ))}

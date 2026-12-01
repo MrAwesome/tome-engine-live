@@ -35,6 +35,7 @@ import {
 } from "../../features/search/browse";
 import { TalentDetailPanel, type DetailTalent } from "../../features/search/detail";
 import {
+  AdeptToggle,
   SearchScopeControls,
   buildSearchAvailability,
   categoryMatchesScope,
@@ -282,6 +283,8 @@ export function SearchScreen() {
     presetIndex,
     presetState,
     presetContext,
+    adept,
+    setAdept,
     loadPresetCategory,
     character,
     snapshot,
@@ -716,6 +719,8 @@ export function SearchScreen() {
           />
         </label>
       </header>
+
+      <AdeptToggle adept={adept} onChange={setAdept} />
 
       <SearchScopeControls
         character={character.doc}

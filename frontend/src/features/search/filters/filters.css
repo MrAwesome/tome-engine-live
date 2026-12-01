@@ -137,6 +137,56 @@
   font-size: var(--text-sm);
 }
 
+/* Adept preset toggle (T5.3), shown above the scope controls. */
+
+.search-adept {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  background: var(--color-bg-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.search-adept[data-active] {
+  background: var(--color-surface);
+  border-color: var(--color-accent);
+}
+
+.search-adept__input {
+  flex: none;
+  inline-size: 1.15rem;
+  block-size: 1.15rem;
+  margin-top: 0.1rem;
+  accent-color: var(--color-accent);
+}
+
+.search-adept__input:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.search-adept__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.search-adept__label {
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.search-adept__hint {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  line-height: var(--leading-tight);
+}
+
 @media (max-width: 40rem) {
   .search-filters__mode {
     align-items: flex-start;

@@ -23,14 +23,42 @@ test("preset browsing works without a character and Adept swaps the bundle", asy
   const adeptIndex = page.waitForRequest(
     /\/builder\/presets\/early-adept\/index\.json/,
   );
-  await page.getByRole("checkbox", { name: "Adept" }).check();
+  await page
+    .locator(".character-chip__menu")
+    .getByRole("checkbox", { name: "Adept" })
+    .check();
   await adeptIndex;
   await expect(page.locator(".browse__summary")).toContainText("early · Adept");
 
   const lateIndex = page.waitForRequest(/\/builder\/presets\/late-adept\/index\.json/);
-  await page.getByRole("button", { name: "Late preset", exact: true }).click();
+  await page.getByRole("button", { name: "Late Game", exact: true }).click();
   await lateIndex;
   await expect(page.locator(".browse__summary")).toContainText("late · Adept");
+});
+
+test("the Search Adept toggle swaps the preset bundle", async ({ page }) => {
+  await page.goto("/");
+
+  await expect(page.locator(".browse__summary")).toContainText("early");
+
+  const adeptToggle = page
+    .locator(".search-adept")
+    .getByRole("checkbox", { name: "Adept preset bundle" });
+  const adeptIndex = page.waitForRequest(
+    /\/builder\/presets\/early-adept\/index\.json/,
+  );
+  await adeptToggle.check();
+  await adeptIndex;
+
+  await expect(page.locator(".browse__summary")).toContainText("early · Adept");
+  await expect(adeptToggle).toBeChecked();
+
+  await page.locator(".character-chip__trigger").click();
+  await expect(
+    page
+      .locator(".character-chip__menu")
+      .getByRole("checkbox", { name: "Adept" }),
+  ).toBeChecked();
 });
 
 test("clicking a search result renders the preset talent description", async ({
@@ -53,7 +81,7 @@ test("switching preset refreshes the open talent description", async ({ page }) 
   await page.getByRole("button", { name: /T_FIREFLASH/ }).first().click();
   await expect(page.getByLabel("Talent description")).toContainText("140.45");
   await page.locator(".character-chip__trigger").click();
-  await page.getByRole("button", { name: "Late preset", exact: true }).click();
+  await page.getByRole("button", { name: "Late Game", exact: true }).click();
   await expect(page.getByLabel("Talent description")).toContainText("999.99");
 });
 
