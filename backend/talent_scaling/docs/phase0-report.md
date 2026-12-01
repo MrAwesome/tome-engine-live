@@ -178,6 +178,18 @@ conservative ambiguous case.
 - No warnings were emitted by the renderer.
 - All artifacts are canonical JSONL/JSON; no `Scalar`, Lua table, NaN, or
   infinity values are present.
+- `%d`/`%i` slots whose recorded engine argument is fractional are correlated
+  against the raw argument, not the rendered token (the `record.py`
+  `_call_candidates` compare path): `T_ARMOUR_TRAINING:1` raw 35.897 -> token 35
+  with transform `identity`, `T_FLURRY:0` raw 86.476 -> token 86 with `mul100`,
+  `T_KINETIC_LEECH:1` raw 17.982 -> 17, and `T_KINETIC_LEECH:2` raw 18.837 ->
+  18. Display truncation is therefore an implicit presentation step, not an
+  inferred transform. Risk: a display-truncated slot cannot distinguish
+  `identity` from `floor` at the token level, so report tokens, not just raw
+  values, whenever the wiki projection needs the displayed number.
+- Two-run determinism: `coverage.jsonl` and `phase0.jsonl` are byte-identical
+  across runs (sha256 `d7feaa81…` / `4e9d7d66…`); `manifest.json` differs only
+  in runtime duration and the `--out` path.
 - Whole-index parity (the 1,845-talent gate in the proposal) was not attempted
   in Phase 0 and remains a Phase 1 gate.
 - Supporting arbitrary constant transforms such as 1.5x or 0.5x is future work;
