@@ -267,8 +267,19 @@ class LuaProbe:
         """Return every ``Actor.talents_def`` entry with its visibility decision."""
         return self.request("enumerate")
 
-    def extract(self, talent: str, contexts: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
-        return self.request("extract", talent=talent, contexts=list(contexts))
+    def extract(
+        self,
+        talent: str,
+        contexts: Sequence[Mapping[str, Any]],
+        *,
+        deterministic_pairs: bool = False,
+    ) -> dict[str, Any]:
+        return self.request(
+            "extract",
+            talent=talent,
+            contexts=list(contexts),
+            deterministic_pairs=bool(deterministic_pairs),
+        )
 
     def kill(self) -> None:
         proc = self.proc
