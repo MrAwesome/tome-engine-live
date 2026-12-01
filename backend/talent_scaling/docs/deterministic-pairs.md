@@ -50,9 +50,13 @@ The flag fixes full-run reproducibility: two flagged runs are byte-identical,
 and no non-reordering text change was found, so it does not alter description
 semantics in this corpus.
 
-Recommendation: **make deterministic iteration the default for `--all`**
-(keep an explicit opt-out or retain the flag for selected-talent runs). It is
-cheap, removes the 6–7 tinker list diffs without special-casing output, and
-matches the tometips fork's approach. Output-time list normalization remains a
-fallback only if a future engine fact shows global `pairs` substitution changes
-non-list semantics.
+Deterministic iteration is therefore **on by default for `--all`**; selected
+talent runs keep the engine's native order unless `--deterministic-pairs` is
+passed. `--no-deterministic-pairs` restores native iteration for debugging or
+for measuring the old behaviour. The manifest always records the effective
+value in `determinism.sorted_pairs`.
+
+It is cheap, removes the 6–7 tinker list diffs without special-casing output,
+and matches the tometips fork's approach. Output-time list normalization
+remains a fallback only if a future engine fact shows global `pairs`
+substitution changes non-list semantics.

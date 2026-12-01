@@ -1005,6 +1005,21 @@ class LuaSpecTests(unittest.TestCase):
 
 
 class CliShapeTests(unittest.TestCase):
+    def test_deterministic_pairs_defaults_on_for_all_runs(self):
+        self.assertTrue(cli.resolve_deterministic_pairs(None, True))
+        self.assertFalse(cli.resolve_deterministic_pairs(None, False))
+        self.assertTrue(cli.resolve_deterministic_pairs(True, False))
+        self.assertFalse(cli.resolve_deterministic_pairs(False, True))
+
+    def test_parser_has_deterministic_pairs_opt_out(self):
+        parser = cli.build_parser()
+        default = parser.parse_args(["extract", "--all"])
+        self.assertIsNone(default.deterministic_pairs)
+        opted_out = parser.parse_args(["extract", "--all", "--no-deterministic-pairs"])
+        self.assertIs(opted_out.deterministic_pairs, False)
+        opted_in = parser.parse_args(["extract", "--talent", "T_X", "--deterministic-pairs"])
+        self.assertIs(opted_in.deterministic_pairs, True)
+
     def test_parser_accepts_acceptance_shape(self):
         parser = cli.build_parser()
         args = parser.parse_args(

@@ -1283,6 +1283,13 @@ def _positive_int(value: str) -> int:
     return parsed
 
 
+def resolve_deterministic_pairs(flag: bool | None, extract_all: bool) -> bool:
+    """Sorted ``pairs`` is the default for full-index runs, opt-in otherwise."""
+    if flag is None:
+        return bool(extract_all)
+    return bool(flag)
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Extract engine-validated talent scaling annotations."
@@ -1329,10 +1336,19 @@ def build_parser() -> argparse.ArgumentParser:
         default=None,
         help="with --all, summary drops per-context evidence (default: summary)",
     )
-    extract.add_argument(
+    determinism = extract.add_mutually_exclusive_group()
+    determinism.add_argument(
         "--deterministic-pairs",
+        dest="deterministic_pairs",
         action="store_true",
-        help="sort pairs() iteration during rendering (opt-in; stabilizes tinker lists)",
+        default=None,
+        help="sort pairs() iteration during rendering (default: on for --all)",
+    )
+    determinism.add_argument(
+        "--no-deterministic-pairs",
+        dest="deterministic_pairs",
+        action="store_false",
+        help="keep the engine's native pairs() order (iterated lists may reorder per run)",
     )
     extract.add_argument("--luajit", default=os.environ.get("LUAJIT", "luajit"))
     extract.add_argument("--startup-timeout", type=float, default=180.0)
@@ -1435,6 +1451,14 @@ def main(argv: Sequence[str] | None = None) -> int:
         out_dir = (Path.cwd() / out_dir).resolve()
     command = " ".join([Path(sys.argv[0]).as_posix(), *raw_argv])
 
+    # Sorted iteration is the default for full-index runs: it makes the
+    # artifacts byte-reproducible, and the measured cost is under 4 ms per
+    # candidate (docs/deterministic-pairs.md).  Selected-talent runs keep the
+    # engine's native order unless the flag is passed explicitly.
+    deterministic_pairs = resolve_deterministic_pairs(
+        args.deterministic_pairs, bool(args.all)
+    )
+
     if args.all:
         manifest = run_extract_all(
             tome_root=tome_root,
@@ -1446,7 +1470,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             grid=args.contexts,
             limit=args.limit,
             detail=args.detail or "summary",
-            deterministic_pairs=args.deterministic_pairs,
+            deterministic_pairs=deterministic_pairs,
         )
     else:
         talents = args.talent or PROTOTYPE_TALENTS
@@ -1459,7 +1483,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             request_timeout=args.request_timeout,
             command=command,
             grid=args.contexts,
-            deterministic_pairs=args.deterministic_pairs,
+            deterministic_pairs=deterministic_pairs,
         )
 
     counts = manifest["counts"]
