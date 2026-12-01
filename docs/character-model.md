@@ -381,3 +381,14 @@ one cited line here rather than leaving it in a chat or a commit message.
 - Talent catalog display names come from `backend/talent_names.json`; ids in
   `categories[].talentIds` without a `talents[]` entry have no resolved name
   (249 of 2,094 in ToME 1.7.6) and are the "internal talents" the builder hides.
+- `combatTalentScale(t, low, high, power)` interpolates with `power = 0.5` by
+  default between implied levels 1 and 5 (`Combat.lua:1544-1560`), so the value
+  is continuous in talent level; integer-level tooltips cannot distinguish
+  `floor` from `round` where the fractional part stays below 0.5.
+- `damDesc(actor, damtype, value)` is identity unless the actor is
+  dazed/stunned/`invisible_damage_penalty` (`data/talents.lua:100`); on a bare
+  description actor it does not scale the displayed value.
+- The description harness stubs `rng.avg` to `(min + max) / 2` and logs an error
+  (`backend/lua/tip/engine.lua:56-60`), so tooltips that use `rng.avg` (for
+  example `getAnomalyDuration`, `data/talents/chronomancy/anomalies.lua:44`)
+  render a deterministic stand-in, not the in-game random value.

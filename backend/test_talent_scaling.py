@@ -85,6 +85,14 @@ class TransformTests(unittest.TestCase):
     def test_non_numbers(self):
         self.assertEqual(record.infer_transform("x", 1.0), [])
 
+    def test_scale_names_round_trip(self):
+        self.assertEqual(record.scale_transform_name(1 / 12), "scale:1/12")
+        self.assertEqual(record.scale_transform_name(1.5), "scale:3/2")
+        self.assertEqual(record.scale_transform_name(30.0), "scale:30")
+        self.assertAlmostEqual(record.apply_transform("scale:1/12", 195.36), 16.28)
+        self.assertEqual(record.scale_factor("identity"), None)
+        self.assertEqual(record.scale_factor("scale:bogus"), None)
+
 
 class SlotCorrelationTests(unittest.TestCase):
     def test_correlated_identity_across_contexts(self):
@@ -108,20 +116,50 @@ class SlotCorrelationTests(unittest.TestCase):
         self.assertEqual(slots[0]["status"], "sampled")
         self.assertEqual(slots[0]["reason_code"], "ambiguous_span")
 
-    def test_constant_unsupported_ratio(self):
+    def test_constant_ratio_becomes_scale_transform(self):
         contexts = [
             _context("a", [_call("combatTalentScale", 1, 4.0)], [6.0], ["6"]),
             _context("b", [_call("combatTalentScale", 1, 8.0)], [12.0], ["12"]),
         ]
         slots = record.classify_slots("T_X", contexts)
+        self.assertEqual(slots[0]["status"], "correlated")
+        self.assertEqual(slots[0]["call"], {"fn": "combatTalentScale", "ordinal": 1})
+        self.assertEqual(slots[0]["transform"], ["scale:3/2"])
+        self.assertAlmostEqual(record.apply_transform("scale:3/2", 8.0), 12.0)
+
+    def test_distinct_calls_sharing_a_constant_ratio_stay_unsupported(self):
+        # Two different calls both land on the same constant ratio; the scale is
+        # exact but the call cannot be named, so the slot stays sampled.
+        contexts = [
+            _context(
+                "a",
+                [
+                    _call("combatTalentSpellDamage", 2, 246.0),
+                    _call("combatTalentSpellDamage", 3, 492.0),
+                ],
+                [123.0],
+                ["123"],
+            ),
+            _context(
+                "b",
+                [
+                    _call("combatTalentSpellDamage", 2, 300.0),
+                    _call("combatTalentSpellDamage", 3, 600.0),
+                ],
+                [150.0],
+                ["150"],
+            ),
+        ]
+        slots = record.classify_slots("T_X", contexts)
         self.assertEqual(slots[0]["status"], "sampled")
         self.assertEqual(slots[0]["reason_code"], "transform_unsupported")
-        self.assertEqual(slots[0]["call"], {"fn": "combatTalentScale", "ordinal": 1})
+        self.assertIsNone(slots[0]["call"])
 
-    def test_duplicate_constant_ratio_is_transform_unsupported(self):
-        # Thunderclap calls getDamage twice at the same source line; both calls
-        # fit the displayed /2 value, so the call is ambiguous but the reason
-        # the slot cannot be correlated is the unsupported halving transform.
+    def test_duplicate_constant_ratio_collapses_to_one_scale_call(self):
+        # Thunderclap calls getDamage twice at the same source line with the
+        # same result; the duplicate render makes that four observations.  After
+        # collapsing them the constant halving ratio has exactly one call, so it
+        # becomes an explicit scale transform instead of an unnamed blocker.
         contexts = [
             _context(
                 "a",
@@ -143,9 +181,9 @@ class SlotCorrelationTests(unittest.TestCase):
             ),
         ]
         slots = record.classify_slots("T_X", contexts)
-        self.assertEqual(slots[0]["status"], "sampled")
-        self.assertEqual(slots[0]["reason_code"], "transform_unsupported")
-        self.assertIsNone(slots[0]["call"])
+        self.assertEqual(slots[0]["status"], "correlated")
+        self.assertEqual(slots[0]["call"], {"fn": "combatTalentSpellDamage", "ordinal": 2})
+        self.assertEqual(slots[0]["transform"], ["scale:1/2"])
 
     def test_exact_result_recovers_floor_boundary(self):
         # JSON number formatting would round 3.9999999999999996 to 4 and make a
@@ -195,7 +233,10 @@ class SlotCorrelationTests(unittest.TestCase):
         self.assertEqual(slots[0]["status"], "sampled")
         self.assertEqual(slots[0]["reason_code"], "no_transform_fit")
 
-    def test_ambiguous_duplicate_calls(self):
+    def test_identical_duplicate_calls_collapse(self):
+        # Each context is rendered twice, so the same call appears with two
+        # ordinals.  Identical function, arguments, and result are one
+        # observation, not two competing explanations.
         contexts = [
             _context(
                 "a",
@@ -219,9 +260,39 @@ class SlotCorrelationTests(unittest.TestCase):
             ),
         ]
         slots = record.classify_slots("T_X", contexts)
-        self.assertEqual(slots[0]["reason_code"], "ambiguous_call")
+        self.assertEqual(slots[0]["status"], "correlated")
+        self.assertEqual(slots[0]["call"], {"fn": "combatTalentWeaponDamage", "ordinal": 1})
+        self.assertEqual(slots[0]["transform"], ["mul100"])
         self.assertEqual(slots[1]["status"], "correlated")
-        self.assertEqual(slots[2]["reason_code"], "ambiguous_call")
+        self.assertEqual(slots[2]["status"], "correlated")
+        self.assertEqual(slots[2]["call"], {"fn": "combatTalentWeaponDamage", "ordinal": 1})
+
+    def test_distinct_calls_with_the_same_value_are_ambiguous(self):
+        # Different arguments and different results that happen to display the
+        # same value are genuinely competing explanations.
+        contexts = [
+            _context(
+                "a",
+                [
+                    _call("combatTalentLimit", 1, 1.88),
+                    _call("combatTalentLimit", 2, 2.88),
+                ],
+                [2.0],
+                ["2"],
+            ),
+            _context(
+                "b",
+                [
+                    _call("combatTalentLimit", 1, 1.92),
+                    _call("combatTalentLimit", 2, 2.92),
+                ],
+                [2.0],
+                ["2"],
+            ),
+        ]
+        slots = record.classify_slots("T_X", contexts)
+        self.assertEqual(slots[0]["status"], "sampled")
+        self.assertEqual(slots[0]["reason_code"], "ambiguous_call")
 
     def test_static_text_slot(self):
         contexts = [
@@ -584,6 +655,43 @@ class AdjudicationFixtureTests(unittest.TestCase):
         ):
             self.assertEqual(metrics[key], manifest["adjudication"][key], key)
 
+    def test_scale_promotion_is_unadjudicated_not_wrong(self):
+        records = [
+            {
+                "talent_id": "T_X",
+                "slots": [
+                    {
+                        "format_ordinal": 1,
+                        "arg_index": 1,
+                        "status": "correlated",
+                        "call": {"fn": "combatTalentScale", "ordinal": 1},
+                        "transform": ["scale:3/2"],
+                    }
+                ],
+            }
+        ]
+        fixture = {
+            "talents": {
+                "T_X": {
+                    "expected_slots": [
+                        {
+                            "format_ordinal": 1,
+                            "arg_index": 1,
+                            "status": "sampled",
+                            "reason_code": "transform_unsupported",
+                            "fn": "combatTalentScale",
+                            "ordinal": 1,
+                        }
+                    ]
+                }
+            }
+        }
+        metrics = record.adjudication_metrics(records, fixture)
+        self.assertEqual(metrics["correct"], 0)
+        self.assertEqual(metrics["unadjudicated"], 1)
+        self.assertEqual(metrics["wrong"], [])
+        self.assertEqual(metrics["precision"], 1.0)
+
     def test_wrong_attribution_is_counted(self):
         records = []
         for talent_id, talent in self.fixture["talents"].items():
@@ -608,6 +716,18 @@ class AdjudicationFixtureTests(unittest.TestCase):
 
 
 class Phase1ValidationTests(unittest.TestCase):
+    def test_expected_transform_maps_decimal_scale(self):
+        self.assertEqual(
+            validate._expected_transform_names(["* 1.5", "%0.1f rounding"]),
+            {"scale:3/2"},
+        )
+        self.assertEqual(
+            validate._expected_transform_names(["/ 12"]), {"scale:1/12"}
+        )
+        self.assertEqual(
+            validate._expected_transform_names(["*100"]), {"mul100"}
+        )
+
     def _write_artifacts(self, tmp: Path, records, manifest=None) -> Path:
         artifact = tmp / "artifact"
         artifact.mkdir()
@@ -1075,11 +1195,11 @@ class CliShapeTests(unittest.TestCase):
         self.assertIn("max_steam", baseline["derived"])
         self.assertIn("shield_block", baseline["derived"])
 
-    def test_baseline_grid_has_24_one_factor_contexts(self):
+    def test_baseline_grid_has_33_one_factor_contexts(self):
         contexts = cli.build_contexts()
-        self.assertEqual(len(contexts), 24)
+        self.assertEqual(len(contexts), 33)
         ids = [ctx["context_id"] for ctx in contexts]
-        self.assertEqual(len(set(ids)), 24)
+        self.assertEqual(len(set(ids)), 33)
         self.assertEqual(ids[0], "baseline")
         for expected in (
             "effective-1", "effective-3", "effective-5",
@@ -1089,17 +1209,20 @@ class CliShapeTests(unittest.TestCase):
             "mag-10", "mag-100", "wil-10", "wil-100",
             "cun-10", "cun-100", "con-10", "con-100",
             "physicalpower-100", "spellpower-100", "mindpower-100",
+            "effective-1.5", "effective-2.5", "effective-3.5", "effective-4.5",
+            "player-level-1", "player-level-10", "player-level-50",
+            "stress-powers", "stress-stats",
         ):
             self.assertIn(expected, ids)
         hashes = [ctx["context_hash"] for ctx in contexts]
-        self.assertEqual(len(set(hashes)), 24)
-        self.assertEqual(hashes, [cli.build_contexts()[i]["context_hash"] for i in range(24)])
+        self.assertEqual(len(set(hashes)), 33)
+        self.assertEqual(hashes, [cli.build_contexts()[i]["context_hash"] for i in range(33)])
 
     def test_context_keys_include_grid_and_separate_cache_modes(self):
         baseline = cli.build_contexts("baseline")
         phase0 = cli.build_contexts("phase0")
-        self.assertEqual(len({ctx["record_key"] for ctx in baseline}), 24)
-        self.assertEqual(len({ctx["plain_key"] for ctx in baseline}), 24)
+        self.assertEqual(len({ctx["record_key"] for ctx in baseline}), 33)
+        self.assertEqual(len({ctx["plain_key"] for ctx in baseline}), 33)
         for context in baseline + phase0:
             self.assertNotEqual(context["record_key"], context["plain_key"])
             self.assertIn(context["context_id"], context["record_key"])
@@ -1340,10 +1463,10 @@ class ContextArtifactTests(unittest.TestCase):
             )
             payload = json.loads((out / "contexts.json").read_text(encoding="utf-8"))
             self.assertEqual(payload["grid"], "baseline")
-            self.assertEqual(len(payload["contexts"]), 24)
-            self.assertEqual(manifest["contexts"]["context_count"], 24)
+            self.assertEqual(len(payload["contexts"]), 33)
+            self.assertEqual(manifest["contexts"]["context_count"], 33)
             self.assertEqual(manifest["contexts"]["context_hashes"]["baseline"], contexts[0]["context_hash"])
-            self.assertEqual(manifest["contexts"]["passes"]["pass_one"]["context_count"], 24)
+            self.assertEqual(manifest["contexts"]["passes"]["pass_one"]["context_count"], 33)
             self.assertEqual(manifest["contexts"]["passes"]["targeted"]["context_count"], 2)
             self.assertEqual(
                 manifest["contexts"]["passes"]["targeted"]["context_hashes"]["T_A"],

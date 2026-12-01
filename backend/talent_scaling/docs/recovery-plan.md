@@ -1,8 +1,9 @@
 # Recovery plan: raising correlated-slot coverage
 
-Status: design, measured against a bounded sample. Nothing in this document is
-implemented yet. Every count below was produced from the artifact described in
-[Sample](#sample); projections are labelled as such.
+Status: increments 1, 2a and 2b are implemented and measured (see
+[Implementation status](#implementation-status)); 3–6 are design only. Every
+count below was produced from the artifact described in [Sample](#sample);
+projections are labelled as such.
 
 ## Sample
 
@@ -312,3 +313,42 @@ changes what the probe records.
 - Whether reference-pair contexts are worth their context budget.
 - Whether `assumed_static` (59) can be proven static with a stress context
   rather than a wider grid; not addressed here.
+
+## Implementation status
+
+Increments 1, 2a and 2b are implemented and measured. Increments 3–6 remain
+design only.
+
+| measurement | plan sample (747 slots) | after 1 + 2a + 2b |
+| --- | ---: | ---: |
+| correlated | 422 (56.5%) | 523 (70.0%) |
+| sampled | 307 | 206 |
+| `ambiguous_call` | 34 | 3 |
+| `ambiguous_transform` | 28 | 1 |
+| `transform_unsupported` | 50 | 0 on this sample |
+| `no_transform_fit` | 107 | 115 |
+
+The projected 70.9% is close to the measured 70.0%; the difference is the 1.65x
+factor that the player-level axis correctly rejects (and the handful of slots
+that moved from `ambiguous_*` into `no_transform_fit`).
+
+Full index (`--all`, 2,800 slots): correlated 1,462 (52.2%) -> 1,852 (66.1%);
+parity 26,927 -> 36,287; runtime 86 s -> 158 s; a repeated `--limit 300` run is
+byte-identical. Details in `docs/full-index-report.md` section 9 and
+`docs/phase1-measurement.md`.
+
+Adjudicated 12-talent set: attribution precision stays 1.0000 (20/20), recall
+0.4643 -> 0.6429 (18/28); the five new matches and the ten remaining misses are
+listed in `docs/phase1-measurement.md`.
+
+Implementation notes that future increments must preserve:
+
+- `_dedupe_calls` collapses by `(fn, args, result)` per context and keeps the
+  lowest ordinal; the surviving ordinal is what the annotation reports.
+- A constant ratio is only promoted when exactly one call carries it; if two
+  distinct calls share the ratio the slot stays `transform_unsupported`.
+- `scale:` names use a small rational when the measured factor is one
+  (`scale:1/12`, `scale:3/2`), otherwise 12 significant digits. The factor is
+  always the measured value, never a rounded guess.
+- The player-level and stress contexts are load-bearing: removing them would
+  re-promote level-scaled factors (1.65x) and would let clamps look like scales.

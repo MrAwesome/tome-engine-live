@@ -98,3 +98,40 @@ slots.
 Parity is 309 / 309 contexts with 0 mismatches and `equal: true`. This is the
 record-only wrapper full-text parity from the report manifest; it is separate
 from adjudication precision/recall above.
+
+## Recovery increment 1 (duplicate collapse, half levels, measured scales)
+
+Date: 2026-12-01. Same fixture, same command pair, after
+`docs/recovery-plan.md` increments 1, 2a and 2b. The baseline grid grew from 24
+to 33 contexts (half talent levels, player-level axis, stress powers/stats).
+
+| metric | before | after |
+| --- | ---: | ---: |
+| `attribution_precision` | 1.0000 (15 / 15) | 1.0000 (20 / 20) |
+| `status_precision` | 0.8667 (13 / 15) | 0.9000 (18 / 20) |
+| `recall` | 0.4643 (13 / 28) | 0.6429 (18 / 28) |
+| actual correlated | 15 | 20 |
+| missed expected-correlated | 15 | 10 |
+| status agreement | 16 / 33 | 21 / 33 |
+| token agreement | 33 / 33 | 33 / 33 |
+| record-only parity | 309 / 309 | 417 / 417 |
+
+Newly matched, by mechanism:
+
+| slot | mechanism |
+| --- | --- |
+| `T_CHARGE_LEECH`:2, :7 | constant outer scale `* 1.5` (explicit `psi = 0` argument, `.../psionic/voracity.lua:212`) |
+| `T_DUAL_STRIKE`:1, :3 | duplicate observation collapse: both calls were identical, so `ambiguous_call` was an artifact of the double render |
+| `T_DUAL_STRIKE`:2, `T_HEAVE`:1 | half talent levels separate `floor` from `round` (`floor` now fits uniquely) |
+
+Still missed (10): composite expressions the plan deliberately leaves `sampled`
+— `T_APPLY_POISON`:2/:4 (`+8`, `*0.6`, `*4` around one primitive),
+`T_CHARGE_LEECH`:5 (percentage limit), `T_CONTINGENCY`:2 (cooldown accessor),
+`T_DISENGAGE`:1/:2 (fatigue division), `T_EXPLOSION_EXPERT`:1-3
+(`math.log10`/`min` composite), `T_SHADOWSTRIKE`:2 (level gate).
+
+Policy disagreements are unchanged at 2 (`T_BLADE_SHEAR`:2,
+`T_CHARGE_LEECH`:4), wrong attributions 0, `unexpected_correlated` 0. The new
+`scale:*` transform names are compared with the fixture's human-readable chains
+(`*1.5` -> `scale:3/2`, `/12` -> `scale:1/12`), which is why precision did not
+drop when the vocabulary expanded.

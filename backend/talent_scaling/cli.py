@@ -49,9 +49,9 @@ EXCLUDED_TALENTS = {
 }
 
 
-def _player(stats: int = 40, psi: int = 40) -> dict[str, Any]:
+def _player(stats: int = 40, psi: int = 40, level: int = 25) -> dict[str, Any]:
     return {
-        "level": 25,
+        "level": level,
         "max_life": 400,
         "life": 400,
         "stats": {
@@ -200,6 +200,12 @@ def build_contexts(grid: str = DEFAULT_GRID, run_id: str | None = None) -> list[
 
     for level in (1.0, 3.0, 5.0):
         contexts.append(variant(f"effective-{int(level)}", effective_level=level))
+    # Half levels separate floor() from round() on continuous talent-level
+    # curves: combatTalentScale interpolates with power 0.5
+    # (game/modules/tome/class/interface/Combat.lua:1544).  Without them the
+    # argument's fractional part never crosses 0.5 in this grid.
+    for level in (1.5, 2.5, 3.5, 4.5):
+        contexts.append(variant(f"effective-{level}", effective_level=level))
     for level in (0.0, 1.0, 5.0):
         contexts.append(variant(f"raw-{int(level)}", raw_level=level))
     for mastery in (1.0, 1.3):
@@ -213,6 +219,21 @@ def build_contexts(grid: str = DEFAULT_GRID, run_id: str | None = None) -> list[
         derived = _derived(psi=40, powers=50)
         derived[power] = 100
         contexts.append(variant(f"{power}-100", derived=derived))
+    # Player level is an input to the display in its own right: some talents
+    # multiply by an expression of ``self.level`` (for example
+    # game/modules/tome/data/talents/celestial/dirge.lua:275), so a constant
+    # outer scale is only provably constant if this axis is present.
+    for level in (1, 10, 50):
+        player = _player(stats=40, psi=40, level=level)
+        contexts.append(variant(f"player-level-{level}", player=player))
+    # Stress contexts expose clamps: a ratio that looks constant can be
+    # ``min(call, cap)`` if the cap never binds on the ordinary grid.
+    contexts.append(
+        variant("stress-powers", derived=_derived(psi=40, powers=1000))
+    )
+    contexts.append(
+        variant("stress-stats", player=_player(stats=200, psi=40))
+    )
     return _finalize_contexts(BASELINE_GRID, contexts, run_id=run_id)
 
 
@@ -1257,9 +1278,19 @@ def run_extract(
         "determinism": {"sorted_pairs": bool(deterministic_pairs)},
     }
     if adjudication is not None:
-        manifest_base["adjudication"] = record_module.adjudication_metrics(
-            talent_records, adjudication
-        )
+        fixture_talents = adjudication.get("talents") or {}
+        if isinstance(fixture_talents, Mapping):
+            fixture_ids = {str(key) for key in fixture_talents}
+        else:
+            fixture_ids = {str(item.get("talent_id")) for item in fixture_talents}
+        selected_ids = {str(item.get("talent_id")) for item in talent_records}
+        # The Phase 0 fixture only covers its own talent set; scoring an
+        # arbitrary --talent selection against it produces meaningless
+        # precision (every correlated slot becomes "unexpected").
+        if selected_ids and selected_ids <= fixture_ids:
+            manifest_base["adjudication"] = record_module.adjudication_metrics(
+                talent_records, adjudication
+            )
     manifest = _write_outputs(
         out_dir=out_dir,
         coverage_rows=coverage_rows,
