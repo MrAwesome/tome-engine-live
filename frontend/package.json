@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "prebuild": "python3 ../scripts/sync-images.py --if-available",
     "build": "tsc -p tsconfig.json --noEmit && vite build",
+    "sync:images": "python3 ../scripts/sync-images.py",
     "preview": "vite preview",
     "test": "vitest",
     "typecheck": "tsc -p tsconfig.json --noEmit",

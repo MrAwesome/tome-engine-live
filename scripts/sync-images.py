@@ -25,12 +25,17 @@ continues.
 Usage:
     python3 scripts/sync-images.py [--tome-root PATH] [--prune]
     python3 scripts/sync-images.py --check [--tome-root PATH]
+    python3 scripts/sync-images.py --if-available [--tome-root PATH]
 
 ``--check`` copies nothing; it exits non-zero when files are missing, differ
 from their source, or are stale (destination files under a managed image tree
 with no source). A normal sync never deletes stale files unless ``--prune`` is
 passed. Re-running copies only files whose content changed, so it is
 idempotent.
+
+``--if-available`` makes a missing or incomplete ToME tree a skip instead of an
+error: it prints one note and exits 0 so the frontend build still works on a
+machine without engine sources. ``--check`` stays strict and still fails.
 """
 
 from __future__ import annotations
@@ -220,12 +225,18 @@ def human_bytes(size: int) -> str:
     return f"{size} B"
 
 
-def resolve_root(value: str) -> Path:
+def resolve_root(value: str, *, optional: bool = False) -> Path | None:
     root = Path(value).expanduser()
-    if not root.is_dir():
-        raise SystemExit(f"error: ToME root not found: {root}")
     required = root / "game" / "modules" / "tome" / "data" / "gfx"
+    if not root.is_dir():
+        if optional:
+            print(f"skipping image sync: ToME root not found: {root}")
+            return None
+        raise SystemExit(f"error: ToME root not found: {root}")
     if not required.is_dir():
+        if optional:
+            print(f"skipping image sync: incomplete ToME tree (missing {required})")
+            return None
         raise SystemExit(f"error: incomplete ToME tree (missing {required})")
     return root.resolve()
 
@@ -257,9 +268,16 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="delete destination files under the managed image trees with no source",
     )
+    parser.add_argument(
+        "--if-available",
+        action="store_true",
+        help="skip with exit 0 when the ToME tree is missing (--check stays strict)",
+    )
     args = parser.parse_args(argv)
 
-    root = resolve_root(args.tome_root)
+    root = resolve_root(args.tome_root, optional=args.if_available and not args.check)
+    if root is None:
+        return 0
     pairs = collect_pairs(root)
     planned_bytes = sum(src.stat().st_size for src, _ in pairs)
 
