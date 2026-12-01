@@ -26,6 +26,13 @@ local function plain_count(haystack, needle)
     return count
 end
 
+local function plain_replace(haystack, needle, replacement)
+    if needle == "" then return haystack, 0 end
+    local s, e = haystack:find(needle, 1, true)
+    if not s then return haystack, 0 end
+    return haystack:sub(1, s - 1) .. replacement .. haystack:sub(e + 1), 1
+end
+
 -- Return the length of the common prefix and common suffix of two strings.
 function M.common_span(a, b)
     local max = math.min(#a, #b)
@@ -135,8 +142,9 @@ end
 --
 -- Each numeric argument is re-formatted once with a unique numeric sentinel.
 -- The directive itself is also formatted in isolation so the span includes
--- signs and padding.  A span is unique only when both the original and
--- sentinel-rendered segments appear exactly once in their respective outputs.
+-- signs and padding.  Original segments may repeat; the unique sentinel is what
+-- locates the argument.  A final all-sentinel reconstruction must replace every
+-- sentinel segment with its real segment and reproduce the output exactly.
 function M.probe(format_fn, fmt, args, argc)
     argc = argc or #args
     local ok, final = pcall(format_fn, fmt, unpack(args, 1, argc))
@@ -144,11 +152,29 @@ function M.probe(format_fn, fmt, args, argc)
     final = tostring(final)
     local directives = M.parse_directives(fmt)
 
+    local numeric = {}
+    local sentinel_args = {}
+    for i = 1, argc do
+        sentinel_args[i] = args[i]
+        if type(args[i]) == "number" then
+            numeric[#numeric + 1] = i
+            sentinel_args[i] = sentinel_for(i, args[i])
+        end
+    end
+
+    local combined_ok, combined_text = pcall(format_fn, fmt, unpack(sentinel_args, 1, argc))
+    local combined_layout
+    if combined_ok then
+        combined_text = tostring(combined_text)
+        local layout_ok, layout_value = pcall(M.layout, format_fn, fmt, sentinel_args, argc)
+        if layout_ok then combined_layout = layout_value end
+    end
+
     local spans = {}
     for i = 1, argc do
         local value = args[i]
         if type(value) == "number" then
-            local sentinel = sentinel_for(i, value)
+            local sentinel = sentinel_args[i]
             local probe_args = {}
             for j = 1, argc do probe_args[j] = args[j] end
             probe_args[i] = sentinel
@@ -192,7 +218,6 @@ function M.probe(format_fn, fmt, args, argc)
                     and segment ~= ""
                     and sentinel_segment ~= nil
                     and sentinel_segment ~= ""
-                    and plain_count(final, segment) == 1
                     and plain_count(probed, sentinel_segment) == 1
                     and segment ~= sentinel_segment
                 local reason
@@ -230,6 +255,47 @@ function M.probe(format_fn, fmt, args, argc)
                 unique = false,
                 reason = "non_numeric",
             }
+        end
+    end
+
+    -- Rebuild the original text from the all-sentinel render by replacing each
+    -- sentinel segment with the real argument segment.  A mismatch means the
+    -- directive-to-argument mapping is not trustworthy, so do not fall back to
+    -- a silently common span.
+    if #numeric > 0 then
+        local reconstructed = combined_ok
+        local rebuilt = combined_ok and tostring(combined_text) or nil
+        if combined_ok then
+            for _, i in ipairs(numeric) do
+                local from = combined_layout and combined_layout.spans[i] and combined_layout.spans[i].token
+                if not from then
+                    local directive = directives[i]
+                    if directive then
+                        local seg_ok, seg = pcall(format_fn, directive.text, sentinel_args[i])
+                        if seg_ok then from = tostring(seg) end
+                    end
+                end
+                local to = spans[i] and spans[i].token
+                if not from or from == "" or not to then
+                    reconstructed = false
+                    break
+                end
+                local replaced, count = plain_replace(rebuilt, from, to)
+                if count ~= 1 then
+                    reconstructed = false
+                    break
+                end
+                rebuilt = replaced
+            end
+            if rebuilt ~= final then reconstructed = false end
+        end
+        if not reconstructed then
+            for _, i in ipairs(numeric) do
+                if spans[i] and spans[i].unique then
+                    spans[i].unique = false
+                    spans[i].reason = "span_layout_mismatch"
+                end
+            end
         end
     end
 

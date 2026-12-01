@@ -70,12 +70,39 @@ test('directive layout locates repeated digits exactly', function()
     eq(result.spans[1].finish, 15)
 end)
 
-test('repeated original segment is marked ambiguous', function()
+test('repeated original segment is allowed when sentinel is unique', function()
     local result = format_record.probe(plain_format, '6 apples and %d pears', { 6 }, 1)
     eq(result.text, '6 apples and 6 pears')
     eq(result.spans[1].token, '6')
+    eq(result.spans[1].unique, true)
+    eq(result.spans[1].start, 14)
+    eq(result.spans[1].finish, 14)
+end)
+
+test('duplicate original segments are allowed', function()
+    local result = format_record.probe(plain_format, '%d%% armour and %d%% hardiness', { 3, 3 }, 2)
+    eq(result.text, '3% armour and 3% hardiness')
+    eq(result.spans[1].token, '3')
+    eq(result.spans[2].token, '3')
+    eq(result.spans[1].unique, true)
+    eq(result.spans[2].unique, true)
+end)
+
+test('failed sentinel layout reconstruction marks span mismatch', function()
+    local function coupled_formatter(fmt, a, b)
+        b = b or 0
+        local out = string.format(fmt, a, b)
+        if a >= 910000000 and b >= 910000000 then
+            return 'X' .. out .. 'Y'
+        end
+        return out
+    end
+    local result = format_record.probe(coupled_formatter, '%d %d', { 1, 2 }, 2)
+    eq(result.text, '1 2')
     eq(result.spans[1].unique, false)
-    eq(result.spans[1].reason, 'ambiguous_span')
+    eq(result.spans[1].reason, 'span_layout_mismatch')
+    eq(result.spans[2].unique, false)
+    eq(result.spans[2].reason, 'span_layout_mismatch')
 end)
 
 test('sentinel span handles flags and width', function()
