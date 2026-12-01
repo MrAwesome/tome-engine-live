@@ -1,0 +1,229 @@
+# Phase 1 full-index report
+
+Status: measured
+Date: 2026-12-01
+Branch: `ts-p1-fullindex` (base `dc70f11`)
+Engine: `tome-1.7.6` (`624a67329fe2ad440c5b344785a9c73fcf22ae63`)
+Source root: `/home/glenn/code/t-engine4-worktrees/tome-1.7.6`
+Scope: base game only; official DLC not loaded.
+
+All counts below come from `manifest.json`, `coverage.jsonl`, and `phase1.jsonl`
+under `backend/talent_scaling/.artifacts/`. Byte sizes are filesystem sizes of
+those artifacts. No estimate is mixed into a measured row.
+
+## 1. Candidate enumeration and reconciliation
+
+| Measure | Count |
+| --- | ---: |
+| `ActorTalents.talents_def` entries | 1,582 |
+| Visible | 1,040 |
+| Not visible | 542 |
+| Explicit excluded rows (`T_ATTACK`) | 1 |
+| Candidates in the run | 1,041 |
+
+Not-visible reasons:
+
+| Reason | Count |
+| --- | ---: |
+| `category_hidden` | 454 |
+| `hidden_always` | 64 |
+| `hidden` | 23 |
+| `blacklist` | 1 |
+| **Total** | **542** |
+
+Excluded row: `T_ATTACK`, status `excluded`, reason `hidden_always`,
+detail `first pass does not apply the T_ATTACK carve-out`.
+
+Reconciliation from the manifest:
+
+```text
+candidate_count 1041
+  = rendered 420
+  + rendered_partial 620
+  + excluded 1
+  + failed 0
+```
+
+`coverage_rows` is 1,041 and `status_total` is 1,041; the manifest reports
+`reconciled: true`. Every one of the 1,041 `candidate_ids` is present in
+`coverage.jsonl` (no missing id; 1,041 unique coverage rows).
+
+## 2. Coverage status and slots
+
+Coverage status counts:
+
+| Status | Count |
+| --- | ---: |
+| `rendered` | 420 |
+| `rendered_partial` | 620 |
+| `excluded` | 1 |
+| `failed` | 0 |
+| `unsupported` | 0 |
+| `unstable` | 0 |
+
+Slot totals (2,800 slots found):
+
+| Slot status | Count |
+| --- | ---: |
+| `correlated` | 1,462 |
+| `sampled` | 1,242 |
+| `static` | 96 |
+
+Top sampled reason codes (all 1,242 sampled slots have a reason code; the
+listed counts sum to 1,242):
+
+| Reason code | Count |
+| --- | ---: |
+| `no_transform_fit` | 477 |
+| `assumed_static` | 229 |
+| `transform_unsupported` | 165 |
+| `ambiguous_call` | 144 |
+| `ambiguous_transform` | 119 |
+| `conditional_value` | 48 |
+| `ambiguous_span` | 29 |
+| `context_variant` | 18 |
+| `text_variant` | 13 |
+
+Top resolved primitives, counted as the `call.fn` of correlated slots (the
+listed counts sum to 1,462):
+
+| Primitive | Count |
+| --- | ---: |
+| `combatTalentScale` | 474 |
+| `combatTalentLimit` | 324 |
+| `combatTalentSpellDamage` | 206 |
+| `combatTalentWeaponDamage` | 144 |
+| `combatTalentMindDamage` | 116 |
+| `combatLimit` | 79 |
+| `combatScale` | 54 |
+| `combatTalentStatDamage` | 37 |
+| `combatStatScale` | 11 |
+| `combatTalentPhysicalDamage` | 10 |
+
+Remaining primitives outside the top ten: `combatStatLimit` 3,
+`combatTalentIntervalDamage` 2, `rescaleDamage` 2.
+
+## 3. Parity and failures
+
+Record-only parity: 26,927 attempted contexts, 26,927 matched. Talents with any
+parity mismatch: 0 (no mismatched ids). The manifest `parity.mismatched` list is
+empty.
+
+Failures: 0. There are no failed coverage rows and no rendered record carries an
+error string, so there are no error strings to list.
+
+## 4. Resolution distribution
+
+Per-talent correlated-slot distribution across 1,040 rendered talents:
+
+| Correlated slots in talent | Talents |
+| --- | ---: |
+| 0 | 228 |
+| 1 | 394 |
+| 2-3 | 377 |
+| 4+ | 41 |
+
+Talents with at least one dynamic (non-`static`) slot: 1,010. Of those, 390
+talents have every dynamic slot correlated. The other 30 rendered talents have
+no dynamic slots at all.
+
+## 5. Runtime and artifacts
+
+Run 1 (gate run, `--detail summary`):
+
+- Manifest `runtime.duration_seconds`: 86.248 s.
+- Wall clock from `/usr/bin/time`: 91.29 s.
+- Per rendered talent: 82.9 ms (86.248 s / 1,040); per candidate 82.9 ms
+  (86.248 s / 1,041).
+
+| Artifact | Bytes | MiB |
+| --- | ---: | ---: |
+| `phase1.jsonl` | 14,815,803 | 14.13 |
+| `contexts.jsonl` | 23,013,146 | 21.95 |
+| `coverage.jsonl` | 272,828 | 0.26 |
+| `manifest.json` | 43,680 | 0.04 |
+| **Total** | **38,145,457** | **36.38** |
+
+Manifest hashes (SHA-256):
+
+- `phase1.jsonl`: `c10183e8b983450ff3f822389ec31625e28a6a6e50b84e92a6ab1a1787684bcc`
+- `contexts.jsonl`: `f99d4356bec45430edc0b3578d224ae3cd2c8d9eef653de5acf6d454d9f1eee0`
+- `coverage.jsonl`: `9cac1c73012b18ae0cabb0c545bae63680ca996396777b4fd36d486b852a1252`
+
+### Full-detail cost
+
+Run 2 rendered the first 40 visible ids with `--detail full`: 41 candidates,
+24 `rendered`, 16 `rendered_partial`, 1 excluded; 51 correlated / 24 sampled /
+2 static slots; parity 1,039/1,039. Its artifacts:
+
+| Artifact | Bytes |
+| --- | ---: |
+| `phase1.jsonl` | 2,885,557 |
+| `contexts.jsonl` | 889,157 |
+| `coverage.jsonl` | 10,796 |
+| `manifest.json` | 8,231 |
+| **Total** | **3,793,741** |
+
+The matching 40-talent summary baseline (`fullindex-smoke`) has
+`phase1.jsonl` 428,263 bytes and the same 889,157-byte `contexts.jsonl`. The
+measured per-talent `phase1.jsonl` factor is therefore
+2,885,557 / 428,263 = **6.7378**.
+
+Projection, applying that factor to the full-index summary artifact and leaving
+`contexts.jsonl`, `coverage.jsonl`, and the manifest at their measured size:
+
+| Projected full-detail artifact | Bytes | MiB |
+| --- | ---: | ---: |
+| `phase1.jsonl` | 99,826,144 | 95.20 |
+| `contexts.jsonl` (unchanged) | 23,013,146 | 21.95 |
+| `coverage.jsonl` (unchanged) | 272,828 | 0.26 |
+| `manifest.json` (approx., unchanged) | 43,680 | 0.04 |
+| **Total** | **123,155,798** | **117.45** |
+
+This projection assumes the per-talent detail overhead measured on the first 40
+talents holds for the whole index. Run 2 itself did not render the full index.
+
+## 6. Determinism
+
+Run 3 (`--limit 25`, summary) produced 26 coverage rows: 16 rendered, 9
+rendered_partial, 1 excluded; 43 correlated / 17 sampled / 2 static slots; parity
+647/647.
+
+Comparison with run 1, restricted to the run 3 ids:
+
+- Sorted `coverage.jsonl` rows are byte-identical: **yes**, 26/26 rows.
+- Per-talent slot status lists (`slot_id`, `status`, `reason_code`) are
+  identical for all 25 rendered ids.
+- Differing ids: **none**.
+
+This is an index-scale subset check, not a second full 1,041-row run.
+
+## 7. Gate verdict versus proposal §8.4
+
+Only measured values are used. The gate as a whole cannot be declared met.
+
+| Criterion | Measured result | Verdict |
+| --- | --- | --- |
+| Record-only wrapper full-text parity | 26,927/26,927 contexts matched; 1,040/1,040 rendered candidates | Met on the measured base-game render set. The literal 1,845 indexed descriptions are not this set, because DLC is not loaded. |
+| Adjudicated attribution precision at index scale | Not measured | Not measurable at index scale: no independent adjudication exists for 1,845 (or 1,040) talents. |
+| Adjudicated attribution recall at index scale | Not measured | Not measurable for the same reason. |
+| Slot detection | 1,462/2,800 slots correlated = 52.2% | Reported, but not the §8.4 measurement. §8.4 calls for at least 90% on the adjudicated 10-talent set; this index-scale correlated fraction is not that adjudicated recall. |
+| Shadow-trace full-text equality | Not measured | No verdict. |
+| Proxy leak rate | Not measured | No verdict. |
+| Deterministic output | 26-row repeat byte-identical; 0 differing ids | Met for the measured subset; full-index repeat not run. |
+
+Overall: parity and subset determinism are measured and pass. The gate cannot be
+closed because attribution precision/recall at index scale are not measurable
+without independent adjudication, and shadow tracing, proxy leak rate, and a
+full-index determinism repeat were not measured.
+
+## 8. Not measured
+
+- DLC talents (source worktree has no official DLC loaded; base game only).
+- Full-detail extraction at full-index scale (projected from the 40-talent run).
+- Independent adjudication at index scale, and therefore adjudicated precision
+  and recall for the 1,040 rendered / 1,845 indexed talents.
+- Full-index determinism as a second complete 1,041-row run (only a 26-row
+  subset repeat was compared).
+- Shadow-trace equality and proxy leak rate.
+- CPU and memory profiling beyond total runtime.
