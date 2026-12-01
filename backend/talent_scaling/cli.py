@@ -15,6 +15,7 @@ from typing import Any, Mapping, Sequence
 
 from . import probe as probe_module
 from . import record as record_module
+from . import validate as validate_module
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 BACKEND_DIR = REPO_ROOT / "backend"
@@ -23,6 +24,7 @@ SCALING_DIR = BACKEND_DIR / "talent_scaling"
 SCALING_LUA_DIR = SCALING_DIR / "lua"
 DEFAULT_OUT = SCALING_DIR / ".artifacts/phase1a"
 ADJUDICATION_PATH = BACKEND_DIR / "fixtures/scaling/phase0/adjudication.json"
+PHASE1_ADJUDICATION_PATH = BACKEND_DIR / "fixtures/scaling/phase1/adjudication.json"
 PHASE0_GRID = "phase0"
 BASELINE_GRID = "baseline"
 DEFAULT_GRID = BASELINE_GRID
@@ -760,6 +762,24 @@ def build_parser() -> argparse.ArgumentParser:
     extract.add_argument("--luajit", default=os.environ.get("LUAJIT", "luajit"))
     extract.add_argument("--startup-timeout", type=float, default=180.0)
     extract.add_argument("--request-timeout", type=float, default=120.0)
+    adjudicate = subparsers.add_parser(
+        "adjudicate", help="compare artifacts with an independent adjudication fixture"
+    )
+    adjudicate.add_argument(
+        "--artifacts",
+        required=True,
+        help="artifact directory containing phase0.jsonl and manifest.json",
+    )
+    adjudicate.add_argument(
+        "--adjudication",
+        default=str(PHASE1_ADJUDICATION_PATH),
+        help=f"adjudication fixture (default: {PHASE1_ADJUDICATION_PATH})",
+    )
+    adjudicate.add_argument(
+        "--out",
+        default=None,
+        help="report directory (default: the artifact directory)",
+    )
     return parser
 
 
@@ -767,6 +787,48 @@ def main(argv: Sequence[str] | None = None) -> int:
     raw_argv = list(sys.argv[1:] if argv is None else argv)
     parser = build_parser()
     args = parser.parse_args(raw_argv)
+
+    if args.command == "adjudicate":
+        artifacts_dir = Path(args.artifacts).expanduser()
+        if not artifacts_dir.is_absolute():
+            artifacts_dir = (Path.cwd() / artifacts_dir).resolve()
+        adjudication_path = Path(args.adjudication).expanduser()
+        if not adjudication_path.is_absolute():
+            adjudication_path = (Path.cwd() / adjudication_path).resolve()
+        out_dir = Path(args.out).expanduser() if args.out else artifacts_dir
+        if not out_dir.is_absolute():
+            out_dir = (Path.cwd() / out_dir).resolve()
+        report, report_path = validate_module.run(
+            artifacts_dir=artifacts_dir,
+            adjudication_path=adjudication_path,
+            out_dir=out_dir,
+        )
+        counts = report["counts"]
+        precision = report["precision"]
+        recall = report["recall"]
+        precision_text = "n/a" if precision is None else f"{precision:.4f}"
+        recall_text = "n/a" if recall is None else f"{recall:.4f}"
+        wrong_ids = ", ".join(
+            f"{item['talent_id']}:{item['ordinal']}"
+            for item in report["wrong_attributions"]
+        ) or "none"
+        print(
+            f"adjudication: precision {precision_text}, recall {recall_text}, "
+            f"matched {counts['matched']}/{counts['actual_correlated']} actual, "
+            f"{counts['matched']}/{counts['expected_correlated']} expected"
+        )
+        print(
+            f"wrong attributions: {counts['wrong_attributions']} ({wrong_ids})"
+        )
+        print(
+            f"status agreement: {report['status_agreement']['matched']}/{report['status_agreement']['checked']}; "
+            f"token agreement: {report['token_agreement']['matched']}/{report['token_agreement']['checked']}; "
+            f"unresolved: {report['unresolved']['count']}"
+        )
+        print(f"parity: {report['parity']['matched']}/{report['parity']['contexts']}")
+        print(f"wrote {report_path}")
+        return 0 if precision is not None and recall is not None else 1
+
     if args.command != "extract":
         parser.error(f"unknown command: {args.command}")
 
