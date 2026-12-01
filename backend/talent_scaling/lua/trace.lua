@@ -41,6 +41,8 @@ M.ACTOR_OBSERVATIONS = {
     "getTalentLevel",
     "getTalentLevelRaw",
     "getTalentMastery",
+    "getTalentRadius",
+    "getTalentRange",
     "getStat",
     "getPsi",
     "getMaxPsi",
@@ -207,18 +209,48 @@ local function patch_target(state, target, name, kind)
     else
         wrapper = function(self, ...)
             local argc = select('#', ...)
-            local result = original(self, ...)
-            if state.session.active then
+            local session = state.session
+            local frame
+            if session.active then
+                frame = {
+                    depth = #session.frames + 1,
+                    parent_frame = session.frames[#session.frames],
+                    children = {},
+                }
+                session.frames[#session.frames + 1] = frame
+            end
+            local results = { pcall(original, self, ...) }
+            if frame then
+                -- Pop before re-raising so a failed render cannot leak depth.
+                session.frames[#session.frames] = nil
+            end
+            if not results[1] then
+                error(results[2], 0)
+            end
+            local result = results[2]
+            if frame then
                 local ok, encoded = pcall(args_to_json, argc, ...)
-                state.session.observations[#state.session.observations + 1] = {
-                    ordinal = #state.session.observations + 1,
+                local observation = {
+                    ordinal = #session.observations + 1,
                     fn = name,
                     argc = argc,
                     args = ok and encoded or {},
                     result = M.scalarize(result),
                     result_exact = exact_number(result),
                     caller = caller_info(),
+                    depth = frame.depth,
+                    parent = nil,
                 }
+                if frame.parent_frame then
+                    local children = frame.parent_frame.children
+                    children[#children + 1] = observation
+                    observation.parent = frame.parent_frame.ordinal
+                end
+                frame.ordinal = observation.ordinal
+                for _, child in ipairs(frame.children) do
+                    child.parent = frame.ordinal
+                end
+                session.observations[#session.observations + 1] = observation
             end
             return result
         end
@@ -243,6 +275,7 @@ function M.run(opts, fn)
     local session = {
         active = true,
         depth = 0,
+        frames = {},
         calls = {},
         observations = {},
     }

@@ -285,5 +285,80 @@ test('with_sorted_pairs leaves the global untouched when disabled', function()
     eq(pairs, original)
 end)
 
+test('nested observations record depth and parent ordinal', function()
+    local actor = {}
+    actor.getTalentLevelRaw = function(self, id) return 3 end
+    actor.getTalentLevel = function(self, id) return self:getTalentLevelRaw(id) * 2 end
+    local result = trace.run({ actor = actor }, function()
+        return actor:getTalentLevel('T_X')
+    end)
+    eq(result.ok, true)
+    eq(result.result, 6)
+    eq(#result.observations, 2)
+    local raw, level = result.observations[1], result.observations[2]
+    eq(raw.fn, 'getTalentLevelRaw')
+    eq(level.fn, 'getTalentLevel')
+    eq(raw.depth, 2)
+    eq(level.depth, 1)
+    eq(level.parent, nil)
+    eq(raw.parent, level.ordinal)
+end)
+
+test('error inside a nested observed call keeps the frame stack balanced', function()
+    local fail = true
+    local actor = {}
+    actor.getTalentLevelRaw = function(self, id)
+        if fail then
+            fail = false
+            error('raw boom')
+        end
+        return 2
+    end
+    actor.getTalentLevel = function(self, id) return self:getTalentLevelRaw(id) end
+    local result = trace.run({ actor = actor }, function()
+        local ok, err = pcall(function() return actor:getTalentLevel('T_X') end)
+        eq(ok, false)
+        truthy(tostring(err):find('raw boom', 1, true), 'error propagated')
+        return actor:getTalentLevel('T_X')
+    end)
+    eq(result.ok, true)
+    eq(result.result, 2)
+    eq(#result.observations, 2)
+    local raw, level = result.observations[1], result.observations[2]
+    eq(level.depth, 1)
+    eq(level.parent, nil)
+    eq(raw.depth, 2)
+    eq(raw.parent, level.ordinal)
+
+    local again = trace.run({ actor = actor }, function()
+        return actor:getTalentLevel('T_X')
+    end)
+    eq(again.ok, true)
+    eq(#again.observations, 2)
+    eq(again.observations[2].depth, 1)
+    eq(again.observations[2].parent, nil)
+end)
+
+test('getTalentRadius and getTalentRange are wrapped', function()
+    local actor = {
+        getTalentRadius = function(self, t) return 3 end,
+        getTalentRange = function(self, t) return 5 end,
+    }
+    local result = trace.run({ actor = actor }, function()
+        local radius = actor:getTalentRadius({ id = 'T_X' })
+        local range = actor:getTalentRange({ id = 'T_X' })
+        return radius + range
+    end)
+    eq(result.ok, true)
+    eq(result.result, 8)
+    eq(#result.observations, 2)
+    eq(result.observations[1].fn, 'getTalentRadius')
+    eq(result.observations[1].result, 3)
+    eq(result.observations[2].fn, 'getTalentRange')
+    eq(result.observations[2].result, 5)
+    truthy(contains(trace.ACTOR_OBSERVATIONS, 'getTalentRadius'), 'getTalentRadius listed')
+    truthy(contains(trace.ACTOR_OBSERVATIONS, 'getTalentRange'), 'getTalentRange listed')
+end)
+
 print(('trace_spec: %d passed, %d failed'):format(passed, failed))
 if failed > 0 then os.exit(1) end
