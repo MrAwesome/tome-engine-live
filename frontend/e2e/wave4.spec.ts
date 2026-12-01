@@ -92,9 +92,9 @@ async function choose(page: Page, value: string): Promise<void> {
 }
 
 async function createDeterministicCharacter(page: Page): Promise<void> {
-  await choose(page, "Human");
+  // The combined pickers group subraces/subclasses: the option values are the
+  // subrace/subclass names, not the "Human"/"Warrior" group labels.
   await choose(page, "Cornac");
-  await choose(page, "Warrior");
   await choose(page, "Arcane Blade");
   await choose(page, "Female");
   await page.getByRole("button", { name: "Create character" }).click();
@@ -248,6 +248,8 @@ test("renaming a saved character updates the saved row and the chip", async ({
   await page.goto("/#/character");
   await createDeterministicCharacter(page);
   await page.getByRole("button", { name: "Save character" }).click();
+  // Create is the default subtab; the saved list lives behind the Saved subtab.
+  await page.getByRole("tab", { name: "Saved" }).click();
   await expect(page.locator(".saved-characters__name")).toBeVisible();
 
   await page.getByRole("button", { name: /^Rename / }).click();
@@ -270,23 +272,17 @@ test("renaming a saved character updates the saved row and the chip", async ({
   await expectRequests(calls, "GET", "/images/", 5);
 });
 
-test("vault import via the row button renders the five doll layers in order", async ({
-  page,
-}) => {
+test("vault URL import renders the five doll layers in order", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   const calls = trackApiCalls(page);
 
   await page.goto("/#/character");
+  // One-step import: the Import subtab takes the URL straight to a character.
+  await page.getByRole("tab", { name: "Import" }).click();
   await page
     .getByPlaceholder("https://te4.org/characters/… or username")
     .fill("https://te4.org/characters/12345/debuffy");
-  await page.getByRole("button", { name: "Load character" }).click();
-
-  const importRow = page.getByRole("button", {
-    name: "Import Debuffy from the vault",
-  });
-  await expect(importRow).toBeVisible();
-  await importRow.press("Enter");
+  await page.getByRole("button", { name: "Import" }).click();
 
   await expect(
     page.getByRole("button", { name: /Character: Debuffy · level 13/ }),
