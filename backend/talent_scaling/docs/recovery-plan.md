@@ -352,3 +352,33 @@ Implementation notes that future increments must preserve:
   always the measured value, never a rounded guess.
 - The player-level and stress contexts are load-bearing: removing them would
   re-promote level-scaled factors (1.65x) and would let clamps look like scales.
+
+### Increment 3 delivered: observation frames (measured)
+
+Increment 3 was implemented as a two-part change: the trace harness now records
+`depth`/`parent` on every observation and also observes `getTalentRadius` /
+`getTalentRange`; the recorder may attribute a slot to an observation frame when
+no primitive call yields a unique candidate (`call.kind` is `observation`).
+
+Measured on the same sample and full index:
+
+| measurement | after increment 1 | after increment 3 |
+| --- | ---: | ---: |
+| sample correlated | 523 / 747 (70.0%) | 528 / 747 (70.7%) |
+| full index correlated | 1,852 / 2,800 (66.1%) | 1,877 / 2,800 (67.0%) |
+| adjudicated recall | 18 / 28 | 18 / 28 |
+| attribution precision | 20 / 20 | 20 / 20 |
+
+Gain is +25 slots at index scale, not the projected ~9 pp. The projection was
+wrong about the class: the sampled helper slots are mostly arithmetic *around* an
+accessor (`10 + primitive/10`, `math.ceil(bonus * factor)`, `120 + cun + dex`) or
+call file-local helpers that cannot be wrapped (`getShieldStrength`,
+`getEfficiency` are file-locals in
+`game/modules/tome/data/talents/psionic/absorption.lua:21,26`). Only 25 slots
+display an accessor return directly; the top observed functions are
+`getTalentLevel` (14), `getTalentMastery` (5), `getTalentLevelRaw` (3),
+`getTalentRadius` (2), `getTalentRange` (1).
+
+Consequence: recovering the rest of `no_transform_fit` needs expression
+composition, which is fitting unless the composition is itself observed. That
+stays out of scope, so the next lever is not more observation.

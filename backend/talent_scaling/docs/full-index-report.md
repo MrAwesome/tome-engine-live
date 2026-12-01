@@ -317,3 +317,28 @@ arguments that coincide on the displayed value.
 Cost: about +67 s of measured render time (manifest 153.3 s) for +37% contexts
 and +390 correlated slots. Trimming the
 stress contexts would recover roughly 10 s but would weaken the clamp guard.
+
+## 10. Observation-frame attribution (rerun)
+
+Date: 2026-12-01. Adds `depth`/`parent` to recorded observations, observes
+`getTalentRadius`/`getTalentRange`, and lets a slot be attributed to an
+observation frame (`call.kind = "observation"`) when no primitive call is unique.
+
+| measure | increment 1 | increment 3 |
+| --- | ---: | ---: |
+| correlated | 1,852 (66.1%) | 1,877 (67.0%) |
+| sampled | 852 | 827 |
+| static | 96 | 96 |
+| record-only parity | 36,287 / 36,287 | 36,287 / 36,287 |
+| runtime | 153.3 s | 157 s |
+| observation-attributed slots | 0 | 25 |
+
+All 25 observation attributions are correlated, so no precision cost is paid for
+them. Attribution is only used when the primitive source is not unique; the
+reachable set is small because most remaining helper slots wrap an accessor in
+arithmetic, and `getShieldStrength`/`getEfficiency` are file-locals
+(`.../psionic/absorption.lua:21,26`) that cannot be observed from the actor.
+
+Adjudicated 12-talent set is unchanged: precision 1.0000 (20/20), status
+precision 0.9000 (18/20), recall 0.6429 (18/28). Repeated `--limit 300` run was
+byte-identical.
