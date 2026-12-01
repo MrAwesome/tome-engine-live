@@ -33,6 +33,9 @@ permissions:
   - action: shell
     resource: "git log *"
     effect: allow
+  - action: external_directory
+    resource: "~/.local/share/opencode/worktree/**"
+    effect: allow
 ---
 
 Review only. Never edit files, never run tests, never start the engine.

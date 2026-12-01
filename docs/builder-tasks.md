@@ -1,7 +1,7 @@
 # Builder task board
 
-Status: active; Wave 0 and Wave 1 done, Wave 2 in progress; Wave 4 (UX feedback
-pass) planned and dispatchable.
+Status: active; Wave 0–5 done; Wave 6 (presets editable, advanced display,
+backlog) not yet planned.
 
 This is the dispatch surface for parallel subagents. The authoritative
 interfaces live in [`builder-contract.md`](builder-contract.md); the product
@@ -71,6 +71,8 @@ route, method, and response type in its handoff. The integration owner adds the
 | 1 | T1.1–T1.10 | 8–9 agents |
 | 2 | T2.1–T2.12 | 8–10 agents, frozen shell |
 | 3 | T3.1–T3.5 | 3–4 agents |
+| 4 | T4.1–T4.16 | 8 parallel, then 4, then 3 |
+| 5 | T5.1–T5.7 | 4 parallel, then 2, then QA |
 
 Suggested dispatch order:
 
@@ -698,7 +700,7 @@ are integrated; that avoids measuring performance of a moving target.
 
 Status: done 2026-11-29 (all 16 cards merged; see each card's Status line).
 Maps to the item IDs in `/tmp/opencode/builder-ui-feedback.md`
-(rev 7). Wave 5 holds **P1**/**P1a** (presets editable), **P2** (advanced-display
+(rev 7). Wave 6 holds **P1**/**P1a** (presets editable), **P2** (advanced-display
 descriptions), and the backlog items; do not start those here.
 
 Order: T4.1, T4.2, T4.3, T4.4, T4.5, T4.6, T4.7, T4.14 in parallel; then T4.8;
@@ -1073,6 +1075,224 @@ after T4.4 + T4.9; T4.16 last.
   links, split/mobile, internal-family filtering, rename, vault dolls, avatar;
   `builder.spec.ts` updated to the T4.1/T4.4 chrome (12 tests). Suite: 290 unit
   tests, 30/30 e2e, build 503.42 kB / 150.48 kB gzip.
+
+---
+
+# Wave 5 — UX follow-up pass
+
+Status: done 2026-12-01. Seven cards merged; final suite 329 unit tests in 43
+files, 46/46 mocked e2e (23 desktop + 23 mobile), build 506.52 kB / 151.61 kB
+gzip JS. Source: `/tmp/opencode/next-phase-notes.md` (answered copy).
+No HTTP, fixture, or document shape changes in this wave; contract reads are for
+shape reference only.
+
+Order: T5.1, T5.2, T5.4 in parallel; then T5.3 (needs T5.2 labels) and T5.5
+(needs T5.4's import-result convention); T5.6 is integration-owner work and can
+run any time; T5.7 last.
+
+Scope boundaries: keep `frontend/src/app/builder-state.tsx`, the router, and
+`docs/builder-contract.md` untouched. The `file:///` security error stays parked
+by the user; do not chase it.
+
+## T5.1 — Creation: combined race and class pickers
+
+- Size: M
+- Depends: —
+- Parallel: yes
+- Write: `frontend/src/features/character/create/form.ts`,
+  `form.test.ts`, `character-create.tsx`, `character-create.test.tsx`,
+  `character-create.css`, `index.ts`
+- Read: catalog `races[]`/`classes[]` shape in `frontend/fixtures/catalog.json`;
+  `rg -n 'raceNames|subraceNames|classNames|subclassNames|setRace|setSubrace|setClass|setSubclass' frontend/src/features/character/create`
+- Do not read: app screens, other feature folders
+- Output: Race and Subrace become one `Race` select, Class and Subclass become
+  one `Class` select; each list is `<optgroup>`-sectioned by superclass with one
+  entry per subrace/subclass (the Birther grouping). Hide the `Tutorial
+  Adventurer` and `None` class groups and any section with no entries
+  (`Tutorial Human` race); keep `Adventurer` as its own group with `Adventurer`
+  and `Wanderer` entries. Selecting an entry updates both `identity.race` and
+  `identity.subrace` (and class/subclass) through new `setRaceEntry` /
+  `setClassEntry` helpers; the form state and `CharacterDoc` shape are unchanged,
+  so the header chip, random reroll, and preset seeding keep working.
+- Accept: `npm test -- --run`; `npm run build`
+- Context: M
+- Status: done 2026-12-01 (295 tests; merged as `840ba15`)
+
+## T5.2 — Preset tier labels and dead selector removal
+
+- Size: S
+- Depends: —
+- Parallel: yes
+- Write: `frontend/src/components/preset-selector.tsx`,
+  `frontend/src/components/character-chip.tsx`,
+  `frontend/src/components/character-chip.test.tsx`,
+  `frontend/src/app/shell.test.tsx`,
+  `frontend/src/styles/components.css`
+- Read: `rg -n 'PRESET_OPTIONS|presetLabel|preset-selector' frontend/src`
+- Do not read: `frontend/src/features/**`, `frontend/e2e/**`
+- Output: tier labels become `Early Game` / `Mid Game` / `Late Game`; dropdown
+  rows read exactly that label with no ` preset` suffix, under the unchanged
+  `Presets` group header; delete the unused `PresetSelector` component and the
+  `.preset-selector*` rules in `components.css`; keep the `PRESET_OPTIONS` and
+  `presetLabel` exports the chip consumes.
+- Accept: `npm test -- --run`; `npm run build`
+- Context: S
+- Note: e2e label selectors are updated by T5.3, so a red `builder.spec.ts` in
+  between is expected.
+- Status: done 2026-12-01 (291 tests; merged as `072aab3`). Follow-up folded
+  into T5.3: the create screen's preset-tier radios still read
+  `Early`/`Mid`/`Late`.
+
+## T5.3 — Adept toggle at the top of Search
+
+- Size: S
+- Depends: T5.2 (same e2e file)
+- Parallel: yes (after T5.2)
+- Write: `frontend/src/features/search/filters/adept-toggle.tsx`,
+  `adept-toggle.test.tsx`, `filters.css`, `index.ts`,
+  `frontend/src/app/screens/search.tsx`,
+  `frontend/src/features/character/create/character-create.tsx`,
+  `character-create.test.tsx`, `frontend/e2e/builder.spec.ts`
+- Read: `rg -n 'adept|setAdept|presetContext' frontend/src/app/builder-state.tsx
+  frontend/src/app/screens/search.tsx`; `filters/search-scope-controls.tsx`
+- Do not read: character screen, backend
+- Output: a prominent, labelled `Adept` checkbox above the scope controls on
+  Search, bound to `useBuilderState().adept`/`setAdept`, with a one-line hint
+  that it swaps the cached preset bundle; keep the chip dropdown's Adept
+  checkbox. Update `builder.spec.ts`: scope the chip checkbox to the character
+  menu (two `Adept` checkboxes now exist) and refresh the `Late preset` label to
+  `Late Game`. Also bring the create screen's preset-tier radios from
+  `Early`/`Mid`/`Late` to the same `Early Game`/`Mid Game`/`Late Game` labels
+  (T5.2 follow-up) and update their test. Unit test asserts toggling calls
+  `setAdept`.
+- Accept: `npm test -- --run`; `npm run build`;
+  `npx playwright test e2e/builder.spec.ts`
+- Context: S/M
+- Status: done 2026-12-01 (299 tests, 14 e2e; merged as `e010525`). Deviations:
+  the toggle's accessible name is `Adept preset bundle` (visible label `Adept`)
+  so the chip's unscoped test query stays unique; nits for later: hint is a
+  sibling of the label and `aria-label` overrides the `<label>` name source.
+
+## T5.4 — Character subtabs, tab persistence, replace prompt
+
+- Size: L
+- Depends: —
+- Parallel: yes
+- Write: `frontend/src/app/screens/character.tsx`,
+  `frontend/src/app/screens/character-tabs.ts`,
+  `character-tabs.test.ts`, `replace-character.ts`,
+  `replace-character.test.ts`, `replace-character-dialog.tsx`,
+  `replace-character-dialog.test.tsx`, `frontend/src/styles/screens.css`
+- Read: `rg -n 'mode|dirty|doc' frontend/src/features/character/state/store.ts`
+  (state fields only); `rg -n 'localStorage' frontend/src/features/search/filters/storage.ts`;
+  `frontend/src/components/modal.tsx` (import only, do not edit)
+- Do not read: `features/character/import/**`, `features/character/saved/**`,
+  backend
+- Output: Create / Import / Saved become three subtabs with the current-character
+  summary and Save button above them; the selected tab persists under
+  `tome-builder.character-tab` and is restored on reload, with invalid or
+  missing values falling back to Create. A successful import switches to Create;
+  opening a saved character stays on Saved. Before create, import, or opening a
+  saved character would replace a *different* loaded character that is dirty and
+  not a preset, show a modal prompt with `Save and continue` / `Replace without
+  saving` / `Cancel`; preset documents are replaced silently; a failed save
+  aborts the replacement and reuses the existing error line. The screen's import
+  callback resolves `false` when the user cancels and `true` when applied
+  (T5.5 reads this).
+- Accept: `npm test -- --run`; `npm run build`
+- Context: L; split tab persistence from the prompt if the diff grows
+- Status: done 2026-12-01 (316 tests; merged as `93c7235`). One review rework
+  round: three-button save/replace prompt, preset + different-character guard,
+  import→Create switch, `tome-builder.character-tab` key, rendered hidden panels.
+  Pending T5.5: drop the `as unknown as` import-handler cast in `character.tsx`.
+
+## T5.5 — Vault link imports immediately and copy cleanup
+
+- Size: M
+- Depends: T5.4 (import-result convention)
+- Parallel: no (after T5.4)
+- Write: `frontend/src/features/character/import/character-import.tsx`,
+  `character-import.css`, `character-import.test.tsx`, `types.ts`,
+  `frontend/src/app/screens/character.tsx` (drop the T5.4 return-type cast only)
+- Read: contract §Vault additions;
+  `rg -n 'preview|handleVault|isVaultUrl|ImportHandler' frontend/src/features/character/import`;
+  the `importHandler` cast in `frontend/src/app/screens/character.tsx` only
+- Do not read: other app screens, db layer, backend
+- Output: submitting a vault URL loads and imports it in one step, with no
+  preview row and no "select the row" stage; a username still lists rows with
+  load-more and whole-row import. A bad/404/dead URL shows the error inline,
+  keeps the typed value, and does not fall back to a row list. Copy becomes
+  heading `Import a character`, one field labelled `te4.org username or vault
+  URL:`, the placeholder as the only hint, and button `Import`; delete the hint
+  paragraph, the dead/winner colour sentence, and the `Imported talents are not
+  re-learnt` sentence. `ImportHandler` may return `false` (declined by the
+  screen) and the component then shows no success status. Tests: URL submit
+  calls `onImport` once without any extra click; a failing URL preserves the
+  input and shows the error; the username listing path still imports a row.
+- Accept: `npm test -- --run`; `npm run build`
+- Context: M
+- Status: done 2026-12-01 (327 tests; merged as `c70c9b2`). T5.4 cast removed;
+  review clean apart from the expected `wave4.spec.ts` drift, repaired by T5.7.
+
+## T5.6 — Image sync in the build tooling
+
+- Size: S
+- Depends: —
+- Parallel: yes (sole writer of `frontend/package.json` and `README.md`)
+- Write: `scripts/sync-images.py`, `frontend/package.json`, `README.md`,
+  `AGENTS.md`
+- Read: `rg -n 'add_argument|resolve_root|return 1' scripts/sync-images.py`;
+  `AGENTS.md` §Run
+- Output: a `--if-available` flag that prints a one-line note and exits 0 when
+  the ToME tree cannot be found, while `--check` stays strict; a `prebuild` npm
+  hook running `python3 ../scripts/sync-images.py --if-available`; a
+  `sync:images` script for manual and `--check` runs; README and AGENTS §Run say
+  the icons/dolls materialise at build time and name the script. No `predev`
+  hook: the sync hashes ~22k files and would slow every dev start.
+- Accept: `python3 scripts/sync-images.py --if-available --tome-root
+  /nonexistent` exits 0 with the skip note; `python3 scripts/sync-images.py
+  --check --tome-root /nonexistent` exits non-zero; `cd frontend && npm run
+  build` passes and `frontend/dist/images/talents/` is non-empty where the engine
+  exists; `npm test -- --run`
+- Context: S
+- Note: this is the only card allowed to touch `frontend/package.json`; no other
+  child may edit it during Wave 5.
+- Status: done 2026-12-01 (build-time sync, `--if-available`, docs; merged as
+  `16361c5`). Review LOW notes: `prebuild` needs `python3` on PATH; no dedicated
+  check script (use `npm run sync:images -- --check`).
+
+## T5.7 — Wave 5 QA gate
+
+- Size: M
+- Depends: T5.1–T5.6
+- Parallel: no
+- Write: `frontend/e2e/wave5.spec.ts`, `frontend/e2e/wave4.spec.ts`,
+  `docs/builder-perf.md`
+- Read: `frontend/e2e/support.ts` helpers; existing specs for selector style;
+  `docs/builder-perf.md` budgets
+- Do not read: feature source
+- Output: mocked flows for the combined race/class picker (`Tutorial Adventurer`
+  absent, `Wanderer` reachable under `Adventurer`), the new tier labels, the
+  Search Adept toggle swapping the bundle, Character subtab persistence across
+  reload, one-step vault URL import landing on Create, a bad vault URL keeping
+  the typed text, and the replace prompt's Save / Replace / Cancel branches;
+  record request counts against existing budgets and note the new build-time
+  image sync cost.
+- Regression repair in `wave4.spec.ts` (known failures on `main` today, 3 tests
+  × 2 projects): `choose()` must select the combined picker's subrace/subclass
+  values (`Cornac`, `Arcane Blade`, `Female`) instead of `Human`/`Warrior`; the
+  rename test must open the `Saved` subtab before touching
+  `.saved-characters__name`; the vault row test becomes a one-step URL import
+  (open the `Import` subtab, fill the URL, click `Import`, expect the avatar and
+  `GET /vault` count 1) with no `Load character`/row-button stage.
+- Accept: `npm test -- --run`; `npm run test:e2e`; `npm run build`
+- Context: M
+- Status: done 2026-12-01 (327 unit tests, 46 e2e, build 506.39 kB / 151.61 kB
+  gzip; merged as `d57e65b`). Repaired three `wave4.spec.ts` regressions
+  (combined picker values, Saved tab, one-step vault import) and refreshed
+  `docs/builder-perf.md`. Close-out by the integration owner: `/vault` error
+  bodies have no contract `code`, so `lib/api.ts` now shows their `error`
+  message instead of raw JSON (unit-tested); final suite 329 unit tests.
 
 ---
 
