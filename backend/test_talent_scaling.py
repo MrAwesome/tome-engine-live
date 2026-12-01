@@ -1,0 +1,500 @@
+"""Tests for the Phase 0 talent scaling extractor.
+
+The pure Python tests below do not need the engine or the HTTP server.  The Lua
+spec runs under plain LuaJIT.  Set ``TOME_ENGINE_TESTS=1`` to run the small
+engine-backed smoke extraction.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+BACKEND_DIR = Path(__file__).resolve().parent
+REPO_ROOT = BACKEND_DIR.parent
+if str(BACKEND_DIR) not in sys.path:
+    sys.path.insert(0, str(BACKEND_DIR))
+
+from talent_scaling import cli, probe, record  # noqa: E402
+
+LUAJIT = os.environ.get("LUAJIT") or shutil.which("luajit")
+SPEC = BACKEND_DIR / "talent_scaling/lua/tests/trace_spec.lua"
+ADJUDICATION = BACKEND_DIR / "fixtures/scaling/phase0/adjudication.json"
+
+
+def _call(fn: str, ordinal: int, result: float) -> dict:
+    return {"fn": fn, "ordinal": ordinal, "result": result, "args": [], "argc": 0}
+
+
+def _span(token: str, unique: bool = True) -> dict:
+    return {"kind": "numeric", "unique": unique, "token": token, "reason": None if unique else "ambiguous_span"}
+
+
+def _context(context_id: str, calls, args, tokens, unique=True) -> dict:
+    return {
+        "context_id": context_id,
+        "record": {
+            "ok": True,
+            "talent": {"description": f"text {context_id}"},
+            "events": {
+                "calls": calls,
+                "formats": [
+                    {
+                        "ordinal": 1,
+                        "format": "value %d",
+                        "argc": len(args),
+                        "args": args,
+                        "spans": [_span(token, unique) for token in tokens],
+                        "caller": {"source": "@talent.lua", "line": 1},
+                    }
+                ],
+                "observations": [],
+            },
+        },
+        "plain": {"ok": True, "talent": {"description": f"text {context_id}"}},
+    }
+
+
+class TransformTests(unittest.TestCase):
+    def test_identity_and_multiples(self):
+        self.assertEqual(record.infer_transform(3.0, 3.0), ["ceil", "floor", "identity", "round"])
+        self.assertEqual(record.infer_transform(1.25, 125.0), ["mul100"])
+        self.assertEqual(record.infer_transform(12.5, 1.25), ["div10"])
+
+    def test_rounding_only(self):
+        self.assertEqual(record.infer_transform(3.6, 3.0), ["floor"])
+        self.assertEqual(record.infer_transform(3.1, 4.0), ["ceil"])
+
+    def test_negative(self):
+        self.assertIn("neg", record.infer_transform(5.0, -5.0))
+
+    def test_non_numbers(self):
+        self.assertEqual(record.infer_transform("x", 1.0), [])
+
+
+class SlotCorrelationTests(unittest.TestCase):
+    def test_correlated_identity_across_contexts(self):
+        contexts = [
+            _context("a", [_call("combatTalentScale", 1, 5.3)], [5.3], ["5"]),
+            _context("b", [_call("combatTalentScale", 1, 8.7)], [8.7], ["8"]),
+        ]
+        slots = record.classify_slots("T_X", contexts)
+        self.assertEqual(len(slots), 1)
+        self.assertEqual(slots[0]["status"], "correlated")
+        self.assertEqual(slots[0]["call"], {"fn": "combatTalentScale", "ordinal": 1})
+        self.assertEqual(slots[0]["transform"], ["identity"])
+        self.assertEqual(slots[0]["slot_id"], "T_X:0")
+
+    def test_ambiguous_span_is_sampled(self):
+        contexts = [
+            _context("a", [_call("combatTalentScale", 1, 5.0)], [5.0], ["5"], unique=False),
+            _context("b", [_call("combatTalentScale", 1, 8.0)], [8.0], ["8"], unique=False),
+        ]
+        slots = record.classify_slots("T_X", contexts)
+        self.assertEqual(slots[0]["status"], "sampled")
+        self.assertEqual(slots[0]["reason_code"], "ambiguous_span")
+
+    def test_constant_unsupported_ratio(self):
+        contexts = [
+            _context("a", [_call("combatTalentScale", 1, 4.0)], [6.0], ["6"]),
+            _context("b", [_call("combatTalentScale", 1, 8.0)], [12.0], ["12"]),
+        ]
+        slots = record.classify_slots("T_X", contexts)
+        self.assertEqual(slots[0]["status"], "sampled")
+        self.assertEqual(slots[0]["reason_code"], "transform_unsupported")
+        self.assertEqual(slots[0]["call"], {"fn": "combatTalentScale", "ordinal": 1})
+
+    def test_duplicate_constant_ratio_is_transform_unsupported(self):
+        # Thunderclap calls getDamage twice at the same source line; both calls
+        # fit the displayed /2 value, so the call is ambiguous but the reason
+        # the slot cannot be correlated is the unsupported halving transform.
+        contexts = [
+            _context(
+                "a",
+                [
+                    _call("combatTalentSpellDamage", 2, 246.3334921835),
+                    _call("combatTalentSpellDamage", 3, 246.3334921835),
+                ],
+                [123.16674609175],
+                ["123.17"],
+            ),
+            _context(
+                "b",
+                [
+                    _call("combatTalentSpellDamage", 2, 300.0),
+                    _call("combatTalentSpellDamage", 3, 300.0),
+                ],
+                [150.0],
+                ["150.00"],
+            ),
+        ]
+        slots = record.classify_slots("T_X", contexts)
+        self.assertEqual(slots[0]["status"], "sampled")
+        self.assertEqual(slots[0]["reason_code"], "transform_unsupported")
+        self.assertIsNone(slots[0]["call"])
+
+    def test_exact_result_recovers_floor_boundary(self):
+        # JSON number formatting would round 3.9999999999999996 to 4 and make a
+        # floor transform look wrong.  The recorder's exact spelling must win.
+        rounded = _call("combatTalentScale", 1, 4.0)
+        exact = dict(rounded, result_exact="3.9999999999999996")
+        contexts = [
+            _context("a", [exact], [3.0], ["3"]),
+            _context("b", [_call("combatTalentScale", 1, 2.0)], [2.0], ["2"]),
+        ]
+        slots = record.classify_slots("T_X", contexts)
+        self.assertEqual(slots[0]["status"], "correlated")
+        self.assertEqual(slots[0]["call"], {"fn": "combatTalentScale", "ordinal": 1})
+        self.assertEqual(slots[0]["transform"], ["floor"])
+
+    def test_context_dependent_factor_falls_back(self):
+        contexts = [
+            _context("a", [_call("combatTalentMindDamage", 1, 40.0)], [44.0], ["44"]),
+            _context("b", [_call("combatTalentMindDamage", 1, 50.0)], [65.0], ["65"]),
+        ]
+        slots = record.classify_slots("T_X", contexts)
+        self.assertEqual(slots[0]["status"], "sampled")
+        self.assertEqual(slots[0]["reason_code"], "no_transform_fit")
+
+    def test_ambiguous_duplicate_calls(self):
+        contexts = [
+            _context(
+                "a",
+                [
+                    _call("combatTalentWeaponDamage", 1, 1.2),
+                    _call("combatTalentScale", 2, 5.3),
+                    _call("combatTalentWeaponDamage", 3, 1.2),
+                ],
+                [120.0, 5.0, 120.0],
+                ["120", "5", "120"],
+            ),
+            _context(
+                "b",
+                [
+                    _call("combatTalentWeaponDamage", 1, 1.4),
+                    _call("combatTalentScale", 2, 5.9),
+                    _call("combatTalentWeaponDamage", 3, 1.4),
+                ],
+                [140.0, 5.0, 140.0],
+                ["140", "5", "140"],
+            ),
+        ]
+        slots = record.classify_slots("T_X", contexts)
+        self.assertEqual(slots[0]["reason_code"], "ambiguous_call")
+        self.assertEqual(slots[1]["status"], "correlated")
+        self.assertEqual(slots[2]["reason_code"], "ambiguous_call")
+
+    def test_static_text_slot(self):
+        contexts = [
+            _context("a", [], ["fire"], ["fire"]),
+            _context("b", [], ["fire"], ["fire"]),
+        ]
+        slots = record.classify_slots("T_X", contexts)
+        self.assertEqual(slots[0]["kind"], "text")
+        self.assertEqual(slots[0]["status"], "static")
+
+
+class ParityTests(unittest.TestCase):
+    def test_parity_matches_and_mismatches(self):
+        contexts = [
+            {
+                "context_id": "a",
+                "record": {"talent": {"description": "<p>x</p>"}},
+                "plain": {"talent": {"description": "<p>x</p>"}},
+            },
+            {
+                "context_id": "b",
+                "record": {"talent": {"description": "<p>x</p>"}},
+                "plain": {"talent": {"description": "<p>y</p>"}},
+            },
+        ]
+        parity = record.parity_for_talent(contexts)
+        self.assertEqual(parity["contexts"], 2)
+        self.assertEqual(parity["matched"], 1)
+        self.assertEqual(parity["mismatched"], ["b"])
+        self.assertFalse(parity["equal"])
+
+
+class CoverageTests(unittest.TestCase):
+    def test_reconciliation_invariant(self):
+        rows = [
+            record.coverage_row(
+                talent_id="T_A",
+                name="A",
+                source="base",
+                status="rendered",
+                reason_code=None,
+                reason_detail=None,
+                rendered=True,
+                slots=[],
+            ),
+            record.coverage_row(
+                talent_id="T_ATTACK",
+                name="Attack",
+                source="base",
+                status="excluded",
+                reason_code="hidden_always",
+                reason_detail="first pass",
+                rendered=False,
+                slots=[],
+            ),
+        ]
+        counts = record.reconcile_coverage(rows)
+        self.assertEqual(counts["candidate_count"], 2)
+        self.assertEqual(counts["rendered"], 1)
+        self.assertEqual(counts["excluded"], 1)
+        self.assertTrue(counts["reconciled"])
+
+    def test_unknown_status_rejected(self):
+        with self.assertRaises(ValueError):
+            record.reconcile_coverage([{"status": "bogus"}])
+
+    def test_t_attack_coverage_row(self):
+        row = cli._coverage_row_for_excluded(
+            "T_ATTACK", {"name": "Attack", "hide": "always"}
+        )
+        self.assertEqual(row["talent_id"], "T_ATTACK")
+        self.assertEqual(row["status"], "excluded")
+        self.assertEqual(row["reason_code"], "hidden_always")
+        self.assertFalse(row["description_rendered"])
+
+    def test_resolved_and_unresolved_counts(self):
+        row = record.coverage_row(
+            talent_id="T_A",
+            name="A",
+            source="base",
+            status="rendered_partial",
+            reason_code=None,
+            reason_detail=None,
+            rendered=True,
+            slots=[
+                {"status": "correlated"},
+                {"status": "static", "kind": "text"},
+                {"status": "sampled"},
+            ],
+        )
+        self.assertEqual(row["slot_count"], 3)
+        self.assertEqual(row["resolved_slots"], 2)
+        self.assertEqual(row["unresolved_slots"], 1)
+
+
+class OutputShapeTests(unittest.TestCase):
+    def test_manifest_reconciles_and_publishes_excluded_row(self):
+        rows = [
+            record.coverage_row(
+                talent_id="T_A",
+                name="A",
+                source="base",
+                status="rendered",
+                reason_code=None,
+                reason_detail=None,
+                rendered=True,
+                slots=[{"status": "correlated"}],
+            ),
+            record.coverage_row(
+                talent_id="T_ATTACK",
+                name="Attack",
+                source="base",
+                status="excluded",
+                reason_code="hidden_always",
+                reason_detail="first pass",
+                rendered=False,
+                slots=[],
+            ),
+        ]
+        with tempfile.TemporaryDirectory(prefix="ts-output-") as tmp:
+            out = Path(tmp)
+            manifest = cli._write_outputs(
+                out_dir=out,
+                coverage_rows=rows,
+                talent_records=[],
+                manifest_base={"selected_talents": ["T_A"]},
+            )
+            lines = (out / "coverage.jsonl").read_text(encoding="utf-8").splitlines()
+            self.assertEqual(len(lines), 2)
+            self.assertEqual(
+                lines,
+                [record.canonical_line(row).rstrip("\n") for row in rows],
+            )
+            self.assertEqual(manifest["counts"]["candidate_count"], 2)
+            self.assertEqual(manifest["counts"]["rendered"], 1)
+            self.assertEqual(manifest["counts"]["excluded"], 1)
+            self.assertTrue(manifest["counts"]["reconciled"])
+            self.assertEqual(
+                manifest["excluded_rows"],
+                [
+                    {
+                        "talent_id": "T_ATTACK",
+                        "status": "excluded",
+                        "reason_code": "hidden_always",
+                        "reason_detail": "first pass",
+                    }
+                ],
+            )
+            self.assertEqual(json.loads((out / "manifest.json").read_text()), manifest)
+
+
+class AdjudicationFixtureTests(unittest.TestCase):
+    def setUp(self):
+        self.fixture = json.loads(ADJUDICATION.read_text(encoding="utf-8"))
+
+    def test_fixture_covers_prototype_set_and_totals(self):
+        self.assertEqual(sorted(self.fixture["talent_set"]), sorted(cli.PROTOTYPE_TALENTS))
+        slots = [
+            slot
+            for talent in self.fixture["talents"].values()
+            for slot in talent["expected_slots"]
+        ]
+        self.assertEqual(len(slots), 33)
+        self.assertEqual(sum(1 for slot in slots if slot["status"] == "correlated"), 13)
+        self.assertEqual(
+            sum(1 for slot in slots if slot["status"] == "sampled"), 18
+        )
+        self.assertEqual(
+            sum(
+                1
+                for slot in slots
+                if slot["status"] == "static" and slot.get("kind") == "text"
+            ),
+            2,
+        )
+
+    def test_perfect_actual_precision_and_recall(self):
+        records = []
+        for talent_id, talent in self.fixture["talents"].items():
+            slots = []
+            for slot in talent["expected_slots"]:
+                item = dict(slot)
+                if slot["status"] == "correlated":
+                    item["call"] = {"fn": slot["fn"], "ordinal": slot["ordinal"]}
+                    item["transform"] = list(slot["transform"])
+                else:
+                    item["call"] = None
+                    item["transform"] = None
+                slots.append(item)
+            records.append({"talent_id": talent_id, "slots": slots})
+        metrics = record.adjudication_metrics(records, self.fixture)
+        self.assertEqual(metrics["precision"], 1.0)
+        self.assertEqual(metrics["recall"], 1.0)
+        self.assertEqual(metrics["wrong"], [])
+        self.assertEqual(metrics["missing"], [])
+
+    def test_wrong_attribution_is_counted(self):
+        records = []
+        for talent_id, talent in self.fixture["talents"].items():
+            slots = []
+            for slot in talent["expected_slots"]:
+                item = dict(slot)
+                if talent_id == "T_FLAME" and slot["status"] == "correlated":
+                    item["call"] = {"fn": "combatTalentSpellDamage", "ordinal": 99}
+                    item["transform"] = ["identity"]
+                    item["status"] = "correlated"
+                elif slot["status"] == "correlated":
+                    item["call"] = {"fn": slot["fn"], "ordinal": slot["ordinal"]}
+                    item["transform"] = list(slot["transform"])
+                else:
+                    item["call"] = None
+                    item["transform"] = None
+                slots.append(item)
+            records.append({"talent_id": talent_id, "slots": slots})
+        metrics = record.adjudication_metrics(records, self.fixture)
+        self.assertLess(metrics["precision"], 1.0)
+        self.assertEqual(len(metrics["wrong"]), 1)
+
+
+class LuaSpecTests(unittest.TestCase):
+    @unittest.skipUnless(LUAJIT, "luajit is not installed")
+    def test_trace_spec_passes_without_engine(self):
+        result = subprocess.run(
+            [LUAJIT, str(SPEC)],
+            capture_output=True,
+            text=True,
+            timeout=60,
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("0 failed", result.stdout)
+
+
+class CliShapeTests(unittest.TestCase):
+    def test_parser_accepts_acceptance_shape(self):
+        parser = cli.build_parser()
+        args = parser.parse_args(
+            [
+                "extract",
+                "--talent",
+                "T_THICK_SKIN",
+                "--talent",
+                "T_FLAME",
+                "--tome-root",
+                "/tmp/tome",
+                "--out",
+                "backend/talent_scaling/.artifacts/phase0",
+            ]
+        )
+        self.assertEqual(args.command, "extract")
+        self.assertEqual(args.talent, ["T_THICK_SKIN", "T_FLAME"])
+        self.assertEqual(args.tome_root, "/tmp/tome")
+
+    def test_contexts_are_distinct_and_isolated(self):
+        contexts = cli.build_contexts()
+        self.assertEqual(len(contexts), 9)
+        self.assertEqual(len({ctx["context_id"] for ctx in contexts}), 9)
+        for context in contexts:
+            self.assertTrue(context["record_key"].startswith("record:phase0:"))
+            self.assertTrue(context["plain_key"].startswith("plain:phase0:"))
+            self.assertNotEqual(context["record_key"], context["plain_key"])
+
+
+class ProbeProtocolTests(unittest.TestCase):
+    def test_prepare_runtime_layout(self):
+        with tempfile.TemporaryDirectory(prefix="ts-runtime-") as tmp:
+            root = Path(tmp)
+            (root / "game/engines/default/engine").mkdir(parents=True)
+            (root / "game/modules/tome/data").mkdir(parents=True)
+            (root / "game/thirdparty").mkdir(parents=True)
+            (root / "game/modules/tome/init.lua").write_text(
+                "version = {1, 7, 6}\n", encoding="utf-8"
+            )
+            version_dir, version = probe.prepare_runtime(root, root / "runtime")
+            self.assertEqual(version, "1.7.6")
+            self.assertTrue((version_dir / "engine").is_symlink())
+            self.assertTrue((version_dir / "mod").is_symlink())
+            self.assertIn("latest_version", (root / "runtime/versions.lua").read_text())
+
+
+@unittest.skipUnless(os.environ.get("TOME_ENGINE_TESTS") == "1", "set TOME_ENGINE_TESTS=1")
+class EngineSmokeTests(unittest.TestCase):
+    def test_single_talent_extract(self):
+        root = probe.default_tome_root()
+        if not root.exists():
+            self.skipTest(f"missing TOME_ROOT: {root}")
+        with tempfile.TemporaryDirectory(prefix="ts-phase0-") as tmp:
+            out = Path(tmp) / "artifacts"
+            manifest = cli.run_extract(
+                talents=["T_THICK_SKIN"],
+                tome_root=root,
+                out_dir=out,
+                luajit=os.environ.get("LUAJIT", "luajit"),
+                startup_timeout=180.0,
+                request_timeout=120.0,
+                command="test",
+            )
+            self.assertGreaterEqual(manifest["counts"]["rendered"], 1)
+            coverage = [
+                json.loads(line)
+                for line in (out / "coverage.jsonl").read_text(encoding="utf-8").splitlines()
+            ]
+            self.assertEqual([row["talent_id"] for row in coverage], ["T_ATTACK", "T_THICK_SKIN"])
+            thick = next(row for row in coverage if row["talent_id"] == "T_THICK_SKIN")
+            self.assertEqual(thick["status"], "rendered")
+            self.assertEqual(thick["resolved_slots"], 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

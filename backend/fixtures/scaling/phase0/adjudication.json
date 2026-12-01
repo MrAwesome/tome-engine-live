@@ -1,0 +1,365 @@
+{
+  "talent_set": [
+    "T_THICK_SKIN",
+    "T_ARMOUR_TRAINING",
+    "T_THUNDERCLAP",
+    "T_DUAL_STRIKE",
+    "T_FLURRY",
+    "T_FLAME",
+    "T_KINETIC_LEECH",
+    "T_THERMAL_LEECH",
+    "T_THROW_BOMB",
+    "T_EARTHEN_MISSILES"
+  ],
+  "baseline_context": {
+    "context_id": "baseline",
+    "effective_level": 3.0,
+    "raw_level": 3.0,
+    "mastery": 1.3,
+    "stats": 40,
+    "powers": 100,
+    "psi": 40
+  },
+  "talents": {
+    "T_THICK_SKIN": {
+      "expected_slots": [
+        {
+          "format_ordinal": 1,
+          "arg_index": 1,
+          "kind": "numeric",
+          "status": "correlated",
+          "fn": "combatTalentScale",
+          "ordinal": 1,
+          "transform": ["identity"],
+          "baseline_token": "8.1"
+        }
+      ]
+    },
+    "T_ARMOUR_TRAINING": {
+      "expected_slots": [
+        {
+          "format_ordinal": 1,
+          "arg_index": 1,
+          "kind": "numeric",
+          "status": "sampled",
+          "reason_code": "transform_unsupported",
+          "fn": "combatTalentScale",
+          "ordinal": 2,
+          "baseline_token": "6"
+        },
+        {
+          "format_ordinal": 1,
+          "arg_index": 2,
+          "kind": "numeric",
+          "status": "correlated",
+          "fn": "combatLimit",
+          "ordinal": 1,
+          "transform": ["identity"],
+          "baseline_token": "35"
+        },
+        {
+          "format_ordinal": 1,
+          "arg_index": 3,
+          "kind": "numeric",
+          "status": "sampled",
+          "reason_code": "transform_unsupported",
+          "fn": "combatTalentScale",
+          "ordinal": 3,
+          "baseline_token": "8"
+        },
+        {
+          "format_ordinal": 1,
+          "arg_index": 4,
+          "kind": "text",
+          "status": "static",
+          "baseline_token": ""
+        }
+      ]
+    },
+    "T_THUNDERCLAP": {
+      "expected_slots": [
+        {
+          "format_ordinal": 1,
+          "arg_index": 1,
+          "kind": "numeric",
+          "status": "correlated",
+          "fn": "combatTalentScale",
+          "ordinal": 1,
+          "transform": ["floor"],
+          "baseline_token": "5"
+        },
+        {
+          "format_ordinal": 1,
+          "arg_index": 2,
+          "kind": "numeric",
+          "status": "sampled",
+          "reason_code": "transform_unsupported",
+          "fn": "combatTalentSpellDamage",
+          "ordinal": 2,
+          "baseline_token": "123.17"
+        },
+        {
+          "format_ordinal": 1,
+          "arg_index": 3,
+          "kind": "numeric",
+          "status": "sampled",
+          "reason_code": "transform_unsupported",
+          "fn": "combatTalentSpellDamage",
+          "ordinal": 3,
+          "baseline_token": "123.17"
+        },
+        {
+          "format_ordinal": 1,
+          "arg_index": 4,
+          "kind": "numeric",
+          "status": "correlated",
+          "fn": "combatScale",
+          "ordinal": 4,
+          "transform": ["floor"],
+          "baseline_token": "7"
+        }
+      ]
+    },
+    "T_DUAL_STRIKE": {
+      "expected_slots": [
+        {
+          "format_ordinal": 1,
+          "arg_index": 1,
+          "kind": "numeric",
+          "status": "sampled",
+          "reason_code": "ambiguous_call",
+          "baseline_token": "131"
+        },
+        {
+          "format_ordinal": 1,
+          "arg_index": 2,
+          "kind": "numeric",
+          "status": "correlated",
+          "fn": "combatTalentScale",
+          "ordinal": 2,
+          "transform": ["floor"],
+          "baseline_token": "5"
+        },
+        {
+          "format_ordinal": 1,
+          "arg_index": 3,
+          "kind": "numeric",
+          "status": "sampled",
+          "reason_code": "ambiguous_call",
+          "baseline_token": "131"
+        }
+      ]
+    },
+    "T_FLURRY": {
+      "expected_slots": [
+        {
+          "format_ordinal": 1,
+          "arg_index": 1,
+          "kind": "numeric",
+          "status": "correlated",
+          "fn": "combatTalentWeaponDamage",
+          "ordinal": 1,
+          "transform": ["mul100"],
+          "baseline_token": "86"
+        }
+      ]
+    },
+    "T_FLAME": {
+      "expected_slots": [
+        {
+          "format_ordinal": 1,
+          "arg_index": 1,
+          "kind": "numeric",
+          "status": "correlated",
+          "fn": "combatTalentSpellDamage",
+          "ordinal": 1,
+          "transform": ["identity"],
+          "baseline_token": "287.45"
+        }
+      ]
+    },
+    "T_KINETIC_LEECH": {
+      "expected_slots": [
+        {
+          "format_ordinal": 1,
+          "arg_index": 1,
+          "kind": "numeric",
+          "status": "correlated",
+          "fn": "combatTalentScale",
+          "ordinal": 1,
+          "transform": ["floor"],
+          "baseline_token": "2"
+        },
+        {
+          "format_ordinal": 1,
+          "arg_index": 2,
+          "kind": "numeric",
+          "status": "correlated",
+          "fn": "combatTalentLimit",
+          "ordinal": 2,
+          "transform": ["mul100"],
+          "baseline_token": "17"
+        },
+        {
+          "format_ordinal": 1,
+          "arg_index": 3,
+          "kind": "numeric",
+          "status": "correlated",
+          "fn": "combatTalentLimit",
+          "ordinal": 3,
+          "transform": ["mul100"],
+          "baseline_token": "18"
+        },
+        {
+          "format_ordinal": 1,
+          "arg_index": 4,
+          "kind": "numeric",
+          "status": "sampled",
+          "reason_code": "no_transform_fit",
+          "baseline_token": "45.5"
+        },
+        {
+          "format_ordinal": 1,
+          "arg_index": 5,
+          "kind": "numeric",
+          "status": "sampled",
+          "reason_code": "no_transform_fit",
+          "baseline_token": "62.1"
+        },
+        {
+          "format_ordinal": 1,
+          "arg_index": 6,
+          "kind": "numeric",
+          "status": "sampled",
+          "reason_code": "no_transform_fit",
+          "baseline_token": "17"
+        },
+        {
+          "format_ordinal": 1,
+          "arg_index": 7,
+          "kind": "numeric",
+          "status": "sampled",
+          "reason_code": "no_transform_fit",
+          "baseline_token": "23"
+        }
+      ]
+    },
+    "T_THERMAL_LEECH": {
+      "expected_slots": [
+        {
+          "format_ordinal": 1,
+          "arg_index": 1,
+          "kind": "numeric",
+          "status": "correlated",
+          "fn": "combatTalentScale",
+          "ordinal": 1,
+          "transform": ["floor"],
+          "baseline_token": "2"
+        },
+        {
+          "format_ordinal": 1,
+          "arg_index": 2,
+          "kind": "numeric",
+          "status": "correlated",
+          "fn": "combatTalentScale",
+          "ordinal": 2,
+          "transform": ["ceil"],
+          "baseline_token": "3"
+        },
+        {
+          "format_ordinal": 1,
+          "arg_index": 3,
+          "kind": "numeric",
+          "status": "correlated",
+          "fn": "combatTalentScale",
+          "ordinal": 3,
+          "transform": ["ceil"],
+          "baseline_token": "4"
+        },
+        {
+          "format_ordinal": 1,
+          "arg_index": 4,
+          "kind": "numeric",
+          "status": "sampled",
+          "reason_code": "no_transform_fit",
+          "baseline_token": "137.3"
+        },
+        {
+          "format_ordinal": 1,
+          "arg_index": 5,
+          "kind": "numeric",
+          "status": "sampled",
+          "reason_code": "no_transform_fit",
+          "baseline_token": "187.2"
+        },
+        {
+          "format_ordinal": 1,
+          "arg_index": 6,
+          "kind": "numeric",
+          "status": "sampled",
+          "reason_code": "no_transform_fit",
+          "baseline_token": "17"
+        },
+        {
+          "format_ordinal": 1,
+          "arg_index": 7,
+          "kind": "numeric",
+          "status": "sampled",
+          "reason_code": "no_transform_fit",
+          "baseline_token": "23"
+        }
+      ]
+    },
+    "T_THROW_BOMB": {
+      "expected_slots": [
+        {
+          "format_ordinal": 1,
+          "arg_index": 1,
+          "kind": "numeric",
+          "status": "sampled",
+          "reason_code": "assumed_static",
+          "baseline_token": "1.0"
+        },
+        {
+          "format_ordinal": 1,
+          "arg_index": 2,
+          "kind": "text",
+          "status": "static",
+          "baseline_token": "fire"
+        }
+      ]
+    },
+    "T_EARTHEN_MISSILES": {
+      "expected_slots": [
+        {
+          "format_ordinal": 1,
+          "arg_index": 1,
+          "kind": "numeric",
+          "status": "sampled",
+          "reason_code": "no_transform_fit",
+          "baseline_token": "2"
+        },
+        {
+          "format_ordinal": 1,
+          "arg_index": 2,
+          "kind": "numeric",
+          "status": "sampled",
+          "reason_code": "transform_unsupported",
+          "fn": "combatTalentSpellDamage",
+          "ordinal": 1,
+          "baseline_token": "97.66"
+        },
+        {
+          "format_ordinal": 1,
+          "arg_index": 3,
+          "kind": "numeric",
+          "status": "sampled",
+          "reason_code": "transform_unsupported",
+          "fn": "combatTalentSpellDamage",
+          "ordinal": 1,
+          "baseline_token": "16.28"
+        }
+      ]
+    }
+  }
+}
