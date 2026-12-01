@@ -268,7 +268,7 @@ Date: 2026-12-01. Measured on branch `ts-recovery-1` (base `6c42ed1`) after
 | sampled | 1,242 | 852 |
 | static | 96 | 96 |
 | record-only parity | 26,927 / 26,927 | 36,287 / 36,287 |
-| runtime | 86 s | 158 s |
+| runtime (manifest / wall clock) | 86 s | 153.3 s / 158 s |
 | `transform_unsupported` | 96 | 10 |
 | `ambiguous_call` | 144 | 6 |
 | `ambiguous_transform` | 119 | 4 |
@@ -314,5 +314,6 @@ share the same constant ratio, so the scale is exact but the call cannot be
 named. Remaining `ambiguous_*` (10 slots) are calls with genuinely different
 arguments that coincide on the displayed value.
 
-Cost: +72 s of runtime for +37% contexts and +390 correlated slots. Trimming the
+Cost: about +67 s of measured render time (manifest 153.3 s) for +37% contexts
+and +390 correlated slots. Trimming the
 stress contexts would recover roughly 10 s but would weaken the clamp guard.

@@ -64,7 +64,7 @@ def _scale_spelling(factor: float) -> str:
         numerator = round(factor * denominator)
         if numerator == 0:
             continue
-        if close(numerator / denominator, factor):
+        if abs(factor - numerator / denominator) <= 1e-12 * max(1.0, abs(factor)):
             if denominator == 1:
                 return str(numerator)
             return f"{numerator}/{denominator}"
@@ -84,7 +84,10 @@ def scale_factor(name: str) -> float | None:
     try:
         if "/" in spelling:
             numerator, denominator = spelling.split("/", 1)
-            return float(numerator) / float(denominator)
+            value = float(denominator)
+            if value == 0:
+                return None
+            return float(numerator) / value
         return float(spelling)
     except ValueError:
         return None
