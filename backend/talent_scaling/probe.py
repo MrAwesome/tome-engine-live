@@ -17,6 +17,7 @@ import os
 import re
 import select
 import shutil
+import signal
 import subprocess
 import sys
 import time
@@ -198,18 +199,24 @@ class LuaProbe:
                 stdout=subprocess.PIPE,
                 stderr=self.stderr,
                 bufsize=0,
+                start_new_session=True,
             )
         except FileNotFoundError as exc:
             raise ProbeError(f"{self.luajit!r} is not installed or not on PATH") from exc
 
-        assert self.proc.stdout is not None
-        self.reader = LineReader(self.proc.stdout.fileno())
-        line = self.reader.readline(self.startup_timeout)
-        if line != "READY":
-            tail = line[:500] if line else "<closed>"
+        # __enter__ does not run __exit__ when start() raises, so every startup
+        # failure path must reap the child here or the engine VM leaks.
+        try:
+            assert self.proc.stdout is not None
+            self.reader = LineReader(self.proc.stdout.fileno())
+            line = self.reader.readline(self.startup_timeout)
+            if line != "READY":
+                tail = line[:500] if line else "<closed>"
+                raise ProbeError(f"Lua probe did not report READY (got {tail!r})")
+            self.hello_payload = self.request("hello")
+        except BaseException:
             self.kill()
-            raise ProbeError(f"Lua probe did not report READY (got {tail!r})")
-        self.hello_payload = self.request("hello")
+            raise
 
     def _write(self, payload: Mapping[str, Any]) -> None:
         if self.proc is None or self.proc.stdin is None:
@@ -265,12 +272,31 @@ class LuaProbe:
         self.reader = None
         if proc is None:
             return
+        if proc.poll() is None:
+            try:
+                os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
+            except (ProcessLookupError, PermissionError, OSError):
+                try:
+                    proc.kill()
+                except Exception:
+                    pass
         try:
-            if proc.poll() is None:
-                proc.kill()
             proc.wait(timeout=10)
         except Exception:
-            pass
+            try:
+                proc.kill()
+            except Exception:
+                pass
+            try:
+                proc.wait(timeout=5)
+            except Exception:
+                pass
+        for stream in (proc.stdin, proc.stdout):
+            try:
+                if stream is not None:
+                    stream.close()
+            except Exception:
+                pass
 
     def close(self) -> None:
         proc = self.proc

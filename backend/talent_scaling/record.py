@@ -117,6 +117,30 @@ def _context_maps(contexts: Sequence[Mapping[str, Any]]) -> tuple[list[str], lis
     return ids, maps
 
 
+def _exact_arg_value(format_event: Mapping[str, Any], index: int, arg_value: Any) -> Any:
+    """Return the full-precision argument spelling when the recorder kept one.
+
+    ``args`` are ordinary JSON numbers and therefore rounded for boundary
+    values such as 3.9999999999999996.  ``args_exact`` carries the ``%.17g``
+    spelling, so transform matching and the emitted ``arg_values`` use the
+    engine value instead of the display-rounded JSON number.
+    """
+    if isinstance(arg_value, Mapping) and arg_value.get("__nil"):
+        arg_value = None
+    exact = format_event.get("args_exact")
+    if isinstance(exact, list) and 0 < index <= len(exact):
+        spelling = exact[index - 1]
+        if isinstance(spelling, str):
+            try:
+                number = float(spelling)
+            except ValueError:
+                return arg_value
+            if number.is_integer() and not any(ch in spelling for ch in ".eE"):
+                return int(number)
+            return number
+    return arg_value
+
+
 def _format_slot_entries(context_maps: Sequence[Mapping[str, Any]]) -> dict[tuple[int, int], list[dict[str, Any]]]:
     entries: dict[tuple[int, int], list[dict[str, Any]]] = {}
     for context in context_maps:
@@ -125,8 +149,7 @@ def _format_slot_entries(context_maps: Sequence[Mapping[str, Any]]) -> dict[tupl
             args = format_event.get("args") or []
             spans = format_event.get("spans") or []
             for index, arg_value in enumerate(args, start=1):
-                if isinstance(arg_value, Mapping) and arg_value.get("__nil"):
-                    arg_value = None
+                arg_value = _exact_arg_value(format_event, index, arg_value)
                 try:
                     span = spans[index - 1]
                 except (IndexError, TypeError):

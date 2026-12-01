@@ -379,11 +379,7 @@ def run_extract(
                             for context in contexts
                         ],
                     }
-                if not response.get("ok"):
-                    response_contexts = response.get("contexts") or []
-                    rendered_contexts = response_contexts
-                else:
-                    rendered_contexts = response.get("contexts") or []
+                rendered_contexts = response.get("contexts") or []
                 talent_record = _build_talent_record(
                     talent_id,
                     meta.get("name"),

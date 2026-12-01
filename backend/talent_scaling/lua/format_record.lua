@@ -46,6 +46,16 @@ local function sentinel_for(index, value)
     return candidate
 end
 
+-- JSON encoders format numbers with limited significant digits.  Keep a
+-- ``%.17g`` spelling beside every argument so boundary-sensitive transforms
+-- compare against the engine value instead of the rounded JSON number.
+local function exact_number(value)
+    if type(value) == "number" and value == value and value ~= math.huge and value ~= -math.huge then
+        return string.format("%.17g", value)
+    end
+    return nil
+end
+
 -- Parse printf-style directives so each argument's exact rendered segment can
 -- be found even when the value shares a sign, padding zero, or digit with the
 -- surrounding text.
@@ -182,6 +192,7 @@ function M.probe(format_fn, fmt, args, argc)
                     and segment ~= ""
                     and sentinel_segment ~= nil
                     and sentinel_segment ~= ""
+                    and plain_count(final, segment) == 1
                     and plain_count(probed, sentinel_segment) == 1
                     and segment ~= sentinel_segment
                 local reason
@@ -252,6 +263,10 @@ function M.install(original)
         local argc = select('#', ...)
         local args = {}
         for i = 1, argc do args[i] = select(i, ...) end
+        local args_exact = {}
+        for i = 1, argc do
+            args_exact[i] = exact_number(args[i]) or false
+        end
         -- Level 2 is the engine's newTalent info closure; level 3 is the
         -- talent source file that called tformat.
         local caller = debug.getinfo(3, "Sl") or debug.getinfo(2, "Sl") or {}
@@ -273,6 +288,7 @@ function M.install(original)
             format = tostring(s),
             argc = argc,
             args = args,
+            args_exact = args_exact,
             text = tostring(result),
             spans = probed.spans,
             caller = {

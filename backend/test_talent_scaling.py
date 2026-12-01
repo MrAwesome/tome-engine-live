@@ -13,6 +13,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
@@ -36,7 +37,17 @@ def _span(token: str, unique: bool = True) -> dict:
     return {"kind": "numeric", "unique": unique, "token": token, "reason": None if unique else "ambiguous_span"}
 
 
-def _context(context_id: str, calls, args, tokens, unique=True) -> dict:
+def _context(context_id: str, calls, args, tokens, unique=True, args_exact=None) -> dict:
+    format_event = {
+        "ordinal": 1,
+        "format": "value %d",
+        "argc": len(args),
+        "args": args,
+        "spans": [_span(token, unique) for token in tokens],
+        "caller": {"source": "@talent.lua", "line": 1},
+    }
+    if args_exact is not None:
+        format_event["args_exact"] = args_exact
     return {
         "context_id": context_id,
         "record": {
@@ -44,16 +55,7 @@ def _context(context_id: str, calls, args, tokens, unique=True) -> dict:
             "talent": {"description": f"text {context_id}"},
             "events": {
                 "calls": calls,
-                "formats": [
-                    {
-                        "ordinal": 1,
-                        "format": "value %d",
-                        "argc": len(args),
-                        "args": args,
-                        "spans": [_span(token, unique) for token in tokens],
-                        "caller": {"source": "@talent.lua", "line": 1},
-                    }
-                ],
+                "formats": [format_event],
                 "observations": [],
             },
         },
@@ -152,6 +154,31 @@ class SlotCorrelationTests(unittest.TestCase):
         self.assertEqual(slots[0]["status"], "correlated")
         self.assertEqual(slots[0]["call"], {"fn": "combatTalentScale", "ordinal": 1})
         self.assertEqual(slots[0]["transform"], ["floor"])
+
+    def test_exact_format_args_are_emitted_at_full_precision(self):
+        # The recorder keeps a %.17g spelling because plain JSON numbers round
+        # boundary values.  arg_values must carry the exact number, not the
+        # rounded display value.
+        contexts = [
+            _context(
+                "a",
+                [_call("combatTalentScale", 1, 4.0)],
+                [4.0],
+                ["4"],
+                args_exact=["3.9999999999999996"],
+            ),
+            _context(
+                "b",
+                [_call("combatTalentScale", 1, 2.0)],
+                [2.0],
+                ["2"],
+                args_exact=["2"],
+            ),
+        ]
+        slots = record.classify_slots("T_X", contexts)
+        self.assertEqual(slots[0]["arg_values"]["a"], 3.9999999999999996)
+        self.assertEqual(slots[0]["arg_values"]["b"], 2)
+        self.assertIsInstance(slots[0]["arg_values"]["b"], int)
 
     def test_context_dependent_factor_falls_back(self):
         contexts = [
@@ -365,25 +392,67 @@ class AdjudicationFixtureTests(unittest.TestCase):
             2,
         )
 
-    def test_perfect_actual_precision_and_recall(self):
-        records = []
-        for talent_id, talent in self.fixture["talents"].items():
-            slots = []
-            for slot in talent["expected_slots"]:
-                item = dict(slot)
-                if slot["status"] == "correlated":
-                    item["call"] = {"fn": slot["fn"], "ordinal": slot["ordinal"]}
-                    item["transform"] = list(slot["transform"])
-                else:
-                    item["call"] = None
-                    item["transform"] = None
-                slots.append(item)
-            records.append({"talent_id": talent_id, "slots": slots})
-        metrics = record.adjudication_metrics(records, self.fixture)
+    def test_pipeline_correlation_matches_independent_expectations(self):
+        # Feed hand-written probe events through the real correlation code, then
+        # compare with expectations written separately from the output.  This
+        # must not build "actual" rows from the same expectation table it scores.
+        contexts = [
+            _context("a", [_call("combatTalentScale", 1, 5.6)], [5.0], ["5"]),
+            _context("b", [_call("combatTalentScale", 1, 8.7)], [8.0], ["8"]),
+        ]
+        slots = record.classify_slots("T_PIPE", contexts)
+        self.assertEqual(len(slots), 1)
+        self.assertEqual(slots[0]["status"], "correlated")
+        self.assertEqual(slots[0]["call"], {"fn": "combatTalentScale", "ordinal": 1})
+        self.assertEqual(slots[0]["transform"], ["floor"])
+
+        expected_slot = {
+            "format_ordinal": 1,
+            "arg_index": 1,
+            "kind": "numeric",
+            "status": "correlated",
+            "fn": "combatTalentScale",
+            "ordinal": 1,
+            "transform": ["floor"],
+        }
+        metrics = record.adjudication_metrics(
+            [{"talent_id": "T_PIPE", "slots": slots}],
+            {"talents": {"T_PIPE": {"expected_slots": [expected_slot]}}},
+        )
+        self.assertEqual(metrics["actual_correlated"], 1)
+        self.assertEqual(metrics["expected_correlated"], 1)
+        self.assertEqual(metrics["correct"], 1)
         self.assertEqual(metrics["precision"], 1.0)
         self.assertEqual(metrics["recall"], 1.0)
         self.assertEqual(metrics["wrong"], [])
         self.assertEqual(metrics["missing"], [])
+
+    def test_generated_artifact_adjudication_is_reproducible(self):
+        artifact = BACKEND_DIR / "talent_scaling/.artifacts/phase0"
+        phase0_path = artifact / "phase0.jsonl"
+        manifest_path = artifact / "manifest.json"
+        if not phase0_path.exists() or not manifest_path.exists():
+            self.skipTest("phase0 artifact has not been generated")
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        if "adjudication" not in manifest:
+            self.skipTest("artifact manifest has no adjudication metrics")
+        records = [
+            json.loads(line)
+            for line in phase0_path.read_text(encoding="utf-8").splitlines()
+            if line.strip()
+        ]
+        metrics = record.adjudication_metrics(records, self.fixture)
+        for key in (
+            "actual_correlated",
+            "expected_correlated",
+            "correct",
+            "precision",
+            "recall",
+            "resolution_checked",
+            "resolution_matches",
+            "resolution_accuracy",
+        ):
+            self.assertEqual(metrics[key], manifest["adjudication"][key], key)
 
     def test_wrong_attribution_is_counted(self):
         records = []
@@ -452,6 +521,60 @@ class CliShapeTests(unittest.TestCase):
 
 
 class ProbeProtocolTests(unittest.TestCase):
+    def test_startup_failure_reaps_child(self):
+        with tempfile.TemporaryDirectory(prefix="ts-probe-") as tmp:
+            root = Path(tmp)
+            runtime = root / "runtime"
+            runtime.mkdir()
+            backend = root / "backend"
+            backend.mkdir()
+            scaling = root / "scaling"
+            scaling.mkdir()
+            (scaling / "probe.lua").write_text("-- never prints READY\n", encoding="utf-8")
+            pidfile = backend / "pid"
+            fake = root / "fake-luajit"
+            fake.write_text(
+                "#!/bin/sh\n"
+                f'echo $$ > "{pidfile}"\n'
+                "sleep 30\n",
+                encoding="utf-8",
+            )
+            fake.chmod(0o755)
+            instance = probe.LuaProbe(
+                runtime_dir=runtime,
+                version="1.7.6",
+                backend_lua_dir=backend,
+                scaling_lua_dir=scaling,
+                luajit=str(fake),
+                startup_timeout=0.5,
+                stderr=subprocess.DEVNULL,
+            )
+            with self.assertRaises(probe.ProbeTimeout):
+                instance.start()
+            self.assertIsNone(instance.proc)
+            self.assertIsNone(instance.reader)
+
+            pid = None
+            deadline = time.monotonic() + 2.0
+            while time.monotonic() < deadline:
+                if pidfile.exists():
+                    try:
+                        pid = int(pidfile.read_text(encoding="utf-8").strip())
+                        break
+                    except (OSError, ValueError):
+                        pass
+                time.sleep(0.01)
+            self.assertIsNotNone(pid, "fake probe child never started")
+            deadline = time.monotonic() + 2.0
+            while time.monotonic() < deadline:
+                try:
+                    os.kill(pid, 0)
+                except ProcessLookupError:
+                    break
+                time.sleep(0.02)
+            else:
+                self.fail("probe child process survived startup failure")
+
     def test_prepare_runtime_layout(self):
         with tempfile.TemporaryDirectory(prefix="ts-runtime-") as tmp:
             root = Path(tmp)
