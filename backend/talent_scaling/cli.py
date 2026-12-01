@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import copy
+import hashlib
 import json
 import os
 import platform
@@ -378,6 +379,10 @@ def _build_talent_record(
     talent_id: str,
     name: str | None,
     contexts: Sequence[Mapping[str, Any]],
+    *,
+    detail: str = "full",
+    source: str = "base",
+    context_hashes: Mapping[str, str] | None = None,
 ) -> dict[str, Any]:
     slots = record_module.classify_slots(talent_id, contexts)
     parity = record_module.parity_for_talent(contexts)
@@ -417,10 +422,10 @@ def _build_talent_record(
                 "record": record.get("error"),
                 "plain": plain.get("error"),
             }
-    return {
+    record = {
         "talent_id": talent_id,
         "name": name,
-        "source": "base",
+        "source": source,
         "dlc_id": None,
         "addon_id": None,
         "rendered_talent_id": talent_id,
@@ -435,6 +440,15 @@ def _build_talent_record(
         "parity": parity,
         "warnings": warnings,
     }
+    if detail == "summary":
+        for key in ("calls", "formats", "observations", "texts"):
+            record.pop(key, None)
+        hashes = context_hashes or {}
+        record["context_hashes"] = {
+            str(context.get("context_id")): hashes.get(str(context.get("context_id")))
+            for context in contexts
+        }
+    return record
 
 
 def _coverage_row_for_talent(
@@ -589,6 +603,512 @@ def _write_outputs(
     return manifest
 
 
+def _select_all_candidates(
+    entries: Sequence[Mapping[str, Any]],
+    limit: int | None = None,
+) -> tuple[list[Mapping[str, Any]], list[str], dict[str, Any]]:
+    """Select visible candidates deterministically and publish enumerate totals."""
+    ids = [str(entry.get("id")) for entry in entries if entry.get("id") is not None]
+    if len(ids) != len(set(ids)):
+        raise ValueError("enumerate returned duplicate talent ids")
+    visible = sorted(
+        (
+            entry
+            for entry in entries
+            if entry.get("visible")
+            and str(entry.get("id")) not in EXCLUDED_TALENTS
+        ),
+        key=lambda entry: str(entry.get("id")),
+    )
+    selected_entries = visible[:limit] if limit is not None else visible
+    selected = [str(entry["id"]) for entry in selected_entries]
+    candidate_ids = sorted(set(selected) | set(EXCLUDED_TALENTS))
+    reasons: dict[str, int] = {}
+    for entry in entries:
+        if not entry.get("visible"):
+            reason = str(entry.get("reason") or "unknown")
+            reasons[reason] = reasons.get(reason, 0) + 1
+    summary = {
+        "total": len(entries),
+        "visible": len(visible),
+        "not_visible": len(entries) - len(visible),
+        "not_visible_by_reason": dict(sorted(reasons.items())),
+        "selected": len(selected),
+        "limit": limit,
+    }
+    return selected_entries, candidate_ids, summary
+
+
+def _first_error(record: Mapping[str, Any]) -> str | None:
+    for errors in (record.get("errors") or {}).values():
+        if not isinstance(errors, Mapping):
+            continue
+        for key in ("record", "plain"):
+            if errors.get(key):
+                return str(errors[key])
+    return None
+
+
+class _JsonlStream:
+    """Append-only canonical JSONL writer with byte and hash accounting."""
+
+    def __init__(self, path: Path):
+        self.path = path
+        self.handle = path.open("wb")
+        self.digest = hashlib.sha256()
+        self.bytes = 0
+        self.lines = 0
+
+    def write(self, row: Mapping[str, Any]) -> None:
+        data = record_module.canonical_line(row).encode("utf-8")
+        self.handle.write(data)
+        self.digest.update(data)
+        self.bytes += len(data)
+        self.lines += 1
+
+    def close(self) -> None:
+        if self.handle is not None:
+            self.handle.flush()
+            self.handle.close()
+            self.handle = None
+
+    def info(self) -> dict[str, Any]:
+        return {
+            "bytes": self.bytes,
+            "sha256": self.digest.hexdigest(),
+            "lines": self.lines,
+        }
+
+
+def _write_manifest_file(out_dir: Path, manifest: Mapping[str, Any]) -> None:
+    (out_dir / "manifest.json").write_bytes(
+        record_module.canonical_line(manifest).encode("utf-8")
+    )
+
+
+def _progress_line(
+    *,
+    done: int,
+    total: int,
+    started: float,
+    failures: int,
+    stream: Any,
+) -> None:
+    elapsed = max(time.perf_counter() - started, 1e-9)
+    rate = done / elapsed
+    eta = (total - done) / rate if rate > 0 else 0.0
+    print(
+        f"progress: {done}/{total} talents, "
+        f"{elapsed:.1f}s elapsed, ETA {eta:.1f}s, {failures} failures",
+        file=stream,
+        flush=True,
+    )
+
+
+def _extract_all_with_probe(
+    *,
+    probe: probe_module.LuaProbe,
+    hello: Mapping[str, Any],
+    tome_root: Path,
+    out_dir: Path,
+    contexts: Sequence[Mapping[str, Any]],
+    run_id: str,
+    grid: str,
+    detail: str,
+    limit: int | None,
+    command: str,
+    luajit: str,
+    started: float,
+    stderr: Any = None,
+) -> dict[str, Any]:
+    """Render the full candidate set while writing append-only artifacts."""
+    stderr = stderr if stderr is not None else sys.stderr
+    out_dir.mkdir(parents=True, exist_ok=True)
+    enumerated = probe.enumerate_talents()
+    if not enumerated.get("ok", True):
+        raise probe_module.ProbeError(
+            f"enumerate failed: {enumerated.get('error')!r}"
+        )
+    entries = list(enumerated.get("talents") or [])
+    expected = (hello.get("engine") or {}).get("talent_count")
+    if expected is not None and len(entries) != int(expected):
+        raise probe_module.ProbeError(
+            "enumerate returned %d talents, engine reports %d"
+            % (len(entries), int(expected))
+        )
+    entries_by_id = {str(entry.get("id")): entry for entry in entries}
+    selected_entries, candidate_ids, enumerate_summary = _select_all_candidates(
+        entries, limit
+    )
+    selected = [str(entry["id"]) for entry in selected_entries]
+    total = len(candidate_ids)
+    context_hashes = {
+        str(context.get("context_id")): context.get("context_hash")
+        for context in contexts
+    }
+    manifest: dict[str, Any] = {
+        "complete": False,
+        "status": "running",
+        "engine": _engine_identity(tome_root, hello),
+        "runtime": {
+            "python": platform.python_version(),
+            "platform": platform.platform(),
+            "luajit": luajit,
+        },
+        "command": command,
+        "selected_talents": selected,
+        "candidate_ids": candidate_ids,
+        "excluded_talents": EXCLUDED_TALENTS,
+        "context_grid": grid,
+        "context_ids": [str(context.get("context_id")) for context in contexts],
+        "enumerate": enumerate_summary,
+        "files": {
+            "coverage": "coverage.jsonl",
+            "phase1": "phase1.jsonl",
+            "contexts": "contexts.jsonl",
+            "manifest": "manifest.json",
+        },
+    }
+    _write_manifest_file(out_dir, manifest)
+
+    phase1_stream = _JsonlStream(out_dir / "phase1.jsonl")
+    coverage_stream = _JsonlStream(out_dir / "coverage.jsonl")
+    contexts_stream = _JsonlStream(out_dir / "contexts.jsonl")
+    counts = {
+        "candidate_count": 0,
+        "rendered": 0,
+        "rendered_partial": 0,
+        "excluded": 0,
+        "failed": 0,
+        "unsupported": 0,
+        "unstable": 0,
+    }
+    slot_summary = {"found": 0, "correlated": 0, "sampled": 0, "static_text": 0}
+    slot_status: dict[str, int] = {}
+    slot_reasons: dict[str, int] = {}
+    parity = {"contexts": 0, "matched": 0, "mismatched": []}
+    excluded_rows: list[dict[str, Any]] = []
+    targeted_count = 0
+
+    def record_coverage(row: Mapping[str, Any]) -> None:
+        coverage_stream.write(row)
+        counts["candidate_count"] += 1
+        counts[str(row["status"])] += 1
+        if row.get("status") == "excluded":
+            excluded_rows.append(
+                {
+                    "talent_id": row["talent_id"],
+                    "status": row["status"],
+                    "reason_code": row["reason_code"],
+                    "reason_detail": row["reason_detail"],
+                }
+            )
+
+    def record_talent(record: Mapping[str, Any]) -> None:
+        phase1_stream.write(record)
+        for slot in record.get("slots") or []:
+            slot_summary["found"] += 1
+            status = str(slot.get("status"))
+            slot_status[status] = slot_status.get(status, 0) + 1
+            reason = slot.get("reason_code")
+            if reason:
+                slot_reasons[str(reason)] = slot_reasons.get(str(reason), 0) + 1
+            if status == "correlated":
+                slot_summary["correlated"] += 1
+            elif status == "static" and slot.get("kind") == "text":
+                slot_summary["static_text"] += 1
+            else:
+                slot_summary["sampled"] += 1
+        talent_parity = record.get("parity") or {}
+        parity["contexts"] += int(talent_parity.get("contexts", 0))
+        parity["matched"] += int(talent_parity.get("matched", 0))
+        if talent_parity and not talent_parity.get("equal", True):
+            parity["mismatched"].append(
+                {
+                    "talent_id": record.get("talent_id"),
+                    "contexts": talent_parity.get("mismatched"),
+                }
+            )
+
+    try:
+        for done, talent_id in enumerate(candidate_ids, start=1):
+            meta = entries_by_id.get(talent_id) or {}
+            if talent_id in EXCLUDED_TALENTS:
+                row = _coverage_row_for_excluded(talent_id, meta)
+                record_coverage(row)
+                contexts_stream.write(
+                    {
+                        "talent_id": talent_id,
+                        "grid": grid,
+                        "run_id": run_id,
+                        "contexts": [],
+                        "targeted": [],
+                        "excluded": True,
+                    }
+                )
+            else:
+                try:
+                    response = probe.extract(talent_id, contexts)
+                    pass_one = list(response.get("contexts") or [])
+                    combined = list(pass_one)
+                    targeted: list[dict[str, Any]] = []
+                    if grid != PHASE0_GRID and pass_one and response.get("ok", True):
+                        pass_one_slots = record_module.classify_slots(talent_id, pass_one)
+                        observations = _observations_from_contexts(pass_one)
+                        targeted = build_targeted_contexts(
+                            talent_id,
+                            contexts,
+                            observations,
+                            pass_one_slots,
+                        )
+                        if targeted:
+                            targeted = _finalize_contexts(
+                                BASELINE_GRID,
+                                targeted,
+                                run_id=f"{run_id}:{talent_id}",
+                            )
+                            try:
+                                targeted_response = probe.extract(talent_id, targeted)
+                                combined.extend(targeted_response.get("contexts") or [])
+                            except probe_module.ProbeError:
+                                targeted = []
+                    talent_hashes = dict(context_hashes)
+                    for context in targeted:
+                        talent_hashes[str(context.get("context_id"))] = context.get(
+                            "context_hash"
+                        )
+                    record = _build_talent_record(
+                        talent_id,
+                        meta.get("name"),
+                        combined,
+                        detail=detail,
+                        source=str(meta.get("source") or "base"),
+                        context_hashes=talent_hashes,
+                    )
+                    row = _coverage_row_for_talent(record, combined)
+                    error_detail = _first_error(record) or response.get("error")
+                    if row["status"] == "failed" and error_detail:
+                        row = record_module.coverage_row(
+                            talent_id=talent_id,
+                            name=meta.get("name"),
+                            source=str(meta.get("source") or "base"),
+                            status="failed",
+                            reason_code="render_error",
+                            reason_detail=str(error_detail),
+                            rendered=False,
+                            slots=record.get("slots") or [],
+                            warnings=record.get("warnings") or [],
+                        )
+                    targeted_count += len(targeted)
+                    record_talent(record)
+                    record_coverage(row)
+                    contexts_stream.write(
+                        {
+                            "talent_id": talent_id,
+                            "grid": grid,
+                            "run_id": run_id,
+                            "contexts": list(contexts),
+                            "targeted": targeted,
+                        }
+                    )
+                except Exception as exc:  # keep one bad talent from aborting the run
+                    error = f"{type(exc).__name__}: {exc}"
+                    record = {
+                        "talent_id": talent_id,
+                        "name": meta.get("name"),
+                        "source": str(meta.get("source") or "base"),
+                        "dlc_id": None,
+                        "addon_id": None,
+                        "rendered_talent_id": talent_id,
+                        "status": "failed",
+                        "contexts": [],
+                        "errors": {"fatal": error},
+                        "slots": [],
+                        "parity": {
+                            "contexts": 0,
+                            "matched": 0,
+                            "mismatched": [],
+                            "equal": True,
+                        },
+                        "warnings": [],
+                    }
+                    if detail == "summary":
+                        record["context_hashes"] = {}
+                    record_talent(record)
+                    record_coverage(
+                        record_module.coverage_row(
+                            talent_id=talent_id,
+                            name=meta.get("name"),
+                            source=str(meta.get("source") or "base"),
+                            status="failed",
+                            reason_code="render_error",
+                            reason_detail=error,
+                            rendered=False,
+                            slots=[],
+                        )
+                    )
+                    contexts_stream.write(
+                        {
+                            "talent_id": talent_id,
+                            "grid": grid,
+                            "run_id": run_id,
+                            "contexts": [],
+                            "targeted": [],
+                            "error": error,
+                        }
+                    )
+            if done % 50 == 0:
+                _progress_line(
+                    done=done,
+                    total=total,
+                    started=started,
+                    failures=counts["failed"],
+                    stream=stderr,
+                )
+    finally:
+        phase1_stream.close()
+        coverage_stream.close()
+        contexts_stream.close()
+
+    status_total = sum(
+        counts[status]
+        for status in (
+            "rendered",
+            "rendered_partial",
+            "excluded",
+            "failed",
+            "unsupported",
+            "unstable",
+        )
+    )
+    reconciled = (
+        counts["candidate_count"] == total
+        and counts["candidate_count"] == status_total
+        and coverage_stream.info()["lines"] == total
+    )
+    if not reconciled:
+        raise RuntimeError(
+            "coverage reconciliation failed: "
+            f"candidate_count={counts['candidate_count']} "
+            f"total={total} status_total={status_total}"
+        )
+    counts["reconciled"] = True
+    artifacts = {
+        "coverage.jsonl": coverage_stream.info(),
+        "phase1.jsonl": phase1_stream.info(),
+        "contexts.jsonl": contexts_stream.info(),
+    }
+    manifest.update(
+        {
+            "complete": True,
+            "status": "complete",
+            "counts": counts,
+            "excluded_rows": excluded_rows,
+            "slots": {
+                **slot_summary,
+                "by_status": dict(sorted(slot_status.items())),
+                "by_reason_code": dict(sorted(slot_reasons.items())),
+            },
+            "parity": parity,
+            "contexts": {
+                "grid": grid,
+                "run_id": run_id,
+                "passes": {
+                    "pass_one": {
+                        "context_count": len(contexts),
+                        "context_hashes": context_hashes,
+                    },
+                    "targeted": {
+                        "context_count": targeted_count,
+                    },
+                },
+                "context_count": len(contexts),
+                "context_hashes": context_hashes,
+                "targeted_count": targeted_count,
+                "artifact": "contexts.jsonl",
+            },
+            "artifacts": artifacts,
+            "hashes": {
+                name: info["sha256"] for name, info in artifacts.items()
+            },
+            "reconciliation": {
+                "candidate_count": counts["candidate_count"],
+                "status_total": status_total,
+                "rendered": counts["rendered"] + counts["rendered_partial"],
+                "excluded": counts["excluded"],
+                "failed": counts["failed"],
+                "coverage_rows": coverage_stream.info()["lines"],
+                "reconciled": reconciled,
+            },
+            "runtime": {
+                **manifest["runtime"],
+                "duration_seconds": round(time.perf_counter() - started, 3),
+            },
+        }
+    )
+    # The manifest reports its own byte size too.  Iterate to a fixed point
+    # because adding the field changes the serialized length by a few digits.
+    for _ in range(8):
+        size = len(record_module.canonical_line(manifest).encode("utf-8"))
+        if manifest["artifacts"].get("manifest.json", {}).get("bytes") == size:
+            break
+        manifest["artifacts"]["manifest.json"] = {"bytes": size}
+    _write_manifest_file(out_dir, manifest)
+    return manifest
+
+
+def run_extract_all(
+    *,
+    tome_root: Path,
+    out_dir: Path,
+    luajit: str,
+    startup_timeout: float,
+    request_timeout: float,
+    command: str,
+    grid: str = DEFAULT_GRID,
+    limit: int | None = None,
+    detail: str = "summary",
+) -> dict[str, Any]:
+    """Render every visible candidate with streaming output."""
+    started = time.perf_counter()
+    out_dir = out_dir.expanduser()
+    runtime_dir = out_dir / "runtime"
+    version_dir, version = probe_module.prepare_runtime(tome_root, runtime_dir)
+    contexts = build_contexts(grid)
+    run_id = _context_run_id(grid, contexts)
+    stderr_path = out_dir / "probe.stderr.log"
+    stderr_handle = stderr_path.open("ab")
+    try:
+        with probe_module.LuaProbe(
+            runtime_dir=version_dir.parent,
+            version=version,
+            backend_lua_dir=BACKEND_LUA_DIR,
+            scaling_lua_dir=SCALING_LUA_DIR,
+            luajit=luajit,
+            startup_timeout=startup_timeout,
+            request_timeout=request_timeout,
+            stderr=stderr_handle,
+        ) as probe:
+            hello = probe.hello()
+            return _extract_all_with_probe(
+                probe=probe,
+                hello=hello,
+                tome_root=tome_root,
+                out_dir=out_dir,
+                contexts=contexts,
+                run_id=run_id,
+                grid=grid,
+                detail=detail,
+                limit=limit,
+                command=command,
+                luajit=luajit,
+                started=started,
+                stderr=sys.stderr,
+            )
+    finally:
+        stderr_handle.close()
+
+
 def run_extract(
     *,
     talents: Sequence[str],
@@ -731,17 +1251,33 @@ def run_extract(
     return manifest
 
 
+def _positive_int(value: str) -> int:
+    try:
+        parsed = int(value)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError("must be a positive integer") from exc
+    if parsed <= 0:
+        raise argparse.ArgumentTypeError("must be a positive integer")
+    return parsed
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Extract engine-validated talent scaling annotations."
     )
     subparsers = parser.add_subparsers(dest="command", required=True)
     extract = subparsers.add_parser("extract", help="render selected talents and write artifacts")
-    extract.add_argument(
+    selection = extract.add_mutually_exclusive_group()
+    selection.add_argument(
         "--talent",
         action="append",
         default=[],
         help="talent id to render (repeatable; defaults to the Phase 0 prototype set)",
+    )
+    selection.add_argument(
+        "--all",
+        action="store_true",
+        help="enumerate and render every visible base-game talent with streaming output",
     )
     extract.add_argument(
         "--tome-root",
@@ -758,6 +1294,18 @@ def build_parser() -> argparse.ArgumentParser:
         choices=(PHASE0_GRID, BASELINE_GRID),
         default=DEFAULT_GRID,
         help="context grid (default: baseline; phase0 keeps the Phase 0 9-context grid)",
+    )
+    extract.add_argument(
+        "--limit",
+        type=_positive_int,
+        default=None,
+        help="with --all, render only the first N visible candidates (smoke runs)",
+    )
+    extract.add_argument(
+        "--detail",
+        choices=("summary", "full"),
+        default="summary",
+        help="with --all, summary drops per-context evidence (default: summary)",
     )
     extract.add_argument("--luajit", default=os.environ.get("LUAJIT", "luajit"))
     extract.add_argument("--startup-timeout", type=float, default=180.0)
@@ -847,23 +1395,41 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.command != "extract":
         parser.error(f"unknown command: {args.command}")
 
-    talents = args.talent or PROTOTYPE_TALENTS
+    if args.all and args.talent:
+        parser.error("--all and --talent are mutually exclusive")
+    if args.limit is not None and not args.all:
+        parser.error("--limit requires --all")
+
     tome_root = Path(args.tome_root).expanduser().resolve()
     out_dir = Path(args.out).expanduser()
     if not out_dir.is_absolute():
         out_dir = (Path.cwd() / out_dir).resolve()
     command = " ".join([Path(sys.argv[0]).as_posix(), *raw_argv])
 
-    manifest = run_extract(
-        talents=talents,
-        tome_root=tome_root,
-        out_dir=out_dir,
-        luajit=args.luajit,
-        startup_timeout=args.startup_timeout,
-        request_timeout=args.request_timeout,
-        command=command,
-        grid=args.contexts,
-    )
+    if args.all:
+        manifest = run_extract_all(
+            tome_root=tome_root,
+            out_dir=out_dir,
+            luajit=args.luajit,
+            startup_timeout=args.startup_timeout,
+            request_timeout=args.request_timeout,
+            command=command,
+            grid=args.contexts,
+            limit=args.limit,
+            detail=args.detail,
+        )
+    else:
+        talents = args.talent or PROTOTYPE_TALENTS
+        manifest = run_extract(
+            talents=talents,
+            tome_root=tome_root,
+            out_dir=out_dir,
+            luajit=args.luajit,
+            startup_timeout=args.startup_timeout,
+            request_timeout=args.request_timeout,
+            command=command,
+            grid=args.contexts,
+        )
 
     counts = manifest["counts"]
     slots = manifest["slots"]
