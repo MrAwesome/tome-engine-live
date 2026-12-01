@@ -1759,15 +1759,18 @@ class DisplayFormattingTests(unittest.TestCase):
         self.assertEqual(slots[0]["reason_code"], "token_mismatch")
         self.assertFalse(slots[0]["display"]["verified"])
 
-    def test_multiple_transforms_fit_is_sampled_with_candidates_recorded(self):
+    def test_integer_transforms_collapse_to_identity(self):
+        # An integer-valued call result makes identity/floor/ceil/round equal:
+        # the argument equals the call result, so the transform is cosmetic.
         contexts = [
             _context("a", [_call("combatTalentScale", 1, 5.0)], [5.0], ["5"]),
             _context("b", [_call("combatTalentScale", 1, 8.0)], [8.0], ["8"]),
         ]
         slots = record.classify_slots("T_X", contexts)
         slot = slots[0]
-        self.assertEqual(slot["status"], "sampled")
-        self.assertEqual(slot["reason_code"], "ambiguous_transform")
+        self.assertEqual(slot["status"], "correlated")
+        self.assertEqual(slot["call"], {"fn": "combatTalentScale", "ordinal": 1, "kind": "primitive"})
+        self.assertEqual(slot["transform"], ["identity"])
         transforms = {item["transform"] for item in slot["transform_candidates"]}
         self.assertEqual(transforms, {"ceil", "floor", "identity", "round"})
         self.assertEqual(slot["display"]["format_rounding_summary"], "none")

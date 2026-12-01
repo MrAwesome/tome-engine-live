@@ -684,6 +684,42 @@ def _call_candidates(entry: Mapping[str, Any]) -> set[tuple[str, int, str]]:
     return candidates
 
 
+def _cosmetic_transforms(
+    entries: Sequence[Mapping[str, Any]],
+    fn: str,
+    ordinal: int,
+    transforms: Sequence[str],
+) -> str | None:
+    """Return one transform when every candidate is numerically cosmetic.
+
+    An integer-valued call result makes ``identity``, ``floor``, ``ceil`` and
+    ``round`` agree: the argument equals the call result, so the transform
+    choice is cosmetic rather than a competing explanation.  A fractional
+    result keeps the transforms meaningful, so a candidate only collapses when
+    it maps the call result to both the argument and the call result itself.
+    """
+    for entry in entries:
+        call = next(
+            (
+                call
+                for call in entry["calls"]
+                if str(call.get("fn")) == fn and int(call.get("ordinal", 0)) == ordinal
+            ),
+            None,
+        )
+        if call is None:
+            return None
+        result = _call_result(call)
+        arg_value = entry["arg_value"]
+        if not (_is_number(result) and _is_number(arg_value)):
+            return None
+        for transform in transforms:
+            mapped = apply_transform(transform, float(result))
+            if not close(mapped, arg_value) or not close(mapped, result):
+                return None
+    return "identity" if "identity" in transforms else transforms[0]
+
+
 def _constant_ratio_calls(entries: Sequence[Mapping[str, Any]]) -> list[tuple[str, int, float]]:
     """Return calls whose arg/result ratio is constant across all entries."""
     by_key: dict[tuple[str, int], list[float]] = {}
@@ -880,10 +916,17 @@ def _numeric_slot(
         if len(observation_common) == 1:
             fn, ordinal, transform = next(iter(observation_common))
             return correlated({"fn": fn, "ordinal": ordinal, "kind": "observation"}, transform)
-        # Proposal §11.3 accepts only a unique exact transform.  A lowest-cost
-        # chain is not enough: integral values often fit identity, floor, ceil,
-        # and round at the same cost.  Keep every candidate, but stay sampled.
+        # Proposal §11.3 accepts only a unique exact transform.  Integral
+        # values often fit identity, floor, ceil, and round at the same cost;
+        # collapse those cosmetic ties, otherwise keep every candidate and
+        # stay sampled.
         ordinals = {(item[0], item[1]) for item in primitive_common}
+        if len(ordinals) == 1:
+            fn, ordinal = next(iter(ordinals))
+            transforms = sorted(item[2] for item in primitive_common)
+            chosen = _cosmetic_transforms(entries, fn, ordinal, transforms)
+            if chosen is not None:
+                return correlated({"fn": fn, "ordinal": ordinal, "kind": "primitive"}, chosen)
         reason = "ambiguous_transform" if len(ordinals) == 1 else "ambiguous_call"
         return {
             **base,
