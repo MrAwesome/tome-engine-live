@@ -238,6 +238,8 @@ function M.probe(format_fn, fmt, args, argc)
                     token = segment,
                     sentinel_value = sentinel,
                     sentinel_token = sentinel_segment,
+                    directive = directives[i] and directives[i].text or nil,
+                    conversion = directives[i] and directives[i].conversion or nil,
                 }
             end
         else
@@ -254,6 +256,9 @@ function M.probe(format_fn, fmt, args, argc)
                 kind = kind,
                 unique = false,
                 reason = "non_numeric",
+                token = kind == "text" and value or nil,
+                directive = directives[i] and directives[i].text or nil,
+                conversion = directives[i] and directives[i].conversion or nil,
             }
         end
     end

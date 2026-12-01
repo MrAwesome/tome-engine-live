@@ -122,6 +122,7 @@ jumpgate, and alt talent types. Record both `rendered_talent_id` and
 `tip.raw_resources` contains talent cost-field names, not the player resource
 list. Use the accessor-backed resource values in `tome_descriptions.lua`, and
 keep valid pairs such as `psi`/`max_psi` and `paradox`/`max_paradox` together.
+- 2026-12-01: resource axes need the paired maximum explicitly pinned; `getLeech` divides psi by `self:getMaxPsi()` inside `math.max(0.5, 1.5-psi/self:getMaxPsi())`, so varying psi without freezing the maximum changes two factors at once (`game/modules/tome/data/talents/psionic/voracity.lua:40`).
 
 ### Damage helpers
 

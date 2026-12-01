@@ -1,4 +1,4 @@
-"""Command-line orchestration for the Phase 0 talent scaling prototype."""
+"""Command-line orchestration for the talent scaling extractor."""
 
 from __future__ import annotations
 
@@ -21,8 +21,11 @@ BACKEND_DIR = REPO_ROOT / "backend"
 BACKEND_LUA_DIR = BACKEND_DIR / "lua"
 SCALING_DIR = BACKEND_DIR / "talent_scaling"
 SCALING_LUA_DIR = SCALING_DIR / "lua"
-DEFAULT_OUT = SCALING_DIR / ".artifacts/phase0"
+DEFAULT_OUT = SCALING_DIR / ".artifacts/phase1a"
 ADJUDICATION_PATH = BACKEND_DIR / "fixtures/scaling/phase0/adjudication.json"
+PHASE0_GRID = "phase0"
+BASELINE_GRID = "baseline"
+DEFAULT_GRID = BASELINE_GRID
 PROTOTYPE_TALENTS = [
     "T_THICK_SKIN",
     "T_ARMOUR_TRAINING",
@@ -68,8 +71,8 @@ def _player(stats: int = 40, psi: int = 40) -> dict[str, Any]:
     }
 
 
-def _derived(psi: int = 40, powers: int = 100) -> dict[str, Any]:
-    return {
+def _derived(psi: int = 40, powers: int = 100, *, phase0: bool = False) -> dict[str, Any]:
+    derived = {
         "physicalpower": powers,
         "spellpower": powers,
         "mindpower": powers,
@@ -85,17 +88,13 @@ def _derived(psi: int = 40, powers: int = 100) -> dict[str, Any]:
         "paradox": 100,
         "max_paradox": 300,
     }
+    if not phase0:
+        derived.update({"steam": 0, "max_steam": 100, "shield_block": 0})
+    return derived
 
 
-def build_contexts() -> list[dict[str, Any]]:
-    """One-factor-at-a-time contexts around a fixed baseline.
-
-    The Phase 0 grid is deliberately small.  It only needs enough variation to
-    make identity/multiply/rounding transforms distinguishable and to exercise
-    the psi/max_psi dependency in the leech talents.
-    """
-
-    axes = [
+def _phase0_axes() -> list[tuple[str, dict[str, Any]]]:
+    return [
         ("baseline", {"effective_level": 3.0, "raw_level": 3.0, "mastery": 1.3, "stats": 40, "psi": 40, "powers": 100}),
         ("level1", {"effective_level": 1.0, "raw_level": 1.0, "mastery": 1.3, "stats": 40, "psi": 40, "powers": 100}),
         ("level5", {"effective_level": 5.0, "raw_level": 5.0, "mastery": 1.3, "stats": 40, "psi": 40, "powers": 100}),
@@ -106,21 +105,233 @@ def build_contexts() -> list[dict[str, Any]]:
         ("psi-low", {"effective_level": 3.0, "raw_level": 3.0, "mastery": 1.3, "stats": 40, "psi": 10, "powers": 100}),
         ("psi-high", {"effective_level": 3.0, "raw_level": 3.0, "mastery": 1.3, "stats": 40, "psi": 90, "powers": 100}),
     ]
-    contexts = []
-    for context_id, axis in axes:
-        contexts.append(
-            {
+
+
+def _semantic_context(context: Mapping[str, Any]) -> dict[str, Any]:
+    return {
+        key: copy.deepcopy(value)
+        for key, value in context.items()
+        if key
+        not in (
+            "context_id",
+            "pass",
+            "record_key",
+            "plain_key",
+            "context_hash",
+            "record",
+            "plain",
+        )
+    }
+
+
+def _context_hash(context: Mapping[str, Any]) -> str:
+    payload = _semantic_context(context)
+    return record_module.sha256_bytes(record_module.canonical_dumps(payload).encode("utf-8"))
+
+
+def _context_run_id(grid: str, contexts: Sequence[Mapping[str, Any]]) -> str:
+    payload = {
+        "grid": grid,
+        "contexts": [_semantic_context(context) for context in contexts],
+    }
+    digest = record_module.sha256_bytes(record_module.canonical_dumps(payload).encode("utf-8"))
+    return f"{grid}:{digest[:16]}"
+
+
+def _finalize_contexts(
+    grid: str,
+    contexts: list[dict[str, Any]],
+    run_id: str | None = None,
+) -> list[dict[str, Any]]:
+    run_id = run_id or _context_run_id(grid, contexts)
+    for context in contexts:
+        context["context_hash"] = _context_hash(context)
+        context_id = str(context["context_id"])
+        context["record_key"] = f"record:{run_id}:{context_id}"
+        context["plain_key"] = f"plain:{run_id}:{context_id}"
+    return contexts
+
+
+def build_contexts(grid: str = DEFAULT_GRID, run_id: str | None = None) -> list[dict[str, Any]]:
+    """Build the Phase 0 or Phase 1 baseline one-factor-at-a-time grid."""
+    if grid == PHASE0_GRID:
+        contexts = []
+        for context_id, axis in _phase0_axes():
+            context = {
                 "context_id": context_id,
+                "pass": PHASE0_GRID,
                 "effective_level": axis["effective_level"],
                 "raw_level": axis["raw_level"],
                 "mastery": axis["mastery"],
                 "player": _player(stats=axis["stats"], psi=axis["psi"]),
-                "derived": _derived(psi=axis["psi"], powers=axis["powers"]),
-                "record_key": f"record:phase0:{context_id}",
-                "plain_key": f"plain:phase0:{context_id}",
+                "derived": _derived(psi=axis["psi"], powers=axis["powers"], phase0=True),
+                "talents": {},
             }
+            contexts.append(context)
+        return _finalize_contexts(PHASE0_GRID, contexts, run_id=run_id)
+
+    if grid != BASELINE_GRID:
+        raise ValueError(f"unknown context grid: {grid!r}")
+
+    baseline = {
+        "context_id": "baseline",
+        "pass": BASELINE_GRID,
+        "effective_level": 2.0,
+        "raw_level": 2.0,
+        "mastery": 1.15,
+        "player": _player(stats=40, psi=40),
+        "derived": _derived(psi=40, powers=50),
+        "talents": {},
+    }
+    contexts: list[dict[str, Any]] = [baseline]
+
+    def variant(context_id: str, **fields: Any) -> dict[str, Any]:
+        context = copy.deepcopy(baseline)
+        context["context_id"] = context_id
+        for key, value in fields.items():
+            if key in ("player", "derived", "talents"):
+                context[key] = copy.deepcopy(value)
+            else:
+                context[key] = value
+        return context
+
+    for level in (1.0, 3.0, 5.0):
+        contexts.append(variant(f"effective-{int(level)}", effective_level=level))
+    for level in (0.0, 1.0, 5.0):
+        contexts.append(variant(f"raw-{int(level)}", raw_level=level))
+    for mastery in (1.0, 1.3):
+        contexts.append(variant(f"mastery-{mastery:.1f}", mastery=mastery))
+    for stat in ("str", "dex", "mag", "wil", "cun", "con"):
+        for value in (10, 100):
+            player = _player(stats=40, psi=40)
+            player["stats"][stat] = value
+            contexts.append(variant(f"{stat}-{value}", player=player))
+    for power in ("physicalpower", "spellpower", "mindpower"):
+        derived = _derived(psi=40, powers=50)
+        derived[power] = 100
+        contexts.append(variant(f"{power}-100", derived=derived))
+    return _finalize_contexts(BASELINE_GRID, contexts, run_id=run_id)
+
+
+def _observations_from_contexts(contexts: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
+    observations: list[dict[str, Any]] = []
+    for context in contexts:
+        events = (context.get("record") or {}).get("events") or {}
+        observations.extend(events.get("observations") or [])
+    return observations
+
+
+def _slot_varies(slot: Mapping[str, Any], context_ids: Sequence[str]) -> bool:
+    values = slot.get("values") or {}
+    present = [str(values[context_id]) for context_id in context_ids if context_id in values]
+    return len(set(present)) > 1
+
+
+def _set_resource(context: dict[str, Any], name: str, value: int) -> None:
+    """Change one resource value while leaving its paired maximum pinned."""
+    player = context.setdefault("player", {})
+    derived = context.setdefault("derived", {})
+    player[name] = value
+    derived[name] = value
+
+
+def build_targeted_contexts(
+    talent_id: str,
+    baseline_contexts: Sequence[Mapping[str, Any]],
+    observations: Sequence[Mapping[str, Any]],
+    slots: Sequence[Mapping[str, Any]],
+    *,
+    cap: int = 20,
+) -> list[dict[str, Any]]:
+    """Generate the targeted pass from observation-only accessor records.
+
+    Axes that pass one did not observe are skipped.  The result is capped at
+    ``cap`` contexts and excludes semantic duplicates of pass one.
+    """
+    base = next(
+        (context for context in baseline_contexts if context.get("context_id") == "baseline"),
+        baseline_contexts[0] if baseline_contexts else None,
+    )
+    if base is None:
+        return []
+    base_semantic = _semantic_context(base)
+    pass_one_hashes = {_context_hash(context) for context in baseline_contexts}
+    seen = set(pass_one_hashes)
+    targeted: list[dict[str, Any]] = []
+
+    def add(label: str, mutate: Any) -> None:
+        if len(targeted) >= cap:
+            return
+        context = copy.deepcopy(base_semantic)
+        context["context_id"] = f"{talent_id}:{label}"
+        context["pass"] = "targeted"
+        mutate(context)
+        digest = _context_hash(context)
+        if digest in seen:
+            return
+        seen.add(digest)
+        targeted.append(context)
+
+    observed = {str(item.get("fn")) for item in observations}
+    resource_specs = {
+        "paradox": ("getParadox", "getMaxParadox", 300),
+        "psi": ("getPsi", "getMaxPsi", 100),
+        "steam": ("getSteam", "getMaxSteam", 100),
+        "shield_block": ("getShieldBlock", None, 100),
+    }
+    for name, (value_fn, max_fn, high) in resource_specs.items():
+        if value_fn not in observed and (max_fn is None or max_fn not in observed):
+            continue
+        add(f"resource-{name}-low", lambda context, name=name: _set_resource(context, name, 0))
+        add(f"resource-{name}-high", lambda context, name=name, high=high: _set_resource(context, name, high))
+
+    referenced: list[str] = []
+    for item in observations:
+        if str(item.get("fn")) not in ("getTalentLevel", "getTalentLevelRaw"):
+            continue
+        args = item.get("args") or []
+        if not args:
+            continue
+        talent = args[0]
+        if isinstance(talent, str) and talent.startswith("T_") and talent != talent_id and talent not in referenced:
+            referenced.append(talent)
+    for ref in referenced[:4]:
+        def set_ref(context: dict[str, Any], ref: str = ref, level: int = 0) -> None:
+            context["talents"] = {ref: level}
+        add(f"ref-{ref}-0", lambda context, ref=ref: set_ref(context, ref, 0))
+        add(f"ref-{ref}-5", lambda context, ref=ref: set_ref(context, ref, 5))
+
+    axis_groups = [
+        ("effective", ["baseline", "effective-1", "effective-3", "effective-5"], "effective_level", 4.0),
+        ("raw", ["baseline", "raw-0", "raw-1", "raw-5"], "raw_level", 3.0),
+        ("mastery", ["baseline", "mastery-1.0", "mastery-1.3"], "mastery", 1.2),
+    ]
+    for stat in ("str", "dex", "mag", "wil", "cun", "con"):
+        axis_groups.append(
+            (stat, ["baseline", f"{stat}-10", f"{stat}-100"], stat, 55)
         )
-    return contexts
+    for power in ("physicalpower", "spellpower", "mindpower"):
+        axis_groups.append(
+            (power, ["baseline", f"{power}-100"], power, 75)
+        )
+
+    for axis, context_ids, field, interior in axis_groups:
+        if not any(_slot_varies(slot, context_ids) for slot in slots):
+            continue
+        if field in ("effective_level", "raw_level", "mastery"):
+            add(
+                f"interior-{axis}",
+                lambda context, field=field, interior=interior: context.__setitem__(field, interior),
+            )
+        elif field in ("str", "dex", "mag", "wil", "cun", "con"):
+            def set_stat(context: dict[str, Any], field: str = field, interior: Any = interior) -> None:
+                context.setdefault("player", {}).setdefault("stats", {})[field] = interior
+            add(f"interior-{axis}", set_stat)
+        else:
+            def set_power(context: dict[str, Any], field: str = field, interior: Any = interior) -> None:
+                context.setdefault("derived", {})[field] = interior
+            add(f"interior-{axis}", set_power)
+    return targeted
 
 
 def _load_adjudication() -> dict[str, Any] | None:
@@ -267,12 +478,24 @@ def _write_outputs(
     coverage_rows: Sequence[Mapping[str, Any]],
     talent_records: Sequence[Mapping[str, Any]],
     manifest_base: Mapping[str, Any],
+    contexts: Sequence[Mapping[str, Any]] = (),
+    targeted_contexts: Mapping[str, Sequence[Mapping[str, Any]]] | None = None,
+    grid: str | None = None,
+    run_id: str | None = None,
 ) -> dict[str, Any]:
     out_dir.mkdir(parents=True, exist_ok=True)
     coverage_bytes = "".join(record_module.canonical_line(row) for row in coverage_rows).encode("utf-8")
     phase0_bytes = "".join(record_module.canonical_line(row) for row in talent_records).encode("utf-8")
+    contexts_payload = {
+        "grid": grid,
+        "run_id": run_id,
+        "contexts": list(contexts),
+        "targeted": {str(key): list(value) for key, value in (targeted_contexts or {}).items()},
+    }
+    contexts_bytes = record_module.canonical_line(contexts_payload).encode("utf-8")
     (out_dir / "coverage.jsonl").write_bytes(coverage_bytes)
     (out_dir / "phase0.jsonl").write_bytes(phase0_bytes)
+    (out_dir / "contexts.json").write_bytes(contexts_bytes)
 
     counts = record_module.reconcile_coverage(coverage_rows)
     excluded_rows = [
@@ -286,6 +509,15 @@ def _write_outputs(
         if row.get("status") == "excluded"
     ]
     slot_summary = record_module.summarize_slots(talent_records)
+    slot_status: dict[str, int] = {}
+    slot_reasons: dict[str, int] = {}
+    for record in talent_records:
+        for slot in record.get("slots", []):
+            status = str(slot.get("status"))
+            slot_status[status] = slot_status.get(status, 0) + 1
+            reason = slot.get("reason_code")
+            if reason:
+                slot_reasons[str(reason)] = slot_reasons.get(str(reason), 0) + 1
     parity = {
         "contexts": sum(int(record.get("parity", {}).get("contexts", 0)) for record in talent_records),
         "matched": sum(int(record.get("parity", {}).get("matched", 0)) for record in talent_records),
@@ -295,20 +527,58 @@ def _write_outputs(
             if not record.get("parity", {}).get("equal")
         ],
     }
+    context_hashes = {str(context.get("context_id")): context.get("context_hash") for context in contexts}
+    targeted_hashes = {
+        str(talent): {
+            str(context.get("context_id")): context.get("context_hash")
+            for context in talent_contexts
+        }
+        for talent, talent_contexts in (targeted_contexts or {}).items()
+    }
+    grid_hash = record_module.sha256_bytes(
+        record_module.canonical_dumps(
+            {"pass_one": context_hashes, "targeted": targeted_hashes}
+        ).encode("utf-8")
+    )
     manifest = {
         **manifest_base,
         "counts": counts,
         "excluded_rows": excluded_rows,
-        "slots": slot_summary,
+        "slots": {
+            **slot_summary,
+            "by_status": dict(sorted(slot_status.items())),
+            "by_reason_code": dict(sorted(slot_reasons.items())),
+        },
         "parity": parity,
+        "contexts": {
+            "grid": grid,
+            "run_id": run_id,
+            "passes": {
+                "pass_one": {
+                    "context_count": len(contexts),
+                    "context_hashes": context_hashes,
+                },
+                "targeted": {
+                    "context_count": sum(len(value) for value in targeted_hashes.values()),
+                    "context_hashes": targeted_hashes,
+                },
+            },
+            "context_count": len(contexts),
+            "context_hashes": context_hashes,
+            "grid_hash": grid_hash,
+            "targeted": targeted_hashes,
+            "targeted_count": sum(len(value) for value in targeted_hashes.values()),
+        },
         "hashes": {
             "coverage.jsonl": record_module.sha256_bytes(coverage_bytes),
             "phase0.jsonl": record_module.sha256_bytes(phase0_bytes),
+            "contexts.json": record_module.sha256_bytes(contexts_bytes),
         },
         "protocol_version": record_module.PROTOCOL_VERSION,
         "files": {
             "coverage": "coverage.jsonl",
             "phase0": "phase0.jsonl",
+            "contexts": "contexts.json",
             "manifest": "manifest.json",
         },
     }
@@ -326,6 +596,7 @@ def run_extract(
     startup_timeout: float,
     request_timeout: float,
     command: str,
+    grid: str = DEFAULT_GRID,
 ) -> dict[str, Any]:
     started = time.perf_counter()
     selected = []
@@ -337,13 +608,15 @@ def run_extract(
     out_dir = out_dir.expanduser()
     runtime_dir = out_dir / "runtime"
     version_dir, version = probe_module.prepare_runtime(tome_root, runtime_dir)
-    contexts = build_contexts()
+    contexts = build_contexts(grid)
+    run_id = _context_run_id(grid, contexts)
     adjudication = _load_adjudication()
 
     stderr_path = out_dir / "probe.stderr.log"
     stderr_handle = stderr_path.open("ab")
     talent_records: list[dict[str, Any]] = []
     coverage_rows: list[dict[str, Any]] = []
+    targeted_by_talent: dict[str, list[dict[str, Any]]] = {}
     meta_by_id: dict[str, Any] = {}
     try:
         with probe_module.LuaProbe(
@@ -379,14 +652,38 @@ def run_extract(
                             for context in contexts
                         ],
                     }
-                rendered_contexts = response.get("contexts") or []
+                pass_one = list(response.get("contexts") or [])
+                combined = list(pass_one)
+                targeted: list[dict[str, Any]] = []
+                if grid != PHASE0_GRID and pass_one and response.get("ok", True):
+                    pass_one_slots = record_module.classify_slots(talent_id, pass_one)
+                    observations = _observations_from_contexts(pass_one)
+                    targeted = build_targeted_contexts(
+                        talent_id,
+                        contexts,
+                        observations,
+                        pass_one_slots,
+                    )
+                    if targeted:
+                        targeted = _finalize_contexts(
+                            BASELINE_GRID,
+                            targeted,
+                            run_id=f"{run_id}:{talent_id}",
+                        )
+                        try:
+                            targeted_response = probe.extract(talent_id, targeted)
+                            combined.extend(targeted_response.get("contexts") or [])
+                        except probe_module.ProbeError:
+                            targeted = []
+                    if targeted:
+                        targeted_by_talent[talent_id] = targeted
                 talent_record = _build_talent_record(
                     talent_id,
                     meta.get("name"),
-                    rendered_contexts,
+                    combined,
                 )
                 talent_records.append(talent_record)
-                coverage_rows.append(_coverage_row_for_talent(talent_record, rendered_contexts))
+                coverage_rows.append(_coverage_row_for_talent(talent_record, combined))
     finally:
         stderr_handle.close()
 
@@ -412,6 +709,7 @@ def run_extract(
         "selected_talents": selected,
         "candidate_ids": sorted(set(selected) | set(EXCLUDED_TALENTS)),
         "excluded_talents": EXCLUDED_TALENTS,
+        "context_grid": grid,
         "context_ids": [context["context_id"] for context in contexts],
     }
     if adjudication is not None:
@@ -423,13 +721,17 @@ def run_extract(
         coverage_rows=coverage_rows,
         talent_records=talent_records,
         manifest_base=manifest_base,
+        contexts=contexts,
+        targeted_contexts=targeted_by_talent,
+        grid=grid,
+        run_id=run_id,
     )
     return manifest
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Extract engine-validated talent scaling annotations (Phase 0 prototype)."
+        description="Extract engine-validated talent scaling annotations."
     )
     subparsers = parser.add_subparsers(dest="command", required=True)
     extract = subparsers.add_parser("extract", help="render selected talents and write artifacts")
@@ -448,6 +750,12 @@ def build_parser() -> argparse.ArgumentParser:
         "--out",
         default=str(DEFAULT_OUT),
         help=f"artifact directory (default: {DEFAULT_OUT})",
+    )
+    extract.add_argument(
+        "--contexts",
+        choices=(PHASE0_GRID, BASELINE_GRID),
+        default=DEFAULT_GRID,
+        help="context grid (default: baseline; phase0 keeps the Phase 0 9-context grid)",
     )
     extract.add_argument("--luajit", default=os.environ.get("LUAJIT", "luajit"))
     extract.add_argument("--startup-timeout", type=float, default=180.0)
@@ -477,6 +785,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         startup_timeout=args.startup_timeout,
         request_timeout=args.request_timeout,
         command=command,
+        grid=args.contexts,
     )
 
     counts = manifest["counts"]
@@ -496,6 +805,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     print(
         f"slots: {slots['found']} found, {slots['correlated']} correlated, "
         f"{slots['sampled']} sampled, {slots['static_text']} static text"
+    )
+    print(
+        f"contexts: {manifest['contexts']['context_count']} baseline + "
+        f"{manifest['contexts']['targeted_count']} targeted"
     )
     print(f"record-only parity: {parity['matched']}/{parity['contexts']}")
     if "adjudication" in manifest:
