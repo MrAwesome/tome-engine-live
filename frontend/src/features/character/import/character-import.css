@@ -23,12 +23,6 @@
   color: var(--color-accent-strong);
 }
 
-.character-import__header p {
-  max-width: 60rem;
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
-}
-
 .character-import__form {
   display: flex;
   flex-direction: column;
@@ -59,7 +53,6 @@
   outline-offset: 2px;
 }
 
-.character-import__hint,
 .character-import__meta {
   color: var(--color-text-muted);
   font-size: var(--text-xs);
