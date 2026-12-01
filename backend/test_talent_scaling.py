@@ -371,9 +371,12 @@ class ConditionalScaleTests(unittest.TestCase):
         for slot in slots:
             self.assertEqual(slot["status"], "correlated")
             self.assertEqual(slot["call"]["fn"], "combatTalentScale")
-            self.assertEqual([item["kind"] for item in slot["conditions"]], ["equipment", "equipment"])
-            self.assertTrue(slot["conditions"][0]["evidence"].endswith("combat-training.lua:47"))
-            self.assertTrue(slot["conditions"][1]["evidence"].endswith("combat-training.lua:53"))
+            self.assertEqual(len(slot["conditions"]), 1)
+            condition = slot["conditions"][0]
+            self.assertEqual(condition["kind"], "equipment")
+            self.assertTrue(condition["evidence"].endswith("combat-training.lua:47,53"))
+            self.assertIn(":47", condition["evidence"])
+            self.assertIn(",53", condition["evidence"])
 
     def test_trained_reactions_scale_gets_fatigue_condition(self):
         contexts = [
@@ -407,12 +410,35 @@ class ConditionalScaleTests(unittest.TestCase):
         self.assertEqual(slots[0]["transform"], ["identity"])
         self.assertNotIn("conditions", slots[0])
 
+    def test_same_scale_under_another_talent_has_no_conditions(self):
+        slots = record.classify_slots("T_OTHER", self._armour_contexts())
+        self.assertEqual([slot["transform"] for slot in slots], [["scale:3/2"], ["scale:3/2"]])
+        for slot in slots:
+            self.assertEqual(slot["call"]["fn"], "combatTalentScale")
+            self.assertNotIn("conditions", slot)
+
+    def test_correlated_slot_without_call_has_no_conditions(self):
+        slot = {"status": "correlated", "call": None, "transform": ["scale:3/2"]}
+        self.assertEqual(
+            conditions.conditions_for_slot("T_ARMOUR_TRAINING", slot), []
+        )
+
+    def test_sampled_slot_never_carries_conditions(self):
+        contexts = [
+            _context("a", [_call("combatTalentScale", 1, 4.0)], [6.0], ["999"]),
+            _context("b", [_call("combatTalentScale", 1, 8.0)], [12.0], ["999"]),
+        ]
+        slots = record.classify_slots("T_ARMOUR_TRAINING", contexts)
+        self.assertEqual(slots[0]["status"], "sampled")
+        self.assertEqual(slots[0]["reason_code"], "token_mismatch")
+        self.assertNotIn("conditions", slots[0])
+
     def test_condition_table_entries_are_well_formed_and_matchable(self):
         seen = set()
         for entry in conditions.CONDITION_ENTRIES:
             with self.subTest(talent_id=entry.get("talent_id")):
                 self.assertEqual(
-                    set(entry) - {"slot_hint"},
+                    set(entry),
                     {"talent_id", "transform", "call_fn", "conditions", "note"},
                 )
                 self.assertTrue(entry["talent_id"].startswith("T_"))
@@ -420,26 +446,17 @@ class ConditionalScaleTests(unittest.TestCase):
                 self.assertTrue(entry["call_fn"])
                 self.assertTrue(entry["note"].strip())
                 self.assertTrue(entry["conditions"])
-                hint = entry.get("slot_hint")
-                if hint is not None:
-                    self.assertTrue(hint.startswith(entry["talent_id"] + ":"))
-                key = (
-                    entry["talent_id"],
-                    entry["transform"],
-                    entry["call_fn"],
-                    hint,
-                )
+                key = (entry["talent_id"], entry["transform"], entry["call_fn"])
                 self.assertNotIn(key, seen)
                 seen.add(key)
                 for condition in entry["conditions"]:
                     self.assertEqual(set(condition), {"kind", "detail", "evidence"})
                     self.assertTrue(condition["kind"].strip())
                     self.assertTrue(condition["detail"].strip())
-                    source, _, line = condition["evidence"].rpartition(":")
+                    source, _, lines = condition["evidence"].rpartition(":")
                     self.assertTrue(source)
-                    self.assertTrue(line.isdigit())
+                    self.assertTrue(all(line.isdigit() for line in lines.split(",")))
                 synthetic = {
-                    "slot_id": hint or f"{entry['talent_id']}:0",
                     "transform": [entry["transform"]],
                     "call": {"fn": entry["call_fn"]},
                 }

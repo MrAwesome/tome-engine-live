@@ -2,9 +2,9 @@
 
 Every entry in :data:`CONDITION_ENTRIES` was checked against the ToME 1.7.6
 engine source.  Nothing here is inferred at runtime: the recorder only attaches
-a matching entry to a slot.  A slot key is ``(talent_id, transform, call_fn)``
-plus an optional exact ``slot_hint`` (the slot id), so matching is a dictionary
-lookup with no engine calls, text scans, or regular expressions.
+a matching entry to a slot.  A slot key is ``(talent_id, transform, call_fn)``, so
+matching is a dictionary lookup with no engine calls, text scans, or regular
+expressions.
 
 ``conditions`` is structured data.  The renderer must not fold it into the
 description text; the extracted ``texts`` stay byte-identical.
@@ -27,22 +27,12 @@ CONDITION_ENTRIES: tuple[dict[str, Any], ...] = (
                 "kind": "equipment",
                 "detail": (
                     "requires heavy body armour; light, cloth, or no body "
-                    "armour gives a zero factor"
+                    "armour gives a zero factor, heavy gives 1.5x, and massive "
+                    "armour doubles the factor to 2x"
                 ),
                 "evidence": (
                     "game/modules/tome/data/talents/techniques/"
-                    "combat-training.lua:47"
-                ),
-            },
-            {
-                "kind": "equipment",
-                "detail": (
-                    "heavy body armour gives 1.5x; massive armour doubles the "
-                    "factor to 2x"
-                ),
-                "evidence": (
-                    "game/modules/tome/data/talents/techniques/"
-                    "combat-training.lua:53"
+                    "combat-training.lua:47,53"
                 ),
             },
         ],
@@ -92,8 +82,7 @@ def conditions_for_slot(
 
     The lookup is a single dictionary access per slot transform.  A table entry
     only matches the same talent id, transform name, and primitive/observation
-    call function; entries with ``slot_hint`` additionally require that exact
-    slot id.
+    call function.
     """
     call = slot.get("call")
     if not isinstance(call, Mapping):
@@ -102,15 +91,11 @@ def conditions_for_slot(
     transforms = slot.get("transform")
     if not isinstance(call_fn, str) or not isinstance(transforms, (list, tuple)):
         return []
-    slot_id = slot.get("slot_id")
     matched: list[dict[str, Any]] = []
     for transform in transforms:
         entries = _INDEX.get((talent_id, str(transform), call_fn))
         if not entries:
             continue
         for entry in entries:
-            hint = entry.get("slot_hint")
-            if hint is not None and hint != slot_id:
-                continue
             matched.extend(dict(condition) for condition in entry["conditions"])
     return matched
