@@ -1,0 +1,322 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+
+import { expect, test, type Page } from "@playwright/test";
+
+import { mockBuilderApi } from "./support";
+
+const fixtureDir = path.resolve(process.cwd(), "fixtures");
+
+function readFixture<T>(name: string): T {
+  return JSON.parse(readFileSync(path.join(fixtureDir, name), "utf8")) as T;
+}
+
+const vault = readFixture<Record<string, unknown>>("vault-example.json");
+const snapshot = readFixture<Record<string, unknown>>("snapshot-late.json");
+const randomCharacter = readFixture<Record<string, unknown>>("random-character.json");
+
+// A valid 1x1 PNG. Zero-byte image responses make the avatar render no layers.
+const PNG = Buffer.from(
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+  "base64",
+);
+
+const IMPORT_URL = "https://te4.org/characters/12345/debuffy";
+const IMPORT_PLACEHOLDER = "https://te4.org/characters/… or username";
+
+interface ApiCall {
+  method: string;
+  path: string;
+}
+
+async function mockWave5Api(page: Page): Promise<void> {
+  await mockBuilderApi(page);
+  await page.route("**/builder/random-character*", (route) =>
+    route.fulfill({ json: randomCharacter }),
+  );
+  await page.route("**/builder/snapshot*", (route) =>
+    route.fulfill({ json: snapshot }),
+  );
+  // Must not be `**/vault*`: that also intercepts src/features/character/import/vault.ts.
+  await page.route(/\/vault(\?|$)/, (route) => route.fulfill({ json: vault }));
+  await page.route("**/images/**", (route) =>
+    route.fulfill({ status: 200, contentType: "image/png", body: PNG }),
+  );
+}
+
+function trackApiCalls(page: Page): ApiCall[] {
+  const calls: ApiCall[] = [];
+  page.on("request", (request) => {
+    const url = new URL(request.url());
+    const isApi =
+      url.pathname === "/vault" ||
+      url.pathname.startsWith("/builder/") ||
+      url.pathname.startsWith("/images/");
+    if (url.origin === "http://localhost:4173" && isApi) {
+      calls.push({ method: request.method(), path: url.pathname });
+    }
+  });
+  return calls;
+}
+
+function count(calls: ApiCall[], method: string, pathPrefix: string): number {
+  return calls.filter(
+    (call) => call.method === method && call.path.startsWith(pathPrefix),
+  ).length;
+}
+
+async function expectPresetBoot(calls: ApiCall[]): Promise<void> {
+  // Development React StrictMode performs the initial catalog fetch twice.
+  await expectRequests(calls, "GET", "/builder/catalog", 2);
+  await expectRequests(calls, "GET", "/builder/presets/early/index.json", 1);
+}
+
+async function expectRequests(
+  calls: ApiCall[],
+  method: string,
+  pathPrefix: string,
+  expected: number,
+): Promise<void> {
+  await expect
+    .poll(() => count(calls, method, pathPrefix), { timeout: 5_000 })
+    .toBe(expected);
+}
+
+async function choose(page: Page, value: string): Promise<void> {
+  const select = page
+    .locator("select")
+    .filter({ has: page.locator(`option[value="${value}"]`) })
+    .first();
+  await select.selectOption(value);
+}
+
+async function createDeterministicCharacter(page: Page): Promise<void> {
+  await page.waitForTimeout(500);
+  await choose(page, "Cornac");
+  await choose(page, "Arcane Blade");
+  await choose(page, "Female");
+  await page.getByRole("button", { name: "Create character" }).click();
+  await expect(
+    page.getByRole("button", { name: /Character: .* · level 1/ }),
+  ).toBeVisible();
+}
+
+async function openImportTab(page: Page): Promise<void> {
+  await page.getByRole("tab", { name: "Import" }).click();
+  await expect(page.getByRole("tab", { name: "Import" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+}
+
+async function submitImport(page: Page, url: string): Promise<void> {
+  await page.getByPlaceholder(IMPORT_PLACEHOLDER).fill(url);
+  await page.getByRole("button", { name: "Import" }).click();
+}
+
+const chip = (page: Page) => page.locator(".character-chip__trigger");
+
+test.beforeEach(async ({ page }) => {
+  await mockWave5Api(page);
+});
+
+test("combined race and class pickers group subraces and subclasses", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const calls = trackApiCalls(page);
+  await page.goto("/#/character");
+
+  const race = page.getByLabel("Race");
+  const klass = page.getByLabel("Class");
+
+  await expect(race.locator('optgroup[label="Human"] option')).toHaveText([
+    "Cornac",
+    "Higher",
+  ]);
+  await expect(klass.locator('optgroup[label="Adventurer"] option')).toHaveText([
+    "Adventurer",
+    "Wanderer",
+  ]);
+  await expect(klass.locator('optgroup[label="Warrior"] option').first()).toHaveText(
+    "Arcane Blade",
+  );
+
+  await expect(page.locator('option[value="Tutorial Adventurer"]')).toHaveCount(0);
+  await expect(
+    page.locator("option").filter({ hasText: "Tutorial Adventurer" }),
+  ).toHaveCount(0);
+
+  // Picking options issues no request of its own.
+  await expectPresetBoot(calls);
+  expect(count(calls, "POST", "/builder/snapshot")).toBe(0);
+  expect(count(calls, "GET", "/images/")).toBe(0);
+});
+
+test("header character menu lists the three preset game tiers", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const calls = trackApiCalls(page);
+  await page.goto("/#/search");
+  await expect(chip(page)).toHaveAttribute("aria-label", "Character: No character");
+
+  await chip(page).click();
+
+  const presets = page.getByRole("group", { name: "Presets" });
+  await expect(presets.getByText("Presets", { exact: true })).toBeVisible();
+  // The row label is preceded by an aria-hidden marker ("⚡"), so match the tail.
+  await expect(
+    presets.getByRole("button", { name: /^(Early|Mid|Late) Game$/ }),
+  ).toHaveText([/Early Game$/, /Mid Game$/, /Late Game$/]);
+  await expect(
+    presets.getByRole("button", { name: "Early Game", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
+
+  // Opening the menu is a pure client action: no extra preset or image fetch.
+  await expectPresetBoot(calls);
+  await expectRequests(calls, "POST", "/builder/snapshot", 0);
+  expect(count(calls, "GET", "/images/")).toBe(0);
+});
+
+test("search Adept toggle swaps the preset bundle to early-adept", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const calls = trackApiCalls(page);
+
+  await page.goto("/#/search");
+  await expectPresetBoot(calls);
+
+  const toggle = page.locator(".search-adept input");
+  await expect(toggle).not.toBeChecked();
+  await expect(toggle).toHaveAccessibleName("Adept preset bundle");
+
+  await toggle.check();
+
+  await expect(toggle).toBeChecked();
+  await expectRequests(calls, "GET", "/builder/presets/early-adept/index.json", 1);
+  expect(count(calls, "GET", "/builder/presets/early/index.json")).toBe(1);
+  expect(count(calls, "POST", "/builder/snapshot")).toBe(0);
+});
+
+test("Character subtab survives a reload", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const calls = trackApiCalls(page);
+  await page.goto("/#/character");
+
+  await page.getByRole("tab", { name: "Saved" }).click();
+  await expect(page.getByRole("tab", { name: "Saved" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+
+  await page.reload();
+
+  await expect(page.getByRole("tab", { name: "Saved" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  await expect(page.getByRole("tabpanel", { name: "Saved" })).toBeVisible();
+  await expect(page.getByRole("tabpanel", { name: "Create" })).toBeHidden();
+
+  // The reload boots the shell again: two catalog fetches per boot in dev.
+  await expectRequests(calls, "GET", "/builder/catalog", 4);
+  await expectRequests(calls, "GET", "/builder/presets/early/index.json", 2);
+  await expectRequests(calls, "POST", "/builder/snapshot", 0);
+  expect(count(calls, "GET", "/images/")).toBe(0);
+});
+
+test("vault URL import lands on Create in one step with one vault request", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const calls = trackApiCalls(page);
+
+  await page.goto("/#/character");
+  await openImportTab(page);
+  await submitImport(page, IMPORT_URL);
+
+  await expect(chip(page)).toHaveAttribute(
+    "aria-label",
+    "Character: Debuffy · level 13",
+  );
+  await expect(page.getByRole("tab", { name: "Create" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  await expect(page.locator(".character-screen__panel").filter({ hasText: "Create a character" })).toBeVisible();
+
+  await expectPresetBoot(calls);
+  await expectRequests(calls, "GET", "/vault", 1);
+  await expectRequests(calls, "POST", "/builder/snapshot", 1);
+  await expectRequests(calls, "GET", "/images/", 5);
+  // The one-step import never issues a listing request.
+  expect(calls.filter((call) => call.path.startsWith("/players/"))).toEqual([]);
+});
+
+test("a bad vault URL keeps the typed text and shows the inline error", async ({
+  page,
+}) => {
+  // Overriding the shared `/vault` mock: Playwright resolves the last route first.
+  await page.route(/\/vault(\?|$)/, (route) =>
+    route.fulfill({ status: 404, json: { error: "Vault character not found" } }),
+  );
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const calls = trackApiCalls(page);
+
+  await page.goto("/#/character");
+  await openImportTab(page);
+
+  const badUrl = "https://te4.org/characters/99999/missing";
+  await submitImport(page, badUrl);
+
+  const error = page.locator(".character-import__error");
+  await expect(error).toBeVisible();
+  await expect(error).toHaveAttribute("role", "alert");
+  await expect(error).toContainText("Vault character not found");
+  await expect(page.getByPlaceholder(IMPORT_PLACEHOLDER)).toHaveValue(badUrl);
+  await expect(chip(page)).toHaveAttribute("aria-label", "Character: No character");
+
+  await expectRequests(calls, "GET", "/vault", 1);
+  expect(count(calls, "POST", "/builder/snapshot")).toBe(0);
+  expect(count(calls, "GET", "/images/")).toBe(0);
+});
+
+test("replacing an unsaved character prompts, and Cancel keeps it", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const calls = trackApiCalls(page);
+
+  await page.goto("/#/character");
+  await createDeterministicCharacter(page);
+  const createdLabel = await chip(page).getAttribute("aria-label");
+  expect(createdLabel).toMatch(/^Character: .* · level 1$/);
+
+  await openImportTab(page);
+  await submitImport(page, IMPORT_URL);
+
+  const dialog = page.getByRole("dialog", { name: "Replace current character?" });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "Save and continue" })).toBeVisible();
+  await expect(
+    dialog.getByRole("button", { name: "Replace without saving" }),
+  ).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "Cancel" })).toBeVisible();
+
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(chip(page)).toHaveAttribute("aria-label", createdLabel!);
+
+  // A second import confirms Replace without saving swaps the active character.
+  await submitImport(page, IMPORT_URL);
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole("button", { name: "Replace without saving" }).click();
+  await expect(dialog).toBeHidden();
+
+  await expect(chip(page)).toHaveAttribute(
+    "aria-label",
+    "Character: Debuffy · level 13",
+  );
+  await expect(page.getByRole("heading", { name: "Debuffy", level: 2 })).toBeVisible();
+
+  await expectPresetBoot(calls);
+  await expectRequests(calls, "GET", "/vault", 2);
+  await expectRequests(calls, "POST", "/builder/snapshot", 2);
+  await expectRequests(calls, "GET", "/images/", 10);
+});
