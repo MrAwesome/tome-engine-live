@@ -33,6 +33,8 @@ const vaultWithDoll: VaultResponseWithLayers = {
   icon_layers: dollLayers,
 };
 
+const fieldLabel = "te4.org username or vault URL:";
+
 function player(overrides: Partial<PlayerCharacter>): PlayerCharacter {
   return {
     character_name: "Example the level 1 Cornac Adventurer",
@@ -73,7 +75,7 @@ function page(characters: PlayerCharacter[]): PlayerCharactersResponse {
 }
 
 describe("CharacterImport vault URL", () => {
-  it("uses one field, stacks doll layers, links the name, and imports the row", async () => {
+  it("imports a vault URL on submit without another click", async () => {
     const loadVault = vi.fn<VaultLoader>().mockResolvedValue(vaultWithDoll);
     const onImport = vi.fn<
       (doc: unknown, source: ImportSource) => void
@@ -90,31 +92,16 @@ describe("CharacterImport vault URL", () => {
     );
 
     expect(screen.getAllByRole("textbox")).toHaveLength(1);
-    fireEvent.change(screen.getByLabelText("Vault URL or te4.org username"), {
-      target: { value: vault.url },
-    });
-    fireEvent.click(screen.getByRole("button", { name: "Load character" }));
-
-    const link = await screen.findByRole("link", { name: "Debuffy" });
-    expect(link).toHaveAttribute("href", vault.url);
-    expect(link).toHaveAttribute("target", "_blank");
-    expect(loadVault).toHaveBeenCalledWith(vault.url);
-
-    const row = link.closest("li");
-    expect(row).not.toBeNull();
-    const layers = row!.querySelectorAll(".character-import__doll img");
-    expect(Array.from(layers).map((image) => image.getAttribute("src"))).toEqual(
-      dollLayers,
+    const input = screen.getByLabelText(fieldLabel);
+    expect(input).toHaveAttribute(
+      "placeholder",
+      "https://te4.org/characters/… or username",
     );
-
-    fireEvent.click(
-      within(row as HTMLElement).getByRole("button", {
-        name: "Import Debuffy from the vault",
-      }),
-    );
+    fireEvent.change(input, { target: { value: vault.url } });
+    fireEvent.click(screen.getByRole("button", { name: "Import" }));
 
     await waitFor(() => expect(onImport).toHaveBeenCalledTimes(1));
-    expect(loadVault).toHaveBeenCalledTimes(1);
+    expect(loadVault).toHaveBeenCalledWith(vault.url);
     expect(onImport.mock.calls[0][0]).toMatchObject({
       id: "vault-import",
       name: "Debuffy",
@@ -125,6 +112,61 @@ describe("CharacterImport vault URL", () => {
       kind: "vault",
       url: vault.url,
     });
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
+    expect(
+      await screen.findByText("Imported Debuffy."),
+    ).toBeInTheDocument();
+  });
+
+  it("keeps a failing URL in the field and shows the error inline", async () => {
+    const loadVault = vi
+      .fn<VaultLoader>()
+      .mockRejectedValue(new Error("Vault not found (404)."));
+    const onImport = vi.fn();
+
+    render(
+      <CharacterImport
+        loadPlayerCharacters={vi.fn<PlayerCharactersLoader>()}
+        loadVault={loadVault}
+        onImport={onImport}
+      />,
+    );
+
+    const input = screen.getByLabelText(fieldLabel);
+    fireEvent.change(input, { target: { value: vault.url } });
+    fireEvent.click(screen.getByRole("button", { name: "Import" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Vault not found (404).",
+    );
+    expect(input).toHaveValue(vault.url);
+    expect(loadVault).toHaveBeenCalledWith(vault.url);
+    expect(onImport).not.toHaveBeenCalled();
+    expect(screen.queryByRole("list")).not.toBeInTheDocument();
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
+  });
+
+  it("shows no success status when the screen declines the import", async () => {
+    const loadVault = vi.fn<VaultLoader>().mockResolvedValue(vaultWithDoll);
+    const onImport = vi.fn<
+      (doc: unknown, source: ImportSource) => Promise<boolean>
+    >().mockResolvedValue(false);
+
+    render(
+      <CharacterImport
+        loadPlayerCharacters={vi.fn<PlayerCharactersLoader>()}
+        loadVault={loadVault}
+        onImport={onImport}
+      />,
+    );
+
+    fireEvent.change(screen.getByLabelText(fieldLabel), {
+      target: { value: vault.url },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Import" }));
+
+    await waitFor(() => expect(onImport).toHaveBeenCalledTimes(1));
+    expect(screen.queryByText(/^Imported /)).not.toBeInTheDocument();
   });
 
   it("rejects a non-vault URL before requesting the vault", async () => {
@@ -138,9 +180,9 @@ describe("CharacterImport vault URL", () => {
       />,
     );
 
-    const input = screen.getByLabelText("Vault URL or te4.org username");
+    const input = screen.getByLabelText(fieldLabel);
     fireEvent.change(input, { target: { value: "http://example.com/nope" } });
-    fireEvent.click(screen.getByRole("button", { name: "Load character" }));
+    fireEvent.click(screen.getByRole("button", { name: "Import" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "canonical vault URL",
@@ -169,15 +211,16 @@ describe("CharacterImport username listing", () => {
       />,
     );
 
-    fireEvent.change(screen.getByLabelText("Vault URL or te4.org username"), {
+    fireEvent.change(screen.getByLabelText(fieldLabel), {
       target: { value: "gleesus" },
     });
-    fireEvent.click(screen.getByRole("button", { name: "Load character" }));
+    fireEvent.click(screen.getByRole("button", { name: "Import" }));
 
     const deadLink = await screen.findByRole("link", {
       name: dead.character_name,
     });
     expect(deadLink).toHaveAttribute("href", dead.character_vault_link);
+    expect(loadVault).not.toHaveBeenCalled();
     expect(screen.getByText("Dead")).toBeInTheDocument();
     expect(screen.getByText("Dead").closest("li")).toHaveClass(
       "character-import__entry--dead",

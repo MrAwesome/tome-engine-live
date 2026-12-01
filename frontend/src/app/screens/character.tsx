@@ -18,7 +18,7 @@ import {
 } from "../../features/character/create";
 import {
   CharacterImport,
-  type ImportSource,
+  type ImportHandler,
 } from "../../features/character/import";
 import {
   SavedCharacters,
@@ -114,11 +114,7 @@ export function CharacterScreen() {
     return true;
   };
 
-  // CharacterImport still types the handler as void-returning; T5.5 reads the
-  // boolean so a cancelled replace leaves its preview in place. Only the return
-  // type is widened here; parameter typing stays explicit.
-  const importHandler = (doc: CharacterDoc, _source: ImportSource) =>
-    importCharacter(doc) as unknown as Promise<void>;
+  const importHandler: ImportHandler = (doc) => importCharacter(doc);
 
   const saveCurrent = async (): Promise<boolean> => {
     if (!character.doc) return true;
