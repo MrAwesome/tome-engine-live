@@ -263,6 +263,10 @@ class LuaProbe:
     def talent_meta(self, ids: Sequence[str]) -> dict[str, Any]:
         return self.request("talent_meta", ids=list(ids))
 
+    def enumerate_talents(self) -> dict[str, Any]:
+        """Return every ``Actor.talents_def`` entry with its visibility decision."""
+        return self.request("enumerate")
+
     def extract(self, talent: str, contexts: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
         return self.request("extract", talent=talent, contexts=list(contexts))
 

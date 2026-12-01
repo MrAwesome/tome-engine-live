@@ -18,6 +18,115 @@ local scaling_lua = assert(os.getenv('TOME_SCALING_LUA'), 'TOME_SCALING_LUA is n
 package.path = scaling_lua .. '/?.lua;' .. package.path
 
 local json = require 'lib.json4lua.json.json'
+local trace = require 'trace'
+
+print = stderr
+
+local PROTOCOL_VERSION = trace.PROTOCOL_VERSION
+
+-- Visibility policy from docs/render-scope.md.  The renderer keeps the same
+-- list in backend/lua/tome_descriptions.lua; this project cannot import that
+-- service file, so the four ids are duplicated here deliberately.
+local BLACKLIST_TALENT = {
+    ['T_SHERTUL_FORTRESS_GETOUT'] = true,
+    ['T_SHERTUL_FORTRESS_BEAM'] = true,
+    ['T_SHERTUL_FORTRESS_ORBIT'] = true,
+    ['T_GLOBAL_CD'] = true,
+}
+
+local function starts(value, prefix)
+    return type(value) == 'string' and value:sub(1, #prefix) == prefix
+end
+
+-- Return (visible, reason).  Reason is nil for visible talents.  The
+-- mindslayer clause must run before the generic hide clause because it is the
+-- more specific explanation for those talents.
+local function talent_visibility(t, category, blacklist)
+    local id = t.id
+    local type_name = t.type and t.type[1] or nil
+    if t.hide == 'always' then return false, 'hidden_always' end
+    if category and category.hide == true then return false, 'category_hidden' end
+    if id and blacklist and blacklist[id] then return false, 'blacklist' end
+    if t.is_inscription and id and id:match('.+_[2-9]') then
+        return false, 'inscription_variant'
+    end
+    if t.hide == true and starts(type_name, 'psionic/') and t.autolearn_mindslayer then
+        return false, 'mindslayer_variant'
+    end
+    if t.hide == true then return false, 'hidden' end
+    return true, nil
+end
+
+local function talent_source(t, category)
+    local tag = category and category.source or nil
+    if not tag or tag == '@vanilla@' then return 'base' end
+    return 'addon'
+end
+
+-- Enumerate every talents_def id exactly once in sorted order.  The caller is
+-- responsible for applying limits, but never for re-deriving visibility.
+local function enumerate_candidates(talents_def, types_def, blacklist)
+    local ids = {}
+    for id in pairs(talents_def or {}) do ids[#ids + 1] = id end
+    table.sort(ids)
+    local out = {}
+    for _, id in ipairs(ids) do
+        local t = talents_def[id] or {}
+        local type_name = t.type and t.type[1] or nil
+        local category = type_name and (types_def or {})[type_name] or nil
+        local visible, reason = talent_visibility(t, category, blacklist)
+        out[#out + 1] = {
+            id = id,
+            name = t.name,
+            hide = t.hide,
+            type = type_name,
+            source = talent_source(t, category),
+            visible = visible,
+            reason = reason,
+        }
+    end
+    return out
+end
+
+-- Test hook: the Python unit tests exercise the pure visibility/enumeration
+-- helpers without loading the engine.  The mode is opt-in and reads JSON lines
+-- from stdin, then exits before require 'tip.engine'.
+if os.getenv('TOME_PROBE_ENUMERATE_FIXTURES') == '1' then
+    for line in io.stdin:lines() do
+        if line:match('%S') then
+            local ok, fixture = pcall(json.decode, line)
+            if not ok or type(fixture) ~= 'table' then
+                io.stdout:write(json.encode({ ok = false, error = 'bad fixture' }, { sort_keys = true }), '\n')
+            elseif fixture.talents_def then
+                local talents = enumerate_candidates(
+                    fixture.talents_def,
+                    fixture.talents_types_def or {},
+                    fixture.blacklist_talent or {}
+                )
+                io.stdout:write(json.encode({
+                    ok = true,
+                    protocol_version = PROTOCOL_VERSION,
+                    total = #talents,
+                    talents = talents,
+                }, { sort_keys = true }), '\n')
+            else
+                local visible, reason = talent_visibility(
+                    fixture.talent or {},
+                    fixture.category or {},
+                    fixture.blacklist_talent or {}
+                )
+                io.stdout:write(json.encode({
+                    ok = true,
+                    protocol_version = PROTOCOL_VERSION,
+                    visible = visible,
+                    reason = reason,
+                }, { sort_keys = true }), '\n')
+            end
+            io.stdout:flush()
+        end
+    end
+    os.exit(0)
+end
 
 require 'tip.engine'
 local descriptions = require 'tome_descriptions'
@@ -25,11 +134,6 @@ local Actor = require 'mod.class.Actor'
 local Combat = require 'mod.class.interface.Combat'
 local ActorTalents = require 'engine.interface.ActorTalents'
 local Talents = _G.Talents
-local trace = require 'trace'
-
-print = stderr
-
-local PROTOCOL_VERSION = trace.PROTOCOL_VERSION
 
 local function reply(payload)
     io.stdout:write(json.encode(payload, { sort_keys = true }), '\n')
@@ -187,6 +291,20 @@ local function handle_meta(req)
     reply({ ok = true, protocol_version = PROTOCOL_VERSION, talents = talents })
 end
 
+local function handle_enumerate(req)
+    local talents = enumerate_candidates(
+        Actor.talents_def,
+        Actor.talents_types_def or {},
+        BLACKLIST_TALENT
+    )
+    reply({
+        ok = true,
+        protocol_version = PROTOCOL_VERSION,
+        total = #talents,
+        talents = talents,
+    })
+end
+
 io.stdout:write('READY\n')
 io.stdout:flush()
 
@@ -203,10 +321,12 @@ for line in io.stdin:lines() do
                         ok = true,
                         protocol_version = PROTOCOL_VERSION,
                         engine = engine_identity(),
-                        operations = { 'hello', 'extract', 'talent_meta', 'shutdown' },
+                        operations = { 'hello', 'extract', 'talent_meta', 'enumerate', 'shutdown' },
                     })
                 elseif op == 'talent_meta' then
                     handle_meta(req)
+                elseif op == 'enumerate' then
+                    handle_enumerate(req)
                 elseif op == 'extract' then
                     handle_extract(req)
                 elseif op == 'shutdown' then

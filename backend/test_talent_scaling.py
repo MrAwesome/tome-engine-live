@@ -7,6 +7,8 @@ engine-backed smoke extraction.
 
 from __future__ import annotations
 
+import contextlib
+import io
 import json
 import os
 import shutil
@@ -26,6 +28,7 @@ from talent_scaling import cli, probe, record, validate  # noqa: E402
 
 LUAJIT = os.environ.get("LUAJIT") or shutil.which("luajit")
 SPEC = BACKEND_DIR / "talent_scaling/lua/tests/trace_spec.lua"
+PROBE_LUA = BACKEND_DIR / "talent_scaling/lua/probe.lua"
 ADJUDICATION = BACKEND_DIR / "fixtures/scaling/phase0/adjudication.json"
 
 
@@ -1422,6 +1425,309 @@ class ProbeProtocolTests(unittest.TestCase):
             self.assertTrue((version_dir / "engine").is_symlink())
             self.assertTrue((version_dir / "mod").is_symlink())
             self.assertIn("latest_version", (root / "runtime/versions.lua").read_text())
+
+
+def _probe_fixtures(payloads):
+    env = os.environ.copy()
+    env["TOME_BACKEND"] = str(BACKEND_DIR / "lua")
+    env["TOME_SCALING_LUA"] = str(BACKEND_DIR / "talent_scaling/lua")
+    env["TOME_PROBE_ENUMERATE_FIXTURES"] = "1"
+    data = "".join(json.dumps(payload) + "\n" for payload in payloads)
+    result = subprocess.run(
+        [LUAJIT, str(PROBE_LUA)],
+        input=data,
+        capture_output=True,
+        text=True,
+        env=env,
+        timeout=30,
+    )
+    if result.returncode != 0:
+        raise AssertionError(result.stdout + result.stderr)
+    return [json.loads(line) for line in result.stdout.splitlines() if line.strip()]
+
+
+@unittest.skipUnless(LUAJIT, "luajit is not installed")
+class EnumerateFixtureTests(unittest.TestCase):
+    def test_visibility_predicate_cases(self):
+        cases = [
+            (
+                {"talent": {"id": "T_OK", "type": ["technique/foo"]}, "category": {}},
+                True,
+                None,
+            ),
+            (
+                {"talent": {"id": "T_HIDDEN", "hide": True, "type": ["technique/foo"]}, "category": {}},
+                False,
+                "hidden",
+            ),
+            (
+                {"talent": {"id": "T_ATTACK", "hide": "always", "type": ["technique/foo"]}, "category": {}},
+                False,
+                "hidden_always",
+            ),
+            (
+                {"talent": {"id": "T_CAT", "type": ["tutorial"]}, "category": {"hide": True}},
+                False,
+                "category_hidden",
+            ),
+            (
+                {
+                    "talent": {"id": "T_BLACK", "type": ["technique/foo"]},
+                    "category": {},
+                    "blacklist_talent": {"T_BLACK": True},
+                },
+                False,
+                "blacklist",
+            ),
+            (
+                {
+                    "talent": {
+                        "id": "T_INFUSION_2",
+                        "is_inscription": True,
+                        "type": ["inscriptions/infusions"],
+                    },
+                    "category": {},
+                },
+                False,
+                "inscription_variant",
+            ),
+            (
+                {
+                    "talent": {
+                        "id": "T_PSI_GRIP",
+                        "hide": True,
+                        "autolearn_mindslayer": True,
+                        "type": ["psionic/focus"],
+                    },
+                    "category": {},
+                },
+                False,
+                "mindslayer_variant",
+            ),
+        ]
+        responses = _probe_fixtures([case[0] for case in cases])
+        self.assertEqual(len(responses), len(cases))
+        for response, (_, visible, reason) in zip(responses, cases):
+            self.assertEqual(response["visible"], visible)
+            self.assertEqual(response.get("reason"), reason)
+
+    def test_enumerate_returns_every_talent_once(self):
+        talents_def = {
+            "T_B": {"id": "T_B", "name": "B", "type": ["technique/foo"]},
+            "T_A": {"id": "T_A", "name": "A", "type": ["technique/foo"]},
+            "T_HIDE": {"id": "T_HIDE", "name": "Hidden", "hide": True, "type": ["technique/foo"]},
+            "T_PSI": {
+                "id": "T_PSI",
+                "name": "Psi",
+                "hide": True,
+                "autolearn_mindslayer": True,
+                "type": ["psionic/focus"],
+            },
+            "T_CAT": {"id": "T_CAT", "name": "Cat", "type": ["tutorial"]},
+        }
+        response = _probe_fixtures(
+            [
+                {
+                    "talents_def": talents_def,
+                    "talents_types_def": {"tutorial": {"hide": True}},
+                }
+            ]
+        )[0]
+        ids = [entry["id"] for entry in response["talents"]]
+        self.assertEqual(response["total"], len(talents_def))
+        self.assertEqual(ids, sorted(talents_def))
+        self.assertEqual(len(ids), len(set(ids)))
+        by_id = {entry["id"]: entry for entry in response["talents"]}
+        self.assertTrue(by_id["T_A"]["visible"])
+        self.assertIsNone(by_id["T_A"].get("reason"))
+        self.assertEqual(by_id["T_HIDE"]["reason"], "hidden")
+        self.assertEqual(by_id["T_PSI"]["reason"], "mindslayer_variant")
+        self.assertEqual(by_id["T_CAT"]["reason"], "category_hidden")
+        self.assertTrue(all(entry["source"] == "base" for entry in response["talents"]))
+
+
+class FullIndexSelectionTests(unittest.TestCase):
+    def test_limit_is_deterministic_and_keeps_excluded_rows(self):
+        entries = [
+            {"id": "T_C", "visible": True},
+            {"id": "T_A", "visible": True},
+            {"id": "T_B", "visible": True},
+            {"id": "T_HIDE", "visible": False, "reason": "hidden"},
+        ]
+        selected, candidate_ids, summary = cli._select_all_candidates(entries, limit=2)
+        self.assertEqual([entry["id"] for entry in selected], ["T_A", "T_B"])
+        self.assertEqual(candidate_ids, ["T_A", "T_ATTACK", "T_B"])
+        self.assertEqual(summary["total"], 4)
+        self.assertEqual(summary["visible"], 3)
+        self.assertEqual(summary["not_visible"], 1)
+        self.assertEqual(summary["not_visible_by_reason"], {"hidden": 1})
+        self.assertEqual(summary["selected"], 2)
+        self.assertEqual(summary["limit"], 2)
+        selected_all, all_ids, _ = cli._select_all_candidates(entries)
+        self.assertEqual([entry["id"] for entry in selected_all], ["T_A", "T_B", "T_C"])
+        self.assertEqual(all_ids, ["T_A", "T_ATTACK", "T_B", "T_C"])
+
+    def test_all_and_talent_are_mutually_exclusive(self):
+        parser = cli.build_parser()
+        with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
+            parser.parse_args(["extract", "--all", "--talent", "T_FLAME"])
+
+    def test_detail_requires_all(self):
+        for detail in ("summary", "full"):
+            with self.subTest(detail=detail):
+                stderr = io.StringIO()
+                with self.assertRaises(SystemExit), contextlib.redirect_stderr(stderr):
+                    cli.main(["extract", "--detail", detail])
+                self.assertIn("--detail requires --all", stderr.getvalue())
+
+    def test_summary_detail_drops_evidence_but_keeps_counts(self):
+        contexts = [
+            _context(
+                "baseline",
+                [_call("combatScale", 1, 3.0)],
+                [3],
+                ["3"],
+                observations=[{"fn": "getStat", "args": ["str"]}],
+            )
+        ]
+        summary = cli._build_talent_record(
+            "T_X",
+            "X",
+            contexts,
+            detail="summary",
+            context_hashes={"baseline": "hash-baseline"},
+        )
+        full = cli._build_talent_record("T_X", "X", contexts, detail="full")
+        for key in ("calls", "formats", "observations", "texts"):
+            self.assertNotIn(key, summary)
+            self.assertIn(key, full)
+        for key in ("contexts", "context_hashes", "slots", "parity", "status", "warnings", "errors"):
+            self.assertIn(key, summary)
+        self.assertEqual(summary["contexts"], ["baseline"])
+        self.assertEqual(summary["context_hashes"], {"baseline": "hash-baseline"})
+        self.assertEqual(summary["status"], full["status"])
+        self.assertEqual(summary["slots"], full["slots"])
+
+
+class _FakeProbe:
+    def __init__(self, *, fail_on=None, crash_on=None):
+        self.fail_on = fail_on
+        self.crash_on = crash_on
+
+    def enumerate_talents(self):
+        return {
+            "ok": True,
+            "total": 3,
+            "talents": [
+                {"id": "T_A", "name": "A", "source": "base", "visible": True, "reason": None},
+                {"id": "T_B", "name": "B", "source": "base", "visible": True, "reason": None},
+                {"id": "T_HIDE", "name": "Hidden", "source": "base", "visible": False, "reason": "hidden"},
+            ],
+        }
+
+    def extract(self, talent, contexts):
+        if talent == self.crash_on:
+            raise KeyboardInterrupt("simulated interruption")
+        if talent == self.fail_on:
+            raise RuntimeError("simulated render failure")
+        return {
+            "ok": True,
+            "talent_id": talent,
+            "contexts": [
+                {
+                    "context_id": context["context_id"],
+                    "record": {
+                        "ok": True,
+                        "talent": {"description": f"{talent} {context['context_id']}"},
+                        "events": {},
+                    },
+                    "plain": {
+                        "ok": True,
+                        "talent": {"description": f"{talent} {context['context_id']}"},
+                    },
+                }
+                for context in contexts
+            ],
+        }
+
+
+class FullIndexStreamingTests(unittest.TestCase):
+    def _run(self, out, probe):
+        return cli._extract_all_with_probe(
+            probe=probe,
+            hello={"engine": {"talent_count": 3}},
+            tome_root=Path("/nonexistent-tome"),
+            out_dir=out,
+            contexts=cli.build_contexts("phase0"),
+            run_id="phase0:test",
+            grid=cli.PHASE0_GRID,
+            detail="summary",
+            limit=None,
+            command="test",
+            luajit="luajit",
+            started=time.perf_counter(),
+            stderr=io.StringIO(),
+        )
+
+    def test_streaming_writer_reconciles_and_writes_jsonl(self):
+        with tempfile.TemporaryDirectory(prefix="ts-full-index-") as tmp:
+            out = Path(tmp)
+            manifest = self._run(out, _FakeProbe())
+            coverage = [
+                json.loads(line)
+                for line in (out / "coverage.jsonl").read_text(encoding="utf-8").splitlines()
+            ]
+            phase1 = [
+                json.loads(line)
+                for line in (out / "phase1.jsonl").read_text(encoding="utf-8").splitlines()
+            ]
+            contexts = [
+                json.loads(line)
+                for line in (out / "contexts.jsonl").read_text(encoding="utf-8").splitlines()
+            ]
+            self.assertTrue(manifest["complete"])
+            self.assertEqual([row["talent_id"] for row in coverage], ["T_A", "T_ATTACK", "T_B"])
+            self.assertEqual([row["talent_id"] for row in phase1], ["T_A", "T_B"])
+            self.assertEqual([row["talent_id"] for row in contexts], ["T_A", "T_ATTACK", "T_B"])
+            self.assertNotIn("calls", phase1[0])
+            self.assertEqual(manifest["counts"]["rendered"], 2)
+            self.assertEqual(manifest["counts"]["excluded"], 1)
+            self.assertTrue(manifest["counts"]["reconciled"])
+            self.assertEqual(manifest["reconciliation"]["candidate_count"], 3)
+            self.assertEqual(manifest["reconciliation"]["coverage_rows"], 3)
+            self.assertEqual(manifest["parity"]["contexts"], 18)
+            self.assertEqual(manifest["parity"]["matched"], 18)
+            self.assertEqual(manifest["files"]["phase1"], "phase1.jsonl")
+            self.assertEqual(manifest["artifacts"]["phase1.jsonl"]["lines"], 2)
+            self.assertEqual(
+                manifest["artifacts"]["manifest.json"]["bytes"],
+                (out / "manifest.json").stat().st_size,
+            )
+            self.assertEqual(manifest["enumerate"]["total"], 3)
+            self.assertEqual(manifest["enumerate"]["not_visible_by_reason"], {"hidden": 1})
+
+    def test_single_failure_does_not_abort_and_records_error(self):
+        with tempfile.TemporaryDirectory(prefix="ts-full-index-fail-") as tmp:
+            out = Path(tmp)
+            manifest = self._run(out, _FakeProbe(fail_on="T_A"))
+            coverage = [
+                json.loads(line)
+                for line in (out / "coverage.jsonl").read_text(encoding="utf-8").splitlines()
+            ]
+            self.assertTrue(manifest["complete"])
+            self.assertEqual(manifest["counts"]["failed"], 1)
+            self.assertEqual(manifest["counts"]["rendered"], 1)
+            failed = next(row for row in coverage if row["talent_id"] == "T_A")
+            self.assertEqual(failed["status"], "failed")
+            self.assertIn("simulated render failure", failed["reason_detail"])
+
+    def test_partial_run_leaves_manifest_incomplete(self):
+        with tempfile.TemporaryDirectory(prefix="ts-full-index-partial-") as tmp:
+            out = Path(tmp)
+            with self.assertRaises(KeyboardInterrupt):
+                self._run(out, _FakeProbe(crash_on="T_A"))
+            manifest = json.loads((out / "manifest.json").read_text(encoding="utf-8"))
+            self.assertFalse(manifest["complete"])
 
 
 @unittest.skipUnless(os.environ.get("TOME_ENGINE_TESTS") == "1", "set TOME_ENGINE_TESTS=1")
