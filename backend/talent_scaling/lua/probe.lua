@@ -121,6 +121,24 @@ local function context_opts(context, key)
     }
 end
 
+local function apply_referenced_talents(context)
+    local saved = {}
+    for id, level in pairs(context.talents or {}) do
+        saved[#saved + 1] = {
+            id = id,
+            present = game.player.talents[id] ~= nil,
+            value = game.player.talents[id],
+        }
+        game.player.talents[id] = level
+    end
+    return function()
+        for i = #saved, 1, -1 do
+            local item = saved[i]
+            game.player.talents[item.id] = item.present and item.value or nil
+        end
+    end
+end
+
 local function handle_extract(req)
     local tid = tostring(req.talent or ''):upper()
     local contexts = req.contexts or {}
@@ -133,8 +151,17 @@ local function handle_extract(req)
     for _, context in ipairs(contexts) do
         local record_opts = context_opts(context, context.record_key)
         local plain_opts = context_opts(context, context.plain_key)
-        local record = render_recorded(tid, record_opts)
-        local plain = render_plain(tid, plain_opts)
+        local restore = apply_referenced_talents(context)
+        local ok, record, plain = pcall(function()
+            local recorded = render_recorded(tid, record_opts)
+            local rendered_plain = render_plain(tid, plain_opts)
+            return recorded, rendered_plain
+        end)
+        restore()
+        if not ok then
+            record = { ok = false, error = tostring(record) }
+            plain = { ok = false, error = tostring(record) }
+        end
         out.contexts[#out.contexts + 1] = {
             context_id = context.context_id,
             record = record,

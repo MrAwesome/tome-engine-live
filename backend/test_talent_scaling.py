@@ -37,10 +37,10 @@ def _span(token: str, unique: bool = True) -> dict:
     return {"kind": "numeric", "unique": unique, "token": token, "reason": None if unique else "ambiguous_span"}
 
 
-def _context(context_id: str, calls, args, tokens, unique=True, args_exact=None) -> dict:
+def _context(context_id: str, calls, args, tokens, unique=True, args_exact=None, fmt="value %d") -> dict:
     format_event = {
         "ordinal": 1,
-        "format": "value %d",
+        "format": fmt,
         "argc": len(args),
         "args": args,
         "spans": [_span(token, unique) for token in tokens],
@@ -124,7 +124,7 @@ class SlotCorrelationTests(unittest.TestCase):
                     _call("combatTalentSpellDamage", 3, 246.3334921835),
                 ],
                 [123.16674609175],
-                ["123.17"],
+                ["123"],
             ),
             _context(
                 "b",
@@ -133,7 +133,7 @@ class SlotCorrelationTests(unittest.TestCase):
                     _call("combatTalentSpellDamage", 3, 300.0),
                 ],
                 [150.0],
-                ["150.00"],
+                ["150"],
             ),
         ]
         slots = record.classify_slots("T_X", contexts)
@@ -510,14 +510,205 @@ class CliShapeTests(unittest.TestCase):
         self.assertEqual(args.talent, ["T_THICK_SKIN", "T_FLAME"])
         self.assertEqual(args.tome_root, "/tmp/tome")
 
-    def test_contexts_are_distinct_and_isolated(self):
-        contexts = cli.build_contexts()
+    def test_phase0_contexts_are_distinct_and_isolated(self):
+        contexts = cli.build_contexts("phase0")
         self.assertEqual(len(contexts), 9)
         self.assertEqual(len({ctx["context_id"] for ctx in contexts}), 9)
         for context in contexts:
-            self.assertTrue(context["record_key"].startswith("record:phase0:"))
-            self.assertTrue(context["plain_key"].startswith("plain:phase0:"))
+            self.assertIn(":phase0:", context["record_key"])
+            self.assertIn(":phase0:", context["plain_key"])
+            self.assertTrue(context["record_key"].startswith("record:"))
+            self.assertTrue(context["plain_key"].startswith("plain:"))
             self.assertNotEqual(context["record_key"], context["plain_key"])
+
+    def test_baseline_grid_has_24_one_factor_contexts(self):
+        contexts = cli.build_contexts()
+        self.assertEqual(len(contexts), 24)
+        ids = [ctx["context_id"] for ctx in contexts]
+        self.assertEqual(len(set(ids)), 24)
+        self.assertEqual(ids[0], "baseline")
+        for expected in (
+            "effective-1", "effective-3", "effective-5",
+            "raw-0", "raw-1", "raw-5",
+            "mastery-1.0", "mastery-1.3",
+            "str-10", "str-100", "dex-10", "dex-100",
+            "mag-10", "mag-100", "wil-10", "wil-100",
+            "cun-10", "cun-100", "con-10", "con-100",
+            "physicalpower-100", "spellpower-100", "mindpower-100",
+        ):
+            self.assertIn(expected, ids)
+        hashes = [ctx["context_hash"] for ctx in contexts]
+        self.assertEqual(len(set(hashes)), 24)
+        self.assertEqual(hashes, [cli.build_contexts()[i]["context_hash"] for i in range(24)])
+
+    def test_context_keys_include_grid_and_separate_cache_modes(self):
+        baseline = cli.build_contexts("baseline")
+        phase0 = cli.build_contexts("phase0")
+        self.assertEqual(len({ctx["record_key"] for ctx in baseline}), 24)
+        self.assertEqual(len({ctx["plain_key"] for ctx in baseline}), 24)
+        for context in baseline + phase0:
+            self.assertNotEqual(context["record_key"], context["plain_key"])
+            self.assertIn(context["context_id"], context["record_key"])
+        self.assertTrue(all(":baseline:" in ctx["record_key"] for ctx in baseline))
+        self.assertTrue(all(":phase0:" in ctx["record_key"] for ctx in phase0))
+
+
+class DisplayFormattingTests(unittest.TestCase):
+    def test_format_rounding_classification(self):
+        cases = [
+            ("%d", 12.9, "12", "truncate"),
+            ("%d", 5.0, "5", "none"),
+            ("%05d", 42, "00042", "pad_only"),
+            ("%+d", 7, "+7", "pad_only"),
+            ("%0.2f", 3.14159, "3.14", "round_half_even"),
+            ("%0.0f", 2.5, "2", "round_half_even"),
+            ("%0.0f", 2.5, "3", "round_half_up"),
+            ("%s", "fire", "fire", "none"),
+        ]
+        for spec, arg, token, expected in cases:
+            self.assertEqual(
+                record.classify_format_rounding(spec, arg, token), expected, (spec, arg, token)
+            )
+        for value in record.FORMAT_ROUNDING_VALUES:
+            self.assertIn(value, record.FORMAT_ROUNDING_VALUES)
+
+    def test_token_mismatch_marks_slot_sampled(self):
+        contexts = [
+            _context("a", [_call("combatTalentScale", 1, 5.0)], [5.0], ["6"]),
+            _context("b", [_call("combatTalentScale", 1, 8.0)], [8.0], ["8"]),
+        ]
+        slots = record.classify_slots("T_X", contexts)
+        self.assertEqual(slots[0]["status"], "sampled")
+        self.assertEqual(slots[0]["reason_code"], "token_mismatch")
+        self.assertFalse(slots[0]["display"]["verified"])
+
+    def test_identity_preferred_over_floor_and_candidates_recorded(self):
+        contexts = [
+            _context("a", [_call("combatTalentScale", 1, 5.0)], [5.0], ["5"]),
+            _context("b", [_call("combatTalentScale", 1, 8.0)], [8.0], ["8"]),
+        ]
+        slots = record.classify_slots("T_X", contexts)
+        slot = slots[0]
+        self.assertEqual(slot["status"], "correlated")
+        self.assertEqual(slot["call"], {"fn": "combatTalentScale", "ordinal": 1})
+        self.assertEqual(slot["arg_transform"], ["identity"])
+        transforms = {item["transform"] for item in slot["transform_candidates"]}
+        self.assertIn("identity", transforms)
+        self.assertIn("floor", transforms)
+        self.assertIn("round", transforms)
+        self.assertEqual(slot["display"]["format_rounding_summary"], "none")
+
+    def test_floor_round_tie_stays_sampled_with_candidates(self):
+        contexts = [
+            _context("a", [_call("combatTalentScale", 1, 5.1)], [5.0], ["5"]),
+            _context("b", [_call("combatTalentScale", 1, 7.1)], [7.0], ["7"]),
+        ]
+        slots = record.classify_slots("T_X", contexts)
+        slot = slots[0]
+        self.assertEqual(slot["status"], "sampled")
+        self.assertEqual(slot["reason_code"], "ambiguous_transform")
+        transforms = {item["transform"] for item in slot["transform_candidates"]}
+        self.assertEqual(transforms, {"floor", "round"})
+
+
+class TargetedContextTests(unittest.TestCase):
+    def test_resource_and_referenced_axes_follow_observations(self):
+        pass_one = cli.build_contexts()
+        observations = [
+            {"fn": "getPsi", "args": []},
+            {"fn": "getTalentLevel", "args": ["T_OTHER"]},
+        ]
+        targeted = cli.build_targeted_contexts("T_X", pass_one, observations, [])
+        ids = {context["context_id"] for context in targeted}
+        self.assertIn("T_X:resource-psi-low", ids)
+        self.assertIn("T_X:resource-psi-high", ids)
+        self.assertIn("T_X:ref-T_OTHER-0", ids)
+        self.assertIn("T_X:ref-T_OTHER-5", ids)
+        self.assertFalse(any("steam" in context_id for context_id in ids))
+        self.assertLessEqual(len(targeted), 20)
+
+    def test_interior_points_only_for_varying_axes(self):
+        pass_one = cli.build_contexts()
+        slots = [
+            {
+                "values": {
+                    "baseline": "1",
+                    "effective-1": "2",
+                    "effective-3": "3",
+                    "effective-5": "4",
+                }
+            }
+        ]
+        targeted = cli.build_targeted_contexts("T_X", pass_one, [], slots)
+        ids = {context["context_id"] for context in targeted}
+        self.assertIn("T_X:interior-effective", ids)
+        self.assertNotIn("T_X:interior-str", ids)
+
+    def test_targeted_cap_and_skip_unobserved(self):
+        pass_one = cli.build_contexts()
+        observations = [
+            {"fn": "getPsi", "args": []},
+            {"fn": "getParadox", "args": []},
+            {"fn": "getSteam", "args": []},
+        ] + [{"fn": "getTalentLevel", "args": [f"T_REF{i}"]} for i in range(10)]
+        slots = [
+            {
+                "values": {
+                    "baseline": "1",
+                    "effective-1": "2",
+                    "effective-3": "3",
+                    "effective-5": "4",
+                    "raw-0": "5",
+                    "raw-1": "6",
+                    "raw-5": "7",
+                }
+            }
+        ]
+        targeted = cli.build_targeted_contexts("T_X", pass_one, observations, slots)
+        self.assertLessEqual(len(targeted), 20)
+        ids = {context["context_id"] for context in targeted}
+        self.assertIn("T_X:resource-paradox-low", ids)
+        self.assertIn("T_X:resource-steam-high", ids)
+        self.assertNotIn("T_X:ref-T_REF9-0", ids)
+
+
+class ContextArtifactTests(unittest.TestCase):
+    def test_contexts_json_and_manifest_hashes(self):
+        contexts = cli.build_contexts()
+        rows = [
+            record.coverage_row(
+                talent_id="T_A",
+                name="A",
+                source="base",
+                status="rendered",
+                reason_code=None,
+                reason_detail=None,
+                rendered=True,
+                slots=[{"status": "correlated"}, {"status": "sampled", "reason_code": "token_mismatch"}],
+            )
+        ]
+        with tempfile.TemporaryDirectory(prefix="ts-contexts-") as tmp:
+            out = Path(tmp)
+            manifest = cli._write_outputs(
+                out_dir=out,
+                coverage_rows=rows,
+                talent_records=[{"talent_id": "T_A", "slots": rows[0].get("slots") or [
+                    {"status": "correlated"},
+                    {"status": "sampled", "reason_code": "token_mismatch"},
+                ]}],
+                manifest_base={"selected_talents": ["T_A"]},
+                contexts=contexts,
+                grid="baseline",
+                run_id="run",
+            )
+            payload = json.loads((out / "contexts.json").read_text(encoding="utf-8"))
+            self.assertEqual(payload["grid"], "baseline")
+            self.assertEqual(len(payload["contexts"]), 24)
+            self.assertEqual(manifest["contexts"]["context_count"], 24)
+            self.assertEqual(manifest["contexts"]["context_hashes"]["baseline"], contexts[0]["context_hash"])
+            self.assertEqual(manifest["slots"]["by_status"], {"correlated": 1, "sampled": 1})
+            self.assertEqual(manifest["slots"]["by_reason_code"], {"token_mismatch": 1})
+            self.assertIn("contexts.json", manifest["hashes"])
 
 
 class ProbeProtocolTests(unittest.TestCase):

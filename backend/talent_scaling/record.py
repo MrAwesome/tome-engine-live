@@ -14,6 +14,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+from decimal import Decimal, InvalidOperation, ROUND_HALF_EVEN, ROUND_HALF_UP
 from typing import Any, Iterable, Mapping, Sequence
 
 PROTOCOL_VERSION = 1
@@ -51,6 +52,217 @@ TRANSFORMS = {
 
 def apply_transform(name: str, value: float) -> float:
     return TRANSFORMS[name](value)
+
+
+FORMAT_ROUNDING_VALUES = (
+    "none",
+    "truncate",
+    "round_half_even",
+    "round_half_up",
+    "pad_only",
+    "unknown",
+)
+INT_CONVERSIONS = set("diouxX")
+FLOAT_CONVERSIONS = set("eEfFgGaA")
+
+
+def parse_directives(fmt: str) -> list[dict[str, Any]]:
+    """Return printf-style directives in ``fmt`` (``%%`` is skipped)."""
+    directives: list[dict[str, Any]] = []
+    i = 0
+    length = len(fmt)
+    while i < length:
+        if fmt[i] != "%":
+            i += 1
+            continue
+        if i + 1 < length and fmt[i + 1] == "%":
+            i += 2
+            continue
+        start = i
+        i += 1
+        flags = ""
+        while i < length and fmt[i] in "-+ #0":
+            flags += fmt[i]
+            i += 1
+        width = ""
+        while i < length and fmt[i].isdigit():
+            width += fmt[i]
+            i += 1
+        precision: int | None = None
+        if i < length and fmt[i] == ".":
+            i += 1
+            digits = ""
+            while i < length and fmt[i].isdigit():
+                digits += fmt[i]
+                i += 1
+            precision = int(digits) if digits else 0
+        conversion = fmt[i] if i < length else ""
+        i += 1
+        directives.append(
+            {
+                "text": fmt[start:i],
+                "flags": flags,
+                "width": int(width) if width else None,
+                "precision": precision,
+                "conversion": conversion,
+            }
+        )
+    return directives
+
+
+def directive_for(event: Mapping[str, Any], index: int) -> tuple[str | None, str | None]:
+    """Return ``(spec, conversion)`` for the 1-based format argument ``index``."""
+    spans = event.get("spans") or []
+    if 0 < index <= len(spans):
+        span = spans[index - 1] or {}
+        spec = span.get("directive")
+        if isinstance(spec, str):
+            conversion = span.get("conversion")
+            if not isinstance(conversion, str):
+                parsed = parse_directives(spec)
+                conversion = parsed[0]["conversion"] if parsed else None
+            return spec, conversion
+    directives = parse_directives(str(event.get("format") or ""))
+    if 0 < index <= len(directives):
+        return directives[index - 1]["text"], directives[index - 1]["conversion"]
+    return None, None
+
+
+def lua_format(spec: str | None, value: Any) -> str | None:
+    """Best-effort Python reproduction of LuaJIT ``string.format(spec, value)``."""
+    if not spec:
+        return None
+    conversion = spec[-1]
+    try:
+        if conversion in INT_CONVERSIONS:
+            if not _is_number(value):
+                return None
+            return spec % int(float(value))
+        if conversion in FLOAT_CONVERSIONS:
+            if not _is_number(value):
+                return None
+            return spec % float(value)
+        if conversion == "s":
+            return spec % str(value)
+        return spec % value
+    except (TypeError, ValueError, OverflowError):
+        return None
+
+
+def _token_number(token: Any) -> float | None:
+    if token is None:
+        return None
+    if isinstance(token, (int, float)) and not isinstance(token, bool):
+        return float(token)
+    text = str(token).strip()
+    try:
+        return float(text)
+    except ValueError:
+        try:
+            return float(int(text, 0))
+        except (TypeError, ValueError):
+            return None
+
+
+def _quantize(value: float, places: int, rounding: str) -> float | None:
+    try:
+        quantum = Decimal(1).scaleb(-places)
+        result = Decimal(str(value)).quantize(quantum, rounding=rounding)
+    except (InvalidOperation, ValueError):
+        return None
+    return float(result)
+
+
+def classify_format_rounding(spec: str | None, arg_value: Any, token: Any) -> str:
+    """Classify how the display spec turns the raw argument into its token.
+
+    ``arg_transform`` stays exact (call result -> raw tformat argument).  This
+    helper describes the separate presentation step (raw argument -> visible
+    token) without folding truncation/rounding into the transform claim.
+    """
+    if not spec or token is None:
+        return "unknown"
+    directives = parse_directives(spec)
+    if not directives:
+        return "unknown"
+    directive = directives[0]
+    conversion = str(directive.get("conversion") or "")
+    if not _is_number(arg_value):
+        return "none" if str(arg_value) == str(token) else "unknown"
+    arg = float(arg_value)
+    token_number = _token_number(token)
+    if token_number is None:
+        return "unknown"
+
+    if close(token_number, arg):
+        padded = bool(directive.get("width")) or "+" in str(directive.get("flags") or "") or " " in str(
+            directive.get("flags") or ""
+        )
+        if conversion in ("f", "F", "e", "E") and directive.get("precision") is not None:
+            padded = True
+        return "pad_only" if padded else "none"
+
+    if conversion in INT_CONVERSIONS:
+        return "truncate" if close(token_number, float(int(arg))) else "unknown"
+
+    if conversion in FLOAT_CONVERSIONS:
+        precision = directive.get("precision")
+        if conversion in ("g", "G"):
+            significant = 6 if precision is None else int(precision)
+            if arg == 0:
+                exponent = 0
+            else:
+                exponent = int(math.floor(math.log10(abs(arg))))
+            places = significant - 1 - exponent
+        else:
+            places = 6 if precision is None else int(precision)
+        half_up = _quantize(arg, places, ROUND_HALF_UP)
+        half_even = _quantize(arg, places, ROUND_HALF_EVEN)
+        if half_up is not None and close(token_number, half_up):
+            if half_even is not None and not close(half_up, half_even):
+                return "round_half_up"
+            return "round_half_even"
+        if half_even is not None and close(token_number, half_even):
+            return "round_half_even"
+        return "round_half_even"
+
+    return "unknown"
+
+
+def display_metadata(
+    entries: Sequence[Mapping[str, Any]],
+    directive_specs: Mapping[str, str | None],
+) -> dict[str, Any]:
+    """Build the per-slot display record and verify every token."""
+    tokens: dict[str, Any] = {}
+    rounding: dict[str, str] = {}
+    mismatches: dict[str, Any] = {}
+    specs: dict[str, str | None] = {}
+    for entry in entries:
+        context_id = str(entry.get("context_id"))
+        spec = directive_specs.get(context_id)
+        specs[context_id] = spec
+        span = entry.get("span") or {}
+        token = span.get("token")
+        if token is None and not _is_number(entry.get("arg_value")):
+            token = entry.get("arg_value")
+        tokens[context_id] = token
+        rounding[context_id] = classify_format_rounding(spec, entry.get("arg_value"), token)
+        expected = lua_format(spec, entry.get("arg_value"))
+        if token is not None and expected is not None and expected != str(token):
+            mismatches[context_id] = {"expected": expected, "token": token}
+    unique_rounding = sorted(set(rounding.values()))
+    summary = unique_rounding[0] if len(unique_rounding) == 1 else list(unique_rounding)
+    unique_specs = {spec for spec in specs.values() if spec is not None}
+    return {
+        "spec": next(iter(sorted(unique_specs))) if len(unique_specs) == 1 else None,
+        "specs": specs,
+        "tokens": tokens,
+        "format_rounding": rounding,
+        "format_rounding_summary": summary,
+        "verified": not mismatches,
+        "mismatches": mismatches,
+    }
 
 
 def infer_transform(call_result: Any, arg_value: Any) -> list[str]:
@@ -219,7 +431,37 @@ def _constant_ratio_calls(entries: Sequence[Mapping[str, Any]]) -> list[tuple[st
     return sorted(constant)
 
 
-def _numeric_slot(entries: Sequence[Mapping[str, Any]], all_context_ids: Sequence[str]) -> dict[str, Any]:
+def _display_cost(display: Mapping[str, Any]) -> int:
+    values = list((display.get("format_rounding") or {}).values())
+    if not values:
+        return 1
+    return 0 if all(value in ("none", "pad_only") for value in values) else 1
+
+
+def _candidate_rows(
+    candidates: Iterable[tuple[str, int, str]],
+    display: Mapping[str, Any],
+) -> list[dict[str, Any]]:
+    display_chain = _display_cost(display)
+    rows = []
+    for fn, ordinal, transform in sorted(candidates):
+        transform_chain = 0 if transform == "identity" else 1
+        rows.append(
+            {
+                "fn": fn,
+                "ordinal": ordinal,
+                "transform": transform,
+                "chain": transform_chain + display_chain,
+            }
+        )
+    return rows
+
+
+def _numeric_slot(
+    entries: Sequence[Mapping[str, Any]],
+    all_context_ids: Sequence[str],
+    display: Mapping[str, Any],
+) -> dict[str, Any]:
     values = [entry["arg_value"] for entry in entries]
     spans_unique = all(bool((entry.get("span") or {}).get("unique")) for entry in entries)
     present_ids = [entry["context_id"] for entry in entries]
@@ -229,8 +471,11 @@ def _numeric_slot(entries: Sequence[Mapping[str, Any]], all_context_ids: Sequenc
         "values": {entry["context_id"]: (entry.get("span") or {}).get("token") for entry in entries},
         "arg_values": {entry["context_id"]: entry["arg_value"] for entry in entries},
         "span_unique": spans_unique,
+        "display": display,
         "call": None,
         "transform": None,
+        "arg_transform": None,
+        "transform_candidates": [],
     }
 
     if len(entries) != len(all_context_ids):
@@ -250,6 +495,7 @@ def _numeric_slot(entries: Sequence[Mapping[str, Any]], all_context_ids: Sequenc
 
     candidate_sets = [_call_candidates(entry) for entry in entries]
     common = set.intersection(*candidate_sets) if candidate_sets else set()
+    candidate_rows = _candidate_rows(common, display)
     if len(common) == 1:
         fn, ordinal, transform = next(iter(common))
         return {
@@ -259,8 +505,27 @@ def _numeric_slot(entries: Sequence[Mapping[str, Any]], all_context_ids: Sequenc
             "reason_detail": None,
             "call": {"fn": fn, "ordinal": ordinal},
             "transform": [transform],
+            "arg_transform": [transform],
+            "transform_candidates": candidate_rows,
         }
     if len(common) > 1:
+        # Prefer the smallest chain (identity before rounding) only when it is
+        # unique.  A floor/round tie remains sampled, but every candidate is
+        # still recorded so the alternative is never lost.
+        best_chain = min(row["chain"] for row in candidate_rows)
+        best = [row for row in candidate_rows if row["chain"] == best_chain]
+        if len(best) == 1:
+            selected = best[0]
+            return {
+                **base,
+                "status": "correlated",
+                "reason_code": None,
+                "reason_detail": None,
+                "call": {"fn": selected["fn"], "ordinal": selected["ordinal"]},
+                "transform": [selected["transform"]],
+                "arg_transform": [selected["transform"]],
+                "transform_candidates": candidate_rows,
+            }
         functions = {item[0] for item in common}
         ordinals = {(item[0], item[1]) for item in common}
         reason = "ambiguous_transform" if len(ordinals) == 1 else "ambiguous_call"
@@ -269,6 +534,7 @@ def _numeric_slot(entries: Sequence[Mapping[str, Any]], all_context_ids: Sequenc
             "status": "sampled",
             "reason_code": reason,
             "reason_detail": "more than one call/transform reproduces the formatted argument",
+            "transform_candidates": candidate_rows,
         }
 
     if all(close(value, values[0]) for value in values[1:]):
@@ -312,7 +578,11 @@ def _numeric_slot(entries: Sequence[Mapping[str, Any]], all_context_ids: Sequenc
     }
 
 
-def _text_slot(entries: Sequence[Mapping[str, Any]], all_context_ids: Sequence[str]) -> dict[str, Any]:
+def _text_slot(
+    entries: Sequence[Mapping[str, Any]],
+    all_context_ids: Sequence[str],
+    display: Mapping[str, Any],
+) -> dict[str, Any]:
     values = [entry["arg_value"] for entry in entries]
     present_ids = [entry["context_id"] for entry in entries]
     base = {
@@ -321,8 +591,11 @@ def _text_slot(entries: Sequence[Mapping[str, Any]], all_context_ids: Sequence[s
         "values": {entry["context_id"]: entry["arg_value"] for entry in entries},
         "arg_values": {entry["context_id"]: entry["arg_value"] for entry in entries},
         "span_unique": False,
+        "display": display,
         "call": None,
         "transform": None,
+        "arg_transform": None,
+        "transform_candidates": [],
     }
     if len(entries) != len(all_context_ids):
         return {**base, "status": "sampled", "reason_code": "context_variant", "reason_detail": "text slot missing in a context"}
@@ -338,8 +611,13 @@ def classify_slots(talent_id: str, contexts: Sequence[Mapping[str, Any]]) -> lis
     slots: list[dict[str, Any]] = []
     for ordinal, (format_ordinal, arg_index) in enumerate(sorted(slot_entries), start=1):
         entries = slot_entries[(format_ordinal, arg_index)]
+        directive_specs = {
+            str(entry["context_id"]): directive_for(entry["format"], int(entry["arg_index"]))[0]
+            for entry in entries
+        }
+        display = display_metadata(entries, directive_specs)
         numeric = all(_is_number(entry["arg_value"]) for entry in entries)
-        slot = _numeric_slot(entries, context_ids) if numeric else _text_slot(entries, context_ids)
+        slot = _numeric_slot(entries, context_ids, display) if numeric else _text_slot(entries, context_ids, display)
         slot.update(
             {
                 "slot_id": f"{talent_id}:{ordinal - 1}",
@@ -349,6 +627,10 @@ def classify_slots(talent_id: str, contexts: Sequence[Mapping[str, Any]]) -> lis
                 "caller": entries[0]["format"].get("caller"),
             }
         )
+        if display["mismatches"]:
+            slot["status"] = "sampled"
+            slot["reason_code"] = "token_mismatch"
+            slot["reason_detail"] = "format(arg, spec) did not reproduce the recorded token"
         slots.append(slot)
     return slots
 
