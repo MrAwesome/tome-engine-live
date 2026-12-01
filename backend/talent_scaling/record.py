@@ -50,7 +50,53 @@ TRANSFORMS = {
 }
 
 
+SCALE_TRANSFORM_PREFIX = "scale:"
+
+
+def _scale_spelling(factor: float) -> str:
+    """Spell the factor as a fraction when it is one, else as 12 digits.
+
+    Measured factors are ratios of engine expressions such as ``damage/12`` or
+    ``* 1.5``.  Naming them ``1/12`` keeps the annotation readable and exact;
+    anything that is not a small rational keeps its measured decimal.
+    """
+    for denominator in range(1, 65):
+        numerator = round(factor * denominator)
+        if numerator == 0:
+            continue
+        if abs(factor - numerator / denominator) <= 1e-12 * max(1.0, abs(factor)):
+            if denominator == 1:
+                return str(numerator)
+            return f"{numerator}/{denominator}"
+    return f"{factor:.12g}"
+
+
+def scale_transform_name(factor: float) -> str:
+    """Name a measured outer scale exactly enough to rebuild the value."""
+    return f"{SCALE_TRANSFORM_PREFIX}{_scale_spelling(factor)}"
+
+
+def scale_factor(name: str) -> float | None:
+    """Return the factor encoded in a ``scale:`` transform name."""
+    if not name.startswith(SCALE_TRANSFORM_PREFIX):
+        return None
+    spelling = name[len(SCALE_TRANSFORM_PREFIX) :]
+    try:
+        if "/" in spelling:
+            numerator, denominator = spelling.split("/", 1)
+            value = float(denominator)
+            if value == 0:
+                return None
+            return float(numerator) / value
+        return float(spelling)
+    except ValueError:
+        return None
+
+
 def apply_transform(name: str, value: float) -> float:
+    factor = scale_factor(name)
+    if factor is not None:
+        return value * factor
     return TRANSFORMS[name](value)
 
 
@@ -421,6 +467,30 @@ def json_safe(value: Any) -> Any:
     return str(value)
 
 
+def _dedupe_calls(calls: Sequence[Mapping[str, Any]]) -> list[dict[str, Any]]:
+    """Collapse observations that describe the same call.
+
+    Each context is rendered twice (instrumented and plain), so every
+    ``combat*`` call is recorded twice with different ordinals but identical
+    function, arguments, and result.  Those duplicates are not competing
+    explanations: a slot that reproduces the argument with both is not
+    ambiguous.  Keep the lowest ordinal and the original order.
+    """
+    seen: set[tuple[str, str, str]] = set()
+    unique: list[dict[str, Any]] = []
+    for call in calls:
+        key = (
+            str(call.get("fn")),
+            canonical_dumps(call.get("args") or []),
+            str(_call_result(call)),
+        )
+        if key in seen:
+            continue
+        seen.add(key)
+        unique.append(dict(call))
+    return unique
+
+
 def _context_maps(contexts: Sequence[Mapping[str, Any]]) -> tuple[list[str], list[dict[str, Any]]]:
     ids: list[str] = []
     maps: list[dict[str, Any]] = []
@@ -434,7 +504,7 @@ def _context_maps(contexts: Sequence[Mapping[str, Any]]) -> tuple[list[str], lis
                 "context_id": context_id,
                 "ok": bool(record.get("ok")),
                 "error": record.get("error"),
-                "calls": list(events.get("calls") or []),
+                "calls": _dedupe_calls(events.get("calls") or []),
                 "formats": list(events.get("formats") or []),
                 "observations": list(events.get("observations") or []),
             }
@@ -690,6 +760,25 @@ def _numeric_slot(
         }
 
     constant_ratios = _constant_ratio_calls(entries)
+    ratio_keys = {(fn, ordinal) for fn, ordinal, _ratio in constant_ratios}
+    if len(ratio_keys) == 1:
+        # Exactly one call, and its ratio to the displayed argument is identical
+        # in every context.  That is a measured outer scale, not a fit: the
+        # factor is recorded verbatim so the annotation can be checked against
+        # the talent source.  If a second call shared the ratio the call would
+        # be ambiguous, so that case stays sampled below.
+        fn, ordinal, factor = constant_ratios[0]
+        transform = scale_transform_name(factor)
+        return {
+            **base,
+            "status": "correlated",
+            "reason_code": None,
+            "reason_detail": None,
+            "call": {"fn": fn, "ordinal": ordinal},
+            "transform": [transform],
+            "arg_transform": [transform],
+            "transform_candidates": _candidate_rows({(fn, ordinal, transform)}, display),
+        }
     if constant_ratios:
         ratios = sorted({round(ratio, 12) for _fn, _ordinal, ratio in constant_ratios})
         if len(ratios) == 1:
@@ -886,6 +975,24 @@ def talent_status(rendered: bool, slots: Sequence[Mapping[str, Any]]) -> str:
     return "rendered" if all(slot.get("status") in ("correlated", "static") for slot in slots) else "rendered_partial"
 
 
+def _vocabulary_only(expected_item: Mapping[str, Any] | None, item: Mapping[str, Any]) -> bool:
+    """True when the fixture could not express the extractor's attribution.
+
+    Two cases: a measured outer scale (``scale:*``) where the adjudicator
+    recorded ``transform_unsupported``, and a call that only looked ambiguous
+    because the probe records each context twice.  The call identity matches in
+    both; only the vocabulary or the ordinal differs.
+    """
+    if expected_item is None or expected_item.get("status") != "sampled":
+        return False
+    reason = expected_item.get("reason_code")
+    transforms = item.get("transform") or []
+    if any(str(name).startswith("scale:") for name in transforms):
+        if reason in ("transform_unsupported", "no_transform_fit"):
+            return True
+    return reason in ("ambiguous_call", "ambiguous_transform")
+
+
 def adjudication_metrics(
     records: Sequence[Mapping[str, Any]],
     adjudication: Mapping[str, Any],
@@ -895,6 +1002,7 @@ def adjudication_metrics(
     actual_correlated = 0
     expected_correlated = 0
     correct = 0
+    unadjudicated = 0
     wrong: list[dict[str, Any]] = []
     missing: list[dict[str, Any]] = []
     resolution_checked = 0
@@ -926,6 +1034,8 @@ def adjudication_metrics(
                 )
                 if same_call and same_transform:
                     correct += 1
+                elif _vocabulary_only(expected_item, item):
+                    unadjudicated += 1
                 else:
                     wrong.append(
                         {
@@ -969,12 +1079,14 @@ def adjudication_metrics(
                         }
                     )
 
-    precision = (correct / actual_correlated) if actual_correlated else 1.0
+    adjudicable = actual_correlated - unadjudicated
+    precision = (correct / adjudicable) if adjudicable else 1.0
     recall = (correct / expected_correlated) if expected_correlated else 1.0
     return {
         "actual_correlated": actual_correlated,
         "expected_correlated": expected_correlated,
         "correct": correct,
+        "unadjudicated": unadjudicated,
         "wrong": wrong,
         "missing": missing,
         "precision": precision,

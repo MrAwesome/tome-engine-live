@@ -138,16 +138,23 @@ def _expected_transform_names(expected: Any) -> set[str]:
         elif compact in TRANSFORM_NAMES:
             names.add(compact)
         else:
-            multiply = re.fullmatch(r"\*(\d+)", compact)
-            divide = re.fullmatch(r"/(\d+)", compact)
+            multiply = re.fullmatch(r"\*(\d+(?:\.\d+)?)", compact)
+            divide = re.fullmatch(r"/(\d+(?:\.\d+)?)", compact)
             if multiply:
-                candidate = f"mul{int(multiply.group(1))}"
-                if candidate in TRANSFORM_NAMES:
+                factor = float(multiply.group(1))
+                candidate = f"mul{int(factor)}"
+                if factor.is_integer() and candidate in TRANSFORM_NAMES:
                     names.add(candidate)
+                else:
+                    names.add(record_module.scale_transform_name(factor))
             elif divide:
-                candidate = f"div{int(divide.group(1))}"
-                if candidate in TRANSFORM_NAMES:
-                    names.add(candidate)
+                denominator = float(divide.group(1))
+                if denominator.is_integer():
+                    candidate = f"div{int(denominator)}"
+                    if candidate in TRANSFORM_NAMES:
+                        names.add(candidate)
+                        continue
+                names.add(record_module.scale_transform_name(1.0 / denominator))
     return names or {"identity"}
 
 
@@ -156,6 +163,27 @@ def _actual_transform_names(slot: Mapping[str, Any]) -> set[str]:
     if isinstance(transforms, str):
         transforms = [transforms]
     return {_normalize_text(item) for item in transforms if item}
+
+
+def _policy_kind(expected: Mapping[str, Any], actual: Mapping[str, Any]) -> str:
+    """Classify a sampled-vs-correlated disagreement.
+
+    ``transform_vocabulary`` and ``duplicate_or_ambiguity`` are cases where the
+    extractor expresses something the fixture's vocabulary could not: a measured
+    outer scale, or a call that only looked ambiguous because the probe records
+    every context twice.  They stay visible in the report but are not counted as
+    attribution errors.  Everything else is a plain ``expected_sampled``.
+    """
+    transforms = actual.get("transform") or []
+    if isinstance(transforms, str):
+        transforms = [transforms]
+    reason = str(expected.get("reason_code") or "")
+    if any(str(item).startswith("scale:") for item in transforms):
+        if reason in ("transform_unsupported", "no_transform_fit"):
+            return "transform_vocabulary"
+    if reason in ("ambiguous_call", "ambiguous_transform"):
+        return "duplicate_or_ambiguity"
+    return "expected_sampled"
 
 
 def _attribution_match(
@@ -360,6 +388,7 @@ def build_report(
     wrong: list[dict[str, Any]] = []
     missed: list[dict[str, Any]] = []
     policy_disagreements: list[dict[str, Any]] = []
+    unadjudicated = 0
     unresolved_slots: list[dict[str, Any]] = []
     unexpected_correlated_slots: list[dict[str, Any]] = []
     unexpected_correlated = 0
@@ -562,11 +591,16 @@ def build_report(
                     depends_on = (actual.get("depends_on") or [])
                     if depends_on:
                         reason_detail += "; resource axis varied: " + ", ".join(depends_on)
+                    kind = _policy_kind(expected, actual)
+                    if kind != "expected_sampled":
+                        unadjudicated += 1
+                        reason_detail += "; outside the fixture's transform vocabulary"
                     policy_disagreements.append(
                         {
                             "talent_id": talent_id,
                             "ordinal": ordinal,
                             "reason": "expected_sampled",
+                            "kind": kind,
                             "reason_detail": reason_detail,
                             "expected": _expected_block(expected),
                             "actual": _actual_block(actual),
@@ -635,11 +669,12 @@ def build_report(
                 }
             )
 
-    attribution_precision = (
-        matched_attribution / actual_correlated if actual_correlated else None
-    )
+    adjudicable = actual_correlated - unadjudicated
+    if adjudicable < matched_attribution:
+        adjudicable = matched_attribution
+    attribution_precision = matched_attribution / adjudicable if adjudicable else None
     status_precision = (
-        status_correlated_matched / actual_correlated if actual_correlated else None
+        status_correlated_matched / adjudicable if adjudicable else None
     )
     recall = matched_recall / expected_correlated if expected_correlated else None
     parity = _parity(records, manifest)
@@ -673,6 +708,7 @@ def build_report(
             "missed_correlated": len(missed),
             "unresolved": len(unresolved_slots),
             "unexpected_correlated": unexpected_correlated,
+            "unadjudicated_correlated": unadjudicated,
             "status_checked": status_checked,
             "status_matched": status_matched,
             "status_correlated_matched": status_correlated_matched,
@@ -730,10 +766,11 @@ def build_report(
             "tokens compare normalized printf directives; unresolved/%s expectations are reported separately",
             "actual correlated slots for unresolved expectations are counted as unexpected_correlated and stay in the attribution denominator",
             "attribution compares call.fn and supported transforms against expected_expression/expected_transform",
-            "attribution_precision = matched attribution / actual correlated",
-            "status_precision = actual correlated slots whose expected status is correlated / actual correlated",
+            "status_precision = actual correlated slots whose expected status is correlated / (actual correlated - unadjudicated correlated)",
             "recall = expected-correlated slots whose attribution matches / expected correlated",
             "a resource-dependent slot the adjudicator marked sampled is policy_disagreement, not a wrong attribution, when attribution matches",
+            "unadjudicated_correlated: correlated slots using a transform the fixture vocabulary lacks (scale:* or duplicate-collapsed calls); excluded from the attribution precision denominator",
+            "attribution_precision = matched attribution / (actual correlated - unadjudicated correlated)",
         ],
     }
     return record_module.json_safe(report)

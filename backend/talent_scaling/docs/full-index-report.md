@@ -245,3 +245,75 @@ measured, and a full repeat is not byte-identical (§6 Reproducibility).
   Reproducibility).
 - Shadow-trace equality and proxy leak rate.
 - CPU and memory profiling beyond total runtime.
+
+## 9. Recovery increment 1 (rerun)
+
+Date: 2026-12-01. Measured on branch `ts-recovery-1` (base `6c42ed1`) after
+`docs/recovery-plan.md` increments 1, 2a and 2b:
+
+- duplicate observations collapsed by `(fn, args, result)` before the candidate
+  intersection;
+- four half talent levels (`effective-1.5/2.5/3.5/4.5`) added to the discovery
+  grid;
+- a single call with a constant argument/result ratio becomes an explicit
+  `scale:<factor>` transform instead of `transform_unsupported`;
+- player-level and stress axes added so a level-scaled or clamped factor cannot
+  masquerade as a constant.
+
+| measure | original run | increment 1 |
+| --- | ---: | ---: |
+| discovery contexts per talent | 24 | 33 |
+| slots | 2,800 | 2,800 |
+| correlated | 1,462 (52.2%) | 1,852 (66.1%) |
+| sampled | 1,242 | 852 |
+| static | 96 | 96 |
+| record-only parity | 26,927 / 26,927 | 36,287 / 36,287 |
+| runtime (manifest / wall clock) | 86 s | 153.3 s / 158 s |
+| `transform_unsupported` | 96 | 10 |
+| `ambiguous_call` | 144 | 6 |
+| `ambiguous_transform` | 119 | 4 |
+
+Sampled reasons after the increment:
+
+| reason | slots |
+|---|---:|
+| `no_transform_fit` | 498 |
+| `assumed_static` | 224 |
+| `conditional_value` | 50 |
+| `ambiguous_span` | 29 |
+| `context_variant` | 18 |
+| `text_variant` | 13 |
+| `transform_unsupported` | 10 |
+| `ambiguous_call` | 6 |
+| `ambiguous_transform` | 4 |
+
+Scale transforms are used by 152 slots with 43 distinct factors. The most common
+are `1/2`, `3/2`, `5`, `1/5`, `3`, `1/4`, `1/3` and `1/6`.
+
+Guards behaved as intended on the evidence available:
+
+- `T_DIRGE_INTONER` (factor `(1 + (1 + self.level)/40)`,
+  `game/modules/tome/data/talents/celestial/dirge.lua:275`) was
+  `transform_unsupported` before and is `no_transform_fit` now: the player-level
+  axis shows the factor is not constant, so it is not annotated as one.
+- `T_ARMOUR_TRAINING` slots 1/3 become `scale:3/2`, matching
+  `combatTalentScale(...) * t.ArmorEffect(self, t)` with heavy armour
+  (`.../techniques/combat-training.lua:53,59`).
+- `T_AGONY` slots become `scale:1/5` and `scale:3`, matching
+  `maxDamage/duration` and `maxDamage * (duration + 1) / 2` with duration 5
+  (`.../cursed/punishments.lua:303,306`).
+- `T_ANOMALY_TEMPORAL_STORM` becomes `scale:1/4` and `scale:1/2`, matching
+  `duration/2` where `duration = combatScale(...)/2`
+  (`.../chronomancy/anomalies.lua:1019-1026`).
+
+Determinism: a repeated `--limit 300` run produced a byte-identical
+`phase1.jsonl` (sorted `pairs` is now the default for `--all`).
+
+Remaining `transform_unsupported` (10 slots) are cases where two distinct calls
+share the same constant ratio, so the scale is exact but the call cannot be
+named. Remaining `ambiguous_*` (10 slots) are calls with genuinely different
+arguments that coincide on the displayed value.
+
+Cost: about +67 s of measured render time (manifest 153.3 s) for +37% contexts
+and +390 correlated slots. Trimming the
+stress contexts would recover roughly 10 s but would weaken the clamp guard.
