@@ -382,3 +382,12 @@ display an accessor return directly; the top observed functions are
 Consequence: recovering the rest of `no_transform_fit` needs expression
 composition, which is fitting unless the composition is itself observed. That
 stays out of scope, so the next lever is not more observation.
+
+### Conditional scale annotations (structured only)
+
+Two measured scales depend on runtime state the tooltip baseline does not
+carry: `T_ARMOUR_TRAINING`'s `scale:3/2` needs a heavy body armour (massive
+doubles the factor; light or none give zero), and `T_TRAINED_REACTIONS`'
+`scale:12` assumes 0% fatigue. `backend/talent_scaling/conditions.py` attaches a
+hand-reviewed `conditions` list (`kind`, `detail`, `evidence`) to matching
+slots. The marker is structured data; the rendered `texts` are unchanged.

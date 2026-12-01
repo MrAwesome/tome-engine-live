@@ -24,7 +24,7 @@ REPO_ROOT = BACKEND_DIR.parent
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
-from talent_scaling import cli, probe, record, validate  # noqa: E402
+from talent_scaling import cli, conditions, probe, record, validate  # noqa: E402
 
 LUAJIT = os.environ.get("LUAJIT") or shutil.which("luajit")
 SPEC = BACKEND_DIR / "talent_scaling/lua/tests/trace_spec.lua"
@@ -76,6 +76,31 @@ def _context(context_id: str, calls, args, tokens, unique=True, args_exact=None,
                 "formats": [format_event],
                 "observations": list(observations or []),
             },
+        },
+        "plain": {"ok": True, "talent": {"description": f"text {context_id}"}},
+    }
+
+
+def _multi_slot_context(context_id: str, calls, slot_args, slot_tokens) -> dict:
+    """Build one context with several numeric format slots."""
+    formats = []
+    for ordinal, (arg, token) in enumerate(zip(slot_args, slot_tokens), start=1):
+        formats.append(
+            {
+                "ordinal": ordinal,
+                "format": "%d",
+                "argc": 1,
+                "args": [arg],
+                "spans": [_span(token)],
+                "caller": {"source": "@talent.lua", "line": 1},
+            }
+        )
+    return {
+        "context_id": context_id,
+        "record": {
+            "ok": True,
+            "talent": {"description": f"text {context_id}"},
+            "events": {"calls": calls, "formats": formats, "observations": []},
         },
         "plain": {"ok": True, "talent": {"description": f"text {context_id}"}},
     }
@@ -314,6 +339,146 @@ class SlotCorrelationTests(unittest.TestCase):
         slots = record.classify_slots("T_X", contexts)
         self.assertEqual(slots[0]["kind"], "text")
         self.assertEqual(slots[0]["status"], "static")
+
+
+class ConditionalScaleTests(unittest.TestCase):
+    @staticmethod
+    def _armour_contexts():
+        return [
+            _multi_slot_context(
+                "a",
+                [
+                    _call("combatTalentScale", 2, 4.0),
+                    _call("combatTalentScale", 3, 2.0),
+                ],
+                [6.0, 3.0],
+                ["6", "3"],
+            ),
+            _multi_slot_context(
+                "b",
+                [
+                    _call("combatTalentScale", 2, 8.0),
+                    _call("combatTalentScale", 3, 10.0),
+                ],
+                [12.0, 15.0],
+                ["12", "15"],
+            ),
+        ]
+
+    def test_armour_training_scale_slots_get_equipment_conditions(self):
+        slots = record.classify_slots("T_ARMOUR_TRAINING", self._armour_contexts())
+        self.assertEqual([slot["transform"] for slot in slots], [["scale:3/2"], ["scale:3/2"]])
+        for slot in slots:
+            self.assertEqual(slot["status"], "correlated")
+            self.assertEqual(slot["call"]["fn"], "combatTalentScale")
+            self.assertEqual(len(slot["conditions"]), 1)
+            condition = slot["conditions"][0]
+            self.assertEqual(condition["kind"], "equipment")
+            self.assertTrue(condition["evidence"].endswith("combat-training.lua:47,53"))
+            self.assertIn(":47", condition["evidence"])
+            self.assertIn(",53", condition["evidence"])
+
+    def test_trained_reactions_scale_gets_fatigue_condition(self):
+        contexts = [
+            _context("a", [_call("combatTalentLimit", 1, 2.0)], [24.0], ["24"]),
+            _context("b", [_call("combatTalentLimit", 1, 3.0)], [36.0], ["36"]),
+        ]
+        slots = record.classify_slots("T_TRAINED_REACTIONS", contexts)
+        self.assertEqual(slots[0]["transform"], ["scale:12"])
+        self.assertEqual(slots[0]["call"]["fn"], "combatTalentLimit")
+        self.assertEqual(len(slots[0]["conditions"]), 1)
+        condition = slots[0]["conditions"][0]
+        self.assertEqual(condition["kind"], "resource")
+        self.assertIn("fatigue", condition["detail"])
+        self.assertTrue(condition["evidence"].endswith("mobility.lua:306"))
+
+    def test_unlisted_scale_transform_has_no_conditions(self):
+        contexts = [
+            _context("a", [_call("combatTalentScale", 1, 4.0)], [5.0], ["5"]),
+            _context("b", [_call("combatTalentScale", 1, 8.0)], [10.0], ["10"]),
+        ]
+        slots = record.classify_slots("T_X", contexts)
+        self.assertEqual(slots[0]["transform"], ["scale:5/4"])
+        self.assertNotIn("conditions", slots[0])
+
+    def test_identity_slot_has_no_conditions(self):
+        contexts = [
+            _context("a", [_call("combatLimit", 1, 5.3)], [5.3], ["5"]),
+            _context("b", [_call("combatLimit", 1, 8.7)], [8.7], ["8"]),
+        ]
+        slots = record.classify_slots("T_ARMOUR_TRAINING", contexts)
+        self.assertEqual(slots[0]["transform"], ["identity"])
+        self.assertNotIn("conditions", slots[0])
+
+    def test_same_scale_under_another_talent_has_no_conditions(self):
+        slots = record.classify_slots("T_OTHER", self._armour_contexts())
+        self.assertEqual([slot["transform"] for slot in slots], [["scale:3/2"], ["scale:3/2"]])
+        for slot in slots:
+            self.assertEqual(slot["call"]["fn"], "combatTalentScale")
+            self.assertNotIn("conditions", slot)
+
+    def test_correlated_slot_without_call_has_no_conditions(self):
+        slot = {"status": "correlated", "call": None, "transform": ["scale:3/2"]}
+        self.assertEqual(
+            conditions.conditions_for_slot("T_ARMOUR_TRAINING", slot), []
+        )
+
+    def test_sampled_slot_never_carries_conditions(self):
+        contexts = [
+            _context("a", [_call("combatTalentScale", 1, 4.0)], [6.0], ["999"]),
+            _context("b", [_call("combatTalentScale", 1, 8.0)], [12.0], ["999"]),
+        ]
+        slots = record.classify_slots("T_ARMOUR_TRAINING", contexts)
+        self.assertEqual(slots[0]["status"], "sampled")
+        self.assertEqual(slots[0]["reason_code"], "token_mismatch")
+        self.assertNotIn("conditions", slots[0])
+
+    def test_condition_table_entries_are_well_formed_and_matchable(self):
+        seen = set()
+        for entry in conditions.CONDITION_ENTRIES:
+            with self.subTest(talent_id=entry.get("talent_id")):
+                self.assertEqual(
+                    set(entry),
+                    {"talent_id", "transform", "call_fn", "conditions", "note"},
+                )
+                self.assertTrue(entry["talent_id"].startswith("T_"))
+                self.assertTrue(entry["transform"].startswith(record.SCALE_TRANSFORM_PREFIX))
+                self.assertTrue(entry["call_fn"])
+                self.assertTrue(entry["note"].strip())
+                self.assertTrue(entry["conditions"])
+                key = (entry["talent_id"], entry["transform"], entry["call_fn"])
+                self.assertNotIn(key, seen)
+                seen.add(key)
+                for condition in entry["conditions"]:
+                    self.assertEqual(set(condition), {"kind", "detail", "evidence"})
+                    self.assertTrue(condition["kind"].strip())
+                    self.assertTrue(condition["detail"].strip())
+                    source, _, lines = condition["evidence"].rpartition(":")
+                    self.assertTrue(source)
+                    self.assertTrue(all(line.isdigit() for line in lines.split(",")))
+                synthetic = {
+                    "transform": [entry["transform"]],
+                    "call": {"fn": entry["call_fn"]},
+                }
+                self.assertEqual(
+                    conditions.conditions_for_slot(entry["talent_id"], synthetic),
+                    entry["conditions"],
+                )
+
+    def test_condition_markers_do_not_change_record_texts(self):
+        fixture_texts = {
+            "a": {"record": "text a", "plain": "text a"},
+            "b": {"record": "text b", "plain": "text b"},
+        }
+        built = cli._build_talent_record(
+            "T_ARMOUR_TRAINING", "Heavy Armour Training", self._armour_contexts()
+        )
+        self.assertEqual(built["texts"], fixture_texts)
+        marked = [
+            slot for slot in built["slots"] if slot["transform"] == ["scale:3/2"]
+        ]
+        self.assertEqual(len(marked), 2)
+        self.assertTrue(all("conditions" in slot for slot in marked))
 
 
 class ObservationAttributionTests(unittest.TestCase):

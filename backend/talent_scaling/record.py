@@ -17,6 +17,8 @@ import math
 from decimal import Decimal, InvalidOperation, ROUND_HALF_EVEN, ROUND_HALF_UP
 from typing import Any, Iterable, Mapping, Sequence
 
+from . import conditions as conditions_module
+
 PROTOCOL_VERSION = 1
 EPSILON = 1e-9
 
@@ -974,6 +976,10 @@ def classify_slots(talent_id: str, contexts: Sequence[Mapping[str, Any]]) -> lis
             slot["status"] = "sampled"
             slot["reason_code"] = "token_mismatch"
             slot["reason_detail"] = "format(arg, spec) did not reproduce the recorded token"
+        if slot["status"] == "correlated":
+            matched_conditions = conditions_module.conditions_for_slot(talent_id, slot)
+            if matched_conditions:
+                slot["conditions"] = matched_conditions
         slots.append(slot)
     return slots
 
