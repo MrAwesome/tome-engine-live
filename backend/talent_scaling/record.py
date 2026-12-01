@@ -130,7 +130,8 @@ def _directive_with_literal(fmt: str, index: int) -> tuple[str | None, str | Non
     ``string.tformat`` consumes one argument per conversion, but a token such as
     ``%d%%`` also renders an adjacent literal percent.  Recording only ``%d``
     would let a reader mistake the full token for a bare integer, so the display
-    spec keeps the literal suffix.  Format verification strips it again.
+    spec keeps the literal suffix.  Verification compares that whole token with
+    the format string's literal context.
     """
     directives = parse_directives(fmt)
     if not 0 < index <= len(directives):
@@ -285,6 +286,41 @@ def _format_directive(spec: str | None) -> str | None:
     return directives[0]["text"] if directives else spec
 
 
+def _spec_literal_suffix(spec: str | None) -> str:
+    """Return the literal text after the first directive, unescaped."""
+    if not spec:
+        return ""
+    directives = parse_directives(spec)
+    if not directives:
+        return ""
+    return str(spec[int(directives[0]["end"]) :]).replace("%%", "%")
+
+
+def _format_literal_suffix(entry: Mapping[str, Any], index: int) -> str | None:
+    """Return the literal percent suffix the format string emits after a directive.
+
+    ``None`` means the entry has no format string and the display spec is the
+    only available source of literal context.
+    """
+    format_event = entry.get("format")
+    if isinstance(format_event, Mapping):
+        fmt = str(format_event.get("format") or "")
+    else:
+        fmt = str(format_event or "")
+    if not fmt:
+        return None
+    directives = parse_directives(fmt)
+    try:
+        end = int(directives[index - 1]["end"])
+    except (IndexError, KeyError, TypeError, ValueError):
+        return None
+    literal = ""
+    while fmt[end : end + 2] == "%%":
+        literal += "%"
+        end += 2
+    return literal
+
+
 def display_metadata(
     entries: Sequence[Mapping[str, Any]],
     directive_specs: Mapping[str, str | None],
@@ -292,9 +328,9 @@ def display_metadata(
     """Build the per-slot display record and verify every token.
 
     ``directive_specs`` stores the full token-producing directive sequence
-    (for example ``%d%%``).  ``string.format`` only receives the directive part
-    (``%d``); the literal suffix is recorded for readers but is not expected in
-    the span token.
+    (for example ``%d%%``).  The span token covers the directive output only, so
+    verification appends the literal suffix taken from the recorded format
+    string before comparing it with ``lua_format(spec, arg)``.
     """
     tokens: dict[str, Any] = {}
     rounding: dict[str, str] = {}
@@ -313,9 +349,20 @@ def display_metadata(
         rounding[context_id] = classify_format_rounding(
             format_spec, entry.get("arg_value"), token
         )
-        expected = lua_format(format_spec, entry.get("arg_value"))
-        if token is not None and expected is not None and expected != str(token):
-            mismatches[context_id] = {"expected": expected, "token": token}
+        # Verify the whole emitted token, not just the directive: ``%%`` is a
+        # literal percent, so a wrong literal suffix must fail verification.
+        expected = lua_format(spec, entry.get("arg_value"))
+        if token is not None and expected is not None:
+            try:
+                arg_index = int(entry.get("arg_index") or 1)
+            except (TypeError, ValueError):
+                arg_index = 1
+            literal = _format_literal_suffix(entry, arg_index)
+            if literal is None:
+                literal = _spec_literal_suffix(spec)
+            actual = str(token) + literal
+            if expected != actual:
+                mismatches[context_id] = {"expected": expected, "token": actual}
     unique_rounding = sorted(set(rounding.values()))
     summary = unique_rounding[0] if len(unique_rounding) == 1 else list(unique_rounding)
     unique_specs = {spec for spec in specs.values() if spec is not None}
@@ -451,13 +498,17 @@ def _format_slot_entries(context_maps: Sequence[Mapping[str, Any]]) -> dict[tupl
     return entries
 
 
-def _resource_dependencies(entries: Sequence[Mapping[str, Any]]) -> list[str]:
+def _resource_dependencies(
+    entries: Sequence[Mapping[str, Any]],
+) -> tuple[list[str], dict[str, str]]:
     """Name resources whose targeted low/high contexts move this slot.
 
-    The dependency evidence comes from observation-only accessor reads plus the
-    targeted context names emitted by ``build_targeted_contexts``.  A resource
-    that was read but whose axis is not present, or whose low/high values do not
-    change the argument, is not claimed.
+    A dependency claim is an arg-value delta between two targeted contexts, not
+    proof that the slot's call path reads the resource.  Label the evidence:
+    ``observed_read`` means an observation-only accessor was recorded in the
+    context, while ``arg_delta`` means only the low/high argument movement
+    supports the claim.  A resource whose axis is not present, or whose low/high
+    values do not change the argument, is not claimed.
     """
     observed: set[str] = set()
     for entry in entries:
@@ -465,22 +516,27 @@ def _resource_dependencies(entries: Sequence[Mapping[str, Any]]) -> list[str]:
             resource = RESOURCE_ACCESSORS.get(str(observation.get("fn")))
             if resource:
                 observed.add(resource)
+    by_resource: dict[str, dict[str, Mapping[str, Any]]] = {}
+    for entry in entries:
+        context_id = str(entry.get("context_id"))
+        if ":resource-" not in context_id:
+            continue
+        tail = context_id.rsplit(":resource-", 1)[1]
+        for suffix in ("-low", "-high"):
+            if tail.endswith(suffix):
+                by_resource.setdefault(tail[: -len(suffix)], {})[suffix[1:]] = entry
+                break
     dependencies: list[str] = []
-    for resource in sorted(observed):
-        low = high = None
-        low_suffix = f":resource-{resource}-low"
-        high_suffix = f":resource-{resource}-high"
-        for entry in entries:
-            context_id = str(entry.get("context_id"))
-            if context_id.endswith(low_suffix):
-                low = entry
-            elif context_id.endswith(high_suffix):
-                high = entry
+    evidence: dict[str, str] = {}
+    for resource in sorted(by_resource):
+        low = by_resource[resource].get("low")
+        high = by_resource[resource].get("high")
         if low is None or high is None:
             continue
         if canonical_dumps(low.get("arg_value")) != canonical_dumps(high.get("arg_value")):
             dependencies.append(resource)
-    return dependencies
+            evidence[resource] = "observed_read" if resource in observed else "arg_delta"
+    return dependencies, evidence
 
 
 def _call_result(call: Mapping[str, Any]) -> Any:
@@ -706,6 +762,7 @@ def classify_slots(talent_id: str, contexts: Sequence[Mapping[str, Any]]) -> lis
         display = display_metadata(entries, directive_specs)
         numeric = all(_is_number(entry["arg_value"]) for entry in entries)
         slot = _numeric_slot(entries, context_ids, display) if numeric else _text_slot(entries, context_ids, display)
+        depends_on, depends_on_evidence = _resource_dependencies(entries)
         slot.update(
             {
                 "slot_id": f"{talent_id}:{ordinal - 1}",
@@ -713,7 +770,8 @@ def classify_slots(talent_id: str, contexts: Sequence[Mapping[str, Any]]) -> lis
                 "arg_index": arg_index,
                 "format": entries[0]["format"].get("format"),
                 "caller": entries[0]["format"].get("caller"),
-                "depends_on": _resource_dependencies(entries),
+                "depends_on": depends_on,
+                "depends_on_evidence": depends_on_evidence,
             }
         )
         if display["mismatches"]:

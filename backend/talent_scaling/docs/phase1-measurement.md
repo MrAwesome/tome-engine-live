@@ -40,6 +40,7 @@ normalization.
 | matched expected-correlated (recall numerator) | 13 |
 | expected correlated | 28 |
 | actual correlated | 15 |
+| unexpected correlated slots for unresolved expectations | 0 |
 | expected slots | 35 |
 | actual slots | 35 |
 | missed expected-correlated slots | 15 |
@@ -50,7 +51,10 @@ normalization.
 | record-only parity | 309 / 309 |
 
 Attribution precision is 15 / 15 because every actual correlated slot matches
-its expected call and transform. That numerator includes the two expected
+its expected call and transform. The denominator fix that counts an actual
+correlated slot for an unresolved expectation leaves this value unchanged here:
+neither unresolved expectation was correlated, so `unexpected_correlated` is 0.
+That numerator includes the two expected
 `sampled` slots the extractor correlated, so it is larger than the recall
 numerator (13). Status precision counts only actual correlated slots whose
 expected status is also `correlated` (13 / 15). Recall is materially lower than
@@ -62,10 +66,10 @@ remaining expected-correlated slots stayed `sampled`. Token shape agrees on all
 
 The report records 2 policy disagreements and 0 wrong attributions.
 
-| talent | ordinal | expected status | expected token | expected expression | actual status | actual call | actual transform | `depends_on` |
+| talent | ordinal | expected status | expected token | expected expression | actual status | actual call | actual transform | `depends_on` (evidence) |
 | --- | ---: | --- | --- | --- | --- | --- | --- | --- |
-| `T_BLADE_SHEAR` | 2 | `sampled` | `%0.2f` | `self:combatTalentSpellDamage(t, 20, 200, getParadoxSpellpower(self, t))` | `correlated` | `combatTalentSpellDamage` ordinal 2 | `identity` | `paradox` |
-| `T_CHARGE_LEECH` | 4 | `sampled` | `%d%%` | `self:combatTalentLimit(self:getTalentLevel(t) * max(0.5, 1.5 - self:getPsi()/self:getMaxPsi()), 100, 25, 50)` | `correlated` | `combatTalentLimit` ordinal 4 | `identity` | `psi` |
+| `T_BLADE_SHEAR` | 2 | `sampled` | `%0.2f` | `self:combatTalentSpellDamage(t, 20, 200, getParadoxSpellpower(self, t))` | `correlated` | `combatTalentSpellDamage` ordinal 2 | `identity` | `paradox` (`observed_read`) |
+| `T_CHARGE_LEECH` | 4 | `sampled` | `%d%%` | `self:combatTalentLimit(self:getTalentLevel(t) * max(0.5, 1.5 - self:getPsi()/self:getMaxPsi()), 100, 25, 50)` | `correlated` | `combatTalentLimit` ordinal 4 | `identity` | `psi` (`observed_read`) |
 
 Both slots depend on a mutable resource axis that the extractor varied, so the
 extractor's `correlated` status is retained and the stricter adjudication
@@ -75,7 +79,8 @@ Warnings: 0.
 ## Unresolved expectations
 
 The 2 expectations marked `unresolved` are reported separately and excluded
-from the precision/recall denominators:
+from status/token scoring; an actual correlated slot for one would still count
+in the attribution denominator (`unexpected_correlated` here is 0):
 
 - `T_THROW_BOMB` ordinal 2: `%s`, `DamageType:get(damtype).name`; actual
   `static`, token `%s`.

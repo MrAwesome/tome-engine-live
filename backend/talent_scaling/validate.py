@@ -254,6 +254,7 @@ def _actual_block(slot: Mapping[str, Any] | None) -> dict[str, Any] | None:
         "call": slot.get("call"),
         "transform": slot.get("transform"),
         "depends_on": slot.get("depends_on") or [],
+        "depends_on_evidence": slot.get("depends_on_evidence") or {},
     }
 
 
@@ -360,6 +361,8 @@ def build_report(
     missed: list[dict[str, Any]] = []
     policy_disagreements: list[dict[str, Any]] = []
     unresolved_slots: list[dict[str, Any]] = []
+    unexpected_correlated_slots: list[dict[str, Any]] = []
+    unexpected_correlated = 0
     status_checked = 0
     status_matched = 0
     status_mismatches: list[dict[str, Any]] = []
@@ -423,6 +426,30 @@ def build_report(
                         "actual": _actual_block(actual),
                     }
                 )
+                # An unresolved expectation is excluded from status/token
+                # scoring, but an actual correlated slot still belongs in the
+                # attribution denominator; otherwise it silently inflates
+                # precision by being neither matched nor mismatched.
+                if actual is not None and str(actual.get("status") or "") == "correlated":
+                    actual_correlated += 1
+                    unexpected_correlated += 1
+                    unexpected_correlated_slots.append(
+                        {
+                            "talent_id": talent_id,
+                            "ordinal": ordinal,
+                            "expected": _expected_block(expected),
+                            "actual": _actual_block(actual),
+                        }
+                    )
+                    wrong.append(
+                        {
+                            "talent_id": talent_id,
+                            "ordinal": ordinal,
+                            "expected": _expected_block(expected),
+                            "actual": _actual_block(actual),
+                            "reason": "unexpected_correlated",
+                        }
+                    )
                 continue
 
             expected_status = None
@@ -581,9 +608,10 @@ def build_report(
                     )
 
     # Artifact-only talents are not silently dropped from the report.  Their
-    # correlated slots are unmatched attribution against this fixture.
-    for record in records:
-        talent_id = str(record.get("talent_id"))
+    # correlated slots are unmatched attribution against this fixture.  Iterate
+    # the deduped map so duplicate artifact records for the same talent count
+    # once; the duplicate warning above names the ignored record.
+    for talent_id, record in record_by_talent.items():
         if talent_id in fixture_by_talent:
             continue
         warnings.append(
@@ -644,6 +672,7 @@ def build_report(
             "policy_disagreements": len(policy_disagreements),
             "missed_correlated": len(missed),
             "unresolved": len(unresolved_slots),
+            "unexpected_correlated": unexpected_correlated,
             "status_checked": status_checked,
             "status_matched": status_matched,
             "status_correlated_matched": status_correlated_matched,
@@ -688,6 +717,10 @@ def build_report(
             "count": len(unresolved_slots),
             "slots": unresolved_slots,
         },
+        "unexpected_correlated": {
+            "count": unexpected_correlated,
+            "slots": unexpected_correlated_slots,
+        },
         "warnings": warnings,
         "talents": talent_slots,
         "parity": parity,
@@ -695,6 +728,7 @@ def build_report(
             "adjudication expectations are independent of extractor code and output",
             "slots are matched by per-talent ordinal; missing artifact slots are recall misses",
             "tokens compare normalized printf directives; unresolved/%s expectations are reported separately",
+            "actual correlated slots for unresolved expectations are counted as unexpected_correlated and stay in the attribution denominator",
             "attribution compares call.fn and supported transforms against expected_expression/expected_transform",
             "attribution_precision = matched attribution / actual correlated",
             "status_precision = actual correlated slots whose expected status is correlated / actual correlated",

@@ -298,6 +298,32 @@ class ResourceDependencyTests(unittest.TestCase):
         ]
         slots = record.classify_slots("T_X", contexts)
         self.assertEqual(slots[0]["depends_on"], ["psi"])
+        self.assertEqual(slots[0]["depends_on_evidence"], {"psi": "observed_read"})
+
+    def test_arg_delta_resource_axis_is_labelled_without_an_observed_read(self):
+        contexts = [
+            _context(
+                "baseline",
+                [_call("combatTalentScale", 1, 10.0)],
+                [10.0],
+                ["10"],
+            ),
+            _context(
+                "T_X:resource-psi-low",
+                [_call("combatTalentScale", 1, 4.0)],
+                [4.0],
+                ["4"],
+            ),
+            _context(
+                "T_X:resource-psi-high",
+                [_call("combatTalentScale", 1, 18.0)],
+                [18.0],
+                ["18"],
+            ),
+        ]
+        slots = record.classify_slots("T_X", contexts)
+        self.assertEqual(slots[0]["depends_on"], ["psi"])
+        self.assertEqual(slots[0]["depends_on_evidence"], {"psi": "arg_delta"})
 
     def test_observed_resource_axis_is_not_claimed_when_values_are_flat(self):
         contexts = [
@@ -325,6 +351,7 @@ class ResourceDependencyTests(unittest.TestCase):
         ]
         slots = record.classify_slots("T_X", contexts)
         self.assertEqual(slots[0]["depends_on"], [])
+        self.assertEqual(slots[0]["depends_on_evidence"], {})
 
 
 class ParityTests(unittest.TestCase):
@@ -798,12 +825,24 @@ class Phase1ValidationTests(unittest.TestCase):
                             )
                         ],
                     },
+                    {
+                        "talent_id": "T_Y",
+                        "slots": [
+                            self._slot(
+                                1,
+                                "correlated",
+                                call={"fn": "combatTalentScale", "ordinal": 1},
+                                transform=["identity"],
+                            )
+                        ],
+                    },
                 ],
             )
             report = validate.build_report(artifacts_dir=artifact, adjudication=fixture)
-        codes = {warning["code"] for warning in report["warnings"]}
+        codes = [warning["code"] for warning in report["warnings"]]
         self.assertIn("duplicate_actual_ordinal", codes)
         self.assertIn("artifact_talent_absent_from_fixture", codes)
+        self.assertIn("duplicate_artifact_talent", codes)
         self.assertEqual(report["counts"]["actual_correlated"], 2)
         self.assertEqual(len(report["wrong_attributions"]), 1)
         self.assertEqual(report["wrong_attributions"][0]["reason"], "talent_absent_from_fixture")
@@ -859,7 +898,7 @@ class Phase1ValidationTests(unittest.TestCase):
         self.assertEqual(report["token_agreement"]["matched"], 1)
         self.assertEqual(validate.normalize_token("%0.1f"), validate.normalize_token("%.1f"))
 
-    def test_unresolved_expectations_are_excluded_from_denominators(self):
+    def test_unresolved_expectations_stay_out_of_status_checks_but_count_when_correlated(self):
         fixture = self._fixture(
             [
                 {"ordinal": 1, "expected_status": "correlated", "expected_token": "%d"},
@@ -880,14 +919,19 @@ class Phase1ValidationTests(unittest.TestCase):
                 ],
             )
             report = validate.build_report(artifacts_dir=artifact, adjudication=fixture)
-        self.assertEqual(report["counts"]["actual_correlated"], 1)
+        self.assertEqual(report["counts"]["actual_correlated"], 2)
         self.assertEqual(report["counts"]["expected_correlated"], 1)
-        self.assertEqual(report["precision"], 1.0)
+        self.assertEqual(report["counts"]["unexpected_correlated"], 1)
+        self.assertEqual(report["unexpected_correlated"]["count"], 1)
+        self.assertEqual(report["precision"], 0.5)
+        self.assertEqual(report["status_precision"], 0.5)
         self.assertEqual(report["recall"], 1.0)
         self.assertEqual(report["counts"]["unresolved"], 1)
         self.assertEqual(report["unresolved"]["count"], 1)
         self.assertEqual(report["status_agreement"]["checked"], 1)
         self.assertEqual(report["token_agreement"]["checked"], 1)
+        self.assertEqual(len(report["wrong_attributions"]), 1)
+        self.assertEqual(report["wrong_attributions"][0]["reason"], "unexpected_correlated")
 
     def test_report_output_is_json_safe(self):
         fixture = self._fixture(
@@ -1078,6 +1122,24 @@ class DisplayFormattingTests(unittest.TestCase):
             {"a": "%s"},
         )
         self.assertTrue(display["verified"], display)
+
+    def test_display_spec_literal_must_match_the_format_context(self):
+        missing_percent = {
+            "context_id": "a",
+            "arg_index": 1,
+            "arg_value": 12.0,
+            "span": {"token": "12"},
+            "format": {"format": "value %d", "ordinal": 1},
+        }
+        display = record.display_metadata([missing_percent], {"a": "%d%%"})
+        self.assertFalse(display["verified"], display)
+        self.assertIn("a", display["mismatches"])
+
+        unexpected_percent = dict(missing_percent)
+        unexpected_percent["format"] = {"format": "value %d%%", "ordinal": 1}
+        display = record.display_metadata([unexpected_percent], {"a": "%d"})
+        self.assertFalse(display["verified"], display)
+        self.assertIn("a", display["mismatches"])
 
     def test_token_mismatch_marks_slot_sampled(self):
         contexts = [
