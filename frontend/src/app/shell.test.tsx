@@ -149,15 +149,15 @@ describe("character dropdown", () => {
 
     fireEvent.click(screen.getByRole("button", { name: /^Character:/ }));
     const openPresets = screen.getByRole("group", { name: "Presets" });
-    fireEvent.click(within(openPresets).getByRole("button", { name: "Late preset" }));
+    fireEvent.click(within(openPresets).getByRole("button", { name: "Late Game" }));
 
     fireEvent.click(screen.getByRole("button", { name: /^Character:/ }));
     const presets = screen.getByRole("group", { name: "Presets" });
-    expect(within(presets).getByRole("button", { name: "Late preset" })).toHaveAttribute(
+    expect(within(presets).getByRole("button", { name: "Late Game" })).toHaveAttribute(
       "aria-pressed",
       "true",
     );
-    expect(within(presets).getByRole("button", { name: "Early preset" })).toHaveAttribute(
+    expect(within(presets).getByRole("button", { name: "Early Game" })).toHaveAttribute(
       "aria-pressed",
       "false",
     );
@@ -176,9 +176,9 @@ describe("character dropdown", () => {
       screen.queryByRole("button", { name: "Reset to preset" }),
     ).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "Actions for Early preset" }));
+    fireEvent.click(screen.getByRole("button", { name: "Actions for Early Game" }));
 
-    const actions = screen.getByRole("group", { name: "Actions for Early preset" });
+    const actions = screen.getByRole("group", { name: "Actions for Early Game" });
     expect(within(actions).getByRole("button", { name: "Reset to preset" })).toBeEnabled();
     expect(within(actions).getByRole("button", { name: "Reset to saved" })).toBeDisabled();
     expect(within(actions).getByRole("button", { name: "Reset to vault" })).toBeDisabled();
