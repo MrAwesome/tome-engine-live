@@ -14,6 +14,7 @@ if not string.tformat then string.tformat = string.format end
 
 local format_record = require 'format_record'
 local trace = require 'trace'
+local probe = require 'probe'
 
 local passed, failed = 0, 0
 local function test(name, fn)
@@ -215,6 +216,73 @@ test('trace.scalarize turns talent tables into ids', function()
     eq(trace.scalarize({ id = 'T_FLAME', name = 'Flame' }), 'T_FLAME')
     eq(trace.scalarize({ name = 'fire' }), 'fire')
     eq(trace.scalarize(3.5), 3.5)
+end)
+
+test('sorted_pairs orders number, string, and boolean keys deterministically', function()
+    local source = {
+        [10] = 'ten',
+        [2] = 'two',
+        [true] = 'yes',
+        [false] = 'no',
+        zebra = 'z',
+        alpha = 'a',
+    }
+    local first = {}
+    for key, value in probe.sorted_pairs(source) do
+        first[#first + 1] = tostring(key) .. '=' .. value
+    end
+    local second = {}
+    for key, value in probe.sorted_pairs(source) do
+        second[#second + 1] = tostring(key) .. '=' .. value
+    end
+    local expected = '2=two,10=ten,alpha=a,zebra=z,false=no,true=yes'
+    eq(table.concat(first, ','), expected)
+    eq(table.concat(second, ','), expected)
+end)
+
+test('sorted_pairs covers both boolean keys in false-then-true order', function()
+    local seen = {}
+    for key in probe.sorted_pairs({ [true] = 1, [false] = 0 }) do
+        seen[#seen + 1] = key
+    end
+    eq(#seen, 2)
+    eq(seen[1], false)
+    eq(seen[2], true)
+end)
+
+test('with_sorted_pairs restores global pairs after a successful render', function()
+    local original = pairs
+    local inside
+    local first, second = probe.with_sorted_pairs(true, function()
+        inside = pairs
+        return 'record', 'plain'
+    end)
+    eq(inside, probe.sorted_pairs)
+    eq(pairs, original)
+    eq(first, 'record')
+    eq(second, 'plain')
+end)
+
+test('with_sorted_pairs restores global pairs after a failing render', function()
+    local original = pairs
+    local inside
+    local ok, err = pcall(function()
+        probe.with_sorted_pairs(true, function()
+            inside = pairs
+            error('render failed')
+        end)
+    end)
+    eq(ok, false)
+    truthy(tostring(err):find('render failed', 1, true), 'error propagated')
+    eq(inside, probe.sorted_pairs)
+    eq(pairs, original)
+end)
+
+test('with_sorted_pairs leaves the global untouched when disabled', function()
+    local original = pairs
+    local inside = probe.with_sorted_pairs(false, function() return pairs end)
+    eq(inside, original)
+    eq(pairs, original)
 end)
 
 print(('trace_spec: %d passed, %d failed'):format(passed, failed))

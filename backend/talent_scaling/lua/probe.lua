@@ -4,6 +4,69 @@
 -- stdin/stdout.  All engine chatter is redirected to stderr so stdout stays a
 -- protocol-only channel.
 
+-- The file is also loadable as a module by the standalone spec.  When
+-- required, TOME_BACKEND is intentionally absent; return the pure helpers
+-- without touching the engine.  Direct execution still requires the backend.
+local module_name = ...
+
+-- Keep the unpatched iterator so a request-scoped swap can always be undone.
+local original_pairs = pairs
+
+-- Keys have no natural order across types, so rank them by type and then by
+-- value.  Tables, functions, and userdata have no stable order; tostring()
+-- keeps the comparator consistent within a single process.
+local key_type_rank = { number = 1, string = 2, boolean = 3 }
+local function compare_keys(a, b)
+    local ta, tb = type(a), type(b)
+    if ta ~= tb then
+        local ra, rb = key_type_rank[ta] or 4, key_type_rank[tb] or 4
+        if ra ~= rb then return ra < rb end
+        return ta < tb
+    end
+    if ta == 'number' or ta == 'string' then return a < b end
+    if ta == 'boolean' then return (not a) and b end
+    return tostring(a) < tostring(b)
+end
+
+-- Replacement for pairs() that iterates keys in a deterministic order.
+--
+-- LuaJIT randomizes its string hash seed per process, so plain pairs() can
+-- return keys in a different order on every run.  Use this when generating
+-- output that should have stable ordering and diffs.
+local function sorted_pairs(t)
+    local keys = {}
+    for k in next, t do keys[#keys + 1] = k end
+    table.sort(keys, compare_keys)
+    local i = 0
+    return function()
+        i = i + 1
+        local k = keys[i]
+        if k ~= nil then return k, t[k] end
+    end
+end
+
+-- Run fn with the global pairs() replaced by sorted_pairs().  The original is
+-- restored on both success and error so a failing render cannot leak the patch
+-- into later requests.  ``enabled`` is false for the default, unsorted mode.
+local function with_sorted_pairs(enabled, fn)
+    if not enabled then return fn() end
+    local saved = _G.pairs
+    _G.pairs = sorted_pairs
+    local results = { pcall(fn) }
+    _G.pairs = saved
+    if not results[1] then error(results[2], 0) end
+    return unpack(results, 2)
+end
+
+local M = {
+    sorted_pairs = sorted_pairs,
+    with_sorted_pairs = with_sorted_pairs,
+}
+
+if module_name then
+    return M
+end
+
 local function stderr(...)
     local parts = {}
     for i = 1, select('#', ...) do parts[#parts + 1] = tostring(select(i, ...)) end
@@ -252,14 +315,17 @@ local function handle_extract(req)
         talent_id = tid,
         contexts = {},
     }
+    local deterministic_pairs = req.deterministic_pairs == true
     for _, context in ipairs(contexts) do
         local record_opts = context_opts(context, context.record_key)
         local plain_opts = context_opts(context, context.plain_key)
         local restore = apply_referenced_talents(context)
         local ok, record, plain = pcall(function()
-            local recorded = render_recorded(tid, record_opts)
-            local rendered_plain = render_plain(tid, plain_opts)
-            return recorded, rendered_plain
+            return with_sorted_pairs(deterministic_pairs, function()
+                local recorded = render_recorded(tid, record_opts)
+                local rendered_plain = render_plain(tid, plain_opts)
+                return recorded, rendered_plain
+            end)
         end)
         restore()
         if not ok then

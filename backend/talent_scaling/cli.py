@@ -719,6 +719,7 @@ def _extract_all_with_probe(
     command: str,
     luajit: str,
     started: float,
+    deterministic_pairs: bool = False,
     stderr: Any = None,
 ) -> dict[str, Any]:
     """Render the full candidate set while writing append-only artifacts."""
@@ -761,6 +762,7 @@ def _extract_all_with_probe(
         "excluded_talents": EXCLUDED_TALENTS,
         "context_grid": grid,
         "context_ids": [str(context.get("context_id")) for context in contexts],
+        "determinism": {"sorted_pairs": bool(deterministic_pairs)},
         "enumerate": enumerate_summary,
         "files": {
             "coverage": "coverage.jsonl",
@@ -848,7 +850,11 @@ def _extract_all_with_probe(
                 )
             else:
                 try:
-                    response = probe.extract(talent_id, contexts)
+                    response = probe.extract(
+                        talent_id,
+                        contexts,
+                        deterministic_pairs=deterministic_pairs,
+                    )
                     pass_one = list(response.get("contexts") or [])
                     combined = list(pass_one)
                     targeted: list[dict[str, Any]] = []
@@ -868,7 +874,11 @@ def _extract_all_with_probe(
                                 run_id=f"{run_id}:{talent_id}",
                             )
                             try:
-                                targeted_response = probe.extract(talent_id, targeted)
+                                targeted_response = probe.extract(
+                                    talent_id,
+                                    targeted,
+                                    deterministic_pairs=deterministic_pairs,
+                                )
                                 combined.extend(targeted_response.get("contexts") or [])
                             except probe_module.ProbeError:
                                 targeted = []
@@ -1068,6 +1078,7 @@ def run_extract_all(
     grid: str = DEFAULT_GRID,
     limit: int | None = None,
     detail: str = "summary",
+    deterministic_pairs: bool = False,
 ) -> dict[str, Any]:
     """Render every visible candidate with streaming output."""
     started = time.perf_counter()
@@ -1100,6 +1111,7 @@ def run_extract_all(
                 grid=grid,
                 detail=detail,
                 limit=limit,
+                deterministic_pairs=deterministic_pairs,
                 command=command,
                 luajit=luajit,
                 started=started,
@@ -1119,6 +1131,7 @@ def run_extract(
     request_timeout: float,
     command: str,
     grid: str = DEFAULT_GRID,
+    deterministic_pairs: bool = False,
 ) -> dict[str, Any]:
     started = time.perf_counter()
     selected = []
@@ -1159,7 +1172,11 @@ def run_extract(
             for talent_id in selected:
                 meta = meta_by_id.get(talent_id) or {}
                 try:
-                    response = probe.extract(talent_id, contexts)
+                    response = probe.extract(
+                        talent_id,
+                        contexts,
+                        deterministic_pairs=deterministic_pairs,
+                    )
                 except probe_module.ProbeError as exc:
                     response = {
                         "ok": False,
@@ -1193,7 +1210,11 @@ def run_extract(
                             run_id=f"{run_id}:{talent_id}",
                         )
                         try:
-                            targeted_response = probe.extract(talent_id, targeted)
+                            targeted_response = probe.extract(
+                                talent_id,
+                                targeted,
+                                deterministic_pairs=deterministic_pairs,
+                            )
                             combined.extend(targeted_response.get("contexts") or [])
                         except probe_module.ProbeError:
                             targeted = []
@@ -1233,6 +1254,7 @@ def run_extract(
         "excluded_talents": EXCLUDED_TALENTS,
         "context_grid": grid,
         "context_ids": [context["context_id"] for context in contexts],
+        "determinism": {"sorted_pairs": bool(deterministic_pairs)},
     }
     if adjudication is not None:
         manifest_base["adjudication"] = record_module.adjudication_metrics(
@@ -1306,6 +1328,11 @@ def build_parser() -> argparse.ArgumentParser:
         choices=("summary", "full"),
         default=None,
         help="with --all, summary drops per-context evidence (default: summary)",
+    )
+    extract.add_argument(
+        "--deterministic-pairs",
+        action="store_true",
+        help="sort pairs() iteration during rendering (opt-in; stabilizes tinker lists)",
     )
     extract.add_argument("--luajit", default=os.environ.get("LUAJIT", "luajit"))
     extract.add_argument("--startup-timeout", type=float, default=180.0)
@@ -1419,6 +1446,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             grid=args.contexts,
             limit=args.limit,
             detail=args.detail or "summary",
+            deterministic_pairs=args.deterministic_pairs,
         )
     else:
         talents = args.talent or PROTOTYPE_TALENTS
@@ -1431,6 +1459,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             request_timeout=args.request_timeout,
             command=command,
             grid=args.contexts,
+            deterministic_pairs=args.deterministic_pairs,
         )
 
     counts = manifest["counts"]

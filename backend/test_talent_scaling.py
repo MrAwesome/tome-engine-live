@@ -1357,6 +1357,31 @@ class ContextArtifactTests(unittest.TestCase):
 
 
 class ProbeProtocolTests(unittest.TestCase):
+    def test_extract_sends_deterministic_pairs_field(self):
+        instance = probe.LuaProbe(
+            runtime_dir=Path("/nonexistent"),
+            version="1.7.6",
+            backend_lua_dir=Path("/nonexistent"),
+            scaling_lua_dir=Path("/nonexistent"),
+        )
+        seen = {}
+
+        def fake_request(op, **fields):
+            seen["op"] = op
+            seen.update(fields)
+            return {}
+
+        instance.request = fake_request
+        instance.extract("T_X", [{"context_id": "baseline"}], deterministic_pairs=True)
+        self.assertEqual(seen["op"], "extract")
+        self.assertEqual(seen["talent"], "T_X")
+        self.assertEqual(seen["contexts"], [{"context_id": "baseline"}])
+        self.assertIs(seen["deterministic_pairs"], True)
+
+        seen.clear()
+        instance.extract("T_X", [])
+        self.assertIs(seen["deterministic_pairs"], False)
+
     def test_startup_failure_reaps_child(self):
         with tempfile.TemporaryDirectory(prefix="ts-probe-") as tmp:
             root = Path(tmp)
@@ -1613,6 +1638,7 @@ class _FakeProbe:
     def __init__(self, *, fail_on=None, crash_on=None):
         self.fail_on = fail_on
         self.crash_on = crash_on
+        self.extract_calls = []
 
     def enumerate_talents(self):
         return {
@@ -1625,7 +1651,8 @@ class _FakeProbe:
             ],
         }
 
-    def extract(self, talent, contexts):
+    def extract(self, talent, contexts, *, deterministic_pairs=False):
+        self.extract_calls.append((talent, deterministic_pairs))
         if talent == self.crash_on:
             raise KeyboardInterrupt("simulated interruption")
         if talent == self.fail_on:
@@ -1652,7 +1679,7 @@ class _FakeProbe:
 
 
 class FullIndexStreamingTests(unittest.TestCase):
-    def _run(self, out, probe):
+    def _run(self, out, probe, *, deterministic_pairs=False):
         return cli._extract_all_with_probe(
             probe=probe,
             hello={"engine": {"talent_count": 3}},
@@ -1666,6 +1693,7 @@ class FullIndexStreamingTests(unittest.TestCase):
             command="test",
             luajit="luajit",
             started=time.perf_counter(),
+            deterministic_pairs=deterministic_pairs,
             stderr=io.StringIO(),
         )
 
@@ -1705,6 +1733,30 @@ class FullIndexStreamingTests(unittest.TestCase):
             )
             self.assertEqual(manifest["enumerate"]["total"], 3)
             self.assertEqual(manifest["enumerate"]["not_visible_by_reason"], {"hidden": 1})
+
+    def test_deterministic_pairs_flag_is_recorded_and_sent(self):
+        with tempfile.TemporaryDirectory(prefix="ts-full-index-det-") as tmp:
+            out = Path(tmp)
+            fake = _FakeProbe()
+            manifest = self._run(out, fake, deterministic_pairs=True)
+            self.assertEqual(manifest["determinism"], {"sorted_pairs": True})
+            self.assertTrue(fake.extract_calls)
+            self.assertTrue(
+                all(flag for _, flag in fake.extract_calls),
+                fake.extract_calls,
+            )
+            self.assertEqual(
+                {talent for talent, _ in fake.extract_calls},
+                {"T_A", "T_B"},
+            )
+
+        with tempfile.TemporaryDirectory(prefix="ts-full-index-det-off-") as tmp:
+            out = Path(tmp)
+            fake = _FakeProbe()
+            manifest = self._run(out, fake)
+            self.assertEqual(manifest["determinism"], {"sorted_pairs": False})
+            self.assertTrue(fake.extract_calls)
+            self.assertFalse(any(flag for _, flag in fake.extract_calls))
 
     def test_single_failure_does_not_abort_and_records_error(self):
         with tempfile.TemporaryDirectory(prefix="ts-full-index-fail-") as tmp:
