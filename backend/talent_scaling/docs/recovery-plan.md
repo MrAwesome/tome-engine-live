@@ -353,6 +353,26 @@ Implementation notes that future increments must preserve:
 - The player-level and stress contexts are load-bearing: removing them would
   re-promote level-scaled factors (1.65x) and would let clamps look like scales.
 
+### Constant additive offsets (measured)
+
+`record.py` now accepts a second measured outer arithmetic: `offset:<n>`,
+applied as `value + n` and spelled with the same rational form as `scale:`
+(`offset:8`, `offset:-2`, `offset:1/2`). It is promoted only when exactly one
+recorded call has the same `arg_value - result` in every context (within
+`EPSILON`); scale is attempted first, so a call with a constant ratio keeps
+`scale:`. Two calls sharing one offset stay `transform_unsupported` with the
+call unnamed. `validate.py` maps fixture chains such as `+8`, `- 2`, and
+`+ 0.5` onto these names.
+
+Diagnosis of the 38 sampled slots whose displayed value already equals a
+recorded call/observation result in every context: offsets promoted none of
+them. The dominant cause (22) is an integer-valued observation result where
+`identity`, `floor`, `ceil`, and `round` all fit, so the candidate set is not
+unique; the rest are six slots with no single call surviving per-context
+dedupe/intersection, four `ambiguous_span`, four `context_variant`, one
+`ambiguous_call`, and one `ambiguous_transform`. None is an additive-offset
+gap, so their behaviour is unchanged.
+
 ### Increment 3 delivered: observation frames (measured)
 
 Increment 3 was implemented as a two-part change: the trace harness now records

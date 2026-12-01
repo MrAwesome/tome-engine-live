@@ -53,36 +53,28 @@ TRANSFORMS = {
 
 
 SCALE_TRANSFORM_PREFIX = "scale:"
+OFFSET_TRANSFORM_PREFIX = "offset:"
 
 
-def _scale_spelling(factor: float) -> str:
-    """Spell the factor as a fraction when it is one, else as 12 digits.
+def _rational_spelling(value: float) -> str:
+    """Spell a measured number as a fraction when it is one, else as 12 digits.
 
     Measured factors are ratios of engine expressions such as ``damage/12`` or
     ``* 1.5``.  Naming them ``1/12`` keeps the annotation readable and exact;
     anything that is not a small rational keeps its measured decimal.
     """
     for denominator in range(1, 65):
-        numerator = round(factor * denominator)
+        numerator = round(value * denominator)
         if numerator == 0:
             continue
-        if abs(factor - numerator / denominator) <= 1e-12 * max(1.0, abs(factor)):
+        if abs(value - numerator / denominator) <= 1e-12 * max(1.0, abs(value)):
             if denominator == 1:
                 return str(numerator)
             return f"{numerator}/{denominator}"
-    return f"{factor:.12g}"
+    return f"{value:.12g}"
 
 
-def scale_transform_name(factor: float) -> str:
-    """Name a measured outer scale exactly enough to rebuild the value."""
-    return f"{SCALE_TRANSFORM_PREFIX}{_scale_spelling(factor)}"
-
-
-def scale_factor(name: str) -> float | None:
-    """Return the factor encoded in a ``scale:`` transform name."""
-    if not name.startswith(SCALE_TRANSFORM_PREFIX):
-        return None
-    spelling = name[len(SCALE_TRANSFORM_PREFIX) :]
+def _parse_rational(spelling: str) -> float | None:
     try:
         if "/" in spelling:
             numerator, denominator = spelling.split("/", 1)
@@ -95,10 +87,37 @@ def scale_factor(name: str) -> float | None:
         return None
 
 
+def scale_transform_name(factor: float) -> str:
+    """Name a measured outer scale exactly enough to rebuild the value."""
+    return f"{SCALE_TRANSFORM_PREFIX}{_rational_spelling(factor)}"
+
+
+def scale_factor(name: str) -> float | None:
+    """Return the factor encoded in a ``scale:`` transform name."""
+    if not name.startswith(SCALE_TRANSFORM_PREFIX):
+        return None
+    return _parse_rational(name[len(SCALE_TRANSFORM_PREFIX) :])
+
+
+def offset_transform_name(offset: float) -> str:
+    """Name a measured constant additive offset exactly."""
+    return f"{OFFSET_TRANSFORM_PREFIX}{_rational_spelling(offset)}"
+
+
+def offset_value(name: str) -> float | None:
+    """Return the offset encoded in an ``offset:`` transform name."""
+    if not name.startswith(OFFSET_TRANSFORM_PREFIX):
+        return None
+    return _parse_rational(name[len(OFFSET_TRANSFORM_PREFIX) :])
+
+
 def apply_transform(name: str, value: float) -> float:
     factor = scale_factor(name)
     if factor is not None:
         return value * factor
+    offset = offset_value(name)
+    if offset is not None:
+        return value + offset
     return TRANSFORMS[name](value)
 
 
@@ -688,6 +707,31 @@ def _constant_ratio_calls(entries: Sequence[Mapping[str, Any]]) -> list[tuple[st
     return sorted(constant)
 
 
+def _constant_offset_calls(
+    entries: Sequence[Mapping[str, Any]],
+) -> list[tuple[str, int, float]]:
+    """Return calls whose arg minus result is constant across all entries."""
+    by_key: dict[tuple[str, int], list[float]] = {}
+    for entry in entries:
+        arg = entry["arg_value"]
+        if not _is_number(arg):
+            continue
+        for call in entry["calls"]:
+            result = _call_result(call)
+            if not _is_number(result):
+                continue
+            key = (str(call.get("fn")), int(call.get("ordinal", 0)))
+            by_key.setdefault(key, []).append(float(arg) - float(result))
+    constant = []
+    for key, offsets in by_key.items():
+        if len(offsets) != len(entries):
+            continue
+        first = offsets[0]
+        if all(close(value, first) for value in offsets[1:]):
+            constant.append((key[0], key[1], first))
+    return sorted(constant)
+
+
 def _display_cost(display: Mapping[str, Any]) -> int:
     values = list((display.get("format_rounding") or {}).values())
     if not values:
@@ -867,7 +911,7 @@ def _numeric_slot(
         # in every context.  That is a measured outer scale, not a fit: the
         # factor is recorded verbatim so the annotation can be checked against
         # the talent source.  If a second call shared the ratio the call would
-        # be ambiguous, so that case stays sampled below.
+        # be ambiguous, and an additive offset is only tried after this.
         fn, ordinal, factor = constant_ratios[0]
         transform = scale_transform_name(factor)
         return {
@@ -881,23 +925,55 @@ def _numeric_slot(
             "transform_candidates": _candidate_rows({(fn, ordinal, transform)}, display)
             + _observation_rows(observation_common, display, evidence),
         }
-    if constant_ratios:
+
+    constant_offsets = _constant_offset_calls(entries)
+    offset_keys = {(fn, ordinal) for fn, ordinal, _offset in constant_offsets}
+    if len(offset_keys) == 1:
+        # A unique call whose difference from the displayed argument is
+        # identical in every context.  Record the measured offset verbatim, with
+        # the same constancy guards as an outer scale.
+        fn, ordinal, offset = constant_offsets[0]
+        transform = offset_transform_name(offset)
+        return {
+            **base,
+            "status": "correlated",
+            "reason_code": None,
+            "reason_detail": None,
+            "call": {"fn": fn, "ordinal": ordinal, "kind": "primitive"},
+            "transform": [transform],
+            "arg_transform": [transform],
+            "transform_candidates": _candidate_rows({(fn, ordinal, transform)}, display)
+            + _observation_rows(observation_common, display, evidence),
+        }
+
+    if constant_ratios or constant_offsets:
         if len(observation_common) == 1:
             fn, ordinal, transform = next(iter(observation_common))
             return correlated({"fn": fn, "ordinal": ordinal, "kind": "observation"}, transform)
+        pieces = []
         ratios = sorted({round(ratio, 12) for _fn, _ordinal, ratio in constant_ratios})
-        if len(ratios) == 1:
-            detail = f"constant {ratios[0]:.6g}x transform is outside the supported set"
-        else:
-            joined = ", ".join(f"{ratio:.6g}x" for ratio in ratios)
-            detail = f"constant transforms outside the supported set: {joined}"
-        # Duplicate calls can share one unsupported ratio (for example, two
+        if ratios:
+            if len(ratios) == 1:
+                pieces.append(f"constant {ratios[0]:.6g}x transform is outside the supported set")
+            else:
+                joined = ", ".join(f"{ratio:.6g}x" for ratio in ratios)
+                pieces.append(f"constant transforms outside the supported set: {joined}")
+        offsets = sorted({round(offset, 12) for _fn, _ordinal, offset in constant_offsets})
+        if offsets:
+            if len(offsets) == 1:
+                pieces.append(f"constant {offsets[0]:.6g} offset is shared by more than one call")
+            else:
+                joined = ", ".join(f"{offset:.6g}" for offset in offsets)
+                pieces.append(f"constant offsets differ or are shared: {joined}")
+        detail = "; ".join(pieces)
+        # Duplicate calls can share one unsupported transform (for example, two
         # identical damage calls in one sentence).  The blocker is the
         # transform, not call ambiguity, so keep transform_unsupported and only
         # name a call when it is unique.
         call = None
-        if len(constant_ratios) == 1:
-            fn, ordinal, _ratio = constant_ratios[0]
+        unique_candidates = constant_ratios or constant_offsets
+        if len(unique_candidates) == 1:
+            fn, ordinal, _value = unique_candidates[0]
             call = {"fn": fn, "ordinal": ordinal, "kind": "primitive"}
         return {
             **base,

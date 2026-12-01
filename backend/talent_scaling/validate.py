@@ -165,9 +165,15 @@ def _expected_transform_names(expected: Any) -> set[str]:
         elif compact in TRANSFORM_NAMES:
             names.add(compact)
         else:
+            offset = re.fullmatch(r"([+-])(\d+(?:\.\d+)?)", compact)
             multiply = re.fullmatch(r"\*(\d+(?:\.\d+)?)", compact)
             divide = re.fullmatch(r"/(\d+(?:\.\d+)?)", compact)
-            if multiply:
+            if offset:
+                magnitude = float(offset.group(2))
+                if offset.group(1) == "-":
+                    magnitude = -magnitude
+                names.add(record_module.offset_transform_name(magnitude))
+            elif multiply:
                 factor = float(multiply.group(1))
                 candidate = f"mul{int(factor)}"
                 if factor.is_integer() and candidate in TRANSFORM_NAMES:
@@ -205,7 +211,7 @@ def _policy_kind(expected: Mapping[str, Any], actual: Mapping[str, Any]) -> str:
     if isinstance(transforms, str):
         transforms = [transforms]
     reason = str(expected.get("reason_code") or "")
-    if any(str(item).startswith("scale:") for item in transforms):
+    if any(str(item).startswith(("scale:", "offset:")) for item in transforms):
         if reason in ("transform_unsupported", "no_transform_fit"):
             return "transform_vocabulary"
     if reason in ("ambiguous_call", "ambiguous_transform"):
