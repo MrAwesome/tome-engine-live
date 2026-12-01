@@ -1,0 +1,484 @@
+{
+  "talents": [
+    {
+      "category": "technique/dualweapon-attack",
+      "slots": [
+        {
+          "expected_expression": "100 * self:combatTalentWeaponDamage(t, 0.7, 1.5)",
+          "expected_status": "correlated",
+          "expected_token": "%d%%",
+          "expected_transform": [
+            "*100",
+            "%d truncation"
+          ],
+          "note": "info format at game/modules/tome/data/talents/techniques/dualweapon.lua:258; call at game/modules/tome/data/talents/techniques/dualweapon.lua:260; combatTalentWeaponDamage at game/modules/tome/class/interface/Combat.lua:1835",
+          "ordinal": 1
+        },
+        {
+          "expected_expression": "math.floor(self:combatTalentScale(t, 3, 7))",
+          "expected_status": "correlated",
+          "expected_token": "%d",
+          "expected_transform": [
+            "floor",
+            "%d truncation"
+          ],
+          "note": "getStunDuration at game/modules/tome/data/talents/techniques/dualweapon.lua:227; format arg at game/modules/tome/data/talents/techniques/dualweapon.lua:260; combatTalentScale at game/modules/tome/class/interface/Combat.lua:1544",
+          "ordinal": 2
+        },
+        {
+          "expected_expression": "100 * self:combatTalentWeaponDamage(t, 0.7, 1.5)",
+          "expected_status": "correlated",
+          "expected_token": "%d%%",
+          "expected_transform": [
+            "*100",
+            "%d truncation"
+          ],
+          "note": "same expression as slot 1; format at game/modules/tome/data/talents/techniques/dualweapon.lua:258; call at game/modules/tome/data/talents/techniques/dualweapon.lua:260",
+          "ordinal": 3
+        }
+      ],
+      "source": "game/modules/tome/data/talents/techniques/dualweapon.lua:216",
+      "talent_id": "T_DUAL_STRIKE"
+    },
+    {
+      "category": "spell/explosives",
+      "slots": [
+        {
+          "expected_expression": "self:combatTalentSpellDamage(t, 15, 150, ((ammo.alchemist_power or 0) + self:combatSpellpower()) / 2)",
+          "expected_status": "sampled",
+          "expected_token": "%0.1f",
+          "expected_transform": [
+            "* (1 + (ammo.alchemist_bomb.power or 0)/100)",
+            "damDesc(damtype)",
+            "%0.1f rounding"
+          ],
+          "note": "computeDamage at game/modules/tome/data/talents/spells/explosives.lua:44; call at game/modules/tome/data/talents/spells/explosives.lua:54; inc_dam at game/modules/tome/data/talents/spells/explosives.lua:53 and game/modules/tome/data/talents/spells/explosives.lua:55; damDesc at game/modules/tome/data/talents/spells/explosives.lua:143; no-ammo fallback at game/modules/tome/data/talents/spells/explosives.lua:141 requires equipment sample state",
+          "ordinal": 1
+        },
+        {
+          "expected_expression": "DamageType:get(damtype).name",
+          "expected_status": "unresolved",
+          "expected_token": "%s",
+          "expected_transform": [
+            "localized string"
+          ],
+          "note": "format at game/modules/tome/data/talents/spells/explosives.lua:145; lookup at game/modules/tome/data/talents/spells/explosives.lua:147; damtype enum from game/modules/tome/data/talents/spells/explosives.lua:46-51 and active infusions; no numeric expression",
+          "ordinal": 2
+        }
+      ],
+      "source": "game/modules/tome/data/talents/spells/explosives.lua:21",
+      "talent_id": "T_THROW_BOMB"
+    },
+    {
+      "category": "technique/field-control",
+      "slots": [
+        {
+          "expected_expression": "math.floor(self:combatTalentScale(t, 3, 7))",
+          "expected_status": "correlated",
+          "expected_token": "%d",
+          "expected_transform": [
+            "floor",
+            "%d truncation"
+          ],
+          "note": "getDist at game/modules/tome/data/talents/techniques/field-control.lua:88; format call at game/modules/tome/data/talents/techniques/field-control.lua:114; combatTalentScale at game/modules/tome/class/interface/Combat.lua:1544",
+          "ordinal": 1
+        }
+      ],
+      "source": "game/modules/tome/data/talents/techniques/field-control.lua:77",
+      "talent_id": "T_HEAVE"
+    },
+    {
+      "category": "technique/mobility",
+      "slots": [
+        {
+          "expected_expression": "self:combatTalentLimit(t, 10, 3.5, 7.5) / (1 + self:combatFatigue()/100)",
+          "expected_status": "correlated",
+          "expected_token": "%d",
+          "expected_transform": [
+            "/ (1 + combatFatigue()/100)",
+            "floor",
+            "%d truncation"
+          ],
+          "note": "getDist at game/modules/tome/data/talents/techniques/mobility.lua:62; combatTalentLimit at game/modules/tome/class/interface/Combat.lua:1606; combatFatigue at game/modules/tome/class/interface/Combat.lua:1872; format call at game/modules/tome/data/talents/techniques/mobility.lua:202; requires fatigue in context",
+          "ordinal": 1
+        },
+        {
+          "expected_expression": "self:combatTalentScale(t, 100, 200, \"log\") / (1 + 2*self:combatFatigue()/100)",
+          "expected_status": "correlated",
+          "expected_token": "%d%%",
+          "expected_transform": [
+            "/ (1 + 2*combatFatigue()/100)",
+            "%d truncation"
+          ],
+          "note": "getSpeed at game/modules/tome/data/talents/techniques/mobility.lua:50; log-power scale at game/modules/tome/class/interface/Combat.lua:1550; combatFatigue at game/modules/tome/class/interface/Combat.lua:1872; format call at game/modules/tome/data/talents/techniques/mobility.lua:202; requires fatigue in context",
+          "ordinal": 2
+        }
+      ],
+      "source": "game/modules/tome/data/talents/techniques/mobility.lua:41",
+      "talent_id": "T_DISENGAGE"
+    },
+    {
+      "category": "technique/shield-offense",
+      "slots": [
+        {
+          "expected_expression": "self:combatTalentWeaponDamage(t, 1, 1.7, self:getTalentLevel(self.T_SHIELD_EXPERTISE))",
+          "expected_status": "correlated",
+          "expected_token": "%d%%",
+          "expected_transform": [
+            "*100",
+            "%d truncation"
+          ],
+          "note": "format and call at game/modules/tome/data/talents/techniques/weaponshield.lua:65 and game/modules/tome/data/talents/techniques/weaponshield.lua:67; t2 is divided by 2 at game/modules/tome/class/interface/Combat.lua:1836",
+          "ordinal": 1
+        },
+        {
+          "expected_expression": "self:combatTalentWeaponDamage(t, 1.2, 2.1, self:getTalentLevel(self.T_SHIELD_EXPERTISE))",
+          "expected_status": "correlated",
+          "expected_token": "%d%%",
+          "expected_transform": [
+            "*100",
+            "%d truncation"
+          ],
+          "note": "format and call at game/modules/tome/data/talents/techniques/weaponshield.lua:65 and game/modules/tome/data/talents/techniques/weaponshield.lua:68; t2 is divided by 2 at game/modules/tome/class/interface/Combat.lua:1836",
+          "ordinal": 2
+        },
+        {
+          "expected_expression": "math.floor(self:combatTalentScale(t, 2.5, 4.5))",
+          "expected_status": "correlated",
+          "expected_token": "%d",
+          "expected_transform": [
+            "floor",
+            "%d truncation"
+          ],
+          "note": "getStunDuration at game/modules/tome/data/talents/techniques/weaponshield.lua:38; format call at game/modules/tome/data/talents/techniques/weaponshield.lua:69; combatTalentScale at game/modules/tome/class/interface/Combat.lua:1544",
+          "ordinal": 3
+        }
+      ],
+      "source": "game/modules/tome/data/talents/techniques/weaponshield.lua:25",
+      "talent_id": "T_SHIELD_PUMMEL"
+    },
+    {
+      "category": "chronomancy/blade-threading",
+      "slots": [
+        {
+          "expected_expression": "self:combatTalentWeaponDamage(t, 1, 1.5)",
+          "expected_status": "correlated",
+          "expected_token": "%d%%",
+          "expected_transform": [
+            "*100",
+            "%d truncation"
+          ],
+          "note": "getDamage at game/modules/tome/data/talents/chronomancy/blade-threading.lua:188; info multiplication at game/modules/tome/data/talents/chronomancy/blade-threading.lua:255; combatTalentWeaponDamage at game/modules/tome/class/interface/Combat.lua:1835",
+          "ordinal": 1
+        },
+        {
+          "expected_expression": "self:combatTalentSpellDamage(t, 20, 200, getParadoxSpellpower(self, t))",
+          "expected_status": "sampled",
+          "expected_token": "%0.2f",
+          "expected_transform": [
+            "damDesc(TEMPORAL)",
+            "%0.2f rounding"
+          ],
+          "note": "getShear at game/modules/tome/data/talents/chronomancy/blade-threading.lua:189; info damDesc at game/modules/tome/data/talents/chronomancy/blade-threading.lua:261; getParadoxSpellpower at game/modules/tome/data/talents/chronomancy/chronomancer.lua:173; getParadoxModifier at game/modules/tome/data/talents/chronomancy/chronomancer.lua:154; sample state must fix paradox",
+          "ordinal": 2
+        },
+        {
+          "expected_expression": "math.floor(self:combatTalentScale(t, 4.5, 6.5))",
+          "expected_status": "correlated",
+          "expected_token": "%d",
+          "expected_transform": [
+            "floor",
+            "%d truncation"
+          ],
+          "note": "radius at game/modules/tome/data/talents/chronomancy/blade-threading.lua:186; info getTalentRadius at game/modules/tome/data/talents/chronomancy/blade-threading.lua:257; dispatcher at game/engines/default/engine/interface/ActorTalents.lua:1056",
+          "ordinal": 3
+        }
+      ],
+      "source": "game/modules/tome/data/talents/chronomancy/blade-threading.lua:176",
+      "talent_id": "T_BLADE_SHEAR"
+    },
+    {
+      "category": "psionic/voracity",
+      "slots": [
+        {
+          "expected_expression": "self:combatTalentMindDamage(t, 20, 130)",
+          "expected_status": "sampled",
+          "expected_token": "%0.1f",
+          "expected_transform": [
+            "* max(0.5, 1.5 - self:getPsi()/self:getMaxPsi())",
+            "%0.1f rounding"
+          ],
+          "note": "getDam at game/modules/tome/data/talents/psionic/voracity.lua:168; default psi at game/modules/tome/data/talents/psionic/voracity.lua:169; factor at game/modules/tome/data/talents/psionic/voracity.lua:170; combatTalentMindDamage at game/modules/tome/class/interface/Combat.lua:2152; info first arg at game/modules/tome/data/talents/psionic/voracity.lua:212; sample state must fix current Psi",
+          "ordinal": 1
+        },
+        {
+          "expected_expression": "self:combatTalentMindDamage(t, 20, 130)",
+          "expected_status": "correlated",
+          "expected_token": "%0.1f",
+          "expected_transform": [
+            "* 1.5",
+            "%0.1f rounding"
+          ],
+          "note": "getDam(self, t, 0) at game/modules/tome/data/talents/psionic/voracity.lua:212; 0 is truthy, so game/modules/tome/data/talents/psionic/voracity.lua:169 uses it and game/modules/tome/data/talents/psionic/voracity.lua:170 yields 1.5; combatTalentMindDamage at game/modules/tome/class/interface/Combat.lua:2152",
+          "ordinal": 2
+        },
+        {
+          "expected_expression": "math.floor(self:combatTalentScale(t, 1, 4))",
+          "expected_status": "correlated",
+          "expected_token": "%d",
+          "expected_transform": [
+            "floor",
+            "%d truncation"
+          ],
+          "note": "radius at game/modules/tome/data/talents/psionic/voracity.lua:160; info getTalentRadius at game/modules/tome/data/talents/psionic/voracity.lua:207; dispatcher at game/engines/default/engine/interface/ActorTalents.lua:1056",
+          "ordinal": 3
+        },
+        {
+          "expected_expression": "self:combatTalentLimit(self:getTalentLevel(t) * max(0.5, 1.5 - self:getPsi()/self:getMaxPsi()), 100, 25, 50)",
+          "expected_status": "sampled",
+          "expected_token": "%d%%",
+          "expected_transform": [
+            "%d truncation"
+          ],
+          "note": "getDaze at game/modules/tome/data/talents/psionic/voracity.lua:172; factor at game/modules/tome/data/talents/psionic/voracity.lua:174; combatTalentLimit at game/modules/tome/class/interface/Combat.lua:1606; info fourth arg at game/modules/tome/data/talents/psionic/voracity.lua:212; sample state must fix current Psi",
+          "ordinal": 4
+        },
+        {
+          "expected_expression": "self:combatTalentLimit(self:getTalentLevel(t) * 1.5, 100, 25, 50)",
+          "expected_status": "correlated",
+          "expected_token": "%d%%",
+          "expected_transform": [
+            "%d truncation"
+          ],
+          "note": "getDaze(self, t, 0) at game/modules/tome/data/talents/psionic/voracity.lua:212; explicit 0 at game/modules/tome/data/talents/psionic/voracity.lua:173; combatTalentLimit at game/modules/tome/class/interface/Combat.lua:1606",
+          "ordinal": 5
+        },
+        {
+          "expected_expression": "self:combatTalentScale(t, 10, 20)",
+          "expected_status": "sampled",
+          "expected_token": "%d",
+          "expected_transform": [
+            "* max(0.5, 1.5 - self:getPsi()/self:getMaxPsi())",
+            "%d truncation"
+          ],
+          "note": "getLeech at game/modules/tome/data/talents/psionic/voracity.lua:164; factor at game/modules/tome/data/talents/psionic/voracity.lua:166; combatTalentScale at game/modules/tome/class/interface/Combat.lua:1544; info sixth arg at game/modules/tome/data/talents/psionic/voracity.lua:212; sample state must fix current Psi",
+          "ordinal": 6
+        },
+        {
+          "expected_expression": "self:combatTalentScale(t, 10, 20)",
+          "expected_status": "correlated",
+          "expected_token": "%d",
+          "expected_transform": [
+            "* 1.5",
+            "%d truncation"
+          ],
+          "note": "getLeech(self, t, 0) at game/modules/tome/data/talents/psionic/voracity.lua:212; explicit 0 at game/modules/tome/data/talents/psionic/voracity.lua:165; factor at game/modules/tome/data/talents/psionic/voracity.lua:166 yields 1.5",
+          "ordinal": 7
+        }
+      ],
+      "source": "game/modules/tome/data/talents/psionic/voracity.lua:148",
+      "talent_id": "T_CHARGE_LEECH"
+    },
+    {
+      "category": "cunning/stealth",
+      "slots": [
+        {
+          "expected_expression": "self:combatTalentScale(t, 0.15, 0.40, 0.1)",
+          "expected_status": "correlated",
+          "expected_token": "%d%%",
+          "expected_transform": [
+            "*100",
+            "%d truncation"
+          ],
+          "note": "getMultiplier at game/modules/tome/data/talents/cunning/stealth.lua:163; info multiplication at game/modules/tome/data/talents/cunning/stealth.lua:170; combatTalentScale at game/modules/tome/class/interface/Combat.lua:1544",
+          "ordinal": 1
+        },
+        {
+          "expected_expression": "(self:getTalentLevel(t) >= 3) and 4 or 3",
+          "expected_status": "correlated",
+          "expected_token": "%d",
+          "expected_transform": [
+            "none",
+            "%d truncation"
+          ],
+          "note": "getDuration level gate at game/modules/tome/data/talents/cunning/stealth.lua:164; info call at game/modules/tome/data/talents/cunning/stealth.lua:175; getTalentLevel at game/engines/default/engine/interface/ActorTalents.lua:913",
+          "ordinal": 2
+        }
+      ],
+      "source": "game/modules/tome/data/talents/cunning/stealth.lua:158",
+      "talent_id": "T_SHADOWSTRIKE"
+    },
+    {
+      "category": "chronomancy/chronomancy",
+      "slots": [
+        {
+          "expected_expression": "self:combatTalentScale(t, 0.25, 0.45, 0.6)",
+          "expected_status": "correlated",
+          "expected_token": "%d%%",
+          "expected_transform": [
+            "*100",
+            "%d truncation"
+          ],
+          "note": "getTrigger at game/modules/tome/data/talents/chronomancy/chronomancy.lua:89; info multiplication at game/modules/tome/data/talents/chronomancy/chronomancy.lua:152; scale power at game/modules/tome/class/interface/Combat.lua:1547",
+          "ordinal": 1
+        },
+        {
+          "expected_expression": "self:getTalentCooldown(t)",
+          "expected_status": "correlated",
+          "expected_token": "%d",
+          "expected_transform": [
+            "%d truncation"
+          ],
+          "note": "base cooldown 50 at game/modules/tome/data/talents/chronomancy/chronomancy.lua:88; info call at game/modules/tome/data/talents/chronomancy/chronomancy.lua:153; getTalentCooldown at game/modules/tome/class/Actor.lua:6865; context cooldown modifiers can change the value",
+          "ordinal": 2
+        },
+        {
+          "expected_expression": "self:isTalentActive(t.id) and self:getTalentFromId(self:isTalentActive(t.id).talent).name or _t\"None\"",
+          "expected_status": "unresolved",
+          "expected_token": "%s",
+          "expected_transform": [
+            "localized string"
+          ],
+          "note": "info expression at game/modules/tome/data/talents/chronomancy/chronomancy.lua:154; format at game/modules/tome/data/talents/chronomancy/chronomancy.lua:159-160; selected spell is runtime dialog state from game/modules/tome/data/talents/chronomancy/chronomancy.lua:134-139; no numeric formula",
+          "ordinal": 3
+        }
+      ],
+      "source": "game/modules/tome/data/talents/chronomancy/chronomancy.lua:81",
+      "talent_id": "T_CONTINGENCY"
+    },
+    {
+      "category": "cunning/poisons",
+      "slots": [
+        {
+          "expected_expression": "self:combatTalentLimit(t, 100, 30, 50)",
+          "expected_status": "correlated",
+          "expected_token": "%d%%",
+          "expected_transform": [
+            "%d truncation"
+          ],
+          "note": "getChance at game/modules/tome/data/talents/cunning/poisons.lua:135; info call at game/modules/tome/data/talents/cunning/poisons.lua:189; combatTalentLimit at game/modules/tome/class/interface/Combat.lua:1606",
+          "ordinal": 1
+        },
+        {
+          "expected_expression": "8 + self:combatTalentStatDamage(t, \"cun\", 10, 60) * 0.6",
+          "expected_status": "correlated",
+          "expected_token": "%d",
+          "expected_transform": [
+            "*0.6",
+            "+8",
+            "damDesc(NATURE)",
+            "%d truncation"
+          ],
+          "note": "getDamage at game/modules/tome/data/talents/cunning/poisons.lua:136; info damDesc at game/modules/tome/data/talents/cunning/poisons.lua:189; combatTalentStatDamage at game/modules/tome/class/interface/Combat.lua:2164; damDesc at game/modules/tome/data/talents.lua:100",
+          "ordinal": 2
+        },
+        {
+          "expected_expression": "math.floor(self:combatTalentScale(t, 4, 7))",
+          "expected_status": "correlated",
+          "expected_token": "%d",
+          "expected_transform": [
+            "floor",
+            "%d truncation"
+          ],
+          "note": "getDuration at game/modules/tome/data/talents/cunning/poisons.lua:134; info call at game/modules/tome/data/talents/cunning/poisons.lua:189; combatTalentScale at game/modules/tome/class/interface/Combat.lua:1544",
+          "ordinal": 3
+        },
+        {
+          "expected_expression": "(8 + self:combatTalentStatDamage(t, \"cun\", 10, 60) * 0.6) * 4",
+          "expected_status": "correlated",
+          "expected_token": "%d",
+          "expected_transform": [
+            "*0.6",
+            "+8",
+            "*4",
+            "damDesc(NATURE)",
+            "%d truncation"
+          ],
+          "note": "info computes getDamage*4 at game/modules/tome/data/talents/cunning/poisons.lua:189; damDesc at game/modules/tome/data/talents.lua:100; active poison effects at game/modules/tome/data/talents/cunning/poisons.lua:141-153 do not affect this info expression",
+          "ordinal": 4
+        }
+      ],
+      "source": "game/modules/tome/data/talents/cunning/poisons.lua:120",
+      "talent_id": "T_APPLY_POISON"
+    },
+    {
+      "category": "technique/shield-offense",
+      "slots": [
+        {
+          "expected_expression": "math.ceil(self:combatTalentScale(t, 0.15, 1.15))",
+          "expected_status": "correlated",
+          "expected_token": "%d",
+          "expected_transform": [
+            "ceil",
+            "%d truncation"
+          ],
+          "note": "getDurInc at game/modules/tome/data/talents/techniques/weaponshield.lua:79; info call at game/modules/tome/data/talents/techniques/weaponshield.lua:93; combatTalentScale at game/modules/tome/class/interface/Combat.lua:1544",
+          "ordinal": 1
+        },
+        {
+          "expected_expression": "self:combatTalentIntervalDamage(t, \"dex\", 10, 50)",
+          "expected_status": "correlated",
+          "expected_token": "%d%%",
+          "expected_transform": [
+            "*(1 - log10(dam*2)/7)",
+            "^(1/1.04)",
+            "rescaleDamage",
+            "%d truncation"
+          ],
+          "note": "getCritInc at game/modules/tome/data/talents/techniques/weaponshield.lua:82; interval-damage formula at game/modules/tome/class/interface/Combat.lua:2177-2182; info call at game/modules/tome/data/talents/techniques/weaponshield.lua:93",
+          "ordinal": 2
+        }
+      ],
+      "source": "game/modules/tome/data/talents/techniques/weaponshield.lua:74",
+      "talent_id": "T_RIPOSTE"
+    },
+    {
+      "category": "spell/explosives",
+      "slots": [
+        {
+          "expected_expression": "math.max(1, math.floor(self:combatTalentScale(t, 2, 6, 0.5, 0, 0, true)))",
+          "expected_status": "correlated",
+          "expected_token": "%d",
+          "expected_transform": [
+            "floor",
+            "max(1, .)",
+            "%d truncation"
+          ],
+          "note": "getRadius at game/modules/tome/data/talents/spells/explosives.lua:177; raw=true seventh arg at game/modules/tome/class/interface/Combat.lua:1544; info call at game/modules/tome/data/talents/spells/explosives.lua:197",
+          "ordinal": 1
+        },
+        {
+          "expected_expression": "math.log10(1) / (6 - math.min(self:getTalentLevelRaw(t), 5))",
+          "expected_status": "correlated",
+          "expected_token": "%d%%",
+          "expected_transform": [
+            "*100",
+            "%d truncation"
+          ],
+          "note": "local min = 1 at game/modules/tome/data/talents/spells/explosives.lua:186; min expression at game/modules/tome/data/talents/spells/explosives.lua:187; info min*100 at game/modules/tome/data/talents/spells/explosives.lua:197; log10(1)=0 so expected render is 0",
+          "ordinal": 2
+        },
+        {
+          "expected_expression": "math.log10((2 * self:getTalentRadius(t) + 1)^1.94) / (6 - math.min(self:getTalentLevelRaw(t), 5))",
+          "expected_status": "correlated",
+          "expected_token": "%d%%",
+          "expected_transform": [
+            "*100",
+            "%d truncation"
+          ],
+          "note": "theoretical_nb at game/modules/tome/data/talents/spells/explosives.lua:179; max expression at game/modules/tome/data/talents/spells/explosives.lua:188-189; multi-return at game/modules/tome/data/talents/spells/explosives.lua:190; destructuring at game/modules/tome/data/talents/spells/explosives.lua:194; info max*100 at game/modules/tome/data/talents/spells/explosives.lua:197",
+          "ordinal": 3
+        }
+      ],
+      "source": "game/modules/tome/data/talents/spells/explosives.lua:172",
+      "talent_id": "T_EXPLOSION_EXPERT"
+    }
+  ],
+  "totals": {
+    "correlated": 28,
+    "sampled": 5,
+    "slots": 35,
+    "talents": 12,
+    "unresolved": 2
+  }
+}
