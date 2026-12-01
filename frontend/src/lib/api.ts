@@ -60,6 +60,18 @@ function isErrorBody(value: unknown): value is ApiErrorBody {
   );
 }
 
+/**
+ * `/vault` predates the builder contract and returns `{"error": "..."}` without
+ * a `code`, so keep its message instead of showing the raw JSON body.
+ */
+function errorMessage(value: unknown, text: string, statusText: string): string {
+  if (typeof value === "object" && value !== null) {
+    const error = (value as { error?: unknown }).error;
+    if (typeof error === "string" && error.trim()) return error;
+  }
+  return text || statusText || "request failed";
+}
+
 function withQuery(path: string, params: Record<string, string | number | undefined>): string {
   const search = new URLSearchParams();
   for (const [key, value] of Object.entries(params)) {
@@ -98,7 +110,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     const body = isErrorBody(payload)
       ? payload
       : {
-          error: text || response.statusText || "request failed",
+          error: errorMessage(payload, text, response.statusText),
           code: `http_${response.status}`,
         };
     throw new ApiError(body, response.status);
