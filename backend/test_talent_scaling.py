@@ -36,6 +36,18 @@ def _call(fn: str, ordinal: int, result: float) -> dict:
     return {"fn": fn, "ordinal": ordinal, "result": result, "args": [], "argc": 0}
 
 
+def _observation(fn: str, ordinal: int, result, depth: int = 1, parent=None) -> dict:
+    return {
+        "fn": fn,
+        "ordinal": ordinal,
+        "result": result,
+        "args": [],
+        "argc": 0,
+        "depth": depth,
+        "parent": parent,
+    }
+
+
 def _span(token: str, unique: bool = True) -> dict:
     return {"kind": "numeric", "unique": unique, "token": token, "reason": None if unique else "ambiguous_span"}
 
@@ -103,7 +115,7 @@ class SlotCorrelationTests(unittest.TestCase):
         slots = record.classify_slots("T_X", contexts)
         self.assertEqual(len(slots), 1)
         self.assertEqual(slots[0]["status"], "correlated")
-        self.assertEqual(slots[0]["call"], {"fn": "combatTalentScale", "ordinal": 1})
+        self.assertEqual(slots[0]["call"], {"fn": "combatTalentScale", "ordinal": 1, "kind": "primitive"})
         self.assertEqual(slots[0]["transform"], ["identity"])
         self.assertEqual(slots[0]["slot_id"], "T_X:0")
 
@@ -123,7 +135,7 @@ class SlotCorrelationTests(unittest.TestCase):
         ]
         slots = record.classify_slots("T_X", contexts)
         self.assertEqual(slots[0]["status"], "correlated")
-        self.assertEqual(slots[0]["call"], {"fn": "combatTalentScale", "ordinal": 1})
+        self.assertEqual(slots[0]["call"], {"fn": "combatTalentScale", "ordinal": 1, "kind": "primitive"})
         self.assertEqual(slots[0]["transform"], ["scale:3/2"])
         self.assertAlmostEqual(record.apply_transform("scale:3/2", 8.0), 12.0)
 
@@ -182,7 +194,7 @@ class SlotCorrelationTests(unittest.TestCase):
         ]
         slots = record.classify_slots("T_X", contexts)
         self.assertEqual(slots[0]["status"], "correlated")
-        self.assertEqual(slots[0]["call"], {"fn": "combatTalentSpellDamage", "ordinal": 2})
+        self.assertEqual(slots[0]["call"], {"fn": "combatTalentSpellDamage", "ordinal": 2, "kind": "primitive"})
         self.assertEqual(slots[0]["transform"], ["scale:1/2"])
 
     def test_exact_result_recovers_floor_boundary(self):
@@ -196,7 +208,7 @@ class SlotCorrelationTests(unittest.TestCase):
         ]
         slots = record.classify_slots("T_X", contexts)
         self.assertEqual(slots[0]["status"], "correlated")
-        self.assertEqual(slots[0]["call"], {"fn": "combatTalentScale", "ordinal": 1})
+        self.assertEqual(slots[0]["call"], {"fn": "combatTalentScale", "ordinal": 1, "kind": "primitive"})
         self.assertEqual(slots[0]["transform"], ["floor"])
 
     def test_exact_format_args_are_emitted_at_full_precision(self):
@@ -261,11 +273,11 @@ class SlotCorrelationTests(unittest.TestCase):
         ]
         slots = record.classify_slots("T_X", contexts)
         self.assertEqual(slots[0]["status"], "correlated")
-        self.assertEqual(slots[0]["call"], {"fn": "combatTalentWeaponDamage", "ordinal": 1})
+        self.assertEqual(slots[0]["call"], {"fn": "combatTalentWeaponDamage", "ordinal": 1, "kind": "primitive"})
         self.assertEqual(slots[0]["transform"], ["mul100"])
         self.assertEqual(slots[1]["status"], "correlated")
         self.assertEqual(slots[2]["status"], "correlated")
-        self.assertEqual(slots[2]["call"], {"fn": "combatTalentWeaponDamage", "ordinal": 1})
+        self.assertEqual(slots[2]["call"], {"fn": "combatTalentWeaponDamage", "ordinal": 1, "kind": "primitive"})
 
     def test_distinct_calls_with_the_same_value_are_ambiguous(self):
         # Different arguments and different results that happen to display the
@@ -302,6 +314,165 @@ class SlotCorrelationTests(unittest.TestCase):
         slots = record.classify_slots("T_X", contexts)
         self.assertEqual(slots[0]["kind"], "text")
         self.assertEqual(slots[0]["status"], "static")
+
+
+class ObservationAttributionTests(unittest.TestCase):
+    def test_observation_direct_match_is_correlated(self):
+        contexts = [
+            _context(
+                "a",
+                [],
+                [4.5],
+                ["4"],
+                observations=[_observation("getTalentRadius", 1, 4.5, depth=2, parent=3)],
+            ),
+            _context(
+                "b",
+                [],
+                [7.5],
+                ["7"],
+                observations=[_observation("getTalentRadius", 1, 7.5, depth=2, parent=3)],
+            ),
+        ]
+        slots = record.classify_slots("T_X", contexts)
+        self.assertEqual(slots[0]["status"], "correlated")
+        self.assertEqual(
+            slots[0]["call"],
+            {"fn": "getTalentRadius", "ordinal": 1, "kind": "observation"},
+        )
+        self.assertEqual(slots[0]["transform"], ["identity"])
+        row = slots[0]["transform_candidates"][0]
+        self.assertEqual(row["fn"], "getTalentRadius")
+        self.assertEqual(row["depth"], 2)
+        self.assertEqual(row["parent"], 3)
+
+    def test_observation_needing_floor_is_correlated(self):
+        contexts = [
+            _context(
+                "a",
+                [],
+                [3.0],
+                ["3"],
+                observations=[_observation("getTalentRange", 1, 3.9)],
+            ),
+            _context(
+                "b",
+                [],
+                [7.0],
+                ["7"],
+                observations=[_observation("getTalentRange", 1, 7.9)],
+            ),
+        ]
+        slots = record.classify_slots("T_X", contexts)
+        self.assertEqual(slots[0]["status"], "correlated")
+        self.assertEqual(
+            slots[0]["call"],
+            {"fn": "getTalentRange", "ordinal": 1, "kind": "observation"},
+        )
+        self.assertEqual(slots[0]["transform"], ["floor"])
+
+    def test_primitive_is_preferred_when_both_sources_fit(self):
+        contexts = [
+            _context(
+                "a",
+                [_call("combatTalentScale", 1, 4.5)],
+                [4.5],
+                ["4"],
+                observations=[_observation("getTalentRadius", 1, 4.5)],
+            ),
+            _context(
+                "b",
+                [_call("combatTalentScale", 1, 7.5)],
+                [7.5],
+                ["7"],
+                observations=[_observation("getTalentRadius", 1, 7.5)],
+            ),
+        ]
+        slots = record.classify_slots("T_X", contexts)
+        self.assertEqual(
+            slots[0]["call"],
+            {"fn": "combatTalentScale", "ordinal": 1, "kind": "primitive"},
+        )
+        self.assertEqual(
+            [row["fn"] for row in slots[0]["transform_candidates"]],
+            ["combatTalentScale", "getTalentRadius"],
+        )
+
+    def test_non_numeric_observation_is_ignored(self):
+        contexts = [
+            _context(
+                "a",
+                [_call("combatTalentScale", 1, 100.0)],
+                [3.0],
+                ["3"],
+                observations=[_observation("getTalentRadius", 1, "3")],
+            ),
+            _context(
+                "b",
+                [_call("combatTalentScale", 1, 200.0)],
+                [7.0],
+                ["7"],
+                observations=[_observation("getTalentRadius", 1, "7")],
+            ),
+        ]
+        slots = record.classify_slots("T_X", contexts)
+        self.assertEqual(slots[0]["status"], "sampled")
+        self.assertEqual(slots[0]["reason_code"], "no_transform_fit")
+        self.assertIsNone(slots[0]["call"])
+
+    def test_observation_with_no_transform_stays_sampled(self):
+        contexts = [
+            _context(
+                "a",
+                [_call("combatTalentScale", 1, 100.0)],
+                [3.0],
+                ["3"],
+                observations=[_observation("getTalentRadius", 1, 4.2)],
+            ),
+            _context(
+                "b",
+                [_call("combatTalentScale", 1, 200.0)],
+                [7.0],
+                ["7"],
+                observations=[_observation("getTalentRadius", 1, 7.1)],
+            ),
+        ]
+        slots = record.classify_slots("T_X", contexts)
+        self.assertEqual(slots[0]["status"], "sampled")
+        self.assertEqual(slots[0]["reason_code"], "no_transform_fit")
+        self.assertIsNone(slots[0]["call"])
+
+    def test_fixture_expectation_naming_an_accessor_matches(self):
+        contexts = [
+            _context(
+                "a",
+                [],
+                [4.5],
+                ["4"],
+                observations=[_observation("getTalentRadius", 1, 4.5)],
+            ),
+            _context(
+                "b",
+                [],
+                [7.5],
+                ["7"],
+                observations=[_observation("getTalentRadius", 1, 7.5)],
+            ),
+        ]
+        slot = record.classify_slots("T_X", contexts)[0]
+        match, mismatches = validate._attribution_match(
+            slot,
+            {
+                "expected_expression": "self:getTalentRadius(t)",
+                "expected_transform": ["identity"],
+            },
+        )
+        self.assertTrue(match, mismatches)
+        self.assertEqual(mismatches, [])
+        self.assertIn(
+            "combatTalentScale",
+            validate._expected_primitive_names("self:combatTalentScale(t, 1, 2)"),
+        )
 
 
 class SurplusArgumentTests(unittest.TestCase):
@@ -604,7 +775,7 @@ class AdjudicationFixtureTests(unittest.TestCase):
         slots = record.classify_slots("T_PIPE", contexts)
         self.assertEqual(len(slots), 1)
         self.assertEqual(slots[0]["status"], "correlated")
-        self.assertEqual(slots[0]["call"], {"fn": "combatTalentScale", "ordinal": 1})
+        self.assertEqual(slots[0]["call"], {"fn": "combatTalentScale", "ordinal": 1, "kind": "primitive"})
         self.assertEqual(slots[0]["transform"], ["floor"])
 
         expected_slot = {
@@ -664,7 +835,7 @@ class AdjudicationFixtureTests(unittest.TestCase):
                         "format_ordinal": 1,
                         "arg_index": 1,
                         "status": "correlated",
-                        "call": {"fn": "combatTalentScale", "ordinal": 1},
+                        "call": {"fn": "combatTalentScale", "ordinal": 1, "kind": "primitive"},
                         "transform": ["scale:3/2"],
                     }
                 ],
@@ -818,7 +989,7 @@ class Phase1ValidationTests(unittest.TestCase):
                 },
             ]
         )
-        call = {"fn": "combatTalentScale", "ordinal": 1}
+        call = {"fn": "combatTalentScale", "ordinal": 1, "kind": "primitive"}
         with tempfile.TemporaryDirectory(prefix="ts-validate-") as tmp:
             artifact = self._write_artifacts(
                 Path(tmp),
@@ -872,7 +1043,7 @@ class Phase1ValidationTests(unittest.TestCase):
                             self._slot(
                                 1,
                                 "correlated",
-                                call={"fn": "combatTalentScale", "ordinal": 1},
+                                call={"fn": "combatTalentScale", "ordinal": 1, "kind": "primitive"},
                                 transform=["identity"],
                             )
                         ],
@@ -910,7 +1081,7 @@ class Phase1ValidationTests(unittest.TestCase):
                                 1,
                                 "correlated",
                                 spec="%d%%",
-                                call={"fn": "combatTalentWeaponDamage", "ordinal": 1},
+                                call={"fn": "combatTalentWeaponDamage", "ordinal": 1, "kind": "primitive"},
                                 transform=["mul100"],
                             )
                         ],
@@ -943,7 +1114,7 @@ class Phase1ValidationTests(unittest.TestCase):
                             self._slot(
                                 1,
                                 "correlated",
-                                call={"fn": "combatTalentScale", "ordinal": 1},
+                                call={"fn": "combatTalentScale", "ordinal": 1, "kind": "primitive"},
                                 transform=["identity"],
                             )
                         ],
@@ -954,7 +1125,7 @@ class Phase1ValidationTests(unittest.TestCase):
                             self._slot(
                                 1,
                                 "correlated",
-                                call={"fn": "combatTalentScale", "ordinal": 1},
+                                call={"fn": "combatTalentScale", "ordinal": 1, "kind": "primitive"},
                                 transform=["identity"],
                             )
                         ],
