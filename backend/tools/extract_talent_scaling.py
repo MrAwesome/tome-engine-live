@@ -9,9 +9,17 @@ Usage::
         --tome-root "$TOME_ROOT" \
         --out backend/talent_scaling/.artifacts/phase0
 
-The command loads the ToME engine once through a LuaJIT probe, records selected
+``extract`` loads the ToME engine once through a LuaJIT probe, records selected
 outer scaling calls plus ``tformat`` events, and writes private artifacts under
 ``--out``.  It does not start the HTTP service or touch ``backend/.runtime``.
+
+``adjudicate`` reads an artifact directory and compares it with an independent
+adjudication fixture::
+
+    python3 backend/tools/extract_talent_scaling.py adjudicate \
+      --artifacts backend/talent_scaling/.artifacts/phase1-adjudicated \
+      --adjudication backend/fixtures/scaling/phase1/adjudication.json \
+      --out backend/talent_scaling/.artifacts/phase1-adjudicated
 """
 
 from __future__ import annotations

@@ -22,7 +22,7 @@ REPO_ROOT = BACKEND_DIR.parent
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
-from talent_scaling import cli, probe, record  # noqa: E402
+from talent_scaling import cli, probe, record, validate  # noqa: E402
 
 LUAJIT = os.environ.get("LUAJIT") or shutil.which("luajit")
 SPEC = BACKEND_DIR / "talent_scaling/lua/tests/trace_spec.lua"
@@ -37,7 +37,10 @@ def _span(token: str, unique: bool = True) -> dict:
     return {"kind": "numeric", "unique": unique, "token": token, "reason": None if unique else "ambiguous_span"}
 
 
-def _context(context_id: str, calls, args, tokens, unique=True, args_exact=None, fmt="value %d") -> dict:
+def _context(context_id: str, calls, args, tokens, unique=True, args_exact=None, fmt=None, observations=None) -> dict:
+    if fmt is None:
+        conversions = ["%s" if isinstance(arg, str) else "%d" for arg in args]
+        fmt = "value " + " ".join(conversions) if conversions else "value"
     format_event = {
         "ordinal": 1,
         "format": fmt,
@@ -56,7 +59,7 @@ def _context(context_id: str, calls, args, tokens, unique=True, args_exact=None,
             "events": {
                 "calls": calls,
                 "formats": [format_event],
-                "observations": [],
+                "observations": list(observations or []),
             },
         },
         "plain": {"ok": True, "talent": {"description": f"text {context_id}"}},
@@ -225,6 +228,130 @@ class SlotCorrelationTests(unittest.TestCase):
         slots = record.classify_slots("T_X", contexts)
         self.assertEqual(slots[0]["kind"], "text")
         self.assertEqual(slots[0]["status"], "static")
+
+
+class SurplusArgumentTests(unittest.TestCase):
+    def test_surplus_tformat_argument_is_not_a_slot(self):
+        # The format string has two conversions but the talent passes three
+        # arguments; string.tformat ignores the third (I18N.lua:84).
+        contexts = [
+            _context(
+                "a",
+                [_call("combatTalentScale", 1, 12.9), _call("combatTalentScale", 2, 3.4)],
+                [12.9, 3.4, 99.0],
+                ["12", "3", "99"],
+                fmt="%d%% and %d",
+            ),
+            _context(
+                "b",
+                [_call("combatTalentScale", 1, 24.9), _call("combatTalentScale", 2, 4.4)],
+                [24.9, 4.4, 77.0],
+                ["24", "4", "77"],
+                fmt="%d%% and %d",
+            ),
+        ]
+        slots = record.classify_slots("T_X", contexts)
+        self.assertEqual(len(slots), 2)
+        self.assertEqual([slot["arg_index"] for slot in slots], [1, 2])
+        self.assertEqual([slot["display"]["spec"] for slot in slots], ["%d%%", "%d"])
+
+    def test_display_spec_keeps_trailing_literal_percent(self):
+        contexts = [
+            _context(
+                "a",
+                [_call("combatTalentScale", 1, 12.9)],
+                [12.9],
+                ["12"],
+                fmt="value %d%%",
+            )
+        ]
+        slots = record.classify_slots("T_X", contexts)
+        self.assertEqual(slots[0]["display"]["spec"], "%d%%")
+        self.assertEqual(slots[0]["display"]["specs"]["a"], "%d%%")
+        self.assertTrue(slots[0]["display"]["verified"], slots[0]["display"])
+
+
+class ResourceDependencyTests(unittest.TestCase):
+    def test_observed_resource_axis_is_recorded_when_values_move(self):
+        contexts = [
+            _context(
+                "baseline",
+                [_call("combatTalentScale", 1, 10.0)],
+                [10.0],
+                ["10"],
+                observations=[{"fn": "getPsi", "result": 40}],
+            ),
+            _context(
+                "T_X:resource-psi-low",
+                [_call("combatTalentScale", 1, 4.0)],
+                [4.0],
+                ["4"],
+                observations=[{"fn": "getPsi", "result": 0}],
+            ),
+            _context(
+                "T_X:resource-psi-high",
+                [_call("combatTalentScale", 1, 18.0)],
+                [18.0],
+                ["18"],
+                observations=[{"fn": "getPsi", "result": 90}],
+            ),
+        ]
+        slots = record.classify_slots("T_X", contexts)
+        self.assertEqual(slots[0]["depends_on"], ["psi"])
+        self.assertEqual(slots[0]["depends_on_evidence"], {"psi": "observed_read"})
+
+    def test_arg_delta_resource_axis_is_labelled_without_an_observed_read(self):
+        contexts = [
+            _context(
+                "baseline",
+                [_call("combatTalentScale", 1, 10.0)],
+                [10.0],
+                ["10"],
+            ),
+            _context(
+                "T_X:resource-psi-low",
+                [_call("combatTalentScale", 1, 4.0)],
+                [4.0],
+                ["4"],
+            ),
+            _context(
+                "T_X:resource-psi-high",
+                [_call("combatTalentScale", 1, 18.0)],
+                [18.0],
+                ["18"],
+            ),
+        ]
+        slots = record.classify_slots("T_X", contexts)
+        self.assertEqual(slots[0]["depends_on"], ["psi"])
+        self.assertEqual(slots[0]["depends_on_evidence"], {"psi": "arg_delta"})
+
+    def test_observed_resource_axis_is_not_claimed_when_values_are_flat(self):
+        contexts = [
+            _context(
+                "baseline",
+                [_call("combatTalentScale", 1, 10.0)],
+                [10.0],
+                ["10"],
+                observations=[{"fn": "getPsi", "result": 40}],
+            ),
+            _context(
+                "T_X:resource-psi-low",
+                [_call("combatTalentScale", 1, 10.0)],
+                [10.0],
+                ["10"],
+                observations=[{"fn": "getPsi", "result": 0}],
+            ),
+            _context(
+                "T_X:resource-psi-high",
+                [_call("combatTalentScale", 1, 10.0)],
+                [10.0],
+                ["10"],
+                observations=[{"fn": "getPsi", "result": 90}],
+            ),
+        ]
+        slots = record.classify_slots("T_X", contexts)
+        self.assertEqual(slots[0]["depends_on"], [])
+        self.assertEqual(slots[0]["depends_on_evidence"], {})
 
 
 class ParityTests(unittest.TestCase):
@@ -477,6 +604,390 @@ class AdjudicationFixtureTests(unittest.TestCase):
         self.assertEqual(len(metrics["wrong"]), 1)
 
 
+class Phase1ValidationTests(unittest.TestCase):
+    def _write_artifacts(self, tmp: Path, records, manifest=None) -> Path:
+        artifact = tmp / "artifact"
+        artifact.mkdir()
+        payload = "".join(record.canonical_line(row) for row in records)
+        (artifact / "phase0.jsonl").write_text(payload, encoding="utf-8")
+        if manifest is not None:
+            (artifact / "manifest.json").write_text(
+                json.dumps(manifest), encoding="utf-8"
+            )
+        return artifact
+
+    def _fixture(self, slots, talent_id="T_X"):
+        return {"talents": [{"talent_id": talent_id, "slots": slots}]}
+
+    def _slot(
+        self,
+        ordinal,
+        status,
+        spec="%d",
+        format_string=None,
+        arg_index=None,
+        call=None,
+        transform=None,
+        depends_on=None,
+    ):
+        slot = {
+            "slot_id": f"T_X:{ordinal - 1}",
+            "arg_index": ordinal if arg_index is None else arg_index,
+            "status": status,
+            "format": format_string if format_string is not None else f"value {spec}",
+            "display": {"spec": spec},
+        }
+        if call is not None:
+            slot["call"] = call
+        if transform is not None:
+            slot["transform"] = transform
+        if depends_on is not None:
+            slot["depends_on"] = depends_on
+        return slot
+
+    def test_exact_match_fixture_pair(self):
+        fixture = self._fixture(
+            [
+                {"ordinal": 1, "expected_status": "correlated", "expected_token": "%d%%"},
+                {"ordinal": 2, "expected_status": "correlated", "expected_token": "%0.1f"},
+            ]
+        )
+        with tempfile.TemporaryDirectory(prefix="ts-validate-") as tmp:
+            artifact = self._write_artifacts(
+                Path(tmp),
+                [
+                    {
+                        "talent_id": "T_X",
+                        "slots": [
+                            self._slot(1, "correlated", "%d", "value %d%%"),
+                            self._slot(2, "correlated", "%0.1f", "value %0.1f"),
+                        ],
+                    }
+                ],
+            )
+            report = validate.build_report(artifacts_dir=artifact, adjudication=fixture)
+        self.assertEqual(report["precision"], 1.0)
+        self.assertEqual(report["recall"], 1.0)
+        self.assertEqual(report["counts"]["matched"], 2)
+        self.assertEqual(report["counts"]["actual_correlated"], 2)
+        self.assertEqual(report["counts"]["expected_correlated"], 2)
+        self.assertEqual(report["wrong_attributions"], [])
+        self.assertEqual(report["status_agreement"]["matched"], 2)
+        self.assertEqual(report["token_agreement"]["matched"], 2)
+
+    def test_sampled_policy_disagreement_is_not_a_wrong_attribution(self):
+        expression = "self:combatTalentScale(t, 1, 2)"
+        fixture = self._fixture(
+            [
+                {
+                    "ordinal": 1,
+                    "expected_status": "correlated",
+                    "expected_token": "%d",
+                    "expected_expression": expression,
+                    "expected_transform": ["%d truncation"],
+                },
+                {
+                    "ordinal": 2,
+                    "expected_status": "sampled",
+                    "expected_token": "%d",
+                    "expected_expression": expression,
+                    "expected_transform": ["%d truncation"],
+                },
+            ]
+        )
+        call = {"fn": "combatTalentScale", "ordinal": 1}
+        with tempfile.TemporaryDirectory(prefix="ts-validate-") as tmp:
+            artifact = self._write_artifacts(
+                Path(tmp),
+                [
+                    {
+                        "talent_id": "T_X",
+                        "slots": [
+                            self._slot(1, "correlated", call=call, transform=["identity"]),
+                            self._slot(
+                                2,
+                                "correlated",
+                                call=call,
+                                transform=["identity"],
+                                depends_on=["psi"],
+                            ),
+                        ],
+                    }
+                ],
+            )
+            report = validate.build_report(artifacts_dir=artifact, adjudication=fixture)
+        self.assertEqual(report["counts"]["matched"], 2)
+        self.assertEqual(report["attribution_precision"], 1.0)
+        self.assertEqual(report["status_precision"], 0.5)
+        self.assertEqual(report["recall"], 1.0)
+        self.assertEqual(report["wrong_attributions"], [])
+        self.assertEqual(report["policy_disagreement"]["count"], 1)
+        disagreement = report["policy_disagreement"]["slots"][0]
+        self.assertEqual((disagreement["talent_id"], disagreement["ordinal"]), ("T_X", 2))
+        self.assertEqual(disagreement["reason"], "expected_sampled")
+        self.assertIn("psi", disagreement["reason_detail"])
+
+    def test_attribution_mismatch_is_a_wrong_attribution(self):
+        fixture = self._fixture(
+            [
+                {
+                    "ordinal": 1,
+                    "expected_status": "correlated",
+                    "expected_token": "%d",
+                    "expected_expression": "self:combatTalentSpellDamage(t, 10, 20)",
+                    "expected_transform": ["%d truncation"],
+                }
+            ]
+        )
+        with tempfile.TemporaryDirectory(prefix="ts-validate-") as tmp:
+            artifact = self._write_artifacts(
+                Path(tmp),
+                [
+                    {
+                        "talent_id": "T_X",
+                        "slots": [
+                            self._slot(
+                                1,
+                                "correlated",
+                                call={"fn": "combatTalentScale", "ordinal": 1},
+                                transform=["identity"],
+                            )
+                        ],
+                    }
+                ],
+            )
+            report = validate.build_report(artifacts_dir=artifact, adjudication=fixture)
+        self.assertEqual(report["attribution_precision"], 0.0)
+        self.assertEqual(report["status_precision"], 1.0)
+        self.assertEqual(report["recall"], 0.0)
+        self.assertEqual(len(report["wrong_attributions"]), 1)
+        self.assertEqual(report["counts"]["missed_correlated"], 1)
+        self.assertEqual(report["missed_correlated"][0]["reason"], "attribution_mismatch")
+
+    def test_transform_matching_normalizes_whitespace_and_case(self):
+        fixture = self._fixture(
+            [
+                {
+                    "ordinal": 1,
+                    "expected_status": "correlated",
+                    "expected_token": "%d%%",
+                    "expected_expression": "100 * self:combatTalentWeaponDamage(t, 0.7, 1.5)",
+                    "expected_transform": ["* 100", "%d truncation"],
+                }
+            ]
+        )
+        with tempfile.TemporaryDirectory(prefix="ts-validate-") as tmp:
+            artifact = self._write_artifacts(
+                Path(tmp),
+                [
+                    {
+                        "talent_id": "T_X",
+                        "slots": [
+                            self._slot(
+                                1,
+                                "correlated",
+                                spec="%d%%",
+                                call={"fn": "combatTalentWeaponDamage", "ordinal": 1},
+                                transform=["mul100"],
+                            )
+                        ],
+                    }
+                ],
+            )
+            report = validate.build_report(artifacts_dir=artifact, adjudication=fixture)
+        self.assertEqual(report["attribution_precision"], 1.0)
+        self.assertEqual(report["wrong_attributions"], [])
+
+    def test_warnings_name_artifact_talent_and_duplicate_ordinals(self):
+        fixture = self._fixture(
+            [{"ordinal": 1, "expected_status": "correlated", "expected_token": "%d"}],
+            talent_id="T_X",
+        )
+        with tempfile.TemporaryDirectory(prefix="ts-validate-") as tmp:
+            artifact = self._write_artifacts(
+                Path(tmp),
+                [
+                    {
+                        "talent_id": "T_X",
+                        "slots": [
+                            self._slot(1, "correlated"),
+                            self._slot(1, "correlated"),
+                        ],
+                    },
+                    {
+                        "talent_id": "T_Y",
+                        "slots": [
+                            self._slot(
+                                1,
+                                "correlated",
+                                call={"fn": "combatTalentScale", "ordinal": 1},
+                                transform=["identity"],
+                            )
+                        ],
+                    },
+                    {
+                        "talent_id": "T_Y",
+                        "slots": [
+                            self._slot(
+                                1,
+                                "correlated",
+                                call={"fn": "combatTalentScale", "ordinal": 1},
+                                transform=["identity"],
+                            )
+                        ],
+                    },
+                ],
+            )
+            report = validate.build_report(artifacts_dir=artifact, adjudication=fixture)
+        codes = [warning["code"] for warning in report["warnings"]]
+        self.assertIn("duplicate_actual_ordinal", codes)
+        self.assertIn("artifact_talent_absent_from_fixture", codes)
+        self.assertIn("duplicate_artifact_talent", codes)
+        self.assertEqual(report["counts"]["actual_correlated"], 2)
+        self.assertEqual(len(report["wrong_attributions"]), 1)
+        self.assertEqual(report["wrong_attributions"][0]["reason"], "talent_absent_from_fixture")
+
+    def test_fewer_actual_slots_are_missed_not_fuzzy_matched(self):
+        fixture = self._fixture(
+            [
+                {"ordinal": 1, "expected_status": "correlated", "expected_token": "%d"},
+                {"ordinal": 2, "expected_status": "correlated", "expected_token": "%d"},
+            ]
+        )
+        with tempfile.TemporaryDirectory(prefix="ts-validate-") as tmp:
+            artifact = self._write_artifacts(
+                Path(tmp),
+                [{"talent_id": "T_X", "slots": [self._slot(1, "correlated")]}],
+            )
+            report = validate.build_report(artifacts_dir=artifact, adjudication=fixture)
+        self.assertEqual(report["counts"]["matched"], 1)
+        self.assertEqual(report["counts"]["actual_correlated"], 1)
+        self.assertEqual(report["counts"]["expected_correlated"], 2)
+        self.assertEqual(report["precision"], 1.0)
+        self.assertEqual(report["recall"], 0.5)
+        self.assertEqual(len(report["missed_correlated"]), 1)
+        missed = report["missed_correlated"][0]
+        self.assertEqual(missed["ordinal"], 2)
+        self.assertEqual(missed["reason"], "missing_slot")
+
+    def test_token_normalizes_whitespace_and_numeric_formatting(self):
+        fixture = self._fixture(
+            [
+                {
+                    "ordinal": 1,
+                    "expected_status": "correlated",
+                    "expected_token": "  %0.1f ",
+                }
+            ]
+        )
+        with tempfile.TemporaryDirectory(prefix="ts-validate-") as tmp:
+            artifact = self._write_artifacts(
+                Path(tmp),
+                [
+                    {
+                        "talent_id": "T_X",
+                        "slots": [
+                            self._slot(1, "correlated", "%0.1f", "value %.1f"),
+                        ],
+                    }
+                ],
+            )
+            report = validate.build_report(artifacts_dir=artifact, adjudication=fixture)
+        self.assertEqual(report["precision"], 1.0)
+        self.assertEqual(report["recall"], 1.0)
+        self.assertEqual(report["token_agreement"]["matched"], 1)
+        self.assertEqual(validate.normalize_token("%0.1f"), validate.normalize_token("%.1f"))
+
+    def test_unresolved_expectations_stay_out_of_status_checks_but_count_when_correlated(self):
+        fixture = self._fixture(
+            [
+                {"ordinal": 1, "expected_status": "correlated", "expected_token": "%d"},
+                {"ordinal": 2, "expected_status": "unresolved", "expected_token": "%s"},
+            ]
+        )
+        with tempfile.TemporaryDirectory(prefix="ts-validate-") as tmp:
+            artifact = self._write_artifacts(
+                Path(tmp),
+                [
+                    {
+                        "talent_id": "T_X",
+                        "slots": [
+                            self._slot(1, "correlated"),
+                            self._slot(2, "correlated", "%s", "name %s"),
+                        ],
+                    }
+                ],
+            )
+            report = validate.build_report(artifacts_dir=artifact, adjudication=fixture)
+        self.assertEqual(report["counts"]["actual_correlated"], 2)
+        self.assertEqual(report["counts"]["expected_correlated"], 1)
+        self.assertEqual(report["counts"]["unexpected_correlated"], 1)
+        self.assertEqual(report["unexpected_correlated"]["count"], 1)
+        self.assertEqual(report["precision"], 0.5)
+        self.assertEqual(report["status_precision"], 0.5)
+        self.assertEqual(report["recall"], 1.0)
+        self.assertEqual(report["counts"]["unresolved"], 1)
+        self.assertEqual(report["unresolved"]["count"], 1)
+        self.assertEqual(report["status_agreement"]["checked"], 1)
+        self.assertEqual(report["token_agreement"]["checked"], 1)
+        self.assertEqual(len(report["wrong_attributions"]), 1)
+        self.assertEqual(report["wrong_attributions"][0]["reason"], "unexpected_correlated")
+
+    def test_report_output_is_json_safe(self):
+        fixture = self._fixture(
+            [{"ordinal": 1, "expected_status": "correlated", "expected_token": "%d"}]
+        )
+        with tempfile.TemporaryDirectory(prefix="ts-validate-") as tmp:
+            artifact = self._write_artifacts(
+                Path(tmp),
+                [{"talent_id": "T_X", "slots": [self._slot(1, "correlated")]}],
+            )
+            report = validate.build_report(artifacts_dir=artifact, adjudication=fixture)
+            report["probe"] = float("nan")
+            path = validate.write_report(report, Path(tmp) / "out")
+            loaded = json.loads(path.read_text(encoding="utf-8"))
+            json.dumps(loaded, allow_nan=False)
+        self.assertEqual(loaded["probe"], "nan")
+        self.assertEqual(loaded["precision"], 1.0)
+
+    def test_cli_exit_code_is_one_when_precision_or_recall_is_undefined(self):
+        fixture = {"talents": [{"talent_id": "T_X", "slots": []}]}
+        with tempfile.TemporaryDirectory(prefix="ts-validate-") as tmp:
+            artifact = self._write_artifacts(Path(tmp), [])
+            adjudication = Path(tmp) / "adjudication.json"
+            adjudication.write_text(json.dumps(fixture), encoding="utf-8")
+            code = cli.main(
+                [
+                    "adjudicate",
+                    "--artifacts",
+                    str(artifact),
+                    "--adjudication",
+                    str(adjudication),
+                    "--out",
+                    str(Path(tmp) / "out"),
+                ]
+            )
+        self.assertEqual(code, 1)
+
+    def test_adjudicate_parser_accepts_acceptance_shape(self):
+        parser = cli.build_parser()
+        args = parser.parse_args(
+            [
+                "adjudicate",
+                "--artifacts",
+                "artifact",
+                "--adjudication",
+                "fixture.json",
+                "--out",
+                "report",
+            ]
+        )
+        self.assertEqual(args.command, "adjudicate")
+        self.assertEqual(args.artifacts, "artifact")
+        self.assertEqual(args.adjudication, "fixture.json")
+        self.assertEqual(args.out, "report")
+
+
 class LuaSpecTests(unittest.TestCase):
     @unittest.skipUnless(LUAJIT, "luajit is not installed")
     def test_trace_spec_passes_without_engine(self):
@@ -611,6 +1122,24 @@ class DisplayFormattingTests(unittest.TestCase):
             {"a": "%s"},
         )
         self.assertTrue(display["verified"], display)
+
+    def test_display_spec_literal_must_match_the_format_context(self):
+        missing_percent = {
+            "context_id": "a",
+            "arg_index": 1,
+            "arg_value": 12.0,
+            "span": {"token": "12"},
+            "format": {"format": "value %d", "ordinal": 1},
+        }
+        display = record.display_metadata([missing_percent], {"a": "%d%%"})
+        self.assertFalse(display["verified"], display)
+        self.assertIn("a", display["mismatches"])
+
+        unexpected_percent = dict(missing_percent)
+        unexpected_percent["format"] = {"format": "value %d%%", "ordinal": 1}
+        display = record.display_metadata([unexpected_percent], {"a": "%d"})
+        self.assertFalse(display["verified"], display)
+        self.assertIn("a", display["mismatches"])
 
     def test_token_mismatch_marks_slot_sampled(self):
         contexts = [

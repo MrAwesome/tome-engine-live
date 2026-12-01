@@ -240,6 +240,7 @@ The talent worker is a single Lua VM with one `game.player`. `apply_character`
 in `backend/lua/tome_descriptions.lua` mutates that player and restores every
 touched field on exit.
 
+- 2026-12-01: `string.tformat` ignores surplus arguments and renders `%%` as a literal percent (`game/engines/default/engine/I18N.lua:84`; `game/modules/tome/data/talents/techniques/mobility.lua:198-202`).
 - `server.py` validates and normalizes the whitelist.
 - `worker.lua` forwards the character payload.
 - `apply_character()` sets raw fields and `spoilers.character`.
