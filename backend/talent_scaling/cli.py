@@ -1304,7 +1304,7 @@ def build_parser() -> argparse.ArgumentParser:
     extract.add_argument(
         "--detail",
         choices=("summary", "full"),
-        default="summary",
+        default=None,
         help="with --all, summary drops per-context evidence (default: summary)",
     )
     extract.add_argument("--luajit", default=os.environ.get("LUAJIT", "luajit"))
@@ -1397,6 +1397,8 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     if args.all and args.talent:
         parser.error("--all and --talent are mutually exclusive")
+    if args.detail is not None and not args.all:
+        parser.error("--detail requires --all")
     if args.limit is not None and not args.all:
         parser.error("--limit requires --all")
 
@@ -1416,7 +1418,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             command=command,
             grid=args.contexts,
             limit=args.limit,
-            detail=args.detail,
+            detail=args.detail or "summary",
         )
     else:
         talents = args.talent or PROTOTYPE_TALENTS

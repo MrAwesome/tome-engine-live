@@ -196,7 +196,24 @@ Comparison with run 1, restricted to the run 3 ids:
   identical for all 25 rendered ids.
 - Differing ids: **none**.
 
-This is an index-scale subset check, not a second full 1,041-row run.
+The subset check above is separate from the full-run repeat described next.
+
+### Reproducibility
+
+- **Subset (25 talents):** byte-identical across runs.
+- **Full-run coverage and slots:** reproducible. A second complete `--all` run
+  produced the same coverage rows and slot status as the committed report run.
+- **Full-run rendered text:** not byte-identical. The second `--all` run differed
+  from the committed run in 7 `phase1.jsonl` records: `T_ARCANE_COMBAT`,
+  `T_CUNNING_TOOLS`, `T_INTRICATE_TOOLS`, `T_MASTER_ARTIFICER`, `T_MULTICASTER`,
+  `T_ROGUE_S_TOOLS`, and `T_THROWING_KNIVES`. Only rendered list order differs;
+  these are tinker talent lists whose ordering is order-nondeterministic (Phase 0
+  finding: `docs/assumptions-and-open-questions.md` §Nondeterminism; see also the
+  root `AGENTS.md` note on 13 tinker-related lists). A full run is therefore not
+  byte-identical.
+- **Adjudication:** `--all` artifacts are `phase1.jsonl` plus `contexts.jsonl`;
+  `adjudicate` reads `phase0.jsonl`, the explicit-`--talent` artifact layout, so
+  an `--all` directory is not directly adjudicable.
 
 ## 7. Gate verdict versus proposal §8.4
 
@@ -210,12 +227,12 @@ Only measured values are used. The gate as a whole cannot be declared met.
 | Slot detection | 1,462/2,800 slots correlated = 52.2% | Reported, but not the §8.4 measurement. §8.4 calls for at least 90% on the adjudicated 10-talent set; this index-scale correlated fraction is not that adjudicated recall. |
 | Shadow-trace full-text equality | Not measured | No verdict. |
 | Proxy leak rate | Not measured | No verdict. |
-| Deterministic output | 26-row repeat byte-identical; 0 differing ids | Met for the measured subset; full-index repeat not run. |
+| Deterministic output | 25-talent repeat byte-identical; full repeat differed in rendered list order for 7 tinker records only | Met for the 25-talent subset. A full run is not byte-identical; coverage rows and slot status match (§6 Reproducibility). |
 
 Overall: parity and subset determinism are measured and pass. The gate cannot be
 closed because attribution precision/recall at index scale are not measurable
-without independent adjudication, and shadow tracing, proxy leak rate, and a
-full-index determinism repeat were not measured.
+without independent adjudication; shadow tracing and proxy leak rate were not
+measured, and a full repeat is not byte-identical (§6 Reproducibility).
 
 ## 8. Not measured
 
@@ -223,7 +240,8 @@ full-index determinism repeat were not measured.
 - Full-detail extraction at full-index scale (projected from the 40-talent run).
 - Independent adjudication at index scale, and therefore adjudicated precision
   and recall for the 1,040 rendered / 1,845 indexed talents.
-- Full-index determinism as a second complete 1,041-row run (only a 26-row
-  subset repeat was compared).
+- Byte-identical full-index output: a second complete run matched coverage rows
+  and slot status but 7 tinker records differed in rendered list order (§6
+  Reproducibility).
 - Shadow-trace equality and proxy leak rate.
 - CPU and memory profiling beyond total runtime.

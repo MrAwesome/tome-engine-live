@@ -30,7 +30,7 @@ first N visible ids after sorting and still adds the `T_ATTACK` excluded row.
   record for a caught per-talent failure)
 - `coverage.jsonl` — one coverage row per candidate, sorted by talent id
 - `contexts.jsonl` — one line per candidate with its pass-one and targeted
-  context definitions (excluded candidates get an empty line)
+  context definitions (excluded candidates get a JSON row with `contexts: []`)
 - `manifest.json` — written with `complete: false` before rendering and
   rewritten with `complete: true` at the end
 

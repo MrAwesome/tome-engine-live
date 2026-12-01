@@ -1572,6 +1572,14 @@ class FullIndexSelectionTests(unittest.TestCase):
         with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
             parser.parse_args(["extract", "--all", "--talent", "T_FLAME"])
 
+    def test_detail_requires_all(self):
+        for detail in ("summary", "full"):
+            with self.subTest(detail=detail):
+                stderr = io.StringIO()
+                with self.assertRaises(SystemExit), contextlib.redirect_stderr(stderr):
+                    cli.main(["extract", "--detail", detail])
+                self.assertIn("--detail requires --all", stderr.getvalue())
+
     def test_summary_detail_drops_evidence_but_keeps_counts(self):
         contexts = [
             _context(
