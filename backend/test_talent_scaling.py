@@ -536,6 +536,53 @@ class ObservationAttributionTests(unittest.TestCase):
         )
         self.assertEqual(slots[0]["transform"], ["floor"])
 
+    def test_two_observations_that_both_fit_stay_sampled(self):
+        # Both accessors reproduce the displayed argument in every context;
+        # ambiguous observation evidence must not correlate the slot.
+        contexts = [
+            _context(
+                "a",
+                [],
+                [4.5],
+                ["4"],
+                observations=[
+                    _observation("getTalentRadius", 1, 4.5),
+                    _observation("getTalentRange", 1, 4.5),
+                ],
+            ),
+            _context(
+                "b",
+                [],
+                [7.5],
+                ["7"],
+                observations=[
+                    _observation("getTalentRadius", 1, 7.5),
+                    _observation("getTalentRange", 1, 7.5),
+                ],
+            ),
+        ]
+        slots = record.classify_slots("T_X", contexts)
+        self.assertEqual(slots[0]["status"], "sampled")
+        self.assertEqual(slots[0]["reason_code"], "conditional_value")
+        self.assertIsNone(slots[0]["call"])
+
+    def test_observation_in_only_some_contexts_stays_sampled(self):
+        # An observation must appear in every context to be a candidate; one
+        # context without it leaves the slot sampled.
+        contexts = [
+            _context(
+                "a",
+                [],
+                [4.5],
+                ["4"],
+                observations=[_observation("getTalentRadius", 1, 4.5)],
+            ),
+            _context("b", [], [7.5], ["7"]),
+        ]
+        slots = record.classify_slots("T_X", contexts)
+        self.assertEqual(slots[0]["status"], "sampled")
+        self.assertIsNone(slots[0]["call"])
+
     def test_primitive_is_preferred_when_both_sources_fit(self):
         contexts = [
             _context(

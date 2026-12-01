@@ -221,6 +221,11 @@ def _attribution_match(
     mismatches: list[dict[str, Any]] = []
     expression = expected.get("expected_expression") or expected.get("expression")
     if expression is not None:
+        # A fixture expression that names an accessor only as an argument to
+        # another call (for example, ``combatTalentWeaponDamage(...,
+        # self:getTalentLevel(...))``) can now accept an observation
+        # attribution for that inner accessor.  This loosens attribution
+        # precision; it cannot flip a measured result.
         expected_primitives = _expected_primitive_names(expression)
         call = actual.get("call") or {}
         actual_fn = call.get("fn")

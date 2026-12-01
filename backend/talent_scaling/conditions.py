@@ -17,6 +17,12 @@ from typing import Any, Mapping
 # Reviewed table.  Each entry names one measured transform/call pair and the
 # runtime state the tooltip lacks.  ``evidence`` points at the engine source
 # line used for the review, relative to the ToME root.
+#
+# Matching assumption: an entry applies to every correlated slot of that
+# talent whose transform and call fn match.  That is safe only because each
+# audited talent has exactly one such group today; a future talent with two
+# differently-conditioned slots of the same transform must add a distinguishing
+# field.
 CONDITION_ENTRIES: tuple[dict[str, Any], ...] = (
     {
         "talent_id": "T_ARMOUR_TRAINING",
