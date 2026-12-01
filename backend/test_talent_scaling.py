@@ -521,6 +521,31 @@ class CliShapeTests(unittest.TestCase):
             self.assertTrue(context["plain_key"].startswith("plain:"))
             self.assertNotEqual(context["record_key"], context["plain_key"])
 
+    def test_phase0_grid_matches_phase0_derived_payload(self):
+        phase0 = cli.build_contexts("phase0")
+        expected_derived = {
+            "physicalpower",
+            "spellpower",
+            "mindpower",
+            "steampower",
+            "physical_crit",
+            "spell_crit",
+            "mind_crit",
+            "physical_save",
+            "spell_save",
+            "mental_save",
+            "psi",
+            "max_psi",
+            "paradox",
+            "max_paradox",
+        }
+        for context in phase0:
+            self.assertEqual(set(context["derived"]), expected_derived)
+        baseline = cli.build_contexts("baseline")[0]
+        self.assertIn("steam", baseline["derived"])
+        self.assertIn("max_steam", baseline["derived"])
+        self.assertIn("shield_block", baseline["derived"])
+
     def test_baseline_grid_has_24_one_factor_contexts(self):
         contexts = cli.build_contexts()
         self.assertEqual(len(contexts), 24)
@@ -563,14 +588,29 @@ class DisplayFormattingTests(unittest.TestCase):
             ("%0.2f", 3.14159, "3.14", "round_half_even"),
             ("%0.0f", 2.5, "2", "round_half_even"),
             ("%0.0f", 2.5, "3", "round_half_up"),
+            ("%0.2f", 3.14159, "3.99", "unknown"),
             ("%s", "fire", "fire", "none"),
+            ("%s", 3.0, "3", "none"),
         ]
         for spec, arg, token, expected in cases:
             self.assertEqual(
                 record.classify_format_rounding(spec, arg, token), expected, (spec, arg, token)
             )
-        for value in record.FORMAT_ROUNDING_VALUES:
-            self.assertIn(value, record.FORMAT_ROUNDING_VALUES)
+            self.assertIn(expected, record.FORMAT_ROUNDING_VALUES)
+        self.assertEqual(
+            [directive["text"] for directive in record.parse_directives("%d%% %s")],
+            ["%d", "%s"],
+        )
+        self.assertEqual(record.lua_format("%d%%", 12.9), "12%")
+
+    def test_lua_format_percent_s_matches_lua_tostring(self):
+        self.assertEqual(record.lua_format("%s", 3.0), "3")
+        self.assertEqual(record.lua_format("%s", 3.5), "3.5")
+        display = record.display_metadata(
+            [{"context_id": "a", "arg_value": 3.0, "span": {"token": "3"}}],
+            {"a": "%s"},
+        )
+        self.assertTrue(display["verified"], display)
 
     def test_token_mismatch_marks_slot_sampled(self):
         contexts = [
@@ -582,20 +622,17 @@ class DisplayFormattingTests(unittest.TestCase):
         self.assertEqual(slots[0]["reason_code"], "token_mismatch")
         self.assertFalse(slots[0]["display"]["verified"])
 
-    def test_identity_preferred_over_floor_and_candidates_recorded(self):
+    def test_multiple_transforms_fit_is_sampled_with_candidates_recorded(self):
         contexts = [
             _context("a", [_call("combatTalentScale", 1, 5.0)], [5.0], ["5"]),
             _context("b", [_call("combatTalentScale", 1, 8.0)], [8.0], ["8"]),
         ]
         slots = record.classify_slots("T_X", contexts)
         slot = slots[0]
-        self.assertEqual(slot["status"], "correlated")
-        self.assertEqual(slot["call"], {"fn": "combatTalentScale", "ordinal": 1})
-        self.assertEqual(slot["arg_transform"], ["identity"])
+        self.assertEqual(slot["status"], "sampled")
+        self.assertEqual(slot["reason_code"], "ambiguous_transform")
         transforms = {item["transform"] for item in slot["transform_candidates"]}
-        self.assertIn("identity", transforms)
-        self.assertIn("floor", transforms)
-        self.assertIn("round", transforms)
+        self.assertEqual(transforms, {"ceil", "floor", "identity", "round"})
         self.assertEqual(slot["display"]["format_rounding_summary"], "none")
 
     def test_floor_round_tie_stays_sampled_with_candidates(self):
@@ -644,31 +681,79 @@ class TargetedContextTests(unittest.TestCase):
         self.assertIn("T_X:interior-effective", ids)
         self.assertNotIn("T_X:interior-str", ids)
 
-    def test_targeted_cap_and_skip_unobserved(self):
+    def test_context_hash_ignores_context_id_and_pass(self):
+        contexts = cli.build_contexts()
+        first = dict(contexts[0])
+        second = dict(contexts[0])
+        second["context_id"] = "other-id"
+        second["pass"] = "targeted"
+        self.assertEqual(cli._context_hash(first), cli._context_hash(second))
+
+    def test_targeted_contexts_skip_semantic_pass_one_duplicates(self):
         pass_one = cli.build_contexts()
-        observations = [
-            {"fn": "getPsi", "args": []},
-            {"fn": "getParadox", "args": []},
-            {"fn": "getSteam", "args": []},
-        ] + [{"fn": "getTalentLevel", "args": [f"T_REF{i}"]} for i in range(10)]
+        duplicate = dict(pass_one[0])
+        duplicate["context_id"] = "already-observed"
+        duplicate["pass"] = "targeted"
+        duplicate["effective_level"] = 4.0
+        pass_one.append(duplicate)
         slots = [
             {
                 "values": {
-                    "baseline": "1",
-                    "effective-1": "2",
+                    "baseline": "0",
+                    "effective-1": "1",
                     "effective-3": "3",
-                    "effective-5": "4",
-                    "raw-0": "5",
-                    "raw-1": "6",
-                    "raw-5": "7",
+                    "effective-5": "5",
                 }
             }
         ]
-        targeted = cli.build_targeted_contexts("T_X", pass_one, observations, slots)
-        self.assertLessEqual(len(targeted), 20)
+        targeted = cli.build_targeted_contexts("T_X", pass_one, [], slots)
         ids = {context["context_id"] for context in targeted}
+        self.assertNotIn("T_X:interior-effective", ids)
+
+    def test_targeted_cap_drops_the_21st_context(self):
+        pass_one = cli.build_contexts()
+        observations = [
+            {"fn": "getParadox", "args": []},
+            {"fn": "getPsi", "args": []},
+            {"fn": "getSteam", "args": []},
+            {"fn": "getShieldBlock", "args": []},
+        ] + [{"fn": "getTalentLevel", "args": [f"T_REF{i}"]} for i in range(10)]
+        varied_ids = [
+            "effective-1",
+            "effective-3",
+            "effective-5",
+            "raw-0",
+            "raw-1",
+            "raw-5",
+            "mastery-1.0",
+            "mastery-1.3",
+            "str-10",
+            "str-100",
+            "dex-10",
+            "dex-100",
+            "mag-10",
+            "mag-100",
+            "wil-10",
+            "wil-100",
+            "cun-10",
+            "cun-100",
+            "con-10",
+            "con-100",
+            "physicalpower-100",
+            "spellpower-100",
+            "mindpower-100",
+        ]
+        values = {"baseline": "baseline"}
+        values.update({context_id: context_id for context_id in varied_ids})
+        slots = [{"values": values}]
+        targeted = cli.build_targeted_contexts("T_X", pass_one, observations, slots)
+        self.assertEqual(len(targeted), 20)
+        ids = [context["context_id"] for context in targeted]
         self.assertIn("T_X:resource-paradox-low", ids)
         self.assertIn("T_X:resource-steam-high", ids)
+        self.assertIn("T_X:interior-str", ids)
+        self.assertEqual(ids[-1], "T_X:interior-str")
+        self.assertNotIn("T_X:interior-dex", ids)
         self.assertNotIn("T_X:ref-T_REF9-0", ids)
 
 
@@ -689,6 +774,10 @@ class ContextArtifactTests(unittest.TestCase):
         ]
         with tempfile.TemporaryDirectory(prefix="ts-contexts-") as tmp:
             out = Path(tmp)
+            targeted = [
+                {"context_id": "T_A:interior-effective", "context_hash": "targeted-a"},
+                {"context_id": "T_A:resource-psi-low", "context_hash": "targeted-b"},
+            ]
             manifest = cli._write_outputs(
                 out_dir=out,
                 coverage_rows=rows,
@@ -698,6 +787,7 @@ class ContextArtifactTests(unittest.TestCase):
                 ]}],
                 manifest_base={"selected_talents": ["T_A"]},
                 contexts=contexts,
+                targeted_contexts={"T_A": targeted},
                 grid="baseline",
                 run_id="run",
             )
@@ -706,6 +796,29 @@ class ContextArtifactTests(unittest.TestCase):
             self.assertEqual(len(payload["contexts"]), 24)
             self.assertEqual(manifest["contexts"]["context_count"], 24)
             self.assertEqual(manifest["contexts"]["context_hashes"]["baseline"], contexts[0]["context_hash"])
+            self.assertEqual(manifest["contexts"]["passes"]["pass_one"]["context_count"], 24)
+            self.assertEqual(manifest["contexts"]["passes"]["targeted"]["context_count"], 2)
+            self.assertEqual(
+                manifest["contexts"]["passes"]["targeted"]["context_hashes"]["T_A"],
+                {"T_A:interior-effective": "targeted-a", "T_A:resource-psi-low": "targeted-b"},
+            )
+            expected_grid = record.sha256_bytes(
+                record.canonical_dumps(
+                    {
+                        "pass_one": {
+                            context["context_id"]: context["context_hash"]
+                            for context in contexts
+                        },
+                        "targeted": {
+                            "T_A": {
+                                context["context_id"]: context["context_hash"]
+                                for context in targeted
+                            }
+                        },
+                    }
+                ).encode("utf-8")
+            )
+            self.assertEqual(manifest["contexts"]["grid_hash"], expected_grid)
             self.assertEqual(manifest["slots"]["by_status"], {"correlated": 1, "sampled": 1})
             self.assertEqual(manifest["slots"]["by_reason_code"], {"token_mismatch": 1})
             self.assertIn("contexts.json", manifest["hashes"])
@@ -808,6 +921,29 @@ class EngineSmokeTests(unittest.TestCase):
             thick = next(row for row in coverage if row["talent_id"] == "T_THICK_SKIN")
             self.assertEqual(thick["status"], "rendered")
             self.assertEqual(thick["resolved_slots"], 1)
+
+    def test_phase0_grid_regression_counts_and_parity(self):
+        root = probe.default_tome_root()
+        if not root.exists():
+            self.skipTest(f"missing TOME_ROOT: {root}")
+        with tempfile.TemporaryDirectory(prefix="ts-phase0-grid-") as tmp:
+            out = Path(tmp) / "artifacts"
+            manifest = cli.run_extract(
+                talents=cli.PROTOTYPE_TALENTS,
+                tome_root=root,
+                out_dir=out,
+                luajit=os.environ.get("LUAJIT", "luajit"),
+                startup_timeout=180.0,
+                request_timeout=120.0,
+                command="test",
+                grid=cli.PHASE0_GRID,
+            )
+            self.assertEqual(manifest["slots"]["correlated"], 12)
+            self.assertEqual(manifest["slots"]["sampled"], 19)
+            self.assertEqual(manifest["slots"]["static_text"], 2)
+            self.assertEqual(manifest["parity"]["matched"], 90)
+            self.assertEqual(manifest["parity"]["contexts"], 90)
+            self.assertEqual(manifest["contexts"]["targeted_count"], 0)
 
 
 if __name__ == "__main__":

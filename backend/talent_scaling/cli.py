@@ -71,8 +71,8 @@ def _player(stats: int = 40, psi: int = 40) -> dict[str, Any]:
     }
 
 
-def _derived(psi: int = 40, powers: int = 100) -> dict[str, Any]:
-    return {
+def _derived(psi: int = 40, powers: int = 100, *, phase0: bool = False) -> dict[str, Any]:
+    derived = {
         "physicalpower": powers,
         "spellpower": powers,
         "mindpower": powers,
@@ -87,10 +87,10 @@ def _derived(psi: int = 40, powers: int = 100) -> dict[str, Any]:
         "max_psi": 100,
         "paradox": 100,
         "max_paradox": 300,
-        "steam": 0,
-        "max_steam": 100,
-        "shield_block": 0,
     }
+    if not phase0:
+        derived.update({"steam": 0, "max_steam": 100, "shield_block": 0})
+    return derived
 
 
 def _phase0_axes() -> list[tuple[str, dict[str, Any]]]:
@@ -111,7 +111,16 @@ def _semantic_context(context: Mapping[str, Any]) -> dict[str, Any]:
     return {
         key: copy.deepcopy(value)
         for key, value in context.items()
-        if key not in ("record_key", "plain_key", "context_hash")
+        if key
+        not in (
+            "context_id",
+            "pass",
+            "record_key",
+            "plain_key",
+            "context_hash",
+            "record",
+            "plain",
+        )
     }
 
 
@@ -155,7 +164,7 @@ def build_contexts(grid: str = DEFAULT_GRID, run_id: str | None = None) -> list[
                 "raw_level": axis["raw_level"],
                 "mastery": axis["mastery"],
                 "player": _player(stats=axis["stats"], psi=axis["psi"]),
-                "derived": _derived(psi=axis["psi"], powers=axis["powers"]),
+                "derived": _derived(psi=axis["psi"], powers=axis["powers"], phase0=True),
                 "talents": {},
             }
             contexts.append(context)
@@ -527,7 +536,9 @@ def _write_outputs(
         for talent, talent_contexts in (targeted_contexts or {}).items()
     }
     grid_hash = record_module.sha256_bytes(
-        record_module.canonical_dumps(context_hashes).encode("utf-8")
+        record_module.canonical_dumps(
+            {"pass_one": context_hashes, "targeted": targeted_hashes}
+        ).encode("utf-8")
     )
     manifest = {
         **manifest_base,
@@ -542,6 +553,16 @@ def _write_outputs(
         "contexts": {
             "grid": grid,
             "run_id": run_id,
+            "passes": {
+                "pass_one": {
+                    "context_count": len(contexts),
+                    "context_hashes": context_hashes,
+                },
+                "targeted": {
+                    "context_count": sum(len(value) for value in targeted_hashes.values()),
+                    "context_hashes": targeted_hashes,
+                },
+            },
             "context_count": len(contexts),
             "context_hashes": context_hashes,
             "grid_hash": grid_hash,

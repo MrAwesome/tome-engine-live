@@ -128,6 +128,15 @@ def directive_for(event: Mapping[str, Any], index: int) -> tuple[str | None, str
     return None, None
 
 
+def _lua_tostring(value: Any) -> str:
+    """Mirror LuaJIT ``tostring`` for values used by ``%s`` formatting."""
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, float):
+        return format(value, ".14g")
+    return str(value)
+
+
 def lua_format(spec: str | None, value: Any) -> str | None:
     """Best-effort Python reproduction of LuaJIT ``string.format(spec, value)``."""
     if not spec:
@@ -143,7 +152,7 @@ def lua_format(spec: str | None, value: Any) -> str | None:
                 return None
             return spec % float(value)
         if conversion == "s":
-            return spec % str(value)
+            return spec % _lua_tostring(value)
         return spec % value
     except (TypeError, ValueError, OverflowError):
         return None
@@ -224,7 +233,7 @@ def classify_format_rounding(spec: str | None, arg_value: Any, token: Any) -> st
             return "round_half_even"
         if half_even is not None and close(token_number, half_even):
             return "round_half_even"
-        return "round_half_even"
+        return "unknown"
 
     return "unknown"
 
@@ -509,24 +518,9 @@ def _numeric_slot(
             "transform_candidates": candidate_rows,
         }
     if len(common) > 1:
-        # Prefer the smallest chain (identity before rounding) only when it is
-        # unique.  A floor/round tie remains sampled, but every candidate is
-        # still recorded so the alternative is never lost.
-        best_chain = min(row["chain"] for row in candidate_rows)
-        best = [row for row in candidate_rows if row["chain"] == best_chain]
-        if len(best) == 1:
-            selected = best[0]
-            return {
-                **base,
-                "status": "correlated",
-                "reason_code": None,
-                "reason_detail": None,
-                "call": {"fn": selected["fn"], "ordinal": selected["ordinal"]},
-                "transform": [selected["transform"]],
-                "arg_transform": [selected["transform"]],
-                "transform_candidates": candidate_rows,
-            }
-        functions = {item[0] for item in common}
+        # Proposal §11.3 accepts only a unique exact transform.  A lowest-cost
+        # chain is not enough: integral values often fit identity, floor, ceil,
+        # and round at the same cost.  Keep every candidate, but stay sampled.
         ordinals = {(item[0], item[1]) for item in common}
         reason = "ambiguous_transform" if len(ordinals) == 1 else "ambiguous_call"
         return {
