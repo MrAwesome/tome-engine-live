@@ -373,6 +373,17 @@ dedupe/intersection, four `ambiguous_span`, four `context_variant`, one
 `ambiguous_call`, and one `ambiguous_transform`. None is an additive-offset
 gap, so their behaviour is unchanged.
 
+Measured results for this increment: on the limit-300 sample the correlated
+count rises to 541 / 747 (72.4%, up from 528); the full index reaches
+1,953 / 2,800 (69.8%, up from 1,877), with 751 sampled, 96 static, and parity
+36,287. The offsets cover 73 slots over 20 distinct names, most commonly
+`offset:10` (16), `offset:5` (12), and `offset:30` (8). Full-index runtime is
+146.8 s (151.9 s wall). The adjudicated 12-talent set is unchanged: attribution
+precision 1.0000 (20/20), status precision 0.9000 (18/20), recall 0.6429
+(18/28). `T_APPLY_POISON`:2/:4 remain `no_transform_fit`: they need scale plus
+offset composition (affine), which stays out of scope by the no-fitting rule. A
+repeat run was byte-identical.
+
 ### Increment 3 delivered: observation frames (measured)
 
 Increment 3 was implemented as a two-part change: the trace harness now records
