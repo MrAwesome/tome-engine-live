@@ -1,6 +1,11 @@
 /** Character destination: create, import, saved list, and current-build actions. */
 
-import { useMemo, useState } from "react";
+import {
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent as ReactKeyboardEvent,
+} from "react";
 
 import { useBuilderState } from "../builder-state";
 import { makeCategoryIdResolver } from "../category-lookup";
@@ -11,12 +16,32 @@ import {
   materialiseCreateRequest,
   type CreateCharacterRequest,
 } from "../../features/character/create";
-import { CharacterImport } from "../../features/character/import";
+import {
+  CharacterImport,
+  type ImportSource,
+} from "../../features/character/import";
 import {
   SavedCharacters,
   endgamifySaved,
   resetSavedToVault,
 } from "../../features/character/saved";
+import type { CharacterDoc } from "../../lib/types";
+import {
+  CHARACTER_TABS,
+  readRememberedCharacterTab,
+  rememberCharacterTab,
+  type CharacterTabId,
+} from "./character-tabs";
+import { ReplaceCharacterDialog } from "./replace-character-dialog";
+import { useReplaceCharacterPrompt } from "./replace-character";
+
+function tabId(id: CharacterTabId): string {
+  return `character-tab-${id}`;
+}
+
+function panelId(id: CharacterTabId): string {
+  return `character-panel-${id}`;
+}
 
 export function CharacterScreen() {
   const {
@@ -31,17 +56,72 @@ export function CharacterScreen() {
   const [savedRevision, setSavedRevision] = useState(0);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [activeTab, setActiveTab] = useState<CharacterTabId>(() =>
+    readRememberedCharacterTab(),
+  );
+  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const replace = useReplaceCharacterPrompt();
 
   const categoryIdFor = useMemo(() => makeCategoryIdResolver(catalog), [catalog]);
   const refreshSaved = () => setSavedRevision((value) => value + 1);
 
-  const create = (request: CreateCharacterRequest) => {
+  const selectTab = (tab: CharacterTabId): void => {
+    setActiveTab(tab);
+    rememberCharacterTab(tab);
+  };
+
+  const moveTab = (
+    event: ReactKeyboardEvent<HTMLButtonElement>,
+    index: number,
+  ): void => {
+    let nextIndex: number | null = null;
+    if (event.key === "ArrowRight")
+      nextIndex = (index + 1) % CHARACTER_TABS.length;
+    else if (event.key === "ArrowLeft")
+      nextIndex = (index - 1 + CHARACTER_TABS.length) % CHARACTER_TABS.length;
+    else if (event.key === "Home") nextIndex = 0;
+    else if (event.key === "End") nextIndex = CHARACTER_TABS.length - 1;
+
+    if (nextIndex === null) return;
+    event.preventDefault();
+    const next = CHARACTER_TABS[nextIndex];
+    selectTab(next.id);
+    tabRefs.current[nextIndex]?.focus();
+  };
+
+  const replaceTarget = (targetId?: string | null) => ({
+    doc: character.doc,
+    dirty: character.dirty,
+    mode: character.mode,
+    targetId,
+  });
+
+  const create = async (request: CreateCharacterRequest): Promise<void> => {
+    if (!(await replace.requestReplace(replaceTarget(request.input.id)))) {
+      return;
+    }
     materialiseCreateRequest(characterStore, request);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  const saveNow = async () => {
-    if (!character.doc) return;
+  const importCharacter = async (doc: CharacterDoc): Promise<boolean> => {
+    if (!(await replace.requestReplace(replaceTarget(doc.id)))) return false;
+    characterStore.importDoc(doc, { dirty: true });
+    refreshSaved();
+    selectTab("create");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    showToast("Vault character imported.", { tone: "success" });
+    return true;
+  };
+
+  // CharacterImport still types the handler as void-returning; T5.5 reads the
+  // boolean so a cancelled replace leaves its preview in place. Only the return
+  // type is widened here; parameter typing stays explicit.
+  const importHandler = (doc: CharacterDoc, _source: ImportSource) =>
+    importCharacter(doc) as unknown as Promise<void>;
+
+  const saveCurrent = async (): Promise<boolean> => {
+    if (!character.doc) return true;
     setSaving(true);
     setSaveError(null);
     try {
@@ -49,13 +129,19 @@ export function CharacterScreen() {
       characterStore.markSaved();
       refreshSaved();
       showToast("Character saved.", { tone: "success" });
+      return true;
     } catch (error) {
       setSaveError(
         error instanceof Error ? error.message : "Could not save this character.",
       );
+      return false;
     } finally {
       setSaving(false);
     }
+  };
+
+  const saveAndContinue = async (): Promise<void> => {
+    if (await saveCurrent()) replace.confirm();
   };
 
   const snapshotText = !character.doc
@@ -80,7 +166,7 @@ export function CharacterScreen() {
           <button
             type="button"
             className="button button--secondary"
-            onClick={() => void saveNow()}
+            onClick={() => void saveCurrent()}
             disabled={saving}
           >
             {saving ? "Saving…" : character.dirty ? "Save character" : "Saved"}
@@ -112,48 +198,100 @@ export function CharacterScreen() {
         </section>
       ) : null}
 
-      {catalog ? (
-        <CharacterCreate
-          catalog={catalog}
-          onCreate={create}
-          initialPreset={character.preset}
-          initialAdept={character.presetAdept}
-        />
-      ) : (
-        <p className={catalogState.error ? "screen__error" : "screen__status"}>
-          {catalogState.error
-            ? `Catalog unavailable: ${catalogState.error}`
-            : "Loading character options..."}
-        </p>
-      )}
+      <div
+        className="character-screen__tabs"
+        role="tablist"
+        aria-label="Character sections"
+      >
+        {CHARACTER_TABS.map((tab, index) => (
+          <button
+            key={tab.id}
+            ref={(node) => {
+              tabRefs.current[index] = node;
+            }}
+            id={tabId(tab.id)}
+            type="button"
+            role="tab"
+            className="character-screen__tab"
+            aria-selected={activeTab === tab.id}
+            aria-controls={panelId(tab.id)}
+            tabIndex={activeTab === tab.id ? 0 : -1}
+            onClick={() => selectTab(tab.id)}
+            onKeyDown={(event) => moveTab(event, index)}
+          >
+            {tab.label}
+          </button>
+        ))}
+      </div>
 
-      <CharacterImport
-        categoryIdFor={categoryIdFor}
-        onImport={(doc) => {
-          characterStore.importDoc(doc, { dirty: true });
-          refreshSaved();
-          window.scrollTo({ top: 0, behavior: "smooth" });
-          showToast("Vault character imported.", { tone: "success" });
-        }}
-      />
+      {CHARACTER_TABS.map((tab) => (
+        <div
+          key={tab.id}
+          id={panelId(tab.id)}
+          className="character-screen__panel"
+          role="tabpanel"
+          aria-labelledby={tabId(tab.id)}
+          tabIndex={activeTab === tab.id ? 0 : -1}
+          hidden={activeTab !== tab.id}
+        >
+          {tab.id === "create" ? (
+            catalog ? (
+              <CharacterCreate
+                catalog={catalog}
+                onCreate={create}
+                initialPreset={character.preset}
+                initialAdept={character.presetAdept}
+              />
+            ) : (
+              <p className={catalogState.error ? "screen__error" : "screen__status"}>
+                {catalogState.error
+                  ? `Catalog unavailable: ${catalogState.error}`
+                  : "Loading character options..."}
+              </p>
+            )
+          ) : null}
 
-      <SavedCharacters
-        key={savedRevision}
-        onOpen={(record) => {
-          characterStore.load(record.doc);
-          window.scrollTo({ top: 0, behavior: "smooth" });
-          showToast("Loaded saved character.", { tone: "success" });
-        }}
-        onResetToVault={async (id) => {
-          await resetSavedToVault(characterStore, id, { categoryIdFor });
-          refreshSaved();
-          showToast("Saved character reset to its vault state.", { tone: "success" });
-        }}
-        onEndgamify={async (id) => {
-          await endgamifySaved(characterStore, id);
-          refreshSaved();
-          showToast("Endgame actions applied.", { tone: "success" });
-        }}
+          {tab.id === "import" ? (
+            <CharacterImport
+              categoryIdFor={categoryIdFor}
+              onImport={importHandler}
+            />
+          ) : null}
+
+          {tab.id === "saved" ? (
+            <SavedCharacters
+              key={savedRevision}
+              onOpen={async (record) => {
+                if (!(await replace.requestReplace(replaceTarget(record.id)))) {
+                  return;
+                }
+                characterStore.load(record.doc);
+                window.scrollTo({ top: 0, behavior: "smooth" });
+                showToast("Loaded saved character.", { tone: "success" });
+              }}
+              onResetToVault={async (id) => {
+                await resetSavedToVault(characterStore, id, { categoryIdFor });
+                refreshSaved();
+                showToast("Saved character reset to its vault state.", {
+                  tone: "success",
+                });
+              }}
+              onEndgamify={async (id) => {
+                await endgamifySaved(characterStore, id);
+                refreshSaved();
+                showToast("Endgame actions applied.", { tone: "success" });
+              }}
+            />
+          ) : null}
+        </div>
+      ))}
+
+      <ReplaceCharacterDialog
+        open={replace.open}
+        characterName={replace.characterName}
+        onCancel={replace.cancel}
+        onSaveAndContinue={saveAndContinue}
+        onReplaceWithoutSaving={replace.confirm}
       />
     </section>
   );
