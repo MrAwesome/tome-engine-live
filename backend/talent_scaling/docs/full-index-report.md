@@ -330,7 +330,7 @@ observation frame (`call.kind = "observation"`) when no primitive call is unique
 | sampled | 852 | 827 |
 | static | 96 | 96 |
 | record-only parity | 36,287 / 36,287 | 36,287 / 36,287 |
-| runtime | 153.3 s | 157 s |
+| runtime | 153.3 s | 151.2 s |
 | observation-attributed slots | 0 | 25 |
 
 All 25 observation attributions are correlated, so no precision cost is paid for

@@ -383,6 +383,12 @@ Consequence: recovering the rest of `no_transform_fit` needs expression
 composition, which is fitting unless the composition is itself observed. That
 stays out of scope, so the next lever is not more observation.
 
+Known limitation: a fixture expression that names an accessor only as an
+argument to another call (for example,
+`combatTalentWeaponDamage(..., self:getTalentLevel(...))`) can now accept an
+observation attribution for that inner accessor; this loosens attribution
+precision checks but cannot flip a measured result.
+
 ### Conditional scale annotations (structured only)
 
 Two measured scales depend on runtime state the tooltip baseline does not
