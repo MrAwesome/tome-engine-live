@@ -17,24 +17,22 @@ import type {
 import {
   applyRandom,
   buildCreateRequest,
-  classNames,
+  classGroups,
   createFormState,
-  raceNames,
+  findClassEntry,
+  findRaceEntry,
+  raceGroups,
   rerollName,
-  subclassNames,
-  subraceNames,
   setAdept,
   setCampaign,
-  setClass,
+  setClassEntry,
   setDifficulty,
   setMode,
   setName,
   setPermadeath,
   setPreset,
-  setRace,
+  setRaceEntry,
   setSex,
-  setSubclass,
-  setSubrace,
   type CharacterFormState,
   type CreateCharacterRequest,
   type CreateMode,
@@ -177,6 +175,8 @@ export function CharacterCreate({
   };
 
   const identity = form.identity;
+  const selectedRace = findRaceEntry(catalog, identity);
+  const selectedClass = findClassEntry(catalog, identity);
 
   return (
     <section
@@ -348,41 +348,21 @@ export function CharacterCreate({
             </label>
             <select
               id={`${baseId}-race`}
-              className="character-create__select"
-              value={form.identity.race}
-              onChange={(event) => {
-                const race = event.currentTarget.value;
-                update((current) => setRace(current, catalog, race));
-              }}
-            >
-              {raceNames(catalog).map((race) => (
-                <option key={race} value={race}>
-                  {race}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="character-create__field">
-            <label
-              className="character-create__label"
-              htmlFor={`${baseId}-subrace`}
-            >
-              Subrace
-            </label>
-            <select
-              id={`${baseId}-subrace`}
-              className="character-create__select"
-              value={form.identity.subrace}
+              className="character-create__select character-create__select--grouped"
+              value={selectedRace?.subrace ?? ""}
               onChange={(event) => {
                 const subrace = event.currentTarget.value;
-                update((current) => setSubrace(current, subrace));
+                update((current) => setRaceEntry(current, catalog, subrace));
               }}
             >
-              {subraceNames(catalog, form.identity.race).map((subrace) => (
-                <option key={subrace} value={subrace}>
-                  {subrace}
-                </option>
+              {raceGroups(catalog).map((group) => (
+                <optgroup key={group.name} label={group.name}>
+                  {group.entries.map((entry) => (
+                    <option key={`${entry.race}:${entry.subrace}`} value={entry.subrace}>
+                      {entry.subrace}
+                    </option>
+                  ))}
+                </optgroup>
               ))}
             </select>
           </div>
@@ -393,41 +373,24 @@ export function CharacterCreate({
             </label>
             <select
               id={`${baseId}-class`}
-              className="character-create__select"
-              value={form.identity.class}
-              onChange={(event) => {
-                const className = event.currentTarget.value;
-                update((current) => setClass(current, catalog, className));
-              }}
-            >
-              {classNames(catalog).map((characterClass) => (
-                <option key={characterClass} value={characterClass}>
-                  {characterClass}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="character-create__field">
-            <label
-              className="character-create__label"
-              htmlFor={`${baseId}-subclass`}
-            >
-              Subclass
-            </label>
-            <select
-              id={`${baseId}-subclass`}
-              className="character-create__select"
-              value={form.identity.subclass}
+              className="character-create__select character-create__select--grouped"
+              value={selectedClass?.subclass ?? ""}
               onChange={(event) => {
                 const subclass = event.currentTarget.value;
-                update((current) => setSubclass(current, subclass));
+                update((current) => setClassEntry(current, catalog, subclass));
               }}
             >
-              {subclassNames(catalog, form.identity.class).map((subclass) => (
-                <option key={subclass} value={subclass}>
-                  {subclass}
-                </option>
+              {classGroups(catalog).map((group) => (
+                <optgroup key={group.name} label={group.name}>
+                  {group.entries.map((entry) => (
+                    <option
+                      key={`${entry.class}:${entry.subclass}`}
+                      value={entry.subclass}
+                    >
+                      {entry.subclass}
+                    </option>
+                  ))}
+                </optgroup>
               ))}
             </select>
           </div>

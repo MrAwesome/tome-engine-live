@@ -67,14 +67,91 @@ describe("CharacterCreate", () => {
     expect(screen.getByLabelText("Campaign")).toHaveValue("Maj'Eyal");
     expect(screen.getByLabelText("Difficulty")).toHaveValue("Normal");
     expect(screen.getByLabelText("Permadeath")).toHaveValue("Adventure");
-    expect(screen.getByLabelText("Race")).toHaveValue("Human");
-    expect(screen.getByLabelText("Subrace")).toHaveValue("Cornac");
-    expect(screen.getByLabelText("Class")).toHaveValue("Warrior");
-    expect(screen.getByLabelText("Subclass")).toHaveValue("Bulwark");
+    expect(screen.getByLabelText("Race")).toHaveValue("Cornac");
+    expect(screen.getByLabelText("Class")).toHaveValue("Bulwark");
     expect(screen.getByLabelText("Sex")).toHaveValue("Female");
+    expect(screen.queryByLabelText("Subrace")).toBeNull();
+    expect(screen.queryByLabelText("Subclass")).toBeNull();
     expect(screen.getByRole("status")).toHaveTextContent(
       "Review the rolled character",
     );
+  });
+
+  it("groups race and class options by Birther superclass", () => {
+    render(
+      <CharacterCreate
+        catalog={catalog}
+        initialRandom={initial}
+        onCreate={vi.fn()}
+      />,
+    );
+
+    const race = screen.getByLabelText("Race");
+    const raceGroups = Array.from(race.querySelectorAll("optgroup"));
+    expect(raceGroups.map((group) => group.getAttribute("label"))).toContain(
+      "Human",
+    );
+    expect(
+      raceGroups.map((group) => group.getAttribute("label")),
+    ).not.toContain("Tutorial Human");
+
+    const human = race.querySelector('optgroup[label="Human"]');
+    expect(
+      Array.from(human?.querySelectorAll("option") ?? []).map(
+        (option) => option.textContent,
+      ),
+    ).toEqual(["Cornac", "Higher"]);
+
+    const characterClass = screen.getByLabelText("Class");
+    const classGroups = Array.from(characterClass.querySelectorAll("optgroup"));
+    const labels = classGroups.map((group) => group.getAttribute("label"));
+    expect(labels).toContain("Adventurer");
+    expect(labels).toContain("Warrior");
+    expect(labels).not.toContain("None");
+    expect(labels).not.toContain("Tutorial Adventurer");
+
+    const adventurer = characterClass.querySelector(
+      'optgroup[label="Adventurer"]',
+    );
+    expect(
+      Array.from(adventurer?.querySelectorAll("option") ?? []).map(
+        (option) => option.textContent,
+      ),
+    ).toEqual(["Adventurer", "Wanderer"]);
+  });
+
+  it("updates race and class pairs from one grouped selection", () => {
+    const onCreate = vi.fn();
+    render(
+      <CharacterCreate
+        catalog={catalog}
+        initialRandom={initial}
+        onCreate={onCreate}
+      />,
+    );
+
+    fireEvent.change(screen.getByLabelText("Race"), {
+      target: { value: "Skeleton" },
+    });
+    fireEvent.change(screen.getByLabelText("Class"), {
+      target: { value: "Wanderer" },
+    });
+
+    expect(screen.getByLabelText("Race")).toHaveValue("Skeleton");
+    expect(screen.getByLabelText("Class")).toHaveValue("Wanderer");
+
+    fireEvent.click(screen.getByRole("button", { name: "Create character" }));
+
+    const request = lastRequest(onCreate);
+    expect(request.kind).toBe("new");
+    if (request.kind !== "new") throw new Error("expected a new request");
+    expect(request.input.identity).toEqual({
+      race: "Undead",
+      subrace: "Skeleton",
+      class: "Adventurer",
+      subclass: "Wanderer",
+      sex: "Female",
+    });
   });
 
   it("clamps difficulty and permadeath when the campaign changes", () => {
@@ -132,8 +209,7 @@ describe("CharacterCreate", () => {
     await waitFor(() =>
       expect(screen.getByLabelText("Race")).toHaveValue("Orc"),
     );
-    expect(screen.getByLabelText("Class")).toHaveValue("Defiler");
-    expect(screen.getByLabelText("Subclass")).toHaveValue("Reaver");
+    expect(screen.getByLabelText("Class")).toHaveValue("Reaver");
     expect(screen.getByLabelText("Sex")).toHaveValue("Male");
     expect(screen.getByLabelText("Character name")).toHaveValue("Initial Name");
     expect(loadRandom).toHaveBeenCalledWith("Maj'Eyal");
@@ -161,7 +237,7 @@ describe("CharacterCreate", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Reroll name" }));
     expect(screen.getByLabelText("Character name")).toHaveValue("Aead");
-    expect(screen.getByLabelText("Class")).toHaveValue("Warrior");
+    expect(screen.getByLabelText("Class")).toHaveValue("Bulwark");
 
     fireEvent.click(screen.getByRole("button", { name: "Reroll name" }));
     expect(screen.getByLabelText("Character name")).not.toHaveValue("Aead");
