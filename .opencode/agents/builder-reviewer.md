@@ -6,6 +6,9 @@ permissions:
   - action: "*"
     resource: "*"
     effect: deny
+  - action: external_directory
+    resource: "/tmp/opencode/*"
+    effect: allow
   - action: read
     resource: "**"
     effect: allow
@@ -32,6 +35,18 @@ permissions:
     effect: allow
   - action: shell
     resource: "git log *"
+    effect: allow
+  - action: shell
+    resource: "sha256sum *"
+    effect: allow
+  - action: shell
+    resource: "git show *"
+    effect: allow
+  - action: shell
+    resource: "git ls-files *"
+    effect: allow
+  - action: shell
+    resource: "*"
     effect: allow
 ---
 

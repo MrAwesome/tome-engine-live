@@ -6,6 +6,9 @@ permissions:
   - action: "*"
     resource: "*"
     effect: deny
+  - action: external_directory
+    resource: "~/code/**"
+    effect: allow
   - action: read
     resource: "**"
     effect: allow
