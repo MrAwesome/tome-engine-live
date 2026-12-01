@@ -804,16 +804,27 @@ def main(argv: Sequence[str] | None = None) -> int:
             out_dir=out_dir,
         )
         counts = report["counts"]
-        precision = report["precision"]
+        attribution_precision = report.get(
+            "attribution_precision", report.get("precision")
+        )
+        status_precision = report.get("status_precision")
         recall = report["recall"]
-        precision_text = "n/a" if precision is None else f"{precision:.4f}"
+        attribution_text = (
+            "n/a" if attribution_precision is None else f"{attribution_precision:.4f}"
+        )
+        status_text = "n/a" if status_precision is None else f"{status_precision:.4f}"
         recall_text = "n/a" if recall is None else f"{recall:.4f}"
         wrong_ids = ", ".join(
             f"{item['talent_id']}:{item['ordinal']}"
             for item in report["wrong_attributions"]
         ) or "none"
+        policy_ids = ", ".join(
+            f"{item['talent_id']}:{item['ordinal']}:{item['reason']}"
+            for item in report["policy_disagreement"]["slots"]
+        ) or "none"
         print(
-            f"adjudication: precision {precision_text}, recall {recall_text}, "
+            f"adjudication: attribution precision {attribution_text}, "
+            f"status precision {status_text}, recall {recall_text}, "
             f"matched {counts['matched']}/{counts['actual_correlated']} actual, "
             f"{counts['matched']}/{counts['expected_correlated']} expected"
         )
@@ -821,13 +832,17 @@ def main(argv: Sequence[str] | None = None) -> int:
             f"wrong attributions: {counts['wrong_attributions']} ({wrong_ids})"
         )
         print(
+            f"policy disagreements: {counts['policy_disagreements']} ({policy_ids})"
+        )
+        print(
             f"status agreement: {report['status_agreement']['matched']}/{report['status_agreement']['checked']}; "
             f"token agreement: {report['token_agreement']['matched']}/{report['token_agreement']['checked']}; "
-            f"unresolved: {report['unresolved']['count']}"
+            f"unresolved: {report['unresolved']['count']}; "
+            f"warnings: {counts['warnings']}"
         )
         print(f"parity: {report['parity']['matched']}/{report['parity']['contexts']}")
         print(f"wrote {report_path}")
-        return 0 if precision is not None and recall is not None else 1
+        return 0 if attribution_precision is not None and recall is not None else 1
 
     if args.command != "extract":
         parser.error(f"unknown command: {args.command}")

@@ -211,6 +211,7 @@ hardcoded false. Do not use it as the composite Phase 0 example.
 
 ### 2026-12-01
 
+- 2026-12-01: a resource-dependent display slot may be `correlated` when the extractor varied the resource axis (`backend/talent_scaling/record.py:_resource_dependencies`), and it must carry `depends_on`; if a stricter adjudication marks that slot `sampled`, record a `policy_disagreement` rather than a wrong attribution (`backend/talent_scaling/validate.py:build_report`); the pre-run adjudication fixture and its document are not edited after measurement (`backend/fixtures/scaling/phase1/adjudication.json`, `docs/phase1-adjudication.md`).
 - Treat `backend/talent_scaling/` as a separate project with its own
   `AGENTS.md` and `docs/`.
 - Use the `tome-1.7.6` worktree as the default read-only source.

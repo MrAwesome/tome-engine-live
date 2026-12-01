@@ -65,6 +65,18 @@ FORMAT_ROUNDING_VALUES = (
 INT_CONVERSIONS = set("diouxX")
 FLOAT_CONVERSIONS = set("eEfFgGaA")
 
+RESOURCE_ACCESSORS = {
+    "getPsi": "psi",
+    "getMaxPsi": "psi",
+    "getParadox": "paradox",
+    "getMaxParadox": "paradox",
+    "getSteam": "steam",
+    "getMaxSteam": "steam",
+    "getShieldBlock": "shield_block",
+    "getSoul": "soul",
+    "getMaxSoul": "soul",
+}
+
 
 def parse_directives(fmt: str) -> list[dict[str, Any]]:
     """Return printf-style directives in ``fmt`` (``%%`` is skipped)."""
@@ -101,6 +113,8 @@ def parse_directives(fmt: str) -> list[dict[str, Any]]:
         directives.append(
             {
                 "text": fmt[start:i],
+                "start": start,
+                "end": i,
                 "flags": flags,
                 "width": int(width) if width else None,
                 "precision": precision,
@@ -110,8 +124,36 @@ def parse_directives(fmt: str) -> list[dict[str, Any]]:
     return directives
 
 
+def _directive_with_literal(fmt: str, index: int) -> tuple[str | None, str | None]:
+    """Return the directive at ``index`` plus any literal ``%%`` it renders.
+
+    ``string.tformat`` consumes one argument per conversion, but a token such as
+    ``%d%%`` also renders an adjacent literal percent.  Recording only ``%d``
+    would let a reader mistake the full token for a bare integer, so the display
+    spec keeps the literal suffix.  Format verification strips it again.
+    """
+    directives = parse_directives(fmt)
+    if not 0 < index <= len(directives):
+        return None, None
+    directive = directives[index - 1]
+    spec = str(directive["text"])
+    end = int(directive.get("end") or 0)
+    if fmt[end : end + 2] == "%%":
+        spec += "%%"
+    return spec, directive["conversion"]
+
+
 def directive_for(event: Mapping[str, Any], index: int) -> tuple[str | None, str | None]:
-    """Return ``(spec, conversion)`` for the 1-based format argument ``index``."""
+    """Return ``(display_spec, conversion)`` for the 1-based argument ``index``.
+
+    The display spec is the full directive sequence that produces the token,
+    including an immediately following ``%%`` literal.  An argument beyond the
+    format's conversion count is a surplus ``tformat`` argument, not a slot, so
+    its directive is ``None``.
+    """
+    fmt = str(event.get("format") or "")
+    if fmt:
+        return _directive_with_literal(fmt, index)
     spans = event.get("spans") or []
     if 0 < index <= len(spans):
         span = spans[index - 1] or {}
@@ -122,9 +164,6 @@ def directive_for(event: Mapping[str, Any], index: int) -> tuple[str | None, str
                 parsed = parse_directives(spec)
                 conversion = parsed[0]["conversion"] if parsed else None
             return spec, conversion
-    directives = parse_directives(str(event.get("format") or ""))
-    if 0 < index <= len(directives):
-        return directives[index - 1]["text"], directives[index - 1]["conversion"]
     return None, None
 
 
@@ -238,11 +277,25 @@ def classify_format_rounding(spec: str | None, arg_value: Any, token: Any) -> st
     return "unknown"
 
 
+def _format_directive(spec: str | None) -> str | None:
+    """Return the directive portion of a display spec, dropping literals."""
+    if not spec:
+        return spec
+    directives = parse_directives(spec)
+    return directives[0]["text"] if directives else spec
+
+
 def display_metadata(
     entries: Sequence[Mapping[str, Any]],
     directive_specs: Mapping[str, str | None],
 ) -> dict[str, Any]:
-    """Build the per-slot display record and verify every token."""
+    """Build the per-slot display record and verify every token.
+
+    ``directive_specs`` stores the full token-producing directive sequence
+    (for example ``%d%%``).  ``string.format`` only receives the directive part
+    (``%d``); the literal suffix is recorded for readers but is not expected in
+    the span token.
+    """
     tokens: dict[str, Any] = {}
     rounding: dict[str, str] = {}
     mismatches: dict[str, Any] = {}
@@ -256,8 +309,11 @@ def display_metadata(
         if token is None and not _is_number(entry.get("arg_value")):
             token = entry.get("arg_value")
         tokens[context_id] = token
-        rounding[context_id] = classify_format_rounding(spec, entry.get("arg_value"), token)
-        expected = lua_format(spec, entry.get("arg_value"))
+        format_spec = _format_directive(spec)
+        rounding[context_id] = classify_format_rounding(
+            format_spec, entry.get("arg_value"), token
+        )
+        expected = lua_format(format_spec, entry.get("arg_value"))
         if token is not None and expected is not None and expected != str(token):
             mismatches[context_id] = {"expected": expected, "token": token}
     unique_rounding = sorted(set(rounding.values()))
@@ -333,6 +389,7 @@ def _context_maps(contexts: Sequence[Mapping[str, Any]]) -> tuple[list[str], lis
                 "error": record.get("error"),
                 "calls": list(events.get("calls") or []),
                 "formats": list(events.get("formats") or []),
+                "observations": list(events.get("observations") or []),
             }
         )
     return ids, maps
@@ -369,7 +426,11 @@ def _format_slot_entries(context_maps: Sequence[Mapping[str, Any]]) -> dict[tupl
             format_ordinal = int(format_event.get("ordinal", 0))
             args = format_event.get("args") or []
             spans = format_event.get("spans") or []
-            for index, arg_value in enumerate(args, start=1):
+            # ``string.tformat`` ignores surplus arguments that no conversion
+            # consumes (``game/engines/default/engine/I18N.lua:84``), so only
+            # the first ``len(directives)`` arguments can become display slots.
+            conversion_count = len(parse_directives(str(format_event.get("format") or "")))
+            for index, arg_value in enumerate(args[:conversion_count], start=1):
                 arg_value = _exact_arg_value(format_event, index, arg_value)
                 try:
                     span = spans[index - 1]
@@ -380,6 +441,7 @@ def _format_slot_entries(context_maps: Sequence[Mapping[str, Any]]) -> dict[tupl
                     {
                         "context_id": context["context_id"],
                         "calls": context["calls"],
+                        "observations": context["observations"],
                         "format": format_event,
                         "arg_index": index,
                         "arg_value": arg_value,
@@ -387,6 +449,38 @@ def _format_slot_entries(context_maps: Sequence[Mapping[str, Any]]) -> dict[tupl
                     }
                 )
     return entries
+
+
+def _resource_dependencies(entries: Sequence[Mapping[str, Any]]) -> list[str]:
+    """Name resources whose targeted low/high contexts move this slot.
+
+    The dependency evidence comes from observation-only accessor reads plus the
+    targeted context names emitted by ``build_targeted_contexts``.  A resource
+    that was read but whose axis is not present, or whose low/high values do not
+    change the argument, is not claimed.
+    """
+    observed: set[str] = set()
+    for entry in entries:
+        for observation in entry.get("observations") or []:
+            resource = RESOURCE_ACCESSORS.get(str(observation.get("fn")))
+            if resource:
+                observed.add(resource)
+    dependencies: list[str] = []
+    for resource in sorted(observed):
+        low = high = None
+        low_suffix = f":resource-{resource}-low"
+        high_suffix = f":resource-{resource}-high"
+        for entry in entries:
+            context_id = str(entry.get("context_id"))
+            if context_id.endswith(low_suffix):
+                low = entry
+            elif context_id.endswith(high_suffix):
+                high = entry
+        if low is None or high is None:
+            continue
+        if canonical_dumps(low.get("arg_value")) != canonical_dumps(high.get("arg_value")):
+            dependencies.append(resource)
+    return dependencies
 
 
 def _call_result(call: Mapping[str, Any]) -> Any:
@@ -619,6 +713,7 @@ def classify_slots(talent_id: str, contexts: Sequence[Mapping[str, Any]]) -> lis
                 "arg_index": arg_index,
                 "format": entries[0]["format"].get("format"),
                 "caller": entries[0]["format"].get("caller"),
+                "depends_on": _resource_dependencies(entries),
             }
         )
         if display["mismatches"]:

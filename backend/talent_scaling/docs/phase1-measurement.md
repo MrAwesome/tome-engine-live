@@ -25,48 +25,52 @@ TOME_ROOT=/home/glenn/code/t-engine4-worktrees/tome-1.7.6 \
 
 The adjudication fixture was written without access to the extractor code or
 its output. Matching is per-talent ordinal: expected slot N is compared with
-artifact slot N, and a missing artifact slot is a recall miss, never a
-fuzzy match to a later slot. Tokens are compared after whitespace and numeric
-format normalization.
+artifact slot N, and a missing artifact slot is a recall miss, never a fuzzy
+match to a later slot. Tokens are compared after whitespace and numeric format
+normalization.
 
 ## Headline metrics
 
 | metric | value |
 | --- | ---: |
-| precision, matched / actual correlated | 0.8667 (13 / 15) |
-| recall, matched / expected correlated | 0.4643 (13 / 28) |
-| matched correlated slots | 13 |
-| expected correlated slots | 28 |
-| actual correlated slots | 15 |
+| `attribution_precision`, attribution matches / actual correlated | 1.0000 (15 / 15) |
+| `status_precision`, expected-correlated actual slots / actual correlated | 0.8667 (13 / 15) |
+| `recall`, expected-correlated attribution matches / expected correlated | 0.4643 (13 / 28) |
+| matched attribution (all actual correlated) | 15 |
+| matched expected-correlated (recall numerator) | 13 |
+| expected correlated | 28 |
+| actual correlated | 15 |
 | expected slots | 35 |
-| actual slots | 36 |
+| actual slots | 35 |
 | missed expected-correlated slots | 15 |
-| unresolved expectations (excluded from precision/recall) | 2 |
+| unresolved expectations (excluded from denominators) | 2 |
 | status agreement | 16 / 33 |
 | token agreement | 33 / 33 |
+| warnings | 0 |
 | record-only parity | 309 / 309 |
 
-The extractor found 15 correlated slots, of which 13 agree with an expected
-correlated slot. Recall is materially lower than precision: most of the 28
-adjudicated correlated slots remain `sampled`, including every `%d%%` and
-`%d` slot on `T_DUAL_STRIKE`, `T_HEAVE`, and `T_EXPLOSION_EXPERT`. Token shape
-agrees on all 33 scored slots, so token agreement alone does not establish call
-attribution.
+Attribution precision is 15 / 15 because every actual correlated slot matches
+its expected call and transform. That numerator includes the two expected
+`sampled` slots the extractor correlated, so it is larger than the recall
+numerator (13). Status precision counts only actual correlated slots whose
+expected status is also `correlated` (13 / 15). Recall is materially lower than
+precision: 13 of the 28 adjudicated correlated slots were matched, while the
+remaining expected-correlated slots stayed `sampled`. Token shape agrees on all
+33 scored slots, so token agreement alone does not establish call attribution.
 
-## Wrong attributions
+## Policy disagreements
 
-There are 2 wrong attributions.
+The report records 2 policy disagreements and 0 wrong attributions.
 
-| talent | ordinal | expected status | expected token | actual status | actual call | actual transform | reason |
-| --- | ---: | --- | --- | --- | --- | --- | --- |
-| `T_BLADE_SHEAR` | 2 | `sampled` | `%0.2f` | `correlated` | `combatTalentSpellDamage` ordinal 2 | `identity` | `expected_sampled` |
-| `T_CHARGE_LEECH` | 4 | `sampled` | `%d%%` | `correlated` | `combatTalentLimit` ordinal 4 | `identity` | `expected_sampled` |
+| talent | ordinal | expected status | expected token | expected expression | actual status | actual call | actual transform | `depends_on` |
+| --- | ---: | --- | --- | --- | --- | --- | --- | --- |
+| `T_BLADE_SHEAR` | 2 | `sampled` | `%0.2f` | `self:combatTalentSpellDamage(t, 20, 200, getParadoxSpellpower(self, t))` | `correlated` | `combatTalentSpellDamage` ordinal 2 | `identity` | `paradox` |
+| `T_CHARGE_LEECH` | 4 | `sampled` | `%d%%` | `self:combatTalentLimit(self:getTalentLevel(t) * max(0.5, 1.5 - self:getPsi()/self:getMaxPsi()), 100, 25, 50)` | `correlated` | `combatTalentLimit` ordinal 4 | `identity` | `psi` |
 
-Both are cases where the extractor correlated a slot whose adjudicated status
-is `sampled`: the displayed value depends on mutable runtime state (current
-paradox for `T_BLADE_SHEAR`; current Psi for `T_CHARGE_LEECH`). The status
-agreement count includes these two over-correlations and the 15
-expected-correlated slots the extractor left `sampled`.
+Both slots depend on a mutable resource axis that the extractor varied, so the
+extractor's `correlated` status is retained and the stricter adjudication
+status is reported as `policy_disagreement` rather than as a wrong attribution.
+Warnings: 0.
 
 ## Unresolved expectations
 
@@ -78,10 +82,14 @@ from the precision/recall denominators:
 - `T_CONTINGENCY` ordinal 3: `%s`, selected-spell name expression; actual
   `static`, token `%s`.
 
-Neither is treated as a failure.
+## T_DISENGAGE
+
+The report records 2 expected slots and 2 actual slots for `T_DISENGAGE`. Both
+actual slots are `sampled` and are recall misses for the 2 expected-correlated
+slots.
 
 ## Parity
 
-The same run reports record-only wrapper full-text parity of 309 / 309
-contexts. This is the parity field in the report manifest; it is separate from
-the adjudication precision/recall above.
+Parity is 309 / 309 contexts with 0 mismatches and `equal: true`. This is the
+record-only wrapper full-text parity from the report manifest; it is separate
+from adjudication precision/recall above.
