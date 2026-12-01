@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useBuilderState } from "../app/builder-state";
@@ -106,5 +106,19 @@ describe("CharacterChip avatar", () => {
       expect(screen.queryByRole("img")).not.toBeInTheDocument();
     });
     expect(screen.getByRole("button", { name: "Character: No character" })).toBeInTheDocument();
+  });
+
+  it("lists preset rows by tier label under the Presets group", async () => {
+    useBuilderStateMock.mockReturnValue(builderState(null));
+
+    render(<CharacterChip />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Character: No character" }));
+
+    const presets = await screen.findByRole("group", { name: "Presets" });
+    expect(within(presets).getByRole("button", { name: "Early Game" })).toBeInTheDocument();
+    expect(within(presets).getByRole("button", { name: "Mid Game" })).toBeInTheDocument();
+    expect(within(presets).getByRole("button", { name: "Late Game" })).toBeInTheDocument();
+    expect(within(presets).queryByRole("button", { name: / preset$/ })).not.toBeInTheDocument();
   });
 });

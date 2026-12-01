@@ -99,7 +99,7 @@ export function CharacterChip() {
   const presetRows: CharacterRow[] = PRESET_OPTIONS.map((option) => ({
     key: `preset:${option.id}`,
     kind: "preset",
-    label: `${option.label} preset`,
+    label: option.label,
     presetId: option.id,
     current: !doc && preset === option.id,
   }));
