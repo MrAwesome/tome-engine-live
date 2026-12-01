@@ -170,6 +170,22 @@
   border-radius: var(--radius-sm);
 }
 
+.character-create__select--grouped {
+  flex: 1 1 14rem;
+}
+
+.character-create__select optgroup {
+  color: var(--color-text-muted);
+  font: inherit;
+  font-weight: 600;
+  background: var(--color-bg-sunken);
+}
+
+.character-create__select option {
+  color: var(--color-text);
+  background: var(--color-bg-sunken);
+}
+
 .character-create__submit-row {
   display: flex;
   justify-content: flex-end;

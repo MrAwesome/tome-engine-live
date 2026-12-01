@@ -9,9 +9,17 @@ import type {
 import {
   buildCreateRequest,
   buildDescriptorBase,
+  classEntries,
+  classGroups,
   createFormState,
+  findClassEntry,
+  findRaceEntry,
   formIdentity,
   materialiseCreateRequest,
+  raceEntries,
+  raceGroups,
+  setClassEntry,
+  setRaceEntry,
 } from "./form";
 
 const catalog = catalogJson as unknown as Catalog;
@@ -102,5 +110,63 @@ describe("character form helpers", () => {
     });
     expect(materialiseCreateRequest(store, presetRequest)).toBe(doc);
     expect(materialisePreset).toHaveBeenCalledWith(presetRequest.input);
+  });
+
+  it("groups playable races and drops the empty tutorial group", () => {
+    const groups = raceGroups(catalog);
+
+    expect(groups.map((group) => group.name)).toContain("Human");
+    expect(groups.map((group) => group.name)).not.toContain("Tutorial Human");
+    expect(groups.every((group) => group.entries.length > 0)).toBe(true);
+
+    const human = groups.find((group) => group.name === "Human");
+    expect(human?.entries).toEqual([
+      { race: "Human", subrace: "Cornac" },
+      { race: "Human", subrace: "Higher" },
+    ]);
+    expect(raceEntries(catalog)).toContainEqual({
+      race: "Undead",
+      subrace: "Skeleton",
+    });
+  });
+
+  it("groups classes by superclass and keeps Adventurer entries", () => {
+    const groups = classGroups(catalog);
+    const names = groups.map((group) => group.name);
+
+    expect(names).toContain("Adventurer");
+    expect(names).not.toContain("None");
+    expect(names).not.toContain("Tutorial Adventurer");
+    expect(groups.every((group) => group.entries.length > 0)).toBe(true);
+
+    const adventurer = groups.find((group) => group.name === "Adventurer");
+    expect(adventurer?.entries).toEqual([
+      { class: "Adventurer", subclass: "Adventurer" },
+      { class: "Adventurer", subclass: "Wanderer" },
+    ]);
+    expect(classEntries(catalog)).toContainEqual({
+      class: "Warrior",
+      subclass: "Bulwark",
+    });
+  });
+
+  it("sets the whole race and class pair from one entry", () => {
+    const raced = setRaceEntry(form(), catalog, "Skeleton");
+    expect(findRaceEntry(catalog, raced.identity)).toEqual({
+      race: "Undead",
+      subrace: "Skeleton",
+    });
+    expect(raced.identity.class).toBe("Warrior");
+
+    const classed = setClassEntry(form(), catalog, "Wanderer");
+    expect(findClassEntry(catalog, classed.identity)).toEqual({
+      class: "Adventurer",
+      subclass: "Wanderer",
+    });
+    expect(classed.identity.race).toBe("Cornac");
+
+    expect(setRaceEntry(form(), catalog, "Not a subrace").identity).toEqual(
+      form().identity,
+    );
   });
 });

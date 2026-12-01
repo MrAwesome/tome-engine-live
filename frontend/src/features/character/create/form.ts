@@ -118,6 +118,145 @@ export function subclassNames(catalog: Catalog, className: string): string[] {
   return findClass(catalog, className)?.subclasses.map((entry) => entry.name) ?? [];
 }
 
+export interface RaceEntry {
+  race: string;
+  subrace: string;
+}
+
+export interface ClassEntry {
+  class: string;
+  subclass: string;
+}
+
+export interface RaceGroup {
+  name: string;
+  entries: RaceEntry[];
+}
+
+export interface ClassGroup {
+  name: string;
+  entries: ClassEntry[];
+}
+
+/** Birther pseudo-groups that are not valid player choices. */
+const HIDDEN_RACE_GROUPS = new Set(["Tutorial Human"]);
+const HIDDEN_CLASS_GROUPS = new Set(["None", "Tutorial Adventurer"]);
+
+/**
+ * Race options grouped the way the Birther shows them: one `<optgroup>` per
+ * parent race, one entry per playable subrace. Empty and tutorial-only groups
+ * are omitted.
+ */
+export function raceGroups(catalog: Catalog): RaceGroup[] {
+  return catalog.races
+    .filter((group) => !HIDDEN_RACE_GROUPS.has(group.name))
+    .map((group) => ({
+      name: group.name,
+      entries: group.subraces.map((subrace) => ({
+        race: group.name,
+        subrace: subrace.name,
+      })),
+    }))
+    .filter((group) => group.entries.length > 0);
+}
+
+/**
+ * Class options grouped by superclass. `Adventurer` keeps its own group with
+ * both `Adventurer` and `Wanderer`; the Birther's `None` and tutorial groups
+ * are not offered.
+ */
+export function classGroups(catalog: Catalog): ClassGroup[] {
+  return catalog.classes
+    .filter((group) => !HIDDEN_CLASS_GROUPS.has(group.name))
+    .map((group) => ({
+      name: group.name,
+      entries: group.subclasses.map((subclass) => ({
+        class: group.name,
+        subclass: subclass.name,
+      })),
+    }))
+    .filter((group) => group.entries.length > 0);
+}
+
+export function raceEntries(catalog: Catalog): RaceEntry[] {
+  return raceGroups(catalog).flatMap((group) => group.entries);
+}
+
+export function classEntries(catalog: Catalog): ClassEntry[] {
+  return classGroups(catalog).flatMap((group) => group.entries);
+}
+
+export function findRaceEntry(
+  catalog: Catalog,
+  identity: Pick<CharacterDoc["identity"], "race" | "subrace">,
+): RaceEntry | undefined {
+  const entries = raceEntries(catalog);
+  return (
+    entries.find(
+      (entry) =>
+        entry.race === identity.race && entry.subrace === identity.subrace,
+    ) ??
+    entries.find((entry) => entry.subrace === identity.subrace) ??
+    entries.find((entry) => entry.race === identity.race)
+  );
+}
+
+export function findClassEntry(
+  catalog: Catalog,
+  identity: Pick<CharacterDoc["identity"], "class" | "subclass">,
+): ClassEntry | undefined {
+  const entries = classEntries(catalog);
+  return (
+    entries.find(
+      (entry) =>
+        entry.class === identity.class && entry.subclass === identity.subclass,
+    ) ??
+    entries.find((entry) => entry.subclass === identity.subclass) ??
+    entries.find((entry) => entry.class === identity.class)
+  );
+}
+
+/**
+ * Set the combined race/subrace pair. The subrace alone identifies the option
+ * because Birther subrace names are unique across parent races.
+ */
+export function setRaceEntry(
+  form: CharacterFormState,
+  catalog: Catalog,
+  subrace: string,
+): CharacterFormState {
+  const entry = raceEntries(catalog).find(
+    (candidate) => candidate.subrace === subrace,
+  );
+  if (!entry) return form;
+
+  return {
+    ...form,
+    identity: { ...form.identity, race: entry.race, subrace: entry.subrace },
+  };
+}
+
+/** Set the combined class/subclass pair from a single Birther option. */
+export function setClassEntry(
+  form: CharacterFormState,
+  catalog: Catalog,
+  subclass: string,
+): CharacterFormState {
+  const entry = classEntries(catalog).find(
+    (candidate) => candidate.subclass === subclass,
+  );
+  if (!entry) return form;
+
+  return {
+    ...form,
+    identity: {
+      ...form.identity,
+      class: entry.class,
+      subclass: entry.subclass,
+    },
+  };
+}
+
 export function formIdentity(
   random: RandomCharacter,
 ): CharacterDoc["identity"] {
