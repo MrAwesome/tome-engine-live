@@ -24,7 +24,7 @@ REPO_ROOT = BACKEND_DIR.parent
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
-from talent_scaling import cli, conditions, export, probe, record, scorecard, validate, wiki  # noqa: E402
+from talent_scaling import cli, conditions, export, probe, record, scorecard, validate, wiki, xexpr  # noqa: E402
 
 LUAJIT = os.environ.get("LUAJIT") or shutil.which("luajit")
 SPEC = BACKEND_DIR / "talent_scaling/lua/tests/trace_spec.lua"
@@ -2752,6 +2752,91 @@ class WikiExportTests(unittest.TestCase):
         payload = export.build_export(rows, ["T_X"])
         self.assertEqual(payload["slots"]["T_X:0"]["status"], "no_annotation")
         self.assertEqual(payload["talents"]["T_X"]["slots"], ["T_X:0"])
+
+
+class XExpressionTests(unittest.TestCase):
+    """Recovered ``x`` expressions are emitted only after numeric verification."""
+
+    SOURCE = """newTalent{
+\tname = "Test",
+\tgetDam = function(self, t)
+\t\treturn self:combatScale(self:getStr(5, true) * self:getTalentLevel(t), 5, 0, 40, 35)
+\tend,
+}
+"""
+
+    SLOT = {
+        "kind": "numeric",
+        "slot_id": "T_TEST:0",
+        "status": "needs_manual",
+        "call": {"fn": "combatScale", "ordinal": 1, "kind": "primitive"},
+        "transform": ["identity"],
+        "args": ["<x>", "5", "0", "40", "35"],
+        "fragment": "{{cs|<x>|5|0|40|35}}",
+        "manual_fields": ["x"],
+        "evidence": {},
+    }
+
+    def _fixture(self, cases):
+        contexts = {}
+        calls = {}
+        for context_id, level, strength, value in cases:
+            contexts[context_id] = {
+                "context_id": context_id,
+                "effective_level": level,
+                "raw_level": level,
+                "mastery": 1.0,
+                "player": {"stats": {"str": strength}},
+                "derived": {},
+            }
+            calls[context_id] = [
+                {
+                    "fn": "combatScale",
+                    "ordinal": 1,
+                    "args": [value, 5, 0, 40, 35],
+                    "argc": 5,
+                    "result": value,
+                    "caller": {
+                        "source": "@1.7.6/data/talents/test.lua",
+                        "line": 4,
+                    },
+                }
+            ]
+        row = {"talent_id": "T_TEST", "name": "Test", "calls": calls}
+        return row, contexts
+
+    def _source_root(self, root: Path) -> Path:
+        path = root / "game/modules/tome/data/talents/test.lua"
+        path.parent.mkdir(parents=True)
+        path.write_text(self.SOURCE, encoding="utf-8")
+        return root
+
+    def test_verified_expression_is_emitted(self):
+        with tempfile.TemporaryDirectory(prefix="ts-xexpr-") as tmp:
+            root = self._source_root(Path(tmp))
+            row, contexts = self._fixture(
+                [("a", 2.0, 40, 4.0), ("b", 2.0, 100, 10.0), ("c", 4.0, 40, 8.0)]
+            )
+            rendered = xexpr.verify_slot("T_TEST", self.SLOT, row, contexts, root=root)
+        self.assertEqual(rendered["status"], "ok")
+        self.assertEqual(
+            rendered["fragment"], "{{cs|0.05 * Str * Talent Level|5|0|40|35}}"
+        )
+        self.assertEqual(rendered["args"][0], "0.05 * Str * Talent Level")
+        self.assertEqual(rendered["evidence"]["x_contexts"], 3)
+        self.assertNotIn("manual_fields", rendered)
+
+    def test_mismatched_value_is_rejected(self):
+        with tempfile.TemporaryDirectory(prefix="ts-xexpr-") as tmp:
+            root = self._source_root(Path(tmp))
+            row, contexts = self._fixture(
+                [("a", 2.0, 40, 7.0), ("b", 2.0, 100, 10.0), ("c", 4.0, 40, 8.0)]
+            )
+            rendered = xexpr.verify_slot("T_TEST", self.SLOT, row, contexts, root=root)
+        self.assertEqual(rendered["status"], "needs_manual")
+        self.assertEqual(rendered["reason"], "unverified_x")
+        self.assertEqual(rendered["fragment"], "{{cs|<x>|5|0|40|35}}")
+        self.assertIn("x_candidate", rendered["evidence"])
 
 
 class ScorecardTests(unittest.TestCase):
