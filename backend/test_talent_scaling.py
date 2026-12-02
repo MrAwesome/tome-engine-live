@@ -3203,6 +3203,36 @@ class ExpressionTests(unittest.TestCase):
     """Bounded compound-expression recovery over recorded calls."""
 
     CONTEXTS = ("c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8")
+    SOURCE = "@1.7.6/data/talents/sample.lua"
+    SOURCE_TEXT = (
+        "function basic(self, t)\n"
+        "  return self:combatTalentScale(t, 1, 2.5)\n"
+        "end\n"
+        "\n"
+        "function Class:method(self, t)\n"
+        "  return getHateMultiplier(self, 0.3, 1, false, hate)\n"
+        "end\n"
+        "\n"
+        "local function localname(self, t)\n"
+        "  return self:combatTalentScale(t, 2, 10)\n"
+        "end\n"
+        "\n"
+        "getDamage = function(self, t)\n"
+        "  return self:combatTalentScale(t, 3, 5)\n"
+        "end\n"
+    )
+
+    @classmethod
+    def setUpClass(cls):
+        cls._source_dir = tempfile.TemporaryDirectory()
+        source = Path(cls._source_dir.name) / "game/modules/tome/data/talents/sample.lua"
+        source.parent.mkdir(parents=True)
+        source.write_text(cls.SOURCE_TEXT, encoding="utf-8")
+        cls.source_root = Path(cls._source_dir.name)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls._source_dir.cleanup()
     # Independent movement on every axis keeps a synthetic fit identifiable.
     DESIGN = (
         {"tl": 1.0, "str": 10.0, "dex": 15.0, "mag": 12.0, "wil": 18.0, "cun": 20.0, "con": 22.0},
@@ -3249,15 +3279,15 @@ class ExpressionTests(unittest.TestCase):
             for context_id, design in zip(self.CONTEXTS, self.DESIGN)
         }
 
-    @staticmethod
-    def _call(fn, ordinal, result, args, line):
+    @classmethod
+    def _call(cls, fn, ordinal, result, args, line):
         return {
             "fn": fn,
             "ordinal": ordinal,
             "result": result,
             "args": list(args),
             "argc": len(args),
-            "caller": {"source": "@talent.lua", "line": line},
+            "caller": {"source": cls.SOURCE, "line": line},
         }
 
     def _row(self, calls_by_context, targets):
@@ -3289,6 +3319,7 @@ class ExpressionTests(unittest.TestCase):
             contexts or self._contexts(),
             render_call=self._render_call,
             accept_call=accept,
+            source_root=self.source_root,
         )
 
     def _eval_fragment(self, fragment, row, context, context_id):
@@ -3321,8 +3352,8 @@ class ExpressionTests(unittest.TestCase):
 
     def test_two_call_sum_is_emitted_and_reverifies(self):
         calls = [
-            ("combatTalentStatDamage", 1, ("T_X", "str", 6, 30), (3.0, 4.0, 6.0, 9.0, 11.0, 3.5, 7.5, 10.5), 200),
-            ("combatTalentStatDamage", 2, ("T_X", "dex", 6, 30), (1.0, 2.0, 3.0, 5.0, 6.0, 1.5, 4.0, 5.5), 201),
+            ("combatTalentStatDamage", 1, ("T_X", "str", 6, 30), (3.0, 4.0, 6.0, 9.0, 11.0, 3.5, 7.5, 10.5), 2),
+            ("combatTalentStatDamage", 2, ("T_X", "dex", 6, 30), (1.0, 2.0, 3.0, 5.0, 6.0, 1.5, 4.0, 5.5), 10),
         ]
         targets = (4.0, 6.0, 9.0, 14.0, 17.0, 5.0, 11.5, 16.0)
         resolution = self._resolve(calls, targets)
@@ -3341,7 +3372,7 @@ class ExpressionTests(unittest.TestCase):
 
     def test_affine_scale_is_emitted(self):
         calls = [
-            ("combatTalentScale", 1, ("T_X", 1, 2.5), (0.5, 1.0, 1.5, 2.0, 2.5, 0.75, 1.75, 2.25), 202),
+            ("combatTalentScale", 1, ("T_X", 1, 2.5), (0.5, 1.0, 1.5, 2.0, 2.5, 0.75, 1.75, 2.25), 2),
         ]
         targets = tuple(100.0 + 70.0 * value for value in (0.5, 1.0, 1.5, 2.0, 2.5, 0.75, 1.75, 2.25))
         resolution = self._resolve(calls, targets)
@@ -3359,7 +3390,7 @@ class ExpressionTests(unittest.TestCase):
 
     def test_stat_multiplier_is_emitted(self):
         calls = [
-            ("combatTalentLimit", 1, ("T_X", 10, 2, 5), (1.0, 2.0, 3.0, 4.0, 5.0, 1.5, 3.5, 4.5), 210),
+            ("combatTalentLimit", 1, ("T_X", 10, 2, 5), (1.0, 2.0, 3.0, 4.0, 5.0, 1.5, 3.5, 4.5), 10),
         ]
         cun = (20.0, 35.0, 50.0, 65.0, 80.0, 28.0, 58.0, 95.0)
         values = (1.0, 2.0, 3.0, 4.0, 5.0, 1.5, 3.5, 4.5)
@@ -3379,9 +3410,9 @@ class ExpressionTests(unittest.TestCase):
 
     def test_three_recorded_calls_are_out_of_budget(self):
         calls = [
-            ("combatTalentStatDamage", 1, ("T_X", "str", 6, 30), (1.0, 2.0, 3.0, 4.0, 5.0, 1.5, 3.5, 4.5), 200),
-            ("combatTalentStatDamage", 2, ("T_X", "dex", 6, 30), (10.0, 25.0, 40.0, 70.0, 85.0, 15.0, 55.0, 90.0), 201),
-            ("combatTalentStatDamage", 3, ("T_X", "cun", 6, 30), (100.0, 150.0, 260.0, 410.0, 500.0, 120.0, 330.0, 470.0), 202),
+            ("combatTalentStatDamage", 1, ("T_X", "str", 6, 30), (1.0, 2.0, 3.0, 4.0, 5.0, 1.5, 3.5, 4.5), 2),
+            ("combatTalentStatDamage", 2, ("T_X", "dex", 6, 30), (10.0, 25.0, 40.0, 70.0, 85.0, 15.0, 55.0, 90.0), 10),
+            ("combatTalentStatDamage", 3, ("T_X", "cun", 6, 30), (100.0, 150.0, 260.0, 410.0, 500.0, 120.0, 330.0, 470.0), 14),
         ]
         targets = (111.0, 177.0, 303.0, 484.0, 590.0, 136.5, 388.5, 564.5)
         resolution = self._resolve(calls, targets)
@@ -3389,7 +3420,9 @@ class ExpressionTests(unittest.TestCase):
         self.assertEqual(resolution.reason, expr.REASON_OUT_OF_BUDGET, resolution.detail)
         slot, row = self._row(calls, targets)
         rendered = wiki.render_slot("T_X", slot)
-        result = wiki.verify_expression("T_X", rendered, slot, row, self._contexts())
+        result = wiki.verify_expression(
+            "T_X", rendered, slot, row, self._contexts(), source_root=self.source_root
+        )
         self.assertEqual(result["status"], "no_annotation")
         self.assertIsNone(result["fragment"])
         self.assertEqual(result["reason"], expr.REASON_OUT_OF_BUDGET)
@@ -3401,7 +3434,7 @@ class ExpressionTests(unittest.TestCase):
         )
         self.assertEqual(expr._node_depth(nested), 3)
         calls = [
-            ("combatTalentScale", 1, ("T_X", 1, 2.5), (0.5, 1.0, 1.5, 2.0, 2.5, 0.75, 1.75, 2.25), 202),
+            ("combatTalentScale", 1, ("T_X", 1, 2.5), (0.5, 1.0, 1.5, 2.0, 2.5, 0.75, 1.75, 2.25), 2),
         ]
         # floor(2.5 * c) needs a floor over a product (depth 3); no bounded
         # shape fits and no linear widening recovers it either.
@@ -3415,7 +3448,7 @@ class ExpressionTests(unittest.TestCase):
 
     def test_conditional_is_rejected_precisely(self):
         calls = [
-            ("combatTalentScale", 1, ("T_X", 2, 10), (0.5, 1.5, 3.0, 6.0, 8.0, 0.25, 4.0, 2.0), 220),
+            ("combatTalentScale", 1, ("T_X", 2, 10), (0.5, 1.5, 3.0, 6.0, 8.0, 0.25, 4.0, 2.0), 2),
         ]
         values = (0.5, 1.5, 3.0, 6.0, 8.0, 0.25, 4.0, 2.0)
         targets = tuple(min(10.0, 5.0 + 2.0 * value) for value in values)
@@ -3442,7 +3475,7 @@ class ExpressionTests(unittest.TestCase):
 
     def test_context_only_value_never_credits_a_call(self):
         calls = [
-            ("combatTalentScale", 1, ("T_X", 1, 2.5), (0.5, 1.0, 1.5, 2.0, 2.5, 0.75, 1.75, 2.25), 202),
+            ("combatTalentScale", 1, ("T_X", 1, 2.5), (0.5, 1.0, 1.5, 2.0, 2.5, 0.75, 1.75, 2.25), 2),
         ]
         # Two times Strength explains the value; the call is unrelated noise.
         targets = (20.0, 40.0, 60.0, 90.0, 110.0, 30.0, 76.0, 120.0)
@@ -3499,20 +3532,102 @@ class ExpressionTests(unittest.TestCase):
         self.assertFalse(resolution.verified)
         self.assertEqual(resolution.reason, expr.REASON_UNVERIFIED)
         rendered = wiki.render_slot("T_X", slot)
-        result = wiki.verify_expression("T_X", rendered, slot, row, self._contexts())
+        result = wiki.verify_expression(
+            "T_X", rendered, slot, row, self._contexts(), source_root=self.source_root
+        )
         self.assertEqual(result["status"], "no_annotation")
         self.assertIsNone(result["fragment"])
 
+    def _verify_with_source(self, form, caller):
+        values = (0.5, 1.0, 1.5, 2.0, 2.5, 0.75, 1.75, 2.25)
+        calls = [
+            ("combatTalentIntervalDamage", 1, ("T_X", "str", 0.3, 1.5, 0.4), values, 2),
+        ]
+        targets = tuple(100.0 + 30.0 * value for value in values)
+        slot, row = self._row(calls, targets)
+        for context_calls in row["calls"].values():
+            for call in context_calls:
+                call["caller"] = dict(caller)
+        rendered = wiki.render_slot("T_X", slot)
+        with tempfile.TemporaryDirectory() as tmp:
+            if form is not None:
+                source = Path(tmp) / "game/modules/tome/data/talents/sample.lua"
+                source.parent.mkdir(parents=True)
+                source.write_text(form, encoding="utf-8")
+            return wiki.verify_expression(
+                "T_X", rendered, slot, row, self._contexts(), source_root=Path(tmp)
+            )
+
+    def _assert_helper_rejected(self, form):
+        result = self._verify_with_source(
+            form, {"source": self.SOURCE, "line": 2}
+        )
+        self.assertEqual(result["status"], "no_annotation")
+        self.assertIsNone(result["fragment"])
+        self.assertEqual(result["reason"], expr.REASON_EXTERNAL_HELPER)
+
+    def test_global_function_form_rejects_helper(self):
+        self._assert_helper_rejected(
+            "function basic(self, t)\n"
+            "  return getHateMultiplier(self, 0.3, 1)\n"
+            "end\n"
+        )
+
+    def test_method_function_form_rejects_helper(self):
+        self._assert_helper_rejected(
+            "function Class:method(self, t)\n"
+            "  return getHateMultiplier(self, 0.3, 1)\n"
+            "end\n"
+        )
+
+    def test_local_function_form_rejects_helper(self):
+        self._assert_helper_rejected(
+            "local function localname(self, t)\n"
+            "  return getHateMultiplier(self, 0.3, 1)\n"
+            "end\n"
+        )
+
+    def test_assignment_function_form_rejects_helper(self):
+        self._assert_helper_rejected(
+            "getDamage = function(self, t)\n"
+            "  return getHateMultiplier(self, 0.3, 1)\n"
+            "end\n"
+        )
+
+    def _assert_source_unavailable(self, result):
+        self.assertEqual(result["status"], "no_annotation")
+        self.assertIsNone(result["fragment"])
+        self.assertEqual(result["reason"], expr.REASON_SOURCE_UNAVAILABLE)
+
+    def test_missing_source_location_fails_closed(self):
+        result = self._verify_with_source(None, {"source": self.SOURCE})
+        self._assert_source_unavailable(result)
+
+    def test_unreadable_source_fails_closed(self):
+        result = self._verify_with_source(
+            None, {"source": "@1.7.6/data/talents/missing.lua", "line": 2}
+        )
+        self._assert_source_unavailable(result)
+
+    def test_unknown_enclosing_function_fails_closed(self):
+        result = self._verify_with_source(
+            "return getHateMultiplier(self, 0.3, 1)\nreturn 2\n",
+            {"source": self.SOURCE, "line": 2},
+        )
+        self._assert_source_unavailable(result)
+
     def test_emitted_fragment_round_trips_through_wiki(self):
         calls = [
-            ("combatTalentStatDamage", 1, ("T_X", "str", 6, 30), (3.0, 4.0, 6.0, 9.0, 11.0, 3.5, 7.5, 10.5), 200),
-            ("combatTalentStatDamage", 2, ("T_X", "dex", 6, 30), (1.0, 2.0, 3.0, 5.0, 6.0, 1.5, 4.0, 5.5), 201),
+            ("combatTalentStatDamage", 1, ("T_X", "str", 6, 30), (3.0, 4.0, 6.0, 9.0, 11.0, 3.5, 7.5, 10.5), 2),
+            ("combatTalentStatDamage", 2, ("T_X", "dex", 6, 30), (1.0, 2.0, 3.0, 5.0, 6.0, 1.5, 4.0, 5.5), 10),
         ]
         targets = (4.0, 6.0, 9.0, 14.0, 17.0, 5.0, 11.5, 16.0)
         slot, row = self._row(calls, targets)
         rendered = wiki.render_slot("T_X", slot)
         self.assertEqual(rendered["status"], "no_annotation")
-        result = wiki.verify_expression("T_X", rendered, slot, row, self._contexts())
+        result = wiki.verify_expression(
+            "T_X", rendered, slot, row, self._contexts(), source_root=self.source_root
+        )
         self.assertEqual(result["status"], "ok")
         self.assertEqual(result["evidence"]["expression_checked"], len(self.CONTEXTS))
         self.assertEqual(result["evidence"]["expression_depth"], 1)

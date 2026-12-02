@@ -26,6 +26,8 @@ keeps a precise reason:
   reproduces the value, but not within the budget;
 - ``expression_external_helper`` - the call is wrapped by an engine helper whose
   argument is not recorded (hate, paradox), so no constant is faithful;
+- ``expression_source_unavailable`` - the call site cannot be read, so the
+  helper scan cannot clear it (this fails closed, never open);
 - ``expression_unverified`` - nothing verified uniquely (ambiguous, no fit, or a
   coefficient/call the wiki text cannot spell).
 
@@ -80,6 +82,7 @@ POWER_LABELS = {
 REASON_NO_CALL = "no_recorded_call"
 REASON_OUT_OF_BUDGET = "expression_out_of_budget"
 REASON_EXTERNAL_HELPER = "expression_external_helper"
+REASON_SOURCE_UNAVAILABLE = "expression_source_unavailable"
 REASON_UNVERIFIED = "expression_unverified"
 
 # Engine helpers that multiply a recorded result by a character input which is
@@ -707,42 +710,78 @@ def _unique(candidates: Sequence[Candidate]) -> tuple[Candidate | None, bool]:
 # External-input helpers
 
 
-def _enclosing_function(lines: Sequence[str], line: int) -> str:
-    """Return the Lua function body containing a 1-based call line."""
-    index = max(0, line - 1)
-    start = 0
+_FUNCTION_START = re.compile(
+    r"^\s*(?:local\s+)?function\s+[A-Za-z_]\w*(?:[.:][A-Za-z_]\w*)*\s*\("
+    r"|^\s*function\s*\("
+    r"|=\s*function\s*\("
+)
+
+
+def _enclosing_function(lines: Sequence[str], line: int) -> str | None:
+    """Return the Lua function body containing a 1-based call line.
+
+    Covers ``function name(``, ``function Class:method(``,
+    ``local function name(``, anonymous ``function(`` and ``name = function(``.
+    Returns ``None`` when no enclosing function can be established; callers
+    must treat that as unknown, not as safe.
+    """
+    index = line - 1
+    if index < 0 or index >= len(lines):
+        return None
+    start: int | None = None
     for candidate in range(index, -1, -1):
-        text = source_module._strip_comments(lines[candidate])
-        if re.search(r"(?:^|\s)function\s*\(", text) or "= function" in text:
+        if _FUNCTION_START.search(source_module._strip_comments(lines[candidate])):
             start = candidate
             break
+    if start is None:
+        return None
     end = source_module._function_end(lines, start, len(lines))
+    if end < index:
+        # The nearest start belongs to a function that already ended; the call
+        # is in a form this scanner does not understand.
+        return None
     return "\n".join(lines[start : end + 1])
 
 
-def _external_helper(call: CallSeries, root: Path | None) -> str | None:
-    """Name the external-input helper wrapping one recorded call, if any."""
-    if not call.source or not call.line:
-        return None
+def _external_helper(
+    call: CallSeries, root: Path | None
+) -> tuple[str, str | None]:
+    """Classify one call site as ``clean``, ``helper`` or ``unavailable``.
+
+    The scan fails closed: a missing location, an unreadable file, or an
+    undetermined enclosing function is ``unavailable``, never ``clean``.
+    """
+    if not call.source or not call.line or int(call.line) < 1:
+        return "unavailable", "recorded call has no source location"
     path = source_module.source_path(call.source, source_module.source_root(root))
     if path is None:
-        return None
+        return "unavailable", f"cannot read {call.source}"
     try:
         lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
     except OSError:
-        return None
-    body = _enclosing_function(lines, call.line)
+        return "unavailable", f"cannot read {call.source}"
+    body = _enclosing_function(lines, int(call.line))
+    if body is None:
+        return (
+            "unavailable",
+            f"no enclosing function at {call.source}:{call.line}",
+        )
     for helper in EXTERNAL_INPUT_HELPERS:
         if re.search(r"\b" + re.escape(helper) + r"\s*\(", body):
-            return helper
-    return None
+            return "helper", helper
+    return "clean", None
 
 
-def _helper_guard(calls: Sequence[CallSeries], root: Path | None) -> tuple[str, str] | None:
+def _helper_guard(
+    calls: Sequence[CallSeries], root: Path | None
+) -> tuple[str, str, str] | None:
+    """Return ``(state, fn, detail)`` for the first call that is not clean."""
     for call in calls:
-        helper = _external_helper(call, root)
-        if helper is not None:
-            return call.fn, helper
+        state, detail = _external_helper(call, root)
+        if state == "helper":
+            return "helper", call.fn, str(detail)
+        if state == "unavailable":
+            return "unavailable", call.fn, str(detail)
     return None
 
 
@@ -850,11 +889,17 @@ def resolve(
     if chosen is not None:
         guarded = _helper_guard(chosen.calls, source_root)
         if guarded is not None:
-            fn, helper = guarded
+            state, fn, detail = guarded
+            if state == "helper":
+                reason = REASON_EXTERNAL_HELPER
+                message = f"{fn} is scaled by {detail}, whose input is not recorded"
+            else:
+                reason = REASON_SOURCE_UNAVAILABLE
+                message = f"{fn}: {detail}"
             return Resolution(
                 False,
-                REASON_EXTERNAL_HELPER,
-                detail=f"{fn} is scaled by {helper}, whose input is not recorded",
+                reason,
+                detail=message,
                 checked=len(context_ids),
                 calls=[
                     {"fn": item.fn, "args": list(item.args)} for item in chosen.calls
