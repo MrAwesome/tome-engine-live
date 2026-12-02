@@ -252,6 +252,62 @@ class SlotCorrelationTests(unittest.TestCase):
         self.assertEqual(slots[0]["status"], "sampled")
         self.assertNotEqual(slots[0]["transform"], ["offset:8"])
 
+    def test_floor_after_scale_composes(self):
+        # floor(result * 1.5): the scale is the inner step, rounding the outer.
+        contexts = [
+            _context("a", [_call("combatTalentScale", 1, 1.25)], [1.0], ["1"]),
+            _context("b", [_call("combatTalentScale", 1, 2.2)], [3.0], ["3"]),
+            _context("c", [_call("combatTalentScale", 1, 3.0)], [4.0], ["4"]),
+        ]
+        slots = record.classify_slots("T_X", contexts)
+        slot = slots[0]
+        self.assertEqual(slot["status"], "correlated")
+        self.assertEqual(slot["call"], {"fn": "combatTalentScale", "ordinal": 1, "kind": "primitive"})
+        self.assertEqual(slot["transform"], ["scale:3/2", "floor"])
+        self.assertAlmostEqual(record.apply_chain(["scale:3/2", "floor"], 2.2), 3.0)
+
+    def test_scale_after_rounding_composes(self):
+        # 2 * floor(result): rounding is the inner step, the scale the outer.
+        contexts = [
+            _context("a", [_call("combatTalentScale", 1, 5.2)], [10.0], ["10"]),
+            _context("b", [_call("combatTalentScale", 1, 8.8)], [16.0], ["16"]),
+            _context("c", [_call("combatTalentScale", 1, 6.1)], [12.0], ["12"]),
+        ]
+        slots = record.classify_slots("T_X", contexts)
+        slot = slots[0]
+        self.assertEqual(slot["status"], "correlated")
+        self.assertEqual(slot["transform"], ["floor", "scale:2"])
+        self.assertAlmostEqual(record.apply_chain(["floor", "scale:2"], 8.8), 16.0)
+
+    def test_composed_fit_shared_by_two_calls_stays_sampled(self):
+        # Both calls support the same 2 * floor(result) chain; the display value
+        # is explained twice, so the call attribution is not unique.
+        contexts = [
+            _context(
+                "a",
+                [
+                    _call("combatTalentScale", 1, 4.2),
+                    _call("combatTalentScale", 2, 4.8),
+                ],
+                [8.0],
+                ["8"],
+            ),
+            _context(
+                "b",
+                [
+                    _call("combatTalentScale", 1, 6.2),
+                    _call("combatTalentScale", 2, 6.9),
+                ],
+                [12.0],
+                ["12"],
+            ),
+        ]
+        slots = record.classify_slots("T_X", contexts)
+        slot = slots[0]
+        self.assertEqual(slot["status"], "sampled")
+        self.assertEqual(slot["reason_code"], "ambiguous_composition")
+        self.assertIsNone(slot.get("call"))
+
     def test_distinct_calls_sharing_a_constant_offset_stay_unsupported(self):
         # Two different calls reproduce the displayed argument with the same
         # constant offset (8) in every context, even though their arguments and
@@ -2451,12 +2507,13 @@ class WikiProjectionTests(unittest.TestCase):
 
     @staticmethod
     def _slot(fn, transform, args, **extra):
+        chain = [transform] if isinstance(transform, str) else list(transform)
         slot = {
             "kind": "numeric",
             "slot_id": "T_X:0",
             "status": "correlated",
             "call": {"fn": fn, "ordinal": 1, "kind": "primitive"},
-            "transform": [transform],
+            "transform": chain,
             "call_args": args,
             "call_args_stable": True,
             "arg_values": {"effective-1": 1.0, "effective-5": 5.0},
@@ -2567,6 +2624,33 @@ class WikiProjectionTests(unittest.TestCase):
         )
         self.assertEqual(rendered["fragment"], "{{cts|2|15|0.75}}")
         self.assertEqual(rendered["rounding"], "floor")
+
+    def test_composed_rounding_after_scale_keeps_visible_arithmetic(self):
+        # ceil(result / 10): only the unit scale folds, the rounding is recorded.
+        rendered = self.render(
+            "combatTalentLimit", ["div10", "ceil"], ["T_X", 30, 5, 25]
+        )
+        self.assertEqual(rendered["status"], "ok")
+        self.assertEqual(rendered["fragment"], "{{ctl|3|0.5|2.5}}")
+        self.assertEqual(rendered["rounding"], "ceil")
+
+    def test_composed_rounding_before_scale_stays_visible(self):
+        # 2 * floor(result): the scale is not a display unit, so it is written
+        # around the fragment while the rounding is only recorded.
+        rendered = self.render(
+            "combatTalentScale", ["floor", "scale:2"], ["T_X", 5, 15]
+        )
+        self.assertEqual(rendered["status"], "ok")
+        self.assertEqual(rendered["fragment"], "({{cts|5|15}} * 2)")
+        self.assertEqual(rendered["rounding"], "floor")
+
+    def test_composed_scale_before_rounding_stays_visible(self):
+        rendered = self.render(
+            "combatTalentScale", ["scale:3/2", "ceil"], ["T_X", 1, 3]
+        )
+        self.assertEqual(rendered["status"], "ok")
+        self.assertEqual(rendered["fragment"], "({{cts|1|3}} * 1.5)")
+        self.assertEqual(rendered["rounding"], "ceil")
 
     def test_free_text_x_is_marked_manual(self):
         rendered = self.render(

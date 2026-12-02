@@ -2,7 +2,7 @@
 
 The Lua probe records concrete outer primitive calls, observation-only reads,
 and ``tformat`` events with sentinel-derived spans.  This module is pure Python:
-it infers the small transform set from call results to formatted arguments,
+it infers a short transform chain from call results to formatted arguments,
 correlates each format slot across contexts, and emits coverage rows that
 satisfy ``docs/render-scope.md``.
 
@@ -119,6 +119,284 @@ def apply_transform(name: str, value: float) -> float:
     if offset is not None:
         return value + offset
     return TRANSFORMS[name](value)
+
+
+# A composition is a short pipeline evaluated left to right, for example
+# ``("div10", "ceil")`` for ``ceil(result / 10)``.  Rounding may sit on either
+# side of the affine step: ``floor`` after a scale is a display fold, ``floor``
+# before it is talent arithmetic (``2 * math.floor(...)``).
+ROUNDING_TRANSFORMS = ("floor", "ceil", "round")
+
+# A composed fit is only credible with short constants.  A loose interval over
+# two contexts can always be threaded by some 1/29th factor; that is a fit, not
+# a measurement.  Unit factors are handled separately.
+MAX_COMPOSITION_DENOMINATOR = 4
+
+# Fixed unit factors that the single-transform vocabulary already names.  A
+# composed fit reuses those names so the wiki projection can fold them the same
+# way it folds a lone ``mul100``.
+UNIT_TRANSFORMS: dict[str, float] = {
+    "mul10": 10.0,
+    "div10": 0.1,
+    "mul100": 100.0,
+    "div100": 0.01,
+    "mul1000": 1000.0,
+    "div1000": 0.001,
+}
+
+
+def apply_chain(chain: Sequence[str], value: float) -> float:
+    """Evaluate ``chain`` left to right."""
+    result = value
+    for name in chain:
+        result = apply_transform(name, result)
+    return result
+
+
+def unit_transform_for(factor: float) -> str | None:
+    """Return the unit transform name for ``factor`` when it is one."""
+    for name, value in UNIT_TRANSFORMS.items():
+        if close(value, factor):
+            return name
+    return None
+
+
+def affine_transform_name(kind: str, value: float) -> str:
+    """Name an affine step, preferring the short unit spelling."""
+    if kind == "scale":
+        unit = unit_transform_for(value)
+        if unit is not None:
+            return unit
+        return scale_transform_name(value)
+    return offset_transform_name(value)
+
+
+def _chain_tuple(transform: Any) -> tuple[str, ...]:
+    """Normalize one transform claim to a pipeline tuple."""
+    if isinstance(transform, str):
+        return (transform,)
+    if isinstance(transform, (list, tuple)):
+        chain = tuple(str(item) for item in transform if item)
+        return chain or ("identity",)
+    return ("identity",)
+
+
+def _chain_reproduces(
+    chain: Sequence[str], results: Sequence[float], args: Sequence[float]
+) -> bool:
+    return all(close(apply_chain(chain, result), arg) for result, arg in zip(results, args))
+
+
+def _rounding_moves(name: str, results: Sequence[float]) -> bool:
+    """True when ``name`` actually changes at least one result.
+
+    An all-integer result makes every rounding cosmetic; accepting it would
+    claim a composition where a plain affine fit is the honest explanation.
+    """
+    for result in results:
+        if not close(apply_transform(name, result), result):
+            return True
+    return False
+
+
+def _rounded_values(name: str, results: Sequence[float]) -> list[float]:
+    return [float(apply_transform(name, result)) for result in results]
+
+
+def _rounding_interval(name: str, target: float) -> tuple[float, float]:
+    """Return the closed interval of ``x`` with ``rounding(x) == target``."""
+    if name == "floor":
+        return target, target + 1.0
+    if name == "ceil":
+        return target - 1.0, target
+    # ``_round`` is ``floor(x + 0.5)``.
+    return target - 0.5, target + 0.5
+
+
+def _solve_affine(
+    coefficients: Sequence[float],
+    args: Sequence[float],
+    rounding: str,
+) -> tuple[float, float] | None:
+    """Intersect the intervals that satisfy ``rounding(c * value) == arg``.
+
+    The result is the feasible range for the affine parameter (a factor when
+    ``coefficients`` carries the call results, an offset when it is all ones).
+    """
+    low = -math.inf
+    high = math.inf
+    for coefficient, arg in zip(coefficients, args):
+        target_low, target_high = _rounding_interval(rounding, float(arg))
+        if coefficient == 0:
+            if not target_low <= 0.0 <= target_high:
+                return None
+            continue
+        left = target_low / coefficient
+        right = target_high / coefficient
+        if coefficient < 0:
+            left, right = right, left
+        low = max(low, left)
+        high = min(high, right)
+    if not (math.isfinite(low) and math.isfinite(high)):
+        return None
+    if low > high + EPSILON:
+        return None
+    return low, high
+
+
+def _simplest_rational(low: float, high: float, max_denominator: int = 64) -> float | None:
+    """Pick the smallest-denominator rational inside ``[low, high]``.
+
+    The feasible range is a measurement, not a claim.  Preferring the simplest
+    value keeps ``2`` from being reported as ``2.0000001`` and keeps a loose
+    interval from inventing a factor the source never used.
+    """
+    low -= EPSILON
+    high += EPSILON
+    for denominator in range(1, max_denominator + 1):
+        lowest = math.ceil(low * denominator)
+        highest = math.floor(high * denominator)
+        if lowest > highest:
+            continue
+        midpoint = (low + high) * denominator / 2.0
+        numerator = min(max(int(round(midpoint)), lowest), highest)
+        return numerator / denominator
+    return None
+
+
+def _transform_denominator(name: str) -> int:
+    """Return the denominator of a scale/offset transform's constant."""
+    for prefix in (SCALE_TRANSFORM_PREFIX, OFFSET_TRANSFORM_PREFIX):
+        if not name.startswith(prefix):
+            continue
+        spelling = name[len(prefix) :]
+        if "/" not in spelling:
+            return 1
+        try:
+            return max(1, int(float(spelling.split("/", 1)[1])))
+        except ValueError:
+            return 64
+    return 1
+
+
+def _simple_affine(name: str) -> bool:
+    return _transform_denominator(name) <= MAX_COMPOSITION_DENOMINATOR
+
+
+def _chain_denominator(chain: Sequence[str]) -> int:
+    denominator = 1
+    for name in chain:
+        denominator = max(denominator, _transform_denominator(name))
+    return denominator
+
+
+def _chain_cost(chain: Sequence[str]) -> tuple[int, int]:
+    """Rank a composition: fewer structural steps, then simpler constants."""
+    structural = [name for name in chain if name not in ROUNDING_TRANSFORMS and name != "identity"]
+    return len(structural), _chain_denominator(chain)
+
+
+def _composition_chains(results: Sequence[float], args: Sequence[float]) -> set[tuple[str, ...]]:
+    """Fit short rounding/affine pipelines that reproduce every argument."""
+    chains: set[tuple[str, ...]] = set()
+    for rounding in ROUNDING_TRANSFORMS:
+        for unit, factor in UNIT_TRANSFORMS.items():
+            scaled = [result * factor for result in results]
+            chain = (unit, rounding)
+            if _rounding_moves(rounding, scaled) and _chain_reproduces(chain, results, args):
+                chains.add(chain)
+            chain = (rounding, unit)
+            if _rounding_moves(rounding, results) and _chain_reproduces(chain, results, args):
+                chains.add(chain)
+
+        interval = _solve_affine(results, args, rounding)
+        factor = (
+            _simplest_rational(*interval, max_denominator=MAX_COMPOSITION_DENOMINATOR)
+            if interval is not None
+            else None
+        )
+        if factor is not None and not close(factor, 1.0):
+            chain = (affine_transform_name("scale", factor), rounding)
+            if _rounding_moves(rounding, [result * factor for result in results]) and _chain_reproduces(
+                chain, results, args
+            ):
+                chains.add(chain)
+
+        rounded = _rounded_values(rounding, results)
+        if _rounding_moves(rounding, results):
+            if all(not close(value, 0.0) for value in rounded):
+                ratios = [arg / value for arg, value in zip(args, rounded)]
+                if all(close(ratio, ratios[0]) for ratio in ratios[1:]) and not close(ratios[0], 1.0):
+                    name = affine_transform_name("scale", ratios[0])
+                    chain = (rounding, name)
+                    if _simple_affine(name) and _chain_reproduces(chain, results, args):
+                        chains.add(chain)
+            offsets = [arg - value for arg, value in zip(args, rounded)]
+            if all(close(offset, offsets[0]) for offset in offsets[1:]) and not close(offsets[0], 0.0):
+                name = affine_transform_name("offset", offsets[0])
+                chain = (rounding, name)
+                if _simple_affine(name) and _chain_reproduces(chain, results, args):
+                    chains.add(chain)
+
+        interval = _solve_affine([1.0] * len(results), args, rounding)
+        offset = (
+            _simplest_rational(*interval, max_denominator=MAX_COMPOSITION_DENOMINATOR)
+            if interval is not None
+            else None
+        )
+        if offset is not None and not close(offset, 0.0):
+            chain = (affine_transform_name("offset", offset), rounding)
+            if _rounding_moves(rounding, [result + offset for result in results]) and _chain_reproduces(
+                chain, results, args
+            ):
+                chains.add(chain)
+    return chains
+
+
+def _composition_candidates(
+    entries: Sequence[Mapping[str, Any]],
+) -> dict[tuple[str, int], list[tuple[str, ...]]]:
+    """Fit compositions for calls that appear in every context.
+
+    Only slots that reach the final ``no_transform_fit`` fallback call this, so
+    single calls, constant ratios and plain offsets keep their existing
+    precedence.  Ties are kept until the caller can decide they are ambiguous.
+    """
+    keys: set[tuple[str, int]] = set()
+    for entry in entries:
+        for call in entry.get("calls") or []:
+            if _is_number(_call_result(call)):
+                keys.add((str(call.get("fn")), int(call.get("ordinal", 0))))
+    candidates: dict[tuple[str, int], list[tuple[str, ...]]] = {}
+    for fn, ordinal in sorted(keys):
+        results: list[float] = []
+        args: list[float] = []
+        complete = True
+        for entry in entries:
+            match = next(
+                (
+                    call
+                    for call in entry.get("calls") or []
+                    if str(call.get("fn")) == fn and int(call.get("ordinal", 0)) == ordinal
+                ),
+                None,
+            )
+            result = _call_result(match) if match is not None else None
+            if not (_is_number(result) and _is_number(entry.get("arg_value"))):
+                complete = False
+                break
+            results.append(float(result))
+            args.append(float(entry["arg_value"]))
+        if not complete or not results:
+            continue
+        chains = _composition_chains(results, args)
+        if not chains:
+            continue
+        best = min(_chain_cost(chain) for chain in chains)
+        candidates[(fn, ordinal)] = sorted(
+            chain for chain in chains if _chain_cost(chain) == best
+        )
+    return candidates
 
 
 FORMAT_ROUNDING_VALUES = (
@@ -835,18 +1113,22 @@ def _display_cost(display: Mapping[str, Any]) -> int:
 
 
 def _candidate_rows(
-    candidates: Iterable[tuple[str, int, str]],
+    candidates: Iterable[tuple[str, int, Any]],
     display: Mapping[str, Any],
 ) -> list[dict[str, Any]]:
     display_chain = _display_cost(display)
     rows = []
-    for fn, ordinal, transform in sorted(candidates):
-        transform_chain = 0 if transform == "identity" else 1
+    normalized = [
+        (fn, ordinal, _chain_tuple(transform)) for fn, ordinal, transform in candidates
+    ]
+    for fn, ordinal, chain in sorted(normalized):
+        transform_chain = sum(1 for name in chain if name != "identity")
         rows.append(
             {
                 "fn": fn,
                 "ordinal": ordinal,
-                "transform": transform,
+                "transform": " then ".join(chain),
+                "transform_chain": list(chain),
                 "chain": transform_chain + display_chain,
             }
         )
@@ -954,15 +1236,16 @@ def _numeric_slot(
         observation_common, display, evidence
     )
 
-    def correlated(call: Mapping[str, Any], transform: str) -> dict[str, Any]:
+    def correlated(call: Mapping[str, Any], transform: Any) -> dict[str, Any]:
+        chain = _chain_tuple(transform)
         return {
             **base,
             "status": "correlated",
             "reason_code": None,
             "reason_detail": None,
             "call": dict(call),
-            "transform": [transform],
-            "arg_transform": [transform],
+            "transform": list(chain),
+            "arg_transform": list(chain),
             "transform_candidates": candidate_rows,
         }
 
@@ -1088,6 +1371,37 @@ def _numeric_slot(
     if len(observation_common) == 1:
         fn, ordinal, transform = next(iter(observation_common))
         return correlated({"fn": fn, "ordinal": ordinal, "kind": "observation"}, transform)
+
+    compositions = _composition_candidates(entries)
+    if compositions:
+        ranked = [
+            (fn, ordinal, chain)
+            for (fn, ordinal), chains in compositions.items()
+            for chain in chains
+        ]
+        best = min((_chain_cost(chain) for _fn, _ordinal, chain in ranked), default=None)
+        simplest = [item for item in ranked if _chain_cost(item[2]) == best]
+        if len(simplest) == 1:
+            fn, ordinal, chain = simplest[0]
+            return {
+                **base,
+                "status": "correlated",
+                "reason_code": None,
+                "reason_detail": None,
+                "call": {"fn": fn, "ordinal": ordinal, "kind": "primitive"},
+                "transform": list(chain),
+                "arg_transform": list(chain),
+                "transform_candidates": _candidate_rows({(fn, ordinal, chain)}, display)
+                + _observation_rows(observation_common, display, evidence),
+            }
+        return {
+            **base,
+            "status": "sampled",
+            "reason_code": "ambiguous_composition",
+            "reason_detail": "more than one call or transform chain reproduces the formatted argument",
+            "transform_candidates": _candidate_rows(set(ranked), display)
+            + _observation_rows(observation_common, display, evidence),
+        }
 
     has_calls = all(entry["calls"] for entry in entries)
     return {
