@@ -740,7 +740,9 @@ def render(node: Any, env: _Env) -> tuple[str, int, Any]:
     if kind == "index":
         raise Unverifiable("index")
     if kind == "un":
-        text, _, emitted = render(node[2], env)
+        text, precedence, emitted = render(node[2], env)
+        if precedence <= 80:
+            text = f"({text})"
         return f"-{text}", 80, ("un", node[1], emitted)
     if kind == "bin":
         op = node[1]
@@ -749,7 +751,7 @@ def render(node: Any, env: _Env) -> tuple[str, int, Any]:
         if op == "^" and node[3] == ("num", 0.5):
             return f"√({left_text})", 100, ("sqrt", left)
         precedence = {"^": 90, "*": 70, "/": 70, "+": 50, "-": 50}[op]
-        if left_prec < precedence:
+        if left_prec < precedence or (op == "^" and left_prec == precedence):
             left_text = f"({left_text})"
         if right_prec <= precedence and op in ("-", "/"):
             right_text = f"({right_text})"

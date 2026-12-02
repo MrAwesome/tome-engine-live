@@ -2941,6 +2941,31 @@ class XExpressionTests(unittest.TestCase):
         self.assertEqual(rendered["reason"], slot["reason"])
         self.assertEqual(rendered["evidence"]["x_reason"], "unverified_x")
 
+    def _round_trip(self, source: str) -> str:
+        env = xexpr._Env(
+            {
+                "effective_level": 2.0,
+                "raw_level": 2.0,
+                "mastery": 1.0,
+                "player": {"stats": {}},
+                "derived": {},
+            },
+            "T_TEST",
+            [],
+        )
+        node = xexpr.parse(source)
+        text, _, emitted = xexpr.render(node, env)
+        expected = xexpr._eval(node, env)
+        self.assertAlmostEqual(expected, xexpr._eval(xexpr.parse(text), env))
+        self.assertAlmostEqual(expected, xexpr._eval_emitted(emitted, env))
+        return text
+
+    def test_unary_minus_parenthesises_additive_child(self):
+        self.assertEqual(self._round_trip("-(1 + 2)"), "-(1 + 2)")
+
+    def test_left_nested_power_is_parenthesised(self):
+        self.assertEqual(self._round_trip("(2^3)^2"), "(2 ^ 3) ^ 2")
+
     def test_source_path_rejects_escapes(self):
         with tempfile.TemporaryDirectory(prefix="ts-xexpr-") as tmp:
             root = Path(tmp)
