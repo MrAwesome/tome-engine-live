@@ -24,7 +24,7 @@ REPO_ROOT = BACKEND_DIR.parent
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
-from talent_scaling import cli, conditions, export, probe, record, scorecard, validate, wiki  # noqa: E402
+from talent_scaling import cli, conditions, export, probe, record, scorecard, validate, wiki, xexpr  # noqa: E402
 
 LUAJIT = os.environ.get("LUAJIT") or shutil.which("luajit")
 SPEC = BACKEND_DIR / "talent_scaling/lua/tests/trace_spec.lua"
@@ -2752,6 +2752,260 @@ class WikiExportTests(unittest.TestCase):
         payload = export.build_export(rows, ["T_X"])
         self.assertEqual(payload["slots"]["T_X:0"]["status"], "no_annotation")
         self.assertEqual(payload["talents"]["T_X"]["slots"], ["T_X:0"])
+
+
+class XExpressionTests(unittest.TestCase):
+    """Recovered ``x`` expressions are emitted only after numeric verification."""
+
+    SOURCE = """newTalent{
+\tname = "Test",
+\tgetDam = function(self, t)
+\t\treturn self:combatScale(self:getStr(5, true) * self:getTalentLevel(t), 5, 0, 40, 35)
+\tend,
+}
+"""
+
+    BAKED_SOURCE = """newTalent{
+\tname = "Test",
+\tgetDam = function(self, t)
+\t\treturn self:combatScale(self:getStr(self:getTalentLevel(t) * 10, true), 5, 0, 40, 35)
+\tend,
+}
+"""
+
+    AMBIGUOUS_SOURCE = """newTalent{
+\tname = "Test",
+\tgetDam = function(self, t)
+\t\treturn self:combatScale(self:getStr(), 5, 0, 40, 35) + self:combatScale(self:getStr() + 0, 5, 0, 40, 35)
+\tend,
+}
+"""
+
+    FLOORED_SOURCE = """newTalent{
+\tname = "Test",
+\tgetDam = function(self, t)
+\t\treturn self:combatScale(self:getStr(5), 5, 0, 40, 35)
+\tend,
+}
+"""
+
+    BAKED_FLOORED_SOURCE = """newTalent{
+\tname = "Test",
+\tgetDam = function(self, t)
+\t\treturn self:combatScale(self:getStr(self:getTalentLevel(t) * 10), 5, 0, 40, 35)
+\tend,
+}
+"""
+
+    SLOT = {
+        "kind": "numeric",
+        "slot_id": "T_TEST:0",
+        "status": "needs_manual",
+        "call": {"fn": "combatScale", "ordinal": 1, "kind": "primitive"},
+        "transform": ["identity"],
+        "args": ["<x>", "5", "0", "40", "35"],
+        "fragment": "{{cs|<x>|5|0|40|35}}",
+        "manual_fields": ["x"],
+        "evidence": {},
+    }
+
+    def _fixture(self, cases):
+        contexts = {}
+        calls = {}
+        for context_id, level, strength, value in cases:
+            contexts[context_id] = {
+                "context_id": context_id,
+                "effective_level": level,
+                "raw_level": level,
+                "mastery": 1.0,
+                "player": {"stats": {"str": strength}},
+                "derived": {},
+            }
+            calls[context_id] = [
+                {
+                    "fn": "combatScale",
+                    "ordinal": 1,
+                    "args": [value, 5, 0, 40, 35],
+                    "argc": 5,
+                    "result": value,
+                    "caller": {
+                        "source": "@1.7.6/data/talents/test.lua",
+                        "line": 4,
+                    },
+                }
+            ]
+        row = {"talent_id": "T_TEST", "name": "Test", "calls": calls}
+        return row, contexts
+
+    def _source_root(self, root: Path, source: str | None = None) -> Path:
+        path = root / "game/modules/tome/data/talents/test.lua"
+        path.parent.mkdir(parents=True)
+        path.write_text(source or self.SOURCE, encoding="utf-8")
+        return root
+
+    def test_verified_expression_is_emitted(self):
+        with tempfile.TemporaryDirectory(prefix="ts-xexpr-") as tmp:
+            root = self._source_root(Path(tmp))
+            row, contexts = self._fixture(
+                [("a", 2.0, 40, 4.0), ("b", 2.0, 100, 10.0), ("c", 4.0, 40, 8.0)]
+            )
+            rendered = xexpr.verify_slot("T_TEST", self.SLOT, row, contexts, root=root)
+        self.assertEqual(rendered["status"], "ok")
+        self.assertEqual(
+            rendered["fragment"], "{{cs|0.05 * Str * Talent Level|5|0|40|35}}"
+        )
+        self.assertEqual(rendered["args"][0], "0.05 * Str * Talent Level")
+        self.assertEqual(rendered["evidence"]["x_contexts"], 3)
+        self.assertNotIn("manual_fields", rendered)
+
+    def test_mismatched_value_is_rejected(self):
+        with tempfile.TemporaryDirectory(prefix="ts-xexpr-") as tmp:
+            root = self._source_root(Path(tmp))
+            row, contexts = self._fixture(
+                [("a", 2.0, 40, 7.0), ("b", 2.0, 100, 10.0), ("c", 4.0, 40, 8.0)]
+            )
+            rendered = xexpr.verify_slot("T_TEST", self.SLOT, row, contexts, root=root)
+        self.assertEqual(rendered["status"], "needs_manual")
+        self.assertEqual(rendered["reason"], "unverified_x")
+        self.assertEqual(rendered["fragment"], "{{cs|<x>|5|0|40|35}}")
+        self.assertIn("x_candidate", rendered["evidence"])
+
+    def test_context_dependent_scale_baked_into_text_is_rejected(self):
+        # The source is correct, but the emitted text would freeze the talent
+        # level from one discovery context as a constant scale.
+        with tempfile.TemporaryDirectory(prefix="ts-xexpr-") as tmp:
+            root = self._source_root(Path(tmp), self.BAKED_SOURCE)
+            row, contexts = self._fixture(
+                [("a", 2.0, 40, 8.0), ("b", 4.0, 40, 16.0), ("c", 2.0, 100, 20.0)]
+            )
+            rendered = xexpr.verify_slot("T_TEST", self.SLOT, row, contexts, root=root)
+        self.assertEqual(rendered["status"], "needs_manual")
+        self.assertEqual(rendered["reason"], "unverified_x")
+        self.assertEqual(rendered["fragment"], "{{cs|<x>|5|0|40|35}}")
+        self.assertIn("x_candidate", rendered["evidence"])
+
+    def test_ambiguous_candidates_are_rejected(self):
+        with tempfile.TemporaryDirectory(prefix="ts-xexpr-") as tmp:
+            root = self._source_root(Path(tmp), self.AMBIGUOUS_SOURCE)
+            row, contexts = self._fixture(
+                [("a", 2.0, 40, 40.0), ("b", 2.0, 100, 100.0)]
+            )
+            rendered = xexpr.verify_slot("T_TEST", self.SLOT, row, contexts, root=root)
+        self.assertEqual(rendered["status"], "needs_manual")
+        self.assertEqual(rendered["reason"], "ambiguous_x_candidate")
+        self.assertEqual(len(rendered["evidence"]["x_candidates"]), 2)
+
+    def test_missing_context_is_skipped(self):
+        with tempfile.TemporaryDirectory(prefix="ts-xexpr-") as tmp:
+            root = self._source_root(Path(tmp))
+            row, contexts = self._fixture(
+                [("a", 2.0, 40, 4.0), ("b", 2.0, 100, 10.0), ("c", 4.0, 40, 8.0)]
+            )
+            del contexts["b"]
+            rendered = xexpr.verify_slot("T_TEST", self.SLOT, row, contexts, root=root)
+        self.assertEqual(rendered["status"], "ok")
+        self.assertEqual(rendered["evidence"]["x_contexts"], 2)
+
+    def test_floored_stat_accessor_keeps_the_floor(self):
+        with tempfile.TemporaryDirectory(prefix="ts-xexpr-") as tmp:
+            root = self._source_root(Path(tmp), self.FLOORED_SOURCE)
+            row, contexts = self._fixture(
+                [("a", 2.0, 40, 2.0), ("b", 2.0, 100, 5.0)]
+            )
+            rendered = xexpr.verify_slot("T_TEST", self.SLOT, row, contexts, root=root)
+        self.assertEqual(rendered["status"], "ok")
+        self.assertEqual(rendered["fragment"], "{{cs|floor(5 * Str / 100)|5|0|40|35}}")
+
+    def test_baked_floored_scale_is_rejected(self):
+        # Reviewer example: getStr(getTalentLevel(t) * 10) would bake 0.2 * Str
+        # at the first context; the floor text freezes that scale too.
+        with tempfile.TemporaryDirectory(prefix="ts-xexpr-") as tmp:
+            root = self._source_root(Path(tmp), self.BAKED_FLOORED_SOURCE)
+            row, contexts = self._fixture(
+                [("a", 2.0, 40, 8.0), ("b", 4.0, 40, 16.0), ("c", 2.0, 100, 20.0)]
+            )
+            rendered = xexpr.verify_slot("T_TEST", self.SLOT, row, contexts, root=root)
+        self.assertEqual(rendered["status"], "needs_manual")
+        self.assertEqual(rendered["reason"], "unverified_x")
+        self.assertIn("x_candidate", rendered["evidence"])
+
+    def test_stronger_wiki_reason_is_preserved(self):
+        with tempfile.TemporaryDirectory(prefix="ts-xexpr-") as tmp:
+            root = self._source_root(Path(tmp))
+            row, contexts = self._fixture(
+                [("a", 2.0, 40, 7.0), ("b", 2.0, 100, 10.0)]
+            )
+            slot = dict(self.SLOT)
+            slot["reason"] = "call arguments differ between discovery contexts"
+            rendered = xexpr.verify_slot("T_TEST", slot, row, contexts, root=root)
+        self.assertEqual(rendered["reason"], slot["reason"])
+        self.assertEqual(rendered["evidence"]["x_reason"], "unverified_x")
+
+    def _round_trip(self, source: str) -> str:
+        env = xexpr._Env(
+            {
+                "effective_level": 2.0,
+                "raw_level": 2.0,
+                "mastery": 1.0,
+                "player": {"stats": {}},
+                "derived": {},
+            },
+            "T_TEST",
+            [],
+        )
+        node = xexpr.parse(source)
+        text, _, emitted = xexpr.render(node, env)
+        expected = xexpr._eval(node, env)
+        self.assertAlmostEqual(expected, xexpr._eval(xexpr.parse(text), env))
+        self.assertAlmostEqual(expected, xexpr._eval_emitted(emitted, env))
+        return text
+
+    def test_unary_minus_parenthesises_additive_child(self):
+        self.assertEqual(self._round_trip("-(1 + 2)"), "-(1 + 2)")
+
+    def test_left_nested_power_is_parenthesised(self):
+        self.assertEqual(self._round_trip("(2^3)^2"), "(2 ^ 3) ^ 2")
+
+    def test_source_path_rejects_escapes(self):
+        with tempfile.TemporaryDirectory(prefix="ts-xexpr-") as tmp:
+            root = Path(tmp)
+            self.assertIsNone(
+                xexpr.source_path("@1.7.6/../../../../etc/passwd", root)
+            )
+
+    def test_non_x_fragment_is_unchanged(self):
+        with tempfile.TemporaryDirectory(prefix="ts-xexpr-") as tmp:
+            root = self._source_root(Path(tmp))
+            row, contexts = self._fixture([("a", 2.0, 40, 4.0)])
+            x_slot = dict(self.SLOT)
+            x_slot.update(
+                {
+                    "status": "correlated",
+                    "format_ordinal": 1,
+                    "arg_index": 1,
+                    "call_args": [4, 5, 0, 40, 35],
+                    "call_args_stable": True,
+                    "arg_values": {"baseline": 4},
+                }
+            )
+            normal = {
+                "kind": "numeric",
+                "status": "correlated",
+                "slot_id": "T_TEST:1",
+                "call": {"fn": "combatTalentScale", "ordinal": 2, "kind": "primitive"},
+                "transform": ["identity"],
+                "call_args": ["T_TEST", 4, 15],
+                "call_args_stable": True,
+                "arg_values": {"baseline": 5},
+            }
+            row.update({"slots": [x_slot, normal], "formats": {}, "texts": {}})
+            payload = export.build_export(
+                [row], ["T_TEST"], contexts=contexts, source_root=root
+            )
+            before = wiki.render_slot("T_TEST", normal)
+        self.assertEqual(payload["slots"]["T_TEST:0"]["status"], "ok")
+        self.assertEqual(payload["slots"]["T_TEST:1"]["fragment"], before["fragment"])
+        self.assertEqual(payload["slots"]["T_TEST:1"]["args"], before["args"])
 
 
 class ScorecardTests(unittest.TestCase):

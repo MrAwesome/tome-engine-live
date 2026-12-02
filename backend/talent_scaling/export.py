@@ -19,7 +19,7 @@ import re
 from pathlib import Path
 from typing import Any, Iterable, Mapping, Sequence
 
-from . import wiki
+from . import wiki, xexpr
 
 PLACEHOLDER = "#slot{{{slot_id}}}"
 
@@ -183,8 +183,12 @@ def build_export(
     rows: Iterable[Mapping[str, Any]],
     talent_ids: Sequence[str],
     context_id: str = "baseline",
+    contexts: Mapping[str, Mapping[str, Any]] | None = None,
+    source_root: Path | None = None,
 ) -> dict[str, Any]:
     wanted = {str(talent).upper() for talent in talent_ids}
+    if contexts is None:
+        contexts = getattr(rows, "contexts", None)
     talents: dict[str, Any] = {}
     slots: dict[str, Any] = {}
     for row in rows:
@@ -197,6 +201,10 @@ def build_export(
             rendered = wiki.render_slot(talent_id, slot)
             if rendered is None:
                 continue
+            if "<x>" in str(rendered.get("fragment") or ""):
+                rendered = xexpr.verify_slot(
+                    talent_id, rendered, row, contexts, root=source_root
+                )
             slots[rendered["slot_id"]] = rendered
             slot_ids.append(rendered["slot_id"])
         talents[talent_id] = {
@@ -234,6 +242,14 @@ def write_export(payload: Mapping[str, Any], out_dir: Path) -> tuple[Path, Path]
     return talents_path, slots_path
 
 
+class ArtifactRows(list):
+    """Artifact rows plus the discovery contexts stored beside them."""
+
+    def __init__(self, rows: Iterable[Mapping[str, Any]], contexts=None):
+        super().__init__(rows)
+        self.contexts = contexts
+
+
 def load_rows(artifacts_dir: Path) -> list[dict[str, Any]]:
     artifacts_dir = artifacts_dir.expanduser()
     preferred = [artifacts_dir / "phase1.jsonl", artifacts_dir / "phase0.jsonl"]
@@ -250,4 +266,6 @@ def load_rows(artifacts_dir: Path) -> list[dict[str, Any]]:
     ]
     if rows and "slots" not in rows[0]:
         raise ValueError(f"{path} is not a talent record artifact")
-    return rows
+    contexts_path = artifacts_dir / "contexts.json"
+    contexts = xexpr.load_contexts(contexts_path) if contexts_path.exists() else None
+    return ArtifactRows(rows, contexts)
