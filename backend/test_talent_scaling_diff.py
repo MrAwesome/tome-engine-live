@@ -38,6 +38,8 @@ def _slot(
     fragment="{{ctspd|10|200}}",
     status: str = "ok",
     template: str = "ctspd",
+    source: str | None = None,
+    line: int | None = None,
 ) -> dict:
     slot_id = f"{talent_id}:{ordinal}"
     slot = {
@@ -53,7 +55,12 @@ def _slot(
         "notes": [],
     }
     if fn is not None:
-        slot["call"] = {"fn": fn, "kind": "primitive", "ordinal": ordinal}
+        call = {"fn": fn, "kind": "primitive", "ordinal": ordinal}
+        if source is not None:
+            call["source"] = source
+        if line is not None:
+            call["line"] = line
+        slot["call"] = call
     return slot
 
 
@@ -211,6 +218,208 @@ class DiffTalentScalingRunsTest(unittest.TestCase):
         self.assertEqual(result["counts"]["weak_matches"], 1)
         self.assertTrue(result["details"][0]["weak"])
         self.assertIn("weak fingerprint", result["details"][0]["reason"])
+
+    def test_weak_slots_pair_by_ordinal_not_bucket_order(self) -> None:
+        left = _write_export(
+            self.root,
+            "left",
+            [
+                _slot("T_WEAK", 0, fn=None, args=(), template="gtl",
+                      evidence={"baseline": 1}),
+                _slot("T_WEAK", 1, fn=None, args=(), template="gtl",
+                      evidence={"baseline": 2}),
+                _slot("T_WEAK", 2, fn=None, args=(), template="gtl",
+                      evidence={"baseline": 3}),
+            ],
+        )
+        right = _write_export(
+            self.root,
+            "right",
+            [
+                _slot("T_WEAK", 0, fn=None, args=(), template="gtl",
+                      evidence={"baseline": 1}),
+                _slot("T_WEAK", 2, fn=None, args=(), template="gtl",
+                      evidence={"baseline": 3}),
+                _slot("T_WEAK", 3, fn=None, args=(), template="gtl",
+                      evidence={"baseline": 99}),
+            ],
+        )
+
+        result = diff_tool.diff_runs(left, right)
+
+        self.assertEqual(result["counts"]["changed"], 0)
+        self.assertEqual(result["counts"]["unchanged"], 2)
+        self.assertEqual(result["counts"]["removed"], 1)
+        self.assertEqual(result["counts"]["added"], 1)
+        removed = [row for row in result["details"] if row["status"] == "removed"]
+        added = [row for row in result["details"] if row["status"] == "added"]
+        self.assertEqual(removed[0]["left_slot_id"], "T_WEAK:1")
+        self.assertIsNone(removed[0]["right_slot_id"])
+        self.assertEqual(added[0]["right_slot_id"], "T_WEAK:3")
+        self.assertIsNone(added[0]["left_slot_id"])
+
+    def test_weak_status_upgrade_at_same_ordinal_is_changed(self) -> None:
+        left = _write_export(
+            self.root,
+            "left",
+            [_slot("T_UP", 0, fn=None, args=(), template="gtl",
+                   status="no_annotation", fragment="")],
+        )
+        right = _write_export(
+            self.root,
+            "right",
+            [_slot("T_UP", 0, fn=None, args=(), template="gtl",
+                   status="ok", fragment="")],
+        )
+
+        result = diff_tool.diff_runs(left, right)
+
+        self.assertEqual(result["counts"]["changed"], 1)
+        self.assertEqual(result["counts"]["added"], 0)
+        self.assertEqual(result["counts"]["removed"], 0)
+        detail = result["details"][0]
+        self.assertTrue(detail["weak"])
+        self.assertIn("status", detail["changed_fields"])
+        self.assertEqual(detail["left_status"], "no_annotation")
+        self.assertEqual(detail["right_status"], "ok")
+
+    def test_args_only_upgrade_is_changed_not_add_remove(self) -> None:
+        left = _write_export(
+            self.root,
+            "left",
+            [
+                _slot("T_AMBUSCADE", 1, fn="combatLimit", args=("<x>", "100"),
+                      status="needs_manual", fragment=""),
+            ],
+        )
+        right = _write_export(
+            self.root,
+            "right",
+            [
+                _slot("T_AMBUSCADE", 1, fn="combatLimit", args=("Cun", "100"),
+                      status="ok", fragment="{{ctl|Cun|100}}"),
+            ],
+        )
+
+        result = diff_tool.diff_runs(left, right)
+
+        self.assertEqual(result["counts"]["changed"], 1)
+        self.assertEqual(result["counts"]["added"], 0)
+        self.assertEqual(result["counts"]["removed"], 0)
+        detail = result["details"][0]
+        self.assertFalse(detail["weak"])
+        self.assertIn("args", detail["changed_fields"])
+        self.assertIn("status", detail["changed_fields"])
+        self.assertEqual(detail["diff"]["args"]["left"], ["<x>", "100"])
+        self.assertEqual(detail["diff"]["args"]["right"], ["Cun", "100"])
+
+    def test_missing_source_and_line_does_not_split_slots(self) -> None:
+        left = _write_export(
+            self.root,
+            "left",
+            [_slot("T_CALL", 0, fn="combatTalentScale", args=("1", "3"))],
+        )
+        right = _write_export(
+            self.root,
+            "right",
+            [
+                _slot(
+                    "T_CALL",
+                    0,
+                    fn="combatTalentScale",
+                    args=("1", "3"),
+                    source="@1.7.6/data/talents/test.lua",
+                    line=42,
+                )
+            ],
+        )
+
+        result = diff_tool.diff_runs(left, right)
+
+        self.assertEqual(result["counts"]["changed"], 0)
+        self.assertEqual(result["counts"]["added"], 0)
+        self.assertEqual(result["counts"]["removed"], 0)
+        self.assertEqual(result["counts"]["unchanged"], 1)
+
+    def test_added_and_removed_rows_have_null_slot_ids(self) -> None:
+        left = _write_export(self.root, "left", [_slot("T_LEFT", 0)])
+        right = _write_export(self.root, "right", [_slot("T_RIGHT", 0)])
+
+        result = diff_tool.diff_runs(left, right)
+
+        self.assertEqual(result["counts"]["added"], 1)
+        self.assertEqual(result["counts"]["removed"], 1)
+        by_status = {row["status"]: row for row in result["details"]}
+        self.assertIsNone(by_status["removed"]["right_slot_id"])
+        self.assertEqual(by_status["removed"]["left_slot_id"], "T_LEFT:0")
+        self.assertIsNone(by_status["added"]["left_slot_id"])
+        self.assertEqual(by_status["added"]["right_slot_id"], "T_RIGHT:0")
+
+    def test_non_finite_values_serialize_as_strict_json(self) -> None:
+        self.assertEqual(diff_tool._canonical(float("inf")), "inf")
+        self.assertEqual(diff_tool._canonical(float("-inf")), "-inf")
+        self.assertEqual(diff_tool._canonical(float("nan")), "nan")
+        slots = [
+            _slot(
+                "T_INF",
+                0,
+                evidence={"baseline": float("inf"), "low": float("-inf")},
+            )
+        ]
+        left = _write_export(self.root, "left", slots)
+        right = _write_export(self.root, "right", slots)
+
+        result = diff_tool.diff_runs(left, right)
+
+        text = json.dumps(result, allow_nan=False)
+        self.assertNotIn("Infinity", text)
+        self.assertEqual(result["counts"]["unchanged"], 1)
+
+    def test_output_is_byte_stable(self) -> None:
+        slots = [
+            _slot("T_ONE", 0),
+            _slot("T_ONE", 1, fn=None, args=(), template="gtl"),
+        ]
+        left = _write_export(self.root, "left", slots)
+        right = _write_export(self.root, "right", slots)
+        out = self.root / "out" / "rotation.md"
+
+        with contextlib.redirect_stdout(io.StringIO()):
+            diff_tool.main(["--left", str(left), "--right", str(right),
+                            "--out", str(out)])
+        md_path = out
+        json_path = out.with_suffix(".json")
+        first_md = md_path.read_bytes()
+        first_json = json_path.read_bytes()
+
+        with contextlib.redirect_stdout(io.StringIO()):
+            diff_tool.main(["--left", str(left), "--right", str(right),
+                            "--out", str(out)])
+
+        self.assertEqual(md_path.read_bytes(), first_md)
+        self.assertEqual(json_path.read_bytes(), first_json)
+        parsed = json.loads(
+            first_json.decode("utf-8"),
+            parse_constant=lambda value: (_ for _ in ()).throw(
+                ValueError(f"non-finite JSON constant: {value}")
+            ),
+        )
+        self.assertEqual(parsed["counts"]["changed"], 0)
+
+    def test_scorecard_missing_reports_unavailable(self) -> None:
+        slots = [_slot("T_ONE", 0)]
+        left = _write_export(self.root, "left", slots)
+        right = _write_export(
+            self.root,
+            "right",
+            slots,
+            scorecard_totals={"ok": 1, "needs_manual": 0, "unsupported": 0,
+                              "sampled": 0, "page_match": 0},
+        )
+
+        result = diff_tool.diff_runs(left, right)
+
+        self.assertEqual(result["scorecard"], {"available": False, "metrics": {}})
 
     def test_missing_slots_json_is_an_error(self) -> None:
         left = self.root / "left"

@@ -6,15 +6,20 @@ unchanged source can renumber every ``talent:ordinal`` id.  Pairing slots by id
 therefore produces a large, fake diff.  This tool pairs slots by their recorded
 call instead:
 
-* slots with a recorded call use
-  ``(talent_id, call.fn, call.source, call.line, tuple(args))``;
-* slots without a recorded call fall back to
-  ``(talent_id, template, tuple(args))`` and are reported as *weak* matches.
+* slots with a recorded call use ``(talent_id, call.fn, call.source,
+  call.line)``; arguments are compared as content so an annotation that
+  replaces ``<x>`` with a real expression is one ``changed`` row;
+* slots without a recorded call are paired by exact talent + slot ordinal, not
+  by fingerprint bucket order, and are reported as *weak* matches.
+
+Missing ``call.source``/``call.line`` are tolerated: when either side lacks
+them for a talent/function pair, that pair is grouped without file metadata so
+a later export adding it does not turn every slot into add/remove.
 
 Fingerprints are not unique on their own: a talent can call the same function
-with the same arguments more than once.  Duplicates are paired by slot ordinal
-within the fingerprint bucket, so repeated calls are not collapsed into one
-match.
+with the same arguments more than once.  Duplicates are paired by exact args
+first, then by slot ordinal within the identity bucket, so repeated calls are
+not collapsed into one match.
 
 A pair whose payload is identical but whose slot id moved is reported as
 ``rotated`` rather than ``changed``.
@@ -33,6 +38,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 from pathlib import Path
 from typing import Any, Mapping
@@ -63,18 +69,28 @@ CONTENT_FIELDS = (
 
 
 def _canonical(value: Any) -> Any:
-    """Return a JSON-stable value with sorted mapping keys."""
+    """Return a JSON-stable value with sorted mapping keys.
+
+    ``json.dumps`` emits ``NaN``/``Infinity`` by default, which is not strict
+    JSON.  Map non-finite floats to stable strings so exports containing them
+    stay valid JSON.
+    """
     if isinstance(value, Mapping):
         return {str(key): _canonical(value[key]) for key in sorted(value)}
     if isinstance(value, (list, tuple)):
         return [_canonical(item) for item in value]
-    if isinstance(value, float) and value != value:  # NaN
-        return "nan"
+    if isinstance(value, float):
+        if value != value:  # NaN
+            return "nan"
+        if math.isinf(value):
+            return "inf" if value > 0 else "-inf"
     return value
 
 
 def _stable_key(value: Any) -> str:
-    return json.dumps(_canonical(value), sort_keys=True, separators=(",", ":"))
+    return json.dumps(
+        _canonical(value), sort_keys=True, separators=(",", ":"), allow_nan=False
+    )
 
 
 def _slot_ordinal(slot_id: str, fallback: int) -> tuple[int, int, str]:
@@ -122,28 +138,60 @@ def load_slots(export_dir: Path) -> list[dict[str, Any]]:
     return slots
 
 
-def fingerprint(entry: Mapping[str, Any]) -> tuple[str, bool, dict[str, Any]]:
-    """Return ``(key, weak, description)`` for a slot."""
-    talent_id = entry.get("talent_id")
+def _ordinal_token(entry: Mapping[str, Any]) -> tuple[int, Any]:
+    """Return a comparable slot ordinal token from ``slot_id``."""
+    suffix = str(entry.get("slot_id") or "").rsplit(":", 1)[-1]
+    try:
+        return (0, int(suffix))
+    except ValueError:
+        return (1, suffix)
+
+
+def _call(entry: Mapping[str, Any]) -> Mapping[str, Any] | None:
     call = entry.get("call")
+    if isinstance(call, Mapping) and call.get("fn"):
+        return call
+    return None
+
+
+def _is_strong(entry: Mapping[str, Any]) -> bool:
+    return _call(entry) is not None
+
+
+def _entry_args(entry: Mapping[str, Any]) -> Any:
     raw_args = entry.get("args")
+    call = entry.get("call")
     if raw_args is None and isinstance(call, Mapping):
         raw_args = call.get("args")
-    args = _canonical(raw_args or [])
-    if isinstance(call, Mapping) and call.get("fn"):
+    return _canonical(raw_args or [])
+
+
+def fingerprint(entry: Mapping[str, Any]) -> tuple[str, bool, dict[str, Any]]:
+    """Return ``(key, weak, description)`` for a slot.
+
+    Strong identity deliberately excludes call arguments so an annotation that
+    replaces ``<x>`` with a real expression is a *change*, not an add/remove
+    pair.  No-call slots keep a weak fingerprint; they are paired by talent and
+    slot ordinal instead of by fingerprint bucket order.
+    """
+    talent_id = entry.get("talent_id")
+    call = _call(entry)
+    args = _entry_args(entry)
+    if call is not None:
+        source = call.get("source")
+        line = call.get("line")
         parts = [
             talent_id,
             call.get("fn"),
-            call.get("source"),
-            call.get("line"),
-            args,
+            "" if source is None else source,
+            "" if line is None else line,
         ]
         description = {
             "kind": "call",
             "talent_id": talent_id,
             "fn": call.get("fn"),
-            "source": call.get("source"),
-            "line": call.get("line"),
+            "source": source,
+            "line": line,
             "args": args,
         }
         return _stable_key(parts), False, description
@@ -198,22 +246,101 @@ def _sort_group(entries: list[dict[str, Any]]) -> list[dict[str, Any]]:
     )
 
 
+def _strong_bucket_key(
+    left_slots: list[dict[str, Any]], right_slots: list[dict[str, Any]]
+) -> Any:
+    """Build the grouping key for calls, tolerating missing source/line.
+
+    Baseline exports often omit ``call.source``/``call.line``.  When either
+    side lacks them for a given ``(talent, fn)`` pair, group by that pair alone
+    so a later export that adds file/line metadata does not turn every slot
+    into an add/remove.
+    """
+    relaxed: set[tuple[Any, Any]] = set()
+    for entry in (*left_slots, *right_slots):
+        call = _call(entry)
+        if call is None:
+            continue
+        if call.get("source") is None or call.get("line") is None:
+            relaxed.add((entry.get("talent_id"), call.get("fn")))
+
+    def key(entry: Mapping[str, Any]) -> tuple[Any, ...]:
+        call = _call(entry)
+        assert call is not None
+        pair = (entry.get("talent_id"), call.get("fn"))
+        if pair in relaxed:
+            return ("call", *pair)
+        return ("call", *pair, call.get("source"), call.get("line"))
+
+    return key
+
+
+def _match_strong_group(
+    left_entries: list[dict[str, Any]], right_entries: list[dict[str, Any]]
+) -> list[tuple[dict[str, Any], dict[str, Any]]]:
+    """Pair calls in one identity bucket.
+
+    Exact source/line/args matches are taken first, then exact-args matches, so
+    duplicate calls stay aligned.  Any remainder is paired in ordinal order;
+    a differing arg list then shows up as a ``changed`` row via the content
+    diff rather than as an add/remove pair.
+    """
+    left_free = _sort_group(left_entries)
+    right_free = _sort_group(right_entries)
+    pairs: list[tuple[dict[str, Any], dict[str, Any]]] = []
+
+    def take_pass(keyfunc: Any) -> None:
+        left_groups: dict[Any, list[dict[str, Any]]] = {}
+        right_groups: dict[Any, list[dict[str, Any]]] = {}
+        for entry in left_free:
+            left_groups.setdefault(keyfunc(entry), []).append(entry)
+        for entry in right_free:
+            right_groups.setdefault(keyfunc(entry), []).append(entry)
+        consumed_left: set[int] = set()
+        consumed_right: set[int] = set()
+        for group_key in sorted(
+            set(left_groups) | set(right_groups), key=_stable_key
+        ):
+            left_group = _sort_group(left_groups.get(group_key, []))
+            right_group = _sort_group(right_groups.get(group_key, []))
+            for left_entry, right_entry in zip(left_group, right_group):
+                pairs.append((left_entry, right_entry))
+                consumed_left.add(id(left_entry))
+                consumed_right.add(id(right_entry))
+        if consumed_left:
+            left_free[:] = [
+                entry for entry in left_free if id(entry) not in consumed_left
+            ]
+        if consumed_right:
+            right_free[:] = [
+                entry for entry in right_free if id(entry) not in consumed_right
+            ]
+
+    def full_key(entry: Mapping[str, Any]) -> str:
+        call = _call(entry)
+        assert call is not None
+        return _stable_key((call.get("source"), call.get("line"), _entry_args(entry)))
+
+    def args_key(entry: Mapping[str, Any]) -> str:
+        return _stable_key(_entry_args(entry))
+
+    take_pass(full_key)
+    take_pass(args_key)
+    for left_entry, right_entry in zip(
+        _sort_group(left_free), _sort_group(right_free)
+    ):
+        pairs.append((left_entry, right_entry))
+    return pairs
+
+
 def diff_runs(left_dir: Path, right_dir: Path) -> dict[str, Any]:
     left_slots = load_slots(left_dir)
     right_slots = load_slots(right_dir)
 
-    left_groups: dict[str, list[dict[str, Any]]] = {}
-    right_groups: dict[str, list[dict[str, Any]]] = {}
-    descriptions: dict[str, dict[str, Any]] = {}
-    weak_keys: set[str] = set()
-
-    for target, slots in ((left_groups, left_slots), (right_groups, right_slots)):
-        for entry in slots:
-            key, weak, description = fingerprint(entry)
-            target.setdefault(key, []).append(entry)
-            descriptions.setdefault(key, description)
-            if weak:
-                weak_keys.add(key)
+    left_free: dict[int, dict[str, Any]] = {id(entry): entry for entry in left_slots}
+    right_free: dict[int, dict[str, Any]] = {
+        id(entry): entry for entry in right_slots
+    }
 
     counts = {
         "added": 0,
@@ -225,94 +352,175 @@ def diff_runs(left_dir: Path, right_dir: Path) -> dict[str, Any]:
     details: list[dict[str, Any]] = []
     weak_matches = 0
 
-    for key in sorted(set(left_groups) | set(right_groups)):
-        left_group = _sort_group(left_groups.get(key, []))
-        right_group = _sort_group(right_groups.get(key, []))
-        pairs = min(len(left_group), len(right_group))
-        if pairs and key in weak_keys:
-            weak_matches += pairs
+    def record_pair(
+        left_entry: Mapping[str, Any], right_entry: Mapping[str, Any], weak: bool
+    ) -> None:
+        nonlocal weak_matches
+        if weak:
+            weak_matches += 1
+        left_slot = str(left_entry.get("slot_id"))
+        right_slot = str(right_entry.get("slot_id"))
+        left_content = _content(left_entry)
+        right_content = _content(right_entry)
 
-        for index in range(pairs):
-            left_entry = left_group[index]
-            right_entry = right_group[index]
-            left_slot = str(left_entry.get("slot_id"))
-            right_slot = str(right_entry.get("slot_id"))
-            left_content = _content(left_entry)
-            right_content = _content(right_entry)
-            weak = key in weak_keys
+        if left_content == right_content:
+            if left_slot == right_slot:
+                counts["unchanged"] += 1
+            else:
+                counts["rotated"] += 1
+            return
 
-            if left_content == right_content:
-                if left_slot == right_slot:
-                    counts["unchanged"] += 1
-                else:
-                    counts["rotated"] += 1
-                continue
+        values, changed_fields = _compact_diff(left_entry, right_entry)
+        counts["changed"] += 1
+        reason = "value change: " + ", ".join(changed_fields)
+        if weak:
+            reason += " (weak fingerprint)"
+        primary = (
+            left_entry
+            if _is_strong(left_entry) or not _is_strong(right_entry)
+            else right_entry
+        )
+        details.append(
+            {
+                "talent_id": left_entry.get("talent_id")
+                or right_entry.get("talent_id"),
+                "left_slot_id": left_slot,
+                "right_slot_id": right_slot,
+                "status": "changed",
+                "reason": reason,
+                "weak": weak,
+                "fingerprint": fingerprint(primary)[2],
+                "changed_fields": changed_fields,
+                "diff": values,
+                "left_status": left_entry.get("status"),
+                "right_status": right_entry.get("status"),
+            }
+        )
 
-            values, changed_fields = _compact_diff(left_entry, right_entry)
-            counts["changed"] += 1
-            reason = "value change: " + ", ".join(changed_fields)
-            if weak:
-                reason += " (weak fingerprint)"
-            details.append(
-                {
-                    "talent_id": left_entry.get("talent_id")
-                    or right_entry.get("talent_id"),
-                    "left_slot_id": left_slot,
-                    "right_slot_id": right_slot,
-                    "status": "changed",
-                    "reason": reason,
-                    "weak": weak,
-                    "fingerprint": descriptions[key],
-                    "changed_fields": changed_fields,
-                    "diff": values,
-                    "left_status": left_entry.get("status"),
-                    "right_status": right_entry.get("status"),
-                }
-            )
+    # First pair calls by strong identity (args deliberately excluded).
+    bucket_key = _strong_bucket_key(left_slots, right_slots)
+    left_groups: dict[Any, list[dict[str, Any]]] = {}
+    right_groups: dict[Any, list[dict[str, Any]]] = {}
+    for entry in left_slots:
+        if _is_strong(entry):
+            left_groups.setdefault(bucket_key(entry), []).append(entry)
+    for entry in right_slots:
+        if _is_strong(entry):
+            right_groups.setdefault(bucket_key(entry), []).append(entry)
 
-        for entry in left_group[pairs:]:
-            counts["removed"] += 1
-            slot_id = str(entry.get("slot_id"))
-            reason = "no matching fingerprint in right export"
-            if key in weak_keys:
-                reason += " (weak fingerprint)"
-            details.append(
-                {
-                    "talent_id": entry.get("talent_id"),
-                    "left_slot_id": slot_id,
-                    "right_slot_id": None,
-                    "status": "removed",
-                    "reason": reason,
-                    "weak": key in weak_keys,
-                    "fingerprint": descriptions[key],
-                    "changed_fields": [],
-                    "diff": _value_snapshot(entry, "left"),
-                    "left_status": entry.get("status"),
-                    "right_status": None,
-                }
-            )
+    for group_key in sorted(set(left_groups) | set(right_groups), key=_stable_key):
+        for left_entry, right_entry in _match_strong_group(
+            left_groups.get(group_key, []), right_groups.get(group_key, [])
+        ):
+            record_pair(left_entry, right_entry, weak=False)
+            left_free.pop(id(left_entry), None)
+            right_free.pop(id(right_entry), None)
 
-        for entry in right_group[pairs:]:
-            counts["added"] += 1
-            slot_id = str(entry.get("slot_id"))
-            reason = "no matching fingerprint in left export"
-            if key in weak_keys:
-                reason += " (weak fingerprint)"
-            details.append(
-                {
-                    "talent_id": entry.get("talent_id"),
-                    "left_slot_id": None,
-                    "right_slot_id": slot_id,
-                    "status": "added",
-                    "reason": reason,
-                    "weak": key in weak_keys,
-                    "fingerprint": descriptions[key],
-                    "changed_fields": [],
-                    "diff": _value_snapshot(entry, "right"),
-                    "left_status": None,
-                    "right_status": entry.get("status"),
-                }
-            )
+    # Pair remaining weak slots by exact talent + slot ordinal, never by list
+    # order.  This also catches a no-call slot that gained a real call (or lost
+    # one) at the same ordinal, which is a change rather than add/remove.
+    left_by_ordinal = {
+        (entry.get("talent_id"), _ordinal_token(entry)): entry
+        for entry in left_free.values()
+    }
+    right_by_ordinal = {
+        (entry.get("talent_id"), _ordinal_token(entry)): entry
+        for entry in right_free.values()
+    }
+
+    for left_entry in sorted(
+        (entry for entry in left_free.values() if not _is_strong(entry)),
+        key=lambda entry: (
+            str(entry.get("talent_id") or ""),
+            _ordinal_token(entry),
+            entry.get("_order", 0),
+        ),
+    ):
+        ordinal_key = (left_entry.get("talent_id"), _ordinal_token(left_entry))
+        right_entry = right_by_ordinal.get(ordinal_key)
+        if right_entry is None or id(right_entry) not in right_free:
+            continue
+        record_pair(left_entry, right_entry, weak=True)
+        left_free.pop(id(left_entry), None)
+        right_free.pop(id(right_entry), None)
+        left_by_ordinal.pop(ordinal_key, None)
+        right_by_ordinal.pop(ordinal_key, None)
+
+    for right_entry in sorted(
+        (entry for entry in right_free.values() if not _is_strong(entry)),
+        key=lambda entry: (
+            str(entry.get("talent_id") or ""),
+            _ordinal_token(entry),
+            entry.get("_order", 0),
+        ),
+    ):
+        ordinal_key = (right_entry.get("talent_id"), _ordinal_token(right_entry))
+        left_entry = left_by_ordinal.get(ordinal_key)
+        if left_entry is None or id(left_entry) not in left_free:
+            continue
+        record_pair(left_entry, right_entry, weak=True)
+        left_free.pop(id(left_entry), None)
+        right_free.pop(id(right_entry), None)
+        left_by_ordinal.pop(ordinal_key, None)
+        right_by_ordinal.pop(ordinal_key, None)
+
+    for entry in sorted(
+        left_free.values(),
+        key=lambda item: (
+            str(item.get("talent_id") or ""),
+            _ordinal_token(item),
+            item.get("_order", 0),
+        ),
+    ):
+        counts["removed"] += 1
+        weak = not _is_strong(entry)
+        reason = "no matching fingerprint in right export"
+        if weak:
+            reason += " (weak fingerprint)"
+        details.append(
+            {
+                "talent_id": entry.get("talent_id"),
+                "left_slot_id": str(entry.get("slot_id")),
+                "right_slot_id": None,
+                "status": "removed",
+                "reason": reason,
+                "weak": weak,
+                "fingerprint": fingerprint(entry)[2],
+                "changed_fields": [],
+                "diff": _value_snapshot(entry, "left"),
+                "left_status": entry.get("status"),
+                "right_status": None,
+            }
+        )
+
+    for entry in sorted(
+        right_free.values(),
+        key=lambda item: (
+            str(item.get("talent_id") or ""),
+            _ordinal_token(item),
+            item.get("_order", 0),
+        ),
+    ):
+        counts["added"] += 1
+        weak = not _is_strong(entry)
+        reason = "no matching fingerprint in left export"
+        if weak:
+            reason += " (weak fingerprint)"
+        details.append(
+            {
+                "talent_id": entry.get("talent_id"),
+                "left_slot_id": None,
+                "right_slot_id": str(entry.get("slot_id")),
+                "status": "added",
+                "reason": reason,
+                "weak": weak,
+                "fingerprint": fingerprint(entry)[2],
+                "changed_fields": [],
+                "diff": _value_snapshot(entry, "right"),
+                "left_status": None,
+                "right_status": entry.get("status"),
+            }
+        )
 
     details.sort(
         key=lambda row: (
@@ -356,8 +564,10 @@ def compare_scorecards(left_dir: Path, right_dir: Path) -> dict[str, Any]:
     metrics: dict[str, Any] = {}
     for metric in SCORECARD_METRICS:
         keys = SCORECARD_KEYS.get(metric, (metric,))
-        left_value = next((left[key] for key in keys if key in left), None)
-        right_value = next((right[key] for key in keys if key in right), None)
+        left_value = _canonical(next((left[key] for key in keys if key in left), None))
+        right_value = _canonical(
+            next((right[key] for key in keys if key in right), None)
+        )
         delta = None
         if isinstance(left_value, (int, float)) and isinstance(
             right_value, (int, float)
@@ -366,7 +576,7 @@ def compare_scorecards(left_dir: Path, right_dir: Path) -> dict[str, Any]:
         metrics[metric] = {
             "left": left_value,
             "right": right_value,
-            "delta": delta,
+            "delta": _canonical(delta),
         }
     return {"available": True, "metrics": metrics}
 
@@ -483,7 +693,8 @@ def write_outputs(result: Mapping[str, Any], markdown: str, out: Path) -> tuple[
         path.parent.mkdir(parents=True, exist_ok=True)
     md_path.write_text(markdown + "\n", encoding="utf-8")
     json_path.write_text(
-        json.dumps(result, indent=2, sort_keys=True) + "\n", encoding="utf-8"
+        json.dumps(result, indent=2, sort_keys=True, allow_nan=False) + "\n",
+        encoding="utf-8",
     )
     return md_path, json_path
 
@@ -516,7 +727,7 @@ def main(argv: list[str] | None = None) -> int:
         }
         write_outputs(result, render_markdown(result), args.out)
     if args.json:
-        print(json.dumps(result, indent=2, sort_keys=True))
+        print(json.dumps(result, indent=2, sort_keys=True, allow_nan=False))
     else:
         print(render_markdown(result), end="")
     return 0
