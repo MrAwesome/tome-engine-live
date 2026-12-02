@@ -55,6 +55,13 @@ TRANSFORMS = {
 SCALE_TRANSFORM_PREFIX = "scale:"
 OFFSET_TRANSFORM_PREFIX = "offset:"
 
+# Exact sub-unit scalar steps a talent may wrap around a recorded call.  The
+# extractor accepts only halves and quarters because those are the engine steps
+# observed at the call sites (``drain / 2`` and ``drain / 4``); a broad
+# conversion table would let an inexact measured ratio masquerade as engine
+# arithmetic.
+APPROVED_SUBUNIT_FACTORS = (0.5, 0.25)
+
 
 def _rational_spelling(value: float) -> str:
     """Spell a measured number as a fraction when it is one, else as 12 digits.
@@ -169,6 +176,28 @@ def affine_transform_name(kind: str, value: float) -> str:
             return unit
         return scale_transform_name(value)
     return offset_transform_name(value)
+
+
+def approved_subunit_transform(factor: float) -> str | None:
+    """Return the named transform for an approved exact half/quarter step."""
+    for candidate in APPROVED_SUBUNIT_FACTORS:
+        if close(candidate, factor):
+            return scale_transform_name(candidate)
+    return None
+
+
+def _exact_simple_ratio(factor: float) -> bool:
+    """True when ``factor`` is an exact small rational, not a measured ratio.
+
+    A second call site only blocks the half/quarter attribution when it has an
+    equally simple exact ratio; an inexact measured decimal is not a competing
+    engine constant.
+    """
+    for denominator in range(1, 9):
+        numerator = round(factor * denominator)
+        if numerator and close(factor, numerator / denominator):
+            return True
+    return False
 
 
 def _chain_tuple(transform: Any) -> tuple[str, ...]:
@@ -861,36 +890,65 @@ def _exact_arg_value(format_event: Mapping[str, Any], index: int, arg_value: Any
     return arg_value
 
 
-def _format_slot_entries(context_maps: Sequence[Mapping[str, Any]]) -> dict[tuple[int, int], list[dict[str, Any]]]:
-    entries: dict[tuple[int, int], list[dict[str, Any]]] = {}
+def _format_slot_entries(
+    context_maps: Sequence[Mapping[str, Any]],
+) -> dict[tuple[str, int, int], list[dict[str, Any]]]:
+    """Group format slots by template identity, not by recorder ordinal.
+
+    The recorder numbers format events in render order.  A targeted ``ref``
+    context can render another talent's info first, shifting every ordinal in
+    that context; grouping by ordinal would then splice two different sentences
+    into one slot.  A format string plus its occurrence index among identical
+    strings in the same context is stable across that shift and still keeps two
+    distinct uses of the same template apart.
+    """
+    entries: dict[tuple[str, int, int], list[dict[str, Any]]] = {}
     for context in context_maps:
+        occurrences: dict[str, int] = {}
         for format_event in context["formats"]:
+            template = str(format_event.get("format") or "")
+            occurrence = occurrences.get(template, 0)
+            occurrences[template] = occurrence + 1
             format_ordinal = int(format_event.get("ordinal", 0))
             args = format_event.get("args") or []
             spans = format_event.get("spans") or []
             # ``string.tformat`` ignores surplus arguments that no conversion
             # consumes (``game/engines/default/engine/I18N.lua:84``), so only
             # the first ``len(directives)`` arguments can become display slots.
-            conversion_count = len(parse_directives(str(format_event.get("format") or "")))
+            conversion_count = len(parse_directives(template))
             for index, arg_value in enumerate(args[:conversion_count], start=1):
                 arg_value = _exact_arg_value(format_event, index, arg_value)
                 try:
                     span = spans[index - 1]
                 except (IndexError, TypeError):
                     span = None
-                key = (format_ordinal, index)
+                key = (template, occurrence, index)
                 entries.setdefault(key, []).append(
                     {
                         "context_id": context["context_id"],
                         "calls": context["calls"],
                         "observations": context["observations"],
                         "format": format_event,
+                        "format_ordinal": format_ordinal,
                         "arg_index": index,
                         "arg_value": arg_value,
                         "span": span or {},
                     }
                 )
     return entries
+
+
+def _slot_format_ordinal(entries: Sequence[Mapping[str, Any]]) -> int:
+    """Return the ordinal the baseline description uses for this template.
+
+    A slot that no baseline format produces cannot be placed in the baseline
+    description; ``0`` is not a recorded ordinal, so the exporter will not
+    splice it into a sentence.
+    """
+    for entry in entries:
+        if str(entry.get("context_id")) == "baseline":
+            return int(entry.get("format_ordinal") or 0)
+    return 0
 
 
 def _resource_dependencies(
@@ -1345,13 +1403,42 @@ def _observation_rows(
     return rows
 
 
+def _span_identity_trusted(entry: Mapping[str, Any], display: Mapping[str, Any]) -> bool:
+    """True when the slot's identity and content are trustworthy.
+
+    A unique sentinel is the primary evidence.  ``format_record.probe`` also
+    reconstructs the all-sentinel render by replacing every numeric argument,
+    but it walks surplus arguments that ``tformat`` ignores; those have no
+    directive, so the reconstruction always fails and every located span is
+    downgraded to ``span_layout_mismatch``.  In that case the slot is still
+    identified by (format template, occurrence, argument index) and its token
+    is independently verified against ``format(arg, spec)``, so the recorded
+    content, not the sentinel's first match, is what correlates the slot.
+    """
+    span = entry.get("span") or {}
+    if span.get("unique"):
+        return True
+    if span.get("reason") != "span_layout_mismatch":
+        return False
+    format_event = entry.get("format") or {}
+    template = str(format_event.get("format") or "")
+    conversion_count = len(parse_directives(template))
+    surplus = (format_event.get("args") or [])[conversion_count:]
+    if not any(_is_number(value) for value in surplus):
+        return False
+    token = span.get("token")
+    if not isinstance(token, str) or not token or not span.get("directive"):
+        return False
+    return str(entry.get("context_id")) not in (display.get("mismatches") or {})
+
+
 def _numeric_slot(
     entries: Sequence[Mapping[str, Any]],
     all_context_ids: Sequence[str],
     display: Mapping[str, Any],
 ) -> dict[str, Any]:
     values = [entry["arg_value"] for entry in entries]
-    spans_unique = all(bool((entry.get("span") or {}).get("unique")) for entry in entries)
+    spans_unique = all(_span_identity_trusted(entry, display) for entry in entries)
     present_ids = [entry["context_id"] for entry in entries]
     base = {
         "kind": "numeric",
@@ -1486,6 +1573,34 @@ def _numeric_slot(
         }
 
     if constant_ratios or constant_offsets:
+        # A half/quarter step is engine arithmetic, not a measured conversion.
+        # When several calls have a constant ratio but exactly one is an
+        # approved sub-unit step and the others are inexact measured decimals,
+        # that call is the explanation; an exact competing ratio still blocks it.
+        if not constant_offsets and len(ratio_keys) > 1:
+            approved = [
+                (fn, ordinal, approved_subunit_transform(factor))
+                for fn, ordinal, factor in constant_ratios
+                if approved_subunit_transform(factor) is not None
+            ]
+            competing = [
+                (fn, ordinal)
+                for fn, ordinal, factor in constant_ratios
+                if approved_subunit_transform(factor) is None and _exact_simple_ratio(factor)
+            ]
+            if len(approved) == 1 and not competing:
+                fn, ordinal, transform = approved[0]
+                return {
+                    **base,
+                    "status": "correlated",
+                    "reason_code": None,
+                    "reason_detail": None,
+                    "call": {"fn": fn, "ordinal": ordinal, "kind": "primitive"},
+                    "transform": [transform],
+                    "arg_transform": [transform],
+                    "transform_candidates": _candidate_rows({(fn, ordinal, transform)}, display)
+                    + _observation_rows(observation_common, display, evidence),
+                }
         if len(observation_common) == 1:
             fn, ordinal, transform = next(iter(observation_common))
             return correlated({"fn": fn, "ordinal": ordinal, "kind": "observation"}, transform)
@@ -1597,8 +1712,11 @@ def classify_slots(talent_id: str, contexts: Sequence[Mapping[str, Any]]) -> lis
     context_ids, context_maps = _context_maps(contexts)
     slot_entries = _format_slot_entries(context_maps)
     slots: list[dict[str, Any]] = []
-    for ordinal, (format_ordinal, arg_index) in enumerate(sorted(slot_entries), start=1):
-        entries = slot_entries[(format_ordinal, arg_index)]
+    for ordinal, (format_template, _occurrence, arg_index) in enumerate(
+        sorted(slot_entries), start=1
+    ):
+        entries = slot_entries[(format_template, _occurrence, arg_index)]
+        format_ordinal = _slot_format_ordinal(entries)
         directive_specs = {
             str(entry["context_id"]): directive_for(entry["format"], int(entry["arg_index"]))[0]
             for entry in entries

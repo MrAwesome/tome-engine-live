@@ -536,6 +536,15 @@ def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | Non
 
 EXPRESSION_CALL_FNS = frozenset(TEMPLATE_BY_FN)
 
+# A sampled slot is worth a compound-expression attempt whether the one-call
+# transform model found no fit, only a transform it cannot name, or a slot that
+# some discovery context did not format.  The expression is emitted only after
+# it re-verifies against every context where the slot was recorded; otherwise
+# the slot keeps the precise reason it already had.
+EXPRESSION_REASONS = frozenset(
+    {"no_transform_fit", "transform_unsupported", "context_variant"}
+)
+
 
 def _call_fragment(fn: str, args: Sequence[Any]) -> tuple[str, str, list[str]] | None:
     """Return ``(text, template, params)`` for one recorded call, or ``None``.
@@ -566,13 +575,15 @@ def verify_expression(
 ) -> dict[str, Any]:
     """Attach a verified compound expression to a sampled slot, or a reason.
 
-    Only slots the one-call-plus-transform model could not explain
-    (``no_transform_fit``) are attempted.  A verified expression becomes an
-    ``ok`` fragment; everything else keeps the slot sampled and records its
-    precise expression reason in the evidence.
+    Slots the one-call-plus-transform model could not explain, could only explain
+    with an unnamed transform, or that one discovery context did not format are
+    attempted.  A verified expression becomes an ``ok`` fragment; everything
+    else keeps the slot sampled and records its precise expression reason in the
+    evidence without replacing the original reason.
     """
     result = dict(rendered)
-    if result.get("status") != "no_annotation" or result.get("reason") != "no_transform_fit":
+    prior_reason = result.get("reason")
+    if result.get("status") != "no_annotation" or prior_reason not in EXPRESSION_REASONS:
         return result
     if not contexts:
         return result
@@ -625,6 +636,7 @@ def verify_expression(
         evidence["expression_detail"] = resolution.detail
     if resolution.candidate:
         evidence["expression_candidate"] = resolution.candidate
-    result["reason"] = resolution.reason
+    if prior_reason == "no_transform_fit":
+        result["reason"] = resolution.reason
     result["evidence"] = evidence
     return result
