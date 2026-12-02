@@ -17,11 +17,13 @@ them for a talent/function pair, that pair is grouped without file metadata so
 a later export adding it does not turn every slot into add/remove.
 
 Fingerprints are not unique on their own: a talent can call the same function
-with the same arguments more than once.  Duplicates are paired by exact
-source/line/args first, preferring the same slot ordinal inside each args
-group.  The remainder is paired by exact slot ordinal, then by exact
-content/evidence signature, and only then in ordinal order, so a repeated call
-is never paired across ordinals while a same-ordinal candidate exists.
+with the same arguments more than once.  Duplicates are paired strongest
+identity first: exact full content signature (args, evidence, fragment,
+status, transform/rounding, ...), then exact source/line/args, then exact args,
+then exact slot ordinal, and only then in ordinal order.  Content before
+position keeps an overlapping pure rotation (``:1,:2,:3`` -> ``:2,:3,:4``)
+reported as ``rotated`` while an unchanged duplicate still keeps its own
+ordinal.
 
 A pair whose payload is identical but whose slot id moved is reported as
 ``rotated`` rather than ``changed``.
@@ -304,13 +306,21 @@ def _match_strong_group(
 ) -> list[tuple[dict[str, Any], dict[str, Any]]]:
     """Pair calls in one identity bucket.
 
-    Within a bucket, slots sharing source/line/args are duplicates.  Exact
-    source/line/args matches are taken first, preferring the same slot ordinal
-    inside each args group so ``:1``/``:3`` duplicates stay aligned even when
-    one side upgraded a weak slot.  The remainder is paired by exact slot
-    ordinal, then by exact content signature, and only then in deterministic
-    ordinal order; a differing arg list then shows up as a ``changed`` row
-    rather than as an add/remove pair.
+    Within a bucket, slots sharing source/line/args are duplicates.  Pairing is
+    ordered strongest-evidence first:
+
+    1. exact full content signature (args, evidence, fragment, status,
+       transform/rounding, ...), preferring identical ordinals inside a group;
+    2. exact source/line/args;
+    3. exact args alone;
+    4. exact slot ordinal;
+    5. deterministic ordinal order for whatever is left.
+
+    Content before position is what keeps an overlapping pure rotation
+    (``:1,:2,:3`` -> ``:2,:3,:4``) reported as ``rotated`` instead of
+    ``changed``, while still letting an unchanged duplicate keep its own
+    ordinal.  A differing arg list ends up as a ``changed`` row rather than as
+    an add/remove pair.
     """
     left_free = _sort_group(left_entries)
     right_free = _sort_group(right_entries)
@@ -388,10 +398,13 @@ def _match_strong_group(
     def content_key(entry: Mapping[str, Any]) -> str:
         return _stable_key(_content(entry))
 
+    # Strongest identity first: full content, then args, then position.  The
+    # content pass makes the args/ordinal passes reachable only for genuinely
+    # differing payloads instead of being shadowed by an earlier args pass.
+    take_pass(content_key)
     take_pass(full_key)
     take_pass(args_key)
     take_pass(lambda entry: _ordinal_token(entry), prefer_ordinal=False)
-    take_pass(content_key)
     take_pass(lambda entry: "all", prefer_ordinal=False)
     return pairs
 

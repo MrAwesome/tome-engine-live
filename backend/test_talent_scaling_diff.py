@@ -174,6 +174,61 @@ class DiffTalentScalingRunsTest(unittest.TestCase):
         self.assertEqual(result["counts"]["removed"], 0)
         self.assertEqual(len(result["details"]), 2)
 
+    def test_overlapping_duplicate_rotation_pairs_by_content(self) -> None:
+        # Three same-call/same-args duplicates that rotate across an overlap:
+        # left :1/:2/:3 -> right :2/:3/:4.  Content must win over ordinal, so
+        # every pair is a rotation rather than three value changes.
+        def duplicates(ordinals: list[int], values: str) -> list[dict]:
+            return [_slot("T_OVERLAP", ordinal, evidence={"baseline": value})
+                    for ordinal, value in zip(ordinals, values)]
+
+        left = _write_export(self.root, "left", duplicates([1, 2, 3], "abc"))
+        right = _write_export(self.root, "right", duplicates([2, 3, 4], "abc"))
+
+        result = diff_tool.diff_runs(left, right)
+
+        self.assertEqual(result["counts"]["rotated"], 3)
+        self.assertEqual(result["counts"]["changed"], 0)
+        self.assertEqual(result["counts"]["unchanged"], 0)
+        self.assertEqual(result["counts"]["added"], 0)
+        self.assertEqual(result["counts"]["removed"], 0)
+        self.assertEqual(result["details"], [])
+
+    def test_overlapping_duplicate_rotation_with_one_content_change(self) -> None:
+        # Same overlap, but the middle duplicate changed content.  The two
+        # unchanged duplicates still rotate by content; only :2 -> :3 is a
+        # value change.
+        left = _write_export(
+            self.root,
+            "left",
+            [
+                _slot("T_MIXED", 1, evidence={"baseline": "a"}),
+                _slot("T_MIXED", 2, evidence={"baseline": "b"}),
+                _slot("T_MIXED", 3, evidence={"baseline": "c"}),
+            ],
+        )
+        right = _write_export(
+            self.root,
+            "right",
+            [
+                _slot("T_MIXED", 2, evidence={"baseline": "a"}),
+                _slot("T_MIXED", 3, evidence={"baseline": "b2"}),
+                _slot("T_MIXED", 4, evidence={"baseline": "c"}),
+            ],
+        )
+
+        result = diff_tool.diff_runs(left, right)
+
+        self.assertEqual(result["counts"]["rotated"], 2)
+        self.assertEqual(result["counts"]["changed"], 1)
+        self.assertEqual(result["counts"]["added"], 0)
+        self.assertEqual(result["counts"]["removed"], 0)
+        self.assertEqual(len(result["details"]), 1)
+        detail = result["details"][0]
+        self.assertEqual(detail["left_slot_id"], "T_MIXED:2")
+        self.assertEqual(detail["right_slot_id"], "T_MIXED:3")
+        self.assertIn("evidence", detail["changed_fields"])
+
     def test_real_value_change_is_changed(self) -> None:
         left = _write_export(
             self.root,
@@ -465,6 +520,7 @@ class DiffTalentScalingRunsTest(unittest.TestCase):
         self.assertEqual(result["counts"]["added"], 0)
         self.assertEqual(result["counts"]["removed"], 0)
         self.assertEqual(result["counts"]["changed"], 1)
+        self.assertEqual(result["counts"]["rotated"], 0)
         self.assertEqual(result["counts"]["unchanged"], 1)
         self.assertEqual(len(result["details"]), 1)
         detail = result["details"][0]
