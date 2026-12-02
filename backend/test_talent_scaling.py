@@ -3450,6 +3450,59 @@ class ExpressionTests(unittest.TestCase):
         self.assertFalse(resolution.verified)
         self.assertEqual(resolution.reason, expr.REASON_NO_CALL)
 
+    def test_external_helper_constant_is_rejected(self):
+        # Mirrors cursed/slaughter.lua:36: the recorded interval-damage call is
+        # multiplied by getHateMultiplier(..., hate), so no fixed coefficient is
+        # faithful outside the recorded hate value.
+        calls = [
+            ("combatTalentIntervalDamage", 1, ("T_X", "str", 0.3, 1.5, 0.4),
+             (0.5, 1.0, 1.5, 2.0, 2.5, 0.75, 1.75, 2.25), 4),
+        ]
+        values = (0.5, 1.0, 1.5, 2.0, 2.5, 0.75, 1.75, 2.25)
+        targets = tuple(100.0 + 30.0 * value for value in values)
+        slot, row = self._row(calls, targets)
+        for context_calls in row["calls"].values():
+            for call in context_calls:
+                call["caller"] = {
+                    "source": "@1.7.6/data/talents/sample.lua",
+                    "line": 3,
+                }
+        rendered = wiki.render_slot("T_X", slot)
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "game/modules/tome/data/talents/sample.lua"
+            source.parent.mkdir(parents=True)
+            source.write_text(
+                "newTalent{\n"
+                "  getDamage = function(self, t)\n"
+                "    return 1 + self:combatTalentIntervalDamage(t, \"str\", 0.3, 1.5, 0.4) * getHateMultiplier(self, 0.3, 1, false, hate)\n"
+                "  end,\n"
+                "}\n",
+                encoding="utf-8",
+            )
+            result = wiki.verify_expression(
+                "T_X", rendered, slot, row, self._contexts(), source_root=Path(tmp)
+            )
+        self.assertEqual(result["status"], "no_annotation")
+        self.assertIsNone(result["fragment"])
+        self.assertEqual(result["reason"], expr.REASON_EXTERNAL_HELPER)
+        self.assertIn("getHateMultiplier", result["evidence"]["expression_detail"])
+
+    def test_verification_failure_keeps_the_slot_sampled(self):
+        calls = [
+            ("combatTalentScale", 1, ("T_X", 1, 2.5),
+             (0.5, 1.0, 1.5, 2.0, 2.5, 0.75, 1.75, 2.25), 202),
+        ]
+        targets = [100.0 + 70.0 * value for value in (0.5, 1.0, 1.5, 2.0, 2.5, 0.75, 1.75, 2.25)]
+        targets[3] += 3.0  # one context breaks every exact fit
+        slot, row = self._row(calls, targets)
+        resolution = self._resolve(calls, targets)
+        self.assertFalse(resolution.verified)
+        self.assertEqual(resolution.reason, expr.REASON_UNVERIFIED)
+        rendered = wiki.render_slot("T_X", slot)
+        result = wiki.verify_expression("T_X", rendered, slot, row, self._contexts())
+        self.assertEqual(result["status"], "no_annotation")
+        self.assertIsNone(result["fragment"])
+
     def test_emitted_fragment_round_trips_through_wiki(self):
         calls = [
             ("combatTalentStatDamage", 1, ("T_X", "str", 6, 30), (3.0, 4.0, 6.0, 9.0, 11.0, 3.5, 7.5, 10.5), 200),

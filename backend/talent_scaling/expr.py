@@ -24,6 +24,8 @@ keeps a precise reason:
   reproduce the value, so no call can be credited;
 - ``expression_out_of_budget`` - a wider search (three terms or deeper nesting)
   reproduces the value, but not within the budget;
+- ``expression_external_helper`` - the call is wrapped by an engine helper whose
+  argument is not recorded (hate, paradox), so no constant is faithful;
 - ``expression_unverified`` - nothing verified uniquely (ambiguous, no fit, or a
   coefficient/call the wiki text cannot spell).
 
@@ -35,10 +37,14 @@ from __future__ import annotations
 
 import itertools
 import math
+import re
 from dataclasses import dataclass, field
 from decimal import Decimal, localcontext
 from fractions import Fraction
+from pathlib import Path
 from typing import Any, Callable, Mapping, Sequence
+
+from . import xexpr as source_module
 
 TOLERANCE = 1e-9
 MAX_DEPTH = 2
@@ -73,7 +79,16 @@ POWER_LABELS = {
 # Reasons that mean "keep the slot sampled" and their order of specificity.
 REASON_NO_CALL = "no_recorded_call"
 REASON_OUT_OF_BUDGET = "expression_out_of_budget"
+REASON_EXTERNAL_HELPER = "expression_external_helper"
 REASON_UNVERIFIED = "expression_unverified"
+
+# Engine helpers that multiply a recorded result by a character input which is
+# not part of the discovery grid.  ``getHateMultiplier`` reads the cursed hate
+# pool (``cursed/slaughter.lua:36``) and ``getExtensionModifier`` reads paradox
+# (``chronomancy/chronomancer.lua:188``).  Baking their output into a constant
+# would make the wiki text wrong for every other input value, so an expression
+# that uses such a call is rejected rather than emitted.
+EXTERNAL_INPUT_HELPERS = ("getHateMultiplier", "getExtensionModifier")
 
 
 class Unrepresentable(Exception):
@@ -689,6 +704,49 @@ def _unique(candidates: Sequence[Candidate]) -> tuple[Candidate | None, bool]:
 
 
 # ---------------------------------------------------------------------------
+# External-input helpers
+
+
+def _enclosing_function(lines: Sequence[str], line: int) -> str:
+    """Return the Lua function body containing a 1-based call line."""
+    index = max(0, line - 1)
+    start = 0
+    for candidate in range(index, -1, -1):
+        text = source_module._strip_comments(lines[candidate])
+        if re.search(r"(?:^|\s)function\s*\(", text) or "= function" in text:
+            start = candidate
+            break
+    end = source_module._function_end(lines, start, len(lines))
+    return "\n".join(lines[start : end + 1])
+
+
+def _external_helper(call: CallSeries, root: Path | None) -> str | None:
+    """Name the external-input helper wrapping one recorded call, if any."""
+    if not call.source or not call.line:
+        return None
+    path = source_module.source_path(call.source, source_module.source_root(root))
+    if path is None:
+        return None
+    try:
+        lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+    except OSError:
+        return None
+    body = _enclosing_function(lines, call.line)
+    for helper in EXTERNAL_INPUT_HELPERS:
+        if re.search(r"\b" + re.escape(helper) + r"\s*\(", body):
+            return helper
+    return None
+
+
+def _helper_guard(calls: Sequence[CallSeries], root: Path | None) -> tuple[str, str] | None:
+    for call in calls:
+        helper = _external_helper(call, root)
+        if helper is not None:
+            return call.fn, helper
+    return None
+
+
+# ---------------------------------------------------------------------------
 # Public entry point
 
 
@@ -699,6 +757,7 @@ def resolve(
     *,
     render_call: Callable[[str, tuple], str | None] | None = None,
     accept_call: Callable[[str, Sequence[Any]], bool] | None = None,
+    source_root: Path | None = None,
 ) -> Resolution:
     """Fit and verify a bounded expression for one sampled numeric slot."""
     arg_values = slot.get("arg_values") or {}
@@ -789,6 +848,20 @@ def resolve(
     )
     chosen, ambiguous = _unique(bounded)
     if chosen is not None:
+        guarded = _helper_guard(chosen.calls, source_root)
+        if guarded is not None:
+            fn, helper = guarded
+            return Resolution(
+                False,
+                REASON_EXTERNAL_HELPER,
+                detail=f"{fn} is scaled by {helper}, whose input is not recorded",
+                checked=len(context_ids),
+                calls=[
+                    {"fn": item.fn, "args": list(item.args)} for item in chosen.calls
+                ],
+                atoms=list(chosen.atoms),
+                candidate=chosen.text,
+            )
         return Resolution(
             True,
             None,

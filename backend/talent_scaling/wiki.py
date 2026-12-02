@@ -27,6 +27,7 @@ template plus the arithmetic the reader would see.
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any, Mapping, Sequence
 
 from . import expr as expr_module
@@ -561,6 +562,7 @@ def verify_expression(
     slot: Mapping[str, Any],
     row: Mapping[str, Any],
     contexts: Mapping[str, Mapping[str, Any]] | None,
+    source_root: Path | None = None,
 ) -> dict[str, Any]:
     """Attach a verified compound expression to a sampled slot, or a reason.
 
@@ -586,6 +588,7 @@ def verify_expression(
         contexts,
         render_call=render_call,
         accept_call=lambda fn, _args: fn in EXPRESSION_CALL_FNS,
+        source_root=source_root,
     )
     evidence["expression_checked"] = resolution.checked
     if resolution.verified and resolution.expression is not None and resolution.calls:
