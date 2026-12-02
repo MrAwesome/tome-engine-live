@@ -50,6 +50,9 @@ Read these before changing the design or implementation:
   exclusion policy, coverage tracking, and `T_ATTACK` handling.
 - [`docs/assumptions-and-open-questions.md`](docs/assumptions-and-open-questions.md)
   — current assumptions, caveats, open questions, and decision log.
+- [`docs/wiki-templates.md`](docs/wiki-templates.md) — the fourteen wiki
+  scaling templates, parameter order, house style, and the call-plus-transform
+  mapping.
 
 Keep the assumptions document current. When a non-obvious engine fact or scope
 decision costs time to discover, add a dated, cited line there. Do not leave it

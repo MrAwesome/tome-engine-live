@@ -1,0 +1,183 @@
+# Wiki scaling templates
+
+Status: reference, verified 2026-12-02 against the live wiki.
+Last updated: 2026-12-02
+
+Source pages: <https://te4.org/wiki/Scaling> (oldid 19032) plus each
+`Template:` page fetched with `?action=raw` on 2026-12-02. The raw fetch is the
+cheap way to see parameter order; the rendered page only shows the result.
+
+This document exists because the wiki phrasebook is not prose. It is one
+template per engine scaling function, and a talent description carries the
+numeric range plus a superscript link back to `Scaling`. The extractor already
+records the engine function and its arguments; this file is the translation
+table between those records and wiki markup.
+
+Terminology used below:
+
+- **fragment** — the wikitext for one display slot, e.g. `{{cts|2.5|4.5}}`.
+- **call** — the engine function recorded for the slot (`call.fn` plus args).
+- **transform** — the arithmetic the talent applies around the call, recorded
+  as `transform: ["scale:1/2"]`, `["offset:10"]`, `["mul100"]`, and so on.
+
+The template covers only the **call**. The transform is either folded into the
+template parameters or written as ordinary arithmetic around the fragment. That
+split is the main place a plausible-looking but wrong fragment can be produced,
+so it has its own section at the end.
+
+## The fourteen templates
+
+Engine signatures are from
+`game/modules/tome/class/interface/Combat.lua` (line numbers on 1.7.6).
+Parameters are positional, pipe-separated, and `self`/`t` are not passed.
+
+| Template | Engine call | Positional parameters | Renders as |
+| --- | --- | --- | --- |
+| `{{gtl}}` | `getTalentLevel` / `getTalentLevelRaw` | `min, max, raw` | `1–5` + `gtl` |
+| `{{cl}}` | `combatLimit` (:1521) | `x, limit, y_low, x_low, y_high, x_high` | `20–70` + `cL:100` + ` as x varies from 0–50` |
+| `{{cs}}` | `combatScale` (:1505) | `x, y_low, x_low, y_high, x_high, power, add, shift` | `5–40` + `cS:0.75P` + ` as x varies from 0–35` |
+| `{{csl}}` | `combatStatLimit` (:1631) | `stat, limit, low, high` | `6–15` + `cSL:30,Wil` |
+| `{{css}}` | `combatStatScale` (:1574) | `stat, low, high, power, add, shift` | `0–2.25` + `cSS:Cun` |
+| `{{ctid}}` | `combatTalentIntervalDamage` (:2177) | `stat, min, max, stat_weight` | `10–50` + `cTID:0.5Dex` |
+| `{{ctl}}` | `combatTalentLimit` (:1606) | `limit, low, high, raw` | `2–5` + `cTL:10` |
+| `{{ctmd}}` | `combatTalentMindDamage` (:2152) | `base, max` | `[10]300` + `cTMD` |
+| `{{ctpd}}` | `combatTalentPhysicalDamage` | `base, max` | `[5]36` + `cTPD` |
+| `{{cts}}` | `combatTalentScale` (:1544) | `low, high, power, add, shift, raw` | `4–15` + `cTS:0.75P` |
+| `{{ctspd}}` | `combatTalentSpellDamage` (:1822) | `base, max, label` | `[20]200` + `cTSpD:PM` |
+| `{{ctstmd}}` | `combatTalentSteamDamage` | `base, max, label` | `[20]120` + `cTStmD` |
+| `{{ctstd}}` | `combatTalentStatDamage` (:2164) | `stat, base, max` | `[5]45` + `cTStD:Cun` |
+| `{{ctwd}}` | `combatTalentWeaponDamage` (:1835) | `base, max, t2` | `100–170` + `cTWD` |
+
+Damage families (`ctmd`, `ctpd`, `ctspd`, `ctstmd`, `ctstd`) render the base
+parameter in subscripts: `[base]max`.
+
+## Parameter details that are easy to get wrong
+
+- **`ctl` is `limit, low, high`.** The limit comes first, not last:
+  `combatTalentLimit(t, 10, 2, 5)` → `{{ctl|10|2|5}}`. The optional `raw` is
+  parameter 4. `combatTalentLimit` also takes a mastery override as its sixth
+  Lua argument; the template does not support it, and the wiki says to describe
+  it as separate text.
+- **`cts` power is annotated automatically.** Parameter 3 is the number
+  `0.75` or the word `log`; the template appends `P` only when the value is
+  numeric. Do not type `0.75P` yourself.
+- **`add` and `shift` carry their letter.** `combatTalentScale(t, 4, 15, 0.75,
+  1, 2, true)` → `{{cts|4|15|0.75|1A|2S|raw}}`. Skip unused optionals by leaving
+  the parameter blank; `{{cts|4|15|raw}}` is the documented form when only
+  `raw` is set.
+- **`raw` means `getTalentLevelRaw`.** It excludes mastery. For a plain
+  `1–5` raw range the documented form is `{{gtl|1|5|raw}}`; for a scaled raw
+  range, `{{gtl|2|10|raw}}`.
+- **`ctspd` / `ctstmd` third parameter is a superscript label, not an engine
+  argument.** `{{ctspd|20|200|PM}}` marks a Paradox Modifier in the link text.
+  The engine's `spellpower_override` argument is explicitly unsupported by the
+  template and must be explained in the sentence.
+- **`cs` and `cl` take a free-text `x` expression.** The wiki writes it in
+  words, e.g. `{{CS|(0.07 * Str * Talent Level)|5|0|40|35}}`.
+- **`ctid` superscript has no separator** between weight and stat:
+  `cTID:0.5Dex`. The weight defaults to 0.5 and may be omitted.
+- **`ctwd` `t2` is optional** and the template's own documentation recommends
+  describing its effect in the sentence instead.
+- **Percent signs are typed by hand** and attach to whichever parameters are
+  percentages. `{{ctwd|100|170%}}` is valid and is what the Shield pummel page
+  uses.
+- **Template names are case-insensitive.** `{{CTS|4|15}}` and `{{cts|4|15}}`
+  render identically; emit lowercase for consistency.
+
+## House style observed on live pages (2026-12-02)
+
+1. **Outer arithmetic stays visible, in parentheses.** Earthen missiles
+   (`/wiki/Earthen_missiles_(talent)`, revid 14012) renders
+   `Each missile deals ([20]200{{ctspd}} / 2) physical damage, and an
+   additional ([20]200{{ctspd}} / 12) bleeding damage …`, matching the engine's
+   `damDesc(damage / 2)` and `damDesc(damage / 12)`.
+2. **Pure unit conversions are folded into the parameters.** Shield pummel uses
+   `{{ctwd|100|170%}}` for `combatTalentWeaponDamage(t, 1, 1.7)`; Bone Armour
+   uses `{{ctl|10%|1|5%}}`.
+3. **Rounding is not marked anywhere.** See the evidence below.
+4. **A computed expression may be folded into a "labelling" template.** Doomed
+   for Eternity writes `{{gtl|0.55|2.75}}` for a derived
+   `min(4, max(1, …))` value, and `{{gtl|1|5|raw}}` for a plain raw level.
+5. **Composite arithmetic outside the template is normal**, e.g. Bone Armour's
+   `({{cts|120|400}} + 3.5 * Dexterity + Max Life * {{ctl|10%|1|5%}})`.
+
+## Transforming a slot into a fragment
+
+The recorded transform decides how the fragment is wrapped. Four classes:
+
+| Class | Recorded example | Markup |
+| --- | --- | --- |
+| identity | `identity` | `{{ctmd|10|300}}` |
+| unit conversion | `mul100`, `div100`, `mul10` | fold into the parameters, add the unit: `{{ctwd|100|170%}}` |
+| structural | `scale:1/2`, `scale:3/2`, `offset:10`, `neg` | visible arithmetic: `({{ctspd|20|200}} / 2)`, `10 + {{ctmd|15|30}}` |
+| rounding | `floor`, `ceil`, `round` | none; keep the raw parameters and record the rounding in the slot data |
+
+Worked examples from current artifacts:
+
+| Slot | Record | Fragment |
+| --- | --- | --- |
+| `T_EARTHEN_MISSILES:1` | `ctspd`, `scale:1/2` | `([20]200{{ctspd}} / 2)` |
+| `T_EARTHEN_MISSILES:2` | `ctspd`, `scale:1/12` | `([20]200{{ctspd}} / 12)` |
+| `T_BURROW:1` | `ctmd`, `offset:10` | `10 + {{ctmd|15|30}}` |
+| `T_SHIELD_PUMMEL:1` | `ctwd`, `mul100` | `100–170%{{ctwd}}` |
+| `T_AGONY:2` | `ctmd`, `identity` | `{{ctmd|<base>|<max>}}` |
+| `T_ARMOUR_TRAINING:0` | `cts`, `scale:3/2`, condition | `{{cts|1|7|0.75}}` plus a note |
+
+## Why damage templates must not absorb a scale factor
+
+For `ctmd`/`ctpd`/`ctspd`/`ctstmd`, the parameters are `base` and `max` and the
+engine raises the whole product to the 1.04 power
+(`Combat.lua:combatTalent*Damage`). Halving `base` and `max` therefore does not
+halve the result, and the superscript would claim a call the talent never made.
+`T_EARTHEN_MISSILES` divides the *result*, so the divide stays outside:
+`([20]200{{ctspd}} / 2)`.
+
+The same logic applies to `scale:3/2` (Armour training's worn-armour factor):
+folding would rewrite the engine call. It is written visibly or, as agreed,
+moved into the notes section; the current preference is notes for premises.
+
+## Rounding evidence
+
+`math.floor`/`math.ceil` wrap a `combatTalent*` call 746 times in the 1.7.6 base
+game plus addons. Sixteen such talents were checked against the local wiki cache
+(`~/code/tome-wiki-updates/talents/*/page`); every page shows the raw call
+parameters and no rounding marker, including pages updated for 1.7.4:
+
+| Talent | Engine | Page markup |
+| --- | --- | --- |
+| Shield pummel | `floor(combatTalentScale(t, 2.5, 4.5))` | `{{cts|2.5|4.5}}` |
+| Repulsion | `floor(combatTalentScale(t, 3, 7))` | `{{CTS|3|7}}` |
+| Warshout (Berserker) | `floor(combatTalentScale(t, 4, 8))` | `{{cts|4|8}}` |
+| Frightening presence | `ceil(combatTalentLimit(t, 15, 3, 10))` | `{{ctl|15|3|10}}` |
+| Riposte | `ceil(combatTalentScale(t, 0.15, 1.15))` | `{{cts|0.15|1.15}}` |
+
+The Scaling page states outright that no rounding convention has been set. So
+the extractor records `floor`/`ceil` in the slot data (useful for review) but
+the rendered fragment uses the unrounded parameters, matching every page
+checked. If a reporter wants to surface the discrepancy, it belongs in the
+notes column, not in the sentence.
+
+## Slot placeholders
+
+The first export replaces each scaling span with a placeholder that survives
+round-tripping through the wiki editor and is easy to find with a regex. The
+working form is:
+
+```text
+#slot{T_EARTHEN_MISSILES:2}
+```
+
+i.e. `#slot{` + slot id + `}`. Slot ids are already `TALENT:ordinal` and are
+stable for a pinned engine version. The fragment is substituted at render time;
+the placeholder never carries wikitext itself, so `#` and `{` cannot collide
+with template syntax.
+
+## Fetching reference pages
+
+```sh
+curl -s 'https://te4.org/wiki/Scaling' | sed -n '/cTS/,$p'
+curl -s 'https://te4.org/wiki/Template:Cts?action=raw'
+```
+
+Template parameter order is only in the `?action=raw` source; the rendered page
+shows the output but not the order.

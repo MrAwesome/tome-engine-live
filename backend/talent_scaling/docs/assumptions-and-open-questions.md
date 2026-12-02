@@ -1,7 +1,7 @@
 # Assumptions, caveats, and open questions
 
 Status: living document
-Last updated: 2026-12-01
+Last updated: 2026-12-02
 
 This is the working memory for the talent scaling extraction subproject. Update
 it when a scope decision, engine fact, or unresolved question would otherwise
@@ -28,6 +28,20 @@ live only in chat or a commit message.
   analysis and LLM output are supporting evidence only.
 - A formula that cannot be validated is emitted as sampled/unresolved with a
   reason, not as a plausible guess.
+- The first export unit is a talent description with scaling spans replaced by
+  `#slot{TALENT:ordinal}` placeholders, plus a per-slot formula record. The
+  article wrapper, infobox fields, and notes inherited from old pages are out
+  of scope.
+- Wiki text for comparison comes from the local cache at
+  `~/code/tome-wiki-updates/talents/*/page`, one `metadata.json` per page (see
+  `docs/wiki-templates.md` for the template reference). That tree's own
+  `AGENTS.md` and `docs/` describe an abandoned approach and must not be read
+  or followed.
+- Interacting with the live wiki is out of scope: no edits, API writes, or
+  uploads. Read-only fetches of `Scaling` and `Template:` pages are allowed.
+- The wiki phrasebook is the fourteen templates on `Scaling`; see
+  `docs/wiki-templates.md` for parameter order, house style, and the
+  call-plus-transform mapping.
 
 ## Engine and renderer caveats
 
@@ -186,28 +200,84 @@ hardcoded false. Do not use it as the composite Phase 0 example.
 
 ## Open questions
 
-1. Who is the named Phase 1 owner, and who is the integration-owner delegate
-   for the shared `backend/runtime.py` change?
-2. Should the shared runtime helper land before Phase 1, or should Phase 1 use
-   a parity-tested local runtime implementation?
-3. Which official DLC is first after the base game, and what is the source
-   overlay strategy? The 1.7.6 worktree has no DLC content by default.
-4. Which wiki templates are verified in Phase 1, and who signs off on template
-   parameter semantics?
-5. How do we retrieve the current wiki formula text for diffing? Wiki API,
-   checked-in snapshots, or manual export?
-6. How are talent ids mapped to wiki page titles, including disambiguation and
-   pages that cover multiple talents?
-7. Are prodigies, inscriptions, and `T_ATTACK` in scope for a later pass, or
-   only on explicit request?
-8. Does the wiki workflow need an evaluable AST, or are verified wikitext
-   snippets enough for the first release?
-9. How long are private artifacts retained, and what is the reproducibility
-   policy across engine versions?
-10. Are equipment-dependent and temporary-effect slots explicitly deferred, or
-    do any wiki pages require them in the first pass?
+Open as of 2026-12-02. The 2026-12-02 review answered the previous list; those
+answers are recorded in the decision log. What remains:
+
+1. Should the export keep a renderable expression node so a future frontend can
+   show the same slot as a wiki template, a tometips-style value list, or
+   LaTeX? A dual view is under consideration. Recommendation: the recorded
+   `call` + `transform` already is that node; emit wikitext now and add
+   serialisers later. Do not build a general evaluator: the measured
+   `arg_values` are the numbers, and recomputing them from the template would
+   be circular.
+2. How long are private artifacts retained, and what is the reproducibility
+   policy across engine versions? Deferred until the first reviewed batch; the
+   byte-identical repeat check is the current evidence.
+3. Which equipment-dependent and temporary-effect slots belong in the first
+   pass? The instruction is to check how existing pages handle them; no
+   page-level decision has been made. The three known conditional slots
+   (`T_ARMOUR_TRAINING` twice, `T_TRAINED_REACTIONS`) already carry structured
+   conditions and are emitted with notes rather than in the sentence.
 
 ## Decision log
+
+### 2026-12-02
+
+Scope and sources:
+
+- Owner: a single-person project for now. No named delegate is needed for the
+  shared `backend/runtime.py`; re-ask before that helper lands.
+- DLC: copy the four addon directories from `~/code/t-engine4/game/addons/`
+  (`tome-ashes-urhrok`, `tome-cults`, `tome-orcs`, `tome-possessors`) into the
+  1.7.6 worktree. Hardcoding that path is acceptable because development
+  happens on this machine. Add a sync tool when a run needs one, and confirm
+  each addon's version before relying on it.
+- Wiki templates: the fourteen templates on
+  <https://te4.org/wiki/Scaling> are the phrasebook. Parameter order was
+  verified from each `Template:` page's `?action=raw` source on 2026-12-02 and
+  is recorded in `docs/wiki-templates.md`.
+- Wiki text: `~/code/tome-wiki-updates/talents/*/page`, with a sibling
+  `metadata.json` per page. Prefer pages from 1.7.6, then 1.7.4, using
+  `revision_timestamp` as the proxy. Build a `talent_id -> page` index from
+  `metadata.json:talent_id`; the cache currently maps 1516 ids across 1602
+  page directories. The index may be committed as a temporary mapping.
+- Scope order: prodigies next, inscriptions when practical, never `T_ATTACK`.
+- Interacting with the live wiki is out of scope; only read-only fetches of
+  `Scaling` and `Template:` pages are allowed.
+
+First export:
+
+- Start with ten talents that already have 1.7.6-era text, reviewed by hand
+  before any wider run. Chosen for coverage rather than at random:
+  `T_ARMOUR_TRAINING` (conditional `×1.5`, `cts`), `T_RAMPAGE` (`mul100`),
+  `T_DANGER_SENSE` (`neg`, `mul100`, four call families),
+  `T_DOOM_SPIRAL` (`ctwd` + `ctspd`), `T_GNAW` (`ctl` + `ctstd` + floor),
+  `T_REABSORB` (`offset` + `ctmd`), `T_ANOMALY_TEMPORAL_STORM` (`combatScale`
+  with a scale), `T_DIRGE_ADEPT` (`getTalentLevel` observation),
+  `T_HEIGHTENED_SENSES` (the `Scaling` page's own `combatScale` example), and
+  `T_IMPALE` (mixed `ctwd`/`ctmd`/`ctl`).
+- Produce two objects:
+  1. `talent_id -> description` with every scaling span replaced by
+     `#slot{TALENT:ordinal}`;
+  2. `slot_id -> {fragment, notes, call, transform, evidence}`.
+- The full-index export waits for that review.
+- Notes: none by default. Include only notes that already exist, tagged
+  `llm_generated`; the three reviewed condition entries are tagged
+  `source_reviewed` instead. Do not synthesise new notes for the first pass.
+
+Transform policy:
+
+- Fold only pure display-unit conversions (`mul100`, `div100`, `mul10`) into
+  the template parameters.
+- Write every other transform visibly in the sentence: `({{ctspd|20|200}} / 2)`,
+  `10 + {{ctmd|15|30}}`, and mark equipment or resource premises in the notes
+  section instead of the sentence or the parameters.
+- Record `floor`/`ceil`/`round` in the slot data but do not mark it in markup.
+  All sixteen pages checked ignore it, and `Scaling` states that no rounding
+  convention exists. Evidence table in `docs/wiki-templates.md`.
+- Earthen missiles independently confirms the mapping: the page writes
+  `([20]200{{ctspd}} / 2)` and `([20]200{{ctspd}} / 12)`, which are exactly the
+  extractor's `scale:1/2` and `scale:1/12` on `combatTalentSpellDamage`.
 
 ### 2026-12-01
 

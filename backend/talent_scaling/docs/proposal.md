@@ -701,6 +701,39 @@ The artifact represents conditional/level-gated descriptions with:
 If Phase 1 cannot model variants, conditional talents are marked and not presented as a
 single canonical template.
 
+### 13.6 Dual rendering (deferred)
+
+Under consideration; not a Phase 1 commitment.
+
+The same slot should eventually render in more than one format: the wiki
+scaling template (`{{cts|1|7|0.75}}`), a tometips-style value list, or a LaTeX
+formula. The expression node above is the shared source; each format is a
+serialiser.
+
+The formats need different inputs:
+
+| Output | Needs | Source |
+| --- | --- | --- |
+| wiki template | call name, arguments, transform | this project (static) |
+| tometips values | a character context (talent level, powers, stats) | the runtime service's render path |
+| LaTeX | the same expression node | this project (static) |
+
+Tometips values are a property of an assumed character, not of the formula, so
+they are not produced by evaluating the template here. The `tome-engine-live`
+service already renders descriptions for a supplied character; a future
+frontend can request numeric output from it and swap the span by placeholder
+id. The extractor's measured `arg_values` then serve as a regression check: the
+runtime's value for the same slot and context should match.
+
+Prerequisites, when it is taken up:
+
+- one slot identity shared by both renderers (`#slot{TALENT:ordinal}`);
+- the template mapping in `docs/wiki-templates.md`;
+- a frontend contract for "values for slot X under context Y".
+
+An evaluator is not required. It becomes useful only if numeric output is
+needed without a live engine.
+
 ## 14. Validation and confidence
 
 ### 14.1 Separate evidence, validation, assumptions
@@ -828,6 +861,13 @@ template checks and golden examples pass.
 
 `wiki_report.md` summarizes changed, unchanged, unverified, and unresolved pages for
 manual review.
+
+Update 2026-12-02: template parameter order and house style are verified in
+`docs/wiki-templates.md`. The first release exports a description with
+`#slot{TALENT:ordinal}` placeholders plus a per-slot formula record. The
+`old_wikitext` / `new_wikitext` pair and `status: "verified"` wait for a later
+pass: page text comes from a local cache that is often years old, and the wiki
+server is out of scope.
 
 ## 17. Artifact schema
 
