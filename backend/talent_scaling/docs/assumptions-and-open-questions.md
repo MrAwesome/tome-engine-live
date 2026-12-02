@@ -270,8 +270,10 @@ answers are recorded in the decision log. What remains:
 ### Phase 2 open questions (2026-12-02)
 
 - Whether to widen the expression grammar (depth, an extra call, or
-  context-only formulas) is a product decision pending recon; do not start it
-  without an answer (`/tmp/opencode/next-phase-2/ledger.md`).
+  context-only formulas) is a grammar/annotation-policy decision awaiting
+  explicit user go-ahead after the completed recon; do not start it without an
+  answer (`/tmp/opencode/next-phase-2/sampled.md`,
+  `/tmp/opencode/next-phase-2/ledger.md`).
 - Page parity, specifically the `|PM` label and `--fold-scale`, needs explicit
   go-ahead before work starts.
 
