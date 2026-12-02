@@ -36,6 +36,10 @@ def _call(fn: str, ordinal: int, result: float) -> dict:
     return {"fn": fn, "ordinal": ordinal, "result": result, "args": [], "argc": 0}
 
 
+def _call_with_args(fn: str, ordinal: int, result: float, args) -> dict:
+    return {**_call(fn, ordinal, result), "args": list(args), "argc": len(args)}
+
+
 def _observation(fn: str, ordinal: int, result, depth: int = 1, parent=None) -> dict:
     return {
         "fn": fn,
@@ -475,6 +479,122 @@ class SlotCorrelationTests(unittest.TestCase):
         slots = record.classify_slots("T_X", contexts)
         self.assertEqual(slots[0]["kind"], "text")
         self.assertEqual(slots[0]["status"], "static")
+
+    def test_numeric_talent_level_is_a_context_input(self):
+        # Master Artificer's Grappling Hook passes getTalentLevel(T) as a
+        # number.  It is the level the template supplies, not a parameter.
+        contexts = [
+            _context(
+                "a",
+                [_call_with_args("combatTalentWeaponDamage", 4, 1.0, [2, 1, 1.9])],
+                [100.0],
+                ["100"],
+            ),
+            _context(
+                "b",
+                [_call_with_args("combatTalentWeaponDamage", 4, 1.0, [4, 1, 1.9])],
+                [100.0],
+                ["100"],
+            ),
+        ]
+        slots = record.classify_slots("T_X", contexts)
+        slot = slots[0]
+        self.assertEqual(slot["status"], "correlated")
+        self.assertEqual(slot["call_args"], [1, 1.9])
+        self.assertEqual(slot["call_args_unstable"], [])
+        rendered = wiki.render_slot("T_X", slot)
+        self.assertEqual(rendered["status"], "ok")
+        self.assertEqual(rendered["fragment"], "{{ctwd|100|190}}")
+
+    def test_optional_ctwd_t2_is_not_a_template_parameter(self):
+        # Brandish's shield-expertise level only moves ``t2`` (call position 3),
+        # which the template does not read and house style does not emit.
+        contexts = [
+            _context(
+                "a",
+                [_call_with_args("combatTalentWeaponDamage", 2, 1.5059644256, ["T_X", 1, 1.8, 0])],
+                [150.59644256],
+                ["150"],
+            ),
+            _context(
+                "b",
+                [_call_with_args("combatTalentWeaponDamage", 2, 1.7589466384, ["T_X", 1, 1.8, 5])],
+                [175.89466384],
+                ["175"],
+            ),
+        ]
+        slots = record.classify_slots("T_X", contexts)
+        slot = slots[0]
+        self.assertEqual(slot["status"], "correlated")
+        self.assertEqual(slot["call_args"], ["T_X", 1, 1.8])
+        self.assertEqual(slot["call_args_unstable"], [])
+        rendered = wiki.render_slot("T_X", slot)
+        self.assertEqual(rendered["status"], "ok")
+        self.assertEqual(rendered["fragment"], "{{ctwd|100|180}}")
+
+    def test_stat_derived_template_arguments_keep_a_precise_reason(self):
+        # Precise Strikes passes dex and dex*5 as the cts low/high bounds.  The
+        # call correlates, but the template cannot name the stat, so the slot is
+        # left unannotated with a specific reason instead of a generic one.
+        contexts = [
+            _context(
+                "a",
+                [
+                    _call_with_args("combatStatScale", 1, 1.8236965831199, ["dex", 0.4, 4, 0.75]),
+                    _call_with_args(
+                        "combatTalentScale",
+                        2,
+                        8.2682218750369,
+                        ["T_X", 1.8236965831199, 9.1184829155995, 0.5, 4],
+                    ),
+                ],
+                [8.2682218750369],
+                ["8"],
+            ),
+            _context(
+                "b",
+                [
+                    _call_with_args("combatStatScale", 1, 0.4, ["dex", 0.4, 4, 0.75]),
+                    _call_with_args(
+                        "combatTalentScale", 2, 4.9361692980167, ["T_X", 0.4, 2, 0.5, 4]
+                    ),
+                ],
+                [4.9361692980167],
+                ["4"],
+            ),
+        ]
+        slots = record.classify_slots("T_X", contexts)
+        slot = slots[0]
+        self.assertEqual(slot["status"], "sampled")
+        self.assertEqual(slot["reason_code"], "stat_derived_arguments")
+        self.assertEqual(slot["call"], {"fn": "combatTalentScale", "ordinal": 2, "kind": "primitive"})
+        rendered = wiki.render_slot("T_X", slot)
+        self.assertEqual(rendered["status"], "no_annotation")
+        self.assertIsNone(rendered["fragment"])
+        self.assertEqual(rendered["reason"], "stat_derived_arguments")
+
+    def test_varying_template_arguments_without_a_stat_keep_their_evidence(self):
+        # Without a recorded stat call to explain the movement, the slot keeps
+        # the generic project-level blocker rather than guessing a cause.
+        contexts = [
+            _context(
+                "a",
+                [_call_with_args("combatTalentScale", 1, 4.0, ["T_X", 2, 6])],
+                [4.0],
+                ["4"],
+            ),
+            _context(
+                "b",
+                [_call_with_args("combatTalentScale", 1, 8.0, ["T_X", 3, 9])],
+                [8.0],
+                ["8"],
+            ),
+        ]
+        slots = record.classify_slots("T_X", contexts)
+        slot = slots[0]
+        self.assertEqual(slot["status"], "correlated")
+        self.assertEqual(slot["call_args_unstable"], [1, 2])
+        self.assertEqual(wiki.render_slot("T_X", slot)["status"], "unsupported")
 
 
 class ConditionalScaleTests(unittest.TestCase):
