@@ -24,7 +24,7 @@ REPO_ROOT = BACKEND_DIR.parent
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
-from talent_scaling import cli, conditions, export, probe, record, validate, wiki  # noqa: E402
+from talent_scaling import cli, conditions, export, probe, record, scorecard, validate, wiki  # noqa: E402
 
 LUAJIT = os.environ.get("LUAJIT") or shutil.which("luajit")
 SPEC = BACKEND_DIR / "talent_scaling/lua/tests/trace_spec.lua"
@@ -2645,6 +2645,60 @@ class WikiExportTests(unittest.TestCase):
         payload = export.build_export(rows, ["T_X"])
         self.assertEqual(payload["slots"]["T_X:0"]["status"], "no_annotation")
         self.assertEqual(payload["talents"]["T_X"]["slots"], ["T_X:0"])
+
+
+class ScorecardTests(unittest.TestCase):
+    def test_parameter_normalization(self):
+        self.assertEqual(scorecard.normalize_param(" 40% "), "40")
+        self.assertEqual(scorecard.normalize_param("0,75"), "0.75")
+        self.assertEqual(scorecard.normalize_param("<x>"), "<x>")
+
+    def test_report_counts_slots_and_page_matches(self):
+        with tempfile.TemporaryDirectory(prefix="ts-scorecard-") as tmp:
+            root = Path(tmp)
+            export_dir = root / "export"
+            wiki_root = root / "wiki"
+            page_dir = wiki_root / "Page_(talent)"
+            export_dir.mkdir()
+            page_dir.mkdir(parents=True)
+            (page_dir / "page").write_text(
+                "|desc=\nDeals {{cts|4|15|0.75}} damage.\n}}", encoding="utf-8"
+            )
+            slots = {
+                "T_X:0": {
+                    "status": "ok",
+                    "fragment": "{{cts|4|15|0.75}}",
+                    "call": {"fn": "combatTalentScale"},
+                },
+                "T_X:1": {"status": "no_annotation", "reason": "assumed_static"},
+                "T_X:2": {"status": "sampled", "reason": "no_transform_fit"},
+            }
+            (export_dir / "slots.json").write_text(json.dumps(slots), encoding="utf-8")
+            (export_dir / "talents.json").write_text(
+                json.dumps(
+                    {"T_X": {"talent_id": "T_X", "slots": list(slots)}}
+                ),
+                encoding="utf-8",
+            )
+            manifest = {
+                "talents": [
+                    {
+                        "talent_id": "T_X",
+                        "family": "scale",
+                        "version_bucket": "1.7.6",
+                        "page_version": "1.7.6",
+                        "wiki_dir": "Page_(talent)",
+                    }
+                ]
+            }
+            report = scorecard.build_report(export_dir, manifest, wiki_root)
+
+        self.assertEqual(report["totals"]["static"], 1)
+        self.assertEqual(report["totals"]["scaling"], 2)
+        self.assertEqual(report["totals"]["ok"], 1)
+        self.assertEqual(report["totals"]["sampled"], 1)
+        self.assertEqual(report["totals"]["page_match"], 1)
+        self.assertFalse(report["talents"][0]["complete"])
 
 
 if __name__ == "__main__":

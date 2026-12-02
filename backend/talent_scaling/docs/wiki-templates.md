@@ -39,7 +39,7 @@ Parameters are positional, pipe-separated, and `self`/`t` are not passed.
 | `{{csl}}` | `combatStatLimit` (:1631) | `stat, limit, low, high` | `6–15` + `cSL:30,Wil` |
 | `{{css}}` | `combatStatScale` (:1574) | `stat, low, high, power, add, shift` | `0–2.25` + `cSS:Cun` |
 | `{{ctid}}` | `combatTalentIntervalDamage` (:2177) | `stat, min, max, stat_weight` | `10–50` + `cTID:0.5Dex` |
-| `{{ctl}}` | `combatTalentLimit` (:1606) | `limit, low, high, raw` | `2–5` + `cTL:10` |
+| `{{ctl}}` | `combatTalentLimit` (:1606) | `limit, low, high, raw`; pending 5th `mastery` | `2–5` + `cTL:10` |
 | `{{ctmd}}` | `combatTalentMindDamage` (:2152) | `base, max` | `[10]300` + `cTMD` |
 | `{{ctpd}}` | `combatTalentPhysicalDamage` | `base, max` | `[5]36` + `cTPD` |
 | `{{cts}}` | `combatTalentScale` (:1544) | `low, high, power, add, shift, raw` | `4–15` + `cTS:0.75P` |
@@ -56,6 +56,9 @@ parameter in subscripts: `[base]max`.
 - **`ctl` is `limit, low, high`.** The limit comes first, not last:
   `combatTalentLimit(t, 10, 2, 5)` → `{{ctl|10|2|5}}`. The optional `raw` is
   parameter 4. `combatTalentLimit` also takes a mastery override as its sixth
+  argument; the template has no parameter for it yet. A pending extension
+  (`{{ctl|limit|low|high|mastery}}`, agreed 2026-12-02) is assumed for planning
+  but not shipped, so those slots remain `needs_manual`. `combatTalentLimit` also takes a mastery override as its sixth
   Lua argument; the template does not support it, and the wiki says to describe
   it as separate text.
 - **`cts` power is annotated automatically.** Parameter 3 is the number
@@ -209,3 +212,29 @@ python3 backend/tools/extract_talent_scaling.py export \
   not correlate), or `unsupported`. `notes` carry `source_reviewed` conditions.
 
 `floor`/`ceil` stay in `rounding` and never appear in the fragment.
+
+## Measuring a sample
+
+`fixtures/sample-v1.json` is the compatibility benchmark: 92 base-game talents,
+stratified by page-version bucket and dominant template family, excluding the
+25 talents used for the first hand reviews. Regenerate it with:
+
+```sh
+python3 backend/tools/select_talent_scaling_sample.py \
+  --out backend/talent_scaling/fixtures/sample-v1.json
+```
+
+Run `extract` with one `--talent` per manifest entry, `export` with the
+comma-separated ids, then:
+
+```sh
+python3 backend/tools/extract_talent_scaling.py scorecard \
+  --export /tmp/opencode/sample-v1 \
+  --manifest backend/talent_scaling/fixtures/sample-v1.json \
+  --out /tmp/opencode/sample-v1
+```
+
+It writes `scorecard.json` and `scorecard.md`: complete fragments per family
+and page version, fully resolved talents, and the page-match column. Use it as
+the regression baseline; do not compare raw counts across different sample
+versions.

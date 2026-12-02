@@ -17,6 +17,7 @@ from typing import Any, Mapping, Sequence
 from . import export as export_module
 from . import probe as probe_module
 from . import record as record_module
+from . import scorecard as scorecard_module
 from . import validate as validate_module
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -1426,6 +1427,31 @@ def build_parser() -> argparse.ArgumentParser:
         default="baseline",
         help="discovery context used for the description (default: baseline)",
     )
+    score = subparsers.add_parser(
+        "scorecard", help="measure deterministic coverage of an export"
+    )
+    score.add_argument(
+        "--export",
+        required=True,
+        help="export directory containing talents.json and slots.json",
+    )
+    score.add_argument(
+        "--manifest",
+        required=True,
+        help="sample manifest written by select_talent_scaling_sample.py",
+    )
+    score.add_argument(
+        "--wiki-root",
+        default=os.environ.get(
+            "TOME_WIKI_CACHE", "~/code/tome-wiki-updates/talents"
+        ),
+        help="cached wiki pages for the page-match column (default: $TOME_WIKI_CACHE)",
+    )
+    score.add_argument(
+        "--out",
+        default=None,
+        help="output directory (default: the export directory)",
+    )
     return parser
 
 
@@ -1518,6 +1544,26 @@ def main(argv: Sequence[str] | None = None) -> int:
             f"{silent} no annotation"
         )
         print(f"wrote {talents_path} and {slots_path}")
+        return 0
+
+    if args.command == "scorecard":
+        export_dir = Path(args.export).expanduser()
+        if not export_dir.is_absolute():
+            export_dir = (Path.cwd() / export_dir).resolve()
+        wiki_root = Path(args.wiki_root).expanduser()
+        out_dir = Path(args.out).expanduser() if args.out else export_dir
+        if not out_dir.is_absolute():
+            out_dir = (Path.cwd() / out_dir).resolve()
+        manifest = scorecard_module.load_manifest(Path(args.manifest).expanduser())
+        report = scorecard_module.build_report(export_dir, manifest, wiki_root)
+        json_path, md_path = scorecard_module.write_report(report, manifest, out_dir)
+        totals = report["totals"]
+        print(
+            f"scaling slots: {totals['ok']}/{totals['scaling']} complete "
+            f"({totals['percent']}%), {totals['clean_talents']}/{totals['talents']} talents complete, "
+            f"page match {totals['page_match']}/{totals['page_ok']}"
+        )
+        print(f"wrote {json_path} and {md_path}")
         return 0
 
     if args.command != "extract":

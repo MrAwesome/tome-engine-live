@@ -223,6 +223,17 @@ answers are recorded in the decision log. What remains:
 
 ### 2026-12-02
 
+TODO (agreed, not shipped): extend `{{ctl}}` with a mastery parameter.
+`combatTalentLimit` takes a sixth argument, the mastery override, and the
+current template has nowhere to put it, so Gnaw-style slots stay
+`needs_manual`. The agreed extension is `{{ctl|limit|low|high|mastery}}`
+(optionally `|raw|mastery`). Until `Template:Ctl` on the wiki accepts it, the
+renderer must not emit the fifth parameter into pages; the export should keep
+the `needs_manual` flag and the mastery value in the slot record. When the
+extension lands, emit the parameter and treat the slot as complete, and update
+`docs/wiki-templates.md` and this entry. Treat the syntax as available for
+planning and scorecard estimates in the meantime.
+
 Scope and sources:
 
 - Owner: a single-person project for now. No named delegate is needed for the
