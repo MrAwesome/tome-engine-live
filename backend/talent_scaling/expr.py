@@ -68,6 +68,16 @@ STAT_LABELS = {
     "con": "Con",
 }
 
+# ``ActorStats:getStat`` clamps a normal stat into
+# ``stats_def[stat].min .. stats_def[stat].max`` before any scaling
+# (``game/engines/default/engine/interface/ActorStats.lua:123``), and ToME
+# defines all six stats with min 1 and max 100
+# (``game/modules/tome/load.lua:183-188``).  Discovery contexts may carry a raw
+# stress value above the cap, but the engine reads the clamped one, so the
+# verification atom must match the accessor.
+STAT_MIN = 1.0
+STAT_MAX = 100.0
+
 POWER_LABELS = {
     "mindpower": "Mindpower",
     "spellpower": "Spellpower",
@@ -157,7 +167,9 @@ def _context_atoms(context: Mapping[str, Any]) -> dict[str, tuple[str, float]]:
     for stat, label in STAT_LABELS.items():
         value = (player.get("stats") or {}).get(stat)
         if isinstance(value, (int, float)):
-            atoms[stat] = (label, float(value))
+            # Verify with the value ``getStat`` actually returns; the raw
+            # discovery context can exceed the engine cap.
+            atoms[stat] = (label, min(max(float(value), STAT_MIN), STAT_MAX))
     for field, label in POWER_LABELS.items():
         value = derived.get(field)
         if isinstance(value, (int, float)):
