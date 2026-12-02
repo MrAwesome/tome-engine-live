@@ -406,6 +406,123 @@ class DiffTalentScalingRunsTest(unittest.TestCase):
         )
         self.assertEqual(parsed["counts"]["changed"], 0)
 
+    def test_duplicate_call_site_pairs_by_ordinal_before_args(self) -> None:
+        # Mirrors the real T_RIME_WRAITH shape: the weak :1 slot was upgraded
+        # to the same call/args as the existing :3 slot.  :1 must pair with :1
+        # and :3 with :3; :3 must never pair across to :1.
+        left = _write_export(
+            self.root,
+            "left",
+            [
+                _slot(
+                    "T_RIME_WRAITH",
+                    1,
+                    fn=None,
+                    args=(),
+                    template=None,
+                    fragment=None,
+                    status="no_annotation",
+                    evidence={"baseline": 16, "effective-1": 10},
+                ),
+                _slot(
+                    "T_RIME_WRAITH",
+                    3,
+                    fn="combatTalentScale",
+                    args=("5", "15"),
+                    template="cts",
+                    fragment="{{cts|5|15}}",
+                    evidence={"baseline": 8, "effective-1": 5},
+                ),
+            ],
+        )
+        right = _write_export(
+            self.root,
+            "right",
+            [
+                _slot(
+                    "T_RIME_WRAITH",
+                    1,
+                    fn="combatTalentScale",
+                    args=("5", "15"),
+                    template="cts",
+                    fragment="({{cts|5|15}} * 2)",
+                    evidence={"baseline": 16, "effective-1": 10},
+                ),
+                _slot(
+                    "T_RIME_WRAITH",
+                    3,
+                    fn="combatTalentScale",
+                    args=("5", "15"),
+                    template="cts",
+                    fragment="{{cts|5|15}}",
+                    evidence={"baseline": 8, "effective-1": 5},
+                ),
+            ],
+        )
+
+        result = diff_tool.diff_runs(left, right)
+
+        self.assertEqual(result["counts"]["added"], 0)
+        self.assertEqual(result["counts"]["removed"], 0)
+        self.assertEqual(result["counts"]["changed"], 1)
+        self.assertEqual(result["counts"]["unchanged"], 1)
+        self.assertEqual(len(result["details"]), 1)
+        detail = result["details"][0]
+        self.assertEqual(detail["left_slot_id"], "T_RIME_WRAITH:1")
+        self.assertEqual(detail["right_slot_id"], "T_RIME_WRAITH:1")
+        self.assertNotIn(
+            ("T_RIME_WRAITH:3", "T_RIME_WRAITH:1"),
+            [
+                (row["left_slot_id"], row["right_slot_id"])
+                for row in result["details"]
+            ],
+        )
+
+    def test_call_args_only_drives_pairing_and_diff(self) -> None:
+        def call_args_only(ordinal: int, args: list[str], evidence: dict) -> dict:
+            slot = _slot(
+                "T_CALLARGS",
+                ordinal,
+                fn="combatTalentScale",
+                args=(),
+                template="cts",
+                evidence=evidence,
+            )
+            slot.pop("args")
+            slot["call"]["args"] = args
+            return slot
+
+        left = _write_export(
+            self.root,
+            "left",
+            [call_args_only(0, ["1", "3"], {"baseline": 1.0})],
+        )
+        right = _write_export(
+            self.root,
+            "right",
+            [call_args_only(0, ["1", "5"], {"baseline": 1.0})],
+        )
+
+        result = diff_tool.diff_runs(left, right)
+
+        self.assertEqual(result["counts"]["changed"], 1)
+        self.assertEqual(result["counts"]["added"], 0)
+        self.assertEqual(result["counts"]["removed"], 0)
+        detail = result["details"][0]
+        self.assertIn("args", detail["changed_fields"])
+        self.assertEqual(detail["diff"]["args"]["left"], ["1", "3"])
+        self.assertEqual(detail["diff"]["args"]["right"], ["1", "5"])
+
+        # Identical call-nested args still pair as unchanged.
+        same = _write_export(
+            self.root,
+            "same",
+            [call_args_only(0, ["1", "3"], {"baseline": 1.0})],
+        )
+        result = diff_tool.diff_runs(left, same)
+        self.assertEqual(result["counts"]["unchanged"], 1)
+        self.assertEqual(result["counts"]["changed"], 0)
+
     def test_scorecard_missing_reports_unavailable(self) -> None:
         slots = [_slot("T_ONE", 0)]
         left = _write_export(self.root, "left", slots)

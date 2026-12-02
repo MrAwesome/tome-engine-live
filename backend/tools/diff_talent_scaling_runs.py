@@ -17,9 +17,11 @@ them for a talent/function pair, that pair is grouped without file metadata so
 a later export adding it does not turn every slot into add/remove.
 
 Fingerprints are not unique on their own: a talent can call the same function
-with the same arguments more than once.  Duplicates are paired by exact args
-first, then by slot ordinal within the identity bucket, so repeated calls are
-not collapsed into one match.
+with the same arguments more than once.  Duplicates are paired by exact
+source/line/args first, preferring the same slot ordinal inside each args
+group.  The remainder is paired by exact slot ordinal, then by exact
+content/evidence signature, and only then in ordinal order, so a repeated call
+is never paired across ordinals while a same-ordinal candidate exists.
 
 A pair whose payload is identical but whose slot id moved is reported as
 ``rotated`` rather than ``changed``.
@@ -158,12 +160,23 @@ def _is_strong(entry: Mapping[str, Any]) -> bool:
     return _call(entry) is not None
 
 
-def _entry_args(entry: Mapping[str, Any]) -> Any:
+def _raw_args(entry: Mapping[str, Any]) -> Any:
+    """Return the args payload, accepting ``args`` or ``call.args``.
+
+    Exports normally store arguments at the top level, but the extractor also
+    accepts the call-nested shape.  Every consumer (pairing and diffing) uses
+    this accessor so an args-only change cannot pair as identical while being
+    reported unchanged.
+    """
     raw_args = entry.get("args")
     call = entry.get("call")
     if raw_args is None and isinstance(call, Mapping):
         raw_args = call.get("args")
-    return _canonical(raw_args or [])
+    return raw_args
+
+
+def _entry_args(entry: Mapping[str, Any]) -> Any:
+    return _canonical(_raw_args(entry) or [])
 
 
 def fingerprint(entry: Mapping[str, Any]) -> tuple[str, bool, dict[str, Any]]:
@@ -208,12 +221,20 @@ def fingerprint(entry: Mapping[str, Any]) -> tuple[str, bool, dict[str, Any]]:
 
 
 def _content(entry: Mapping[str, Any]) -> dict[str, Any]:
-    return {field: _canonical(entry.get(field)) for field in CONTENT_FIELDS}
+    content = {field: _canonical(entry.get(field)) for field in CONTENT_FIELDS}
+    # ``args`` may live under ``call.args``; normalize through the shared
+    # accessor so pairing and diffing agree on its value.
+    content["args"] = _entry_args(entry)
+    return content
 
 
 def _value_snapshot(entry: Mapping[str, Any], side: str) -> dict[str, Any]:
     snapshot: dict[str, Any] = {}
     for field in DIFF_VALUE_FIELDS:
+        if field == "args":
+            if _raw_args(entry) is not None:
+                snapshot[field] = {side: _entry_args(entry)}
+            continue
         if entry.get(field) is not None:
             snapshot[field] = {side: _canonical(entry.get(field))}
     return snapshot
@@ -223,14 +244,17 @@ def _compact_diff(
     left: Mapping[str, Any], right: Mapping[str, Any]
 ) -> tuple[dict[str, Any], list[str]]:
     """Return ``(field diff, changed field names)`` for a changed pair."""
-    changed: list[str] = []
+    left_content = _content(left)
+    right_content = _content(right)
+    changed = [
+        field
+        for field in CONTENT_FIELDS
+        if left_content[field] != right_content[field]
+    ]
     values: dict[str, Any] = {}
-    for field in CONTENT_FIELDS:
-        if _canonical(left.get(field)) != _canonical(right.get(field)):
-            changed.append(field)
     for field in DIFF_VALUE_FIELDS:
-        before = _canonical(left.get(field))
-        after = _canonical(right.get(field))
+        before = left_content[field]
+        after = right_content[field]
         if before != after:
             values[field] = {"left": before, "right": after}
     return values, changed
@@ -280,16 +304,50 @@ def _match_strong_group(
 ) -> list[tuple[dict[str, Any], dict[str, Any]]]:
     """Pair calls in one identity bucket.
 
-    Exact source/line/args matches are taken first, then exact-args matches, so
-    duplicate calls stay aligned.  Any remainder is paired in ordinal order;
-    a differing arg list then shows up as a ``changed`` row via the content
-    diff rather than as an add/remove pair.
+    Within a bucket, slots sharing source/line/args are duplicates.  Exact
+    source/line/args matches are taken first, preferring the same slot ordinal
+    inside each args group so ``:1``/``:3`` duplicates stay aligned even when
+    one side upgraded a weak slot.  The remainder is paired by exact slot
+    ordinal, then by exact content signature, and only then in deterministic
+    ordinal order; a differing arg list then shows up as a ``changed`` row
+    rather than as an add/remove pair.
     """
     left_free = _sort_group(left_entries)
     right_free = _sort_group(right_entries)
     pairs: list[tuple[dict[str, Any], dict[str, Any]]] = []
 
-    def take_pass(keyfunc: Any) -> None:
+    def pair_group(
+        left_group: list[dict[str, Any]],
+        right_group: list[dict[str, Any]],
+        prefer_ordinal: bool,
+    ) -> None:
+        left_sorted = _sort_group(left_group)
+        right_sorted = _sort_group(right_group)
+        if not prefer_ordinal:
+            for left_entry, right_entry in zip(left_sorted, right_sorted):
+                pairs.append((left_entry, right_entry))
+            return
+
+        # Take identical ordinals first; only leftovers fall back to order.
+        right_by_ordinal: dict[Any, list[dict[str, Any]]] = {}
+        for entry in right_sorted:
+            right_by_ordinal.setdefault(_ordinal_token(entry), []).append(entry)
+        matched: list[tuple[dict[str, Any], dict[str, Any]]] = []
+        consumed: set[int] = set()
+        for left_entry in left_sorted:
+            candidates = right_by_ordinal.get(_ordinal_token(left_entry))
+            if not candidates:
+                continue
+            right_entry = candidates.pop(0)
+            matched.append((left_entry, right_entry))
+            consumed.add(id(right_entry))
+        paired_left = {id(left_entry) for left_entry, _ in matched}
+        left_rest = [entry for entry in left_sorted if id(entry) not in paired_left]
+        right_rest = [entry for entry in right_sorted if id(entry) not in consumed]
+        matched.extend(zip(left_rest, right_rest))
+        pairs.extend(matched)
+
+    def take_pass(keyfunc: Any, prefer_ordinal: bool = True) -> None:
         left_groups: dict[Any, list[dict[str, Any]]] = {}
         right_groups: dict[Any, list[dict[str, Any]]] = {}
         for entry in left_free:
@@ -301,10 +359,13 @@ def _match_strong_group(
         for group_key in sorted(
             set(left_groups) | set(right_groups), key=_stable_key
         ):
-            left_group = _sort_group(left_groups.get(group_key, []))
-            right_group = _sort_group(right_groups.get(group_key, []))
-            for left_entry, right_entry in zip(left_group, right_group):
-                pairs.append((left_entry, right_entry))
+            before = len(pairs)
+            pair_group(
+                left_groups.get(group_key, []),
+                right_groups.get(group_key, []),
+                prefer_ordinal,
+            )
+            for left_entry, right_entry in pairs[before:]:
                 consumed_left.add(id(left_entry))
                 consumed_right.add(id(right_entry))
         if consumed_left:
@@ -324,12 +385,14 @@ def _match_strong_group(
     def args_key(entry: Mapping[str, Any]) -> str:
         return _stable_key(_entry_args(entry))
 
+    def content_key(entry: Mapping[str, Any]) -> str:
+        return _stable_key(_content(entry))
+
     take_pass(full_key)
     take_pass(args_key)
-    for left_entry, right_entry in zip(
-        _sort_group(left_free), _sort_group(right_free)
-    ):
-        pairs.append((left_entry, right_entry))
+    take_pass(lambda entry: _ordinal_token(entry), prefer_ordinal=False)
+    take_pass(content_key)
+    take_pass(lambda entry: "all", prefer_ordinal=False)
     return pairs
 
 
