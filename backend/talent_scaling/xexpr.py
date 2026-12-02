@@ -50,10 +50,20 @@ DAMAGE_TEMPLATES = {
     "combatTalentWeaponDamage": ("ctwd", False),
 }
 TOLERANCE = 1e-9
+MAX_SOURCE_BYTES = 4 * 1024 * 1024
 
 
 class Unverifiable(Exception):
-    """The expression needs engine state this module does not model."""
+    """The expression needs engine state this module does not model.
+
+    ``code`` lets the caller keep a precise reason (for example a floored stat
+    accessor that cannot be written faithfully) instead of the generic
+    ``unverified_x``.
+    """
+
+    def __init__(self, message: str = "", code: str = "unverified_x"):
+        super().__init__(message)
+        self.code = code
 
 
 @dataclass
@@ -100,14 +110,35 @@ def source_root(explicit: Path | None = None) -> Path:
 
 
 def source_path(source: str, root: Path) -> Path | None:
-    """Map ``@1.7.6/data/...`` onto ``<root>/game/modules/tome/data/...``."""
+    """Resolve ``@1.7.6/data/...`` below the real TOME_ROOT, rejecting escapes."""
     if not source.startswith("@"):
         return None
     relative = source[1:]
     if "/" not in relative:
         return None
     _, tail = relative.split("/", 1)
-    return root / SOURCE_DIR / tail
+    root_real = root.expanduser().resolve()
+    candidate = root_real / SOURCE_DIR / tail
+    # Walk the relative parts explicitly: a symlinked component (even one that
+    # resolves back inside the tree) is treated as untrusted.
+    current = root_real
+    for part in (SOURCE_DIR / tail).parts:
+        current = current / part
+        if current.is_symlink():
+            return None
+    try:
+        resolved = candidate.resolve(strict=True)
+        resolved.relative_to(root_real)
+    except (OSError, ValueError):
+        return None
+    if not resolved.is_file():
+        return None
+    try:
+        if resolved.stat().st_size > MAX_SOURCE_BYTES:
+            return None
+    except OSError:
+        return None
+    return resolved
 
 
 def _block_bounds(lines: Sequence[str], line: int) -> tuple[int, int]:
@@ -206,6 +237,67 @@ def _local_definitions(lines: Sequence[str], call_line: int, block_start: int) -
     return definitions
 
 
+def _statement_end(lines: Sequence[str], start: int, end: int) -> int:
+    """Return the last physical line of the statement beginning at ``start``."""
+    depth = 0
+    seen = False
+    for index in range(start, end):
+        line = _strip_comments(lines[index])
+        depth += line.count("(") - line.count(")")
+        if "(" in line:
+            seen = True
+        if seen and depth <= 0:
+            return index
+    return start
+
+
+def _function_end(lines: Sequence[str], start: int, end: int) -> int:
+    if re.search(r"\bend\s*,?\s*$", _strip_comments(lines[start])):
+        return start
+    for index in range(start + 1, end):
+        if re.match(r"^\s*end\b", _strip_comments(lines[index])):
+            return index
+    return start
+
+
+def _definition_region(
+    lines: Sequence[str], name: str, start: int, end: int
+) -> tuple[int, int] | None:
+    """Locate ``name = function`` inside the talent block."""
+    pattern = re.compile(r"^\s*" + re.escape(name) + r"\s*=\s*function\b")
+    for index in range(start, end):
+        if pattern.search(lines[index]):
+            return index, _function_end(lines, index, end)
+    return None
+
+
+def _caller_regions(
+    lines: Sequence[str], line: int, fn: str, start: int, end: int
+) -> list[tuple[int, int]]:
+    """Return the narrow source regions that can hold the recorded call.
+
+    A non-tail call appears on the recorded line (or its continuation).  When
+    Lua elided the getter frame, the recorded line names the talent getter, so
+    the getter's own definition is the only other region worth reading.
+    """
+    index = line - 1
+    if not start <= index < end:
+        return []
+    statement_end = _statement_end(lines, index, end)
+    statement = "\n".join(lines[index : statement_end + 1])
+    regions: list[tuple[int, int]] = []
+    if re.search(r"(?<![\w.])" + re.escape(fn) + r"\s*\(", statement):
+        regions.append((index, statement_end))
+    names = set(re.findall(r"\bt\s*\.\s*([A-Za-z_]\w*)\s*\(", statement))
+    for name in sorted(names):
+        region = _definition_region(lines, name, start, end)
+        if region and region not in regions:
+            regions.append(region)
+    if not regions:
+        regions.append((index, min(index + 2, end - 1)))
+    return regions
+
+
 def _candidates(
     row: Mapping[str, Any],
     fn: str,
@@ -218,29 +310,30 @@ def _candidates(
         source = str(caller.get("source") or "")
         line = int(caller.get("line") or 0)
         path = source_path(source, root)
-        if path is None or not path.exists():
+        if path is None:
             continue
         relative = source.split("/", 1)[1]
         lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
         start, end = _block_bounds(lines, line)
-        block = "\n".join(lines[start:end])
-        for expression, offset in first_argument(block, fn):
-            candidate_line = start + block[:offset].count("\n") + 1
-            if expression in seen:
-                continue
-            definitions = _local_definitions(lines, candidate_line, start)
-            text = expression
-            for name in sorted(definitions, key=len, reverse=True):
-                text = re.sub(
-                    r"(?<![\w.])" + re.escape(name) + r"(?![\w])",
-                    f"({definitions[name]})",
-                    text,
+        for region_start, region_end in _caller_regions(lines, line, fn, start, end):
+            region = "\n".join(lines[region_start : region_end + 1])
+            for expression, offset in first_argument(region, fn):
+                candidate_line = region_start + region[:offset].count("\n") + 1
+                if expression in seen:
+                    continue
+                definitions = _local_definitions(lines, candidate_line, start)
+                text = expression
+                for name in sorted(definitions, key=len, reverse=True):
+                    text = re.sub(
+                        r"(?<![\w.])" + re.escape(name) + r"(?![\w])",
+                        f"({definitions[name]})",
+                        text,
+                    )
+                seen[expression] = Candidate(
+                    expression=text,
+                    source=relative,
+                    line=candidate_line,
                 )
-            seen[expression] = Candidate(
-                expression=text,
-                source=relative,
-                line=candidate_line,
-            )
     return list(seen.values())
 
 
@@ -562,14 +655,14 @@ def _eval_method(obj: Any, name: str, args: Sequence[Any], env: _Env) -> float:
         return float(env.context.get("mastery", 1))
     if name in ("getStr", "getDex", "getMag", "getWil", "getCun", "getCon"):
         scale = _eval(args[0], env) if len(args) > 0 else None
-        raw = bool(args[1][1]) if len(args) > 1 and args[1][0] == "name" else False
+        raw = len(args) > 1 and args[1] == ("name", "true")
         return env.stat(name[3:].lower(), scale, raw)
     if name == "getStat":
         stat = _string_arg(args[0]) if args else None
         if stat not in STAT_NAMES and stat is not None:
             raise Unverifiable(f"stat {stat}")
         scale = _eval(args[1], env) if len(args) > 1 else None
-        raw = bool(args[2][1]) if len(args) > 2 and args[2][0] == "name" else False
+        raw = len(args) > 2 and args[2] == ("name", "true")
         return env.stat(stat or "str", scale, raw)
     if name in ("combatMindpower", "combatSpellpower", "combatPhysicalpower", "combatSteampower"):
         field = {
@@ -615,11 +708,26 @@ def _fmt(value: float) -> str:
     return f"{value:.4f}".rstrip("0").rstrip(".")
 
 
-def render(node: Any, env: _Env) -> tuple[str, int]:
-    """Return ``(text, precedence)``; higher precedence binds tighter."""
+def _num_text(value: float) -> str:
+    """Format a number only when the text round-trips to the same value."""
+    text = _fmt(value)
+    if not _matches(float(value), float(text)):
+        raise Unverifiable(
+            "number cannot be written exactly", code="unrepresentable_number"
+        )
+    return text
+
+
+def render(node: Any, env: _Env) -> tuple[str, int, Any]:
+    """Return ``(text, precedence, emitted)``.
+
+    ``emitted`` is the semantics of the text actually written to the wiki: the
+    verifier evaluates it per context, so a constant baked from one context
+    cannot pass even when the source expression was correct.
+    """
     kind = node[0]
     if kind == "num":
-        return _fmt(node[1]), 100
+        return _num_text(node[1]), 100, ("num", node[1])
     if kind == "name":
         name = node[1]
         if name in env.locals_map:
@@ -627,72 +735,109 @@ def render(node: Any, env: _Env) -> tuple[str, int]:
         raise Unverifiable(f"name {name}")
     if kind == "field":
         if node[1] == ("name", "self") and node[2] == "level":
-            return "Player Level", 100
+            return "Player Level", 100, ("field_level",)
         raise Unverifiable("field")
     if kind == "index":
         raise Unverifiable("index")
     if kind == "un":
-        text, _ = render(node[2], env)
-        return f"-{text}", 80
+        text, _, emitted = render(node[2], env)
+        return f"-{text}", 80, ("un", node[1], emitted)
     if kind == "bin":
         op = node[1]
-        left_text, left_prec = render(node[2], env)
-        right_text, right_prec = render(node[3], env)
+        left_text, left_prec, left = render(node[2], env)
+        right_text, right_prec, right = render(node[3], env)
         if op == "^" and node[3] == ("num", 0.5):
-            return f"√({left_text})", 100
+            return f"√({left_text})", 100, ("sqrt", left)
         precedence = {"^": 90, "*": 70, "/": 70, "+": 50, "-": 50}[op]
         if left_prec < precedence:
             left_text = f"({left_text})"
         if right_prec <= precedence and op in ("-", "/"):
             right_text = f"({right_text})"
-        return f"{left_text} {op} {right_text}", precedence
+        return f"{left_text} {op} {right_text}", precedence, ("bin", op, left, right)
     if kind == "method":
-        text, precedence = _render_method(node[1], node[2], node[3], env)
-        return text, precedence
+        return _render_method(node[1], node[2], node[3], env)
     if kind == "call":
         fn = node[1]
         if fn[0] == "field" and fn[2] in ("max", "min", "floor", "ceil", "abs", "sqrt"):
-            values = [render(argument, env)[0] for argument in node[2]]
-            return f"{fn[2]}({', '.join(values)})", 100
+            rendered = [render(argument, env) for argument in node[2]]
+            values = ", ".join(item[0] for item in rendered)
+            return (
+                f"{fn[2]}({values})",
+                100,
+                ("math", fn[2], [item[2] for item in rendered]),
+            )
         raise Unverifiable("call")
     raise Unverifiable("unknown node")
 
 
-def _render_method(obj: Any, name: str, args: Sequence[Any], env: _Env) -> tuple[str, int]:
+def _render_method(obj: Any, name: str, args: Sequence[Any], env: _Env) -> tuple[str, int, Any]:
     if obj != ("name", "self"):
         raise Unverifiable("method on non-self")
     if name == "getTalentLevel":
-        return "Talent Level", 100
+        return "Talent Level", 100, ("talent_level",)
     if name == "getTalentLevelRaw":
-        return "Raw Talent Level", 100
+        return "Raw Talent Level", 100, ("raw_talent_level",)
     if name in ("getTalentMastery", "getTalentTypeMastery"):
-        return "Talent Mastery", 100
+        return "Talent Mastery", 100, ("mastery",)
     if name in ("getStr", "getDex", "getMag", "getWil", "getCun", "getCon"):
         stat = name[3:].lower()
-        if args:
-            scale = _eval(args[0], env)
-            factor = float(scale) / 100.0
-            return f"{_fmt(factor)} * {STAT_NAMES[stat]}", 70
-        return STAT_NAMES[stat], 100
+        if not args:
+            return STAT_NAMES[stat], 100, ("stat", stat)
+        scale = _eval(args[0], env)
+        if len(args) > 1 and args[1] == ("name", "true"):
+            factor = scale / 100.0
+            return (
+                f"{_num_text(factor)} * {STAT_NAMES[stat]}",
+                70,
+                ("stat_mul", stat, factor),
+            )
+        # The engine floors a scaled stat unless ``raw`` is true.  Keep the
+        # original scale and the division in the text so the floor is faithful.
+        return (
+            f"floor({_num_text(scale)} * {STAT_NAMES[stat]} / 100)",
+            100,
+            ("stat_floor", stat, scale),
+        )
     if name == "getStat":
         stat = _string_arg(args[0]) if args else "str"
         if stat not in STAT_NAMES:
             raise Unverifiable(f"stat {stat}")
         if len(args) > 1:
-            factor = _eval(args[1], env) / 100.0
-            return f"{_fmt(factor)} * {STAT_NAMES[stat]}", 70
-        return STAT_NAMES[stat], 100
+            scale = _eval(args[1], env)
+            if len(args) > 2 and args[2] == ("name", "true"):
+                factor = scale / 100.0
+                return (
+                    f"{_num_text(factor)} * {STAT_NAMES[stat]}",
+                    70,
+                    ("stat_mul", stat, factor),
+                )
+            return (
+                f"floor({_num_text(scale)} * {STAT_NAMES[stat]} / 100)",
+                100,
+                ("stat_floor", stat, scale),
+            )
+        return STAT_NAMES[stat], 100, ("stat", stat)
     if name in ("combatMindpower", "combatSpellpower", "combatPhysicalpower", "combatSteampower"):
-        label = {
-            "combatMindpower": "Mindpower",
-            "combatSpellpower": "Spellpower",
-            "combatPhysicalpower": "Physical Power",
-            "combatSteampower": "Steampower",
+        field = {
+            "combatMindpower": "mindpower",
+            "combatSpellpower": "spellpower",
+            "combatPhysicalpower": "physicalpower",
+            "combatSteampower": "steampower",
         }[name]
+        label = {
+            "mindpower": "Mindpower",
+            "spellpower": "Spellpower",
+            "physicalpower": "Physical Power",
+            "steampower": "Steampower",
+        }[field]
         if not args:
-            return label, 100
+            return label, 100, ("power", field, None)
         mod = _eval(args[0], env)
-        return f"{_fmt(mod)} * {label}", 70
+        return (
+            f"{_num_text(mod)} * {label}",
+            70,
+            ("power", field, ("num", mod)),
+        )
     template = DAMAGE_TEMPLATES.get(name)
     if template:
         template_name, wants_stat = template
@@ -706,15 +851,79 @@ def _render_method(obj: Any, name: str, args: Sequence[Any], env: _Env) -> tuple
         else:
             arguments = args[1:3]
         for argument in arguments:
-            parts.append(_fmt(_eval(argument, env)))
-        return "{{" + template_name + "|" + "|".join(parts) + "}}", 100
+            parts.append(_num_text(_eval(argument, env)))
+        return (
+            "{{" + template_name + "|" + "|".join(parts) + "}}",
+            100,
+            ("recorded", name, list(args)),
+        )
     if name == "rescaleDamage":
-        text, _ = render(args[0], env)
-        return text, 100
+        text, _, emitted = render(args[0], env)
+        return f"({text} ^ 1.04)", 100, ("rescale_damage", emitted)
     if name == "rescaleCombatStats":
-        text, _ = render(args[0], env)
-        return text, 100
+        raise Unverifiable("rescaleCombatStats has no faithful wiki spelling", code="unrepresentable_helper")
     raise Unverifiable(f"method {name}")
+
+
+def _eval_emitted(node: Any, env: _Env) -> float:
+    """Evaluate the formula as written, not the source expression."""
+    kind = node[0]
+    if kind == "num":
+        return float(node[1])
+    if kind == "bin":
+        left = _eval_emitted(node[2], env)
+        right = _eval_emitted(node[3], env)
+        if node[1] == "+":
+            return left + right
+        if node[1] == "-":
+            return left - right
+        if node[1] == "*":
+            return left * right
+        if node[1] == "/":
+            return left / right
+        return left**right
+    if kind == "un":
+        value = _eval_emitted(node[2], env)
+        return -value if node[1] == "-" else value
+    if kind == "sqrt":
+        return math.sqrt(_eval_emitted(node[1], env))
+    if kind == "talent_level":
+        return float(env.context.get("effective_level", 0))
+    if kind == "raw_talent_level":
+        return float(env.context.get("raw_level", 0))
+    if kind == "mastery":
+        return float(env.context.get("mastery", 1))
+    if kind == "field_level":
+        return float((env.context.get("player") or {}).get("level", 1))
+    if kind == "stat":
+        return env.stat(node[1])
+    if kind == "stat_mul":
+        return env.stat(node[1]) * float(node[2])
+    if kind == "stat_floor":
+        return math.floor(env.stat(node[1]) * float(node[2]) / 100.0)
+    if kind == "power":
+        mod = 1.0 if node[2] is None else _eval_emitted(node[2], env)
+        return env.derived(node[1]) * mod
+    if kind == "recorded":
+        return env.recorded(node[1], node[2])
+    if kind == "math":
+        values = [_eval_emitted(argument, env) for argument in node[2]]
+        name = node[1]
+        if name == "max":
+            return values[0] if len(values) == 1 else max(values)
+        if name == "min":
+            return values[0] if len(values) == 1 else min(values)
+        if name == "floor":
+            return math.floor(values[0])
+        if name == "ceil":
+            return math.ceil(values[0])
+        if name == "abs":
+            return abs(values[0])
+        return math.sqrt(values[0])
+    if kind == "rescale_damage":
+        value = _eval_emitted(node[1], env)
+        return value if value <= 0 else value**1.04
+    raise Unverifiable("bad emitted node")
 
 
 # ---------------------------------------------------------------------------
@@ -766,17 +975,27 @@ def resolve(
     if not candidates:
         return Resolution(False, "no_source_candidate")
 
-    verified: list[tuple[Candidate, str]] = []
+    verified: list[tuple[Candidate, str, int]] = []
+    render_codes: list[str] = []
+    rendered_any = False
     for candidate in candidates:
-        env_context = next(iter(assignments))
-        context = contexts.get(env_context)
-        if context is None:
-            continue
-        env = _Env(context, talent_id, all_calls.get(env_context, []))
         try:
-            text, _ = render(parse(candidate.expression), env)
-        except Unverifiable:
+            source_node = parse(candidate.expression)
+        except Unverifiable as error:
+            render_codes.append(error.code)
             continue
+        env_context = next((key for key in assignments if key in contexts), None)
+        if env_context is None:
+            continue
+        try:
+            text, _, emitted = render(
+                source_node,
+                _Env(contexts[env_context], talent_id, all_calls.get(env_context, [])),
+            )
+        except Unverifiable as error:
+            render_codes.append(error.code)
+            continue
+        rendered_any = True
         matched = True
         checked = 0
         for context_id, entries in assignments.items():
@@ -784,29 +1003,34 @@ def resolve(
             expected = entries[0].get("args") or []
             if context is None or not expected:
                 continue
+            environment = _Env(context, talent_id, all_calls.get(context_id, []))
             try:
-                actual = _eval(
-                    parse(candidate.expression),
-                    _Env(context, talent_id, all_calls.get(context_id, [])),
-                )
+                source_actual = _eval(source_node, environment)
+                emitted_actual = _eval_emitted(emitted, environment)
             except Unverifiable:
                 matched = False
                 break
-            if not _matches(float(expected[0]), float(actual)):
+            if not _matches(float(expected[0]), float(source_actual)):
+                matched = False
+                break
+            if not _matches(float(expected[0]), float(emitted_actual)):
                 matched = False
                 break
             checked += 1
         if matched and checked:
-            verified.append((candidate, text))
+            verified.append((candidate, text, checked))
 
-    distinct: dict[str, tuple[Candidate, str]] = {}
-    for candidate, text in verified:
-        distinct.setdefault(_norm(candidate.expression), (candidate, text))
+    distinct: dict[str, tuple[Candidate, str, int]] = {}
+    for candidate, text, checked in verified:
+        distinct.setdefault(_norm(candidate.expression), (candidate, text, checked))
     if len(distinct) == 1:
-        candidate, text = next(iter(distinct.values()))
-        return Resolution(True, None, text, candidate, len(assignments), candidates)
+        candidate, text, checked = next(iter(distinct.values()))
+        return Resolution(True, None, text, candidate, checked, candidates)
     if len(distinct) > 1:
         return Resolution(False, "ambiguous_x_candidate", None, None, 0, candidates)
+    if not rendered_any and render_codes:
+        reason = render_codes[0]
+        return Resolution(False, reason, None, candidates[0], 0, candidates)
     return Resolution(False, "unverified_x", None, candidates[0], 0, candidates)
 
 
@@ -856,10 +1080,19 @@ def verify_slot(
     }
     if resolution.candidates:
         evidence["x_candidates"] = [item.expression for item in resolution.candidates]
+    x_reason = resolution.reason or "unverified_x"
+    evidence["x_reason"] = x_reason
+    previous_reason = rendered.get("reason")
+    if previous_reason and previous_reason != "template requires a free-text field":
+        # The wiki renderer already rejected the slot for a stronger reason;
+        # keep it and record the x attempt in evidence only.
+        reason = previous_reason
+    else:
+        reason = x_reason
     rendered.update(
         {
             "status": "needs_manual",
-            "reason": "unverified_x",
+            "reason": reason,
             "evidence": evidence,
         }
     )

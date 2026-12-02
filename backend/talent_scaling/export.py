@@ -184,6 +184,7 @@ def build_export(
     talent_ids: Sequence[str],
     context_id: str = "baseline",
     contexts: Mapping[str, Mapping[str, Any]] | None = None,
+    source_root: Path | None = None,
 ) -> dict[str, Any]:
     wanted = {str(talent).upper() for talent in talent_ids}
     if contexts is None:
@@ -201,7 +202,9 @@ def build_export(
             if rendered is None:
                 continue
             if "<x>" in str(rendered.get("fragment") or ""):
-                rendered = xexpr.verify_slot(talent_id, rendered, row, contexts)
+                rendered = xexpr.verify_slot(
+                    talent_id, rendered, row, contexts, root=source_root
+                )
             slots[rendered["slot_id"]] = rendered
             slot_ids.append(rendered["slot_id"])
         talents[talent_id] = {
