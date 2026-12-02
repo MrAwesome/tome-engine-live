@@ -36,8 +36,11 @@ def _call(fn: str, ordinal: int, result: float) -> dict:
     return {"fn": fn, "ordinal": ordinal, "result": result, "args": [], "argc": 0}
 
 
-def _call_with_args(fn: str, ordinal: int, result: float, args) -> dict:
-    return {**_call(fn, ordinal, result), "args": list(args), "argc": len(args)}
+def _call_with_args(fn: str, ordinal: int, result: float, args, caller=None) -> dict:
+    call = {**_call(fn, ordinal, result), "args": list(args), "argc": len(args)}
+    if caller is not None:
+        call["caller"] = caller
+    return call
 
 
 def _observation(fn: str, ordinal: int, result, depth: int = 1, parent=None) -> dict:
@@ -532,36 +535,36 @@ class SlotCorrelationTests(unittest.TestCase):
         self.assertEqual(rendered["status"], "ok")
         self.assertEqual(rendered["fragment"], "{{ctwd|100|180}}")
 
+    def _stat_context(self, context_id, stat_result, low, high, result, source="@talent.lua"):
+        return _context(
+            context_id,
+            [
+                _call_with_args(
+                    "combatStatScale",
+                    1,
+                    stat_result,
+                    ["dex", 0.4, 4, 0.75],
+                    caller={"source": source, "line": 6},
+                ),
+                _call_with_args(
+                    "combatTalentScale",
+                    2,
+                    result,
+                    ["T_X", low, high, 0.5, 4],
+                    caller={"source": "@talent.lua", "line": 7},
+                ),
+            ],
+            [result],
+            [str(int(result))],
+        )
+
     def test_stat_derived_template_arguments_keep_a_precise_reason(self):
         # Precise Strikes passes dex and dex*5 as the cts low/high bounds.  The
         # call correlates, but the template cannot name the stat, so the slot is
         # left unannotated with a specific reason instead of a generic one.
         contexts = [
-            _context(
-                "a",
-                [
-                    _call_with_args("combatStatScale", 1, 1.8236965831199, ["dex", 0.4, 4, 0.75]),
-                    _call_with_args(
-                        "combatTalentScale",
-                        2,
-                        8.2682218750369,
-                        ["T_X", 1.8236965831199, 9.1184829155995, 0.5, 4],
-                    ),
-                ],
-                [8.2682218750369],
-                ["8"],
-            ),
-            _context(
-                "b",
-                [
-                    _call_with_args("combatStatScale", 1, 0.4, ["dex", 0.4, 4, 0.75]),
-                    _call_with_args(
-                        "combatTalentScale", 2, 4.9361692980167, ["T_X", 0.4, 2, 0.5, 4]
-                    ),
-                ],
-                [4.9361692980167],
-                ["4"],
-            ),
+            self._stat_context("a", 1.8236965831199, 1.8236965831199, 9.1184829155995, 8.2682218750369),
+            self._stat_context("b", 0.4, 0.4, 2, 4.9361692980167),
         ]
         slots = record.classify_slots("T_X", contexts)
         slot = slots[0]
@@ -572,6 +575,20 @@ class SlotCorrelationTests(unittest.TestCase):
         self.assertEqual(rendered["status"], "no_annotation")
         self.assertIsNone(rendered["fragment"])
         self.assertEqual(rendered["reason"], "stat_derived_arguments")
+
+    def test_stat_attribution_requires_the_same_source_file(self):
+        # Same values and ratio, but the stat call is recorded in another file:
+        # it cannot explain this call site, so no stat reason is claimed.
+        contexts = [
+            self._stat_context(
+                "a", 1.8236965831199, 1.8236965831199, 9.1184829155995, 8.2682218750369, source="@other.lua"
+            ),
+            self._stat_context("b", 0.4, 0.4, 2, 4.9361692980167, source="@other.lua"),
+        ]
+        slots = record.classify_slots("T_X", contexts)
+        slot = slots[0]
+        self.assertEqual(slot["status"], "correlated")
+        self.assertNotEqual(slot.get("reason_code"), "stat_derived_arguments")
 
     def test_varying_template_arguments_without_a_stat_keep_their_evidence(self):
         # Without a recorded stat call to explain the movement, the slot keeps

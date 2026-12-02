@@ -994,6 +994,40 @@ def _talent_layout(fn: str, args: Sequence[Any]) -> tuple[bool, int]:
     return has_id, limit
 
 
+def _stat_series(
+    entries: Sequence[Mapping[str, Any]],
+    base_caller: Mapping[str, Any],
+) -> dict[tuple[str, str, int], list[float]]:
+    """Collect stat-scale results at sites that can produce the slot's input.
+
+    The series is keyed by ``(fn, source, line)``, not the recorder ordinal:
+    ordinals shift between contexts, while the call site does not.  A candidate
+    must live in the slot call's source file and not after it, so an unrelated
+    stat call elsewhere cannot be borrowed as an explanation.
+    """
+    source = base_caller.get("source")
+    line = base_caller.get("line")
+    if not source:
+        return {}
+    series: dict[tuple[str, str, int], list[float]] = {}
+    for entry in entries:
+        for candidate in entry.get("calls") or []:
+            if str(candidate.get("fn")) not in STAT_SCALE_FNS:
+                continue
+            caller = candidate.get("caller") or {}
+            if caller.get("source") != source:
+                continue
+            caller_line = caller.get("line")
+            if _is_number(line) and _is_number(caller_line) and int(caller_line) > int(line):
+                continue
+            result = _call_result(candidate)
+            if not _is_number(result):
+                continue
+            key = (str(candidate.get("fn")), source, int(caller_line or 0))
+            series.setdefault(key, []).append(float(result))
+    return series
+
+
 def _stat_derived_arguments(
     entries: Sequence[Mapping[str, Any]],
     fn: str,
@@ -1006,21 +1040,13 @@ def _stat_derived_arguments(
     The relation may include a constant factor: Precise Strikes passes ``dex``
     for the low bound and ``dex * 5`` for the high bound, and only the
     ``combatStatScale`` call itself is recorded.  Requiring the same factor in
-    every context keeps this an observation, not a fit.
+    every context keeps this an observation, not a fit.  The result only
+    downgrades a slot to unannotated; it can never produce a fragment.
     """
     positions = [position for position in positions if position >= 1]
     if not positions:
         return False
-    series: dict[tuple[str, int], list[float]] = {}
-    for entry in entries:
-        for candidate in entry.get("calls") or []:
-            if str(candidate.get("fn")) not in STAT_SCALE_FNS:
-                continue
-            result = _call_result(candidate)
-            if not _is_number(result):
-                continue
-            key = (str(candidate.get("fn")), int(candidate.get("ordinal", 0)))
-            series.setdefault(key, []).append(float(result))
+    series = _stat_series(entries, base_caller)
     for position in positions:
         values: list[float] = []
         for entry in entries:
