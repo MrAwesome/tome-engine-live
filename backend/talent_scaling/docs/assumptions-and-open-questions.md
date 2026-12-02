@@ -200,11 +200,13 @@ hardcoded false. Do not use it as the composite Phase 0 example.
 
 ### Slot identity and verification
 
-- 2026-12-02: slot identity is ordinal and rotates between runs when call or
-  format ordering changes; compare runs and taxonomy rows by fingerprint
-  `(talent_id, call.fn, call.source, call.line, arg_values)`, never by
-  `slot_id` alone (`backend/talent_scaling/record.py:classify_slots` builds
-  `slot_id` from the sorted slot ordinals; `backend/talent_scaling/export.py`
+- 2026-12-02: slot identity is ordinal and rotates between runs when format
+  ordering / format-selection changes (and targeted ref contexts) move the
+  ordinals; call ordering alone does not move it. Compare runs and taxonomy
+  rows by fingerprint `(talent_id, call.fn, call.source, call.line,
+  arg_values)`, never by `slot_id` alone
+  (`backend/talent_scaling/record.py:1600-1612` builds `slot_id` from the
+  sorted `(format_ordinal, arg_index)` entries; `backend/talent_scaling/export.py`
   keys fragments by that ordinal).
 - 2026-12-02: verify the emitted fragment text, not just the source call,
   against the slot's full recorded context grid; a candidate that does not
@@ -223,17 +225,26 @@ hardcoded false. Do not use it as the composite Phase 0 example.
   recorded call" instead of inferring one, and unresolved slots stay sampled
   (`backend/talent_scaling/probe.py:LuaProbe.extract`,
   `backend/talent_scaling/lua/probe.lua:handle_extract`,
-  `backend/talent_scaling/record.py:classify_slots`). The count of no-call slots
-  is deferred to phase-2 recon.
+  `backend/talent_scaling/record.py:classify_slots`). Unresolved `slots.json`
+  slots usually have `call == null`, since `call` stores only the chosen call
+  for an emitted fragment; phase-0 recordings show only 5 final unresolved
+  slots with no call at all, while the handover's `17` counts phase-1 taxonomy
+  survivors with no call (`/tmp/opencode/next-phase-2/sampled.md`,
+  `/tmp/opencode/next-phase-2/ledger.md`, read-only artifacts).
 
-### Compatibility phase results
+## Compatibility phase results
 
 - 2026-12-02: phase 1 finished at 284/334 complete fragments across 61/92
   talents, 0 unsupported, 1 `needs_manual`, 49 sampled, and 197/284
-  page-exact; artifacts are at `/tmp/opencode/sample-v1`, and the phase-1 cards
-  are done, so do not redo them
-  (`backend/talent_scaling/fixtures/sample-v1.json`,
-  `/tmp/opencode/next-phase-handover.md`, `/tmp/opencode/next-phase-2/ledger.md`).
+  page-exact (`/tmp/opencode/sample-v1/scorecard.md`); the benchmark input is
+  the 92-talent `backend/talent_scaling/fixtures/sample-v1.json`; the phase-1
+  cards are done, so do not redo them
+  (`/tmp/opencode/next-phase-handover.md`, `/tmp/opencode/next-phase-2/ledger.md`).
+- 2026-12-02: unresolved reason codes are not a fixed list; `wiki.py` hardcodes
+  the old unsupported message, so a new precise reason surfaces as
+  `sampled`/`no_annotation` rather than its own bucket
+  (`backend/talent_scaling/wiki.py:575`,
+  `backend/talent_scaling/scorecard.py:_slot_bucket`).
 
 ## Open questions
 
