@@ -934,9 +934,150 @@ def _resource_dependencies(
     return dependencies, evidence
 
 
+# Talent-scoped calls take the talent table as argument 0.  A few callers pass
+# a numeric level instead (for example ``getTalentLevel(T_VILE_POISONS)``);
+# that number is still the level context input, which the wiki template
+# supplies from the page's own level variable, never a template parameter.
+TALENT_FIRST_ARG_FNS = frozenset(
+    {
+        "combatTalentScale",
+        "combatTalentLimit",
+        "combatTalentIntervalDamage",
+        "combatTalentMindDamage",
+        "combatTalentPhysicalDamage",
+        "combatTalentSpellDamage",
+        "combatTalentSteamDamage",
+        "combatTalentStatDamage",
+        "combatTalentWeaponDamage",
+    }
+)
+
+# Optional trailing arguments the template does not read.  ``ctwd``'s ``t2`` is
+# a second talent's half-level; house style describes it in prose, so only
+# ``t, low, high`` are projected (``docs/wiki-templates.md``).
+TALENT_ARG_LIMIT: dict[str, int] = {"combatTalentWeaponDamage": 3}
+
+# Calls whose result is a stat-derived value.  A template parameter that tracks
+# one of these in every context cannot be expressed by a talent-level template.
+STAT_SCALE_FNS = frozenset({"combatStatScale", "combatStatLimit"})
+
+
+def _matched_call(
+    entry: Mapping[str, Any],
+    fn: str,
+    ordinal: int,
+    base_caller: Mapping[str, Any],
+) -> Mapping[str, Any] | None:
+    """Return the call in one context matching ``fn`` at the anchor site."""
+    match = None
+    for candidate in entry.get("calls") or []:
+        if str(candidate.get("fn")) != fn:
+            continue
+        caller = candidate.get("caller") or {}
+        if (
+            base_caller.get("source")
+            and caller.get("source") == base_caller.get("source")
+            and caller.get("line") == base_caller.get("line")
+        ):
+            return candidate
+        if int(candidate.get("ordinal", 0)) == ordinal:
+            match = candidate
+    return match
+
+
+def _talent_layout(fn: str, args: Sequence[Any]) -> tuple[bool, int]:
+    """Return ``(has_talent_id, comparable_length)`` for a talent call."""
+    if fn not in TALENT_FIRST_ARG_FNS or not args:
+        return False, len(args)
+    has_id = isinstance(args[0], str) and args[0].startswith("T_")
+    limit = min(len(args), TALENT_ARG_LIMIT.get(fn, len(args)))
+    return has_id, limit
+
+
+def _stat_series(
+    entries: Sequence[Mapping[str, Any]],
+    base_caller: Mapping[str, Any],
+) -> dict[tuple[str, str, int], list[float]]:
+    """Collect stat-scale results at sites that can produce the slot's input.
+
+    The series is keyed by ``(fn, source, line)``, not the recorder ordinal:
+    ordinals shift between contexts, while the call site does not.  A candidate
+    must live in the slot call's source file and not after it, so an unrelated
+    stat call elsewhere cannot be borrowed as an explanation.
+    """
+    source = base_caller.get("source")
+    line = base_caller.get("line")
+    if not source:
+        return {}
+    series: dict[tuple[str, str, int], list[float]] = {}
+    for entry in entries:
+        for candidate in entry.get("calls") or []:
+            if str(candidate.get("fn")) not in STAT_SCALE_FNS:
+                continue
+            caller = candidate.get("caller") or {}
+            if caller.get("source") != source:
+                continue
+            caller_line = caller.get("line")
+            if _is_number(line) and _is_number(caller_line) and int(caller_line) > int(line):
+                continue
+            result = _call_result(candidate)
+            if not _is_number(result):
+                continue
+            key = (str(candidate.get("fn")), source, int(caller_line or 0))
+            series.setdefault(key, []).append(float(result))
+    return series
+
+
+def _stat_derived_arguments(
+    entries: Sequence[Mapping[str, Any]],
+    fn: str,
+    ordinal: int,
+    base_caller: Mapping[str, Any],
+    positions: Sequence[int],
+) -> bool:
+    """True when a stat-scale call explains every listed argument everywhere.
+
+    The relation may include a constant factor: Precise Strikes passes ``dex``
+    for the low bound and ``dex * 5`` for the high bound, and only the
+    ``combatStatScale`` call itself is recorded.  Requiring the same factor in
+    every context keeps this an observation, not a fit.  The result only
+    downgrades a slot to unannotated; it can never produce a fragment.
+    """
+    positions = [position for position in positions if position >= 1]
+    if not positions:
+        return False
+    series = _stat_series(entries, base_caller)
+    for position in positions:
+        values: list[float] = []
+        for entry in entries:
+            match = _matched_call(entry, fn, ordinal, base_caller)
+            if match is None:
+                return False
+            args = match.get("args") or []
+            if position >= len(args) or not _is_number(args[position]):
+                return False
+            values.append(float(args[position]))
+        explained = False
+        for results in series.values():
+            if len(results) != len(values):
+                continue
+            ratios: list[float] = []
+            for value, result in zip(values, results):
+                if close(result, 0.0):
+                    ratios = []
+                    break
+                ratios.append(value / result)
+            if ratios and all(close(ratio, ratios[0]) for ratio in ratios[1:]):
+                explained = True
+                break
+        if not explained:
+            return False
+    return True
+
+
 def _call_arguments(
     entries: Sequence[Mapping[str, Any]], call: Mapping[str, Any]
-) -> tuple[list[Any] | None, list[int]]:
+) -> tuple[list[Any] | None, list[int], str | None]:
     """Return the recorded arguments of ``call`` and which positions moved.
 
     The slot only carries ``fn``/``ordinal``; the arguments live on the per-context
@@ -948,6 +1089,12 @@ def _call_arguments(
     Their variation is expected, so the differing positions are reported instead
     of declaring the whole call unstable; the projection decides which positions
     it actually reads.
+
+    For talent-scoped calls, position 0 is always the level context input, even
+    when the caller passes a number instead of a talent id.  Only positions
+    ``1..n`` are compared, and the projected ``call_args`` start at the template's
+    first parameter.  A parameter that still moves is named when a recorded stat
+    call explains it (``stat_derived_arguments``).
     """
     fn = str(call.get("fn"))
     ordinal = int(call.get("ordinal", 0))
@@ -963,20 +1110,7 @@ def _call_arguments(
     found: list[Any] | None = None
     unstable: list[int] = []
     for entry in entries:
-        match = None
-        for candidate in entry.get("calls") or []:
-            if str(candidate.get("fn")) != fn:
-                continue
-            caller = candidate.get("caller") or {}
-            if (
-                base_caller.get("source")
-                and caller.get("source") == base_caller.get("source")
-                and caller.get("line") == base_caller.get("line")
-            ):
-                match = candidate
-                break
-            if int(candidate.get("ordinal", 0)) == ordinal:
-                match = candidate
+        match = _matched_call(entry, fn, ordinal, base_caller)
         if match is None:
             unstable.append(-1)
             continue
@@ -987,10 +1121,30 @@ def _call_arguments(
         if len(found) != len(args):
             unstable.append(-1)
             continue
+        _, limit = _talent_layout(fn, found)
         for index, (left, right) in enumerate(zip(found, args)):
+            if index == 0 and fn in TALENT_FIRST_ARG_FNS:
+                continue
+            if index >= limit:
+                continue
             if canonical_dumps(left) != canonical_dumps(right) and index not in unstable:
                 unstable.append(index)
-    return found, unstable
+    if found is None:
+        return None, unstable, None
+    if fn not in TALENT_FIRST_ARG_FNS:
+        return found, unstable, None
+    has_id, limit = _talent_layout(fn, found)
+    reason = (
+        "stat_derived_arguments"
+        if _stat_derived_arguments(entries, fn, ordinal, base_caller, unstable)
+        else None
+    )
+    projected = list(found[:limit])
+    if has_id:
+        return projected, unstable, reason
+    # The projection drops the level input, so shift the reported positions to
+    # stay aligned with the template's parameters (index 0 = first parameter).
+    return projected[1:], [index - 1 if index >= 1 else index for index in unstable], reason
 
 
 def _call_result(call: Mapping[str, Any]) -> Any:
@@ -1474,10 +1628,20 @@ def classify_slots(talent_id: str, contexts: Sequence[Mapping[str, Any]]) -> lis
                 slot["conditions"] = matched_conditions
             call = slot.get("call") or {}
             if call.get("kind") == "primitive":
-                call_args, unstable = _call_arguments(entries, call)
+                call_args, unstable, reason = _call_arguments(entries, call)
                 slot["call_args"] = call_args
                 slot["call_args_unstable"] = unstable
                 slot["call_args_stable"] = not unstable
+                if reason:
+                    # The call correlated, but a template parameter is derived
+                    # from a stat that the wiki template cannot name.  Keep the
+                    # evidence and give the unrendered slot a precise reason.
+                    slot["status"] = "sampled"
+                    slot["reason_code"] = reason
+                    slot["reason_detail"] = (
+                        "talent template parameter is derived from a stat-scale call "
+                        "that varies between discovery contexts"
+                    )
         slots.append(slot)
     return slots
 
