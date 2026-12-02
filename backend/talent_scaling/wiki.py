@@ -18,6 +18,11 @@ Transform policy (agreed 2026-12-02):
   would claim a call the talent never made;
 - ``floor``/``ceil``/``round`` are recorded but never rendered: no live page
   marks them and ``Scaling`` states that no convention exists.
+
+A slot may carry a short pipeline (``["div10", "ceil"]``).  The chain is
+evaluated left to right; rounding steps are recorded in ``rounding`` and only
+the remaining affine steps reach the fragment, so a composition renders as its
+template plus the arithmetic the reader would see.
 """
 
 from __future__ import annotations
@@ -278,6 +283,55 @@ def _fold_unit(name: str, params: list[str], factor: float) -> list[str]:
     return out
 
 
+def _transform_chain(slot: Mapping[str, Any]) -> list[str]:
+    """Return the slot's transform pipeline, left to right."""
+    transforms = slot.get("transform")
+    if isinstance(transforms, str):
+        chain = [transforms]
+    else:
+        chain = [str(item) for item in (transforms or []) if item]
+    return chain or ["identity"]
+
+
+def _rounding_claim(chain: Sequence[str]) -> str | list[str] | None:
+    """Name the rounding step(s) a composed slot records."""
+    ops = [name for name in chain if name in ROUNDING]
+    if not ops:
+        return None
+    return ops[0] if len(ops) == 1 else ops
+
+
+def _unit_wrapper(transform: str) -> tuple[str, str]:
+    factor = UNIT_FACTORS[transform]
+    if factor < 1:
+        return "div", _num(1.0 / factor)
+    return "mul", _num(factor)
+
+
+def _compose_fragment(
+    template: str, params: Sequence[str], chain: Sequence[str]
+) -> tuple[list[str], str]:
+    """Render a short pipeline as template parameters plus visible arithmetic."""
+    folded = list(params)
+    wrappers: list[tuple[str, str]] = []
+    for transform in chain:
+        if transform == "identity" or transform in ROUNDING:
+            continue
+        if transform in UNIT_FACTORS:
+            if template in FOLDABLE and not wrappers:
+                folded = _fold_unit(template, folded, UNIT_FACTORS[transform])
+            else:
+                wrappers.append(_unit_wrapper(transform))
+            continue
+        wrapper = _wrapper(transform)
+        if wrapper is not None:
+            wrappers.append(wrapper)
+    fragment = _template_call(template, folded)
+    for wrapper in wrappers:
+        fragment = _apply_wrapper(fragment, *wrapper)
+    return folded, fragment
+
+
 def _wrapper(transform: str) -> tuple[str, str] | None:
     """Return ``(kind, operand)`` for a structural transform."""
     if transform.startswith(record_module.SCALE_TRANSFORM_PREFIX):
@@ -347,11 +401,15 @@ def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | Non
     if slot.get("kind") != "numeric":
         return None
     slot_id = str(slot.get("slot_id") or f"{talent_id}:?")
+    chain = _transform_chain(slot)
+    declared = slot.get("transform")
+    if isinstance(declared, str):
+        declared = [declared]
     base = {
         "slot_id": slot_id,
         "talent_id": talent_id,
         "call": slot.get("call"),
-        "transform": list(slot.get("transform") or []),
+        "transform": list(declared or []),
         "notes": _notes(slot),
         "evidence": {
             key: (slot.get("arg_values") or {}).get(key)
@@ -370,8 +428,7 @@ def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | Non
 
     call = slot.get("call") or {}
     fn = str(call.get("fn") or "")
-    transform = (slot.get("transform") or ["identity"])[0]
-    rounding = transform if transform in ROUNDING else None
+    rounding = _rounding_claim(chain)
 
     if call.get("kind") == "observation":
         if fn in ("getTalentLevel", "getTalentLevelRaw"):
@@ -437,17 +494,20 @@ def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | Non
         }
 
     # Fold only pure unit conversions, and only where the parameters are the
-    # displayed value.
-    folded = list(params)
-    for unit, factor in UNIT_FACTORS.items():
-        if transform == unit:
-            folded = _fold_unit(template, folded, factor)
-            break
-
-    fragment = _template_call(template, folded)
-    wrapper = _wrapper(transform)
-    if wrapper is not None:
-        fragment = _apply_wrapper(fragment, *wrapper)
+    # displayed value.  A one-step claim keeps the original path; a short chain
+    # records its rounding and renders the remaining arithmetic visibly.
+    if len(chain) == 1:
+        folded = list(params)
+        for unit, factor in UNIT_FACTORS.items():
+            if chain[0] == unit:
+                folded = _fold_unit(template, folded, factor)
+                break
+        fragment = _template_call(template, folded)
+        wrapper = _wrapper(chain[0])
+        if wrapper is not None:
+            fragment = _apply_wrapper(fragment, *wrapper)
+    else:
+        folded, fragment = _compose_fragment(template, params, chain)
 
     result = {
         **base,
