@@ -656,6 +656,59 @@ def _resource_dependencies(
     return dependencies, evidence
 
 
+def _call_arguments(
+    entries: Sequence[Mapping[str, Any]], call: Mapping[str, Any]
+) -> tuple[list[Any] | None, bool]:
+    """Return the recorded arguments of ``call`` and whether every context agrees.
+
+    The slot only carries ``fn``/``ordinal``; the arguments live on the per-context
+    call list, which ``--detail summary`` drops.  Copying them onto the slot keeps
+    the wiki projection working from a summary artifact.  A primitive seen with two
+    different argument lists cannot be expressed as one template, so the caller
+    records that fact instead of silently picking one.
+    """
+    fn = str(call.get("fn"))
+    ordinal = int(call.get("ordinal", 0))
+    anchor: Mapping[str, Any] | None = None
+    for entry in entries:
+        for candidate in entry.get("calls") or []:
+            if str(candidate.get("fn")) == fn and int(candidate.get("ordinal", 0)) == ordinal:
+                anchor = candidate
+                break
+        if anchor is not None:
+            break
+    base_caller = (anchor or {}).get("caller") or {}
+    found: list[Any] | None = None
+    stable = True
+    for entry in entries:
+        match = None
+        for candidate in entry.get("calls") or []:
+            if str(candidate.get("fn")) != fn:
+                continue
+            caller = candidate.get("caller") or {}
+            if (
+                base_caller.get("source")
+                and caller.get("source") == base_caller.get("source")
+                and caller.get("line") == base_caller.get("line")
+            ):
+                match = candidate
+                break
+            if int(candidate.get("ordinal", 0)) == ordinal:
+                match = candidate
+        if match is None:
+            stable = False
+            continue
+        args = list(match.get("args") or [])
+        if found is None:
+            found = args
+        elif canonical_dumps(found[1:]) != canonical_dumps(args[1:]):
+            # The first argument is the talent table (talent functions) or the
+            # x expression (combatScale/combatLimit); both may move between
+            # contexts without changing the template parameters.
+            stable = False
+    return found, stable
+
+
 def _call_result(call: Mapping[str, Any]) -> Any:
     """Return the most precise recorded result for a call.
 
@@ -1099,6 +1152,11 @@ def classify_slots(talent_id: str, contexts: Sequence[Mapping[str, Any]]) -> lis
             matched_conditions = conditions_module.conditions_for_slot(talent_id, slot)
             if matched_conditions:
                 slot["conditions"] = matched_conditions
+            call = slot.get("call") or {}
+            if call.get("kind") == "primitive":
+                call_args, stable = _call_arguments(entries, call)
+                slot["call_args"] = call_args
+                slot["call_args_stable"] = stable
         slots.append(slot)
     return slots
 

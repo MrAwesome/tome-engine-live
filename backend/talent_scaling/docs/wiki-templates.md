@@ -181,3 +181,31 @@ curl -s 'https://te4.org/wiki/Template:Cts?action=raw'
 
 Template parameter order is only in the `?action=raw` source; the rendered page
 shows the output but not the order.
+
+## Running the export
+
+The export reads an artifact directory and writes the two review objects:
+
+```sh
+python3 backend/tools/extract_talent_scaling.py extract \
+  --talent T_ARMOUR_TRAINING --talent T_RAMPAGE \
+  --tome-root "$TOME_ROOT" --out /tmp/opencode/first-ten/artifacts
+
+python3 backend/tools/extract_talent_scaling.py export \
+  --artifacts /tmp/opencode/first-ten/artifacts \
+  --out /tmp/opencode/first-ten \
+  --talents T_ARMOUR_TRAINING,T_RAMPAGE
+```
+
+- `talents.json` — `talent_id -> {description, layout, placeholders, slots}`.
+  The description comes from the recorded `tformat` events with correlated
+  numeric spans replaced by `#slot{TALENT:ordinal}`. `layout` is `verified` when
+  the rebuild matches the engine description, `token_order` when a talent adds
+  text outside `tformat` and the spans were spliced in order, and `approx`
+  otherwise.
+- `slots.json` — `slot_id -> {fragment, template, args, transform, notes,
+  evidence, status}`. `status` is `ok`, `needs_manual` (a free-text field such
+  as `combatScale`'s `x`, or a mastery override), `no_annotation` (the slot did
+  not correlate), or `unsupported`. `notes` carry `source_reviewed` conditions.
+
+`floor`/`ceil` stay in `rounding` and never appear in the fragment.

@@ -24,7 +24,7 @@ REPO_ROOT = BACKEND_DIR.parent
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
-from talent_scaling import cli, conditions, probe, record, validate  # noqa: E402
+from talent_scaling import cli, conditions, export, probe, record, validate, wiki  # noqa: E402
 
 LUAJIT = os.environ.get("LUAJIT") or shutil.which("luajit")
 SPEC = BACKEND_DIR / "talent_scaling/lua/tests/trace_spec.lua"
@@ -2444,6 +2444,185 @@ class EngineSmokeTests(unittest.TestCase):
             self.assertEqual(manifest["parity"]["matched"], 90)
             self.assertEqual(manifest["parity"]["contexts"], 90)
             self.assertEqual(manifest["contexts"]["targeted_count"], 0)
+
+
+class WikiProjectionTests(unittest.TestCase):
+    """Slot -> wiki fragment mapping, checked against docs/wiki-templates.md."""
+
+    @staticmethod
+    def _slot(fn, transform, args, **extra):
+        slot = {
+            "kind": "numeric",
+            "slot_id": "T_X:0",
+            "status": "correlated",
+            "call": {"fn": fn, "ordinal": 1, "kind": "primitive"},
+            "transform": [transform],
+            "call_args": args,
+            "call_args_stable": True,
+            "arg_values": {"effective-1": 1.0, "effective-5": 5.0},
+        }
+        slot.update(extra)
+        return slot
+
+    def render(self, fn, transform, args, **extra):
+        return wiki.render_slot("T_X", self._slot(fn, transform, args, **extra))
+
+    def test_scale_defaults(self):
+        self.assertEqual(
+            self.render("combatTalentScale", "identity", ["T_X", 4, 15])["fragment"],
+            "{{cts|4|15}}",
+        )
+
+    def test_scale_power(self):
+        self.assertEqual(
+            self.render(
+                "combatTalentScale", "identity", ["T_X", 1, 7, 0.75]
+            )["fragment"],
+            "{{cts|1|7|0.75}}",
+        )
+
+    def test_scale_raw_short_form(self):
+        self.assertEqual(
+            self.render(
+                "combatTalentScale", "identity", ["T_X", 4, 15, 0.5, 0, 0, True]
+            )["fragment"],
+            "{{cts|4|15|raw}}",
+        )
+
+    def test_scale_add_and_shift(self):
+        self.assertEqual(
+            self.render(
+                "combatTalentScale", "identity", ["T_X", 4, 15, 0.75, 1, 2, True]
+            )["fragment"],
+            "{{cts|4|15|0.75|1A|2S|raw}}",
+        )
+
+    def test_limit_puts_limit_first(self):
+        self.assertEqual(
+            self.render(
+                "combatTalentLimit", "identity", ["T_X", 10, 2, 5]
+            )["fragment"],
+            "{{ctl|10|2|5}}",
+        )
+
+    def test_unit_factor_folds_into_weapon_damage(self):
+        self.assertEqual(
+            self.render(
+                "combatTalentWeaponDamage", "mul100", ["T_X", 1, 1.7]
+            )["fragment"],
+            "{{ctwd|100|170%}}",
+        )
+
+    def test_scale_stays_visible_on_damage(self):
+        self.assertEqual(
+            self.render(
+                "combatTalentSpellDamage", "scale:1/2", ["T_X", 20, 200]
+            )["fragment"],
+            "({{ctspd|20|200}} / 2)",
+        )
+
+    def test_offset_stays_visible(self):
+        self.assertEqual(
+            self.render(
+                "combatTalentMindDamage", "offset:10", ["T_X", 15, 30]
+            )["fragment"],
+            "10 + {{ctmd|15|30}}",
+        )
+
+    def test_rounding_is_recorded_not_rendered(self):
+        rendered = self.render(
+            "combatTalentScale", "floor", ["T_X", 2, 15, 0.75]
+        )
+        self.assertEqual(rendered["fragment"], "{{cts|2|15|0.75}}")
+        self.assertEqual(rendered["rounding"], "floor")
+
+    def test_free_text_x_is_marked_manual(self):
+        rendered = self.render(
+            "combatScale", "identity", [12.5, 5, 0, 40, 35]
+        )
+        self.assertEqual(rendered["status"], "needs_manual")
+        self.assertEqual(rendered["manual_fields"], ["x"])
+        self.assertEqual(rendered["fragment"], "{{cs|<x>|5|0|40|35}}")
+
+    def test_missing_call_args_is_not_guessed(self):
+        slot = self._slot("combatTalentScale", "identity", ["T_X", 4, 15])
+        del slot["call_args"]
+        self.assertEqual(wiki.render_slot("T_X", slot)["status"], "needs_manual")
+
+    def test_sampled_slot_gets_explicit_no_annotation(self):
+        slot = self._slot("combatTalentScale", "identity", ["T_X", 4, 15])
+        slot["status"] = "sampled"
+        slot["reason_code"] = "no_transform_fit"
+        rendered = wiki.render_slot("T_X", slot)
+        self.assertEqual(rendered["status"], "no_annotation")
+        self.assertIsNone(rendered["fragment"])
+
+    def test_conditions_become_notes(self):
+        rendered = self.render(
+            "combatTalentScale",
+            "scale:3/2",
+            ["T_X", 1, 7, 0.75],
+            conditions=[
+                {
+                    "kind": "equipment",
+                    "detail": "requires heavy body armour",
+                    "evidence": "game/x.lua:1",
+                }
+            ],
+        )
+        self.assertEqual(rendered["fragment"], "({{cts|1|7|0.75}} * 1.5)")
+        self.assertEqual(rendered["notes"][0]["source"], "source_reviewed")
+
+
+class WikiExportTests(unittest.TestCase):
+    def test_description_uses_slot_placeholders(self):
+        row = {
+            "talent_id": "T_X",
+            "formats": {
+                "baseline": [
+                    {
+                        "ordinal": 1,
+                        "format": "Deals %0.2f damage and %d more.",
+                        "args": [12.5, 3],
+                    }
+                ]
+            },
+            "slots": [
+                {
+                    "kind": "numeric",
+                    "status": "correlated",
+                    "slot_id": "T_X:0",
+                    "format_ordinal": 1,
+                    "arg_index": 1,
+                }
+            ],
+            "texts": {"baseline": {"record": "<p>Deals 12.50 damage and 3 more.</p>"}},
+        }
+        built = export.build_description(row, "baseline")
+        self.assertEqual(built["text"], "Deals #slot{T_X:0} damage and 3 more.")
+        self.assertEqual(built["layout"], "verified")
+
+    def test_sampled_slots_are_still_listed(self):
+        rows = [
+            {
+                "talent_id": "T_X",
+                "name": "X",
+                "formats": {"baseline": []},
+                "texts": {},
+                "slots": [
+                    {
+                        "kind": "numeric",
+                        "status": "sampled",
+                        "slot_id": "T_X:0",
+                        "reason_code": "assumed_static",
+                        "arg_values": {},
+                    }
+                ],
+            }
+        ]
+        payload = export.build_export(rows, ["T_X"])
+        self.assertEqual(payload["slots"]["T_X:0"]["status"], "no_annotation")
+        self.assertEqual(payload["talents"]["T_X"]["slots"], ["T_X:0"])
 
 
 if __name__ == "__main__":

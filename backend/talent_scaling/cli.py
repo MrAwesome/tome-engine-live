@@ -14,6 +14,7 @@ import time
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
+from . import export as export_module
 from . import probe as probe_module
 from . import record as record_module
 from . import validate as validate_module
@@ -1402,6 +1403,29 @@ def build_parser() -> argparse.ArgumentParser:
         default=None,
         help="report directory (default: the artifact directory)",
     )
+    export = subparsers.add_parser(
+        "export", help="project artifacts onto wiki scaling templates"
+    )
+    export.add_argument(
+        "--artifacts",
+        required=True,
+        help="artifact directory containing the jsonl records",
+    )
+    export.add_argument(
+        "--out",
+        required=True,
+        help="directory for talents.json and slots.json",
+    )
+    export.add_argument(
+        "--talents",
+        required=True,
+        help="comma-separated talent ids to export",
+    )
+    export.add_argument(
+        "--context",
+        default="baseline",
+        help="discovery context used for the description (default: baseline)",
+    )
     return parser
 
 
@@ -1465,6 +1489,36 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(f"parity: {report['parity']['matched']}/{report['parity']['contexts']}")
         print(f"wrote {report_path}")
         return 0 if attribution_precision is not None and recall is not None else 1
+
+    if args.command == "export":
+        artifacts_dir = Path(args.artifacts).expanduser()
+        if not artifacts_dir.is_absolute():
+            artifacts_dir = (Path.cwd() / artifacts_dir).resolve()
+        out_dir = Path(args.out).expanduser()
+        if not out_dir.is_absolute():
+            out_dir = (Path.cwd() / out_dir).resolve()
+        talent_ids = [
+            item.strip().upper() for item in args.talents.split(",") if item.strip()
+        ]
+        rows = export_module.load_rows(artifacts_dir)
+        payload = export_module.build_export(
+            rows, talent_ids, context_id=args.context
+        )
+        talents_path, slots_path = export_module.write_export(payload, out_dir)
+        ok = sum(1 for item in payload["slots"].values() if item.get("status") == "ok")
+        manual = sum(
+            1 for item in payload["slots"].values() if item.get("status") == "needs_manual"
+        )
+        silent = sum(
+            1 for item in payload["slots"].values() if item.get("status") == "no_annotation"
+        )
+        print(
+            f"exported {len(payload['talents'])} talents, "
+            f"{len(payload['slots'])} slots: {ok} ok, {manual} need manual fields, "
+            f"{silent} no annotation"
+        )
+        print(f"wrote {talents_path} and {slots_path}")
+        return 0
 
     if args.command != "extract":
         parser.error(f"unknown command: {args.command}")

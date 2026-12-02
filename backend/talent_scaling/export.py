@@ -1,0 +1,253 @@
+"""Build the two review objects for the wiki export.
+
+First-pass contract (decision log 2026-12-02):
+
+1. ``talent_id -> description`` with every correlated numeric span replaced by
+   ``#slot{TALENT:ordinal}``;
+2. ``slot_id -> {fragment, notes, call, transform, evidence}``.
+
+The description is rebuilt from the recorded format events rather than edited in
+place, so a slot placeholder never depends on string search.  The rebuilt text
+is compared with the engine description after stripping HTML; ``layout`` says
+whether they matched.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+from typing import Any, Iterable, Mapping, Sequence
+
+from . import wiki
+
+PLACEHOLDER = "#slot{{{slot_id}}}"
+
+_TOKEN = re.compile(
+    r"%(?P<flags>[-+ 0#]*)(?P<width>\d*)(?:\.(?P<prec>\d+))?"
+    r"(?P<conv>[diouxXeEfgGscq%])"
+)
+_TAG = re.compile(r"<[^>]+>")
+
+
+def _value(event: Mapping[str, Any], index: int) -> Any:
+    exact = event.get("args_exact") or []
+    if 0 < index <= len(exact) and isinstance(exact[index - 1], str):
+        try:
+            return float(exact[index - 1])
+        except ValueError:
+            pass
+    args = event.get("args") or []
+    if 0 < index <= len(args):
+        value = args[index - 1]
+        if isinstance(value, Mapping) and value.get("__nil"):
+            return None
+        return value
+    return None
+
+
+def _format_value(value: Any, conversion: str, precision: str | None) -> str:
+    if value is None:
+        return ""
+    if conversion in "diu":
+        return str(int(float(value)))
+    if conversion in "xX":
+        return format(int(float(value)), conversion)
+    if conversion in "eEfgG":
+        return format(float(value), f".{precision or 6}{conversion}")
+    if conversion == "s":
+        return str(value)
+    if conversion == "c":
+        return chr(int(float(value)))
+    return str(value)
+
+
+def render_format(event: Mapping[str, Any], placeholders: Mapping[int, str]) -> str:
+    """Render one ``tformat`` call, substituting placeholders by argument index."""
+    fmt = str(event.get("format") or "")
+    out: list[str] = []
+    last = 0
+    index = 0
+    for match in _TOKEN.finditer(fmt):
+        if match.group("conv") == "%":
+            continue
+        index += 1
+        out.append(fmt[last : match.start()].replace("%%", "%"))
+        placeholder = placeholders.get(index)
+        if placeholder is not None:
+            out.append(placeholder)
+        else:
+            out.append(
+                _format_value(
+                    _value(event, index), match.group("conv"), match.group("prec")
+                )
+            )
+        last = match.end()
+    out.append(fmt[last:].replace("%%", "%"))
+    return "".join(out)
+
+
+def _normalise(text: str) -> str:
+    return " ".join(_TAG.sub(" ", text).split())
+
+
+def build_description(
+    row: Mapping[str, Any], context_id: str
+) -> dict[str, Any]:
+    """Rebuild one description with placeholders and report layout confidence."""
+    events = sorted(
+        row.get("formats", {}).get(context_id) or [],
+        key=lambda event: int(event.get("ordinal", 0)),
+    )
+    by_ordinal: dict[int, dict[int, str]] = {}
+    for slot in row.get("slots") or []:
+        if slot.get("kind") != "numeric" or slot.get("status") != "correlated":
+            continue
+        ordinal = int(slot.get("format_ordinal", 0))
+        index = int(slot.get("arg_index", 0))
+        by_ordinal.setdefault(ordinal, {})[index] = PLACEHOLDER.format(
+            slot_id=slot.get("slot_id")
+        )
+    parts = [
+        render_format(event, by_ordinal.get(int(event.get("ordinal", 0)), {}))
+        for event in events
+    ]
+    rebuilt = "\n".join(parts)
+    # Compare a value-only rebuild with the engine description, so layout
+    # confidence is independent of the placeholders.
+    plain_text = "\n".join(render_format(event, {}) for event in events)
+    recorded = ((row.get("texts") or {}).get(context_id) or {}).get("record")
+    if isinstance(recorded, str) and _normalise(plain_text) == _normalise(recorded):
+        return {
+            "text": rebuilt,
+            "layout": "verified",
+            "format_events": len(events),
+            "placeholders": sum(len(item) for item in by_ordinal.values()),
+        }
+    if isinstance(recorded, str):
+        text, replaced, total = _splice_recorded(recorded, events, by_ordinal)
+        layout = "token_order" if total and replaced == total else "approx"
+        return {
+            "text": text,
+            "layout": layout,
+            "format_events": len(events),
+            "placeholders": replaced,
+        }
+    return {
+        "text": rebuilt,
+        "layout": "approx",
+        "format_events": len(events),
+        "placeholders": sum(len(item) for item in by_ordinal.values()),
+    }
+
+
+def _splice_recorded(
+    recorded: str,
+    events: Sequence[Mapping[str, Any]],
+    by_ordinal: Mapping[int, Mapping[int, str]],
+) -> tuple[str, int, int]:
+    """Replace span tokens in the engine text, in directive order.
+
+    Used when the format rebuild and the recorded description differ (some
+    talents concatenate text outside ``tformat``).  The span token is the exact
+    string the engine printed, so an in-order search is stable for the review
+    sample; a miss is reported instead of guessed.
+    """
+    text = recorded
+    cursor = 0
+    replaced = 0
+    total = 0
+    for event in events:
+        placeholders = by_ordinal.get(int(event.get("ordinal", 0)), {})
+        spans = event.get("spans") or []
+        for index in sorted(placeholders):
+            total += 1
+            token = ""
+            if 0 < index <= len(spans):
+                token = str((spans[index - 1] or {}).get("token") or "")
+            if not token:
+                continue
+            position = text.find(token, cursor)
+            if position < 0:
+                position = text.find(token)
+            if position < 0:
+                continue
+            placeholder = placeholders[index]
+            text = text[:position] + placeholder + text[position + len(token) :]
+            cursor = position + len(placeholder)
+            replaced += 1
+    return text, replaced, total
+
+
+def build_export(
+    rows: Iterable[Mapping[str, Any]],
+    talent_ids: Sequence[str],
+    context_id: str = "baseline",
+) -> dict[str, Any]:
+    wanted = {str(talent).upper() for talent in talent_ids}
+    talents: dict[str, Any] = {}
+    slots: dict[str, Any] = {}
+    for row in rows:
+        talent_id = str(row.get("talent_id"))
+        if wanted and talent_id not in wanted:
+            continue
+        description = build_description(row, context_id)
+        slot_ids: list[str] = []
+        for slot in row.get("slots") or []:
+            rendered = wiki.render_slot(talent_id, slot)
+            if rendered is None:
+                continue
+            slots[rendered["slot_id"]] = rendered
+            slot_ids.append(rendered["slot_id"])
+        talents[talent_id] = {
+            "talent_id": talent_id,
+            "name": row.get("name"),
+            "context": context_id,
+            "layout": description["layout"],
+            "format_events": description["format_events"],
+            "placeholders": description["placeholders"],
+            "description": description["text"],
+            "slots": slot_ids,
+        }
+    return {
+        "context": context_id,
+        "talents": talents,
+        "slots": slots,
+    }
+
+
+def write_export(payload: Mapping[str, Any], out_dir: Path) -> tuple[Path, Path]:
+    out_dir = out_dir.expanduser()
+    out_dir.mkdir(parents=True, exist_ok=True)
+    talents_path = out_dir / "talents.json"
+    slots_path = out_dir / "slots.json"
+    talents_path.write_text(
+        json.dumps(payload["talents"], indent=2, sort_keys=True, ensure_ascii=False)
+        + "\n",
+        encoding="utf-8",
+    )
+    slots_path.write_text(
+        json.dumps(payload["slots"], indent=2, sort_keys=True, ensure_ascii=False)
+        + "\n",
+        encoding="utf-8",
+    )
+    return talents_path, slots_path
+
+
+def load_rows(artifacts_dir: Path) -> list[dict[str, Any]]:
+    artifacts_dir = artifacts_dir.expanduser()
+    preferred = [artifacts_dir / "phase1.jsonl", artifacts_dir / "phase0.jsonl"]
+    path = next((item for item in preferred if item.exists()), None)
+    if path is None:
+        candidates = sorted(artifacts_dir.glob("*.jsonl"))
+        if not candidates:
+            raise FileNotFoundError(f"no jsonl artifact under {artifacts_dir}")
+        path = candidates[0]
+    rows = [
+        json.loads(line)
+        for line in path.read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
+    if rows and "slots" not in rows[0]:
+        raise ValueError(f"{path} is not a talent record artifact")
+    return rows

@@ -1,0 +1,422 @@
+"""Project engine-validated slots onto wiki scaling templates.
+
+The wiki does not describe scaling in prose.  It has one template per engine
+scaling function (see ``docs/wiki-templates.md``); a talent description carries
+the rendered range plus a superscript link to the ``Scaling`` page.
+
+This module turns one correlated slot into one wikitext fragment.  It is pure:
+no I/O, no engine calls.  The recorded ``call`` supplies the function and its
+arguments, ``transform`` supplies the arithmetic the talent wraps around the
+call, and reviewed ``conditions`` supply notes.
+
+Transform policy (agreed 2026-12-02):
+
+- pure display-unit factors (``mul100``, ``div100``, ``mul10``, ...) fold into
+  the template parameters of templates whose parameters are the displayed
+  value;
+- every other factor is written visibly around the fragment, because folding it
+  would claim a call the talent never made;
+- ``floor``/``ceil``/``round`` are recorded but never rendered: no live page
+  marks them and ``Scaling`` states that no convention exists.
+"""
+
+from __future__ import annotations
+
+from typing import Any, Mapping, Sequence
+
+from . import record as record_module
+
+# ``call.fn`` -> template name.  One engine function, one template; the wiki
+# documents exactly these fourteen.
+TEMPLATE_BY_FN: dict[str, str] = {
+    "combatTalentScale": "cts",
+    "combatTalentLimit": "ctl",
+    "combatLimit": "cl",
+    "combatScale": "cs",
+    "combatStatScale": "css",
+    "combatStatLimit": "csl",
+    "combatTalentIntervalDamage": "ctid",
+    "combatTalentMindDamage": "ctmd",
+    "combatTalentPhysicalDamage": "ctpd",
+    "combatTalentSpellDamage": "ctspd",
+    "combatTalentSteamDamage": "ctstmd",
+    "combatTalentStatDamage": "ctstd",
+    "combatTalentWeaponDamage": "ctwd",
+}
+
+# Parameter positions whose value is the displayed quantity, so a pure unit
+# factor can be folded into them.  Damage and interval functions are excluded:
+# their parameters feed a curve (``^1.04`` or ``rescaleDamage``) and scaling the
+# parameters does not scale the result.
+FOLDABLE: dict[str, tuple[int, ...]] = {
+    "cts": (0, 1),
+    "ctl": (0, 1, 2),
+    "css": (1, 2),
+    "csl": (2, 3),
+    "cl": (2, 4),
+    "cs": (1, 3),
+    "ctwd": (0, 1),
+}
+
+UNIT_FACTORS: dict[str, float] = {
+    "mul10": 10.0,
+    "div10": 0.1,
+    "mul100": 100.0,
+    "div100": 0.01,
+    "mul1000": 1000.0,
+    "div1000": 0.001,
+}
+
+ROUNDING = ("floor", "ceil", "round")
+
+
+def _is_nil(value: Any) -> bool:
+    return isinstance(value, Mapping) and bool(value.get("__nil"))
+
+
+def _num(value: Any) -> str:
+    """Format one template parameter without trailing float noise."""
+    if value is None or _is_nil(value):
+        return ""
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, str):
+        return value
+    number = float(value)
+    if number.is_integer():
+        return str(int(number))
+    return f"{number:.4f}".rstrip("0").rstrip(".")
+
+
+def _params(slot: Mapping[str, Any]) -> list[Any] | None:
+    args = slot.get("call_args")
+    if not isinstance(args, list):
+        return None
+    # Talent-based functions take the talent table as their first argument; the
+    # recorder stores its id string.
+    if args and isinstance(args[0], str) and args[0].startswith("T_"):
+        return args[1:]
+    return args
+
+
+def _template_call(name: str, params: Sequence[str]) -> str:
+    return "{{" + name + "|" + "|".join(str(item) for item in params) + "}}"
+
+
+def _cts(params: Sequence[Any]) -> tuple[list[str], list[str]]:
+    """``combatTalentScale(t, low, high, power, add, shift, raw)``."""
+    low, high = _num(params[0]), _num(params[1])
+    power = None if len(params) <= 2 or _is_nil(params[2]) else params[2]
+    add = None if len(params) <= 3 or _is_nil(params[3]) else params[3]
+    shift = None if len(params) <= 4 or _is_nil(params[4]) else params[4]
+    raw = bool(params[5]) if len(params) > 5 and params[5] else False
+    extra = [value for value in (add, shift) if value not in (None, 0, 0.0)]
+    has_power = power not in (None, 0.5)
+    add_text = f"{_num(add)}A" if add not in (None, 0, 0.0) else ""
+    shift_text = f"{_num(shift)}S" if shift not in (None, 0, 0.0) else ""
+    if not extra and not has_power and not raw:
+        return [low, high], []
+    out = [low, high]
+    if has_power:
+        out.append(_num(power))
+    if add_text or shift_text:
+        if not has_power:
+            out.append("")
+        out.extend([add_text, shift_text])
+        if raw:
+            out.append("raw")
+    elif raw:
+        # Documented short form: ``{{cts|4|15|raw}}``.
+        out.append("raw")
+    return out, []
+
+
+def _ctl(params: Sequence[Any]) -> tuple[list[str], list[str]]:
+    """``combatTalentLimit(t, limit, low, high, raw, mastery)``."""
+    limit = _num(params[0]) if len(params) > 0 else ""
+    low = _num(params[1]) if len(params) > 1 else ""
+    high = _num(params[2]) if len(params) > 2 else ""
+    raw = bool(params[3]) if len(params) > 3 and params[3] else False
+    mastery = None if len(params) <= 4 or _is_nil(params[4]) else params[4]
+    out = [limit, low, high]
+    manual: list[str] = []
+    if raw:
+        out.append("raw")
+    if mastery not in (None, 1, 1.0) and not _is_nil(mastery):
+        manual.append("mastery")
+    return out, manual
+
+
+def _cs_like(params: Sequence[Any], name: str) -> tuple[list[str], list[str]]:
+    """``combatScale``/``combatLimit`` take a free-text x expression first."""
+    values = [_num(item) for item in params]
+    if name == "cl":
+        # x, limit, y_low, x_low, y_high, x_high
+        out = ["<x>"] + values[1:6]
+    else:
+        # x, y_low, x_low, y_high, x_high, power, add, shift
+        out = ["<x>"] + values[1:5]
+        if len(values) > 5 and values[5] not in ("", "0.5"):
+            out.append(values[5])
+        if len(values) > 6 and values[6] not in ("", "0"):
+            out.extend(["", f"{values[6]}A"])
+        if len(values) > 7 and values[7] not in ("", "0"):
+            out.extend(["", "", f"{values[7]}S"])
+    return out, ["x"], None
+
+
+def _stat_name(value: Any) -> str:
+    text = _num(value)
+    return text[:1].upper() + text[1:] if text else text
+
+
+def _render_args(
+    name: str, slot: Mapping[str, Any]
+) -> tuple[list[str] | None, list[str], str | None]:
+    """Return ``(template_params, manual_fields, reason)`` for one slot."""
+    params = _params(slot)
+    if params is None:
+        return None, [], "call arguments were not recorded"
+    if name == "cts":
+        out, manual = _cts(params)
+        return out, manual, None
+    if name == "ctl":
+        out, manual = _ctl(params)
+        reason = (
+            "mastery override is not expressible by the template" if manual else None
+        )
+        return out, manual, reason
+    if name == "cs":
+        return _cs_like(params, "cs")
+    if name == "cl":
+        return _cs_like(params, "cl")
+    if name == "css":
+        # stat, low, high, power, add, shift
+        out = [_stat_name(params[0]), _num(params[1]), _num(params[2])]
+        if len(params) > 3 and not _is_nil(params[3]):
+            out.append(_num(params[3]))
+        return out, [], None
+    if name == "csl":
+        # stat, limit, low, high
+        out = [_stat_name(params[0]), _num(params[1]), _num(params[2]), _num(params[3])]
+        return out, [], None
+    if name == "ctid":
+        # stat, min, max, stat_weight
+        out = [_stat_name(params[0]), _num(params[1]), _num(params[2])]
+        if len(params) > 3 and params[3] not in (None, 0.5, 0.5):
+            out.append(_num(params[3]))
+        return out, [], None
+    if name in ("ctmd", "ctpd", "ctspd", "ctstmd"):
+        out = [_num(params[0]), _num(params[1])]
+        return out, [], None
+    if name == "ctstd":
+        out = [_stat_name(params[0]), _num(params[1]), _num(params[2])]
+        return out, [], None
+    if name == "ctwd":
+        out = [_num(params[0]), _num(params[1])]
+        if len(params) > 2 and not _is_nil(params[2]):
+            out.append(_num(params[2]))
+        return out, [], None
+    return None, [], f"no wiki template for {name}"
+
+
+def _fold_unit(name: str, params: list[str], factor: float) -> list[str]:
+    foldable = FOLDABLE.get(name, ())
+    out = list(params)
+    for index in foldable:
+        if index >= len(out):
+            continue
+        try:
+            out[index] = _num(float(out[index]) * factor)
+        except (TypeError, ValueError):
+            continue
+    if factor == 100.0 and name in ("cts", "ctl", "ctwd") and out:
+        indices = [index for index in foldable if index < len(out)]
+        if indices:
+            out[indices[-1]] = out[indices[-1]] + "%"
+    return out
+
+
+def _wrapper(transform: str) -> tuple[str, str] | None:
+    """Return ``(kind, operand)`` for a structural transform."""
+    if transform.startswith(record_module.SCALE_TRANSFORM_PREFIX):
+        spelling = transform[len(record_module.SCALE_TRANSFORM_PREFIX) :]
+        factor = record_module.scale_factor(transform)
+        if factor is None or factor == 1.0:
+            return None
+        if "/" in spelling:
+            numerator, denominator = spelling.split("/", 1)
+            if numerator == "1":
+                return "div", denominator
+            return "mul", _num(factor)
+        return "mul", _num(factor)
+    if transform.startswith(record_module.OFFSET_TRANSFORM_PREFIX):
+        offset = record_module.offset_value(transform)
+        if offset is None or offset == 0:
+            return None
+        return "add", _num(offset)
+    if transform == "neg":
+        return "neg", ""
+    return None
+
+
+def _apply_wrapper(fragment: str, kind: str, operand: str) -> str:
+    if kind == "div":
+        return f"({fragment} / {operand})"
+    if kind == "mul":
+        return f"({fragment} * {operand})"
+    if kind == "add":
+        if operand.startswith("-"):
+            return f"({operand[1:]} - {fragment})"
+        return f"{operand} + {fragment}"
+    if kind == "neg":
+        return f"-({fragment})"
+    return fragment
+
+
+def _range_from_values(slot: Mapping[str, Any]) -> tuple[str, str] | None:
+    values = slot.get("arg_values") or {}
+    low = values.get("effective-1")
+    high = values.get("effective-5")
+    if not isinstance(low, (int, float)) or not isinstance(high, (int, float)):
+        return None
+    return _num(low), _num(high)
+
+
+def _notes(slot: Mapping[str, Any]) -> list[dict[str, Any]]:
+    notes: list[dict[str, Any]] = []
+    for item in slot.get("conditions") or []:
+        if not isinstance(item, Mapping):
+            continue
+        conditions = item["conditions"] if "conditions" in item else [item]
+        for condition in conditions or []:
+            notes.append(
+                {
+                    "text": condition.get("detail"),
+                    "kind": condition.get("kind"),
+                    "evidence": condition.get("evidence"),
+                    "source": "source_reviewed",
+                }
+            )
+    return notes
+
+
+def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | None:
+    """Render one slot as a wiki fragment, or explain why it cannot be."""
+    if slot.get("kind") != "numeric":
+        return None
+    slot_id = str(slot.get("slot_id") or f"{talent_id}:?")
+    base = {
+        "slot_id": slot_id,
+        "talent_id": talent_id,
+        "call": slot.get("call"),
+        "transform": list(slot.get("transform") or []),
+        "notes": _notes(slot),
+        "evidence": {
+            key: (slot.get("arg_values") or {}).get(key)
+            for key in ("effective-1", "effective-3", "effective-5", "baseline")
+        },
+    }
+    if slot.get("status") != "correlated":
+        return {
+            **base,
+            "status": "no_annotation",
+            "fragment": None,
+            "template": None,
+            "args": None,
+            "reason": slot.get("reason_code") or slot.get("reason_detail"),
+        }
+
+    call = slot.get("call") or {}
+    fn = str(call.get("fn") or "")
+    transform = (slot.get("transform") or ["identity"])[0]
+    rounding = transform if transform in ROUNDING else None
+
+    if call.get("kind") == "observation":
+        if fn in ("getTalentLevel", "getTalentLevelRaw"):
+            measured = _range_from_values(slot)
+            if measured is None:
+                return {
+                    **base,
+                    "status": "needs_manual",
+                    "fragment": None,
+                    "template": "gtl",
+                    "args": None,
+                    "reason": "no measured talent-level endpoints",
+                }
+            params = [measured[0], measured[1]]
+            if fn == "getTalentLevelRaw":
+                params.append("raw")
+            return {
+                **base,
+                "status": "ok",
+                "template": "gtl",
+                "args": params,
+                "fragment": _template_call("gtl", params),
+                "rounding": rounding,
+            }
+        return {
+            **base,
+            "status": "unsupported",
+            "fragment": None,
+            "template": None,
+            "args": None,
+            "reason": f"no wiki template for observation {fn}",
+        }
+
+    template = TEMPLATE_BY_FN.get(fn)
+    if template is None:
+        return {
+            **base,
+            "status": "unsupported",
+            "fragment": None,
+            "template": None,
+            "args": None,
+            "reason": f"no wiki template for {fn}",
+        }
+    if not slot.get("call_args_stable", True):
+        return {
+            **base,
+            "status": "unsupported",
+            "fragment": None,
+            "template": template,
+            "args": None,
+            "reason": "call arguments differ between discovery contexts",
+        }
+
+    params, manual, reason = _render_args(template, slot)
+    if params is None:
+        return {
+            **base,
+            "status": "needs_manual",
+            "fragment": None,
+            "template": template,
+            "args": None,
+            "reason": reason,
+        }
+
+    # Fold only pure unit conversions, and only where the parameters are the
+    # displayed value.
+    folded = list(params)
+    for unit, factor in UNIT_FACTORS.items():
+        if transform == unit:
+            folded = _fold_unit(template, folded, factor)
+            break
+
+    fragment = _template_call(template, folded)
+    wrapper = _wrapper(transform)
+    if wrapper is not None:
+        fragment = _apply_wrapper(fragment, *wrapper)
+
+    result = {
+        **base,
+        "status": "needs_manual" if manual else "ok",
+        "template": template,
+        "args": folded,
+        "fragment": fragment,
+        "rounding": rounding,
+    }
+    if manual:
+        result["manual_fields"] = manual
+        result["reason"] = reason or "template requires a free-text field"
+    return result
