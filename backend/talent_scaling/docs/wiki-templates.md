@@ -108,7 +108,7 @@ The recorded transform decides how the fragment is wrapped. Four classes:
 | Class | Recorded example | Markup |
 | --- | --- | --- |
 | identity | `identity` | `{{ctmd|10|300}}` |
-| unit conversion | `mul100`, `div100`, `mul10` | fold into the parameters, add the unit: `{{ctwd|100|170%}}` |
+| unit conversion | `mul100`, `div100`, `mul10` | fold the factor into the parameters; the `%` stays in the sentence: `{{ctwd|100|170}}` |
 | structural | `scale:1/2`, `scale:3/2`, `offset:10`, `neg` | visible arithmetic: `({{ctspd|20|200}} / 2)`, `10 + {{ctmd|15|30}}` |
 | rounding | `floor`, `ceil`, `round` | none; keep the raw parameters and record the rounding in the slot data |
 
@@ -119,7 +119,7 @@ Worked examples from current artifacts:
 | `T_EARTHEN_MISSILES:1` | `ctspd`, `scale:1/2` | `([20]200{{ctspd}} / 2)` |
 | `T_EARTHEN_MISSILES:2` | `ctspd`, `scale:1/12` | `([20]200{{ctspd}} / 12)` |
 | `T_BURROW:1` | `ctmd`, `offset:10` | `10 + {{ctmd|15|30}}` |
-| `T_SHIELD_PUMMEL:1` | `ctwd`, `mul100` | `100–170%{{ctwd}}` |
+| `T_SHIELD_PUMMEL:1` | `ctwd`, `mul100` | `{{ctwd|100|170}}` with `%` from the sentence |
 | `T_AGONY:2` | `ctmd`, `identity` | `{{ctmd|<base>|<max>}}` |
 | `T_ARMOUR_TRAINING:0` | `cts`, `scale:3/2`, condition | `{{cts|1|7|0.75}}` plus a note |
 

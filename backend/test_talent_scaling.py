@@ -2506,11 +2506,12 @@ class WikiProjectionTests(unittest.TestCase):
         )
 
     def test_unit_factor_folds_into_weapon_damage(self):
+        # The percent sign stays in the sentence; the engine format prints it.
         self.assertEqual(
             self.render(
                 "combatTalentWeaponDamage", "mul100", ["T_X", 1, 1.7]
             )["fragment"],
-            "{{ctwd|100|170%}}",
+            "{{ctwd|100|170}}",
         )
 
     def test_scale_stays_visible_on_damage(self):

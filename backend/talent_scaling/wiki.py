@@ -230,10 +230,10 @@ def _fold_unit(name: str, params: list[str], factor: float) -> list[str]:
             out[index] = _num(float(out[index]) * factor)
         except (TypeError, ValueError):
             continue
-    if factor == 100.0 and name in ("cts", "ctl", "ctwd") and out:
-        indices = [index for index in foldable if index < len(out)]
-        if indices:
-            out[indices[-1]] = out[indices[-1]] + "%"
+    # The percent sign is not part of the value.  The engine format string
+    # already prints it (`%%`), so it stays in the sentence; putting it inside
+    # the parameter too would render `212%%`.  Live pages fold it into the
+    # parameter and drop it from the prose, which renders identically.
     return out
 
 
