@@ -2514,6 +2514,14 @@ class WikiProjectionTests(unittest.TestCase):
             "{{ctwd|100|170}}",
         )
 
+    def test_unit_factor_folds_limit_and_high_of_combat_limit(self):
+        self.assertEqual(
+            self.render(
+                "combatLimit", "mul100", [80, 1, 0, 0, 0.79, 500]
+            )["fragment"],
+            "{{cl|<x>|100|0|0|79|500}}",
+        )
+
     def test_scale_stays_visible_on_damage(self):
         self.assertEqual(
             self.render(
@@ -2549,6 +2557,19 @@ class WikiProjectionTests(unittest.TestCase):
         slot = self._slot("combatTalentScale", "identity", ["T_X", 4, 15])
         del slot["call_args"]
         self.assertEqual(wiki.render_slot("T_X", slot)["status"], "needs_manual")
+
+    def test_context_input_may_vary_without_blocking(self):
+        # combatTalentSpellDamage's 4th argument is the spellpower override.
+        slot = self._slot("combatTalentSpellDamage", "identity", ["T_X", 20, 200, 25])
+        slot["call_args_unstable"] = [3]
+        rendered = wiki.render_slot("T_X", slot)
+        self.assertEqual(rendered["status"], "ok")
+        self.assertEqual(rendered["fragment"], "{{ctspd|20|200}}")
+
+    def test_template_parameter_that_moves_is_not_rendered(self):
+        slot = self._slot("combatTalentScale", "identity", ["T_X", 4, 15])
+        slot["call_args_unstable"] = [1]
+        self.assertEqual(wiki.render_slot("T_X", slot)["status"], "unsupported")
 
     def test_sampled_slot_gets_explicit_no_annotation(self):
         slot = self._slot("combatTalentScale", "identity", ["T_X", 4, 15])

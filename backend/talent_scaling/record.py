@@ -658,14 +658,18 @@ def _resource_dependencies(
 
 def _call_arguments(
     entries: Sequence[Mapping[str, Any]], call: Mapping[str, Any]
-) -> tuple[list[Any] | None, bool]:
-    """Return the recorded arguments of ``call`` and whether every context agrees.
+) -> tuple[list[Any] | None, list[int]]:
+    """Return the recorded arguments of ``call`` and which positions moved.
 
     The slot only carries ``fn``/``ordinal``; the arguments live on the per-context
     call list, which ``--detail summary`` drops.  Copying them onto the slot keeps
-    the wiki projection working from a summary artifact.  A primitive seen with two
-    different argument lists cannot be expressed as one template, so the caller
-    records that fact instead of silently picking one.
+    the wiki projection working from a summary artifact.
+
+    Some arguments are context inputs, not template parameters: ``combatScale``'s
+    x expression, ``combatTalentSpellDamage``'s spellpower override, and so on.
+    Their variation is expected, so the differing positions are reported instead
+    of declaring the whole call unstable; the projection decides which positions
+    it actually reads.
     """
     fn = str(call.get("fn"))
     ordinal = int(call.get("ordinal", 0))
@@ -679,7 +683,7 @@ def _call_arguments(
             break
     base_caller = (anchor or {}).get("caller") or {}
     found: list[Any] | None = None
-    stable = True
+    unstable: list[int] = []
     for entry in entries:
         match = None
         for candidate in entry.get("calls") or []:
@@ -696,17 +700,19 @@ def _call_arguments(
             if int(candidate.get("ordinal", 0)) == ordinal:
                 match = candidate
         if match is None:
-            stable = False
+            unstable.append(-1)
             continue
         args = list(match.get("args") or [])
         if found is None:
             found = args
-        elif canonical_dumps(found[1:]) != canonical_dumps(args[1:]):
-            # The first argument is the talent table (talent functions) or the
-            # x expression (combatScale/combatLimit); both may move between
-            # contexts without changing the template parameters.
-            stable = False
-    return found, stable
+            continue
+        if len(found) != len(args):
+            unstable.append(-1)
+            continue
+        for index, (left, right) in enumerate(zip(found, args)):
+            if canonical_dumps(left) != canonical_dumps(right) and index not in unstable:
+                unstable.append(index)
+    return found, unstable
 
 
 def _call_result(call: Mapping[str, Any]) -> Any:
@@ -1154,9 +1160,10 @@ def classify_slots(talent_id: str, contexts: Sequence[Mapping[str, Any]]) -> lis
                 slot["conditions"] = matched_conditions
             call = slot.get("call") or {}
             if call.get("kind") == "primitive":
-                call_args, stable = _call_arguments(entries, call)
+                call_args, unstable = _call_arguments(entries, call)
                 slot["call_args"] = call_args
-                slot["call_args_stable"] = stable
+                slot["call_args_unstable"] = unstable
+                slot["call_args_stable"] = not unstable
         slots.append(slot)
     return slots
 

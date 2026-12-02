@@ -52,8 +52,10 @@ FOLDABLE: dict[str, tuple[int, ...]] = {
     "cts": (0, 1),
     "ctl": (0, 1, 2),
     "css": (1, 2),
-    "csl": (2, 3),
-    "cl": (2, 4),
+    "csl": (1, 2, 3),
+    # cl: x, limit, y_low, x_low, y_high, x_high.  Limit and the two y values
+    # are percentages; x_low/x_high are raw inputs (e.g. 500 Strength).
+    "cl": (1, 2, 4),
     "cs": (1, 3),
     "ctwd": (0, 1),
 }
@@ -68,6 +70,41 @@ UNIT_FACTORS: dict[str, float] = {
 }
 
 ROUNDING = ("floor", "ceil", "round")
+
+# Parameters the template actually reads, in ``_params`` order.  Positions that
+# are context inputs (``combatScale`` x, damage-function spellpower override,
+# ``combatTalentStatDamage`` no-dr) are excluded: they vary between discovery
+# contexts without changing the template.
+USED_PARAM_INDEX: dict[str, tuple[int, ...]] = {
+    "cts": (0, 1, 2, 3, 4, 5),
+    "ctl": (0, 1, 2, 3, 4),
+    "cs": (1, 2, 3, 4, 5, 6, 7),
+    "cl": (1, 2, 3, 4, 5),
+    "css": (0, 1, 2, 3, 4, 5),
+    "csl": (0, 1, 2, 3),
+    "ctid": (0, 1, 2, 3),
+    "ctmd": (0, 1),
+    "ctpd": (0, 1),
+    "ctspd": (0, 1),
+    "ctstmd": (0, 1),
+    "ctstd": (0, 1, 2),
+    "ctwd": (0, 1, 2),
+    "gtl": (0, 1),
+}
+
+
+def _template_args_usable(slot: Mapping[str, Any], template: str) -> bool:
+    """False when an argument the template reads moved between contexts."""
+    unstable = set(slot.get("call_args_unstable") or [])
+    if not unstable:
+        # Older artifacts only stored the boolean.
+        return bool(slot.get("call_args_stable", True))
+    if -1 in unstable:
+        return False
+    args = slot.get("call_args") or []
+    offset = 1 if args and isinstance(args[0], str) and args[0].startswith("T_") else 0
+    used = USED_PARAM_INDEX.get(template, ())
+    return not any(index + offset in unstable for index in used)
 
 
 def _is_nil(value: Any) -> bool:
@@ -374,7 +411,7 @@ def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | Non
             "args": None,
             "reason": f"no wiki template for {fn}",
         }
-    if not slot.get("call_args_stable", True):
+    if not _template_args_usable(slot, template):
         return {
             **base,
             "status": "unsupported",
