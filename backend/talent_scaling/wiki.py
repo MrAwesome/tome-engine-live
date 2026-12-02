@@ -29,6 +29,7 @@ from __future__ import annotations
 
 from typing import Any, Mapping, Sequence
 
+from . import expr as expr_module
 from . import record as record_module
 
 # ``call.fn`` -> template name.  One engine function, one template; the wiki
@@ -520,4 +521,107 @@ def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | Non
     if manual:
         result["manual_fields"] = manual
         result["reason"] = reason or "template requires a free-text field"
+    return result
+
+
+# ---------------------------------------------------------------------------
+# Compound expressions
+#
+# A sampled slot whose value is a bounded expression over one or two recorded
+# calls (for example ``100 + 70 * combatTalentScale(...)`` or ``c1 + c2``) can
+# still become a complete annotation.  ``expr`` fits and verifies the shape on
+# every discovery context; this module only supplies the wiki spelling for a
+# call leaf and projects the fixture-shaped result back onto the slot.
+
+EXPRESSION_CALL_FNS = frozenset(TEMPLATE_BY_FN)
+
+
+def _call_fragment(fn: str, args: Sequence[Any]) -> tuple[str, str, list[str]] | None:
+    """Return ``(text, template, params)`` for one recorded call, or ``None``.
+
+    ``combatScale``/``combatLimit`` need a free-text ``x`` input that this
+    module cannot recover from a result value, so their ``<x>`` form is
+    rejected here (``xexpr`` owns that path for correlated slots).
+    """
+    template = TEMPLATE_BY_FN.get(fn)
+    if template is None:
+        return None
+    params, manual, _reason = _render_args(template, {"call_args": list(args)})
+    if params is None or manual:
+        return None
+    text = _template_call(template, params)
+    if "<x>" in text:
+        return None
+    return text, template, params
+
+
+def verify_expression(
+    talent_id: str,
+    rendered: Mapping[str, Any],
+    slot: Mapping[str, Any],
+    row: Mapping[str, Any],
+    contexts: Mapping[str, Mapping[str, Any]] | None,
+) -> dict[str, Any]:
+    """Attach a verified compound expression to a sampled slot, or a reason.
+
+    Only slots the one-call-plus-transform model could not explain
+    (``no_transform_fit``) are attempted.  A verified expression becomes an
+    ``ok`` fragment; everything else keeps the slot sampled and records its
+    precise expression reason in the evidence.
+    """
+    result = dict(rendered)
+    if result.get("status") != "no_annotation" or result.get("reason") != "no_transform_fit":
+        return result
+    if not contexts:
+        return result
+    evidence = dict(result.get("evidence") or {})
+
+    def render_call(fn: str, args: Sequence[Any]) -> str | None:
+        fragment = _call_fragment(fn, args)
+        return None if fragment is None else fragment[0]
+
+    resolution = expr_module.resolve(
+        slot,
+        row,
+        contexts,
+        render_call=render_call,
+        accept_call=lambda fn, _args: fn in EXPRESSION_CALL_FNS,
+    )
+    evidence["expression_checked"] = resolution.checked
+    if resolution.verified and resolution.expression is not None and resolution.calls:
+        primary = resolution.calls[0]
+        fragment = _call_fragment(str(primary["fn"]), primary["args"])
+        if fragment is not None:
+            _text, template, params = fragment
+            evidence["expression"] = resolution.expression
+            evidence["expression_depth"] = resolution.depth
+            evidence["expression_calls"] = resolution.calls
+            evidence["expression_atoms"] = resolution.atoms
+            result.update(
+                {
+                    "status": "ok",
+                    "fragment": resolution.expression,
+                    "template": template,
+                    "args": params,
+                    "call": {
+                        "fn": primary["fn"],
+                        "kind": "primitive",
+                        "source": primary.get("source"),
+                        "line": primary.get("line"),
+                    },
+                    "evidence": evidence,
+                    "rounding": None,
+                }
+            )
+            result.pop("reason", None)
+            result.pop("manual_fields", None)
+            return result
+
+    evidence["expression_reason"] = resolution.reason
+    if resolution.detail:
+        evidence["expression_detail"] = resolution.detail
+    if resolution.candidate:
+        evidence["expression_candidate"] = resolution.candidate
+    result["reason"] = resolution.reason
+    result["evidence"] = evidence
     return result

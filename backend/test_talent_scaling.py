@@ -24,7 +24,7 @@ REPO_ROOT = BACKEND_DIR.parent
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
-from talent_scaling import cli, conditions, export, probe, record, scorecard, validate, wiki, xexpr  # noqa: E402
+from talent_scaling import cli, conditions, export, expr, probe, record, scorecard, validate, wiki, xexpr  # noqa: E402
 
 LUAJIT = os.environ.get("LUAJIT") or shutil.which("luajit")
 SPEC = BACKEND_DIR / "talent_scaling/lua/tests/trace_spec.lua"
@@ -3197,6 +3197,279 @@ class ScorecardTests(unittest.TestCase):
         self.assertEqual(report["totals"]["sampled"], 1)
         self.assertEqual(report["totals"]["page_match"], 1)
         self.assertFalse(report["talents"][0]["complete"])
+
+
+class ExpressionTests(unittest.TestCase):
+    """Bounded compound-expression recovery over recorded calls."""
+
+    CONTEXTS = ("c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8")
+    # Independent movement on every axis keeps a synthetic fit identifiable.
+    DESIGN = (
+        {"tl": 1.0, "str": 10.0, "dex": 15.0, "mag": 12.0, "wil": 18.0, "cun": 20.0, "con": 22.0},
+        {"tl": 2.0, "str": 20.0, "dex": 25.0, "mag": 27.0, "wil": 33.0, "cun": 35.0, "con": 40.0},
+        {"tl": 3.0, "str": 30.0, "dex": 40.0, "mag": 44.0, "wil": 51.0, "cun": 50.0, "con": 57.0},
+        {"tl": 4.0, "str": 45.0, "dex": 55.0, "mag": 62.0, "wil": 70.0, "cun": 65.0, "con": 80.0},
+        {"tl": 5.0, "str": 55.0, "dex": 70.0, "mag": 75.0, "wil": 85.0, "cun": 80.0, "con": 95.0},
+        {"tl": 2.5, "str": 15.0, "dex": 20.0, "mag": 18.0, "wil": 25.0, "cun": 28.0, "con": 30.0},
+        {"tl": 1.5, "str": 38.0, "dex": 48.0, "mag": 52.0, "wil": 60.0, "cun": 58.0, "con": 68.0},
+        {"tl": 4.5, "str": 60.0, "dex": 65.0, "mag": 80.0, "wil": 90.0, "cun": 95.0, "con": 105.0},
+    )
+
+    @classmethod
+    def _context(cls, context_id: str, design: dict) -> dict:
+        return {
+            "context_id": context_id,
+            "effective_level": design["tl"],
+            "raw_level": 2.0,
+            "mastery": 1.15,
+            "player": {
+                "level": 25,
+                "max_life": 400,
+                "life": 400,
+                "stats": {
+                    "str": design["str"],
+                    "dex": design["dex"],
+                    "mag": design["mag"],
+                    "wil": design["wil"],
+                    "cun": design["cun"],
+                    "con": design["con"],
+                },
+            },
+            "derived": {
+                "mindpower": 50.0,
+                "spellpower": 50.0,
+                "physicalpower": 50.0,
+                "steampower": 50.0,
+            },
+        }
+
+    def _contexts(self):
+        return {
+            context_id: self._context(context_id, design)
+            for context_id, design in zip(self.CONTEXTS, self.DESIGN)
+        }
+
+    @staticmethod
+    def _call(fn, ordinal, result, args, line):
+        return {
+            "fn": fn,
+            "ordinal": ordinal,
+            "result": result,
+            "args": list(args),
+            "argc": len(args),
+            "caller": {"source": "@talent.lua", "line": line},
+        }
+
+    def _row(self, calls_by_context, targets):
+        calls = {}
+        for index, context_id in enumerate(self.CONTEXTS):
+            calls[context_id] = [
+                self._call(fn, ordinal, values[index], args, line)
+                for fn, ordinal, args, values, line in calls_by_context
+            ]
+        slot = {
+            "slot_id": "T_X:0",
+            "kind": "numeric",
+            "status": "sampled",
+            "reason_code": "no_transform_fit",
+            "arg_values": dict(zip(self.CONTEXTS, targets)),
+        }
+        return slot, {"talent_id": "T_X", "calls": calls, "slots": [slot]}
+
+    @staticmethod
+    def _render_call(fn, args):
+        fragment = wiki._call_fragment(fn, args)
+        return None if fragment is None else fragment[0]
+
+    def _resolve(self, calls_by_context, targets, contexts=None, accept=None):
+        slot, row = self._row(calls_by_context, targets)
+        return expr.resolve(
+            slot,
+            row,
+            contexts or self._contexts(),
+            render_call=self._render_call,
+            accept_call=accept,
+        )
+
+    def _eval_fragment(self, fragment, row, context, context_id):
+        import re
+
+        def substitute(match):
+            token = match.group(0)
+            values = []
+            for call in row["calls"][context_id]:
+                rendered = wiki._call_fragment(call["fn"], call["args"])
+                if rendered is not None and rendered[0] == token:
+                    values.append(float(call["result"]))
+            if not values:
+                raise AssertionError(f"no recorded call for {token}")
+            if len({round(value, 9) for value in values}) > 1:
+                raise AssertionError(f"ambiguous template {token}")
+            return repr(values[0])
+
+        text = re.sub(r"\{\{[^{}]+\}\}", substitute, fragment)
+        atoms = expr._context_atoms(context)
+        for atom_id in sorted(atoms, key=lambda item: len(atoms[item][0]), reverse=True):
+            label, value = atoms[atom_id]
+            text = re.sub(
+                r"(?<![A-Za-z])" + re.escape(label) + r"(?![A-Za-z])",
+                repr(value),
+                text,
+            )
+        self.assertNotRegex(text, r"[A-Za-z]")
+        return eval(text, {"__builtins__": {}}, {})
+
+    def test_two_call_sum_is_emitted_and_reverifies(self):
+        calls = [
+            ("combatTalentStatDamage", 1, ("T_X", "str", 6, 30), (3.0, 4.0, 6.0, 9.0, 11.0, 3.5, 7.5, 10.5), 200),
+            ("combatTalentStatDamage", 2, ("T_X", "dex", 6, 30), (1.0, 2.0, 3.0, 5.0, 6.0, 1.5, 4.0, 5.5), 201),
+        ]
+        targets = (4.0, 6.0, 9.0, 14.0, 17.0, 5.0, 11.5, 16.0)
+        resolution = self._resolve(calls, targets)
+        self.assertTrue(resolution.verified, resolution)
+        self.assertEqual(resolution.calls_used, 2)
+        self.assertIn("{{ctstd|Str|6|30}}", resolution.expression)
+        self.assertIn("{{ctstd|Dex|6|30}}", resolution.expression)
+        self.assertIn("+", resolution.expression)
+        slot, row = self._row(calls, targets)
+        contexts = self._contexts()
+        for context_id, target in zip(self.CONTEXTS, targets):
+            actual = self._eval_fragment(
+                resolution.expression, row, contexts[context_id], context_id
+            )
+            self.assertAlmostEqual(actual, target, places=9)
+
+    def test_affine_scale_is_emitted(self):
+        calls = [
+            ("combatTalentScale", 1, ("T_X", 1, 2.5), (0.5, 1.0, 1.5, 2.0, 2.5, 0.75, 1.75, 2.25), 202),
+        ]
+        targets = tuple(100.0 + 70.0 * value for value in (0.5, 1.0, 1.5, 2.0, 2.5, 0.75, 1.75, 2.25))
+        resolution = self._resolve(calls, targets)
+        self.assertTrue(resolution.verified, resolution)
+        self.assertEqual(resolution.depth, 2)
+        self.assertEqual(resolution.expression, "70 * {{cts|1|2.5}} + 100")
+        slot, row = self._row(calls, targets)
+        contexts = self._contexts()
+        for context_id, target in zip(self.CONTEXTS, targets):
+            self.assertAlmostEqual(
+                self._eval_fragment(resolution.expression, row, contexts[context_id], context_id),
+                target,
+                places=9,
+            )
+
+    def test_stat_multiplier_is_emitted(self):
+        calls = [
+            ("combatTalentLimit", 1, ("T_X", 10, 2, 5), (1.0, 2.0, 3.0, 4.0, 5.0, 1.5, 3.5, 4.5), 210),
+        ]
+        cun = (20.0, 35.0, 50.0, 65.0, 80.0, 28.0, 58.0, 95.0)
+        values = (1.0, 2.0, 3.0, 4.0, 5.0, 1.5, 3.5, 4.5)
+        targets = tuple(cun[index] * value for index, value in enumerate(values))
+        resolution = self._resolve(calls, targets)
+        self.assertTrue(resolution.verified, resolution)
+        self.assertIn("Cun", resolution.expression)
+        self.assertIn("{{ctl|10|2|5}}", resolution.expression)
+        slot, row = self._row(calls, targets)
+        contexts = self._contexts()
+        for context_id, target in zip(self.CONTEXTS, targets):
+            self.assertAlmostEqual(
+                self._eval_fragment(resolution.expression, row, contexts[context_id], context_id),
+                target,
+                places=9,
+            )
+
+    def test_three_recorded_calls_are_out_of_budget(self):
+        calls = [
+            ("combatTalentStatDamage", 1, ("T_X", "str", 6, 30), (1.0, 2.0, 3.0, 4.0, 5.0, 1.5, 3.5, 4.5), 200),
+            ("combatTalentStatDamage", 2, ("T_X", "dex", 6, 30), (10.0, 25.0, 40.0, 70.0, 85.0, 15.0, 55.0, 90.0), 201),
+            ("combatTalentStatDamage", 3, ("T_X", "cun", 6, 30), (100.0, 150.0, 260.0, 410.0, 500.0, 120.0, 330.0, 470.0), 202),
+        ]
+        targets = (111.0, 177.0, 303.0, 484.0, 590.0, 136.5, 388.5, 564.5)
+        resolution = self._resolve(calls, targets)
+        self.assertFalse(resolution.verified)
+        self.assertEqual(resolution.reason, expr.REASON_OUT_OF_BUDGET, resolution.detail)
+        slot, row = self._row(calls, targets)
+        rendered = wiki.render_slot("T_X", slot)
+        result = wiki.verify_expression("T_X", rendered, slot, row, self._contexts())
+        self.assertEqual(result["status"], "no_annotation")
+        self.assertIsNone(result["fragment"])
+        self.assertEqual(result["reason"], expr.REASON_OUT_OF_BUDGET)
+
+    def test_depth_above_two_is_rejected(self):
+        nested = (
+            "floor",
+            ("mul", [("num", expr.Fraction(2)), ("add", [("call", ("f", None, 1, 0), "f", ()), ("call", ("g", None, 2, 0), "g", ())])]),
+        )
+        self.assertEqual(expr._node_depth(nested), 3)
+        calls = [
+            ("combatTalentScale", 1, ("T_X", 1, 2.5), (0.5, 1.0, 1.5, 2.0, 2.5, 0.75, 1.75, 2.25), 202),
+        ]
+        # floor(2.5 * c) needs a floor over a product (depth 3); no bounded
+        # shape fits and no linear widening recovers it either.
+        import math
+
+        values = (0.5, 1.0, 1.5, 2.0, 2.5, 0.75, 1.75, 2.25)
+        targets = tuple(float(math.floor(2.5 * value)) for value in values)
+        resolution = self._resolve(calls, targets)
+        self.assertFalse(resolution.verified)
+        self.assertEqual(resolution.reason, expr.REASON_UNVERIFIED)
+
+    def test_conditional_is_rejected_precisely(self):
+        calls = [
+            ("combatTalentScale", 1, ("T_X", 2, 10), (0.5, 1.5, 3.0, 6.0, 8.0, 0.25, 4.0, 2.0), 220),
+        ]
+        values = (0.5, 1.5, 3.0, 6.0, 8.0, 0.25, 4.0, 2.0)
+        targets = tuple(min(10.0, 5.0 + 2.0 * value) for value in values)
+        resolution = self._resolve(calls, targets)
+        self.assertFalse(resolution.verified)
+        self.assertEqual(resolution.reason, expr.REASON_UNVERIFIED)
+
+    def test_missing_call_is_reported(self):
+        slot = {
+            "slot_id": "T_X:0",
+            "kind": "numeric",
+            "status": "sampled",
+            "reason_code": "no_transform_fit",
+            "arg_values": {context_id: 3.0 for context_id in self.CONTEXTS},
+        }
+        row = {
+            "talent_id": "T_X",
+            "calls": {context_id: [] for context_id in self.CONTEXTS},
+            "slots": [slot],
+        }
+        resolution = expr.resolve(slot, row, self._contexts(), render_call=self._render_call)
+        self.assertFalse(resolution.verified)
+        self.assertEqual(resolution.reason, expr.REASON_NO_CALL)
+
+    def test_context_only_value_never_credits_a_call(self):
+        calls = [
+            ("combatTalentScale", 1, ("T_X", 1, 2.5), (0.5, 1.0, 1.5, 2.0, 2.5, 0.75, 1.75, 2.25), 202),
+        ]
+        # Two times Strength explains the value; the call is unrelated noise.
+        targets = (20.0, 40.0, 60.0, 90.0, 110.0, 30.0, 76.0, 120.0)
+        resolution = self._resolve(calls, targets)
+        self.assertFalse(resolution.verified)
+        self.assertEqual(resolution.reason, expr.REASON_NO_CALL)
+
+    def test_emitted_fragment_round_trips_through_wiki(self):
+        calls = [
+            ("combatTalentStatDamage", 1, ("T_X", "str", 6, 30), (3.0, 4.0, 6.0, 9.0, 11.0, 3.5, 7.5, 10.5), 200),
+            ("combatTalentStatDamage", 2, ("T_X", "dex", 6, 30), (1.0, 2.0, 3.0, 5.0, 6.0, 1.5, 4.0, 5.5), 201),
+        ]
+        targets = (4.0, 6.0, 9.0, 14.0, 17.0, 5.0, 11.5, 16.0)
+        slot, row = self._row(calls, targets)
+        rendered = wiki.render_slot("T_X", slot)
+        self.assertEqual(rendered["status"], "no_annotation")
+        result = wiki.verify_expression("T_X", rendered, slot, row, self._contexts())
+        self.assertEqual(result["status"], "ok")
+        self.assertEqual(result["evidence"]["expression_checked"], len(self.CONTEXTS))
+        self.assertEqual(result["evidence"]["expression_depth"], 1)
+        self.assertNotIn("reason", result)
+        for context_id, target in zip(self.CONTEXTS, targets):
+            self.assertAlmostEqual(
+                self._eval_fragment(result["fragment"], row, self._contexts()[context_id], context_id),
+                target,
+                places=9,
+            )
 
 
 if __name__ == "__main__":
