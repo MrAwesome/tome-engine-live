@@ -198,6 +198,54 @@ byte-identical output for descriptions that are not deterministic.
 `getStrikingStyle` is inert in this harness because `isTalentActive` is
 hardcoded false. Do not use it as the composite Phase 0 example.
 
+### Slot identity and verification
+
+- 2026-12-02: slot identity is ordinal and rotates between runs when format
+  ordering / format-selection changes (and targeted ref contexts) move the
+  ordinals; call ordering alone does not move it. Compare runs and taxonomy
+  rows by fingerprint `(talent_id, call.fn, call.source, call.line,
+  arg_values)`, never by `slot_id` alone
+  (`backend/talent_scaling/record.py:1600-1612` builds `slot_id` from the
+  sorted `(format_ordinal, arg_index)` entries; `backend/talent_scaling/export.py`
+  keys fragments by that ordinal).
+- 2026-12-02: verify the emitted fragment text, not just the source call,
+  against the slot's full recorded context grid; a candidate that does not
+  re-verify is rejected rather than emitted
+  (`backend/talent_scaling/expr.py:resolve`,
+  `backend/talent_scaling/xexpr.py:resolve` and `verify_slot`).
+- 2026-12-02: helper and source scanning fails closed: an unknown source or
+  line, or an external helper such as `getHateMultiplier`, yields no annotation,
+  never a baked constant (`backend/talent_scaling/expr.py:_external_helper`
+  and `_helper_guard`, `backend/talent_scaling/xexpr.py:resolve`).
+
+### Probe coverage
+
+- 2026-12-02: the probe can miss a call entirely for some slots when the branch,
+  template, or format path is not exercised, so the extractor must report "no
+  recorded call" instead of inferring one, and unresolved slots stay sampled
+  (`backend/talent_scaling/probe.py:LuaProbe.extract`,
+  `backend/talent_scaling/lua/probe.lua:handle_extract`,
+  `backend/talent_scaling/record.py:classify_slots`). Unresolved `slots.json`
+  slots usually have `call == null`, since `call` stores only the chosen call
+  for an emitted fragment; phase-0 recordings show only 5 final unresolved
+  slots with no call at all, while the handover's `17` counts phase-1 taxonomy
+  survivors with no call (`/tmp/opencode/next-phase-2/sampled.md`,
+  `/tmp/opencode/next-phase-2/ledger.md`, read-only artifacts).
+
+## Compatibility phase results
+
+- 2026-12-02: phase 1 finished at 284/334 complete fragments across 61/92
+  talents, 0 unsupported, 1 `needs_manual`, 49 sampled, and 197/284
+  page-exact (`/tmp/opencode/sample-v1/scorecard.md`); the benchmark input is
+  the 92-talent `backend/talent_scaling/fixtures/sample-v1.json`; the phase-1
+  cards are done, so do not redo them
+  (`/tmp/opencode/next-phase-handover.md`, `/tmp/opencode/next-phase-2/ledger.md`).
+- 2026-12-02: unresolved reason codes are not a fixed list; `wiki.py` hardcodes
+  the old unsupported message, so a new precise reason surfaces as
+  `sampled`/`no_annotation` rather than its own bucket
+  (`backend/talent_scaling/wiki.py:575`,
+  `backend/talent_scaling/scorecard.py:_slot_bucket`).
+
 ## Open questions
 
 Open as of 2026-12-02. The 2026-12-02 review answered the previous list; those
@@ -218,6 +266,16 @@ answers are recorded in the decision log. What remains:
    page-level decision has been made. The three known conditional slots
    (`T_ARMOUR_TRAINING` twice, `T_TRAINED_REACTIONS`) already carry structured
    conditions and are emitted with notes rather than in the sentence.
+
+### Phase 2 open questions (2026-12-02)
+
+- Whether to widen the expression grammar (depth, an extra call, or
+  context-only formulas) is a grammar/annotation-policy decision awaiting
+  explicit user go-ahead after the completed recon; do not start it without an
+  answer (`/tmp/opencode/next-phase-2/sampled.md`,
+  `/tmp/opencode/next-phase-2/ledger.md`).
+- Page parity, specifically the `|PM` label and `--fold-scale`, needs explicit
+  go-ahead before work starts.
 
 ## Decision log
 
