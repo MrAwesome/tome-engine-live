@@ -169,19 +169,26 @@ def _cts(params: Sequence[Any]) -> tuple[list[str], list[str]]:
 
 
 def _ctl(params: Sequence[Any]) -> tuple[list[str], list[str]]:
-    """``combatTalentLimit(t, limit, low, high, raw, mastery)``."""
+    """``combatTalentLimit(t, limit, low, high, raw, mastery)``.
+
+    The mastery override goes in a fifth parameter (``Template:Ctl`` extension
+    agreed 2026-12-02; the wiki edit is queued for the mass edit).  ``raw``
+    keeps its position, so a mastery without ``raw`` leaves a blank fourth
+    parameter.
+    """
     limit = _num(params[0]) if len(params) > 0 else ""
     low = _num(params[1]) if len(params) > 1 else ""
     high = _num(params[2]) if len(params) > 2 else ""
     raw = bool(params[3]) if len(params) > 3 and params[3] else False
     mastery = None if len(params) <= 4 or _is_nil(params[4]) else params[4]
     out = [limit, low, high]
-    manual: list[str] = []
     if raw:
         out.append("raw")
-    if mastery not in (None, 1, 1.0) and not _is_nil(mastery):
-        manual.append("mastery")
-    return out, manual
+    if mastery is not None and mastery not in (1, 1.0):
+        if not raw:
+            out.append("")
+        out.append(_num(mastery))
+    return out, []
 
 
 def _cs_like(params: Sequence[Any], name: str) -> tuple[list[str], list[str]]:
@@ -218,11 +225,8 @@ def _render_args(
         out, manual = _cts(params)
         return out, manual, None
     if name == "ctl":
-        out, manual = _ctl(params)
-        reason = (
-            "mastery override is not expressible by the template" if manual else None
-        )
-        return out, manual, reason
+        out, _ = _ctl(params)
+        return out, [], None
     if name == "cs":
         return _cs_like(params, "cs")
     if name == "cl":

@@ -39,7 +39,7 @@ Parameters are positional, pipe-separated, and `self`/`t` are not passed.
 | `{{csl}}` | `combatStatLimit` (:1631) | `stat, limit, low, high` | `6–15` + `cSL:30,Wil` |
 | `{{css}}` | `combatStatScale` (:1574) | `stat, low, high, power, add, shift` | `0–2.25` + `cSS:Cun` |
 | `{{ctid}}` | `combatTalentIntervalDamage` (:2177) | `stat, min, max, stat_weight` | `10–50` + `cTID:0.5Dex` |
-| `{{ctl}}` | `combatTalentLimit` (:1606) | `limit, low, high, raw`; pending 5th `mastery` | `2–5` + `cTL:10` |
+| `{{ctl}}` | `combatTalentLimit` (:1606) | `limit, low, high, raw, mastery` | `2–5` + `cTL:10` (+ `,1.1` with mastery) |
 | `{{ctmd}}` | `combatTalentMindDamage` (:2152) | `base, max` | `[10]300` + `cTMD` |
 | `{{ctpd}}` | `combatTalentPhysicalDamage` | `base, max` | `[5]36` + `cTPD` |
 | `{{cts}}` | `combatTalentScale` (:1544) | `low, high, power, add, shift, raw` | `4–15` + `cTS:0.75P` |
@@ -53,14 +53,16 @@ parameter in subscripts: `[base]max`.
 
 ## Parameter details that are easy to get wrong
 
-- **`ctl` is `limit, low, high`.** The limit comes first, not last:
-  `combatTalentLimit(t, 10, 2, 5)` → `{{ctl|10|2|5}}`. The optional `raw` is
-  parameter 4. `combatTalentLimit` also takes a mastery override as its sixth
-  argument; the template has no parameter for it yet. A pending extension
-  (`{{ctl|limit|low|high|mastery}}`, agreed 2026-12-02) is assumed for planning
-  but not shipped, so those slots remain `needs_manual`. `combatTalentLimit` also takes a mastery override as its sixth
-  Lua argument; the template does not support it, and the wiki says to describe
-  it as separate text.
+- **`ctl` is `limit, low, high`, then `raw`, then `mastery`.** The limit comes
+  first, not last: `combatTalentLimit(t, 10, 2, 5)` → `{{ctl|10|2|5}}`. The
+  optional `raw` is parameter 4. The mastery override is parameter 5;
+  `raw` keeps its position, so a mastery without `raw` leaves a blank fourth
+  parameter: `combatTalentLimit(t, 10, 3, 7, false, 1.1)` →
+  `{{ctl|10|3|7||1.1}}`, and with `raw` →
+  `{{ctl|10|3|7|raw|1.1}}`. A mastery of exactly `1.0` is omitted. The
+  `Template:Ctl` change is queued for the wiki mass edit (see below); until it
+  lands the fifth parameter is ignored by the wiki, so do not publish these
+  fragments yet.
 - **`cts` power is annotated automatically.** Parameter 3 is the number
   `0.75` or the word `log`; the template appends `P` only when the value is
   numeric. Do not type `0.75P` yourself.
@@ -159,6 +161,24 @@ the extractor records `floor`/`ceil` in the slot data (useful for review) but
 the rendered fragment uses the unrounded parameters, matching every page
 checked. If a reporter wants to surface the discrepancy, it belongs in the
 notes column, not in the sentence.
+
+## Queued wiki changes
+
+Changes that must land on the wiki before the fragments using them are
+published. Batch these with the mass edit; nothing here is applied by the
+extractor.
+
+1. **`Template:Ctl` — fifth positional parameter (mastery).** Append the
+   parameter to the superscript after the existing `raw` branch, comma
+   separated. `{{ctl|10|3|7||1.1}}` should render `2–5` with `cTL:10,1.1`;
+   `{{ctl|10|3|7|raw|1.1}}` should render `cTL:10,raw,1.1`. Reason: the engine's
+   `combatTalentLimit` mastery override changes the value and was previously
+   described in prose only. Until this lands, the extra parameter is inert and
+   the mastery is silently dropped.
+
+No other template change is queued. The `|PM` label for
+`combatTalentSpellDamage` already exists; it is a renderer gap, not a template
+gap.
 
 ## Slot placeholders
 

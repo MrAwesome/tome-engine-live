@@ -2505,6 +2505,29 @@ class WikiProjectionTests(unittest.TestCase):
             "{{ctl|10|2|5}}",
         )
 
+    def test_limit_mastery_override_uses_fifth_parameter(self):
+        rendered = self.render(
+            "combatTalentLimit", "identity", ["T_X", 10, 3, 7, False, 1.1]
+        )
+        self.assertEqual(rendered["status"], "ok")
+        self.assertEqual(rendered["fragment"], "{{ctl|10|3|7||1.1}}")
+
+    def test_limit_mastery_with_raw_keeps_raw_position(self):
+        self.assertEqual(
+            self.render(
+                "combatTalentLimit", "identity", ["T_X", 10, 3, 7, True, 1.1]
+            )["fragment"],
+            "{{ctl|10|3|7|raw|1.1}}",
+        )
+
+    def test_limit_neutral_mastery_is_omitted(self):
+        self.assertEqual(
+            self.render(
+                "combatTalentLimit", "identity", ["T_X", 10, 3, 7, False, 1.0]
+            )["fragment"],
+            "{{ctl|10|3|7}}",
+        )
+
     def test_unit_factor_folds_into_weapon_damage(self):
         # The percent sign stays in the sentence; the engine format prints it.
         self.assertEqual(

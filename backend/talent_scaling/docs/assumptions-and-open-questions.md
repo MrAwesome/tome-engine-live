@@ -223,16 +223,17 @@ answers are recorded in the decision log. What remains:
 
 ### 2026-12-02
 
-TODO (agreed, not shipped): extend `{{ctl}}` with a mastery parameter.
-`combatTalentLimit` takes a sixth argument, the mastery override, and the
-current template has nowhere to put it, so Gnaw-style slots stay
-`needs_manual`. The agreed extension is `{{ctl|limit|low|high|mastery}}`
-(optionally `|raw|mastery`). Until `Template:Ctl` on the wiki accepts it, the
-renderer must not emit the fifth parameter into pages; the export should keep
-the `needs_manual` flag and the mastery value in the slot record. When the
-extension lands, emit the parameter and treat the slot as complete, and update
-`docs/wiki-templates.md` and this entry. Treat the syntax as available for
-planning and scorecard estimates in the meantime.
+Wiki template extension: `{{ctl}}` mastery parameter (code shipped, wiki edit
+queued). `combatTalentLimit` takes a sixth argument, the mastery override, and
+the original template had nowhere to put it, so Gnaw-style slots stayed
+`needs_manual`. The agreed syntax is `{{ctl|limit|low|high|raw|mastery}}`: the
+mastery is the fifth parameter and `raw` keeps its position, so a mastery
+without `raw` leaves a blank fourth parameter
+(`{{ctl|10|3|7||1.1}}`). The exporter emits it now; the `Template:Ctl` change
+is queued for the wiki mass edit and specified in `docs/wiki-templates.md`.
+Until that edit lands the fifth parameter is inert on the wiki (MediaWiki drops
+unknown parameters), so do not publish these fragments before the template
+change.
 
 Scope and sources:
 
