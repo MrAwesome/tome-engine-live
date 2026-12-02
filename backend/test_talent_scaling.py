@@ -588,6 +588,252 @@ class SlotCorrelationTests(unittest.TestCase):
         self.assertEqual(slots[0]["status"], "sampled")
         self.assertEqual(slots[0]["reason_code"], "transform_unsupported")
 
+    def test_first_discovery_context_is_the_format_baseline(self):
+        # Unit fixtures and partial runs do not have to name their first
+        # context "baseline": the canonical baseline is context_ids[0], so its
+        # recorded ordinal places the slot in the description.
+        def event(ordinal, value):
+            return {
+                "ordinal": ordinal,
+                "format": "value %d",
+                "argc": 1,
+                "args": [value],
+                "spans": [_span(str(int(value)))],
+                "caller": {"source": "@talent.lua", "line": 1},
+            }
+
+        def context(context_id, ordinal, value):
+            return {
+                "context_id": context_id,
+                "record": {
+                    "ok": True,
+                    "talent": {"description": context_id},
+                    "events": {
+                        "calls": [_call("combatTalentScale", 1, value)],
+                        "formats": [event(ordinal, value)],
+                        "observations": [],
+                    },
+                },
+                "plain": {"ok": True, "talent": {"description": context_id}},
+            }
+
+        slots = record.classify_slots(
+            "T_X", [context("ctx-a", 3, 5.0), context("ctx-b", 1, 8.0)]
+        )
+        self.assertEqual(len(slots), 1)
+        self.assertEqual(slots[0]["format_ordinal"], 3)
+
+    def test_same_template_from_a_ref_talent_keeps_its_own_slot(self):
+        # A targeted ref context can render another talent's info.  Its caller
+        # source/line must keep that identical template out of this talent's
+        # slot even though the format string and occurrence match.
+        def event(value, source, line):
+            return {
+                "ordinal": 1,
+                "format": "value %d",
+                "argc": 1,
+                "args": [value],
+                "spans": [_span(str(int(value)))],
+                "caller": {"source": source, "line": line},
+            }
+
+        def context(context_id, value, source, line):
+            return {
+                "context_id": context_id,
+                "record": {
+                    "ok": True,
+                    "talent": {"description": context_id},
+                    "events": {
+                        "calls": [],
+                        "formats": [event(value, source, line)],
+                        "observations": [],
+                    },
+                },
+                "plain": {"ok": True, "talent": {"description": context_id}},
+            }
+
+        slots = record.classify_slots(
+            "T_X",
+            [
+                context("a", 1.0, "@data/talents/this.lua", 10),
+                context("T_X:ref-T_OTHER-5", 2.0, "@data/talents/other.lua", 20),
+            ],
+        )
+        self.assertEqual(len(slots), 2)
+        by_context = {tuple(slot["context_ids"]): slot for slot in slots}
+        self.assertEqual(by_context[("a",)]["arg_values"], {"a": 1.0})
+        self.assertEqual(
+            by_context[("T_X:ref-T_OTHER-5",)]["arg_values"],
+            {"T_X:ref-T_OTHER-5": 2.0},
+        )
+
+    def test_ref_only_identical_templates_collapse_without_a_baseline(self):
+        # Two ref-only contexts record the same format string and caller with
+        # no baseline entry.  That is one empty ref-only slot, not two: grouping
+        # by template identity is what collapses the old ordinal-shifted
+        # duplicate.  A different value-bearing template stays its own slot.
+        def event(ordinal, template, value):
+            return {
+                "ordinal": ordinal,
+                "format": template,
+                "argc": 1,
+                "args": [value],
+                "spans": [_span(str(int(value)))],
+                "caller": {"source": "@1.7.6/engine/interface/ActorTalents.lua", "line": 85},
+            }
+
+        def context(context_id, range_value, value_value):
+            formats = []
+            if range_value is not None:
+                formats.append(event(1, " (range %d in an unlit grid)", range_value))
+            formats.append(event(len(formats) + 1, "value %d", value_value))
+            return {
+                "context_id": context_id,
+                "record": {
+                    "ok": True,
+                    "talent": {"description": context_id},
+                    "events": {
+                        "calls": [],
+                        "formats": formats,
+                        "observations": [],
+                    },
+                },
+                "plain": {"ok": True, "talent": {"description": context_id}},
+            }
+
+        low = "T_X:ref-T_OTHER-0"
+        high = "T_X:ref-T_OTHER-5"
+        slots = record.classify_slots(
+            "T_X",
+            [
+                context("a", None, 7.0),
+                context(low, 3.0, 10.0),
+                context(high, 5.0, 20.0),
+            ],
+        )
+        self.assertEqual(len(slots), 2)
+        by_template = {slot["format"]: slot for slot in slots}
+        range_slot = by_template[" (range %d in an unlit grid)"]
+        self.assertEqual(range_slot["context_ids"], [low, high])
+        self.assertEqual(range_slot["arg_values"], {low: 3.0, high: 5.0})
+        self.assertEqual(range_slot["format_ordinal"], 0)
+        value_slot = by_template["value %d"]
+        self.assertEqual(value_slot["context_ids"], ["a", low, high])
+        self.assertEqual(value_slot["arg_values"], {"a": 7.0, low: 10.0, high: 20.0})
+
+    def test_subunit_factors_recompute_the_displayed_grid(self):
+        # Fixed T_EYAL_S_WRATH numbers.  The drain call result is exactly twice
+        # or four times the recorded argument, and %d truncates the scaled
+        # value to the recorded token.  A second call only has an inexact
+        # measured ratio, so the exact half/quarter is the unique explanation.
+        cases = {
+            "scale:1/2": (24.109539100299088, 6.027384775074772),
+            "scale:1/4": (48.219078200598176, 12.054769550149544),
+        }
+        for transform, (first_result, second_result) in cases.items():
+            factor = record.scale_factor(transform)
+            self.assertIsNotNone(factor)
+            with self.subTest(transform=transform):
+                def context(context_id, result):
+                    arg = result * factor
+                    event = {
+                        "ordinal": 1,
+                        "format": "drain %d",
+                        "argc": 1,
+                        "args": [arg],
+                        "spans": [
+                            {
+                                "kind": "numeric",
+                                "unique": True,
+                                "reason": None,
+                                "token": str(int(arg)),
+                                "directive": "%d",
+                                "conversion": "d",
+                            }
+                        ],
+                        "caller": {"source": "@data/talents/gifts/eyals-fury.lua", "line": 224},
+                    }
+                    return {
+                        "context_id": context_id,
+                        "record": {
+                            "ok": True,
+                            "talent": {"description": context_id},
+                            "events": {
+                                "calls": [
+                                    _call("combatTalentMindDamage", 2, result),
+                                    _call("combatTalentMindDamage", 3, result * 1.37),
+                                ],
+                                "formats": [event],
+                                "observations": [],
+                            },
+                        },
+                        "plain": {"ok": True, "talent": {"description": context_id}},
+                    }
+
+                slots = record.classify_slots(
+                    "T_X", [context("a", first_result), context("b", second_result)]
+                )
+                self.assertEqual(len(slots), 1)
+                self.assertEqual(slots[0]["status"], "correlated")
+                self.assertEqual(
+                    slots[0]["call"],
+                    {"fn": "combatTalentMindDamage", "ordinal": 2, "kind": "primitive"},
+                )
+                self.assertEqual(slots[0]["transform"], [transform])
+                self.assertEqual(
+                    slots[0]["arg_values"],
+                    {"a": first_result * factor, "b": second_result * factor},
+                )
+
+    def test_close_but_inexact_subunit_ratio_is_rejected(self):
+        # The measured ratio is within the correlation tolerance of 1/2, and
+        # %d truncation would hide the difference in the token.  The exact
+        # product check must still refuse to name the engine's half step.
+        factor = 0.5
+
+        def context(context_id, result, offset):
+            arg = result * factor + offset
+            event = {
+                "ordinal": 1,
+                "format": "drain %d",
+                "argc": 1,
+                "args": [arg],
+                "spans": [
+                    {
+                        "kind": "numeric",
+                        "unique": True,
+                        "reason": None,
+                        "token": str(int(arg)),
+                        "directive": "%d",
+                        "conversion": "d",
+                    }
+                ],
+                "caller": {"source": "@data/talents/gifts/eyals-fury.lua", "line": 224},
+            }
+            return {
+                "context_id": context_id,
+                "record": {
+                    "ok": True,
+                    "talent": {"description": context_id},
+                    "events": {
+                        "calls": [
+                            _call("combatTalentMindDamage", 2, result),
+                            _call("combatTalentMindDamage", 3, result * 1.37),
+                        ],
+                        "formats": [event],
+                        "observations": [],
+                    },
+                },
+                "plain": {"ok": True, "talent": {"description": context_id}},
+            }
+
+        slots = record.classify_slots(
+            "T_X", [context("a", 24.109539100299088, 1e-10), context("b", 6.027384775074772, 0.0)]
+        )
+        self.assertEqual(len(slots), 1)
+        self.assertEqual(slots[0]["status"], "sampled")
+        self.assertNotIn("scale:1/2", slots[0]["transform"] or [])
+
     def test_exact_format_args_are_emitted_at_full_precision(self):
         # The recorder keeps a %.17g spelling because plain JSON numbers round
         # boundary values.  arg_values must carry the exact number, not the
@@ -1193,6 +1439,28 @@ class SurplusArgumentTests(unittest.TestCase):
         self.assertEqual(len(slots), 2)
         self.assertEqual([slot["arg_index"] for slot in slots], [1, 2])
         self.assertEqual([slot["display"]["spec"] for slot in slots], ["%d%%", "%d"])
+
+    def test_layout_mismatch_token_must_recompute_from_arg(self):
+        # The downgraded span is only usable when its token is exactly
+        # format(recorded_arg, directive).  A wrong token is rejected even when
+        # the caller passes an empty display-mismatch map, so the check is an
+        # independent recomputation rather than a derived summary.
+        entry = {
+            "context_id": "a",
+            "arg_value": 5.2,
+            "format": {"format": "value %d surplus %d", "args": [5.2, 99.0, 7.0]},
+            "span": {
+                "kind": "numeric",
+                "unique": False,
+                "reason": "span_layout_mismatch",
+                "token": "9",
+                "directive": "%d",
+            },
+        }
+        display = {"mismatches": {}, "specs": {"a": "%d"}}
+        self.assertFalse(record._span_identity_trusted(entry, display))
+        entry["span"]["token"] = "5"
+        self.assertTrue(record._span_identity_trusted(entry, display))
 
     def test_display_spec_keeps_trailing_literal_percent(self):
         contexts = [

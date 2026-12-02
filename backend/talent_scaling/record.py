@@ -892,23 +892,41 @@ def _exact_arg_value(format_event: Mapping[str, Any], index: int, arg_value: Any
 
 def _format_slot_entries(
     context_maps: Sequence[Mapping[str, Any]],
-) -> dict[tuple[str, int, int], list[dict[str, Any]]]:
-    """Group format slots by template identity, not by recorder ordinal.
+) -> dict[tuple[str, int, str, int, int], list[dict[str, Any]]]:
+    """Group format slots by template and recording site, not recorder ordinal.
 
     The recorder numbers format events in render order.  A targeted ``ref``
     context can render another talent's info first, shifting every ordinal in
     that context; grouping by ordinal would then splice two different sentences
     into one slot.  A format string plus its occurrence index among identical
-    strings in the same context is stable across that shift and still keeps two
-    distinct uses of the same template apart.
+    strings from the same caller is stable across that shift and still keeps two
+    distinct uses of the same template apart.  The caller source/line is part of
+    the key because a ref context can also record another talent's identical
+    template: without that identity the foreign values would join this slot.
     """
-    entries: dict[tuple[str, int, int], list[dict[str, Any]]] = {}
+    entries: dict[tuple[str, int, str, int, int], list[dict[str, Any]]] = {}
     for context in context_maps:
-        occurrences: dict[str, int] = {}
+        occurrences: dict[tuple[str, str, int], int] = {}
         for format_event in context["formats"]:
             template = str(format_event.get("format") or "")
-            occurrence = occurrences.get(template, 0)
-            occurrences[template] = occurrence + 1
+            caller = format_event.get("caller") or {}
+            caller_source = str(caller.get("source") or "")
+            try:
+                caller_line = int(caller.get("line") or 0)
+            except (TypeError, ValueError):
+                caller_line = 0
+            # A targeted ``ref`` context can execute another talent's info and
+            # record its identical format string in this talent's event stream.
+            # The caller file/line identifies the recording site; using it in
+            # both the occurrence counter and the key keeps that output in its
+            # own slot instead of merging it into this talent's values.  The
+            # real phase-0 artifact records the optional stealth range fragment
+            # (``" (range %d in an unlit grid)"``, built at
+            # ``data/talents/cunning/stealth.lua:144``) with caller
+            # ``engine/interface/ActorTalents.lua:85``, the ``t.info`` closure
+            # that newline-normalizes talent info.
+            occurrence = occurrences.get((template, caller_source, caller_line), 0)
+            occurrences[(template, caller_source, caller_line)] = occurrence + 1
             format_ordinal = int(format_event.get("ordinal", 0))
             args = format_event.get("args") or []
             spans = format_event.get("spans") or []
@@ -922,7 +940,7 @@ def _format_slot_entries(
                     span = spans[index - 1]
                 except (IndexError, TypeError):
                     span = None
-                key = (template, occurrence, index)
+                key = (template, occurrence, caller_source, caller_line, index)
                 entries.setdefault(key, []).append(
                     {
                         "context_id": context["context_id"],
@@ -938,15 +956,22 @@ def _format_slot_entries(
     return entries
 
 
-def _slot_format_ordinal(entries: Sequence[Mapping[str, Any]]) -> int:
-    """Return the ordinal the baseline description uses for this template.
+def _slot_format_ordinal(
+    entries: Sequence[Mapping[str, Any]], baseline_context_id: str | None
+) -> int:
+    """Return the ordinal the canonical baseline description uses for this slot.
 
-    A slot that no baseline format produces cannot be placed in the baseline
-    description; ``0`` is not a recorded ordinal, so the exporter will not
-    splice it into a sentence.
+    The first discovery context (``context_ids[0]``) is the canonical baseline;
+    it need not be named ``"baseline"`` in unit fixtures or a partial run.  A
+    slot that the baseline does not format cannot be placed in its description;
+    ``0`` is not a recorded ordinal, so the exporter will not splice it into a
+    sentence.  Fall back to ``0`` only when the slot has no entry for that
+    context, never when a different context happens to be numbered first.
     """
+    if baseline_context_id is None:
+        return 0
     for entry in entries:
-        if str(entry.get("context_id")) == "baseline":
+        if str(entry.get("context_id")) == baseline_context_id:
             return int(entry.get("format_ordinal") or 0)
     return 0
 
@@ -1404,16 +1429,17 @@ def _observation_rows(
 
 
 def _span_identity_trusted(entry: Mapping[str, Any], display: Mapping[str, Any]) -> bool:
-    """True when the slot's identity and content are trustworthy.
+    """True when the slot's identity and content are independently verified.
 
     A unique sentinel is the primary evidence.  ``format_record.probe`` also
     reconstructs the all-sentinel render by replacing every numeric argument,
     but it walks surplus arguments that ``tformat`` ignores; those have no
     directive, so the reconstruction always fails and every located span is
     downgraded to ``span_layout_mismatch``.  In that case the slot is still
-    identified by (format template, occurrence, argument index) and its token
-    is independently verified against ``format(arg, spec)``, so the recorded
-    content, not the sentinel's first match, is what correlates the slot.
+    identified by (template, occurrence, caller, argument index) and its token
+    is verified by recomputing ``format(recorded_arg, directive)`` and requiring
+    exact string equality.  The display mismatch map is checked as well, but it
+    is not the proof: verification must not depend on a derived summary.
     """
     span = entry.get("span") or {}
     if span.get("unique"):
@@ -1427,9 +1453,78 @@ def _span_identity_trusted(entry: Mapping[str, Any], display: Mapping[str, Any])
     if not any(_is_number(value) for value in surplus):
         return False
     token = span.get("token")
-    if not isinstance(token, str) or not token or not span.get("directive"):
+    directive = span.get("directive")
+    if not isinstance(token, str) or not token:
+        return False
+    if not isinstance(directive, str) or not directive:
+        # Older events may omit the span directive; recover the directive
+        # portion of the display spec recorded for this context.
+        spec = (display.get("specs") or {}).get(str(entry.get("context_id")))
+        directive = _format_directive(spec if isinstance(spec, str) else None)
+    if not isinstance(directive, str) or not directive:
+        return False
+    expected = lua_format(directive, entry.get("arg_value"))
+    if expected is None or expected != token:
         return False
     return str(entry.get("context_id")) not in (display.get("mismatches") or {})
+
+
+def _subunit_factor_verified(
+    entries: Sequence[Mapping[str, Any]],
+    fn: str,
+    ordinal: int,
+    factor: float,
+    display: Mapping[str, Any],
+) -> bool:
+    """Independently verify ``call_result * factor`` against the displayed grid.
+
+    A constant measured ratio only says the argument is proportional to the
+    call result; it does not prove that the engine multiplied by exactly one
+    half or one quarter.  For every recorded context this recomputes the
+    product from the recorded call result, requires the exact power-of-two
+    product to equal the recorded argument, and then reproduces the displayed
+    token with the slot's own directive.  The directive carries the display
+    rounding policy (``%d`` truncates, ``%.1f`` rounds as LuaJIT does), so a
+    ratio that is merely close cannot borrow the engine's rounding to pass.
+    """
+    if not entries:
+        return False
+    for entry in entries:
+        call = next(
+            (
+                candidate
+                for candidate in entry.get("calls") or []
+                if str(candidate.get("fn")) == fn
+                and int(candidate.get("ordinal", 0)) == ordinal
+            ),
+            None,
+        )
+        if call is None:
+            return False
+        result = _call_result(call)
+        arg_value = entry.get("arg_value")
+        if not (_is_number(result) and _is_number(arg_value)):
+            return False
+        # A half/quarter is an exact binary scale, so this equality is not a
+        # tolerance test: a measured ratio that is merely close stays rejected.
+        scaled = float(result) * factor
+        if scaled != float(arg_value):
+            return False
+        context_id = str(entry.get("context_id"))
+        policy = (display.get("format_rounding") or {}).get(context_id)
+        if policy in (None, "unknown"):
+            return False
+        span = entry.get("span") or {}
+        token = span.get("token")
+        directive = span.get("directive")
+        if not isinstance(directive, str) or not directive:
+            spec = (display.get("specs") or {}).get(context_id)
+            directive = _format_directive(spec if isinstance(spec, str) else None)
+        if not isinstance(token, str) or not isinstance(directive, str) or not directive:
+            return False
+        if lua_format(directive, scaled) != token:
+            return False
+    return True
 
 
 def _numeric_slot(
@@ -1577,9 +1672,11 @@ def _numeric_slot(
         # When several calls have a constant ratio but exactly one is an
         # approved sub-unit step and the others are inexact measured decimals,
         # that call is the explanation; an exact competing ratio still blocks it.
+        # The approved step must also recompute to the displayed value on the
+        # full grid (see ``_subunit_factor_verified``).
         if not constant_offsets and len(ratio_keys) > 1:
             approved = [
-                (fn, ordinal, approved_subunit_transform(factor))
+                (fn, ordinal, approved_subunit_transform(factor), factor)
                 for fn, ordinal, factor in constant_ratios
                 if approved_subunit_transform(factor) is not None
             ]
@@ -1589,18 +1686,21 @@ def _numeric_slot(
                 if approved_subunit_transform(factor) is None and _exact_simple_ratio(factor)
             ]
             if len(approved) == 1 and not competing:
-                fn, ordinal, transform = approved[0]
-                return {
-                    **base,
-                    "status": "correlated",
-                    "reason_code": None,
-                    "reason_detail": None,
-                    "call": {"fn": fn, "ordinal": ordinal, "kind": "primitive"},
-                    "transform": [transform],
-                    "arg_transform": [transform],
-                    "transform_candidates": _candidate_rows({(fn, ordinal, transform)}, display)
-                    + _observation_rows(observation_common, display, evidence),
-                }
+                fn, ordinal, transform, factor = approved[0]
+                if _subunit_factor_verified(entries, fn, ordinal, factor, display):
+                    return {
+                        **base,
+                        "status": "correlated",
+                        "reason_code": None,
+                        "reason_detail": None,
+                        "call": {"fn": fn, "ordinal": ordinal, "kind": "primitive"},
+                        "transform": [transform],
+                        "arg_transform": [transform],
+                        "transform_candidates": _candidate_rows(
+                            {(fn, ordinal, transform)}, display
+                        )
+                        + _observation_rows(observation_common, display, evidence),
+                    }
         if len(observation_common) == 1:
             fn, ordinal, transform = next(iter(observation_common))
             return correlated({"fn": fn, "ordinal": ordinal, "kind": "observation"}, transform)
@@ -1712,11 +1812,15 @@ def classify_slots(talent_id: str, contexts: Sequence[Mapping[str, Any]]) -> lis
     context_ids, context_maps = _context_maps(contexts)
     slot_entries = _format_slot_entries(context_maps)
     slots: list[dict[str, Any]] = []
-    for ordinal, (format_template, _occurrence, arg_index) in enumerate(
+    for ordinal, (format_template, _occurrence, _caller_source, _caller_line, arg_index) in enumerate(
         sorted(slot_entries), start=1
     ):
-        entries = slot_entries[(format_template, _occurrence, arg_index)]
-        format_ordinal = _slot_format_ordinal(entries)
+        entries = slot_entries[
+            (format_template, _occurrence, _caller_source, _caller_line, arg_index)
+        ]
+        format_ordinal = _slot_format_ordinal(
+            entries, context_ids[0] if context_ids else None
+        )
         directive_specs = {
             str(entry["context_id"]): directive_for(entry["format"], int(entry["arg_index"]))[0]
             for entry in entries
