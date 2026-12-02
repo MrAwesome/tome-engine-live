@@ -201,6 +201,9 @@ def build_export(
             rendered = wiki.render_slot(talent_id, slot)
             if rendered is None:
                 continue
+            rendered = wiki.verify_expression(
+                talent_id, rendered, slot, row, contexts, source_root=source_root
+            )
             if "<x>" in str(rendered.get("fragment") or ""):
                 rendered = xexpr.verify_slot(
                     talent_id, rendered, row, contexts, root=source_root
