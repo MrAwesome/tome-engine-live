@@ -162,7 +162,8 @@ describe("character dropdown", () => {
       "false",
     );
 
-    const adept = screen.getByRole("checkbox", { name: "Adept" });
+    const chip = screen.getByRole("group", { name: "Current character" });
+    const adept = within(chip).getByRole("checkbox", { name: "Adept" });
     expect(adept).not.toBeChecked();
     fireEvent.click(adept);
     expect(adept).toBeChecked();
