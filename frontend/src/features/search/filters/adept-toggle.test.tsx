@@ -4,12 +4,14 @@ import { describe, expect, it, vi } from "vitest";
 import { AdeptToggle } from "./adept-toggle";
 
 describe("AdeptToggle", () => {
-  it("labels the toggle and explains the preset bundle swap", () => {
+  it("takes its accessible name from the visible label and explains the preset bundle swap", () => {
     render(<AdeptToggle adept={false} onChange={vi.fn()} />);
 
-    expect(
-      screen.getByRole("checkbox", { name: "Adept preset bundle" }),
-    ).not.toBeChecked();
+    const toggle = screen.getByRole("checkbox", { name: "Adept" });
+    expect(toggle).not.toBeChecked();
+    expect(toggle).toHaveAccessibleDescription(
+      /swaps the cached preset bundle/i,
+    );
     expect(
       screen.getByText(/swaps the cached preset bundle/i),
     ).toBeInTheDocument();
@@ -19,9 +21,7 @@ describe("AdeptToggle", () => {
     const setAdept = vi.fn();
 
     render(<AdeptToggle adept={false} onChange={setAdept} />);
-    fireEvent.click(
-      screen.getByRole("checkbox", { name: "Adept preset bundle" }),
-    );
+    fireEvent.click(screen.getByRole("checkbox", { name: "Adept" }));
 
     expect(setAdept).toHaveBeenCalledWith(true);
   });
@@ -30,13 +30,18 @@ describe("AdeptToggle", () => {
     const setAdept = vi.fn();
 
     render(<AdeptToggle adept onChange={setAdept} />);
-    expect(
-      screen.getByRole("checkbox", { name: "Adept preset bundle" }),
-    ).toBeChecked();
-    fireEvent.click(
-      screen.getByRole("checkbox", { name: "Adept preset bundle" }),
-    );
+    expect(screen.getByRole("checkbox", { name: "Adept" })).toBeChecked();
+    fireEvent.click(screen.getByRole("checkbox", { name: "Adept" }));
 
     expect(setAdept).toHaveBeenCalledWith(false);
+  });
+
+  it("toggles when the hint text is clicked", () => {
+    const setAdept = vi.fn();
+
+    render(<AdeptToggle adept={false} onChange={setAdept} />);
+    fireEvent.click(screen.getByText(/swaps the cached preset bundle/i));
+
+    expect(setAdept).toHaveBeenCalledWith(true);
   });
 });

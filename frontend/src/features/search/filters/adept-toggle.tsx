@@ -23,6 +23,7 @@ function joinClassNames(...values: Array<string | undefined>): string {
 
 export function AdeptToggle({ adept, onChange, className }: AdeptToggleProps) {
   const inputId = useId();
+  const labelId = useId();
   const hintId = useId();
 
   return (
@@ -35,18 +36,18 @@ export function AdeptToggle({ adept, onChange, className }: AdeptToggleProps) {
         className="search-adept__input"
         type="checkbox"
         checked={adept}
-        aria-label="Adept preset bundle"
+        aria-labelledby={labelId}
         aria-describedby={hintId}
         onChange={(event) => onChange(event.currentTarget.checked)}
       />
       <span className="search-adept__text">
-        <label className="search-adept__label" htmlFor={inputId}>
+        <label id={labelId} className="search-adept__label" htmlFor={inputId}>
           Adept
         </label>
-        <span id={hintId} className="search-adept__hint">
+        <label id={hintId} className="search-adept__hint" htmlFor={inputId}>
           Swaps the cached preset bundle to include Adept&apos;s bonus talent
           levels.
-        </span>
+        </label>
       </span>
     </section>
   );

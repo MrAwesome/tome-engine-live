@@ -43,7 +43,7 @@ test("the Search Adept toggle swaps the preset bundle", async ({ page }) => {
 
   const adeptToggle = page
     .locator(".search-adept")
-    .getByRole("checkbox", { name: "Adept preset bundle" });
+    .getByRole("checkbox", { name: "Adept" });
   const adeptIndex = page.waitForRequest(
     /\/builder\/presets\/early-adept\/index\.json/,
   );

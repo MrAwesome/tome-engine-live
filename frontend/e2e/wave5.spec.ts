@@ -186,7 +186,7 @@ test("search Adept toggle swaps the preset bundle to early-adept", async ({ page
 
   const toggle = page.locator(".search-adept input");
   await expect(toggle).not.toBeChecked();
-  await expect(toggle).toHaveAccessibleName("Adept preset bundle");
+  await expect(toggle).toHaveAccessibleName("Adept");
 
   await toggle.check();
 
