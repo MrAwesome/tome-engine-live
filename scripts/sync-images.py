@@ -9,7 +9,9 @@ Copies the images the builder and vault doll rendering need:
   base game and every detected ToME DLC, keeping the vault path layout
   ``/images/gfx-tome/shockbolt/player/...`` and ``/images/gfx-<dlc>/...``.
 
-The destination directory is gitignored and only needed at build time, so a
+Talent and class icons are committed to the repository so a frontend build does
+not need the ToME tree and can serve them from static hosting. The player layer
+trees stay gitignored: they are generated from the engine sources, and a
 finished ``frontend/dist`` needs neither the engine sources nor this script.
 
 Addon discovery mirrors ``backend/server.py::discover_addons`` (same markers,
@@ -24,13 +26,19 @@ continues.
 
 Usage:
     python3 scripts/sync-images.py [--tome-root PATH] [--prune]
-    python3 scripts/sync-images.py --check [--tome-root PATH]
+    python3 scripts/sync-images.py --static-only [--tome-root PATH] [--prune]
+    python3 scripts/sync-images.py --player-only [--tome-root PATH] [--prune]
+    python3 scripts/sync-images.py --check [--static-only|--player-only]
     python3 scripts/sync-images.py --if-available [--tome-root PATH]
 
+``--static-only`` handles the tracked talent and class icons; ``--player-only``
+handles the gitignored doll layer trees. Both scope the copy plan, ``--check``,
+and ``--prune``, so refreshing one group never touches the other.
+
 ``--check`` copies nothing; it exits non-zero when files are missing, differ
-from their source, or are stale (destination files under a managed image tree
-with no source). A normal sync never deletes stale files unless ``--prune`` is
-passed. Re-running copies only files whose content changed, so it is
+from their source, or are stale (destination files under the selected image
+tree with no source). A normal sync never deletes stale files unless ``--prune``
+is passed. Re-running copies only files whose content changed, so it is
 idempotent.
 
 ``--if-available`` makes a missing or incomplete ToME tree a skip instead of an
@@ -52,6 +60,10 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 PUBLIC_IMAGES = REPO_ROOT / "frontend" / "public" / "images"
 MANAGED_FLAT_DIRS = ("talents", "class-icons")
 MANAGED_PLAYER_SUFFIX = Path("shockbolt") / "player"
+
+SCOPE_ALL = "all"
+SCOPE_STATIC = "static"
+SCOPE_PLAYER = "player"
 
 # Vault-compatible prefixes. The fallback keeps unknown addons addressable
 # instead of silently dropping their art.
@@ -124,12 +136,16 @@ def file_digest(path: Path) -> str:
     return digest.hexdigest()
 
 
-def collect_pairs(root: Path) -> list[tuple[Path, Path]]:
+def collect_pairs(root: Path, *, scope: str = SCOPE_ALL) -> list[tuple[Path, Path]]:
     """Build the (source, destination) copy plan sorted by destination.
 
     Sources are visited in engine override order; a destination already claimed
     by an earlier source keeps that source and the duplicate is skipped.
+    ``scope`` limits the plan to the tracked static icons, the generated player
+    layers, or both.
     """
+    include_static = scope != SCOPE_PLAYER
+    include_player = scope != SCOPE_STATIC
     sources: list[tuple[str, Path]] = [
         ("gfx-tome", root / "game" / "modules" / "tome" / "data" / "gfx")
     ]
@@ -160,46 +176,52 @@ def collect_pairs(root: Path) -> list[tuple[Path, Path]]:
         pairs[dest] = src
 
     for prefix, gfx_root in sources:
-        for icon in sorted((gfx_root / "talents").glob("*.png")):
-            add(icon, PUBLIC_IMAGES / "talents" / icon.name)
+        if include_static:
+            for icon in sorted((gfx_root / "talents").glob("*.png")):
+                add(icon, PUBLIC_IMAGES / "talents" / icon.name)
 
-        class_root = gfx_root / "class-icons"
-        if class_root.is_dir():
-            for icon in sorted(class_root.iterdir()):
-                if icon.is_file():
-                    add(icon, PUBLIC_IMAGES / "class-icons" / icon.name)
+            class_root = gfx_root / "class-icons"
+            if class_root.is_dir():
+                for icon in sorted(class_root.iterdir()):
+                    if icon.is_file():
+                        add(icon, PUBLIC_IMAGES / "class-icons" / icon.name)
 
-        player_root = gfx_root / "shockbolt" / "player"
-        if player_root.is_dir():
-            dest_root = PUBLIC_IMAGES / prefix / "shockbolt" / "player"
-            for layer in sorted(player_root.rglob("*.png")):
-                add(layer, dest_root / layer.relative_to(player_root))
+        if include_player:
+            player_root = gfx_root / "shockbolt" / "player"
+            if player_root.is_dir():
+                dest_root = PUBLIC_IMAGES / prefix / "shockbolt" / "player"
+                for layer in sorted(player_root.rglob("*.png")):
+                    add(layer, dest_root / layer.relative_to(player_root))
 
     return sorted(((src, dest) for dest, src in pairs.items()), key=lambda item: str(item[1]))
 
 
-def managed_dest_files() -> set[Path]:
+def managed_dest_files(*, scope: str = SCOPE_ALL) -> set[Path]:
     """Existing destination files inside the image trees this script owns."""
     found: set[Path] = set()
     if not PUBLIC_IMAGES.is_dir():
         return found
 
-    for name in MANAGED_FLAT_DIRS:
-        flat_root = PUBLIC_IMAGES / name
-        if flat_root.is_dir():
-            found.update(f for f in flat_root.rglob("*") if f.is_file())
+    if scope != SCOPE_PLAYER:
+        for name in MANAGED_FLAT_DIRS:
+            flat_root = PUBLIC_IMAGES / name
+            if flat_root.is_dir():
+                found.update(f for f in flat_root.rglob("*") if f.is_file())
 
-    for prefix_root in sorted(PUBLIC_IMAGES.glob("gfx-*")):
-        player_root = prefix_root / MANAGED_PLAYER_SUFFIX
-        if player_root.is_dir():
-            found.update(f for f in player_root.rglob("*") if f.is_file())
+    if scope != SCOPE_STATIC:
+        for prefix_root in sorted(PUBLIC_IMAGES.glob("gfx-*")):
+            player_root = prefix_root / MANAGED_PLAYER_SUFFIX
+            if player_root.is_dir():
+                found.update(f for f in player_root.rglob("*") if f.is_file())
 
     return found
 
 
-def stale_dest_files(pairs: list[tuple[Path, Path]]) -> list[Path]:
+def stale_dest_files(
+    pairs: list[tuple[Path, Path]], *, scope: str = SCOPE_ALL
+) -> list[Path]:
     expected = {dest for _, dest in pairs}
-    return sorted(managed_dest_files() - expected)
+    return sorted(managed_dest_files(scope=scope) - expected)
 
 
 def prune_file(path: Path) -> None:
@@ -273,12 +295,28 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="skip with exit 0 when the ToME tree is missing (--check stays strict)",
     )
+    scope_group = parser.add_mutually_exclusive_group()
+    scope_group.add_argument(
+        "--static-only",
+        action="store_const",
+        const=SCOPE_STATIC,
+        dest="scope",
+        help="only the tracked talent and class icons",
+    )
+    scope_group.add_argument(
+        "--player-only",
+        action="store_const",
+        const=SCOPE_PLAYER,
+        dest="scope",
+        help="only the gitignored player layer trees",
+    )
+    parser.set_defaults(scope=SCOPE_ALL)
     args = parser.parse_args(argv)
 
     root = resolve_root(args.tome_root, optional=args.if_available and not args.check)
     if root is None:
         return 0
-    pairs = collect_pairs(root)
+    pairs = collect_pairs(root, scope=args.scope)
     planned_bytes = sum(src.stat().st_size for src, _ in pairs)
 
     if args.check:
@@ -290,7 +328,7 @@ def main(argv: list[str] | None = None) -> int:
                 pending.append(("stale", dest))
             elif file_digest(dest) != file_digest(src):
                 pending.append(("stale", dest))
-        stale = stale_dest_files(pairs)
+        stale = stale_dest_files(pairs, scope=args.scope)
         for reason, dest in pending[:50]:
             print(f"{reason}: {dest.relative_to(REPO_ROOT)}")
         remaining = 50 - min(len(pending), 50)
@@ -324,7 +362,7 @@ def main(argv: list[str] | None = None) -> int:
         copied += 1
         copied_bytes += size
 
-    stale = stale_dest_files(pairs)
+    stale = stale_dest_files(pairs, scope=args.scope)
     pruned = 0
     if args.prune:
         for dest in stale:

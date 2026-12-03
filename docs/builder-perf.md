@@ -73,19 +73,24 @@ shell start `POST /builder/snapshot` (180 ms debounce).
 
 ## Build-time image sync
 
-`npm run build` runs `scripts/sync-images.py` through the `prebuild` hook before
-`tsc` and `vite`. Measured 2026-12-01 on a warm local tree:
+`npm run build` runs `scripts/sync-images.py --player-only` through the
+`prebuild` hook before `tsc` and `vite`. Measured 2026-12-01 on a warm local
+tree:
 
-- 22,395 files / 179.3 MiB copied from the five ToME sources (`gfx-tome`,
-  `gfx-ashes`, `gfx-cults`, `gfx-orcs`, `gfx-possessors`) into
-  `frontend/public/images`.
-- 1,814 talent icon PNGs under `frontend/public/images/talents` (the catalog
-  carries 1,845 talent image names; not every one ships an icon file).
-- Whole `npm run build` (sync + `tsc --noEmit` + vite) completes in ~5.9 s;
-  the vite build itself is 0.94 s.
+- 20,505 player-layer files / 167.8 MiB copied from the five ToME sources
+  (`gfx-tome`, `gfx-ashes`, `gfx-cults`, `gfx-orcs`, `gfx-possessors`) into
+  `frontend/public/images/gfx-*/`. These trees are gitignored.
+- 1,890 static files / 11.5 MiB are committed under
+  `frontend/public/images/talents` and `frontend/public/images/class-icons`.
+  `prebuild` does not rewrite them; refresh with `npm run sync:talent-icons`.
+  1,814 are talent icon PNGs (the catalog carries 1,845 talent image names;
+  not every one ships an icon file).
+- Whole `npm run build` (doll sync + `tsc --noEmit` + vite) completed in
+  ~5.9 s with the full tree; the vite build itself is 0.94 s.
 - Without a ToME tree the `--if-available` flag makes `prebuild` print a skip
-  note and the build continues. `npm run sync:images -- --check` stays strict
-  in that case, so CI can gate an out-of-date tree separately.
+  note and the build continues. The committed talent and class icons still
+  work; only doll layers are missing. `npm run sync:images -- --check` stays
+  strict in that case, so CI can gate an out-of-date tree separately.
 
 ## Icon audit
 

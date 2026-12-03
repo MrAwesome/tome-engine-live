@@ -6,4 +6,4 @@ frontend/dist/
 frontend/coverage/
 frontend/playwright-report/
 frontend/test-results/
-frontend/public/images/
+frontend/public/images/gfx-*/

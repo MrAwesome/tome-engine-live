@@ -5,9 +5,11 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "prebuild": "python3 ../scripts/sync-images.py --if-available",
+    "prebuild": "python3 ../scripts/sync-images.py --player-only --if-available",
     "build": "tsc -p tsconfig.json --noEmit && vite build",
     "sync:images": "python3 ../scripts/sync-images.py",
+    "sync:talent-icons": "python3 ../scripts/sync-images.py --static-only",
+    "sync:player-images": "python3 ../scripts/sync-images.py --player-only",
     "preview": "vite preview",
     "test": "vitest",
     "typecheck": "tsc -p tsconfig.json --noEmit",

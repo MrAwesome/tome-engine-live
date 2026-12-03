@@ -67,15 +67,20 @@ npm run build       # writes frontend/dist, served by server.py at /
 npm run dev         # optional; Vite proxies /builder, /talents, /vault to :8000
 ```
 
-`npm run build` first runs the `prebuild` hook,
-`python3 ../scripts/sync-images.py --if-available`, which copies the talent
-icons, class icons, and vault doll layers from the ToME tree into
-`frontend/public/images/` so Vite bundles them into `frontend/dist/images/`.
-Without a ToME tree the hook prints a skip note and the build continues, but
-icons and dolls will be missing. Re-sync by hand with `npm run sync:images`, or
-verify the copies with `npm run sync:images -- --check` (the check is strict and
-fails when the engine is absent). There is deliberately no `predev` hook: the
-sync hashes about 22k files and would slow every dev start.
+Talent icons (`frontend/public/images/talents/`) and class icons
+(`frontend/public/images/class-icons/`) are committed with the frontend, so a
+build without the ToME tree still has the icons the builder needs. `npm run
+build` first runs the `prebuild` hook,
+`python3 ../scripts/sync-images.py --player-only --if-available`, which copies
+only the vault doll layers from the ToME tree into
+`frontend/public/images/gfx-*/` so Vite bundles them into
+`frontend/dist/images/`. Without a ToME tree the hook prints a skip note and
+the build continues, but dolls will be missing. Refresh the tracked icons with
+`npm run sync:talent-icons`, the doll layers with `npm run sync:player-images`,
+or both with `npm run sync:images`; verify with
+`npm run sync:images -- --check` (the check is strict and fails when the engine
+is absent). There is deliberately no `predev` hook: the doll sync hashes about
+20k files and would slow every dev start.
 
 `server.py` serves `frontend/dist` when present and keeps
 `frontend-legacy/` as the fallback. Build the builder once before relying on

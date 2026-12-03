@@ -75,14 +75,18 @@ npm run test:e2e
 npm run build
 ```
 
-`npm run build` writes `frontend/dist`, which the backend serves at `/`. Its
-`prebuild` hook runs `python3 ../scripts/sync-images.py --if-available`, which
-materialises the talent icons, class icons, and vault doll layers under
-`frontend/public/images/`; a missing ToME tree only prints a skip note. There is
-no `predev` hook because the sync hashes ~22k files. Run it by hand with
-`npm run sync:images` and verify an up-to-date tree with
-`npm run sync:images -- --check` (`--check` stays strict when the engine is
-missing).
+`npm run build` writes `frontend/dist`, which the backend serves at `/`.
+Talent icons (`frontend/public/images/talents/`) and class icons
+(`frontend/public/images/class-icons/`) are committed, so a frontend build does
+not need the ToME tree. The `prebuild` hook runs
+`python3 ../scripts/sync-images.py --player-only --if-available`, which
+materialises only the vault doll layers under `frontend/public/images/gfx-*/`;
+a missing ToME tree only prints a skip note. There is no `predev` hook because
+the sync hashes ~20k doll files. Refresh tracked icons with
+`npm run sync:talent-icons`, refresh doll layers with
+`npm run sync:player-images`, refresh both with `npm run sync:images`, and
+verify with `npm run sync:images -- --check` (`--check` stays strict when the
+engine is missing).
 
 ## Architecture
 
