@@ -12,14 +12,19 @@ import { Modal } from "../../components/modal";
 export interface ReplaceCharacterDialogProps {
   open: boolean;
   characterName: string;
+  saving?: boolean;
   onSaveAndContinue: () => void | Promise<void>;
   onReplaceWithoutSaving: () => void;
   onCancel: () => void;
 }
 
+// Stable identity so the modal's close handler does not churn while busy.
+const ignoreClose = () => {};
+
 export function ReplaceCharacterDialog({
   open,
   characterName,
+  saving = false,
   onSaveAndContinue,
   onReplaceWithoutSaving,
   onCancel,
@@ -31,7 +36,7 @@ export function ReplaceCharacterDialog({
       open={open}
       title="Replace current character?"
       closeLabel="Close replace dialog"
-      onClose={onCancel}
+      onClose={saving ? ignoreClose : onCancel}
     >
       <p className="modal__lead">
         <strong>{name}</strong> has unsaved changes. Replacing it will discard
@@ -45,17 +50,24 @@ export function ReplaceCharacterDialog({
           type="button"
           className="button button--secondary"
           onClick={() => void onSaveAndContinue()}
+          disabled={saving}
         >
-          Save and continue
+          {saving ? "Saving…" : "Save and continue"}
         </button>{" "}
         <button
           type="button"
           className="button"
           onClick={onReplaceWithoutSaving}
+          disabled={saving}
         >
           Replace without saving
         </button>{" "}
-        <button type="button" className="button" onClick={onCancel}>
+        <button
+          type="button"
+          className="button"
+          onClick={onCancel}
+          disabled={saving}
+        >
           Cancel
         </button>
       </div>

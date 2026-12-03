@@ -285,6 +285,7 @@ export function CharacterScreen() {
       <ReplaceCharacterDialog
         open={replace.open}
         characterName={replace.characterName}
+        saving={saving}
         onCancel={replace.cancel}
         onSaveAndContinue={saveAndContinue}
         onReplaceWithoutSaving={replace.confirm}
