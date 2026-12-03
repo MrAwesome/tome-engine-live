@@ -3929,8 +3929,8 @@ class ExpressionTests(unittest.TestCase):
         self.assertIsNone(result["fragment"])
 
     def test_verified_expression_emits_for_a_non_no_transform_fit_reason(self):
-        # The export gate now attempts transform_unsupported and context_variant
-        # slots; a verified expression still becomes ok.
+        # The export gate still attempts transform_unsupported and context_variant
+        # slots; a call-backed verified expression becomes ok.
         calls = [
             ("combatTalentScale", 1, ("T_X", 1, 2.5), (0.5, 1.0, 1.5, 2.0, 2.5, 0.75, 1.75, 2.25), 2),
         ]
@@ -4049,15 +4049,276 @@ class ExpressionTests(unittest.TestCase):
         self.assertFalse(resolution.verified)
         self.assertEqual(resolution.reason, expr.REASON_NO_CALL)
 
-    def test_context_only_value_never_credits_a_call(self):
+    def test_no_call_slot_emits_despite_unrelated_recorded_calls(self):
         calls = [
             ("combatTalentScale", 1, ("T_X", 1, 2.5), (0.5, 1.0, 1.5, 2.0, 2.5, 0.75, 1.75, 2.25), 2),
         ]
-        # Two times Strength explains the value; the call is unrelated noise.
+        # The talent records a call in every context, but it belongs to another
+        # format slot.  This slot has no attributed call, so the verified
+        # context-only formula still emits and never credits the unrelated one.
         targets = (20.0, 40.0, 60.0, 90.0, 110.0, 30.0, 76.0, 120.0)
-        resolution = self._resolve(calls, targets)
+        slot, row = self._row(calls, targets)
+        slot["reason_code"] = "no_recorded_call"
+        resolution = expr.resolve(
+            slot,
+            row,
+            self._contexts(),
+            render_call=self._render_call,
+            allow_no_call=True,
+        )
+        self.assertTrue(resolution.verified, resolution)
+        self.assertEqual(resolution.expression, "2 * Str")
+        self.assertFalse(resolution.calls)
+        rendered = wiki.render_slot("T_X", slot)
+        result = wiki.verify_expression(
+            "T_X", rendered, slot, row, self._contexts(), source_root=self.source_root
+        )
+        self.assertEqual(result["status"], "ok")
+        self.assertEqual(result["fragment"], "2 * Str")
+        self.assertIsNone(result["call"])
+        self.assertEqual(result["evidence"]["expression_atoms"], ["str"])
+
+    def test_transform_unsupported_slot_never_gets_a_context_only_expression(self):
+        calls = [
+            ("combatTalentScale", 1, ("T_X", 1, 2.5),
+             (0.5, 1.0, 1.5, 2.0, 2.5, 0.75, 1.75, 2.25), 2),
+        ]
+        # The recorded call belongs to another slot; this slot has no attributed
+        # call and ``2 * Str`` reproduces its atoms.  The transform_unsupported
+        # reason is outside the card's context-only scope, so the slot stays
+        # sampled with its original reason even though the atoms line up.
+        targets = (20.0, 40.0, 60.0, 90.0, 110.0, 30.0, 76.0, 120.0)
+        slot, row = self._row(calls, targets)
+        slot["reason_code"] = "transform_unsupported"
+        self.assertTrue(
+            expr.resolve(
+                slot,
+                row,
+                self._contexts(),
+                render_call=self._render_call,
+                allow_no_call=True,
+            ).verified
+        )
+        rendered = wiki.render_slot("T_X", slot)
+        result = wiki.verify_expression(
+            "T_X", rendered, slot, row, self._contexts(), source_root=self.source_root
+        )
+        self.assertEqual(result["status"], "no_annotation")
+        self.assertIsNone(result["fragment"])
+        self.assertEqual(result["reason"], "transform_unsupported")
+
+    def test_no_transform_fit_that_probes_call_free_still_emits(self):
+        # A slot recorded without a usable call keeps the pre-resolution
+        # no_transform_fit reason; the conservative probe reports
+        # no_recorded_call, so the card's context-only scope still applies.
+        targets = (20.0, 40.0, 60.0, 90.0, 110.0, 30.0, 76.0, 120.0)
+        slot, row = self._row([], targets)
+        slot["reason_code"] = "no_transform_fit"
+        rendered = wiki.render_slot("T_X", slot)
+        result = wiki.verify_expression(
+            "T_X", rendered, slot, row, self._contexts(), source_root=self.source_root
+        )
+        self.assertEqual(result["status"], "ok")
+        self.assertEqual(result["fragment"], "2 * Str")
+        self.assertNotIn("reason", result)
+
+    def test_conservative_unaligned_context_calls_keep_the_slot_sampled(self):
+        calls = [
+            ("rescaleCombatStats", 1, ("T_X", 40, 45, 0.33),
+             (40.0,) * 8, 2),
+        ]
+        # Conservative: unaligned context calls keep the slot sampled.  The
+        # talent/context records calls, but none can be aligned into a stable
+        # expression series and the slot itself has no attributed call, so
+        # absence of a call for this argument cannot be proven.
+        targets = tuple(2.0 * design["tl"] for design in self.DESIGN)
+        slot, row = self._row(calls, targets)
+        slot["reason_code"] = "no_transform_fit"
+        rendered = wiki.render_slot("T_X", slot)
+        result = wiki.verify_expression(
+            "T_X", rendered, slot, row, self._contexts(), source_root=self.source_root
+        )
+        self.assertEqual(result["status"], "no_annotation")
+        self.assertIsNone(result["fragment"])
+        self.assertEqual(result["reason"], "no_recorded_call")
+
+    def test_call_backed_slot_with_grid_mimicking_atoms_stays_sampled(self):
+        calls = [
+            ("combatTalentScale", 1, ("T_X", 1, 2.5),
+             (0.5, 1.0, 1.5, 2.0, 2.5, 0.75, 1.75, 2.25), 2),
+        ]
+        # The slot's own argument is attributed to a call (or a call candidate),
+        # but ``2 * Str`` also reproduces the values.  A context-only formula
+        # must never replace the call-backed slot, even when the caller asks for
+        # no-call emission.
+        targets = (20.0, 40.0, 60.0, 90.0, 110.0, 30.0, 76.0, 120.0)
+        for attribution in ("call", "candidate"):
+            slot, row = self._row(calls, targets)
+            slot["reason_code"] = "no_transform_fit"
+            if attribution == "call":
+                slot["call"] = {
+                    "fn": "combatTalentScale",
+                    "ordinal": 1,
+                    "kind": "primitive",
+                }
+            else:
+                slot["transform_candidates"] = [
+                    {"fn": "combatTalentScale", "ordinal": 1, "transform": "identity"}
+                ]
+            direct = expr.resolve(slot, row, self._contexts(), allow_no_call=True)
+            self.assertFalse(direct.verified, attribution)
+            self.assertIsNone(direct.expression)
+            self.assertIn("records engine calls", direct.detail)
+            rendered = wiki.render_slot("T_X", slot)
+            result = wiki.verify_expression(
+                "T_X", rendered, slot, row, self._contexts(), source_root=self.source_root
+            )
+            self.assertEqual(result["status"], "no_annotation", attribution)
+            self.assertIsNone(result["fragment"])
+
+    def test_verified_context_only_expression_emits_without_a_call(self):
+        # T_DETONATE:11: ``15 + 7.7 * Talent Level`` uses no engine call.
+        targets = tuple(15.0 + 7.7 * design["tl"] for design in self.DESIGN)
+        slot, row = self._row([], targets)
+        slot["reason_code"] = "no_recorded_call"
+        rendered = wiki.render_slot("T_X", slot)
+        self.assertEqual(rendered["reason"], "no_recorded_call")
+        # The resolver keeps its older call-only default unless asked.
+        default = expr.resolve(slot, row, self._contexts())
+        self.assertFalse(default.verified)
+        self.assertEqual(default.reason, expr.REASON_NO_CALL)
+        result = wiki.verify_expression(
+            "T_X", rendered, slot, row, self._contexts(), source_root=self.source_root
+        )
+        self.assertEqual(result["status"], "ok")
+        self.assertEqual(result["fragment"], "7.7 * Talent Level + 15")
+        self.assertIsNone(result["template"])
+        self.assertIsNone(result["args"])
+        self.assertIsNone(result["call"])
+        self.assertNotIn("reason", result)
+        self.assertEqual(result["evidence"]["expression_checked"], len(self.CONTEXTS))
+
+    def test_conditional_value_slot_emits_a_ceiled_level(self):
+        # T_BLENDED_THREADS:0 / T_DIMENSIONAL_SHIFT:0: math.ceil(getTalentLevel).
+        import math
+
+        targets = tuple(float(math.ceil(design["tl"])) for design in self.DESIGN)
+        slot, row = self._row([], targets)
+        slot["reason_code"] = "conditional_value"
+        rendered = wiki.render_slot("T_X", slot)
+        result = wiki.verify_expression(
+            "T_X", rendered, slot, row, self._contexts(), source_root=self.source_root
+        )
+        self.assertEqual(result["status"], "ok")
+        self.assertEqual(result["fragment"], "ceil(Talent Level)")
+        self.assertEqual(result["evidence"]["expression_atoms"], ["talent_level"])
+        self.assertNotIn("reason", result)
+
+    def test_ceiling_is_rejected_outside_the_talent_level(self):
+        # The verified grammar only approves ceil(effective Talent Level).
+        # ceil(Talent Mastery) happens to be expressible, but the engine has no
+        # such formula; the slot must stay sampled.
+        mastery = (1.2, 2.4, 3.6, 4.8, 5.9, 2.1, 4.4, 3.2)
+        import math
+
+        contexts = self._contexts()
+        for context_id, value in zip(self.CONTEXTS, mastery):
+            contexts[context_id]["mastery"] = value
+        targets = tuple(float(math.ceil(value)) for value in mastery)
+        slot, row = self._row([], targets)
+        slot["reason_code"] = "conditional_value"
+        terms = expr._base_terms(
+            [],
+            ["mastery"],
+            {"mastery": dict(zip(self.CONTEXTS, mastery))},
+            expr.Budget(include_atoms=True, atom_ceiling=True),
+        )
+        self.assertFalse(any(name[0] == "atom_round" for name, _values in terms))
+        resolution = expr.resolve(slot, row, contexts, allow_no_call=True)
         self.assertFalse(resolution.verified)
-        self.assertEqual(resolution.reason, expr.REASON_NO_CALL)
+        self.assertNotIn("ceil(Talent Mastery)", resolution.expression or "")
+        rendered = wiki.render_slot("T_X", slot)
+        result = wiki.verify_expression(
+            "T_X", rendered, slot, row, contexts, source_root=self.source_root
+        )
+        self.assertEqual(result["status"], "no_annotation")
+        self.assertIsNone(result["fragment"])
+
+    def test_raw_level_atom_is_chosen_over_effective_level(self):
+        # Golem Armour reads getTalentLevelRaw; both levels move here, so the
+        # fit must pick the raw atom (and not the effective one).
+        contexts = self._contexts()
+        effective = (1.0, 2.0, 3.0, 4.0, 5.0, 1.5, 2.5, 4.5)
+        raw = (5.0, 4.0, 3.0, 2.0, 1.0, 5.0, 5.0, 2.0)
+        for context_id, effective_level, raw_level in zip(
+            self.CONTEXTS, effective, raw
+        ):
+            contexts[context_id]["effective_level"] = effective_level
+            contexts[context_id]["raw_level"] = raw_level
+        slot, row = self._row([], raw)
+        resolution = expr.resolve(slot, row, contexts, allow_no_call=True)
+        self.assertTrue(resolution.verified, resolution)
+        self.assertEqual(resolution.expression, "Raw Talent Level")
+        self.assertEqual(resolution.atoms, ["raw_talent_level"])
+
+    def test_failed_context_only_fit_keeps_the_original_reason(self):
+        import math
+
+        targets = [float(math.ceil(design["tl"])) for design in self.DESIGN]
+        targets[3] += 2.0  # one context breaks every exact fit
+        slot, row = self._row([], targets)
+        slot["reason_code"] = "conditional_value"
+        rendered = wiki.render_slot("T_X", slot)
+        result = wiki.verify_expression(
+            "T_X", rendered, slot, row, self._contexts(), source_root=self.source_root
+        )
+        self.assertEqual(result["status"], "no_annotation")
+        self.assertIsNone(result["fragment"])
+        self.assertEqual(result["reason"], "conditional_value")
+        self.assertIn("expression_reason", result["evidence"])
+
+    def test_no_call_emission_requires_the_full_recorded_grid(self):
+        targets = tuple(15.0 + 7.7 * design["tl"] for design in self.DESIGN)
+        slot, row = self._row([], targets)
+        # One more context saw the slot but has no argument value; the subset
+        # fit must not be emitted as if it covered the whole recorded grid.
+        contexts = self._contexts()
+        contexts["c9"] = self._context("c9", self.DESIGN[0])
+        row["contexts"] = list(self.CONTEXTS) + ["c9"]
+        slot["reason_code"] = "no_recorded_call"
+        resolution = expr.resolve(slot, row, contexts, allow_no_call=True)
+        self.assertFalse(resolution.verified)
+        self.assertEqual(resolution.reason, expr.REASON_UNVERIFIED)
+        self.assertIn("no argument value for c9", resolution.detail)
+
+    def test_missing_call_entry_fails_closed(self):
+        targets = tuple(15.0 + 7.7 * design["tl"] for design in self.DESIGN)
+        slot, row = self._row([], targets)
+        # The slot has every argument value, but one context has no call record
+        # at all: absence of calls cannot be proven, so nothing may be emitted.
+        contexts = self._contexts()
+        contexts["c9"] = self._context("c9", self.DESIGN[0])
+        row["contexts"] = list(self.CONTEXTS) + ["c9"]
+        slot["arg_values"]["c9"] = 15.0 + 7.7 * self.DESIGN[0]["tl"]
+        slot["reason_code"] = "no_recorded_call"
+        resolution = expr.resolve(slot, row, contexts, allow_no_call=True)
+        self.assertFalse(resolution.verified)
+        self.assertEqual(resolution.reason, expr.REASON_UNVERIFIED)
+        self.assertIn("no call entry for c9", resolution.detail)
+
+    def test_failed_no_call_fit_keeps_the_no_recorded_call_reason(self):
+        targets = tuple(15.0 + 7.7 * design["tl"] for design in self.DESIGN)
+        targets = (targets[0], targets[1], targets[2] + 2.0) + targets[3:]
+        slot, row = self._row([], targets)
+        slot["reason_code"] = "no_recorded_call"
+        rendered = wiki.render_slot("T_X", slot)
+        result = wiki.verify_expression(
+            "T_X", rendered, slot, row, self._contexts(), source_root=self.source_root
+        )
+        self.assertEqual(result["status"], "no_annotation")
+        self.assertIsNone(result["fragment"])
+        self.assertEqual(result["reason"], "no_recorded_call")
+        self.assertIn("expression_reason", result["evidence"])
 
     def test_external_helper_constant_is_rejected(self):
         # Mirrors cursed/slaughter.lua:36: the recorded interval-damage call is
