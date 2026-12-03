@@ -42,6 +42,7 @@ describe("AdeptToggle", () => {
     render(<AdeptToggle adept={false} onChange={setAdept} />);
     fireEvent.click(screen.getByText(/swaps the cached preset bundle/i));
 
+    expect(setAdept).toHaveBeenCalledTimes(1);
     expect(setAdept).toHaveBeenCalledWith(true);
   });
 });
