@@ -503,6 +503,11 @@ MULTIPLIER_ATOMS = (
     frozenset(STAT_LABELS) | frozenset(POWER_LABELS) | {"player_level"}
 )
 
+# The verified grammar only approves ``math.ceil`` for the effective talent
+# level (Blended Threads / Dimensional Shift).  Rounding any other context
+# input is an unverified formula, even when it happens to fit the grid.
+CEILING_ATOMS = frozenset({"talent_level"})
+
 
 def _base_terms(
     series: Sequence[CallSeries],
@@ -532,11 +537,16 @@ def _base_terms(
     if budget.atom_ceiling:
         # A talent may ceiling a context input before displaying it
         # (``math.ceil(self:getTalentLevel(t))`` in Blended Threads and
-        # Dimensional Shift).  Only add the ceiling when it moves a value: on an
-        # integer-valued level every rounding is cosmetic and would tie with the
-        # plain atom, making an otherwise unique fit ambiguous.  Floor is not
-        # added because no approved slot needs it.
+        # Dimensional Shift).  Only the effective Talent Level is approved by
+        # the verified grammar; ceiling any other context input would express
+        # an unverified engine formula that merely coincides on the grid.  Only
+        # add the ceiling when it moves a value: on an integer-valued level
+        # every rounding is cosmetic and would tie with the plain atom, making
+        # an otherwise unique fit ambiguous.  Floor is not added because no
+        # approved slot needs it.
         for atom_id in atom_ids:
+            if atom_id not in CEILING_ATOMS:
+                continue
             raw = atom_values[atom_id]
             values = {
                 context_id: float(math.ceil(value))
@@ -704,7 +714,11 @@ def _candidates(
                 used = [item for item in usable if item.key in found_calls]
                 used_atoms: list[str] = []
                 for name in names:
-                    if name[0] in ("atom", "atom_call", "atom_atom"):
+                    if name[0] == "atom_round":
+                        atom_id = name[1]
+                        if atom_id in atom_labels and atom_id not in used_atoms:
+                            used_atoms.append(atom_id)
+                    elif name[0] in ("atom", "atom_call", "atom_atom"):
                         for part in name[1:]:
                             if part in atom_labels and part not in used_atoms:
                                 used_atoms.append(part)
@@ -841,19 +855,58 @@ def resolve(
 ) -> Resolution:
     """Fit and verify a bounded expression for one sampled numeric slot.
 
-    ``allow_no_call`` lets a context-only fit become a verified resolution with
-    no calls.  The default keeps the older behaviour (report ``no_recorded_call``)
-    so callers that only want call-backed expressions cannot emit arithmetic the
-    wiki does not show.
+    ``allow_no_call`` lets a context-only fit become a verified resolution, but
+    only when the slot records no engine call in any context of its full grid
+    and every grid context has the argument values the fit reads.  The default
+    keeps the older behaviour (report ``no_recorded_call``) so callers that only
+    want call-backed expressions cannot emit arithmetic the wiki does not show.
     """
     arg_values = slot.get("arg_values") or {}
     if not contexts:
         return Resolution(False, REASON_UNVERIFIED, detail="no discovery contexts")
-    context_ids = [
-        str(context_id)
-        for context_id in arg_values
-        if str(context_id) in contexts and str(context_id) in (row.get("calls") or {})
+    # Fail closed on coverage: the fit must see every context the slot was
+    # recorded in, and every one of those contexts must carry the data the fit
+    # reads.  Intersecting the three maps would silently turn a subset fit into
+    # a full-grid verification whenever a context lacks a key.
+    grid_ids = [str(context_id) for context_id in (row.get("contexts") or [])]
+    seen_grid = set(grid_ids)
+    for context_id in arg_values:
+        text_id = str(context_id)
+        if text_id not in seen_grid:
+            seen_grid.add(text_id)
+            grid_ids.append(text_id)
+    if not grid_ids:
+        return Resolution(False, REASON_UNVERIFIED, detail="no discovery contexts")
+    missing_args = [
+        context_id
+        for context_id in grid_ids
+        if context_id not in contexts or context_id not in arg_values
     ]
+    if missing_args:
+        return Resolution(
+            False,
+            REASON_UNVERIFIED,
+            detail=(
+                "incomplete discovery grid: no argument value for "
+                + ", ".join(missing_args[:3])
+            ),
+            checked=len(grid_ids) - len(missing_args),
+        )
+    calls_by_context = row.get("calls") or {}
+    missing_calls = [
+        context_id for context_id in grid_ids if context_id not in calls_by_context
+    ]
+    if missing_calls:
+        return Resolution(
+            False,
+            REASON_UNVERIFIED,
+            detail=(
+                "incomplete call record for the slot's grid: no call entry for "
+                + ", ".join(missing_calls[:3])
+            ),
+            checked=len(grid_ids) - len(missing_calls),
+        )
+    context_ids = grid_ids
     if len(context_ids) < 3:
         return Resolution(False, REASON_UNVERIFIED, detail="fewer than three recorded contexts")
     targets: dict[str, float] = {}
@@ -864,17 +917,7 @@ def resolve(
         targets[context_id] = value
 
     series = call_series(row, context_ids, accept_call)
-    recorded_calls = any((row.get("calls") or {}).get(context_id) for context_id in context_ids)
-    if not series and recorded_calls:
-        # Calls were recorded but do not align to one stable site, so no call
-        # series can be credited.  A slot with no calls at all is still worth a
-        # context-only fit (``conditional_value`` talents compute from inputs).
-        return Resolution(
-            False,
-            REASON_NO_CALL,
-            detail="no recorded call in the slot's contexts",
-            checked=len(context_ids),
-        )
+    recorded_calls = any(calls_by_context.get(context_id) for context_id in context_ids)
 
     atom_by_context = {
         context_id: _context_atoms(contexts[context_id]) for context_id in context_ids
@@ -918,12 +961,8 @@ def resolve(
         require_call=False,
     )
     context_chosen, _ = _unique(context_only)
-    if context_chosen is not None:
-        full_ids = [str(context_id) for context_id in arg_values if str(context_id) in contexts]
-        covers_full_grid = (
-            len(full_ids) == len(arg_values) and set(full_ids) == set(context_ids)
-        )
-        if allow_no_call and covers_full_grid:
+    if context_chosen is not None and not recorded_calls:
+        if allow_no_call:
             return Resolution(
                 True,
                 None,
@@ -933,26 +972,38 @@ def resolve(
                 atoms=list(context_chosen.atoms),
                 candidate=context_chosen.text,
             )
-        detail = f"context inputs alone verify: {context_chosen.text}"
-        if allow_no_call and not covers_full_grid:
-            detail = (
-                f"context-only fit did not cover every recorded context "
-                f"({len(context_ids)} of {len(full_ids)}): {context_chosen.text}"
-            )
         return Resolution(
             False,
             REASON_NO_CALL,
-            detail=detail,
+            detail=f"context inputs alone verify: {context_chosen.text}",
             checked=len(context_ids),
             atoms=list(context_chosen.atoms),
             candidate=context_chosen.text,
         )
 
     if not series:
+        if context_chosen is not None:
+            # A context-only formula that happens to mimic the grid is not an
+            # annotation for a slot with recorded engine calls.
+            return Resolution(
+                False,
+                REASON_UNVERIFIED,
+                detail=(
+                    "context inputs alone verify but the slot records engine calls: "
+                    f"{context_chosen.text}"
+                ),
+                checked=len(context_ids),
+                atoms=list(context_chosen.atoms),
+                candidate=context_chosen.text,
+            )
         return Resolution(
             False,
-            REASON_NO_CALL,
-            detail="no recorded call in the slot's contexts",
+            REASON_UNVERIFIED if recorded_calls else REASON_NO_CALL,
+            detail=(
+                "recorded calls do not align to one stable site"
+                if recorded_calls
+                else "no recorded call in the slot's contexts"
+            ),
             checked=len(context_ids),
         )
 
@@ -1051,6 +1102,18 @@ def resolve(
                 candidate=wide_chosen.text,
             )
 
+    if context_chosen is not None and not ambiguous:
+        return Resolution(
+            False,
+            REASON_UNVERIFIED,
+            detail=(
+                "context inputs alone verify but the slot records engine calls: "
+                f"{context_chosen.text}"
+            ),
+            checked=len(context_ids),
+            atoms=list(context_chosen.atoms),
+            candidate=context_chosen.text,
+        )
     detail = "ambiguous bounded expression" if ambiguous else "no bounded expression verified"
     return Resolution(
         False,
