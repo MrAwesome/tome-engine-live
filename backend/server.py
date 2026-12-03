@@ -881,22 +881,33 @@ class ApiHandler(BaseHTTPRequestHandler):
                 if not result.get("ok"):
                     self.send_json(
                         HTTPStatus.NOT_FOUND,
-                        {"error": result.get("error", "unknown talent")},
+                        {
+                            "error": result.get("error", "unknown talent"),
+                            "code": "not_found",
+                        },
                     )
                 else:
                     self.send_json(HTTPStatus.OK, result["talent"])
             else:
-                self.send_json(HTTPStatus.NOT_FOUND, {"error": "not found"})
+                self.send_json(HTTPStatus.NOT_FOUND, {"error": "not found", "code": "not_found"})
         except VaultError as exc:
-            self.send_json(exc.status, {"error": str(exc)})
+            self.send_json(exc.status, {"error": str(exc), "code": exc.code})
         except RequestError as exc:
-            self.send_json(exc.status, {"error": str(exc)})
+            self.send_json(
+                exc.status, {"error": str(exc), "code": "invalid_request"}
+            )
         except TimeoutError as exc:
-            self.send_json(HTTPStatus.GATEWAY_TIMEOUT, {"error": str(exc)})
+            self.send_json(
+                HTTPStatus.GATEWAY_TIMEOUT,
+                {"error": str(exc), "code": "timeout"},
+            )
         except WorkerPoolError as exc:
             self.send_json(exc.status, {"error": str(exc), "code": exc.code})
         except Exception as exc:
-            self.send_json(HTTPStatus.SERVICE_UNAVAILABLE, {"error": str(exc)})
+            self.send_json(
+                HTTPStatus.SERVICE_UNAVAILABLE,
+                {"error": str(exc), "code": "internal_error"},
+            )
 
     def do_GET(self) -> None:  # noqa: N802
         parsed = urlparse(self.path)
@@ -1076,26 +1087,39 @@ class ApiHandler(BaseHTTPRequestHandler):
                 if not response.get("ok"):
                     self.send_json(
                         HTTPStatus.NOT_FOUND,
-                        {"error": response.get("error", "unknown talent")},
+                        {
+                            "error": response.get("error", "unknown talent"),
+                            "code": "not_found",
+                        },
                     )
                 else:
                     self.send_json(HTTPStatus.OK, response["talent"])
             else:
                 if self.serve_static(path, spa_fallback=True):
                     return
-                self.send_json(HTTPStatus.NOT_FOUND, {"error": "not found"})
+                self.send_json(HTTPStatus.NOT_FOUND, {"error": "not found", "code": "not_found"})
         except VaultError as exc:
-            self.send_json(exc.status, {"error": str(exc)})
+            self.send_json(exc.status, {"error": str(exc), "code": exc.code})
         except CharactersError as exc:
-            self.send_json(exc.status, {"error": str(exc)})
+            self.send_json(
+                exc.status, {"error": str(exc), "code": "characters_error"}
+            )
         except RequestError as exc:
-            self.send_json(exc.status, {"error": str(exc)})
+            self.send_json(
+                exc.status, {"error": str(exc), "code": "invalid_request"}
+            )
         except TimeoutError as exc:
-            self.send_json(HTTPStatus.GATEWAY_TIMEOUT, {"error": str(exc)})
+            self.send_json(
+                HTTPStatus.GATEWAY_TIMEOUT,
+                {"error": str(exc), "code": "timeout"},
+            )
         except WorkerPoolError as exc:
             self.send_json(exc.status, {"error": str(exc), "code": exc.code})
         except Exception as exc:
-            self.send_json(HTTPStatus.SERVICE_UNAVAILABLE, {"error": str(exc)})
+            self.send_json(
+                HTTPStatus.SERVICE_UNAVAILABLE,
+                {"error": str(exc), "code": "internal_error"},
+            )
 
 
 class ApiServer(ThreadingHTTPServer):
