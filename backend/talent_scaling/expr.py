@@ -389,6 +389,9 @@ def _base_term(term: tuple, series: list[CallSeries], atom_labels: Mapping[str, 
         )
     if kind == "atom":
         return ("atom", term[1], atom_labels[term[1]])
+    if kind == "atom_round":
+        atom_id, rounding = term[1], term[2]
+        return (rounding, ("atom", atom_id, atom_labels[atom_id]))
     raise Unrepresentable(f"unknown base term {kind}")
 
 
@@ -490,6 +493,7 @@ class Budget:
     products: bool = True
     atom_pairs: bool = False
     rounding: bool = True
+    atom_ceiling: bool = False
 
 
 # Atoms that multiply a recorded call in the fitted shapes.  Levels, mastery
@@ -525,6 +529,24 @@ def _base_terms(
     if budget.include_atoms:
         for atom_id in atom_ids:
             terms.append((("atom", atom_id), atom_values[atom_id]))
+    if budget.atom_ceiling:
+        # A talent may ceiling a context input before displaying it
+        # (``math.ceil(self:getTalentLevel(t))`` in Blended Threads and
+        # Dimensional Shift).  Only add the ceiling when it moves a value: on an
+        # integer-valued level every rounding is cosmetic and would tie with the
+        # plain atom, making an otherwise unique fit ambiguous.  Floor is not
+        # added because no approved slot needs it.
+        for atom_id in atom_ids:
+            raw = atom_values[atom_id]
+            values = {
+                context_id: float(math.ceil(value))
+                for context_id, value in raw.items()
+            }
+            if not _varying(raw) or all(
+                _close(values[context_id], raw[context_id]) for context_id in values
+            ):
+                continue
+            terms.append((("atom_round", atom_id, "ceil"), values))
     if budget.products:
         for atom_id in atom_ids:
             if atom_id not in MULTIPLIER_ATOMS:
@@ -640,6 +662,12 @@ def _candidates(
     for size in range(1, min(budget.max_terms, len(unique_terms)) + 1):
         for combination in itertools.combinations(indices, size):
             names = [unique_terms[index][0] for index in combination]
+            if len(names) > 1 and any(name[0] == "atom_round" for name in names):
+                # A ceiled context input is only approved as a lone term
+                # (``ceil(Talent Level)``).  Combining it with the raw level
+                # would express a different engine formula that happens to
+                # coincide on the discovery grid.
+                continue
             values = [unique_terms[index][1] for index in combination]
             if len({name for name in names}) != len(names):
                 continue
@@ -809,8 +837,15 @@ def resolve(
     render_call: Callable[[str, tuple], str | None] | None = None,
     accept_call: Callable[[str, Sequence[Any]], bool] | None = None,
     source_root: Path | None = None,
+    allow_no_call: bool = False,
 ) -> Resolution:
-    """Fit and verify a bounded expression for one sampled numeric slot."""
+    """Fit and verify a bounded expression for one sampled numeric slot.
+
+    ``allow_no_call`` lets a context-only fit become a verified resolution with
+    no calls.  The default keeps the older behaviour (report ``no_recorded_call``)
+    so callers that only want call-backed expressions cannot emit arithmetic the
+    wiki does not show.
+    """
     arg_values = slot.get("arg_values") or {}
     if not contexts:
         return Resolution(False, REASON_UNVERIFIED, detail="no discovery contexts")
@@ -829,7 +864,11 @@ def resolve(
         targets[context_id] = value
 
     series = call_series(row, context_ids, accept_call)
-    if not series:
+    recorded_calls = any((row.get("calls") or {}).get(context_id) for context_id in context_ids)
+    if not series and recorded_calls:
+        # Calls were recorded but do not align to one stable site, so no call
+        # series can be credited.  A slot with no calls at all is still worth a
+        # context-only fit (``conditional_value`` talents compute from inputs).
         return Resolution(
             False,
             REASON_NO_CALL,
@@ -873,16 +912,47 @@ def resolve(
             products=False,
             atom_pairs=True,
             rounding=False,
+            atom_ceiling=True,
         ),
         render,
         require_call=False,
     )
     context_chosen, _ = _unique(context_only)
     if context_chosen is not None:
+        full_ids = [str(context_id) for context_id in arg_values if str(context_id) in contexts]
+        covers_full_grid = (
+            len(full_ids) == len(arg_values) and set(full_ids) == set(context_ids)
+        )
+        if allow_no_call and covers_full_grid:
+            return Resolution(
+                True,
+                None,
+                expression=context_chosen.text,
+                depth=context_chosen.depth,
+                checked=len(context_ids),
+                atoms=list(context_chosen.atoms),
+                candidate=context_chosen.text,
+            )
+        detail = f"context inputs alone verify: {context_chosen.text}"
+        if allow_no_call and not covers_full_grid:
+            detail = (
+                f"context-only fit did not cover every recorded context "
+                f"({len(context_ids)} of {len(full_ids)}): {context_chosen.text}"
+            )
         return Resolution(
             False,
             REASON_NO_CALL,
-            detail=f"context inputs alone verify: {context_chosen.text}",
+            detail=detail,
+            checked=len(context_ids),
+            atoms=list(context_chosen.atoms),
+            candidate=context_chosen.text,
+        )
+
+    if not series:
+        return Resolution(
+            False,
+            REASON_NO_CALL,
+            detail="no recorded call in the slot's contexts",
             checked=len(context_ids),
         )
 

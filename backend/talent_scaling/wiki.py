@@ -542,7 +542,13 @@ EXPRESSION_CALL_FNS = frozenset(TEMPLATE_BY_FN)
 # it re-verifies against every context where the slot was recorded; otherwise
 # the slot keeps the precise reason it already had.
 EXPRESSION_REASONS = frozenset(
-    {"no_transform_fit", "transform_unsupported", "context_variant"}
+    {
+        "no_transform_fit",
+        "transform_unsupported",
+        "context_variant",
+        "no_recorded_call",
+        "conditional_value",
+    }
 )
 
 
@@ -600,9 +606,31 @@ def verify_expression(
         render_call=render_call,
         accept_call=lambda fn, _args: fn in EXPRESSION_CALL_FNS,
         source_root=source_root,
+        allow_no_call=True,
     )
     evidence["expression_checked"] = resolution.checked
-    if resolution.verified and resolution.expression is not None and resolution.calls:
+    if resolution.verified and resolution.expression is not None:
+        if not resolution.calls:
+            # Context inputs alone reproduce every recorded context.  There is
+            # no engine call whose template could carry the annotation, so the
+            # fragment is the verified arithmetic itself.
+            evidence["expression"] = resolution.expression
+            evidence["expression_depth"] = resolution.depth
+            evidence["expression_atoms"] = resolution.atoms
+            result.update(
+                {
+                    "status": "ok",
+                    "fragment": resolution.expression,
+                    "template": None,
+                    "args": None,
+                    "call": None,
+                    "evidence": evidence,
+                    "rounding": None,
+                }
+            )
+            result.pop("reason", None)
+            result.pop("manual_fields", None)
+            return result
         primary = resolution.calls[0]
         fragment = _call_fragment(str(primary["fn"]), primary["args"])
         if fragment is not None:

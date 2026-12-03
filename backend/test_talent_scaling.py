@@ -4059,6 +4059,90 @@ class ExpressionTests(unittest.TestCase):
         self.assertFalse(resolution.verified)
         self.assertEqual(resolution.reason, expr.REASON_NO_CALL)
 
+    def test_verified_context_only_expression_emits_without_a_call(self):
+        # T_DETONATE:11: ``15 + 7.7 * Talent Level`` uses no engine call.
+        targets = tuple(15.0 + 7.7 * design["tl"] for design in self.DESIGN)
+        slot, row = self._row([], targets)
+        slot["reason_code"] = "no_recorded_call"
+        rendered = wiki.render_slot("T_X", slot)
+        self.assertEqual(rendered["reason"], "no_recorded_call")
+        # The resolver keeps its older call-only default unless asked.
+        default = expr.resolve(slot, row, self._contexts())
+        self.assertFalse(default.verified)
+        self.assertEqual(default.reason, expr.REASON_NO_CALL)
+        result = wiki.verify_expression(
+            "T_X", rendered, slot, row, self._contexts(), source_root=self.source_root
+        )
+        self.assertEqual(result["status"], "ok")
+        self.assertEqual(result["fragment"], "7.7 * Talent Level + 15")
+        self.assertIsNone(result["template"])
+        self.assertIsNone(result["args"])
+        self.assertIsNone(result["call"])
+        self.assertNotIn("reason", result)
+        self.assertEqual(result["evidence"]["expression_checked"], len(self.CONTEXTS))
+
+    def test_conditional_value_slot_emits_a_ceiled_level(self):
+        # T_BLENDED_THREADS:0 / T_DIMENSIONAL_SHIFT:0: math.ceil(getTalentLevel).
+        import math
+
+        targets = tuple(float(math.ceil(design["tl"])) for design in self.DESIGN)
+        slot, row = self._row([], targets)
+        slot["reason_code"] = "conditional_value"
+        rendered = wiki.render_slot("T_X", slot)
+        result = wiki.verify_expression(
+            "T_X", rendered, slot, row, self._contexts(), source_root=self.source_root
+        )
+        self.assertEqual(result["status"], "ok")
+        self.assertEqual(result["fragment"], "ceil(Talent Level)")
+        self.assertNotIn("reason", result)
+
+    def test_raw_level_atom_is_chosen_over_effective_level(self):
+        # Golem Armour reads getTalentLevelRaw; both levels move here, so the
+        # fit must pick the raw atom (and not the effective one).
+        contexts = self._contexts()
+        effective = (1.0, 2.0, 3.0, 4.0, 5.0, 1.5, 2.5, 4.5)
+        raw = (5.0, 4.0, 3.0, 2.0, 1.0, 5.0, 5.0, 2.0)
+        for context_id, effective_level, raw_level in zip(
+            self.CONTEXTS, effective, raw
+        ):
+            contexts[context_id]["effective_level"] = effective_level
+            contexts[context_id]["raw_level"] = raw_level
+        slot, row = self._row([], raw)
+        resolution = expr.resolve(slot, row, contexts, allow_no_call=True)
+        self.assertTrue(resolution.verified, resolution)
+        self.assertEqual(resolution.expression, "Raw Talent Level")
+        self.assertEqual(resolution.atoms, ["raw_talent_level"])
+
+    def test_failed_context_only_fit_keeps_the_original_reason(self):
+        import math
+
+        targets = [float(math.ceil(design["tl"])) for design in self.DESIGN]
+        targets[3] += 2.0  # one context breaks every exact fit
+        slot, row = self._row([], targets)
+        slot["reason_code"] = "conditional_value"
+        rendered = wiki.render_slot("T_X", slot)
+        result = wiki.verify_expression(
+            "T_X", rendered, slot, row, self._contexts(), source_root=self.source_root
+        )
+        self.assertEqual(result["status"], "no_annotation")
+        self.assertIsNone(result["fragment"])
+        self.assertEqual(result["reason"], "conditional_value")
+        self.assertIn("expression_reason", result["evidence"])
+
+    def test_no_call_emission_requires_the_full_recorded_grid(self):
+        targets = tuple(15.0 + 7.7 * design["tl"] for design in self.DESIGN)
+        slot, row = self._row([], targets)
+        # One more context saw the slot but has no call entry; the subset fit
+        # must not be emitted as if it covered the whole recorded grid.
+        contexts = self._contexts()
+        contexts["c9"] = self._context("c9", self.DESIGN[0])
+        slot["arg_values"]["c9"] = 0.0
+        slot["reason_code"] = "no_recorded_call"
+        resolution = expr.resolve(slot, row, contexts, allow_no_call=True)
+        self.assertFalse(resolution.verified)
+        self.assertEqual(resolution.reason, expr.REASON_NO_CALL)
+        self.assertIn("did not cover every recorded context", resolution.detail)
+
     def test_external_helper_constant_is_rejected(self):
         # Mirrors cursed/slaughter.lua:36: the recorded interval-damage call is
         # multiplied by getHateMultiplier(..., hate), so no fixed coefficient is
