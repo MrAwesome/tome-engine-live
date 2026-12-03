@@ -1,7 +1,8 @@
 # Builder task board
 
 Status: active; Wave 0–5 done; Wave 6 (presets editable, advanced display,
-backlog) not yet planned.
+backlog) not yet planned. Wave 6A (static frontend data + backend-hosted dolls)
+is planned in [`builder-wave6a-plan.md`](builder-wave6a-plan.md).
 
 This is the dispatch surface for parallel subagents. The authoritative
 interfaces live in [`builder-contract.md`](builder-contract.md); the product
