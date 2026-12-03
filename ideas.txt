@@ -1,3 +1,2 @@
-[] Pass in character vault entries
 [] Test accuracy of our backend by comparing against cached character vault talent descriptions
 [] Full-text fuzzy search for cached talents
