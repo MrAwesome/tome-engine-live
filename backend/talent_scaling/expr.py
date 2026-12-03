@@ -839,6 +839,19 @@ def _helper_guard(
     return None
 
 
+def _has_attributed_call(slot: Mapping[str, Any]) -> bool:
+    """Return whether the slot's own argument is backed by a recorded call.
+
+    The row-level call list is shared by every format slot in the talent, so it
+    cannot attribute a call to this argument.  Only the slot-level data decides:
+    the correlated call (or an unsupported-transform call) and any candidate
+    that reproduces this slot's argument.
+    """
+    if slot.get("call"):
+        return True
+    return bool(slot.get("transform_candidates"))
+
+
 # ---------------------------------------------------------------------------
 # Public entry point
 
@@ -856,10 +869,13 @@ def resolve(
     """Fit and verify a bounded expression for one sampled numeric slot.
 
     ``allow_no_call`` lets a context-only fit become a verified resolution, but
-    only when the slot records no engine call in any context of its full grid
-    and every grid context has the argument values the fit reads.  The default
-    keeps the older behaviour (report ``no_recorded_call``) so callers that only
-    want call-backed expressions cannot emit arithmetic the wiki does not show.
+    only when the slot itself has no attributed engine call (``call`` is absent
+    and there is no candidate for its own argument) and every grid context has
+    the argument values the fit reads.  Unrelated calls elsewhere in the
+    talent/context do not block: they belong to other format slots.  The
+    default keeps the older behaviour (report ``no_recorded_call``) so callers
+    that only want call-backed expressions cannot emit arithmetic the wiki does
+    not show.
     """
     arg_values = slot.get("arg_values") or {}
     if not contexts:
@@ -917,7 +933,19 @@ def resolve(
         targets[context_id] = value
 
     series = call_series(row, context_ids, accept_call)
+    attributed = _has_attributed_call(slot)
     recorded_calls = any(calls_by_context.get(context_id) for context_id in context_ids)
+    if not series and recorded_calls and not attributed:
+        # Calls were recorded in the contexts but none align to a stable site.
+        # Without a slot-level call (or candidate) the slot still cannot be
+        # proven call-free, so keep the older fail-closed reason.  A slot with
+        # unrelated but aligned calls elsewhere is handled below.
+        return Resolution(
+            False,
+            REASON_NO_CALL,
+            detail="no recorded call in the slot's contexts",
+            checked=len(context_ids),
+        )
 
     atom_by_context = {
         context_id: _context_atoms(contexts[context_id]) for context_id in context_ids
@@ -961,7 +989,7 @@ def resolve(
         require_call=False,
     )
     context_chosen, _ = _unique(context_only)
-    if context_chosen is not None and not recorded_calls:
+    if context_chosen is not None and not attributed:
         if allow_no_call:
             return Resolution(
                 True,
@@ -984,7 +1012,7 @@ def resolve(
     if not series:
         if context_chosen is not None:
             # A context-only formula that happens to mimic the grid is not an
-            # annotation for a slot with recorded engine calls.
+            # annotation for a slot whose own argument has a recorded call.
             return Resolution(
                 False,
                 REASON_UNVERIFIED,
@@ -998,10 +1026,10 @@ def resolve(
             )
         return Resolution(
             False,
-            REASON_UNVERIFIED if recorded_calls else REASON_NO_CALL,
+            REASON_UNVERIFIED if attributed else REASON_NO_CALL,
             detail=(
                 "recorded calls do not align to one stable site"
-                if recorded_calls
+                if attributed
                 else "no recorded call in the slot's contexts"
             ),
             checked=len(context_ids),

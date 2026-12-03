@@ -551,11 +551,6 @@ EXPRESSION_REASONS = frozenset(
     }
 )
 
-# Only these prior reasons imply the slot records no engine call at all.  The
-# resolver still proves the absence over the full grid; this set keeps the gate
-# from even considering a context-only formula for a call-backed slot.
-NO_CALL_REASONS = frozenset({"no_recorded_call", "conditional_value"})
-
 
 def _call_fragment(fn: str, args: Sequence[Any]) -> tuple[str, str, list[str]] | None:
     """Return ``(text, template, params)`` for one recorded call, or ``None``.
@@ -611,7 +606,7 @@ def verify_expression(
         render_call=render_call,
         accept_call=lambda fn, _args: fn in EXPRESSION_CALL_FNS,
         source_root=source_root,
-        allow_no_call=prior_reason in NO_CALL_REASONS,
+        allow_no_call=True,
     )
     evidence["expression_checked"] = resolution.checked
     if resolution.verified and resolution.expression is not None:

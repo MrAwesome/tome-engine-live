@@ -4049,41 +4049,88 @@ class ExpressionTests(unittest.TestCase):
         self.assertFalse(resolution.verified)
         self.assertEqual(resolution.reason, expr.REASON_NO_CALL)
 
-    def test_call_backed_slot_with_grid_mimicking_atoms_stays_sampled(self):
+    def test_no_call_slot_emits_despite_unrelated_recorded_calls(self):
         calls = [
-            ("combatTalentScale", 1, ("T_X", 1, 2.5),
-             (0.5, 1.0, 1.5, 2.0, 2.5, 0.75, 1.75, 2.25), 2),
+            ("combatTalentScale", 1, ("T_X", 1, 2.5), (0.5, 1.0, 1.5, 2.0, 2.5, 0.75, 1.75, 2.25), 2),
         ]
-        # The slot records a real call in every context, but ``2 * Str`` also
-        # reproduces the values.  A context-only formula must never replace the
-        # call-backed slot, even when the caller asks for no-call emission.
+        # The talent records a call in every context, but it belongs to another
+        # format slot.  This slot has no attributed call, so the verified
+        # context-only formula still emits and never credits the unrelated one.
         targets = (20.0, 40.0, 60.0, 90.0, 110.0, 30.0, 76.0, 120.0)
         slot, row = self._row(calls, targets)
         slot["reason_code"] = "no_transform_fit"
-        direct = expr.resolve(slot, row, self._contexts(), allow_no_call=True)
-        self.assertFalse(direct.verified)
-        self.assertIsNone(direct.expression)
-        self.assertIn("records engine calls", direct.detail)
+        resolution = expr.resolve(
+            slot,
+            row,
+            self._contexts(),
+            render_call=self._render_call,
+            allow_no_call=True,
+        )
+        self.assertTrue(resolution.verified, resolution)
+        self.assertEqual(resolution.expression, "2 * Str")
+        self.assertFalse(resolution.calls)
+        rendered = wiki.render_slot("T_X", slot)
+        result = wiki.verify_expression(
+            "T_X", rendered, slot, row, self._contexts(), source_root=self.source_root
+        )
+        self.assertEqual(result["status"], "ok")
+        self.assertEqual(result["fragment"], "2 * Str")
+        self.assertIsNone(result["call"])
+        self.assertEqual(result["evidence"]["expression_atoms"], ["str"])
+
+    def test_no_call_slot_with_unaligned_context_calls_stays_sampled(self):
+        calls = [
+            ("rescaleCombatStats", 1, ("T_X", 40, 45, 0.33),
+             (40.0,) * 8, 2),
+        ]
+        # The talent/context records calls, but none can be aligned into a
+        # stable expression series (and the slot itself has no attributed
+        # call).  Absence of a call for this argument cannot be proven, so the
+        # context-only fit fails closed like the pre-existing no-call reason.
+        targets = tuple(2.0 * design["tl"] for design in self.DESIGN)
+        slot, row = self._row(calls, targets)
+        slot["reason_code"] = "no_transform_fit"
         rendered = wiki.render_slot("T_X", slot)
         result = wiki.verify_expression(
             "T_X", rendered, slot, row, self._contexts(), source_root=self.source_root
         )
         self.assertEqual(result["status"], "no_annotation")
         self.assertIsNone(result["fragment"])
+        self.assertEqual(result["reason"], "no_recorded_call")
 
-    def test_context_only_value_never_credits_a_call(self):
+    def test_call_backed_slot_with_grid_mimicking_atoms_stays_sampled(self):
         calls = [
-            ("combatTalentScale", 1, ("T_X", 1, 2.5), (0.5, 1.0, 1.5, 2.0, 2.5, 0.75, 1.75, 2.25), 2),
+            ("combatTalentScale", 1, ("T_X", 1, 2.5),
+             (0.5, 1.0, 1.5, 2.0, 2.5, 0.75, 1.75, 2.25), 2),
         ]
-        # Two times Strength explains the value; the call is unrelated noise.
-        # The context-only fit is a diagnostic, never an emitted annotation for
-        # a slot that records a call.
+        # The slot's own argument is attributed to a call (or a call candidate),
+        # but ``2 * Str`` also reproduces the values.  A context-only formula
+        # must never replace the call-backed slot, even when the caller asks for
+        # no-call emission.
         targets = (20.0, 40.0, 60.0, 90.0, 110.0, 30.0, 76.0, 120.0)
-        resolution = self._resolve(calls, targets)
-        self.assertFalse(resolution.verified)
-        self.assertEqual(resolution.reason, expr.REASON_UNVERIFIED)
-        self.assertIn("context inputs alone verify", resolution.detail)
-        self.assertIn("Str", resolution.candidate or "")
+        for attribution in ("call", "candidate"):
+            slot, row = self._row(calls, targets)
+            slot["reason_code"] = "no_transform_fit"
+            if attribution == "call":
+                slot["call"] = {
+                    "fn": "combatTalentScale",
+                    "ordinal": 1,
+                    "kind": "primitive",
+                }
+            else:
+                slot["transform_candidates"] = [
+                    {"fn": "combatTalentScale", "ordinal": 1, "transform": "identity"}
+                ]
+            direct = expr.resolve(slot, row, self._contexts(), allow_no_call=True)
+            self.assertFalse(direct.verified, attribution)
+            self.assertIsNone(direct.expression)
+            self.assertIn("records engine calls", direct.detail)
+            rendered = wiki.render_slot("T_X", slot)
+            result = wiki.verify_expression(
+                "T_X", rendered, slot, row, self._contexts(), source_root=self.source_root
+            )
+            self.assertEqual(result["status"], "no_annotation", attribution)
+            self.assertIsNone(result["fragment"])
 
     def test_verified_context_only_expression_emits_without_a_call(self):
         # T_DETONATE:11: ``15 + 7.7 * Talent Level`` uses no engine call.
