@@ -370,12 +370,27 @@ def _raw_label_from_title(
     return (name or None), raw_label
 
 
+_VAULT_ERROR_CODES = {
+    HTTPStatus.BAD_REQUEST: "invalid_vault_url",
+    HTTPStatus.NOT_FOUND: "vault_not_found",
+    HTTPStatus.BAD_GATEWAY: "vault_upstream_error",
+    HTTPStatus.GATEWAY_TIMEOUT: "timeout",
+}
+
+
 class VaultError(ValueError):
     """A vault import error with an HTTP status suitable for the API."""
 
-    def __init__(self, message: str, status: HTTPStatus = HTTPStatus.BAD_REQUEST):
+    def __init__(
+        self,
+        message: str,
+        status: HTTPStatus = HTTPStatus.BAD_REQUEST,
+        *,
+        code: str | None = None,
+    ):
         super().__init__(message)
         self.status = status
+        self.code = code or _VAULT_ERROR_CODES.get(status, "vault_error")
 
 
 @dataclass(frozen=True)
