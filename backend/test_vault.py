@@ -6,6 +6,7 @@ from __future__ import annotations
 import json
 import sys
 import unittest
+from http import HTTPStatus
 from pathlib import Path
 
 BACKEND_DIR = Path(__file__).resolve().parent
@@ -232,6 +233,37 @@ class VaultUrlTests(unittest.TestCase):
             with self.subTest(raw=raw):
                 with self.assertRaises(vault.VaultError):
                     vault.parse_vault_url(raw)
+
+
+class VaultErrorTests(unittest.TestCase):
+    def test_status_maps_to_stable_code(self):
+        cases = [
+            (HTTPStatus.BAD_REQUEST, "invalid_vault_url"),
+            (HTTPStatus.NOT_FOUND, "vault_not_found"),
+            (HTTPStatus.BAD_GATEWAY, "vault_upstream_error"),
+            (HTTPStatus.GATEWAY_TIMEOUT, "timeout"),
+            (HTTPStatus.REQUEST_ENTITY_TOO_LARGE, "vault_error"),
+            (HTTPStatus.INTERNAL_SERVER_ERROR, "vault_error"),
+        ]
+        for status, expected in cases:
+            with self.subTest(status=status):
+                exc = vault.VaultError("boom", status)
+                self.assertEqual(exc.code, expected)
+                self.assertEqual(exc.status, status)
+                self.assertEqual(str(exc), "boom")
+
+    def test_code_can_be_overridden(self):
+        exc = vault.VaultError(
+            "boom", HTTPStatus.BAD_GATEWAY, code="custom_code"
+        )
+        self.assertEqual(exc.code, "custom_code")
+        self.assertEqual(exc.status, HTTPStatus.BAD_GATEWAY)
+        self.assertEqual(str(exc), "boom")
+
+    def test_defaults_to_bad_request_code(self):
+        exc = vault.VaultError("boom")
+        self.assertEqual(exc.status, HTTPStatus.BAD_REQUEST)
+        self.assertEqual(exc.code, "invalid_vault_url")
 
 
 class VaultParserTests(unittest.TestCase):
