@@ -936,10 +936,7 @@ def resolve(
     attributed = _has_attributed_call(slot)
     recorded_calls = any(calls_by_context.get(context_id) for context_id in context_ids)
     if not series and recorded_calls and not attributed:
-        # Calls were recorded in the contexts but none align to a stable site.
-        # Without a slot-level call (or candidate) the slot still cannot be
-        # proven call-free, so keep the older fail-closed reason.  A slot with
-        # unrelated but aligned calls elsewhere is handled below.
+        # Conservative: unaligned context calls keep the slot sampled.
         return Resolution(
             False,
             REASON_NO_CALL,

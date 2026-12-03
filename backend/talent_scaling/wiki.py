@@ -551,6 +551,11 @@ EXPRESSION_REASONS = frozenset(
     }
 )
 
+# The card only allows a call-free arithmetic annotation when the slot was
+# already judged call-free.  Other sampled reasons may still earn a call-backed
+# expression, but never a context-only one, even if the atoms happen to fit.
+CONTEXT_ONLY_REASONS = frozenset({"no_recorded_call", "conditional_value"})
+
 
 def _call_fragment(fn: str, args: Sequence[Any]) -> tuple[str, str, list[str]] | None:
     """Return ``(text, template, params)`` for one recorded call, or ``None``.
@@ -585,7 +590,8 @@ def verify_expression(
     with an unnamed transform, or that one discovery context did not format are
     attempted.  A verified expression becomes an ``ok`` fragment; everything
     else keeps the slot sampled and records its precise expression reason in the
-    evidence without replacing the original reason.
+    evidence without replacing the original reason.  Context-only arithmetic is
+    limited to ``CONTEXT_ONLY_REASONS``; other reasons need a recorded call.
     """
     result = dict(rendered)
     prior_reason = result.get("reason")
@@ -599,15 +605,28 @@ def verify_expression(
         fragment = _call_fragment(fn, args)
         return None if fragment is None else fragment[0]
 
-    resolution = expr_module.resolve(
-        slot,
-        row,
-        contexts,
-        render_call=render_call,
-        accept_call=lambda fn, _args: fn in EXPRESSION_CALL_FNS,
-        source_root=source_root,
-        allow_no_call=True,
-    )
+    def resolve(allow_no_call: bool):
+        return expr_module.resolve(
+            slot,
+            row,
+            contexts,
+            render_call=render_call,
+            accept_call=lambda fn, _args: fn in EXPRESSION_CALL_FNS,
+            source_root=source_root,
+            allow_no_call=allow_no_call,
+        )
+
+    resolution = resolve(prior_reason in CONTEXT_ONLY_REASONS)
+    if (
+        prior_reason == "no_transform_fit"
+        and not resolution.verified
+        and not resolution.calls
+        and resolution.reason == expr_module.REASON_NO_CALL
+    ):
+        # ``no_transform_fit`` is the pre-resolution spelling of a slot that
+        # recorded no usable call; once the conservative pass reports
+        # ``no_recorded_call`` it belongs to the same card scope.
+        resolution = resolve(True)
     evidence["expression_checked"] = resolution.checked
     if resolution.verified and resolution.expression is not None:
         if not resolution.calls:

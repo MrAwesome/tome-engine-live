@@ -3929,8 +3929,8 @@ class ExpressionTests(unittest.TestCase):
         self.assertIsNone(result["fragment"])
 
     def test_verified_expression_emits_for_a_non_no_transform_fit_reason(self):
-        # The export gate now attempts transform_unsupported and context_variant
-        # slots; a verified expression still becomes ok.
+        # The export gate still attempts transform_unsupported and context_variant
+        # slots; a call-backed verified expression becomes ok.
         calls = [
             ("combatTalentScale", 1, ("T_X", 1, 2.5), (0.5, 1.0, 1.5, 2.0, 2.5, 0.75, 1.75, 2.25), 2),
         ]
@@ -4058,7 +4058,7 @@ class ExpressionTests(unittest.TestCase):
         # context-only formula still emits and never credits the unrelated one.
         targets = (20.0, 40.0, 60.0, 90.0, 110.0, 30.0, 76.0, 120.0)
         slot, row = self._row(calls, targets)
-        slot["reason_code"] = "no_transform_fit"
+        slot["reason_code"] = "no_recorded_call"
         resolution = expr.resolve(
             slot,
             row,
@@ -4078,15 +4078,59 @@ class ExpressionTests(unittest.TestCase):
         self.assertIsNone(result["call"])
         self.assertEqual(result["evidence"]["expression_atoms"], ["str"])
 
-    def test_no_call_slot_with_unaligned_context_calls_stays_sampled(self):
+    def test_transform_unsupported_slot_never_gets_a_context_only_expression(self):
+        calls = [
+            ("combatTalentScale", 1, ("T_X", 1, 2.5),
+             (0.5, 1.0, 1.5, 2.0, 2.5, 0.75, 1.75, 2.25), 2),
+        ]
+        # The recorded call belongs to another slot; this slot has no attributed
+        # call and ``2 * Str`` reproduces its atoms.  The transform_unsupported
+        # reason is outside the card's context-only scope, so the slot stays
+        # sampled with its original reason even though the atoms line up.
+        targets = (20.0, 40.0, 60.0, 90.0, 110.0, 30.0, 76.0, 120.0)
+        slot, row = self._row(calls, targets)
+        slot["reason_code"] = "transform_unsupported"
+        self.assertTrue(
+            expr.resolve(
+                slot,
+                row,
+                self._contexts(),
+                render_call=self._render_call,
+                allow_no_call=True,
+            ).verified
+        )
+        rendered = wiki.render_slot("T_X", slot)
+        result = wiki.verify_expression(
+            "T_X", rendered, slot, row, self._contexts(), source_root=self.source_root
+        )
+        self.assertEqual(result["status"], "no_annotation")
+        self.assertIsNone(result["fragment"])
+        self.assertEqual(result["reason"], "transform_unsupported")
+
+    def test_no_transform_fit_that_probes_call_free_still_emits(self):
+        # A slot recorded without a usable call keeps the pre-resolution
+        # no_transform_fit reason; the conservative probe reports
+        # no_recorded_call, so the card's context-only scope still applies.
+        targets = (20.0, 40.0, 60.0, 90.0, 110.0, 30.0, 76.0, 120.0)
+        slot, row = self._row([], targets)
+        slot["reason_code"] = "no_transform_fit"
+        rendered = wiki.render_slot("T_X", slot)
+        result = wiki.verify_expression(
+            "T_X", rendered, slot, row, self._contexts(), source_root=self.source_root
+        )
+        self.assertEqual(result["status"], "ok")
+        self.assertEqual(result["fragment"], "2 * Str")
+        self.assertNotIn("reason", result)
+
+    def test_conservative_unaligned_context_calls_keep_the_slot_sampled(self):
         calls = [
             ("rescaleCombatStats", 1, ("T_X", 40, 45, 0.33),
              (40.0,) * 8, 2),
         ]
-        # The talent/context records calls, but none can be aligned into a
-        # stable expression series (and the slot itself has no attributed
-        # call).  Absence of a call for this argument cannot be proven, so the
-        # context-only fit fails closed like the pre-existing no-call reason.
+        # Conservative: unaligned context calls keep the slot sampled.  The
+        # talent/context records calls, but none can be aligned into a stable
+        # expression series and the slot itself has no attributed call, so
+        # absence of a call for this argument cannot be proven.
         targets = tuple(2.0 * design["tl"] for design in self.DESIGN)
         slot, row = self._row(calls, targets)
         slot["reason_code"] = "no_transform_fit"
