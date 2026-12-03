@@ -445,6 +445,12 @@ talent_categories: Array<{
 Status codes: 400 validation, 404 unknown endpoint/talent, 409 stale document,
 413 oversized batch, 503 worker unavailable, 504 timeout.
 
+Every error body carries both fields. Known codes: `not_found`,
+`invalid_request`, `invalid_vault_url`, `vault_not_found`,
+`vault_upstream_error`, `timeout`, `internal_error`, `characters_error`, plus the
+worker-pool codes. `/vault` predates the shape but now emits it too, so clients
+never need to parse a raw body.
+
 ## Cache keys
 
 - Catalog/index: `version + dlcHash`.
@@ -504,6 +510,8 @@ that introduces a new fixture name.
 
 ## Change log
 
+- **2026-12-03 (T5.8)** — `/vault` errors now use the §Errors envelope with a
+  stable `code`; documented the code set. No other shape changed.
 - **2026-11-29 (T0.1)** — contract frozen. No shape changes were needed for
   Wave 0/1. Added the §Fixtures validator subsection and the exit-code
   contract; added `backend/fixtures/` and `frontend/fixtures/` placeholders.

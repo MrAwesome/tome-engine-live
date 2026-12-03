@@ -1294,6 +1294,80 @@ by the user; do not chase it.
   bodies have no contract `code`, so `lib/api.ts` now shows their `error`
   message instead of raw JSON (unit-tested); final suite 329 unit tests.
 
+## Wave 5 close-out (T5.8–T5.10)
+
+Status: done 2026-12-03. Three follow-ups merged; wrong-but-quiet errors now carry
+the contract `code`, the Adept toggle is named by its visible label with a
+clickable hint, and the replace dialog cannot double-save.
+
+## T5.8 — Contract error codes for `/vault`
+
+- Size: S
+- Depends: —
+- Parallel: yes
+- Write: `backend/vault.py`, `backend/test_vault.py`
+- Read: contract §Errors; `rg -n 'class VaultError|raise VaultError'
+  backend/vault.py`
+- Do not read: frontend, Lua renderer, `backend/server.py` (integration-owned)
+- Output: `VaultError` carries a stable `code` derived from its status (400
+  `invalid_vault_url`, 404 `vault_not_found`, 502 `vault_upstream_error`, 504
+  `timeout`, otherwise `vault_error`), with an optional constructor override and
+  unchanged message/status behaviour. Tests pin the mapping and the override.
+  The route wiring in `backend/server.py` and its route test are the integration
+  owner's follow-up, because that file is not writable by task agents.
+- Accept: `python3 -m unittest discover -s backend -p 'test_*.py'`;
+  `python3 -m py_compile backend/vault.py`
+- Context: S
+- Status: done 2026-12-03 (158 backend tests; merged as `d16537c`). Integration
+  wiring in `backend/server.py` sends `exc.code` from both `/vault` handlers and
+  gives the neighbouring `RequestError`/timeout/`CharactersError`/503/404
+  branches codes; verified live with `PORT=8123` against `POST`/`GET /vault`
+  (`invalid_vault_url`, `invalid_request`) and an unknown talent (`not_found`).
+
+## T5.9 — Adept toggle accessible name and clickable hint
+
+- Size: S
+- Depends: —
+- Parallel: yes
+- Write: `frontend/src/features/search/filters/adept-toggle.tsx`,
+  `adept-toggle.test.tsx`, `filters.css`, `frontend/src/app/shell.test.tsx`,
+  `frontend/e2e/builder.spec.ts`, `frontend/e2e/wave5.spec.ts`
+- Read: `rg -n 'Adept preset bundle|name: "Adept"' frontend/src frontend/e2e`
+- Do not read: character screen, backend
+- Output: the checkbox takes its accessible name from the visible `Adept`
+  label (drop `aria-label="Adept preset bundle"`), and the hint text becomes a
+  clickable `<label htmlFor>` so clicking it toggles the box; keep
+  `aria-describedby` pointing at the hint and keep the current styling. Update
+  the unit test names and add a hint-click case; scope the shell test's chip
+  query to `getByRole("group", { name: "Current character" })` since two `Adept`
+  checkboxes now share that name; refresh the e2e accessible-name assertions.
+- Accept: `npm test -- --run`; `npm run build`;
+  `npx playwright test e2e/builder.spec.ts e2e/wave5.spec.ts`
+- Context: S
+- Status: done 2026-12-03 (330 tests, 28 e2e; merged as `e5b03f9`). Close-out nit:
+  the hint-click test now also pins a single call.
+
+## T5.10 — Replace dialog cannot double-save
+
+- Size: S
+- Depends: —
+- Parallel: yes
+- Write: `frontend/src/app/screens/replace-character-dialog.tsx`,
+  `replace-character-dialog.test.tsx`, `frontend/src/app/screens/character.tsx`
+- Read: `rg -n 'saving|saveAndContinue|ReplaceCharacterDialog'
+  frontend/src/app/screens/character.tsx`
+- Do not read: import/create/saved features, backend
+- Output: the dialog takes a `saving` prop; while true every action button is
+  disabled (Save reads `Saving…`), Escape/close are ignored so a cancel cannot
+  race the in-flight save, and a failed save re-enables the actions. The screen
+  passes its existing `saving` state. Tests cover the disabled state (a click
+  does not call the handler) and the re-enabled state.
+- Accept: `npm test -- --run`; `npm run build`
+- Context: S
+- Status: done 2026-12-03 (332 tests; merged as `34babd2`). `saving` defaults to
+  false; notes: the modal is unrecoverable while a save never settles (IndexedDB
+  only, no network hang path), and the inert close control stays enabled-looking.
+
 ---
 
 # Handoff format
