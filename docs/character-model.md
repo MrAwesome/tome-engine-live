@@ -245,11 +245,12 @@ engine values when accuracy matters.
   puts them in `derived`; recomputing from the legacy raw `player` tables would
   aggregate `all` twice (`backend/vault.py:parse_vault_html`, `API.md` §Derived
   scalar fields).
-- `vaultToCharacterDoc` imports only `base` stats/talents and calls
-  `emptyOverrides()`, discarding `vault.derived`; an imported character's
-  mindpower/resists/damage increase are therefore recomputed or fall back until
-  the import path carries derived overrides
-  (`frontend/src/features/character/import/vault.ts:vaultToCharacterDoc`).
+- `vaultToCharacterDoc` imports `base` stats/talents and stores `/vault`
+  `derived` as `vaultDerived.anchor`; the sheet displays
+  `anchor + (current snapshot - baseline)`, so imported powers/resists/damage
+  start at the vault values instead of engine recomputations
+  (`frontend/src/features/character/import/vault.ts:vaultToCharacterDoc`,
+  `frontend/src/features/character/state/vault-derived.ts`).
 
 ## Renderer integration
 
@@ -357,6 +358,16 @@ equipment). A new UI feature may need engine bootstrap changes in
 
 The engine is authoritative; the vault parser is best-effort.
 
+- Golden vault accuracy: `backend/test_vault_golden.py` compares the `/vault`
+  `player`, `derived`, and `base.stats` for real checked-in pages under
+  `backend/fixtures/vault/golden/` against values scraped from the same HTML by
+  a test-local parser. Refresh the pages with
+  `python3 backend/tools/refresh_vault_goldens.py`; the URL index lives in
+  `backend/vault_goldens.py`.
+- Physical power is not always a vault row. When missing, the parser
+  approximates it from Strength plus equipment `combat_dam`; the golden test
+  allows that approximation as an extra value rather than treating it as
+  displayed truth.
 - Render with `POST /talents/{id}` and inspect `source_code` and `warnings`.
 - Compare a computed value against the engine function, not against the vault
   sheet. The vault import loses equipment, talent bonuses, and some derived

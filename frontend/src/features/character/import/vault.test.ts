@@ -32,7 +32,7 @@ describe("vaultToCharacterDoc", () => {
       permadeath: "Roguelike",
     });
     expect(doc.level).toBe(13);
-    expect(doc.base.stats).toMatchObject({ str: 19, wil: 39, cun: 22 });
+    expect(doc.base.stats).toEqual(vault.player.stats);
     expect(doc.base.talents).toMatchObject({
       T_FIRE_BREATH: 2,
       T_THICK_SKIN: 3,
@@ -49,11 +49,7 @@ describe("vaultToCharacterDoc", () => {
       imported_at: NOW,
     });
     expect(doc.ops).toEqual([]);
-    expect(doc.vaultDerived?.anchor).toMatchObject({
-      mindpower: 41,
-      damage_increase: { FIRE: 21, all: 4 },
-      resists: { FIRE: 26, all: 3 },
-    });
+    expect(doc.vaultDerived?.anchor).toEqual(vault.derived);
     expect(doc.vaultDerived?.baseline).toBeNull();
   });
 
