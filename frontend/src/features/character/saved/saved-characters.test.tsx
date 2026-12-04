@@ -46,6 +46,24 @@ describe("SavedCharacters", () => {
     expect(list).toHaveBeenCalledTimes(2);
   });
 
+  it("renders saved rows through the shared character identity", async () => {
+    const list = vi
+      .fn<() => Promise<CharacterSummary[]>>()
+      .mockResolvedValue([summary()]);
+
+    render(<SavedCharacters list={list} onResetToVault={vi.fn()} />);
+
+    const name = await screen.findByText("Vault Hero");
+    expect(name).toHaveClass("character-identity__name");
+    expect(screen.getByText("Level 13")).toHaveClass(
+      "character-identity__line",
+    );
+    expect(screen.getByRole("img", { name: "Unknown class" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Reset to vault for Vault Hero" }),
+    ).toBeInTheDocument();
+  });
+
   it("requires confirmation before resetting a vault import", async () => {
     const list = vi
       .fn<() => Promise<CharacterSummary[]>>()
@@ -149,6 +167,7 @@ describe("SavedCharacters", () => {
       screen.getByRole("button", { name: "Rename Vault Hero" }),
     );
 
+    expect(screen.getByText(/Level 13 · Vault import/)).toBeInTheDocument();
     const field = screen.getByRole("textbox", { name: "Rename Vault Hero" });
     fireEvent.change(field, { target: { value: "Vault Champion" } });
     fireEvent.click(

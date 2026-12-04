@@ -1,0 +1,126 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Combine the power of steamtech and arcane forces to destroy your foes with fire and lightning.",
+    "generic": false,
+    "id": "spell/galvanic-technomancy",
+    "min_lev": 10,
+    "name": "galvanic technomancy",
+    "sourceKinds": [
+      "optional-prodigy"
+    ],
+    "talentIds": [
+      "T_GALVANIC_ROD",
+      "T_GALVANIC_ARCING",
+      "T_UNSTABLE_BLAST",
+      "T_ENERGY_MASS_CONVERSION"
+    ],
+    "type": "spell"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>You summon a galvanic rod at a location. Upon arrival the rod releases a shock in radius 2 dealing 269.05 galvanic damage (fire and lightning) to all creatures.</p><p>You have 3 rods each with their own 9 turns cooldown.</p><p>This spell works with Burning Wake.</p><p>This spell has 25% chance to try to activate Hurricane, if used.</p><p>The damage will increase with your Spellpower.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_GALVANIC_ROD",
+      "image": "galvanic_rod.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You summon a galvanic rod at a location. Upon arrival the rod releases a shock in radius 2 dealing 237.45 galvanic damage (fire and lightning) to all creatures.</p><p>You have 3 rods each with their own 9 turns cooldown.</p><p>This spell works with Burning Wake.</p><p>This spell has 25% chance to try to activate Hurricane, if used.</p><p>The damage will increase with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You summon a galvanic rod at a location. Upon arrival the rod releases a shock in radius 2 dealing 269.05 galvanic damage (fire and lightning) to all creatures.</p><p>You have 3 rods each with their own 9 turns cooldown.</p><p>This spell works with Burning Wake.</p><p>This spell has 25% chance to try to activate Hurricane, if used.</p><p>The damage will increase with your Spellpower.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Galvanic Rod",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Using your arcane power you force galvanic rods to linger for 25 turns. While lingering they are inert, but can link up to other rods.</p><p>When two rods are present in range 12 of one another they link with a galvanic beam.</p><p>When three rods are present in range 12 of one another they link with a triangular galvanic zone.</p><p>Any creature caught in a galvanic beam or zone take 46.36 galvanic damage per turn.</p><p>You can maintain at most 3 rods.</p><p>At level 3 all affected creatures are shocked, reducing their stun and pin resistances by half.</p><p>At level 5 your weapon (if metallic, or embedded with a metallic tinker) acts as a rod that does not count towards your maximum.</p><p>This spell has 15% chance to try to activate Hurricane, if used.</p><p>The damage will increase with your Spellpower.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_GALVANIC_ARCING",
+      "image": "galvanic_arcing.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Using your arcane power you force galvanic rods to linger for 25 turns. While lingering they are inert, but can link up to other rods.</p><p>When two rods are present in range 10 of one another they link with a galvanic beam.</p><p>When three rods are present in range 10 of one another they link with a triangular galvanic zone.</p><p>Any creature caught in a galvanic beam or zone take 40.91 galvanic damage per turn.</p><p>You can maintain at most 3 rods.</p><p>At level 3 all affected creatures are shocked, reducing their stun and pin resistances by half.</p><p>At level 5 your weapon (if metallic, or embedded with a metallic tinker) acts as a rod that does not count towards your maximum.</p><p>This spell has 15% chance to try to activate Hurricane, if used.</p><p>The damage will increase with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Using your arcane power you force galvanic rods to linger for 25 turns. While lingering they are inert, but can link up to other rods.</p><p>When two rods are present in range 12 of one another they link with a galvanic beam.</p><p>When three rods are present in range 12 of one another they link with a triangular galvanic zone.</p><p>Any creature caught in a galvanic beam or zone take 46.36 galvanic damage per turn.</p><p>You can maintain at most 3 rods.</p><p>At level 3 all affected creatures are shocked, reducing their stun and pin resistances by half.</p><p>At level 5 your weapon (if metallic, or embedded with a metallic tinker) acts as a rod that does not count towards your maximum.</p><p>This spell has 15% chance to try to activate Hurricane, if used.</p><p>The damage will increase with your Spellpower.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Galvanic Arcing",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Reaching through the aether you temporarily destabilize a galvanic rod's control systems. (Using your weapon as a rod does not count as a valid target)</p><p>This creates a blast in radius 1 around it, or through all connected rods if they are linked dealing 280.01 galvanic damage to all creatures and stunning them for 7 turns.</p><p>This spell works with Burning Wake.</p><p>The damage will increase with your Spellpower.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_UNSTABLE_BLAST",
+      "image": "unstable_blast.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Reaching through the aether you temporarily destabilize a galvanic rod's control systems. (Using your weapon as a rod does not count as a valid target)</p><p>This creates a blast in radius 1 around it, or through all connected rods if they are linked dealing 247.12 galvanic damage to all creatures and stunning them for 7 turns.</p><p>This spell works with Burning Wake.</p><p>The damage will increase with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Reaching through the aether you temporarily destabilize a galvanic rod's control systems. (Using your weapon as a rod does not count as a valid target)</p><p>This creates a blast in radius 1 around it, or through all connected rods if they are linked dealing 280.01 galvanic damage to all creatures and stunning them for 7 turns.</p><p>This spell works with Burning Wake.</p><p>The damage will increase with your Spellpower.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Unstable Blast",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Using large amounts of arcane power you create a supercharged Unstable Blast in your rods.</p><p>The extra energy is briefly converted to a huge mass, pulling in all creatures (but you) in range 7 of any rod towards the center of the galvanic field.</p><p>Can only be used with a triangular field is setup.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_ENERGY_MASS_CONVERSION",
+      "image": "energy_mass_conversion.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Using large amounts of arcane power you create a supercharged Unstable Blast in your rods.</p><p>The extra energy is briefly converted to a huge mass, pulling in all creatures (but you) in range 7 of any rod towards the center of the galvanic field.</p><p>Can only be used with a triangular field is setup.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Using large amounts of arcane power you create a supercharged Unstable Blast in your rods.</p><p>The extra energy is briefly converted to a huge mass, pulling in all creatures (but you) in range 7 of any rod towards the center of the galvanic field.</p><p>Can only be used with a triangular field is setup.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Energy Mass Conversion",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

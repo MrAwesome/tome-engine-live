@@ -1,0 +1,125 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Infuse arcane forces into your shield.",
+    "generic": false,
+    "id": "spell/eldritch-shield",
+    "name": "eldritch shield",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_ELDRITCH_BLOW",
+      "T_ELDRITCH_INFUSION",
+      "T_ELDRITCH_FURY",
+      "T_ELDRITCH_SLAM"
+    ],
+    "type": "spell"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Channel eldritch forces into a melee attack, hitting the target with your weapon and shield for 434% arcane damage.</p><p>If either attack hits, the target will be stunned for 5 turns and you automatically Block.</p><p>The chance for the attack to stun increases with your Physical Power, but it is considered a magical attack and thus is resisted with spell save, rather than physical save.</p><p>Damage increases with Spellpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_ELDRITCH_BLOW",
+      "image": "eldritch_blow.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Channel eldritch forces into a melee attack, hitting the target with your weapon and shield for 354% arcane damage.</p><p>If either attack hits, the target will be stunned for 4 turns and you automatically Block.</p><p>The chance for the attack to stun increases with your Physical Power, but it is considered a magical attack and thus is resisted with spell save, rather than physical save.</p><p>Damage increases with Spellpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Channel eldritch forces into a melee attack, hitting the target with your weapon and shield for 434% arcane damage.</p><p>If either attack hits, the target will be stunned for 5 turns and you automatically Block.</p><p>The chance for the attack to stun increases with your Physical Power, but it is considered a magical attack and thus is resisted with spell save, rather than physical save.</p><p>Damage increases with Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Eldritch Blow",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Imbues your shields with arcane power, dealing 30.37 arcane damage with each melee strike and 21.26 arcane damage when hit.</p><p>Your shields radiate with eldritch forces, imbuing you back with 11 spellpower and mindpower per tier of your shields (offhand counts for half). Current bonus is 0.</p><p>Allows counterstrikes after incomplete blocks and the cooldown of Block is reduced by 2 turns.</p><p>The damage will increase with Spellpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_ELDRITCH_INFUSION",
+      "image": "eldritch_infusion.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Imbues your shields with arcane power, dealing 26.84 arcane damage with each melee strike and 18.79 arcane damage when hit.</p><p>Your shields radiate with eldritch forces, imbuing you back with 10 spellpower and mindpower per tier of your shields (offhand counts for half). Current bonus is 0.</p><p>Allows counterstrikes after incomplete blocks and the cooldown of Block is reduced by 2 turns.</p><p>The damage will increase with Spellpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Imbues your shields with arcane power, dealing 30.37 arcane damage with each melee strike and 21.26 arcane damage when hit.</p><p>Your shields radiate with eldritch forces, imbuing you back with 11 spellpower and mindpower per tier of your shields (offhand counts for half). Current bonus is 0.</p><p>Allows counterstrikes after incomplete blocks and the cooldown of Block is reduced by 2 turns.</p><p>The damage will increase with Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Eldritch Infusion",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Channel eldritch forces into a ferocious melee attack, hitting the target three times with your shields doing 174% Nature damage.</p><p>If any of the attacks hit, the target will be dazed for 9 turns and your Block cooldown is reset.</p><p>The chance for the attack to daze increases with you Physical Power, but it is considered a magical attack and thus is resisted with spell save, rather than physical save.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_ELDRITCH_FURY",
+      "image": "eldritch_fury.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Channel eldritch forces into a ferocious melee attack, hitting the target three times with your shields doing 160% Nature damage.</p><p>If any of the attacks hit, the target will be dazed for 8 turns and your Block cooldown is reset.</p><p>The chance for the attack to daze increases with you Physical Power, but it is considered a magical attack and thus is resisted with spell save, rather than physical save.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Channel eldritch forces into a ferocious melee attack, hitting the target three times with your shields doing 174% Nature damage.</p><p>If any of the attacks hit, the target will be dazed for 9 turns and your Block cooldown is reset.</p><p>The chance for the attack to daze increases with you Physical Power, but it is considered a magical attack and thus is resisted with spell save, rather than physical save.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Eldritch Fury",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Slam your shield on the ground creating a shockwave.</p><p>You perform a melee attack for 278% arcane damage against everyone within radius 7.</p><p>Any creature hit by the attack will be submitted to a Counterstrike effect for 3 turns, as if you had blocked against them.</p><p>At level 5 your Block cooldown is reset.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_ELDRITCH_SLAM",
+      "image": "eldritch_slam.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Slam your shield on the ground creating a shockwave.</p><p>You perform a melee attack for 260% arcane damage against everyone within radius 6.</p><p>Any creature hit by the attack will be submitted to a Counterstrike effect for 3 turns, as if you had blocked against them.</p><p>At level 5 your Block cooldown is reset.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Slam your shield on the ground creating a shockwave.</p><p>You perform a melee attack for 278% arcane damage against everyone within radius 7.</p><p>Any creature hit by the attack will be submitted to a Counterstrike effect for 3 turns, as if you had blocked against them.</p><p>At level 5 your Block cooldown is reset.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Eldritch Slam",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

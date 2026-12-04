@@ -1,0 +1,76 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0
+    ],
+    "description": "The various racial bonuses a character can have.",
+    "generic": true,
+    "id": "race/dwarf",
+    "name": "dwarf",
+    "sourceKinds": [
+      "race"
+    ],
+    "talentIds": [
+      "T_DWARF_RESILIENCE",
+      "T_STONESKIN",
+      "T_POWER_IS_MONEY",
+      "T_STONE_WALKING"
+    ],
+    "type": "race"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Call upon the legendary resilience of the Dwarven race to increase armour (+25), armour hardiness (+36%), spell (+30) and physical (+30) saves for 8 turns.</p><p>The bonuses will increase with your Constitution.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_DWARF_RESILIENCE",
+      "image": "dwarf_resilience.png",
+      "mastery": 1.0,
+      "name": "Resilience of the Dwarves",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Dwarf skin is a complex structure; it can automatically react to physical blows and harden itself.</p><p>When you are hit in melee, you have a 15% chance to increase your armour total by 48 for 5 turns and fully ignore the attack triggering it.</p><p>There is no cooldown to this effect; it can happen while already active.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_STONESKIN",
+      "image": "stoneskin.png",
+      "mastery": 1.0,
+      "name": "Stoneskin",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Money is the heart of the Dwarven Empire; it rules over all other considerations.</p><p>Increases Physical, Mental and Spell Saves based on the amount of gold you possess.</p><p>+1 save every 56 gold, up to +60. (currently +0)</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_POWER_IS_MONEY",
+      "image": "power_is_money.png",
+      "mastery": 1.0,
+      "name": "Power is Money",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>While the origins of the dwarves remain clouded in mystery to the other races, it is obvious that they share strong ties to the stone.</p><p>You can target any wall and immediately enter it, appearing on the other side.</p><p>This can pass through up to 11 tiles (increases with Constitution and talent level).</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_STONE_WALKING",
+      "image": "stone_walking.png",
+      "mastery": 1.0,
+      "name": "Stone Walking",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

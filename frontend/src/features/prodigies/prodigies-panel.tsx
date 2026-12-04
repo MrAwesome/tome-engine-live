@@ -113,7 +113,9 @@ function ProdigyRow({
     !known && !ring && view.remaining === 0 && view.ringSlotFree;
   const cost = ringWouldPay
     ? "Writhing Ring slot"
-    : prodigyCostLabel(prodigy.id, mode);
+    : isAdeptProdigy(prodigy.id) && mode === "preset"
+      ? "Included in preset"
+      : prodigyCostLabel(prodigy.id, mode);
   const canLearn = !known && !ring && view.canLearn;
   const grantedTalents = prodigy.grantedTalents ?? [];
   const grantedCategories = prodigy.grantedCategories ?? [];
@@ -200,11 +202,7 @@ function ProdigyRow({
             className="prodigies__action"
             aria-label={`Learn ${name}`}
             disabled={readOnly || !canLearn}
-            title={
-              canLearn
-                ? undefined
-                : "No unspent prodigy points and no free Writhing Ring slot."
-            }
+            title={canLearn ? undefined : "Not enough prodigy points."}
             onClick={() => onOperation?.(learnProdigyOp(prodigy.id))}
           >
             Learn
@@ -287,7 +285,7 @@ export function ProdigiesPanel({
         ) : null}
         {mode === "preset" ? (
           <p className="prodigies__hint">
-            Preset characters are read-only. Materialise the preset to learn or
+            Preset characters are read-only. Start this preset to learn or
             forget prodigies.
           </p>
         ) : null}
@@ -300,9 +298,7 @@ export function ProdigiesPanel({
       </header>
 
       {view && !view.canLearn ? (
-        <p className="prodigies__hint">
-          No unspent prodigy points and no free Writhing Ring slot.
-        </p>
+        <p className="prodigies__hint">Not enough prodigy points.</p>
       ) : null}
 
       <div className="prodigies__groups">

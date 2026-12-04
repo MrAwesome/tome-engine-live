@@ -1,0 +1,125 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Directly attack your opponents minds.",
+    "generic": false,
+    "id": "psionic/psychic-assault",
+    "name": "Psychic Assault",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_MIND_SEAR",
+      "T_PSYCHIC_LOBOTOMY",
+      "T_SYNAPTIC_STATIC",
+      "T_SUNDER_MIND"
+    ],
+    "type": "psionic"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Sends a telepathic attack, trying to destroy the brains of any target in the beam, doing 250.68 mind damage.</p><p>The damage will increase with your Mindpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_MIND_SEAR",
+      "image": "mind_sear.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Sends a telepathic attack, trying to destroy the brains of any target in the beam, doing 221.56 mind damage.</p><p>The damage will increase with your Mindpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Sends a telepathic attack, trying to destroy the brains of any target in the beam, doing 250.68 mind damage.</p><p>The damage will increase with your Mindpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Mind Sear",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Inflicts 164.43 mind damage and cripples the target's higher mental functions, reducing cunning by 19 and confusing (36% power) the target for 7 turns.</p><p>The damage, cunning penalty, and confusion power will scale with your Mindpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_PSYCHIC_LOBOTOMY",
+      "image": "psychic_lobotomy.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Inflicts 145.33 mind damage and cripples the target's higher mental functions, reducing cunning by 17 and confusing (34% power) the target for 6 turns.</p><p>The damage, cunning penalty, and confusion power will scale with your Mindpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Inflicts 164.43 mind damage and cripples the target's higher mental functions, reducing cunning by 19 and confusing (36% power) the target for 7 turns.</p><p>The damage, cunning penalty, and confusion power will scale with your Mindpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Psychic Lobotomy",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Sends out a blast of telepathic static in a 7 radius, inflicting 207.38 mind damage.  This attack can brainlock affected targets.</p><p>The damage will increase with your Mindpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_SYNAPTIC_STATIC",
+      "image": "synaptic_static.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Sends out a blast of telepathic static in a 6 radius, inflicting 183.29 mind damage.  This attack can brainlock affected targets.</p><p>The damage will increase with your Mindpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Sends out a blast of telepathic static in a 7 radius, inflicting 207.38 mind damage.  This attack can brainlock affected targets.</p><p>The damage will increase with your Mindpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Synaptic Static",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Cripples the target's mind, inflicting 121.91 mind damage and reducing its Mental Save by 12 for 4 turns.  This attack always hits, and the mental save reduction stacks.</p><p>Against brainlocked targets, the damage and Mental Save reduction will be doubled.</p><p>The damage and save reduction will scale with your Mindpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_SUNDER_MIND",
+      "image": "sunder_mind.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Cripples the target's mind, inflicting 107.75 mind damage and reducing its Mental Save by 10 for 4 turns.  This attack always hits, and the mental save reduction stacks.</p><p>Against brainlocked targets, the damage and Mental Save reduction will be doubled.</p><p>The damage and save reduction will scale with your Mindpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Cripples the target's mind, inflicting 121.91 mind damage and reducing its Mental Save by 12 for 4 turns.  This attack always hits, and the mental save reduction stacks.</p><p>Against brainlocked targets, the damage and Mental Save reduction will be doubled.</p><p>The damage and save reduction will scale with your Mindpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Sunder Mind",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

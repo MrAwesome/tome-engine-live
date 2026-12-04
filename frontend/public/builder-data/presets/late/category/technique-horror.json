@@ -1,0 +1,63 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0
+    ],
+    "description": "Physical talents of the various horrors of the world.",
+    "generic": false,
+    "id": "technique/horror",
+    "name": "horror techniques",
+    "sourceKinds": [],
+    "talentIds": [
+      "T_FRENZIED_LEAP",
+      "T_GNASHING_TEETH",
+      "T_FRENZIED_BITE"
+    ],
+    "type": "technique"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Leaps toward a target within range.</p><p>Only usable while frenzied.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_FRENZIED_LEAP",
+      "image": "frenzied_leap.png",
+      "mastery": 1.0,
+      "name": "Frenzied Leap",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Bites the target for 100% weapon damage, potentially causing it to bleed for 150% weapon damage over five turns.</p><p>If the target is affected by the bleed it will send the devourer into a frenzy for 7 turns (which in turn will frenzy other nearby devourers).</p><p>The frenzy will increase global speed by 35%, physical crit chance by 35%, and prevent death until -35% life.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_GNASHING_TEETH",
+      "image": "gnashing_teeth.png",
+      "mastery": 1.0,
+      "name": "Gnashing Teeth",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>A nasty bite that hits for 170% weapon damage, reduces the targets healing by 43%, and causes the target to bleed for 300% weapon damage over 5 turns.</p><p>Only usable while frenzied.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_FRENZIED_BITE",
+      "image": "frenzied_bite.png",
+      "mastery": 1.0,
+      "name": "Frenzied Bite",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

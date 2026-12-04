@@ -1,0 +1,125 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Use the power of electricity to supercharge your shield.",
+    "generic": false,
+    "id": "steamtech/magnetism",
+    "name": "magnetism",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_STATIC_SHOCK",
+      "T_MAGNETIC_FIELD",
+      "T_CAPACITOR_DISCHARGE",
+      "T_LIGHTNING_WEB"
+    ],
+    "type": "steamtech"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Using your Block talent surrounds you and your minions in a static barrier for 4 turns, increasing all resistances by 27%. If an enemy deals damage to you or your minions, the barrier will shock them for 118% of your shield damage.</p><p>This effect cannot damage the same target more than once per turn, and will not interact with Counterstrike.</p><p>You now also use your Cunning in place of Strength when equipping shields as well as when calculating shield damage.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_STATIC_SHOCK",
+      "image": "static_shock.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Using your Block talent surrounds you and your minions in a static barrier for 4 turns, increasing all resistances by 24%. If an enemy deals damage to you or your minions, the barrier will shock them for 108% of your shield damage.</p><p>This effect cannot damage the same target more than once per turn, and will not interact with Counterstrike.</p><p>You now also use your Cunning in place of Strength when equipping shields as well as when calculating shield damage.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Using your Block talent surrounds you and your minions in a static barrier for 4 turns, increasing all resistances by 27%. If an enemy deals damage to you or your minions, the barrier will shock them for 118% of your shield damage.</p><p>This effect cannot damage the same target more than once per turn, and will not interact with Counterstrike.</p><p>You now also use your Cunning in place of Strength when equipping shields as well as when calculating shield damage.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Static Shock",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You project a powerful blast of magnetic energy from your shield in radius 8 around you. Enemies caught within are knocked back 8 tiles and take 354% shield damage as lightning, and any projectiles will be destroyed.</p><p>While this talent is not on cooldown, you also project a magnetic field from your shield, reducing the speed of incoming projectiles by 68% and your chance to be critically hit by 16%.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_MAGNETIC_FIELD",
+      "image": "magnetic_field.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You project a powerful blast of magnetic energy from your shield in radius 7 around you. Enemies caught within are knocked back 7 tiles and take 325% shield damage as lightning, and any projectiles will be destroyed.</p><p>While this talent is not on cooldown, you also project a magnetic field from your shield, reducing the speed of incoming projectiles by 58% and your chance to be critically hit by 15%.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You project a powerful blast of magnetic energy from your shield in radius 8 around you. Enemies caught within are knocked back 8 tiles and take 354% shield damage as lightning, and any projectiles will be destroyed.</p><p>While this talent is not on cooldown, you also project a magnetic field from your shield, reducing the speed of incoming projectiles by 68% and your chance to be critically hit by 16%.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Magnetic Field",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Mount capacitors to your shield that dampen the impact of attacks, increasing block value by 53% and storing 100% of the damage blocked as an electrical charge (to a maximum of 425).</p><p>Activating this ability discharges blocked damage, firing a bolt of lightning dealing 139% shield damage as lightning to the first target, then projecting a bolt of lightning that arcs to 7 other targets dealing lightning damage equal to the stored amount.</p><p>If at maximum charge, this also dazes for 2 turns and the shield strike is a guarenteed critical hit.</p><p>The maximum damage you can absorb will increase with your Steampower.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_CAPACITOR_DISCHARGE",
+      "image": "capacitor_discharge.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Mount capacitors to your shield that dampen the impact of attacks, increasing block value by 46% and storing 100% of the damage blocked as an electrical charge (to a maximum of 375).</p><p>Activating this ability discharges blocked damage, firing a bolt of lightning dealing 134% shield damage as lightning to the first target, then projecting a bolt of lightning that arcs to 6 other targets dealing lightning damage equal to the stored amount.</p><p>If at maximum charge, this also dazes for 2 turns and the shield strike is a guarenteed critical hit.</p><p>The maximum damage you can absorb will increase with your Steampower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Mount capacitors to your shield that dampen the impact of attacks, increasing block value by 53% and storing 100% of the damage blocked as an electrical charge (to a maximum of 425).</p><p>Activating this ability discharges blocked damage, firing a bolt of lightning dealing 139% shield damage as lightning to the first target, then projecting a bolt of lightning that arcs to 7 other targets dealing lightning damage equal to the stored amount.</p><p>If at maximum charge, this also dazes for 2 turns and the shield strike is a guarenteed critical hit.</p><p>The maximum damage you can absorb will increase with your Steampower.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Capacitor Discharge",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Project a radius 3 electric field from your shield lasting 4 turns. Enemies within this field will take an automatic shield strike for 72% lightning damage each turn, while allies will gain flat damage reduction equal to 56% (0) of block value.</p><p>All damage reduced by this effect will be stored for Capacitor Discharge.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_LIGHTNING_WEB",
+      "image": "lightning_web.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Project a radius 3 electric field from your shield lasting 4 turns. Enemies within this field will take an automatic shield strike for 65% lightning damage each turn, while allies will gain flat damage reduction equal to 50% (0) of block value.</p><p>All damage reduced by this effect will be stored for Capacitor Discharge.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Project a radius 3 electric field from your shield lasting 4 turns. Enemies within this field will take an automatic shield strike for 72% lightning damage each turn, while allies will gain flat damage reduction equal to 56% (0) of block value.</p><p>All damage reduced by this effect will be stored for Capacitor Discharge.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Lightning Web",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

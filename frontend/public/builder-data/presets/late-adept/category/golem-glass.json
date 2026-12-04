@@ -1,0 +1,43 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0
+    ],
+    "description": "Glass Golem basic capacity.",
+    "generic": false,
+    "id": "golem/glass",
+    "name": "glass",
+    "sourceKinds": [
+      "optional-campaign"
+    ],
+    "talentIds": [
+      "T_GLASS_SPLINTERS"
+    ],
+    "type": "golem"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Smash your target with a splintering glass attack doing 218% arcane weapon damage.</p><p>If this attack hits the target will have glass splinters for 6 turns.</p><p>Each turn the target will bleed for 8% of the attack damage. The splinters are very painful and if the target moves it will instantly take 35% of the attack damage.</p><p>At level 5 the target suffers so much it has 15% chances to fail using talents.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_GLASS_SPLINTERS",
+      "image": "glass_splinters.png",
+      "mastery": 1.0,
+      "name": "Glass Splinters",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

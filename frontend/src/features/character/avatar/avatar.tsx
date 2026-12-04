@@ -22,6 +22,7 @@
 
 import { useState, type CSSProperties } from "react";
 
+import { dollImageUrl, staticImageUrl } from "../../../lib/assets";
 import "./avatar.css";
 
 export type AvatarSex = "Male" | "Female";
@@ -529,7 +530,7 @@ export function classIconCandidates(
   characterClass: string | null | undefined,
   data: AvatarDollData = DEFAULT_AVATAR_DOLLS,
 ): string[] {
-  const fallback = `/images/${data.defaults.iconFallback}`;
+  const fallback = staticImageUrl(`/images/${data.defaults.iconFallback}`);
   if (!characterClass) return [fallback];
   const slug =
     data.classIcons[characterClass] ??
@@ -538,7 +539,11 @@ export function classIconCandidates(
       .replace(/[^a-z0-9]+/g, "_")
       .replace(/^_+|_+$/g, "");
   if (!slug) return [fallback];
-  return [`/images/class-icons/${slug}_128_bg.png`, `/images/class-icons/${slug}_32_bg.png`, fallback];
+  return [
+    staticImageUrl(`/images/class-icons/${slug}_128_bg.png`),
+    staticImageUrl(`/images/class-icons/${slug}_32_bg.png`),
+    fallback,
+  ];
 }
 
 function LayerImage({ candidates }: { candidates: readonly string[] }) {
@@ -547,7 +552,7 @@ function LayerImage({ candidates }: { candidates: readonly string[] }) {
   return (
     <img
       className="character-avatar__layer"
-      src={candidates[index]}
+      src={dollImageUrl(candidates[index])}
       alt=""
       aria-hidden="true"
       draggable={false}

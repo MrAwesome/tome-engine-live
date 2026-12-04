@@ -1,0 +1,195 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Teaches to use various armours, weapons and improves health.",
+    "generic": true,
+    "id": "technique/combat-training",
+    "name": "combat training",
+    "sourceKinds": [
+      "class",
+      "optional-trainer"
+    ],
+    "talentIds": [
+      "T_ARMOUR_TRAINING",
+      "T_EXOTIC_WEAPONS_MASTERY",
+      "T_KNIFE_MASTERY",
+      "T_LIGHT_ARMOUR_TRAINING",
+      "T_THICK_SKIN",
+      "T_WEAPONS_MASTERY",
+      "T_WEAPON_COMBAT"
+    ],
+    "type": "technique"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>You become better at using your armour to deflect blows and protect your vital areas. Increases Armour value by 13, Armour hardiness by 57%, and reduces the chance melee or ranged attacks critically hit you by 16%, assuming heavy mail armour.</p><p>(This talent only provides bonuses for heavy mail or massive plate armour.)</p><p>At level 1, it allows you to wear heavy mail armour, gauntlets, helms, and heavy boots.</p><p>At level 2, it allows you to wear shields.</p><p>At level 3, it allows you to wear massive plate armour.</p><p></p>",
+      "effectiveLevel": 6.5,
+      "id": "T_ARMOUR_TRAINING",
+      "image": "armour_training.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You become better at using your armour to deflect blows and protect your vital areas. Increases Armour value by 10, Armour hardiness by 50%, and reduces the chance melee or ranged attacks critically hit you by 13%, assuming heavy mail armour.</p><p>(This talent only provides bonuses for heavy mail or massive plate armour.)</p><p>At level 1, it allows you to wear heavy mail armour, gauntlets, helms, and heavy boots.</p><p>At level 2, it allows you to wear shields.</p><p>At level 3, it allows you to wear massive plate armour.</p><p></p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You become better at using your armour to deflect blows and protect your vital areas. Increases Armour value by 13, Armour hardiness by 57%, and reduces the chance melee or ranged attacks critically hit you by 16%, assuming heavy mail armour.</p><p>(This talent only provides bonuses for heavy mail or massive plate armour.)</p><p>At level 1, it allows you to wear heavy mail armour, gauntlets, helms, and heavy boots.</p><p>At level 2, it allows you to wear shields.</p><p>At level 3, it allows you to wear massive plate armour.</p><p></p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Heavy Armour Training",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Increases weapon damage by 76% and physical power by 30 when using exotic weapons.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_EXOTIC_WEAPONS_MASTERY",
+      "image": "exotic_weapons_mastery.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Increases weapon damage by 66% and physical power by 30 when using exotic weapons.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Increases weapon damage by 76% and physical power by 30 when using exotic weapons.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Exotic Weapons Mastery",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Increases weapon damage by 76% and physical power by 30 when using daggers.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_KNIFE_MASTERY",
+      "image": "knife_mastery.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Increases weapon damage by 66% and physical power by 30 when using daggers.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Increases weapon damage by 76% and physical power by 30 when using daggers.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Dagger Mastery",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You learn to maintain your agility and manage your combat posture while wearing robes or light armour.  When wearing armour no heavier than leather in your main body slot, you gain 54 Defense, 39% Armour hardiness, and 27% reduced Fatigue.</p><p>In addition, when you step adjacent to a (visible) enemy, you use the juxtaposition to increase your total Defense by 27 for 2 turns.</p><p>The Defense bonus scales with your Dexterity.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_LIGHT_ARMOUR_TRAINING",
+      "image": "light_armour_training.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You learn to maintain your agility and manage your combat posture while wearing robes or light armour.  When wearing armour no heavier than leather in your main body slot, you gain 50 Defense, 32% Armour hardiness, and 25% reduced Fatigue.</p><p>In addition, when you step adjacent to a (visible) enemy, you use the juxtaposition to increase your total Defense by 25 for 2 turns.</p><p>The Defense bonus scales with your Dexterity.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You learn to maintain your agility and manage your combat posture while wearing robes or light armour.  When wearing armour no heavier than leather in your main body slot, you gain 54 Defense, 39% Armour hardiness, and 27% reduced Fatigue.</p><p>In addition, when you step adjacent to a (visible) enemy, you use the juxtaposition to increase your total Defense by 27 for 2 turns.</p><p>The Defense bonus scales with your Dexterity.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Light Armour Training",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Your skin becomes more resilient to damage. Increases resistance to all damage by 15.0%.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_THICK_SKIN",
+      "image": "thick_skin.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Your skin becomes more resilient to damage. Increases resistance to all damage by 12.2%.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Your skin becomes more resilient to damage. Increases resistance to all damage by 15.0%.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Thick Skin",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Increases weapon damage by 76% and physical power by 30 when using swords, axes or maces.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_WEAPONS_MASTERY",
+      "image": "weapons_mastery.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Increases weapon damage by 66% and physical power by 30 when using swords, axes or maces.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Increases weapon damage by 76% and physical power by 30 when using swords, axes or maces.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Weapons Mastery",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Increases the accuracy of unarmed, melee and ranged weapons by 65.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_WEAPON_COMBAT",
+      "image": "weapon_combat.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Increases the accuracy of unarmed, melee and ranged weapons by 54.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Increases the accuracy of unarmed, melee and ranged weapons by 65.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Combat Accuracy",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

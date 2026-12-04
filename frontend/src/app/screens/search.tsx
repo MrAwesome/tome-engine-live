@@ -44,7 +44,7 @@ import {
 } from "../../features/search/filters";
 import type { SearchHit } from "../../features/search/index/types";
 import { SearchResults } from "../../features/search/results";
-import { postTalent } from "../../lib/api";
+import { ApiError, normalizeApiError, postTalent } from "../../lib/api";
 import type {
   Catalog,
   CharacterDoc,
@@ -53,6 +53,29 @@ import type {
 } from "../../lib/types";
 
 const COMPACT_QUERY = "(max-width: 900px)";
+
+const OFFLINE_DETAIL = "Descriptions unavailable while the backend is offline.";
+const MISMATCH_DETAIL = "This character tool needs a matching game version.";
+const EARLY_MID_OFFLINE =
+  "Early Game and Mid Game presets need the backend. Switch to Late Game.";
+
+const BACKEND_FAILURE_STATUSES = new Set([0, 502, 503, 504]);
+const BACKEND_FAILURE_CODES = new Set([
+  "network_error",
+  "timeout",
+  "worker_unavailable",
+]);
+
+/** True when a failed request likely means the backend itself is unreachable. */
+function isBackendFailure(error: unknown): boolean {
+  if (error instanceof ApiError) {
+    return (
+      BACKEND_FAILURE_STATUSES.has(error.status) ||
+      BACKEND_FAILURE_CODES.has(error.code)
+    );
+  }
+  return BACKEND_FAILURE_CODES.has(normalizeApiError(error).code);
+}
 
 function categoryName(catalog: Catalog | null, categoryId: string): string {
   return (
@@ -151,7 +174,10 @@ async function loadCharacterDetail(
       points: catalog?.talents.find((entry) => entry.id === hit.id)?.points,
       warnings: result.warnings,
     };
-  } catch {
+  } catch (error) {
+    // A connection failure must reach the screen so it can re-probe `/health`;
+    // render-only failures still fall back to the preset description.
+    if (isBackendFailure(error)) throw error;
     return null;
   }
 }
@@ -285,11 +311,16 @@ export function SearchScreen() {
     presetContext,
     adept,
     setAdept,
+    setPreset,
     loadPresetCategory,
     character,
     snapshot,
     fuzzyIndex,
     settings,
+    backendStatus,
+    staticContexts,
+    engineMismatch,
+    reportBackendFailure,
   } = useBuilderState();
   const { scope, setScope, reset } = useSearchScope(character.doc, {
     defaultScope: settings.defaultSearchScope,
@@ -517,6 +548,27 @@ export function SearchScreen() {
 
   useEffect(() => {
     if (!selected || !catalog) return undefined;
+
+    if (backendStatus === "unknown") {
+      setDetailLoading(true);
+      setDetailError(null);
+      return undefined;
+    }
+
+    if (backendStatus === "down") {
+      setDetail(null);
+      setDetailLoading(false);
+      setDetailError(OFFLINE_DETAIL);
+      return undefined;
+    }
+
+    if (engineMismatch) {
+      setDetail(null);
+      setDetailLoading(false);
+      setDetailError(MISMATCH_DETAIL);
+      return undefined;
+    }
+
     let cancelled = false;
     setDetailLoading(true);
     setDetailError(null);
@@ -542,8 +594,11 @@ export function SearchScreen() {
           if (characterDetail) setDetail(characterDetail);
         }
         if (!preset && !character.doc) setDetailError("No description available.");
-      } catch {
-        if (!cancelled) setDetailError("Could not load this description.");
+      } catch (error: unknown) {
+        if (!cancelled) {
+          setDetailError("Could not load this description.");
+          if (isBackendFailure(error)) reportBackendFailure();
+        }
       } finally {
         if (!cancelled) setDetailLoading(false);
       }
@@ -559,6 +614,9 @@ export function SearchScreen() {
     character.doc,
     snapshot,
     loadPresetCategory,
+    backendStatus,
+    engineMismatch,
+    reportBackendFailure,
   ]);
 
   /** Restore the fuzzy result list offset recorded on this history entry. */
@@ -672,14 +730,22 @@ export function SearchScreen() {
 
   const hits = useMemo(() => {
     if (!fuzzyIndex || !query.trim() || !availability) return [];
+    const images = new Map(
+      (catalog?.talents ?? []).map((talent) => [talent.id, talent.image]),
+    );
     return fuzzyIndex
       .search(query, { limit: 150 })
       .filter((hit) =>
         hit.kind === "category"
           ? categoryMatchesScope(availability, hit.categoryId)
           : talentMatchesScope(availability, hit),
+      )
+      .map((hit) =>
+        hit.kind === "talent" && images.get(hit.id)
+          ? { ...hit, image: images.get(hit.id) }
+          : hit,
       );
-  }, [fuzzyIndex, query, availability]);
+  }, [fuzzyIndex, query, availability, catalog]);
 
   const commonMasteries = useMemo(() => {
     if (!selected || !catalog) return [1];
@@ -692,6 +758,8 @@ export function SearchScreen() {
   const detailOpen = Boolean(selected);
   const detailVisible = detailOpen || notFound !== null;
   const showDetailPane = detailVisible || Boolean(query.trim());
+  const contextIsStatic = staticContexts.includes(presetContext);
+  const contextUnavailable = backendStatus === "down" && !contextIsStatic;
 
   return (
     <section className="screen search-screen" aria-labelledby="search-title">
@@ -754,7 +822,18 @@ export function SearchScreen() {
             data-testid="search-results"
             hidden={compact && detailVisible}
           >
-            {query.trim() ? (
+            {contextUnavailable ? (
+              <div className="screen__prompt" data-testid="preset-unavailable">
+                <p>{EARLY_MID_OFFLINE}</p>
+                <button
+                  type="button"
+                  className="button"
+                  onClick={() => setPreset("late")}
+                >
+                  Switch to Late Game
+                </button>
+              </div>
+            ) : query.trim() ? (
               <SearchResults
                 hits={hits}
                 query={query}

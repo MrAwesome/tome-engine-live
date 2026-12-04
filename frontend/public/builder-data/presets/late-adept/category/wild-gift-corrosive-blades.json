@@ -1,0 +1,125 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "You channel acid through your psiblades.",
+    "generic": false,
+    "id": "wild-gift/corrosive-blades",
+    "name": "corrosive blades",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_ACIDBEAM",
+      "T_CORROSIVE_NATURE",
+      "T_CORROSIVE_SEEDS",
+      "T_ACIDIC_SOIL"
+    ],
+    "type": "wild-gift"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Channel acid through your psiblades, extending their reach to create a beam doing 290.1 Acid damage (which can disarm them).</p><p>The damage increases with your Mindpower.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_ACIDBEAM",
+      "image": "acidbeam.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Channel acid through your psiblades, extending their reach to create a beam doing 256.0 Acid damage (which can disarm them).</p><p>The damage increases with your Mindpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Channel acid through your psiblades, extending their reach to create a beam doing 290.1 Acid damage (which can disarm them).</p><p>The damage increases with your Mindpower.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Acidbeam",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You gain 34% Acid resistance.</p><p>When you deal Nature damage to a creature, you gain a 9.8% bonus to Acid damage for 5 turns.</p><p>This damage bonus will improve up to 4 times (no more than once each turn) with later Nature damage you do, up to a maximum of 21.9%.</p><p>The resistance and damage increase improve with your Mindpower.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_CORROSIVE_NATURE",
+      "image": "corrosive_nature.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You gain 30% Acid resistance.</p><p>When you deal Nature damage to a creature, you gain a 8.1% bonus to Acid damage for 5 turns.</p><p>This damage bonus will improve up to 4 times (no more than once each turn) with later Nature damage you do, up to a maximum of 18.2%.</p><p>The resistance and damage increase improve with your Mindpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You gain 34% Acid resistance.</p><p>When you deal Nature damage to a creature, you gain a 9.8% bonus to Acid damage for 5 turns.</p><p>This damage bonus will improve up to 4 times (no more than once each turn) with later Nature damage you do, up to a maximum of 21.9%.</p><p>The resistance and damage increase improve with your Mindpower.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Corrosive Nature",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You focus on a target zone of radius 2 to make up to 4 corrosive seeds appear.</p><p>The first seed will appear at the center of the target zone, while others will appear at random spots.</p><p>Each seed lasts 9 turns and will explode when a hostile creature walks over it, knocking the creature back and dealing 290.1 Acid damage within radius 1.</p><p>The damage will increase with your Mindpower.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_CORROSIVE_SEEDS",
+      "image": "corrosive_seeds.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You focus on a target zone of radius 2 to make up to 4 corrosive seeds appear.</p><p>The first seed will appear at the center of the target zone, while others will appear at random spots.</p><p>Each seed lasts 8 turns and will explode when a hostile creature walks over it, knocking the creature back and dealing 256.0 Acid damage within radius 1.</p><p>The damage will increase with your Mindpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You focus on a target zone of radius 2 to make up to 4 corrosive seeds appear.</p><p>The first seed will appear at the center of the target zone, while others will appear at random spots.</p><p>Each seed lasts 9 turns and will explode when a hostile creature walks over it, knocking the creature back and dealing 290.1 Acid damage within radius 1.</p><p>The damage will increase with your Mindpower.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Corrosive Seeds",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Surround yourself with natural forces, ignoring 56% acid resistance of your targets.</p><p>In addition, the acid will nourish your bloated oozes, giving them an additional 67.2 life regeneration per turn.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_ACIDIC_SOIL",
+      "image": "acidic_soil.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Surround yourself with natural forces, ignoring 50% acid resistance of your targets.</p><p>In addition, the acid will nourish your bloated oozes, giving them an additional 59.3 life regeneration per turn.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Surround yourself with natural forces, ignoring 56% acid resistance of your targets.</p><p>In addition, the acid will nourish your bloated oozes, giving them an additional 67.2 life regeneration per turn.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Acidic Soil",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0
+    ],
+    "description": "Base martial arts attack and stances.",
+    "generic": true,
+    "id": "technique/unarmed-other",
+    "name": "unarmed other",
+    "sourceKinds": [],
+    "talentIds": [
+      "T_EMPTY_HAND",
+      "T_GRAPPLING_STANCE",
+      "T_STRIKING_STANCE"
+    ],
+    "type": "technique"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Grants 25 Physical Power when fighting unarmed (or with gloves or gauntlets).</p><p>This talent's effects will scale with your level.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_EMPTY_HAND",
+      "image": "empty_hand.png",
+      "mastery": 1.0,
+      "name": "Empty Hand",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Increases your Physical Save by 20 and your Physical Power by 10.</p><p>The bonuses will scale with your Strength.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_GRAPPLING_STANCE",
+      "image": "grappling_stance.png",
+      "mastery": 1.0,
+      "name": "Grappling Stance",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Increases your Accuracy by 25, the damage multiplier of your striking talents (Pugilism and Finishing Moves) by 60%, and reduces all damage taken by 30.</p><p>The offensive bonuses scale with your Dexterity and the damage reduction with your Strength.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_STRIKING_STANCE",
+      "image": "striking_stance.png",
+      "mastery": 1.0,
+      "name": "Striking Stance",
+      "points": 1,
+      "rawLevel": 5
+    }
+  ]
+}

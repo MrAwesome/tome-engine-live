@@ -1,0 +1,126 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Use the very power of the Spellblaze to destroy your foes.",
+    "generic": false,
+    "id": "corruption/spellblaze",
+    "min_lev": 10,
+    "name": "spellblaze",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_RAIN_OF_FIRE",
+      "T_ONLY_ASHES_LEFT",
+      "T_SHATTERED_MIND",
+      "T_TALE_OF_DESTRUCTION"
+    ],
+    "type": "corruption"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>You unleash the fury of the Spellblaze, constantly draining your vim.</p><p>While this spell is active at most two meteors will fall near your per turn, dealing 80.46 physical and 80.46 fire damage in radius 2.</p><p>This spell disabled automatically on rest or run.</p><p>The effects increase with spellpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_RAIN_OF_FIRE",
+      "image": "rain_of_fire.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You unleash the fury of the Spellblaze, constantly draining your vim.</p><p>While this spell is active at most two meteors will fall near your per turn, dealing 71.11 physical and 71.11 fire damage in radius 2.</p><p>This spell disabled automatically on rest or run.</p><p>The effects increase with spellpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You unleash the fury of the Spellblaze, constantly draining your vim.</p><p>While this spell is active at most two meteors will fall near your per turn, dealing 80.46 physical and 80.46 fire damage in radius 2.</p><p>This spell disabled automatically on rest or run.</p><p>The effects increase with spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Rain of Fire",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Bringing about the darkest days of the Spellblaze you hasten the death of your foes.</p><p>When you deal damage to a creature in radius 7 or less around you and it dips below 33% life you automatically unleash the fury of the Spellblaze.</p><p>Affected foes will start taking 38.04 darkness damage each turn until it dies as long as it remains in radius 7 of you.</p><p>The damage increases with spellpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_ONLY_ASHES_LEFT",
+      "image": "only_ashes_left.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Bringing about the darkest days of the Spellblaze you hasten the death of your foes.</p><p>When you deal damage to a creature in radius 6 or less around you and it dips below 33% life you automatically unleash the fury of the Spellblaze.</p><p>Affected foes will start taking 34.78 darkness damage each turn until it dies as long as it remains in radius 6 of you.</p><p>The damage increases with spellpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Bringing about the darkest days of the Spellblaze you hasten the death of your foes.</p><p>When you deal damage to a creature in radius 7 or less around you and it dips below 33% life you automatically unleash the fury of the Spellblaze.</p><p>Affected foes will start taking 38.04 darkness damage each turn until it dies as long as it remains in radius 7 of you.</p><p>The damage increases with spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Only Ashes Left",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>When you block an attack the shock ripples through your attacker, spreading the force of the Spellblaze in its mind for 5 turns.</p><p>While affected the creature will suffer 25% chances to fail using talents and 85 reduced physical, mental and spell saves.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_SHATTERED_MIND",
+      "image": "shattered_mind.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>When you block an attack the shock ripples through your attacker, spreading the force of the Spellblaze in its mind for 5 turns.</p><p>While affected the creature will suffer 22% chances to fail using talents and 70 reduced physical, mental and spell saves.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>When you block an attack the shock ripples through your attacker, spreading the force of the Spellblaze in its mind for 5 turns.</p><p>While affected the creature will suffer 25% chances to fail using talents and 85 reduced physical, mental and spell saves.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Shattered Mind",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You chant the destruction of Mal'Rok, the demon's homeworld.</p><p>Each time you kill a creature you send out a magical ripple in radius 4 that applies a bane of blindness or confusion for 6 turns.</p><p>Baned creatures also suffer 30.37 darkness damage per turn.</p><p>Damage increases with your spellpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_TALE_OF_DESTRUCTION",
+      "image": "tale_of_destruction.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You chant the destruction of Mal'Rok, the demon's homeworld.</p><p>Each time you kill a creature you send out a magical ripple in radius 4 that applies a bane of blindness or confusion for 5 turns.</p><p>Baned creatures also suffer 26.84 darkness damage per turn.</p><p>Damage increases with your spellpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You chant the destruction of Mal'Rok, the demon's homeworld.</p><p>Each time you kill a creature you send out a magical ripple in radius 4 that applies a bane of blindness or confusion for 6 turns.</p><p>Baned creatures also suffer 30.37 darkness damage per turn.</p><p>Damage increases with your spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Tale of Destruction",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

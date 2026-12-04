@@ -9,11 +9,31 @@ import {
   isOrbItem,
   parseNumberInput,
   poolValue,
+  resolvedDerived,
+  resolvedDerivedMap,
   statSoftCaps,
 } from "./helpers";
 import { makeDoc } from "./test-doc";
 
 const snapshot = snapshotJson as unknown as Snapshot;
+
+function snapshotWithDerived(
+  derived: Record<string, unknown>,
+): Snapshot {
+  return {
+    ...snapshot,
+    context: { ...snapshot.context, derived },
+  };
+}
+
+function vaultDoc(
+  anchor: Record<string, unknown>,
+  baseline: Record<string, unknown> | null,
+): CharacterDoc {
+  return makeDoc({
+    vaultDerived: { anchor, baseline },
+  });
+}
 
 describe("sheet numeric helpers", () => {
   it("parses blank, malformed, and normal numeric drafts", () => {
@@ -29,6 +49,110 @@ describe("sheet numeric helpers", () => {
     expect(caps.levelup).toBe(60);
     expect(caps.scaled).toBeCloseTo(90);
     expect(caps.warningThreshold).toBeCloseTo(90);
+  });
+});
+
+describe("sheet vault derived projection", () => {
+  it("shows the imported vault value at the import baseline", () => {
+    const doc = vaultDoc({ mindpower: 86 }, { mindpower: 53 });
+    const resolved = resolvedDerived(
+      doc,
+      snapshotWithDerived({ mindpower: 53 }),
+      "mindpower",
+    );
+
+    expect(resolved.source).toBe("vault");
+    expect(resolved.anchor).toBe(86);
+    expect(resolved.value).toBe(86);
+  });
+
+  it("moves mindpower when a later talent changes the snapshot", () => {
+    const doc = vaultDoc({ mindpower: 86 }, { mindpower: 53 });
+    const resolved = resolvedDerived(
+      doc,
+      snapshotWithDerived({ mindpower: 57 }),
+      "mindpower",
+    );
+
+    expect(resolved.source).toBe("vault");
+    expect(resolved.value).toBe(90);
+  });
+
+  it("does not freeze an anchor without a baseline after later changes", () => {
+    const doc = vaultDoc({ mindpower: 86 }, null);
+    const resolved = resolvedDerived(
+      doc,
+      snapshotWithDerived({ mindpower: 57 }),
+      "mindpower",
+    );
+
+    expect(resolved.value).toBe(57);
+  });
+
+  it("renders absent derived data as unknown, not zero", () => {
+    const resolved = resolvedDerived(
+      makeDoc({ origin: "vault" }),
+      snapshotWithDerived({}),
+      "mindpower",
+    );
+
+    expect(resolved.source).toBe("unknown");
+    expect(resolved.value).toBeNull();
+    expect(resolvedDerivedMap(makeDoc(), snapshotWithDerived({}), "resists"))
+      .toEqual([]);
+  });
+
+  it("anchors nested damage and resist maps and adds new talent types", () => {
+    const doc = vaultDoc(
+      {
+        damage_increase: { FIRE: 21, all: 4 },
+        resists: { FIRE: 26, all: 3 },
+      },
+      {
+        damage_increase: { FIRE: 10 },
+        resists: { FIRE: 5 },
+      },
+    );
+    const current = snapshotWithDerived({
+      damage_increase: { FIRE: 13, COLD: 8 },
+      resists: { FIRE: 7, COLD: 12 },
+    });
+
+    expect(
+      Object.fromEntries(
+        resolvedDerivedMap(doc, current, "damage_increase").map((entry) => [
+          entry.id,
+          entry.value,
+        ]),
+      ),
+    ).toEqual({ COLD: 8, FIRE: 24, all: 4 });
+    expect(
+      Object.fromEntries(
+        resolvedDerivedMap(doc, current, "resists").map((entry) => [
+          entry.id,
+          entry.value,
+        ]),
+      ),
+    ).toEqual({ COLD: 12, FIRE: 28, all: 3 });
+  });
+
+  it("keeps a zero-valued current map key when an anchor exists", () => {
+    const doc = vaultDoc(
+      { resists: { FIRE: 26 } },
+      { resists: { FIRE: 5 } },
+    );
+    const current = snapshotWithDerived({
+      resists: { FIRE: 7, COLD: 0 },
+    });
+
+    expect(
+      Object.fromEntries(
+        resolvedDerivedMap(doc, current, "resists").map((entry) => [
+          entry.id,
+          entry.value,
+        ]),
+      ),
+    ).toEqual({ COLD: 0, FIRE: 28 });
   });
 });
 

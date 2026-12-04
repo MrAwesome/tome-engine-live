@@ -1,0 +1,125 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Become of the master of bones, creating skeletal minions to do your bidding.",
+    "generic": false,
+    "id": "spell/master-of-bones",
+    "name": "master of bones",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_CALL_OF_THE_CRYPT",
+      "T_SHATTERED_REMAINS",
+      "T_ASSEMBLE",
+      "T_LORD_OF_SKULLS"
+    ],
+    "type": "spell"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Call upon the battlefields of old, collecting bones, fusing them with souls, and forging them into skeletal minions.</p><p>Up to 2 skeleton warriors of level 53 are summoned, and up to 5 skeletons can be controlled at once.</p><p>At level 3 the summons become armoured skeletons warriors.</p><p>At level 5, for every 3 skeleton warriors, a skeleton mage or archer will also be created without costing any souls. If this makes you go over your skeleton limit, a normal skeleton will be removed and its soul refunded.</p><p></p><p><span style=\"color: #7f7f7f\"><span class=\"tstr-color-GREY\"><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">Skeleton minions come in fewer numbers than ghoul minions but are generally more durable.</span></span></p><p></p>",
+      "effectiveLevel": 6.5,
+      "id": "T_CALL_OF_THE_CRYPT",
+      "image": "call_of_the_crypt.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Call upon the battlefields of old, collecting bones, fusing them with souls, and forging them into skeletal minions.</p><p>Up to 2 skeleton warriors of level 52 are summoned, and up to 4 skeletons can be controlled at once.</p><p>At level 3 the summons become armoured skeletons warriors.</p><p>At level 5, for every 3 skeleton warriors, a skeleton mage or archer will also be created without costing any souls. If this makes you go over your skeleton limit, a normal skeleton will be removed and its soul refunded.</p><p></p><p><span style=\"color: #7f7f7f\"><span class=\"tstr-color-GREY\"><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">Skeleton minions come in fewer numbers than ghoul minions but are generally more durable.</span></span></p><p></p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Call upon the battlefields of old, collecting bones, fusing them with souls, and forging them into skeletal minions.</p><p>Up to 2 skeleton warriors of level 53 are summoned, and up to 5 skeletons can be controlled at once.</p><p>At level 3 the summons become armoured skeletons warriors.</p><p>At level 5, for every 3 skeleton warriors, a skeleton mage or archer will also be created without costing any souls. If this makes you go over your skeleton limit, a normal skeleton will be removed and its soul refunded.</p><p></p><p><span style=\"color: #7f7f7f\"><span class=\"tstr-color-GREY\"><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">Skeleton minions come in fewer numbers than ghoul minions but are generally more durable.</span></span></p><p></p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Call of the Crypt",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Any time one of your skeleton or bone giant dies, it shatters in radius 6, making any foe bleed for 175.41 physical damage over 5 turns.</p><p>If any other skeleton or bone giant minion is in the radius it will pickup some of the bones to enhance itself, increasing maximum and current life by 155, armour by 17 and gain 61.92 physical melee retaliation for 20 turns.</p><p>This talent never works when you kill your own minions.</p><p></p>",
+      "effectiveLevel": 6.5,
+      "id": "T_SHATTERED_REMAINS",
+      "image": "bone_wall.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Any time one of your skeleton or bone giant dies, it shatters in radius 5, making any foe bleed for 155.03 physical damage over 5 turns.</p><p>If any other skeleton or bone giant minion is in the radius it will pickup some of the bones to enhance itself, increasing maximum and current life by 130, armour by 15 and gain 50.00 physical melee retaliation for 20 turns.</p><p>This talent never works when you kill your own minions.</p><p></p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Any time one of your skeleton or bone giant dies, it shatters in radius 6, making any foe bleed for 175.41 physical damage over 5 turns.</p><p>If any other skeleton or bone giant minion is in the radius it will pickup some of the bones to enhance itself, increasing maximum and current life by 155, armour by 17 and gain 61.92 physical melee retaliation for 20 turns.</p><p>This talent never works when you kill your own minions.</p><p></p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Shattered Remains",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Every army of undead minions needs its spearhead. To that end you combine 3 skeleton minions into a bone giant of level 53.</p><p>The minions used are selected from the weakest first, and a Lord of Skulls will never be used. </p><p>At level 3 an eternal bone giant is created instead.</p><p>At level 6 a heavy bone giant is created instead.</p><p>Only one bone giant may be active, and casting this spell while one already exists will destroy it and create a new one.</p><p></p>",
+      "effectiveLevel": 6.5,
+      "id": "T_ASSEMBLE",
+      "image": "assemble.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Every army of undead minions needs its spearhead. To that end you combine 3 skeleton minions into a bone giant of level 52.</p><p>The minions used are selected from the weakest first, and a Lord of Skulls will never be used. </p><p>At level 3 an eternal bone giant is created instead.</p><p>At level 6 a heavy bone giant is created instead.</p><p>Only one bone giant may be active, and casting this spell while one already exists will destroy it and create a new one.</p><p></p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Every army of undead minions needs its spearhead. To that end you combine 3 skeleton minions into a bone giant of level 53.</p><p>The minions used are selected from the weakest first, and a Lord of Skulls will never be used. </p><p>At level 3 an eternal bone giant is created instead.</p><p>At level 6 a heavy bone giant is created instead.</p><p>Only one bone giant may be active, and casting this spell while one already exists will destroy it and create a new one.</p><p></p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Assemble",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Consume a soul to empower one of your skeleton, making it into a Lord of Skulls.</p><p>The Lord of Skulls gains 92 more life and is instantly healed to full.</p><p>There can be only one active Lord of Skulls, casting this spell on another skeleton removes the effect from the current one.</p><p>It also gains a new talent if high enough:</p><p>At level 2 Warriors learn Giant Leap, a powerful jump attack that deals damage and dazes on impact and frees the skeleton from any stun, daze and pin effects they may have</p><p>At level 3 Archers learn Vital Shot, a devastating attack that can stun and cripple their foes</p><p>At level 5 Mages learn Meteoric Crash, a destructive spell that crushes and burns foes in a big radius for multiple turns and stuns them</p><p>At level 6 Bone Giants learn You Shall Be My Weapon!, a massive attack that deals high damage, knockbacks foes and stuns them</p><p></p>",
+      "effectiveLevel": 6.5,
+      "id": "T_LORD_OF_SKULLS",
+      "image": "lord_of_skulls.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Consume a soul to empower one of your skeleton, making it into a Lord of Skulls.</p><p>The Lord of Skulls gains 80 more life and is instantly healed to full.</p><p>There can be only one active Lord of Skulls, casting this spell on another skeleton removes the effect from the current one.</p><p>It also gains a new talent if high enough:</p><p>At level 2 Warriors learn Giant Leap, a powerful jump attack that deals damage and dazes on impact and frees the skeleton from any stun, daze and pin effects they may have</p><p>At level 3 Archers learn Vital Shot, a devastating attack that can stun and cripple their foes</p><p>At level 5 Mages learn Meteoric Crash, a destructive spell that crushes and burns foes in a big radius for multiple turns and stuns them</p><p>At level 6 Bone Giants learn You Shall Be My Weapon!, a massive attack that deals high damage, knockbacks foes and stuns them</p><p></p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Consume a soul to empower one of your skeleton, making it into a Lord of Skulls.</p><p>The Lord of Skulls gains 92 more life and is instantly healed to full.</p><p>There can be only one active Lord of Skulls, casting this spell on another skeleton removes the effect from the current one.</p><p>It also gains a new talent if high enough:</p><p>At level 2 Warriors learn Giant Leap, a powerful jump attack that deals damage and dazes on impact and frees the skeleton from any stun, daze and pin effects they may have</p><p>At level 3 Archers learn Vital Shot, a devastating attack that can stun and cripple their foes</p><p>At level 5 Mages learn Meteoric Crash, a destructive spell that crushes and burns foes in a big radius for multiple turns and stuns them</p><p>At level 6 Bone Giants learn You Shall Be My Weapon!, a massive attack that deals high damage, knockbacks foes and stuns them</p><p></p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Lord of Skulls",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

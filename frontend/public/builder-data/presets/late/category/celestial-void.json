@@ -1,0 +1,125 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.2
+    ],
+    "description": "",
+    "generic": false,
+    "id": "celestial/void",
+    "name": "Void",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_NEBULA_SPEAR",
+      "T_CRESCENT_WAVE",
+      "T_TWILIT_ECHOES",
+      "T_STARSCAPE"
+    ],
+    "type": "celestial"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Fire out a spear of cosmic energies. If it hits an enemy it deals 291.38 damage, otherwise it explodes in a thin cone of radius 4 at the end of its range, blocked by enemies, which deals 116.55 to 291.38 damage depending on how much the enemies block.</p>",
+      "effectiveLevel": 6.0,
+      "id": "T_NEBULA_SPEAR",
+      "image": "nebula_spear.png",
+      "mastery": 1.2,
+      "masteryVariants": [
+        {
+          "description": "<p>Fire out a spear of cosmic energies. If it hits an enemy it deals 267.46 damage, otherwise it explodes in a thin cone of radius 4 at the end of its range, blocked by enemies, which deals 106.98 to 267.46 damage depending on how much the enemies block.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Fire out a spear of cosmic energies. If it hits an enemy it deals 291.38 damage, otherwise it explodes in a thin cone of radius 4 at the end of its range, blocked by enemies, which deals 116.55 to 291.38 damage depending on how much the enemies block.</p>",
+          "effectiveLevel": 6.0,
+          "mastery": 1.2
+        }
+      ],
+      "name": "Nebula Spear",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Fires out a projectile in a clockwise arc. If it hits an enemy it deals %0.2f damage and roots them for one turn. If another projectile damages them within %d turns, they take half that damage and are rooted again.</p>",
+      "effectiveLevel": 6.0,
+      "id": "T_CRESCENT_WAVE",
+      "image": "crescent_wave.png",
+      "mastery": 1.2,
+      "masteryVariants": [
+        {
+          "description": "<p>Fires out a projectile in a clockwise arc. If it hits an enemy it deals %0.2f damage and roots them for one turn. If another projectile damages them within %d turns, they take half that damage and are rooted again.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Fires out a projectile in a clockwise arc. If it hits an enemy it deals %0.2f damage and roots them for one turn. If another projectile damages them within %d turns, they take half that damage and are rooted again.</p>",
+          "effectiveLevel": 6.0,
+          "mastery": 1.2
+        }
+      ],
+      "name": "Crescent Wave",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>The target feels the echoes of all your light and dark damage for 8 turns. </p><p></p><p>Light damage slows the target by 0.10% per point of damage dealt for 3 turns, up to a maximum of 44% at 445 damage.</p><p>Dark damage creates an effect at the tile for 3 turns which deals 16% of the damage dealt each turn. It will be refreshed as long as the target continues taking damage from it or another source while Twilit Echoes is active, dealing its remaining damage over the new duration as well as the new damage.</p>",
+      "effectiveLevel": 6.0,
+      "id": "T_TWILIT_ECHOES",
+      "image": "twilit_echoes.png",
+      "mastery": 1.2,
+      "masteryVariants": [
+        {
+          "description": "<p>The target feels the echoes of all your light and dark damage for 8 turns. </p><p></p><p>Light damage slows the target by 0.10% per point of damage dealt for 3 turns, up to a maximum of 40% at 409 damage.</p><p>Dark damage creates an effect at the tile for 3 turns which deals 15% of the damage dealt each turn. It will be refreshed as long as the target continues taking damage from it or another source while Twilit Echoes is active, dealing its remaining damage over the new duration as well as the new damage.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>The target feels the echoes of all your light and dark damage for 8 turns. </p><p></p><p>Light damage slows the target by 0.10% per point of damage dealt for 3 turns, up to a maximum of 44% at 445 damage.</p><p>Dark damage creates an effect at the tile for 3 turns which deals 16% of the damage dealt each turn. It will be refreshed as long as the target continues taking damage from it or another source while Twilit Echoes is active, dealing its remaining damage over the new duration as well as the new damage.</p>",
+          "effectiveLevel": 6.0,
+          "mastery": 1.2
+        }
+      ],
+      "name": "Twilit Echoes",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Summons the starscape in the surrounding area in a radius of 8. For 9 turns, this area exists outside normal time, and in zero gravity. In addition to the effects of zero gravity, Movement of projectiles and other creatures is three times as slow. Spells and attacks cannot escape the radius until the effect ends.</p>",
+      "effectiveLevel": 6.0,
+      "id": "T_STARSCAPE",
+      "image": "starscape.png",
+      "mastery": 1.2,
+      "masteryVariants": [
+        {
+          "description": "<p>Summons the starscape in the surrounding area in a radius of 8. For 9 turns, this area exists outside normal time, and in zero gravity. In addition to the effects of zero gravity, Movement of projectiles and other creatures is three times as slow. Spells and attacks cannot escape the radius until the effect ends.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Summons the starscape in the surrounding area in a radius of 8. For 9 turns, this area exists outside normal time, and in zero gravity. In addition to the effects of zero gravity, Movement of projectiles and other creatures is three times as slow. Spells and attacks cannot escape the radius until the effect ends.</p>",
+          "effectiveLevel": 6.0,
+          "mastery": 1.2
+        }
+      ],
+      "name": "Starscape",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

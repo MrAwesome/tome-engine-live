@@ -1,0 +1,63 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0
+    ],
+    "description": "Keepsake shadows's innate abilities.",
+    "generic": true,
+    "id": "undead/keepsake",
+    "name": "keepsake shadow",
+    "sourceKinds": [],
+    "talentIds": [
+      "T_KEEPSAKE_BLINDSIDE",
+      "T_KEEPSAKE_FADE",
+      "T_KEEPSAKE_PHASE_DOOR"
+    ],
+    "type": "undead"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>With blinding speed you suddenly appear next to a target up to 10 spaces away and attack for 1% damage.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_KEEPSAKE_BLINDSIDE",
+      "image": "keepsake_blindside.png",
+      "mastery": 1.0,
+      "name": "Blindside",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You fade from sight, making you invulnerable until the beginning of your next turn.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_KEEPSAKE_FADE",
+      "image": "keepsake_fade.png",
+      "mastery": 1.0,
+      "name": "Fade",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Teleports you randomly within range 10.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_KEEPSAKE_PHASE_DOOR",
+      "image": "keepsake_phase_door.png",
+      "mastery": 1.0,
+      "name": "Phase Door",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

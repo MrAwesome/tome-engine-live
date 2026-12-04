@@ -1,0 +1,146 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.2,
+      1.3
+    ],
+    "description": "Chant the glory of the Moon.",
+    "generic": true,
+    "id": "celestial/hymns",
+    "name": "hymns",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_HYMN_ACOLYTE",
+      "T_HYMN_INCANTOR",
+      "T_HYMN_ADEPT",
+      "T_HYMN_NOCTURNALIST"
+    ],
+    "type": "celestial"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>You have learned to sing the praises of the Moons, in the form of three defensive Hymns:</p><p></p><p>Hymn of Shadows: Increases your movement speed by 3% and your spell casting speed by 1%.</p><p></p><p>Hymn of Detection: Increases your ability to see stealthy creatures by 1 and invisible creatures by 1, and increases your critical power by 3%.</p><p></p><p>Hymn of Perseverance: Increases your resistance to stun, confusion and blinding by 10%.</p><p></p><p>You may only have one Hymn active at a time.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_HYMN_ACOLYTE",
+      "image": "hymn_acolyte.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You have learned to sing the praises of the Moons, in the form of three defensive Hymns:</p><p></p><p>Hymn of Shadows: Increases your movement speed by 3% and your spell casting speed by 1%.</p><p></p><p>Hymn of Detection: Increases your ability to see stealthy creatures by 1 and invisible creatures by 1, and increases your critical power by 3%.</p><p></p><p>Hymn of Perseverance: Increases your resistance to stun, confusion and blinding by 10%.</p><p></p><p>You may only have one Hymn active at a time.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You have learned to sing the praises of the Moons, in the form of three defensive Hymns:</p><p></p><p>Hymn of Shadows: Increases your movement speed by 3% and your spell casting speed by 1%.</p><p></p><p>Hymn of Detection: Increases your ability to see stealthy creatures by 1 and invisible creatures by 1, and increases your critical power by 3%.</p><p></p><p>Hymn of Perseverance: Increases your resistance to stun, confusion and blinding by 10%.</p><p></p><p>You may only have one Hymn active at a time.</p>",
+          "effectiveLevel": 6.0,
+          "mastery": 1.2
+        },
+        {
+          "description": "<p>You have learned to sing the praises of the Moons, in the form of three defensive Hymns:</p><p></p><p>Hymn of Shadows: Increases your movement speed by 3% and your spell casting speed by 1%.</p><p></p><p>Hymn of Detection: Increases your ability to see stealthy creatures by 1 and invisible creatures by 1, and increases your critical power by 3%.</p><p></p><p>Hymn of Perseverance: Increases your resistance to stun, confusion and blinding by 10%.</p><p></p><p>You may only have one Hymn active at a time.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Hymn Acolyte",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Your Hymns now focus darkness near you, which increases your darkness damage by 21% and does 21.78 darkness damage to anyone who hits you in melee.</p><p>These values scale with your Spellpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_HYMN_INCANTOR",
+      "image": "hymn_incantor.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Your Hymns now focus darkness near you, which increases your darkness damage by 19% and does 19.25 darkness damage to anyone who hits you in melee.</p><p>These values scale with your Spellpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Your Hymns now focus darkness near you, which increases your darkness damage by 20% and does 20.97 darkness damage to anyone who hits you in melee.</p><p>These values scale with your Spellpower.</p>",
+          "effectiveLevel": 6.0,
+          "mastery": 1.2
+        },
+        {
+          "description": "<p>Your Hymns now focus darkness near you, which increases your darkness damage by 21% and does 21.78 darkness damage to anyone who hits you in melee.</p><p>These values scale with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Hymn Incantor",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Your skill in Hymns now improves your sight in darkness, increasing your infravision radius by 4.</p><p>Also, when you end a Hymn, you will gain a buff of a type based on which Hymn you ended.</p><p>Hymn of Shadows increases your movement speed by 769% for one turn.</p><p>Hymn of Detection makes you invisible (power 24) for 6 turns.</p><p>Hymn of Perseverance grants a damage shield (power 490) for 6 turns.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_HYMN_ADEPT",
+      "image": "hymn_adept.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Your skill in Hymns now improves your sight in darkness, increasing your infravision radius by 3.</p><p>Also, when you end a Hymn, you will gain a buff of a type based on which Hymn you ended.</p><p>Hymn of Shadows increases your movement speed by 680% for one turn.</p><p>Hymn of Detection makes you invisible (power 21) for 5 turns.</p><p>Hymn of Perseverance grants a damage shield (power 433) for 5 turns.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Your skill in Hymns now improves your sight in darkness, increasing your infravision radius by 4.</p><p>Also, when you end a Hymn, you will gain a buff of a type based on which Hymn you ended.</p><p>Hymn of Shadows increases your movement speed by 741% for one turn.</p><p>Hymn of Detection makes you invisible (power 23) for 6 turns.</p><p>Hymn of Perseverance grants a damage shield (power 472) for 6 turns.</p>",
+          "effectiveLevel": 6.0,
+          "mastery": 1.2
+        },
+        {
+          "description": "<p>Your skill in Hymns now improves your sight in darkness, increasing your infravision radius by 4.</p><p>Also, when you end a Hymn, you will gain a buff of a type based on which Hymn you ended.</p><p>Hymn of Shadows increases your movement speed by 769% for one turn.</p><p>Hymn of Detection makes you invisible (power 24) for 6 turns.</p><p>Hymn of Perseverance grants a damage shield (power 490) for 6 turns.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Hymn Adept",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Your passion for singing the praises of the Moons reaches its zenith.</p><p>Your Hymns now fire shadowy beams that will hit up to 6 of your foes within radius 5 for 34.49 damage, with a 25% chance of blinding.</p><p>This powerful effect will drain 5.0 negative energy each time it fires at at least 1 target; no beam will fire if your negative energy is too low.</p><p>These values scale with your Spellpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_HYMN_NOCTURNALIST",
+      "image": "hymn_nocturnalist.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Your passion for singing the praises of the Moons reaches its zenith.</p><p>Your Hymns now fire shadowy beams that will hit up to 5 of your foes within radius 5 for 30.49 damage, with a 25% chance of blinding.</p><p>This powerful effect will drain 5.0 negative energy each time it fires at at least 1 target; no beam will fire if your negative energy is too low.</p><p>These values scale with your Spellpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Your passion for singing the praises of the Moons reaches its zenith.</p><p>Your Hymns now fire shadowy beams that will hit up to 5 of your foes within radius 5 for 33.21 damage, with a 25% chance of blinding.</p><p>This powerful effect will drain 5.0 negative energy each time it fires at at least 1 target; no beam will fire if your negative energy is too low.</p><p>These values scale with your Spellpower.</p>",
+          "effectiveLevel": 6.0,
+          "mastery": 1.2
+        },
+        {
+          "description": "<p>Your passion for singing the praises of the Moons reaches its zenith.</p><p>Your Hymns now fire shadowy beams that will hit up to 6 of your foes within radius 5 for 34.49 damage, with a 25% chance of blinding.</p><p>This powerful effect will drain 5.0 negative energy each time it fires at at least 1 target; no beam will fire if your negative energy is too low.</p><p>These values scale with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Hymn Nocturnalist",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

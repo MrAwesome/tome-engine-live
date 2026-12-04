@@ -1,0 +1,126 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Manipulate the sleep cycles of yourself and your enemies.",
+    "generic": true,
+    "id": "psionic/dreaming",
+    "name": "dreaming",
+    "sourceKinds": [
+      "class",
+      "optional-escort"
+    ],
+    "talentIds": [
+      "T_SLEEP",
+      "T_LUCID_DREAMER",
+      "T_DREAM_WALK",
+      "T_DREAM_PRISON"
+    ],
+    "type": "psionic"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Puts targets in a radius of 2 to sleep for 4 turns, rendering them unable to act.  Every 19 points of damage the target suffers will reduce the effect duration by one turn.</p><p>When Sleep ends, the target will suffer from Insomnia for a number of turns equal to the amount of time it was asleep (up to ten turns max), granting it 20% sleep immunity for each turn of the Insomnia effect.</p><p>At talent level 5 Sleep will become contagious and has a 25% chance to spread to nearby targets each turn.</p><p>The damage threshold will scale with your Mindpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_SLEEP",
+      "image": "sleep.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Puts targets in a radius of 2 to sleep for 4 turns, rendering them unable to act.  Every 17 points of damage the target suffers will reduce the effect duration by one turn.</p><p>When Sleep ends, the target will suffer from Insomnia for a number of turns equal to the amount of time it was asleep (up to ten turns max), granting it 20% sleep immunity for each turn of the Insomnia effect.</p><p>At talent level 5 Sleep will become contagious and has a 25% chance to spread to nearby targets each turn.</p><p>The damage threshold will scale with your Mindpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Puts targets in a radius of 2 to sleep for 4 turns, rendering them unable to act.  Every 19 points of damage the target suffers will reduce the effect duration by one turn.</p><p>When Sleep ends, the target will suffer from Insomnia for a number of turns equal to the amount of time it was asleep (up to ten turns max), granting it 20% sleep immunity for each turn of the Insomnia effect.</p><p>At talent level 5 Sleep will become contagious and has a 25% chance to spread to nearby targets each turn.</p><p>The damage threshold will scale with your Mindpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Sleep",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Slip into a lucid dream.  While in this state, you are considered sleeping, but can still act, are immune to insomnia, inflict 18% more damage to targets under the effects of Insomnia, and your Physical, Mental, and Spell saves are increased by 18.</p><p>Note that being asleep may make you more vulnerable to certain effects (such as Inner Demons, Night Terror, and Waking Nightmare).</p><p>The saving throw bonuses scale with your Mindpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_LUCID_DREAMER",
+      "image": "lucid_dreamer.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Slip into a lucid dream.  While in this state, you are considered sleeping, but can still act, are immune to insomnia, inflict 16% more damage to targets under the effects of Insomnia, and your Physical, Mental, and Spell saves are increased by 16.</p><p>Note that being asleep may make you more vulnerable to certain effects (such as Inner Demons, Night Terror, and Waking Nightmare).</p><p>The saving throw bonuses scale with your Mindpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Slip into a lucid dream.  While in this state, you are considered sleeping, but can still act, are immune to insomnia, inflict 18% more damage to targets under the effects of Insomnia, and your Physical, Mental, and Spell saves are increased by 18.</p><p>Note that being asleep may make you more vulnerable to certain effects (such as Inner Demons, Night Terror, and Waking Nightmare).</p><p>The saving throw bonuses scale with your Mindpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Lucid Dreamer",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You move through the dream world, reappearing at a nearby location.</p><p>If there is a sleeping creature at the target location, you'll appear as close to them as possible, otherwise, you'll appear within 1 tiles of your intended destination.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_DREAM_WALK",
+      "image": "dream_walk.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You move through the dream world, reappearing at a nearby location.</p><p>If there is a sleeping creature at the target location, you'll appear as close to them as possible, otherwise, you'll appear within 2 tiles of your intended destination.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You move through the dream world, reappearing at a nearby location.</p><p>If there is a sleeping creature at the target location, you'll appear as close to them as possible, otherwise, you'll appear within 1 tiles of your intended destination.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Dream Walk",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Imprisons all sleeping targets within range in their dream state, effectively extending sleeping effects for as long as Dream Prison is maintainted.</p><p>This powerful effect constantly drains 2.50% of your maximum Psi (excluding this talent) per turn, and is considered a psionic channel; as such it will break if you move.</p><p>(Note that sleeping effects that happen each turn, such as Nightmare's damage and Sleep's contagion, will cease to function for the duration of the effect.)</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_DREAM_PRISON",
+      "image": "dream_prison.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Imprisons all sleeping targets within range in their dream state, effectively extending sleeping effects for as long as Dream Prison is maintainted.</p><p>This powerful effect constantly drains 2.87% of your maximum Psi (excluding this talent) per turn, and is considered a psionic channel; as such it will break if you move.</p><p>(Note that sleeping effects that happen each turn, such as Nightmare's damage and Sleep's contagion, will cease to function for the duration of the effect.)</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Imprisons all sleeping targets within range in their dream state, effectively extending sleeping effects for as long as Dream Prison is maintainted.</p><p>This powerful effect constantly drains 2.50% of your maximum Psi (excluding this talent) per turn, and is considered a psionic channel; as such it will break if you move.</p><p>(Note that sleeping effects that happen each turn, such as Nightmare's damage and Sleep's contagion, will cease to function for the duration of the effect.)</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Dream Prison",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

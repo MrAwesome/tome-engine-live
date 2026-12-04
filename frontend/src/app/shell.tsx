@@ -5,11 +5,17 @@ import { CharacterChip } from "../components/character-chip";
 import { OptionsModal } from "../components/options-modal";
 import { showToast, ToastHost } from "../components/toast/toast";
 import { BuilderProvider, useBuilderState } from "./builder-state";
-import { Router, ROUTES, useHashRoute } from "./router";
+import { Router, NAV_ROUTES, useHashRoute } from "./router";
 
 function ShellContent() {
   const active = useHashRoute();
-  const { settings, updateSettings, resetSettings } = useBuilderState();
+  const {
+    settings,
+    updateSettings,
+    resetSettings,
+    backendStatus,
+    engineMismatch,
+  } = useBuilderState();
   const [optionsOpen, setOptionsOpen] = useState(false);
 
   const closeOptions = useCallback(() => setOptionsOpen(false), []);
@@ -27,11 +33,11 @@ function ShellContent() {
         Skip to content
       </a>
       <header className="shell__header">
-        <a className="shell__brand" href="#/search">
+        <a className="shell__brand" href="#/import">
           ToME Builder
         </a>
         <nav className="shell__nav" aria-label="Main">
-          {ROUTES.map((route) => (
+          {NAV_ROUTES.map((route) => (
             <a
               key={route.id}
               href={`#${route.path}`}
@@ -56,10 +62,19 @@ function ShellContent() {
           </button>
         </div>
       </header>
+      {backendStatus === "down" ? (
+        <p className="shell__banner screen__error" role="alert">
+          Backend unavailable — browsing Late Game presets only.
+        </p>
+      ) : engineMismatch ? (
+        <p className="shell__banner screen__error" role="alert">
+          This character tool needs a matching game version.
+        </p>
+      ) : null}
       <main id="main" className="shell__main" tabIndex={-1}>
         <Router />
       </main>
-      <BottomTabs activeId={active.id} />
+      <BottomTabs activeId={active.id === "import" ? "character" : active.id} />
       <OptionsModal
         open={optionsOpen}
         onClose={closeOptions}

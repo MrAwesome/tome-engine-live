@@ -1,0 +1,125 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Command the arcane forces into healing and protection.",
+    "generic": true,
+    "id": "spell/aegis",
+    "name": "aegis",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_HEAL",
+      "T_SHIELDING",
+      "T_ARCANE_SHIELD",
+      "T_AEGIS"
+    ],
+    "type": "spell"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Imbues your body with arcane forces, reconstructing it to a default state, healing for 463 life.</p><p>The life healed will increase with your Spellpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_HEAL",
+      "image": "heal.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Imbues your body with arcane forces, reconstructing it to a default state, healing for 414 life.</p><p>The life healed will increase with your Spellpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Imbues your body with arcane forces, reconstructing it to a default state, healing for 463 life.</p><p>The life healed will increase with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Arcane Reconstruction",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Surround yourself with strengthening arcane forces.</p><p>Every damage shield, time shield, displacement shield, and disruption shield affecting you has its power increased by 51%.</p><p>At level 5, it also increases the duration of all shields by 1 turn.</p><p>The shield value will increase with your Spellpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_SHIELDING",
+      "image": "shielding.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Surround yourself with strengthening arcane forces.</p><p>Every damage shield, time shield, displacement shield, and disruption shield affecting you has its power increased by 47%.</p><p>At level 5, it also increases the duration of all shields by 1 turn.</p><p>The shield value will increase with your Spellpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Surround yourself with strengthening arcane forces.</p><p>Every damage shield, time shield, displacement shield, and disruption shield affecting you has its power increased by 51%.</p><p>At level 5, it also increases the duration of all shields by 1 turn.</p><p>The shield value will increase with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Shielding",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Surround yourself with protective arcane forces.</p><p>Each time you receive a direct heal (not a life regeneration effect), you automatically gain a damage shield equal to 57% of the heal value for 3 turns.</p><p>This will replace an existing damage shield if the new shield value and duration would be greater than or equal to the old.</p><p>The shield value will increase with your Spellpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_ARCANE_SHIELD",
+      "image": "arcane_shield.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Surround yourself with protective arcane forces.</p><p>Each time you receive a direct heal (not a life regeneration effect), you automatically gain a damage shield equal to 54% of the heal value for 3 turns.</p><p>This will replace an existing damage shield if the new shield value and duration would be greater than or equal to the old.</p><p>The shield value will increase with your Spellpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Surround yourself with protective arcane forces.</p><p>Each time you receive a direct heal (not a life regeneration effect), you automatically gain a damage shield equal to 57% of the heal value for 3 turns.</p><p>This will replace an existing damage shield if the new shield value and duration would be greater than or equal to the old.</p><p>The shield value will increase with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Arcane Shield",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Release arcane energies into most magical shields currently protecting you.</p><p>It will affect at most 7 shield effects.</p><p>Damage Shield, Time Shield, Displacement Shield:  Increase the damage absorption value by 79%.</p><p>Disruption Shield: Tap into the stored energies to restore the shield (at a rate of 2 energy per 1 shield power). Any leftover energy is converted back into mana at a rate of 2.11 energy per mana.</p><p>The charging will increase with your Spellpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_AEGIS",
+      "image": "aegis.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Release arcane energies into most magical shields currently protecting you.</p><p>It will affect at most 7 shield effects.</p><p>Damage Shield, Time Shield, Displacement Shield:  Increase the damage absorption value by 74%.</p><p>Disruption Shield: Tap into the stored energies to restore the shield (at a rate of 2 energy per 1 shield power). Any leftover energy is converted back into mana at a rate of 2.26 energy per mana.</p><p>The charging will increase with your Spellpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Release arcane energies into most magical shields currently protecting you.</p><p>It will affect at most 7 shield effects.</p><p>Damage Shield, Time Shield, Displacement Shield:  Increase the damage absorption value by 79%.</p><p>Disruption Shield: Tap into the stored energies to restore the shield (at a rate of 2 energy per 1 shield power). Any leftover energy is converted back into mana at a rate of 2.11 energy per mana.</p><p>The charging will increase with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Aegis",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

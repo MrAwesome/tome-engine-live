@@ -73,6 +73,11 @@ export interface CharacterDoc {
     addons: string[];
     imported_at: string;
   };
+  /** Imported vault display values and their import-time engine baseline. */
+  vaultDerived?: {
+    anchor: Record<string, unknown>;
+    baseline: Record<string, unknown> | null;
+  };
   meta: {
     createdAt: string;
     updatedAt: string;
@@ -259,23 +264,33 @@ export interface PresetIndex {
   }>;
 }
 
+export interface PresetTalentVariant {
+  mastery: number;
+  effectiveLevel: number;
+  description: string; // sanitized HTML, same shape as /talents
+  warnings?: string[];
+}
+
+export interface PresetTalent {
+  id: string;
+  name: string;
+  image?: string;
+  points: number;
+  mastery: number; // highest category common mastery
+  rawLevel: number;
+  effectiveLevel: number;
+  description: string; // highest-mastery description
+  warnings?: string[]; // highest-mastery warnings
+  masteryVariants?: PresetTalentVariant[];
+}
+
 export interface PresetCategory {
   schema: 1;
   engine: EngineIdentity;
   preset: PresetId;
   adept: boolean;
   category: Catalog["categories"][number];
-  talents: Array<{
-    id: string;
-    name: string;
-    image?: string;
-    points: number;
-    mastery: number;
-    rawLevel: number;
-    effectiveLevel: number;
-    description: string; // sanitized HTML, same shape as /talents
-    warnings?: string[];
-  }>;
+  talents: PresetTalent[]; // exactly one entry per talent id
 }
 
 export interface RandomCharacter {
@@ -306,3 +321,16 @@ export interface VaultTalentCategory {
 
 /** Preset URL context: a preset id with the optional Adept suffix. */
 export type PresetContext = PresetId | `${PresetId}-adept`;
+
+/** Where the character header's identity comes from. */
+export type CharacterSource = "created" | "imported" | "saved" | "preset";
+
+/** Derived display shape for the shared character header (never stored). */
+export interface CharacterIdentityView {
+  source: CharacterSource;
+  id: string | null;
+  name: string;
+  level: number;
+  identityLine: string;
+  icon: { src: string; alt: string };
+}

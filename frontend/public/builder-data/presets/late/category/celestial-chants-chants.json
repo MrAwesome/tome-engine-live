@@ -1,0 +1,74 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0
+    ],
+    "description": "Chant the glory of the Sun.",
+    "generic": true,
+    "id": "celestial/chants-chants",
+    "name": "chants",
+    "sourceKinds": [],
+    "talentIds": [
+      "T_CHANT_OF_FORTITUDE",
+      "T_CHANT_OF_FORTRESS",
+      "T_CHANT_OF_RESISTANCE",
+      "T_CHANT_OF_LIGHT"
+    ],
+    "type": "celestial"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>You chant the glory of the Sun, granting you 38 Mental Save and increasing your maximum life by 22.4% (Currently:  246).</p><p>You may only have one Chant active at once.</p><p>The effects will increase with your Spellpower.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_CHANT_OF_FORTITUDE",
+      "image": "chant_of_fortitude.png",
+      "mastery": 1.0,
+      "name": "Chant of Fortitude",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You chant the glory of the Sun, granting you 15% physical damage resistance, 38 physical save, 15 armour and +15% armour hardiness.</p><p>You may only have one Chant active at once.</p><p>The effects will increase with your Spellpower.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_CHANT_OF_FORTRESS",
+      "image": "chant_of_fortress.png",
+      "mastery": 1.0,
+      "name": "Chant of Fortress",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You chant the glory of the Sun, granting you 19% fire, lightning, acid and cold damage resistance, 38 spell save and reduces the damage from enemies 3 or more spaces away by 30%.</p><p>You may only have one Chant active at once.</p><p>The effects will increase with your Spellpower.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_CHANT_OF_RESISTANCE",
+      "image": "chant_of_resistance.png",
+      "mastery": 1.0,
+      "name": "Chant of Resistance",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You chant the glory of the Sun, empowering your light and fire elemental attacks so that they do 34% additional damage.</p><p>In addition, this talent surrounds you with a shield of light, dealing 15.3 light damage to anything that hits you in melee.</p><p>Your lite radius is also increased by 6.</p><p>You may only have one Chant active at once and this Chant costs less power to sustain.</p><p>The effects will increase with your Spellpower.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_CHANT_OF_LIGHT",
+      "image": "chant_of_light.png",
+      "mastery": 1.0,
+      "name": "Chant of Light",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

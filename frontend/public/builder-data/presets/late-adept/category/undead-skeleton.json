@@ -1,0 +1,126 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.1
+    ],
+    "description": "Skeleton's innate abilities.",
+    "generic": true,
+    "id": "undead/skeleton",
+    "name": "skeleton",
+    "sourceKinds": [
+      "race",
+      "optional-prodigy"
+    ],
+    "talentIds": [
+      "T_SKELETON",
+      "T_BONE_ARMOUR",
+      "T_RESILIENT_BONES",
+      "T_SKELETON_REASSEMBLE"
+    ],
+    "type": "undead"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Improves your skeletal condition, increasing Strength and Dexterity by 21.</p>",
+      "effectiveLevel": 7.15,
+      "id": "T_SKELETON",
+      "image": "skeleton.png",
+      "mastery": 1.1,
+      "masteryVariants": [
+        {
+          "description": "<p>Improves your skeletal condition, increasing Strength and Dexterity by 20.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Improves your skeletal condition, increasing Strength and Dexterity by 21.</p>",
+          "effectiveLevel": 7.15,
+          "mastery": 1.1
+        }
+      ],
+      "name": "Skeleton",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Creates a shield of bones, absorbing 906 damage. Lasts for 10 turns.</p><p>The total damage the shield can absorb increases with your Dexterity.</p>",
+      "effectiveLevel": 7.15,
+      "id": "T_BONE_ARMOUR",
+      "image": "bone_armour.png",
+      "mastery": 1.1,
+      "masteryVariants": [
+        {
+          "description": "<p>Creates a shield of bones, absorbing 876 damage. Lasts for 10 turns.</p><p>The total damage the shield can absorb increases with your Dexterity.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Creates a shield of bones, absorbing 906 damage. Lasts for 10 turns.</p><p>The total damage the shield can absorb increases with your Dexterity.</p>",
+          "effectiveLevel": 7.15,
+          "mastery": 1.1
+        }
+      ],
+      "name": "Bone Armour",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Your undead bones are very resilient, reducing the duration of all detrimental effects on you by up to 47%.</p>",
+      "effectiveLevel": 7.15,
+      "id": "T_RESILIENT_BONES",
+      "image": "resilient_bones.png",
+      "mastery": 1.1,
+      "masteryVariants": [
+        {
+          "description": "<p>Your undead bones are very resilient, reducing the duration of all detrimental effects on you by up to 45%.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Your undead bones are very resilient, reducing the duration of all detrimental effects on you by up to 47%.</p>",
+          "effectiveLevel": 7.15,
+          "mastery": 1.1
+        }
+      ],
+      "name": "Resilient Bones",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Reposition some of your bones, healing yourself for 704.</p><p>At level 5, you will gain the ability to completely re-assemble your body should it be destroyed (can only be used once).</p>",
+      "effectiveLevel": 7.15,
+      "id": "T_SKELETON_REASSEMBLE",
+      "image": "skeleton_reassemble.png",
+      "mastery": 1.1,
+      "masteryVariants": [
+        {
+          "description": "<p>Reposition some of your bones, healing yourself for 661.</p><p>At level 5, you will gain the ability to completely re-assemble your body should it be destroyed (can only be used once).</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Reposition some of your bones, healing yourself for 704.</p><p>At level 5, you will gain the ability to completely re-assemble your body should it be destroyed (can only be used once).</p>",
+          "effectiveLevel": 7.15,
+          "mastery": 1.1
+        }
+      ],
+      "name": "Re-assemble",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

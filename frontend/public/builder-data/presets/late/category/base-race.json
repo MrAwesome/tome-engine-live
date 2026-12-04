@@ -1,0 +1,80 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0
+    ],
+    "description": "The various racial bonuses a character can have.",
+    "generic": false,
+    "id": "base/race",
+    "name": "race",
+    "sourceKinds": [],
+    "talentIds": [
+      "T_SHERTUL_FORTRESS_BEAM",
+      "T_SHERTUL_FORTRESS_GETOUT",
+      "T_SHERTUL_FORTRESS_ORBIT",
+      "T_YEEK_ID"
+    ],
+    "type": "base"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_SHERTUL_FORTRESS_BEAM",
+      "mastery": 1.0,
+      "name": "T_SHERTUL_FORTRESS_BEAM",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_SHERTUL_FORTRESS_BEAM"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_SHERTUL_FORTRESS_GETOUT",
+      "mastery": 1.0,
+      "name": "T_SHERTUL_FORTRESS_GETOUT",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_SHERTUL_FORTRESS_GETOUT"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_SHERTUL_FORTRESS_ORBIT",
+      "mastery": 1.0,
+      "name": "T_SHERTUL_FORTRESS_ORBIT",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_SHERTUL_FORTRESS_ORBIT"
+      ]
+    },
+    {
+      "description": "<p>You merge your mind with the rest of the Way for a brief moment; the sum of all yeek knowledge gathers in your mind</p><p>and allows you to identify any item you could not recognize yourself.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_YEEK_ID",
+      "image": "yeek_id.png",
+      "mastery": 1.0,
+      "name": "Knowledge of the Way",
+      "points": 1,
+      "rawLevel": 5
+    }
+  ]
+}

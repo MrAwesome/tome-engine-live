@@ -1,0 +1,569 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0
+    ],
+    "description": "Talents of the various entities of the world.",
+    "generic": false,
+    "id": "technique/other",
+    "name": "other",
+    "sourceKinds": [],
+    "talentIds": [
+      "T_BITE_POISON",
+      "T_BLOODRAGE",
+      "T_BODY_SHOT",
+      "T_CALL_OF_AMAKTHEL",
+      "T_COMBO_STRING",
+      "T_CONSTRICT",
+      "T_CRAWL_ACID",
+      "T_CRAWL_POISON",
+      "T_CRIPPLING_SHOT",
+      "T_CRUSH",
+      "T_DECREPITUDE_DISEASE",
+      "T_DEFENSIVE_THROW",
+      "T_DISARM",
+      "T_DREM_CALL_OF_AMAKTHEL",
+      "T_EXPLODE",
+      "T_GIFT_OF_AMAKTHEL",
+      "T_GNASHING_MAW",
+      "T_GRAB",
+      "T_INCENDIARY_AMMUNITION",
+      "T_INFECTIOUS_BITE",
+      "T_KNOCKBACK",
+      "T_LASER_POWERED_SMASH",
+      "T_MAIM",
+      "T_MOMENTUM",
+      "T_OVERPOWER",
+      "T_PIERCING_AMMUNITION",
+      "T_PINNING_SHOT",
+      "T_POISON_STRIKE",
+      "T_PRECISION",
+      "T_RELAXED_SHOT",
+      "T_RELOAD",
+      "T_ROCKET_DASH",
+      "T_ROCKET_SMASH",
+      "T_ROTTING_DISEASE",
+      "T_ROUNDHOUSE_KICK",
+      "T_SANDRUSH",
+      "T_SHELL_SHIELD",
+      "T_SNIPE_FIRE",
+      "T_SPORE_BLIND",
+      "T_SPORE_POISON",
+      "T_STEADY_MIND",
+      "T_STUN",
+      "T_SWEEP",
+      "T_TAUNT",
+      "T_THROW_PEEBLE",
+      "T_VENOMOUS_AMMUNITION",
+      "T_VENOMOUS_THROW",
+      "T_WEAKNESS_DISEASE",
+      "T_WILL_O__THE_WISP_EXPLODE"
+    ],
+    "type": "technique"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Bites the target (an unarmed attack), doing 700% damage and injecting it with poison.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_BITE_POISON",
+      "image": "bite_poison.png",
+      "mastery": 1.0,
+      "name": "Poisonous Bite",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Each time one of your foes bites the dust, you feel a surge of power, increasing your strength by 2 (stacking up to a maximum of 30) for 10 turns.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_BLOODRAGE",
+      "image": "bloodrage.png",
+      "mastery": 1.0,
+      "name": "Bloodrage",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>A punch to the body that deals 180% damage, drains 10 of the target's stamina per combo point, and dazes the target for 2 to 7 turns, depending on the amount of combo points you've accumulated.</p><p>The daze chance will increase with your Physical Power.</p><p>Using this talent removes your combo points.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_BODY_SHOT",
+      "image": "body_shot.png",
+      "mastery": 1.0,
+      "name": "Body Shot",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Pull all foes within radius 10 1 grid towards you.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_CALL_OF_AMAKTHEL",
+      "image": "call_of_amakthel.png",
+      "mastery": 1.0,
+      "name": "Call of Amakthel",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>When gaining a combo point, you have a 50% chance to gain an extra combo point.  Additionally, your combo points will last 3 turns longer before expiring.</p><p>The chance of building a second combo point will improve with your Cunning.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_COMBO_STRING",
+      "image": "combo_string.png",
+      "mastery": 1.0,
+      "name": "Combo String",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Hits the target doing 100% damage. If the attack hits, the target is constricted for 52 turns.</p><p>The constriction power improves with your Physical Power.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_CONSTRICT",
+      "image": "constrict.png",
+      "mastery": 1.0,
+      "name": "Constrict",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Crawl onto the target, covering it in acid.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_CRAWL_ACID",
+      "image": "crawl_acid.png",
+      "mastery": 1.0,
+      "name": "Acidic Crawl",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Crawl onto the target, doing 700% damage and covering it in poison.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_CRAWL_POISON",
+      "image": "crawl_poison.png",
+      "mastery": 1.0,
+      "name": "Poisonous Crawl",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You fire a crippling shot, doing 150% damage and reducing your target's speed by 38% for 7 turns.</p><p>The status power and status hit chance improve with your Accuracy.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_CRIPPLING_SHOT",
+      "image": "crippling_shot.png",
+      "mastery": 1.0,
+      "name": "Crippling Shot",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Hits the target with a mighty blow to the legs doing 140% weapon damage. If the attack hits, the target is unable to move for 7 turns.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_CRUSH",
+      "image": "crush.png",
+      "mastery": 1.0,
+      "name": "Crush",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Hits the target doing 100% damage. If the attack hits, the target is afflicted with a disease, inflicting 43.00 blight damage per turn for 25 turns and reducing dexterity by 10% + 4.  The disease damage increases with your Strength, and the chance to apply it increases with your Physical Power.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_DECREPITUDE_DISEASE",
+      "image": "decrepitude_disease.png",
+      "mastery": 1.0,
+      "name": "Decrepitude Disease",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>When you avoid a melee blow while unarmed, you have a 50% chance to throw the target to the ground.  If the throw lands, the target will take 31.54 damage and be dazed for 2 turns, or 49.93 damage and be stunned for 2 turns if the target is grappled.  You may attempt up to 2.2 throws per turn.</p><p>The chance of throwing increases with your Accuracy, the damage scales with your Physical Power, and the number of attempts with your Strength and Dexterity.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_DEFENSIVE_THROW",
+      "image": "defensive_throw.png",
+      "mastery": 1.0,
+      "name": "Defensive Throw",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Hits the target doing 100% damage and trying to disarm the target for 7 turns. The chance improves with your Physical Power.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_DISARM",
+      "image": "disarm.png",
+      "mastery": 1.0,
+      "name": "Disarm",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Pull all foes within radius 10 2 grids towards you.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_DREM_CALL_OF_AMAKTHEL",
+      "image": "drem_call_of_amakthel.png",
+      "mastery": 1.0,
+      "name": "Call of Amakthel",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Causes the user to explode (killing it) in a blinding flash for 66.25 light damage.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_EXPLODE",
+      "image": "explode.png",
+      "mastery": 1.0,
+      "name": "Explode",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Invoke a slimy crawler for 10 turns.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_GIFT_OF_AMAKTHEL",
+      "image": "gift_of_amakthel.png",
+      "mastery": 1.0,
+      "name": "Gift of Amakthel",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Hits the target with your weapon, doing 150% damage. If the attack hits, the target's Accuracy is reduced by 15 for 9 turns.</p><p>Accuracy reduction chance increases with your Physical Power.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_GNASHING_MAW",
+      "image": "gnashing_maw.png",
+      "mastery": 1.0,
+      "name": "Gnashing Maw",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Hits the target doing 140% damage; if the attack hits, the target is pinned to the ground for 6 turns.  The chance to pin improves with Physical Power.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_GRAB",
+      "image": "grab.png",
+      "mastery": 1.0,
+      "name": "Grab",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Load incendiary ammunition, causing attacks to deal an additional 10% weapon damage as fire in a radius 1 ball around your target. </p><p>This cannot trigger more than once per turn.</p><p>The damage will scale with your Physical Power.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_INCENDIARY_AMMUNITION",
+      "image": "incendiary_ammunition.png",
+      "mastery": 1.0,
+      "name": "Incendiary Ammunition",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Bite the target, dealing 150% melee damage  </p><p>If the attack hits you'll inject blight poison into the target, dealing 26.02 blight damage and a further 104.08 blight damage over 4 turns.</p><p>The bonus damage improves with your Spellpower.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_INFECTIOUS_BITE",
+      "image": "infectious_bite.png",
+      "mastery": 1.0,
+      "name": "Infectious Bite",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Hits the target with your weapon doing 200% damage. If the attack hits, the target is knocked back up to 4 grids.  The chance improves with your Physical Power.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_KNOCKBACK",
+      "image": "knockback.png",
+      "mastery": 1.0,
+      "name": "Knockback",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Unleash the ultimate power of the Gloryhammer to all foes around in radius 1.</p><p>This attack creates an explosion of radius 1 around every affected target, dealing 50% weapon damage and blinding them for 4 turns.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_LASER_POWERED_SMASH",
+      "image": "laser_powered_smash.png",
+      "mastery": 1.0,
+      "name": "Laser Powered Smash",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Grapples the target and inflicts 67.34 physical damage. If the target is already grappled, the target will be maimed as well, reducing damage by 18 and global speed by 30% for 7 turns.</p><p>The grapple effects will be based off your grapple talent, if you have it, and the damage will scale with your Physical Power.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_MAIM",
+      "image": "maim.png",
+      "mastery": 1.0,
+      "name": "Maim",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>When dual wielding, increases attack speed by 40%, but drains stamina quickly (-6 stamina/turn).</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_MOMENTUM",
+      "image": "momentum.png",
+      "mastery": 1.0,
+      "name": "Momentum",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Hits the target with your weapon doing 130% damage and two shield strikes doing 130% damage each, trying to overpower your target.</p><p>If the last attack hits, the target is knocked back 4 grids. The chance for knockback increases with your Accuracy.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_OVERPOWER",
+      "image": "overpower.png",
+      "mastery": 1.0,
+      "name": "Overpower",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Load piercing ammunition, causing attacks to reduce the target's armor and saves by -10 for 3 turns, and increasing your physical penetration by 1%.</p><p>The armor and save reduction will scale with your Physical Power.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_PIERCING_AMMUNITION",
+      "image": "piercing_ammunition.png",
+      "mastery": 1.0,
+      "name": "Piercing Ammunition",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You fire a pinning shot, doing 140% damage and pinning your target to the ground for 5 turns.</p><p>The pinning chance increases with your Dexterity.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_PINNING_SHOT",
+      "image": "pinning_shot.png",
+      "mastery": 1.0,
+      "name": "Pinning Shot",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Strike your target with poison, doing 298.83 poison damage over six turns.</p><p>The damage will increase with your mindpower.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_POISON_STRIKE",
+      "image": "poison_strike.png",
+      "mastery": 1.0,
+      "name": "Poison Strike",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You have learned to hit the right spot, increasing your armor penetration by 25 when dual wielding.</p><p>The Armour penetration bonus will increase with your Dexterity.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_PRECISION",
+      "image": "precision.png",
+      "mastery": 1.0,
+      "name": "Precision",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You fire a shot without putting much strength into it, doing 110% damage.</p><p>That brief moment of relief allows you to regain 52 stamina.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_RELAXED_SHOT",
+      "image": "relaxed_shot.png",
+      "mastery": 1.0,
+      "name": "Relaxed Shot",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Quickly reload your ammo by 1 (depends on masteries and object bonuses).</p><p>Doing so requires no turn but you are considered disarmed for 2 turns.</p><p></p><p>Reloading does not break stealth.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_RELOAD",
+      "image": "reload.png",
+      "mastery": 1.0,
+      "name": "Reload",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Dash forward using rockets.</p><p>If the spot is reached and occupied, you will perform a free melee attack against the target there.</p><p>This attack does 130% weapon damage.</p><p>You must dash from at least 2 tiles away.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_ROCKET_DASH",
+      "image": "rocket_dash.png",
+      "mastery": 1.0,
+      "name": "Rocket Dash",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Dash forward using rockets.</p><p>If the spot is reached and occupied, you will perform a free melee attack against the target there and knock them back 4 spaces as well as anyone else they collide with.</p><p>This attack does 180% weapon damage.</p><p>You must dash from at least 2 tiles away.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_ROCKET_SMASH",
+      "image": "rocket_smash.png",
+      "mastery": 1.0,
+      "name": "Rocket Smash",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Hits the target doing 100% damage. If the attack hits, the target is afflicted with a disease, inflicting 43.00 blight damage per turn for 25 turns and reducing constitution by 10% + 4.  The disease damage increases with your Strength, and the chance to apply it increases with your Physical Power.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_ROTTING_DISEASE",
+      "image": "rotting_disease.png",
+      "mastery": 1.0,
+      "name": "Rotting Disease",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Attack your foes in a frontal arc with a roundhouse kick, which deals 106.13 physical damage and knocks your foes back 4 grids. This will break any grapples you're maintaining</p><p>The damage improves with your Physical Power.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_ROUNDHOUSE_KICK",
+      "image": "roundhouse_kick.png",
+      "mastery": 1.0,
+      "name": "Roundhouse Kick",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Dive into the sand and rush towards your target at up to range 10, gaining a free attack if you reach it.</p><p>At the exit point, up to 9 sand pits will appear that last for 15 turns (based on your Strength).</p><p>You must rush from at least 2 tiles away.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_SANDRUSH",
+      "image": "sandrush.png",
+      "mastery": 1.0,
+      "name": "Sandrush",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Under the cover of your shell, gain 69% all resistance for 8 turns</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_SHELL_SHIELD",
+      "image": "shell_shield.png",
+      "mastery": 1.0,
+      "name": "Shell Shield",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Fire a lethal shot. This shot will bypass other enemies between you and your target, and gains 100 increased accuracy.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_SNIPE_FIRE",
+      "image": "snipe_fire.png",
+      "mastery": 1.0,
+      "name": "Snipe",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Releases stinging spores at the target, blinding it for 10 turns.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_SPORE_BLIND",
+      "image": "spore_blind.png",
+      "mastery": 1.0,
+      "name": "Blinding Spores",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Releases poisonous spores at the target, doing 700% damage and poisoning it.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_SPORE_POISON",
+      "image": "spore_poison.png",
+      "mastery": 1.0,
+      "name": "Poisonous Spores",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Superior cunning and training allows you to outthink and outwit your opponents' physical and mental assaults.  Increases Defense by 25 and Mental Save by 25.</p><p>The Defense bonus will scale with your Dexterity, and the save bonus with your Cunning.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_STEADY_MIND",
+      "image": "steady_mind.png",
+      "mastery": 1.0,
+      "name": "Steady Mind",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Hits the target doing 100% damage. If the attack hits, the target is stunned for 7 turns.</p><p>The chance to stun improves with your Physical Power.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_STUN",
+      "image": "stun.png",
+      "mastery": 1.0,
+      "name": "Stun",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Attack your foes in a frontal arc, doing 170% weapon damage and making your targets bleed for 0 each turn for 8 turns.</p><p>The bleed damage increases with your main hand weapon damage and Dexterity.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_SWEEP",
+      "image": "sweep.png",
+      "mastery": 1.0,
+      "name": "Sweep",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Forces all hostile foes in radius 8 to attack you.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_TAUNT",
+      "image": "taunt.png",
+      "mastery": 1.0,
+      "name": "Taunt",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Throw a pebble at your target, dealing 262.00 physical damage.</p><p>The damage will increase with your Strength.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_THROW_PEEBLE",
+      "image": "throw_peeble.png",
+      "mastery": 1.0,
+      "name": "Throw Pebble",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Load venomous ammunition, causing ranged attacks to deal 2.42 nature damage and inflict numbing poison, dealing 12.12 nature damage over 5 turns and reducing all damage dealt by 5%. </p><p>The damage will scale with your Physical Power.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_VENOMOUS_AMMUNITION",
+      "image": "venomous_ammunition.png",
+      "mastery": 1.0,
+      "name": "Venomous Ammunition",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Throw a knife coated with venom, doing 120% damage as nature and inflicting additional effects based on your active vile poisons (as per the Venomous Strike talent):</p><p></p><p>Numbing Poison - Reduces global speed by 12% for 5 turns.</p><p>Insidious Poison - Applies a standard poison that deals 39.16 nature damage over 5 turns.</p><p>Crippling Poison - Places 1 talents on cooldown for 1 turns.</p><p>Leeching Poison - Heals you for 39.</p><p>Volatile Poison - Deals a further 23.50 nature damage to foes in a radius 1 ball.</p><p></p><p>Using this talent puts your Venomous Strike talent on cooldown.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_VENOMOUS_THROW",
+      "image": "venomous_throw.png",
+      "mastery": 1.0,
+      "name": "Venomous Throw",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Hits the target doing 100% damage. If the attack hits, the target is afflicted with a disease, inflicting 43.00 blight damage per turn for 25 turns and reducing strength by 10% + 4.  The disease damage increases with your Strength, and the chance to apply it increases with your Physical Power.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_WEAKNESS_DISEASE",
+      "image": "weakness_disease.png",
+      "mastery": 1.0,
+      "name": "Weakness Disease",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Explode against one target for 1.00 cold damage.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_WILL_O__THE_WISP_EXPLODE",
+      "image": "will_o__the_wisp_explode.png",
+      "mastery": 1.0,
+      "name": "Will o' the Wisp Explode",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

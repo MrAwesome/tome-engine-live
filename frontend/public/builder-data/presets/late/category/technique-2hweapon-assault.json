@@ -1,0 +1,125 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Specialized two-handed techniques.",
+    "generic": false,
+    "id": "technique/2hweapon-assault",
+    "name": "two-handed assault",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_STUNNING_BLOW_ASSAULT",
+      "T_FEARLESS_CLEAVE",
+      "T_DEATH_DANCE_ASSAULT",
+      "T_EXECUTION"
+    ],
+    "type": "technique"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Hit the target twice with your two-handed weapon, doing 72% damage. Each hit will try to stun the target for 8 turns.</p><p>The stun chance increases with your Physical Power.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_STUNNING_BLOW_ASSAULT",
+      "image": "stunning_blow.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Hit the target twice with your two-handed weapon, doing 70% damage. Each hit will try to stun the target for 7 turns.</p><p>The stun chance increases with your Physical Power.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Hit the target twice with your two-handed weapon, doing 72% damage. Each hit will try to stun the target for 8 turns.</p><p>The stun chance increases with your Physical Power.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Stunning Blow",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Take a step toward your foes then use the momentum to cleave all creatures adjacent to you for 145% weapon damage.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_FEARLESS_CLEAVE",
+      "image": "fearless_cleave.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Take a step toward your foes then use the momentum to cleave all creatures adjacent to you for 140% weapon damage.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Take a step toward your foes then use the momentum to cleave all creatures adjacent to you for 145% weapon damage.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Fearless Cleave",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Spin around, extending your weapon in radius 2 and damaging all targets around you for 219% weapon damage.</p><p>At level 3 all damage done will also make the targets bleed for an additional 117% damage over 5 turns</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_DEATH_DANCE_ASSAULT",
+      "image": "death_dance.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Spin around, extending your weapon in radius 2 and damaging all targets around you for 210% weapon damage.</p><p>At level 3 all damage done will also make the targets bleed for an additional 100% damage over 5 turns</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Spin around, extending your weapon in radius 2 and damaging all targets around you for 219% weapon damage.</p><p>At level 3 all damage done will also make the targets bleed for an additional 117% damage over 5 turns</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Death Dance",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Takes advantage of a wounded foe to perform a killing strike.  This attack is an automatic critical hit that does 2.7% extra weapon damage for each % of life the target is below maximum.</p><p>(A victim with 30% remaining life (70% damaged) would take 292.1% weapon damage.)</p><p>If an enemy dies from this attack then two of your talent cooldowns are reduced by 2 turns and Execution's cooldown is reset.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_EXECUTION",
+      "image": "execution.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Takes advantage of a wounded foe to perform a killing strike.  This attack is an automatic critical hit that does 2.5% extra weapon damage for each % of life the target is below maximum.</p><p>(A victim with 30% remaining life (70% damaged) would take 275.0% weapon damage.)</p><p>If an enemy dies from this attack then two of your talent cooldowns are reduced by 2 turns and Execution's cooldown is reset.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Takes advantage of a wounded foe to perform a killing strike.  This attack is an automatic critical hit that does 2.7% extra weapon damage for each % of life the target is below maximum.</p><p>(A victim with 30% remaining life (70% damaged) would take 292.1% weapon damage.)</p><p>If an enemy dies from this attack then two of your talent cooldowns are reduced by 2 turns and Execution's cooldown is reset.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Execution",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

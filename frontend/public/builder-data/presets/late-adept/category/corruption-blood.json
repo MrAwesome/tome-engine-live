@@ -1,0 +1,125 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Harness the power of blood, both your own and your foes'.",
+    "generic": false,
+    "id": "corruption/blood",
+    "name": "blood",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_BLOOD_SPRAY",
+      "T_BLOOD_GRASP",
+      "T_BLOOD_BOIL",
+      "T_BLOOD_FURY"
+    ],
+    "type": "corruption"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>You extract corrupted blood from your own body, hitting everything in a frontal cone of radius 10 for 168.29 blight damage.</p><p>Each creature hit has a 74% chance of being infected by a random disease, doing 196.01 blight damage and weakening either Constitution, Strength or Dexterity for 6 turns.</p><p>The damage will increase with your Spellpower.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_BLOOD_SPRAY",
+      "image": "blood_spray.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You extract corrupted blood from your own body, hitting everything in a frontal cone of radius 9 for 148.53 blight damage.</p><p>Each creature hit has a 70% chance of being infected by a random disease, doing 172.99 blight damage and weakening either Constitution, Strength or Dexterity for 6 turns.</p><p>The damage will increase with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You extract corrupted blood from your own body, hitting everything in a frontal cone of radius 10 for 168.29 blight damage.</p><p>Each creature hit has a 74% chance of being infected by a random disease, doing 196.01 blight damage and weakening either Constitution, Strength or Dexterity for 6 turns.</p><p>The damage will increase with your Spellpower.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Blood Spray",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Project a bolt of corrupted blood, doing 168.29 blight damage and healing you for 20% the damage dealt.</p><p>50% of the damage dealt will be gained as maximum life for 7 turns (before the healing).</p><p>The damage will increase with your Spellpower.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_BLOOD_GRASP",
+      "image": "blood_grasp.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Project a bolt of corrupted blood, doing 148.53 blight damage and healing you for 20% the damage dealt.</p><p>50% of the damage dealt will be gained as maximum life for 7 turns (before the healing).</p><p>The damage will increase with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Project a bolt of corrupted blood, doing 168.29 blight damage and healing you for 20% the damage dealt.</p><p>50% of the damage dealt will be gained as maximum life for 7 turns (before the healing).</p><p>The damage will increase with your Spellpower.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Blood Grasp",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Make the impure blood of all creatures around you in radius 10 boil.</p><p>Each enemy afflicted by a disease, poison, or wound will have one removed at random dealing 223.88 blight damage, healing you for 77, and slowing them by 75% for 5 turns.</p><p>The damage will increase with your Spellpower.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_BLOOD_BOIL",
+      "image": "blood_boil.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Make the impure blood of all creatures around you in radius 10 boil.</p><p>Each enemy afflicted by a disease, poison, or wound will have one removed at random dealing 197.59 blight damage, healing you for 68, and slowing them by 70% for 5 turns.</p><p>The damage will increase with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Make the impure blood of all creatures around you in radius 10 boil.</p><p>Each enemy afflicted by a disease, poison, or wound will have one removed at random dealing 223.88 blight damage, healing you for 77, and slowing them by 75% for 5 turns.</p><p>The damage will increase with your Spellpower.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Blood Boil",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Concentrate on the corruption you bring, increasing your spell critical chance by 11%.</p><p>Each time your spells go critical, you enter a blood rage for 5 turns, increasing your blight and acid damage by 24%.</p><p>The critical chance and damage increase will improve with your Spellpower.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_BLOOD_FURY",
+      "image": "blood_fury.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Concentrate on the corruption you bring, increasing your spell critical chance by 9%.</p><p>Each time your spells go critical, you enter a blood rage for 5 turns, increasing your blight and acid damage by 21%.</p><p>The critical chance and damage increase will improve with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Concentrate on the corruption you bring, increasing your spell critical chance by 11%.</p><p>Each time your spells go critical, you enter a blood rage for 5 turns, increasing your blight and acid damage by 24%.</p><p>The critical chance and damage increase will improve with your Spellpower.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Blood Fury",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

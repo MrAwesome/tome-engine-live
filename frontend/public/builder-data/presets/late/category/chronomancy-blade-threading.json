@@ -1,0 +1,125 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "A blend of chronomancy and dual-weapon combat.",
+    "generic": false,
+    "id": "chronomancy/blade-threading",
+    "name": "Blade Threading",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_WARP_BLADE",
+      "T_BLINK_BLADE",
+      "T_BLADE_SHEAR",
+      "T_BLADE_WARD"
+    ],
+    "type": "chronomancy"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Attack with your melee weapons for 201% weapon damage as physical and temporal (warp) damage. If either attack hits you may stun, blind, pin, or confuse the target for 8 turns.</p><p></p><p>Blade Threading talents will freely swap to your dual-weapons when activated if you have them in your secondary slots.  Additionally you may use the Attack talent in a similar manner.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_WARP_BLADE",
+      "image": "warp_blade.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Attack with your melee weapons for 190% weapon damage as physical and temporal (warp) damage. If either attack hits you may stun, blind, pin, or confuse the target for 7 turns.</p><p></p><p>Blade Threading talents will freely swap to your dual-weapons when activated if you have them in your secondary slots.  Additionally you may use the Attack talent in a similar manner.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Attack with your melee weapons for 201% weapon damage as physical and temporal (warp) damage. If either attack hits you may stun, blind, pin, or confuse the target for 8 turns.</p><p></p><p>Blade Threading talents will freely swap to your dual-weapons when activated if you have them in your secondary slots.  Additionally you may use the Attack talent in a similar manner.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Warp Blade",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Teleport to the target and attack with your melee weapons for 108% damage.  Then teleport next to a second random enemy, attacking for 108% damage.</p><p>Blink Blade can hit the same target multiple times.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_BLINK_BLADE",
+      "image": "blink_blade.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Teleport to the target and attack with your melee weapons for 100% damage.  Then teleport next to a second random enemy, attacking for 100% damage.</p><p>Blink Blade can hit the same target multiple times.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Teleport to the target and attack with your melee weapons for 108% damage.  Then teleport next to a second random enemy, attacking for 108% damage.</p><p>Blink Blade can hit the same target multiple times.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Blink Blade",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Attack up to three adjacent targets for 157% weapon damage.  If any attack hits you'll create a temporal shear dealing 166.81 temporal damage in a radius 7 cone.</p><p>Each target you hit with your weapons beyond the first increases the damage of the shear by 25%.  Targets reduced below 20% of maximum life by the shear may be instantly slain.</p><p>The cone damage improves with your Spellpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_BLADE_SHEAR",
+      "image": "blade_shear.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Attack up to three adjacent targets for 150% weapon damage.  If any attack hits you'll create a temporal shear dealing 147.43 temporal damage in a radius 6 cone.</p><p>Each target you hit with your weapons beyond the first increases the damage of the shear by 25%.  Targets reduced below 20% of maximum life by the shear may be instantly slain.</p><p>The cone damage improves with your Spellpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Attack up to three adjacent targets for 157% weapon damage.  If any attack hits you'll create a temporal shear dealing 166.81 temporal damage in a radius 7 cone.</p><p>Each target you hit with your weapons beyond the first increases the damage of the shear by 25%.  Targets reduced below 20% of maximum life by the shear may be instantly slain.</p><p>The cone damage improves with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Blade Shear",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>While dual-wielding you have a 30% chance of completely parrying melee attacks made against you.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_BLADE_WARD",
+      "image": "blade_ward.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>While dual-wielding you have a 27% chance of completely parrying melee attacks made against you.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>While dual-wielding you have a 30% chance of completely parrying melee attacks made against you.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Blade Ward",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

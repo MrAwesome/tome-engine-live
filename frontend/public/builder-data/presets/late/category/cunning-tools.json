@@ -1,0 +1,140 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0
+    ],
+    "description": "Artificer's tools.",
+    "generic": false,
+    "id": "cunning/tools",
+    "name": "tools",
+    "sourceKinds": [],
+    "talentIds": [
+      "T_ASSASSINATE",
+      "T_DART_LAUNCHER",
+      "T_DART_LAUNCHER_MASTERY",
+      "T_GRAPPLING_HOOK",
+      "T_GRAPPLING_HOOK_MASTERY",
+      "T_HIDDEN_BLADES",
+      "T_ROGUE_S_BREW",
+      "T_ROGUE_S_BREW_MASTERY",
+      "T_SMOKESCREEN",
+      "T_SMOKESCREEN_MASTERY"
+    ],
+    "type": "cunning"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>You strike your target with your Hidden Blades twice in a vital spot for 180% unarmed (physical) damage.  You must be able to see your target to use this attack, but it always hits and ignores all armor and physical resistance.</p><p>In addition, your hidden blades now inflict a further 0% of all damage dealt as bleeding over 5 turns.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_ASSASSINATE",
+      "image": "assassinate.png",
+      "mastery": 1.0,
+      "name": "Assassinate",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Fire a poisoned dart from a silent, concealed launcher on your person that deals 111.92 physical damage and puts the target (living only) to sleep for 4 turns, rendering them unable to act. Every 129 points of damage the target takes brings it closer to waking by 1 turn.</p><p>This can be used without breaking stealth.</p><p><span style=\"color: #ffff00\"><span class=\"tstr-color-YELLOW\">Prepared with: not prepared</span></span></p>",
+      "effectiveLevel": 5.0,
+      "id": "T_DART_LAUNCHER",
+      "image": "dart_launcher.png",
+      "mastery": 1.0,
+      "name": "Dart Launcher",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>The sleeping poison of your Dart Launcher becomes potent enough to ignore immunity, and upon waking the target is slowed by 7% for 4 turns.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_DART_LAUNCHER_MASTERY",
+      "image": "dart_launcher_mastery.png",
+      "mastery": 1.0,
+      "name": "Dart Launcher Mastery",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Toss out a grappling hook to a target within range 7.  If this strikes either a wall or a creature that is immovable or larger than you, you will pull yourself towards it, otherwise, you will drag the target towards you.  Creatures struck by the hook will be pinned for 2 turns.</p><p>Your grapple target must be at least 2 tiles from you.</p><p><span style=\"color: #ffff00\"><span class=\"tstr-color-YELLOW\">Prepared with: not prepared</span></span></p>",
+      "effectiveLevel": 5.0,
+      "id": "T_GRAPPLING_HOOK",
+      "image": "grappling_hook.png",
+      "mastery": 1.0,
+      "name": "Grappling Hook",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Your grappling hook is tipped with vicious, venomous barbs. Creatures struck by it will be hit for 100% unarmed damage, bleed for 45.50 physical damage and be poisoned for 45.50 nature damage over 4 turns.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_GRAPPLING_HOOK_MASTERY",
+      "image": "grappling_hook_mastery.png",
+      "mastery": 1.0,
+      "name": "Grappling Hook Mastery",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You conceal spring loaded blades within your equipment. On scoring a critical strike, you follow up with your blades for 180% damage (as an unarmed attack).</p><p>This talent has a cooldown.</p><p><span style=\"color: #ffff00\"><span class=\"tstr-color-YELLOW\">Prepared with: not prepared</span></span></p>",
+      "effectiveLevel": 5.0,
+      "id": "T_HIDDEN_BLADES",
+      "image": "hidden_blades.png",
+      "mastery": 1.0,
+      "name": "Hidden Blades",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Imbibe a potent mixture of energizing and restorative substances, restoring 400 life, 99 stamina and curing 3 detrimental physical effects.  The restorative effects improve with your Cunning.</p><p><span style=\"color: #ffff00\"><span class=\"tstr-color-YELLOW\">Prepared with: not prepared</span></span></p>",
+      "effectiveLevel": 5.0,
+      "id": "T_ROGUE_S_BREW",
+      "image": "rogue_s_brew.png",
+      "mastery": 1.0,
+      "name": "Rogue's Brew",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Adjust your Rogue's Brew formulation so that it fortifies you for 8 turns, preventing you from dying until you reach -0 life.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_ROGUE_S_BREW_MASTERY",
+      "image": "rogue_s_brew_mastery.png",
+      "mastery": 1.0,
+      "name": "Rogue's Brew Mastery",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Throw a vial of volatile liquid that explodes in a radius 2 cloud of smoke lasting 5 turns.  The smoke blocks line of sight, and enemies within will have their vision range reduced by 6.</p><p>Use of this talent will not break stealth, and creatures affected by the smokes can never prevent you from activating stealth, even if their proximity would normally forbid it.</p><p><span style=\"color: #ffff00\"><span class=\"tstr-color-YELLOW\">Prepared with: not prepared</span></span></p>",
+      "effectiveLevel": 5.0,
+      "id": "T_SMOKESCREEN",
+      "image": "smokescreen.png",
+      "mastery": 1.0,
+      "name": "Smokescreen",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You infuse your smoke bomb with chokedust. Each turn, enemies in the smoke take 41.90 nature damage and are 50% likely to be silenced.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_SMOKESCREEN_MASTERY",
+      "image": "smokescreen_mastery.png",
+      "mastery": 1.0,
+      "name": "Smokescreen Mastery",
+      "points": 1,
+      "rawLevel": 5
+    }
+  ]
+}

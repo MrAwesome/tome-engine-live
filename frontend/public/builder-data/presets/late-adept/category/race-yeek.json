@@ -1,0 +1,76 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0
+    ],
+    "description": "The various racial bonuses a character can have.",
+    "generic": true,
+    "id": "race/yeek",
+    "name": "yeek",
+    "sourceKinds": [
+      "race"
+    ],
+    "talentIds": [
+      "T_YEEK_WILL",
+      "T_UNITY",
+      "T_QUICKENED",
+      "T_WAYIST"
+    ],
+    "type": "race"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Shatter the mind of your victim, giving you full control of its actions for 14 turns (based on your Willpower).</p><p>When the effect ends, you pull out your mind and the victim's body collapses, dead.</p><p>Targets with ranks at or above rare must be below 80% of their maximum life to be controlled, will be invulnerable for the duration, and will break free of the effect without dying after 3 turns.</p><p>This effect cannot be saved against but checks instakill immunity.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_YEEK_WILL",
+      "image": "yeek_will.png",
+      "mastery": 1.0,
+      "name": "Dominant Will",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Your mind becomes more attuned to the Way, and is shielded from outside effects.</p><p>Increase confusion and silence immunities by 61% and Mental Save by 24.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_UNITY",
+      "image": "unity.png",
+      "mastery": 1.0,
+      "name": "Unity",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Yeeks live fast, think fast, and sacrifice fast for the Way.</p><p>Your global speed is increased by 18.4%.</p><p>If your life is below 30% after taking damage you gain 1.5 turns.  This effect can only happen once every 24 turns.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_QUICKENED",
+      "image": "quickened.png",
+      "mastery": 1.0,
+      "name": "Quickened",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Reach through the collective psionic gestalt of the yeeks, the Way, to call for immediate help.</p><p>Summons up to 3 yeek mindslayers to your side for 6 turns.</p><p>All their primary stats will be set to 146 (based on your Willpower and Talent Level).</p><p>Your increased damage, damage penetration, and many other stats will be inherited.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_WAYIST",
+      "image": "wayist.png",
+      "mastery": 1.0,
+      "name": "Wayist",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

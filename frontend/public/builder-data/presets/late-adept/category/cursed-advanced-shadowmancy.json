@@ -1,0 +1,126 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Gain more direct control over your shadows with physical damage talents.",
+    "generic": false,
+    "id": "cursed/advanced-shadowmancy",
+    "min_lev": 10,
+    "name": "advanced shadowmancy",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_MERGE",
+      "T_STONE",
+      "T_SHADOW_S_PATH",
+      "T_CURSED_BOLT"
+    ],
+    "type": "cursed"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Target a nearby shadow, and command it to merge into a nearby enemy, reducing their damage by 56% for 5 turns.</p><p>Killing your shadow releases some of your inner hatred, restoring 8 Hate to yourself.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_MERGE",
+      "image": "merge.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Target a nearby shadow, and command it to merge into a nearby enemy, reducing their damage by 47% for 5 turns.</p><p>Killing your shadow releases some of your inner hatred, restoring 8 Hate to yourself.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Target a nearby shadow, and command it to merge into a nearby enemy, reducing their damage by 56% for 5 turns.</p><p>Killing your shadow releases some of your inner hatred, restoring 8 Hate to yourself.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Merge",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Target a nearby shadow, and force it to slam into a nearby enemy, dealing 246.1 Physical damage.</p><p>Your shadow will then set them as their target, and they will target your shadow.</p><p>Damage increases with your Mindpower.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_STONE",
+      "image": "stone.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Target a nearby shadow, and force it to slam into a nearby enemy, dealing 217.2 Physical damage.</p><p>Your shadow will then set them as their target, and they will target your shadow.</p><p>Damage increases with your Mindpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Target a nearby shadow, and force it to slam into a nearby enemy, dealing 246.1 Physical damage.</p><p>Your shadow will then set them as their target, and they will target your shadow.</p><p>Damage increases with your Mindpower.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Stone",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Command all Shadows within sight to tele-dash to a target location, damaging any enemies they pass through for 182.4 Physical damage.</p><p>Each successive shadow deal 40% less damage.</p><p>For the purpose of this talent, you force your shadows through any walls in their way.</p><p>Damage increases with your Mindpower.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_SHADOW_S_PATH",
+      "image": "shadow_s_path.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Command all Shadows within sight to tele-dash to a target location, damaging any enemies they pass through for 161.0 Physical damage.</p><p>Each successive shadow deal 40% less damage.</p><p>For the purpose of this talent, you force your shadows through any walls in their way.</p><p>Damage increases with your Mindpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Command all Shadows within sight to tele-dash to a target location, damaging any enemies they pass through for 182.4 Physical damage.</p><p>Each successive shadow deal 40% less damage.</p><p>For the purpose of this talent, you force your shadows through any walls in their way.</p><p>Damage increases with your Mindpower.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Shadow's Path",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Share your hatred with all shadows within sight range, gaining temporary full control. You then fire a blast of pure hatred from all affected shadows, dealing 155.4 Mind damage per blast.</p><p>You cannot cancel this talent once the first bolt is cast.</p><p>Damage increases with your Mindpower.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_CURSED_BOLT",
+      "image": "cursed_bolt.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Share your hatred with all shadows within sight range, gaining temporary full control. You then fire a blast of pure hatred from all affected shadows, dealing 137.2 Mind damage per blast.</p><p>You cannot cancel this talent once the first bolt is cast.</p><p>Damage increases with your Mindpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Share your hatred with all shadows within sight range, gaining temporary full control. You then fire a blast of pure hatred from all affected shadows, dealing 155.4 Mind damage per blast.</p><p>You cannot cancel this talent once the first bolt is cast.</p><p>Damage increases with your Mindpower.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Cursed Bolt",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

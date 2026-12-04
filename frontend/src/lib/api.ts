@@ -9,6 +9,7 @@ import type {
   Campaign,
   Catalog,
   CharacterDoc,
+  EngineIdentity,
   PresetCategory,
   PresetContext,
   PresetIndex,
@@ -123,6 +124,32 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 
 export function getCatalog(engineKey?: string): Promise<Catalog> {
   return request<Catalog>(withQuery("/builder/catalog", { v: engineKey }));
+}
+
+/** Health payload used to gate backend-only builder features. */
+export interface HealthResponse {
+  status?: string;
+  version?: string;
+  engine?: EngineIdentity;
+  workers?: number;
+  [key: string]: unknown;
+}
+
+/**
+ * Probe `/health` with a bounded timeout. Callers map failures to
+ * `backendAvailable = false`; this never throws on abort.
+ */
+export async function getHealth(timeoutMs = 2500): Promise<HealthResponse> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await request<HealthResponse>("/health", {
+      signal: controller.signal,
+      cache: "no-store",
+    });
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 export function postSnapshot(character: CharacterDoc): Promise<Snapshot> {

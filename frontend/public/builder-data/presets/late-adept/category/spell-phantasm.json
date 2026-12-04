@@ -1,0 +1,125 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Control the power of tricks and illusions.",
+    "generic": false,
+    "id": "spell/phantasm",
+    "name": "phantasm",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_ILLUMINATE",
+      "T_PHANTASMAL_SHIELD",
+      "T_INVISIBILITY",
+      "T_MIRROR_IMAGES"
+    ],
+    "type": "spell"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Creates a globe of pure light within a radius of 12 that illuminates the area and deals 207.17 damage to all creatures.</p><p>At level 3, it also blinds all who see it (except the caster) for 4 turns.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_ILLUMINATE",
+      "image": "illuminate.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Creates a globe of pure light within a radius of 11 that illuminates the area and deals 182.84 damage to all creatures.</p><p>At level 3, it also blinds all who see it (except the caster) for 4 turns.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Creates a globe of pure light within a radius of 12 that illuminates the area and deals 207.17 damage to all creatures.</p><p>At level 3, it also blinds all who see it (except the caster) for 4 turns.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Illuminate",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Surround yourself with a phantasmal shield of pure light.</p><p>Whenever you would take damage there is 16% chance to become ethereal for an instant and fully ignore it.</p><p>If you do get hit, the shield glows brightly, sending triggering a flash of light on the attacker, dealing 207.12 light damage in radius 5 around it and dazzling any affected creature (deal 10% less damage) for 5 turns. This can only happen every 8 turns.</p><p>The damage and ignore chance will increase with your Spellpower.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_PHANTASMAL_SHIELD",
+      "image": "phantasmal_shield.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Surround yourself with a phantasmal shield of pure light.</p><p>Whenever you would take damage there is 15% chance to become ethereal for an instant and fully ignore it.</p><p>If you do get hit, the shield glows brightly, sending triggering a flash of light on the attacker, dealing 182.79 light damage in radius 4 around it and dazzling any affected creature (deal 10% less damage) for 5 turns. This can only happen every 9 turns.</p><p>The damage and ignore chance will increase with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Surround yourself with a phantasmal shield of pure light.</p><p>Whenever you would take damage there is 16% chance to become ethereal for an instant and fully ignore it.</p><p>If you do get hit, the shield glows brightly, sending triggering a flash of light on the attacker, dealing 207.12 light damage in radius 5 around it and dazzling any affected creature (deal 10% less damage) for 5 turns. This can only happen every 8 turns.</p><p>The damage and ignore chance will increase with your Spellpower.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Phantasmal Shield",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Weave a net of arcane disturbances around your body, removing yourself from the sight of all, granting 42 bonus to invisibility for 7 turns.</p><p>While invisible all damage you deal against blinded or dazzled foes is increased by 40% (additive with other damage increases).</p><p>The invisibility bonus will increase with your Spellpower.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_INVISIBILITY",
+      "image": "invisibility.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Weave a net of arcane disturbances around your body, removing yourself from the sight of all, granting 38 bonus to invisibility for 7 turns.</p><p>While invisible all damage you deal against blinded or dazzled foes is increased by 35% (additive with other damage increases).</p><p>The invisibility bonus will increase with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Weave a net of arcane disturbances around your body, removing yourself from the sight of all, granting 42 bonus to invisibility for 7 turns.</p><p>While invisible all damage you deal against blinded or dazzled foes is increased by 40% (additive with other damage increases).</p><p>The invisibility bonus will increase with your Spellpower.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Invisibility",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Create a perfect lookalike of your own form made out of pure light near a creature.</p><p>This image has 16 life and can never take more than 1 damage per creature per turn and is immune to any non direct damage (ground effects, damage over time, &hellip;).</p><p>Whenever you cast a spell your mirror image will try to duplicate it at the same target for 66% less damage, if possible. If it can, it will lose 1 life, if not it will instead taunt a creature to focus its attention on itself.</p><p>While the image exists you receive the damage bonus from the Invisibility spell as if you were invisible.</p><p>This spell can not be cast while a Mirror Image already exists and only in combat. It will disappear after a few turn when outside of combat.</p><p></p>",
+      "effectiveLevel": 8.45,
+      "id": "T_MIRROR_IMAGES",
+      "image": "mirror_images.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Create a perfect lookalike of your own form made out of pure light near a creature.</p><p>This image has 14 life and can never take more than 1 damage per creature per turn and is immune to any non direct damage (ground effects, damage over time, &hellip;).</p><p>Whenever you cast a spell your mirror image will try to duplicate it at the same target for 66% less damage, if possible. If it can, it will lose 1 life, if not it will instead taunt a creature to focus its attention on itself.</p><p>While the image exists you receive the damage bonus from the Invisibility spell as if you were invisible.</p><p>This spell can not be cast while a Mirror Image already exists and only in combat. It will disappear after a few turn when outside of combat.</p><p></p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Create a perfect lookalike of your own form made out of pure light near a creature.</p><p>This image has 16 life and can never take more than 1 damage per creature per turn and is immune to any non direct damage (ground effects, damage over time, &hellip;).</p><p>Whenever you cast a spell your mirror image will try to duplicate it at the same target for 66% less damage, if possible. If it can, it will lose 1 life, if not it will instead taunt a creature to focus its attention on itself.</p><p>While the image exists you receive the damage bonus from the Invisibility spell as if you were invisible.</p><p>This spell can not be cast while a Mirror Image already exists and only in combat. It will disappear after a few turn when outside of combat.</p><p></p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Mirror Image",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

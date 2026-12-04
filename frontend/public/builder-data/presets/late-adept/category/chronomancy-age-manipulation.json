@@ -1,0 +1,74 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0
+    ],
+    "description": "Manipulate the age of creatures you encounter.",
+    "generic": false,
+    "id": "chronomancy/age-manipulation",
+    "name": "Age Manipulation",
+    "sourceKinds": [],
+    "talentIds": [
+      "T_TURN_BACK_THE_CLOCK",
+      "T_TEMPORAL_FUGUE_OLD",
+      "T_ASHES_TO_ASHES",
+      "T_BODY_REVERSION"
+    ],
+    "type": "chronomancy"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Projects a bolt of temporal energy that deals 120.07 temporal damage, and reduces the targets three highest stats by 11 for 3 turns.</p><p>The damage dealt will scale with your Spellpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_TURN_BACK_THE_CLOCK",
+      "image": "turn_back_the_clock.png",
+      "mastery": 1.0,
+      "name": "Turn Back the Clock",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Reverts the minds of all creatures in a radius 7 cone to an infantile state, in effect confusing them (50% to act randomly) for 8 turns.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_TEMPORAL_FUGUE_OLD",
+      "image": "temporal_fugue_old.png",
+      "mastery": 1.0,
+      "name": "Temporal Fugue Old",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You surround yourself with a radius 4 distortion of time, which deals 102.60 stacking temporal damage over 3 turns to all other creatures.  The effect lasts 12 turns.</p><p>The damage dealt will scale with your Spellpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_ASHES_TO_ASHES",
+      "image": "ashes_to_ashes.png",
+      "mastery": 1.0,
+      "name": "Ashes to Ashes",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You revert your body to a previous state, healing yourself for 415.02 life and removing 5 physical status effects (both good and bad).</p><p>The amount of life healed will scale with your Spellpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_BODY_REVERSION",
+      "image": "body_reversion.png",
+      "mastery": 1.0,
+      "name": "Body Reversion",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

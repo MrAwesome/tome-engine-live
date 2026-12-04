@@ -5,7 +5,7 @@ import {
   waitFor,
   within,
 } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import vaultJson from "../../../../fixtures/vault-example.json";
 import type { VaultResponse } from "../../../lib/api";
@@ -20,6 +20,17 @@ import type {
 } from "./types";
 
 const vault = vaultJson as unknown as VaultResponse;
+
+const originalImageBase = import.meta.env.VITE_IMAGE_BASE;
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  if (originalImageBase === undefined) {
+    delete (import.meta.env as { VITE_IMAGE_BASE?: string }).VITE_IMAGE_BASE;
+  } else {
+    import.meta.env.VITE_IMAGE_BASE = originalImageBase;
+  }
+});
 
 const dollLayers = [
   "/images/gfx-tome/shockbolt/player/elf_female/base_shadow_01.png",
@@ -216,10 +227,12 @@ describe("CharacterImport username listing", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: "Import" }));
 
-    const deadLink = await screen.findByRole("link", {
-      name: dead.character_name,
-    });
-    expect(deadLink).toHaveAttribute("href", dead.character_vault_link);
+    const deadRow = (await screen.findByText(dead.character_name)).closest(
+      "li",
+    ) as HTMLElement;
+    expect(
+      within(deadRow).queryByRole("link", { name: dead.character_name }),
+    ).not.toBeInTheDocument();
     expect(loadVault).not.toHaveBeenCalled();
     expect(screen.getByText("Dead")).toBeInTheDocument();
     expect(screen.getByText("Dead").closest("li")).toHaveClass(
@@ -230,13 +243,12 @@ describe("CharacterImport username listing", () => {
       "character-import__entry--winner",
     );
 
-    const deadRow = deadLink.closest("li") as HTMLElement;
     expect(
       within(deadRow).queryByRole("button", { name: "Import" }),
     ).not.toBeInTheDocument();
     fireEvent.click(
       within(deadRow).getByRole("button", {
-        name: `Import ${dead.character_name} from the vault`,
+        name: `Load ${dead.character_name}`,
       }),
     );
 
@@ -257,9 +269,93 @@ describe("CharacterImport username listing", () => {
       screen.getByRole("button", { name: "Load more characters" }),
     );
 
-    expect(
-      await screen.findByRole("link", { name: third.character_name }),
-    ).toBeInTheDocument();
+    expect(await screen.findByText(third.character_name)).toBeInTheDocument();
     expect(loadPlayers).toHaveBeenLastCalledWith("gleesus", 4);
+  });
+
+  it("opens a row's vault control in a new tab without loading the character", async () => {
+    const loadPlayers = vi
+      .fn<PlayerCharactersLoader>()
+      .mockResolvedValue(page([dead]));
+    const loadVault = vi.fn<VaultLoader>();
+    const onImport = vi.fn();
+    const open = vi.spyOn(window, "open").mockImplementation(() => null);
+
+    render(
+      <CharacterImport
+        loadPlayerCharacters={loadPlayers}
+        loadVault={loadVault}
+        onImport={onImport}
+      />,
+    );
+
+    fireEvent.change(screen.getByLabelText(fieldLabel), {
+      target: { value: "gleesus" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Import" }));
+
+    const row = (await screen.findByText(dead.character_name)).closest(
+      "li",
+    ) as HTMLElement;
+    const vaultButton = within(row).getByRole("button", {
+      name: `Go to vault for ${dead.character_name}`,
+    });
+    expect(vaultButton).toHaveTextContent("Go to vault");
+    expect(vaultButton.tagName).toBe("BUTTON");
+
+    fireEvent.click(vaultButton);
+
+    expect(open).toHaveBeenCalledWith(
+      dead.character_vault_link,
+      "_blank",
+      "noopener,noreferrer",
+    );
+    expect(loadVault).not.toHaveBeenCalled();
+    expect(onImport).not.toHaveBeenCalled();
+
+    const rowButton = within(row).getByRole("button", {
+      name: `Load ${dead.character_name}`,
+    });
+    expect(rowButton.tagName).toBe("BUTTON");
+    expect(
+      within(row).queryByRole("link", { name: dead.character_name }),
+    ).not.toBeInTheDocument();
+    open.mockRestore();
+  });
+
+  it("resolves vault icon layers against VITE_IMAGE_BASE and keeps their order", async () => {
+    import.meta.env.VITE_IMAGE_BASE = "https://api.example.com";
+    const layered = player({
+      character_name: "Layered the level 13 Doomelf Wyrmic",
+      character_vault_link: "https://te4.org/characters/1/tome/layered",
+      icon_layers: dollLayers,
+    });
+    const loadPlayers = vi
+      .fn<PlayerCharactersLoader>()
+      .mockResolvedValue(page([layered]));
+
+    render(
+      <CharacterImport
+        loadPlayerCharacters={loadPlayers}
+        loadVault={vi.fn<VaultLoader>()}
+        onImport={vi.fn()}
+      />,
+    );
+
+    fireEvent.change(screen.getByLabelText(fieldLabel), {
+      target: { value: "gleesus" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Import" }));
+
+    const row = (await screen.findByText(layered.character_name)).closest(
+      "li",
+    ) as HTMLElement;
+    const sources = Array.from(row.querySelectorAll("img")).map(
+      (image) => image.getAttribute("src"),
+    );
+
+    expect(sources).toEqual(
+      dollLayers.map((layer) => `https://api.example.com${layer}`),
+    );
   });
 });

@@ -1,0 +1,126 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.1
+    ],
+    "description": "Ghoul's innate abilities.",
+    "generic": true,
+    "id": "undead/ghoul",
+    "name": "ghoul",
+    "sourceKinds": [
+      "race",
+      "optional-prodigy"
+    ],
+    "talentIds": [
+      "T_GHOUL",
+      "T_GHOULISH_LEAP",
+      "T_RETCH",
+      "T_GNAW"
+    ],
+    "type": "undead"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Improves your ghoulish body, increasing Strength and Constitution by 21.</p><p>Your body also becomes incredibly resilient to damage; you can never take a blow that deals more than 50% of your maximum life.</p>",
+      "effectiveLevel": 7.15,
+      "id": "T_GHOUL",
+      "image": "ghoul.png",
+      "mastery": 1.1,
+      "masteryVariants": [
+        {
+          "description": "<p>Improves your ghoulish body, increasing Strength and Constitution by 20.</p><p>Your body also becomes incredibly resilient to damage; you can never take a blow that deals more than 50% of your maximum life.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Improves your ghoulish body, increasing Strength and Constitution by 21.</p><p>Your body also becomes incredibly resilient to damage; you can never take a blow that deals more than 50% of your maximum life.</p>",
+          "effectiveLevel": 7.15,
+          "mastery": 1.1
+        }
+      ],
+      "name": "Ghoul",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Leap toward your target.</p><p>When you land your global speed is increased by 31% for 4 turns.</p>",
+      "effectiveLevel": 7.15,
+      "id": "T_GHOULISH_LEAP",
+      "image": "ghoulish_leap.png",
+      "mastery": 1.1,
+      "masteryVariants": [
+        {
+          "description": "<p>Leap toward your target.</p><p>When you land your global speed is increased by 31% for 4 turns.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Leap toward your target.</p><p>When you land your global speed is increased by 31% for 4 turns.</p>",
+          "effectiveLevel": 7.15,
+          "mastery": 1.1
+        }
+      ],
+      "name": "Ghoulish Leap",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Vomit on the ground around you, healing any undead in the area and damaging anyone else.</p><p>Lasts 10 turns and deals 58 blight damage or heals 88 life.</p><p>Creatures standing in the retch also have 37% chance to remove a physical effect each turn; undeads will be stripped from a detrimental effect while others will be stripped from a beneficial effect.</p><p>When you stand in your own retch your racial -20% global speed is cancelled.</p>",
+      "effectiveLevel": 7.15,
+      "id": "T_RETCH",
+      "image": "retch.png",
+      "mastery": 1.1,
+      "masteryVariants": [
+        {
+          "description": "<p>Vomit on the ground around you, healing any undead in the area and damaging anyone else.</p><p>Lasts 10 turns and deals 56 blight damage or heals 85 life.</p><p>Creatures standing in the retch also have 36% chance to remove a physical effect each turn; undeads will be stripped from a detrimental effect while others will be stripped from a beneficial effect.</p><p>When you stand in your own retch your racial -20% global speed is cancelled.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Vomit on the ground around you, healing any undead in the area and damaging anyone else.</p><p>Lasts 10 turns and deals 58 blight damage or heals 88 life.</p><p>Creatures standing in the retch also have 37% chance to remove a physical effect each turn; undeads will be stripped from a detrimental effect while others will be stripped from a beneficial effect.</p><p>When you stand in your own retch your racial -20% global speed is cancelled.</p>",
+          "effectiveLevel": 7.15,
+          "mastery": 1.1
+        }
+      ],
+      "name": "Retch",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Gnaw your target for 181% damage.  If your attack hits, the target may be infected with Ghoul Rot for 7 turns.</p><p>Each turn, Ghoul Rot inflicts 56.26 blight damage.</p><p>Targets suffering from Ghoul Rot rise as friendly ghouls when slain.</p><p>Ghouls last for 7 turns and can use Gnaw, Ghoulish Leap, Stun, and Rotting Disease.</p><p>The blight damage scales with your Constitution.</p>",
+      "effectiveLevel": 7.15,
+      "id": "T_GNAW",
+      "image": "gnaw.png",
+      "mastery": 1.1,
+      "masteryVariants": [
+        {
+          "description": "<p>Gnaw your target for 175% damage.  If your attack hits, the target may be infected with Ghoul Rot for 7 turns.</p><p>Each turn, Ghoul Rot inflicts 54.08 blight damage.</p><p>Targets suffering from Ghoul Rot rise as friendly ghouls when slain.</p><p>Ghouls last for 7 turns and can use Gnaw, Ghoulish Leap, Stun, and Rotting Disease.</p><p>The blight damage scales with your Constitution.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Gnaw your target for 181% damage.  If your attack hits, the target may be infected with Ghoul Rot for 7 turns.</p><p>Each turn, Ghoul Rot inflicts 56.26 blight damage.</p><p>Targets suffering from Ghoul Rot rise as friendly ghouls when slain.</p><p>Ghouls last for 7 turns and can use Gnaw, Ghoulish Leap, Stun, and Rotting Disease.</p><p>The blight damage scales with your Constitution.</p>",
+          "effectiveLevel": 7.15,
+          "mastery": 1.1
+        }
+      ],
+      "name": "Gnaw",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

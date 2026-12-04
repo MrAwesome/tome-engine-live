@@ -1,0 +1,228 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0
+    ],
+    "description": "Talents of the various entities of the world.",
+    "generic": false,
+    "id": "other/other",
+    "name": "other",
+    "sourceKinds": [],
+    "talentIds": [
+      "T_CHARM_MASTERY",
+      "T_CRIPPLE",
+      "T_DEADLY_STRIKES",
+      "T_EMPOWER_POISONS",
+      "T_HACK_N_BACK",
+      "T_LIGHT_OF_FOOT",
+      "T_MOBILE_DEFENCE",
+      "T_MULTIPLY",
+      "T_NIMBLE_MOVEMENTS",
+      "T_PIERCING_SIGHT",
+      "T_STICKY_SMOKE",
+      "T_STRIDER",
+      "T_SUSPENDED",
+      "T_SWIFT_HANDS_EQUIP",
+      "T_SWITCH_PLACE",
+      "T_UNSEEN_ACTIONS",
+      "T_WILLFUL_COMBAT",
+      "T_HIDE_IN_PLAIN_SIGHT"
+    ],
+    "type": "other"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Your cunning manipulations allow you to use charms (wands, totems and torques) more efficiently, reducing their cooldowns by 46%.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_CHARM_MASTERY",
+      "image": "charm_mastery.png",
+      "mastery": 1.0,
+      "name": "Charm Mastery",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You hit your target, doing 202% damage. If your attack connects, the target is crippled for 9 turns, losing 25% melee, spellcasting and mind speed.</p><p>The chance to land the status improves with Accuracy, and the status power improves with Cunning.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_CRIPPLE",
+      "image": "cripple.png",
+      "mastery": 1.0,
+      "name": "Cripple",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You hit your target, doing 148% damage. If your attack hits, you gain 36 armor penetration (APR) for 10 turns.</p><p>The APR will increase with your Cunning.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_DEADLY_STRIKES",
+      "image": "deadly_strikes.png",
+      "mastery": 1.0,
+      "name": "Deadly Strikes",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Reduces the duration of all poisons on the target by 50%, but increases their damage by 270%.</p><p>The effect increases with your Cunning.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_EMPOWER_POISONS",
+      "image": "empower_poisons.png",
+      "mastery": 1.0,
+      "name": "Empower Poisons",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You hit your target, doing 108% damage, distracting it while you jump back 4 squares away.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_HACK_N_BACK",
+      "image": "hack_n_back.png",
+      "mastery": 1.0,
+      "name": "Hack'n'Back",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You are light on your feet, handling your armour better. Each step you take regenerates 1.00 stamina, and your fatigue is permanently reduced by 7.5%.</p><p>At level 3 you are able to walk so lightly that you never trigger traps that require pressure.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_LIGHT_OF_FOOT",
+      "image": "light_of_foot.png",
+      "mastery": 1.0,
+      "name": "Light of Foot",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Whilst wearing leather or lighter armour, you gain 40% Defense and 30% Armour hardiness.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_MOBILE_DEFENCE",
+      "image": "mobile_defence.png",
+      "mastery": 1.0,
+      "name": "Mobile Defence",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Multiply yourself! (up to 0 times)</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_MULTIPLY",
+      "image": "multiply.png",
+      "mastery": 1.0,
+      "name": "Multiply",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Quickly and quietly dash your way to the target square, if it is not blocked by enemies or obstacles. This talent will not break Stealth.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_NIMBLE_MOVEMENTS",
+      "image": "nimble_movements.png",
+      "mastery": 1.0,
+      "name": "Nimble Movements",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You look at your surroundings with more intensity than most people, allowing you to see stealthed or invisible creatures.</p><p>Increases stealth detection by 87 and invisibility detection by 87.</p><p>The detection power increases with your Cunning.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_PIERCING_SIGHT",
+      "image": "piercing_sight.png",
+      "mastery": 1.0,
+      "name": "Piercing Sight",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Throws a vial of sticky smoke that explodes in radius 3 on your foes, reducing their vision range by 7 for 5 turns.</p><p>Creatures affected by smoke bomb can never prevent you from stealthing, even if their proximity would normally forbid it.</p><p>Use of this will not break stealth.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_STICKY_SMOKE",
+      "image": "sticky_smoke.png",
+      "mastery": 1.0,
+      "name": "Sticky Smoke",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You literally dance around your foes, increasing your movement speed by 12% and reducing the cooldown of Hack'n'Back, Rush, Disengage and Evasion by 5 turns.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_STRIDER",
+      "image": "strider.png",
+      "mastery": 1.0,
+      "name": "Strider",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>The target will not react until attacked.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_SUSPENDED",
+      "image": "arcane_feed.png",
+      "mastery": 1.0,
+      "name": "Suspended",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Manage your swift hands readied tools.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_SWIFT_HANDS_EQUIP",
+      "image": "swift_hands_equip.png",
+      "mastery": 1.0,
+      "name": "Manage Swift Hands",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Using a series of tricks and maneuvers, you switch places with your target.</p><p>Switching places will confuse your foes, granting you Evasion (50%) for 3 turns.</p><p>While switching places, your weapon(s) will connect with the target; this will not do weapon damage, but on hit effects of the weapons can trigger.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_SWITCH_PLACE",
+      "image": "switch_place.png",
+      "mastery": 1.0,
+      "name": "Switch Place",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You are able to perform usually unstealthy actions (attacking, using objects, &hellip;) without breaking stealth.\t When you perform such an action while stealthed, you have a chance to stay hidden.</p><p>Success is more likely against fewer opponents and is determined by comparing 2.27 times your stealth power (currently 0) to the stealth detection (reduced by 10% per tile distance) of all enemies that have a clear line of sight to you.</p><p>Your base chance of success is 100% if you are not directly observed, and good or bad luck may also affect it.</p><p>You estimate your current chance to maintain stealth as 100.0%.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_UNSEEN_ACTIONS",
+      "image": "unseen_actions.png",
+      "mastery": 1.0,
+      "name": "Unseen Actions",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>For 11 turns, you put all your will into your blows, adding 80 physical power to each strike.</p><p>The effect will improve with your Cunning and Willpower stats.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_WILLFUL_COMBAT",
+      "image": "willful_combat.png",
+      "mastery": 1.0,
+      "name": "Willful Combat",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You have learned how to be stealthy even when in plain sight of your foes.  You may attempt to enter stealth regardless of how close you are to your enemies, but success is more likely against fewer opponents that are farther away.</p><p>Your chance to succeed is determined by comparing 3.16 times your stealth power (currently 0) to the stealth detection of all enemies (reduced by 10% per tile distance) that have a clear line of sight to you.</p><p>You always succeed if you are not directly observed.</p><p>This resets the cooldown of your Stealth talent, and, if successful, all creatures currently following you will lose track of your position.</p><p>You estimate your current chance to hide as 100.0%.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_HIDE_IN_PLAIN_SIGHT",
+      "image": "hide_in_plain_sight.png",
+      "mastery": 1.0,
+      "name": "Hide in Plain Sight",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

@@ -1,0 +1,125 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Project feedback on the world around you.",
+    "generic": false,
+    "id": "psionic/discharge",
+    "name": "discharge",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_MIND_STORM",
+      "T_FEEDBACK_LOOP",
+      "T_BACKLASH",
+      "T_FOCUSED_WRATH"
+    ],
+    "type": "psionic"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Unleash your subconscious on the world around you.  While active, you fire up to 5 bolts each turn (one per hostile target) that deal 79.97 mind damage.  Each bolt consumes 5 Feedback.</p><p>Feedback gains beyond your maximum allowed amount may generate extra bolts (one bolt per 15 excess Feedback per target), but no more than 5 extra bolts per turn. </p><p>This effect is a psionic channel, increasing the range of Mind Sear, Psychic Lobotomy, and Sunder Mind to 10 but will break if you move.</p><p>The damage will scale with your Mindpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_MIND_STORM",
+      "image": "mind_storm.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Unleash your subconscious on the world around you.  While active, you fire up to 5 bolts each turn (one per hostile target) that deal 70.68 mind damage.  Each bolt consumes 5 Feedback.</p><p>Feedback gains beyond your maximum allowed amount may generate extra bolts (one bolt per 15 excess Feedback per target), but no more than 5 extra bolts per turn. </p><p>This effect is a psionic channel, increasing the range of Mind Sear, Psychic Lobotomy, and Sunder Mind to 10 but will break if you move.</p><p>The damage will scale with your Mindpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Unleash your subconscious on the world around you.  While active, you fire up to 5 bolts each turn (one per hostile target) that deal 79.97 mind damage.  Each bolt consumes 5 Feedback.</p><p>Feedback gains beyond your maximum allowed amount may generate extra bolts (one bolt per 15 excess Feedback per target), but no more than 5 extra bolts per turn. </p><p>This effect is a psionic channel, increasing the range of Mind Sear, Psychic Lobotomy, and Sunder Mind to 10 but will break if you move.</p><p>The damage will scale with your Mindpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Mind Storm",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Activate to invert your Feedback decay for 10 turns.  This effect can be a critical hit, increasing the duration even further.</p><p>You must have some Feedback in order to start the loop.</p><p>The maximum Feedback gain will scale with your Mindpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_FEEDBACK_LOOP",
+      "image": "feedback_loop.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Activate to invert your Feedback decay for 9 turns.  This effect can be a critical hit, increasing the duration even further.</p><p>You must have some Feedback in order to start the loop.</p><p>The maximum Feedback gain will scale with your Mindpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Activate to invert your Feedback decay for 10 turns.  This effect can be a critical hit, increasing the duration even further.</p><p>You must have some Feedback in order to start the loop.</p><p>The maximum Feedback gain will scale with your Mindpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Feedback Loop",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Your subconscious now retaliates when you take damage.  If the attacker is within range (10), you'll inflict mind damage equal to the Feedback gained from the attack or 59.29, whichever is lower.</p><p>This effect can only happen once per creature per turn.</p><p>The damage will scale with your Mindpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_BACKLASH",
+      "image": "backlash.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Your subconscious now retaliates when you take damage.  If the attacker is within range (10), you'll inflict mind damage equal to the Feedback gained from the attack or 52.40, whichever is lower.</p><p>This effect can only happen once per creature per turn.</p><p>The damage will scale with your Mindpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Your subconscious now retaliates when you take damage.  If the attacker is within range (10), you'll inflict mind damage equal to the Feedback gained from the attack or 59.29, whichever is lower.</p><p>This effect can only happen once per creature per turn.</p><p>The damage will scale with your Mindpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Backlash",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Focus your mind on a single target, diverting all offensive Discharge talent effects to it for 8 turns.  While this effect is active, all Discharge talents gain 38% critical power and you ignore 52% mind resistance of your targets.</p><p>If the target is killed, the effect will end early.</p><p>At level level 5 your single-minded focus also resets the cooldown of Mind Storm.</p><p>The damage bonus will scale with your Mindpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_FOCUSED_WRATH",
+      "image": "focused_wrath.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Focus your mind on a single target, diverting all offensive Discharge talent effects to it for 7 turns.  While this effect is active, all Discharge talents gain 34% critical power and you ignore 45% mind resistance of your targets.</p><p>If the target is killed, the effect will end early.</p><p>At level level 5 your single-minded focus also resets the cooldown of Mind Storm.</p><p>The damage bonus will scale with your Mindpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Focus your mind on a single target, diverting all offensive Discharge talent effects to it for 8 turns.  While this effect is active, all Discharge talents gain 38% critical power and you ignore 52% mind resistance of your targets.</p><p>If the target is killed, the effect will end early.</p><p>At level level 5 your single-minded focus also resets the cooldown of Mind Storm.</p><p>The damage bonus will scale with your Mindpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Focused Wrath",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

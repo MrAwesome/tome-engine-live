@@ -1,0 +1,125 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Summon stony spikes imbued with various powers.",
+    "generic": false,
+    "id": "spell/eldritch-stone",
+    "name": "eldritch stone",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_STONE_SPIKES",
+      "T_POISONED_SPIKES",
+      "T_ELDRITCH_SPIKES",
+      "T_IMPALING_SPIKES"
+    ],
+    "type": "spell"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Stony spikes erupt from the ground in a radius 6 cone.</p><p>Creatures caught in the area will be cut for 270.4 Physical damage dealt over 6 turns.</p><p>The damage increases with your Spellpower, and the chance to apply the detrimental effect(s) improves with Spellpower or Physical Power, whichever is greater.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_STONE_SPIKES",
+      "image": "stone_spikes.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Stony spikes erupt from the ground in a radius 6 cone.</p><p>Creatures caught in the area will be cut for 238.6 Physical damage dealt over 6 turns.</p><p>The damage increases with your Spellpower, and the chance to apply the detrimental effect(s) improves with Spellpower or Physical Power, whichever is greater.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Stony spikes erupt from the ground in a radius 6 cone.</p><p>Creatures caught in the area will be cut for 270.4 Physical damage dealt over 6 turns.</p><p>The damage increases with your Spellpower, and the chance to apply the detrimental effect(s) improves with Spellpower or Physical Power, whichever is greater.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Stone Spikes",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Coats your stone spikes with insidious poison, dealing 177.5 total nature damage over 6 turns while reducing all healing by 61%.</p><p>The damage increases with Spellpower and the chance to poison and healing reduction increases with either Spellpower or Physical Power, whichever is greater.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_POISONED_SPIKES",
+      "image": "poisoned_spikes.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Coats your stone spikes with insidious poison, dealing 156.7 total nature damage over 6 turns while reducing all healing by 59%.</p><p>The damage increases with Spellpower and the chance to poison and healing reduction increases with either Spellpower or Physical Power, whichever is greater.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Coats your stone spikes with insidious poison, dealing 177.5 total nature damage over 6 turns while reducing all healing by 61%.</p><p>The damage increases with Spellpower and the chance to poison and healing reduction increases with either Spellpower or Physical Power, whichever is greater.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Poisoned Spikes",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Imbues your stone spikes with arcane forces, dealing 159.1 Arcane damage and silencing each target hit for 10 turns.</p><p>The damage increases with Spellpower and the chance to silence increases with either Spellpower or Physical Power, whichever is greater.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_ELDRITCH_SPIKES",
+      "image": "eldritch_spikes.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Imbues your stone spikes with arcane forces, dealing 140.4 Arcane damage and silencing each target hit for 9 turns.</p><p>The damage increases with Spellpower and the chance to silence increases with either Spellpower or Physical Power, whichever is greater.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Imbues your stone spikes with arcane forces, dealing 159.1 Arcane damage and silencing each target hit for 10 turns.</p><p>The damage increases with Spellpower and the chance to silence increases with either Spellpower or Physical Power, whichever is greater.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Eldritch Spikes",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Your stone spikes grow in length, instantly dealing 177.5 Physical damage and disarming targets hit for 10 turns.</p><p>The damage increases with Spellpower and the chance to disarm increases with either Spellpower or Physical Power, whichever is greater.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_IMPALING_SPIKES",
+      "image": "impaling_spikes.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Your stone spikes grow in length, instantly dealing 156.7 Physical damage and disarming targets hit for 9 turns.</p><p>The damage increases with Spellpower and the chance to disarm increases with either Spellpower or Physical Power, whichever is greater.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Your stone spikes grow in length, instantly dealing 177.5 Physical damage and disarming targets hit for 10 turns.</p><p>The damage increases with Spellpower and the chance to disarm increases with either Spellpower or Physical Power, whichever is greater.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Impaling Spikes",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

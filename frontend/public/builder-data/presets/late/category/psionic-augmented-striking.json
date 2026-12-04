@@ -1,0 +1,125 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Augment melee attacks with psionic enegies.",
+    "generic": false,
+    "id": "psionic/augmented-striking",
+    "name": "augmented striking",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_CHARGED_STRIKE",
+      "T_KINETIC_STRIKE",
+      "T_THERMAL_STRIKE",
+      "T_PSI_TAP"
+    ],
+    "type": "psionic"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Focus charged energy and strike an enemy for 221% weapon damage as lightning.</p><p>Energy will then discharge from your weapon, doing an extra 173.94 lightning damage and halving their stun/daze/freeze/pin resistance for 7 turns.</p><p>If the target is pinned and Charged Shield is sustained, its absorb value will be increased by 260.91.</p><p>If the target is frozen, the ice will melt in a flash of vapour, knocking back all creatures around it in radius 2.</p><p>The discharge damage will scale with your Mindpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_CHARGED_STRIKE",
+      "image": "charged_strike.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Focus charged energy and strike an enemy for 200% weapon damage as lightning.</p><p>Energy will then discharge from your weapon, doing an extra 153.73 lightning damage and halving their stun/daze/freeze/pin resistance for 6 turns.</p><p>If the target is pinned and Charged Shield is sustained, its absorb value will be increased by 230.60.</p><p>If the target is frozen, the ice will melt in a flash of vapour, knocking back all creatures around it in radius 2.</p><p>The discharge damage will scale with your Mindpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Focus charged energy and strike an enemy for 221% weapon damage as lightning.</p><p>Energy will then discharge from your weapon, doing an extra 173.94 lightning damage and halving their stun/daze/freeze/pin resistance for 7 turns.</p><p>If the target is pinned and Charged Shield is sustained, its absorb value will be increased by 260.91.</p><p>If the target is frozen, the ice will melt in a flash of vapour, knocking back all creatures around it in radius 2.</p><p>The discharge damage will scale with your Mindpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Charged Strike",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Focus kinetic energy and strike an enemy for 221% weapon damage as physical.</p><p>They will be pinned to the ground for 7 turns by the force of this attack.</p><p>Any frozen creature hit by this attack will take an extra 173.94 physical damage.</p><p>The extra damage will scale with your Mindpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_KINETIC_STRIKE",
+      "image": "kinetic_strike.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Focus kinetic energy and strike an enemy for 200% weapon damage as physical.</p><p>They will be pinned to the ground for 6 turns by the force of this attack.</p><p>Any frozen creature hit by this attack will take an extra 153.73 physical damage.</p><p>The extra damage will scale with your Mindpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Focus kinetic energy and strike an enemy for 221% weapon damage as physical.</p><p>They will be pinned to the ground for 7 turns by the force of this attack.</p><p>Any frozen creature hit by this attack will take an extra 173.94 physical damage.</p><p>The extra damage will scale with your Mindpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Kinetic Strike",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Focus thermal energy and strike an enemy for 221% weapon damage as cold.</p><p>A burst of cold will then engulf them, doing an extra 173.9 Cold damage and also freeze them for 7 turns.</p><p>If the attack freezes a pinned creature a burst of ice is summoned, circling the caster and the creature with a wall of ice for 3 turns.</p><p>The cold burst damage will scale with your Mindpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_THERMAL_STRIKE",
+      "image": "thermal_strike.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Focus thermal energy and strike an enemy for 200% weapon damage as cold.</p><p>A burst of cold will then engulf them, doing an extra 153.7 Cold damage and also freeze them for 6 turns.</p><p>If the attack freezes a pinned creature a burst of ice is summoned, circling the caster and the creature with a wall of ice for 3 turns.</p><p>The cold burst damage will scale with your Mindpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Focus thermal energy and strike an enemy for 221% weapon damage as cold.</p><p>A burst of cold will then engulf them, doing an extra 173.9 Cold damage and also freeze them for 7 turns.</p><p>If the attack freezes a pinned creature a burst of ice is summoned, circling the caster and the creature with a wall of ice for 3 turns.</p><p>The cold burst damage will scale with your Mindpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Thermal Strike",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Wrap a psionic energy field around your weapons, increasing their armour penentration by 10 and allowing you to siphon excess energy from each weapon hit you land, gaining 3.5 psi per hit.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_PSI_TAP",
+      "image": "psi_tap.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Wrap a psionic energy field around your weapons, increasing their armour penentration by 9 and allowing you to siphon excess energy from each weapon hit you land, gaining 3.0 psi per hit.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Wrap a psionic energy field around your weapons, increasing their armour penentration by 10 and allowing you to siphon excess energy from each weapon hit you land, gaining 3.5 psi per hit.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Psi Tap",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

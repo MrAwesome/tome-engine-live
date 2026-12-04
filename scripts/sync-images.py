@@ -14,6 +14,12 @@ not need the ToME tree and can serve them from static hosting. The player layer
 trees stay gitignored: they are generated from the engine sources, and a
 finished ``frontend/dist`` needs neither the engine sources nor this script.
 
+``--dest PATH`` sends the player layer trees to PATH instead of
+``frontend/public/images``. ``--player-only`` without ``--dest`` falls back to
+``$DOLL_IMAGES_DIR`` when that variable is set, so the backend can generate the
+doll images it serves without touching the frontend tree. Static talent and
+class icons always stay in ``frontend/public/images``.
+
 Addon discovery mirrors ``backend/server.py::discover_addons`` (same markers,
 same sorted versioned keys); the image prefix follows the vault naming:
 base game -> ``gfx-tome``, ``ashes-urhrok`` -> ``gfx-ashes``, then
@@ -27,8 +33,8 @@ continues.
 Usage:
     python3 scripts/sync-images.py [--tome-root PATH] [--prune]
     python3 scripts/sync-images.py --static-only [--tome-root PATH] [--prune]
-    python3 scripts/sync-images.py --player-only [--tome-root PATH] [--prune]
-    python3 scripts/sync-images.py --check [--static-only|--player-only]
+    python3 scripts/sync-images.py --player-only [--dest PATH] [--tome-root PATH] [--prune]
+    python3 scripts/sync-images.py --check [--static-only|--player-only] [--dest PATH]
     python3 scripts/sync-images.py --if-available [--tome-root PATH]
 
 ``--static-only`` handles the tracked talent and class icons; ``--player-only``
@@ -136,16 +142,23 @@ def file_digest(path: Path) -> str:
     return digest.hexdigest()
 
 
-def collect_pairs(root: Path, *, scope: str = SCOPE_ALL) -> list[tuple[Path, Path]]:
+def collect_pairs(
+    root: Path,
+    *,
+    scope: str = SCOPE_ALL,
+    player_dest: Path | None = None,
+) -> list[tuple[Path, Path]]:
     """Build the (source, destination) copy plan sorted by destination.
 
     Sources are visited in engine override order; a destination already claimed
     by an earlier source keeps that source and the duplicate is skipped.
     ``scope`` limits the plan to the tracked static icons, the generated player
-    layers, or both.
+    layers, or both. ``player_dest`` overrides the player layer destination root;
+    static icons always stay in ``PUBLIC_IMAGES``.
     """
     include_static = scope != SCOPE_PLAYER
     include_player = scope != SCOPE_STATIC
+    player_images = PUBLIC_IMAGES if player_dest is None else player_dest
     sources: list[tuple[str, Path]] = [
         ("gfx-tome", root / "game" / "modules" / "tome" / "data" / "gfx")
     ]
@@ -168,7 +181,7 @@ def collect_pairs(root: Path, *, scope: str = SCOPE_ALL) -> list[tuple[Path, Pat
         if previous is not None:
             if previous.resolve() != src.resolve():
                 print(
-                    f"warning: duplicate {dest.relative_to(PUBLIC_IMAGES)}: "
+                    f"warning: duplicate {display_path(dest)}: "
                     f"keeping {previous} (first source), skipping {src}",
                     file=sys.stderr,
                 )
@@ -189,27 +202,28 @@ def collect_pairs(root: Path, *, scope: str = SCOPE_ALL) -> list[tuple[Path, Pat
         if include_player:
             player_root = gfx_root / "shockbolt" / "player"
             if player_root.is_dir():
-                dest_root = PUBLIC_IMAGES / prefix / "shockbolt" / "player"
+                dest_root = player_images / prefix / "shockbolt" / "player"
                 for layer in sorted(player_root.rglob("*.png")):
                     add(layer, dest_root / layer.relative_to(player_root))
 
     return sorted(((src, dest) for dest, src in pairs.items()), key=lambda item: str(item[1]))
 
 
-def managed_dest_files(*, scope: str = SCOPE_ALL) -> set[Path]:
+def managed_dest_files(
+    *, scope: str = SCOPE_ALL, player_dest: Path | None = None
+) -> set[Path]:
     """Existing destination files inside the image trees this script owns."""
     found: set[Path] = set()
-    if not PUBLIC_IMAGES.is_dir():
-        return found
+    player_images = PUBLIC_IMAGES if player_dest is None else player_dest
 
-    if scope != SCOPE_PLAYER:
+    if scope != SCOPE_PLAYER and PUBLIC_IMAGES.is_dir():
         for name in MANAGED_FLAT_DIRS:
             flat_root = PUBLIC_IMAGES / name
             if flat_root.is_dir():
                 found.update(f for f in flat_root.rglob("*") if f.is_file())
 
-    if scope != SCOPE_STATIC:
-        for prefix_root in sorted(PUBLIC_IMAGES.glob("gfx-*")):
+    if scope != SCOPE_STATIC and player_images.is_dir():
+        for prefix_root in sorted(player_images.glob("gfx-*")):
             player_root = prefix_root / MANAGED_PLAYER_SUFFIX
             if player_root.is_dir():
                 found.update(f for f in player_root.rglob("*") if f.is_file())
@@ -218,24 +232,37 @@ def managed_dest_files(*, scope: str = SCOPE_ALL) -> set[Path]:
 
 
 def stale_dest_files(
-    pairs: list[tuple[Path, Path]], *, scope: str = SCOPE_ALL
+    pairs: list[tuple[Path, Path]],
+    *,
+    scope: str = SCOPE_ALL,
+    player_dest: Path | None = None,
 ) -> list[Path]:
     expected = {dest for _, dest in pairs}
-    return sorted(managed_dest_files(scope=scope) - expected)
+    return sorted(
+        managed_dest_files(scope=scope, player_dest=player_dest) - expected
+    )
 
 
-def prune_file(path: Path) -> None:
+def prune_file(path: Path, *, stop: Path = PUBLIC_IMAGES) -> None:
     try:
         path.unlink()
     except FileNotFoundError:
         return
     parent = path.parent
-    while parent != PUBLIC_IMAGES and parent.is_dir():
+    while parent != stop and parent.is_dir():
         try:
             parent.rmdir()
         except OSError:
             break
         parent = parent.parent
+
+
+def display_path(path: Path) -> str:
+    """Show repository paths relative to the root, leave external paths absolute."""
+    try:
+        return str(path.relative_to(REPO_ROOT))
+    except ValueError:
+        return str(path)
 
 
 def human_bytes(size: int) -> str:
@@ -291,6 +318,14 @@ def main(argv: list[str] | None = None) -> int:
         help="delete destination files under the managed image trees with no source",
     )
     parser.add_argument(
+        "--dest",
+        metavar="PATH",
+        help=(
+            "player layer destination root "
+            "(default: $DOLL_IMAGES_DIR for --player-only, else frontend/public/images)"
+        ),
+    )
+    parser.add_argument(
         "--if-available",
         action="store_true",
         help="skip with exit 0 when the ToME tree is missing (--check stays strict)",
@@ -316,7 +351,15 @@ def main(argv: list[str] | None = None) -> int:
     root = resolve_root(args.tome_root, optional=args.if_available and not args.check)
     if root is None:
         return 0
-    pairs = collect_pairs(root, scope=args.scope)
+
+    if args.dest:
+        player_dest = Path(args.dest).expanduser().resolve()
+    elif args.scope == SCOPE_PLAYER and os.environ.get("DOLL_IMAGES_DIR"):
+        player_dest = Path(os.environ["DOLL_IMAGES_DIR"]).expanduser().resolve()
+    else:
+        player_dest = PUBLIC_IMAGES
+
+    pairs = collect_pairs(root, scope=args.scope, player_dest=player_dest)
     planned_bytes = sum(src.stat().st_size for src, _ in pairs)
 
     if args.check:
@@ -328,12 +371,12 @@ def main(argv: list[str] | None = None) -> int:
                 pending.append(("stale", dest))
             elif file_digest(dest) != file_digest(src):
                 pending.append(("stale", dest))
-        stale = stale_dest_files(pairs, scope=args.scope)
+        stale = stale_dest_files(pairs, scope=args.scope, player_dest=player_dest)
         for reason, dest in pending[:50]:
-            print(f"{reason}: {dest.relative_to(REPO_ROOT)}")
+            print(f"{reason}: {display_path(dest)}")
         remaining = 50 - min(len(pending), 50)
         for dest in stale[:remaining]:
-            print(f"orphaned: {dest.relative_to(REPO_ROOT)}")
+            print(f"orphaned: {display_path(dest)}")
         hidden = max(0, len(pending) - 50) + max(0, len(stale) - remaining)
         if hidden:
             print(f"... and {hidden} more")
@@ -347,7 +390,10 @@ def main(argv: list[str] | None = None) -> int:
         print(f"check passed: {len(pairs)} files present ({human_bytes(planned_bytes)} total)")
         return 0
 
-    PUBLIC_IMAGES.mkdir(parents=True, exist_ok=True)
+    if args.scope != SCOPE_PLAYER:
+        PUBLIC_IMAGES.mkdir(parents=True, exist_ok=True)
+    elif player_dest == PUBLIC_IMAGES:
+        PUBLIC_IMAGES.mkdir(parents=True, exist_ok=True)
 
     copied = 0
     copied_bytes = 0
@@ -362,11 +408,18 @@ def main(argv: list[str] | None = None) -> int:
         copied += 1
         copied_bytes += size
 
-    stale = stale_dest_files(pairs, scope=args.scope)
+    stale = stale_dest_files(pairs, scope=args.scope, player_dest=player_dest)
     pruned = 0
     if args.prune:
         for dest in stale:
-            prune_file(dest)
+            stop = PUBLIC_IMAGES
+            try:
+                dest.relative_to(player_dest)
+            except ValueError:
+                pass
+            else:
+                stop = player_dest
+            prune_file(dest, stop=stop)
             pruned += 1
 
     addons = discover_addons(root)
@@ -377,7 +430,10 @@ def main(argv: list[str] | None = None) -> int:
         print(f"pruned {pruned} orphaned files")
     elif stale:
         print(f"left {len(stale)} orphaned files (pass --prune to remove)")
-    print(f"destination: {PUBLIC_IMAGES.relative_to(REPO_ROOT)}")
+    if args.scope != SCOPE_PLAYER:
+        print(f"static destination: {display_path(PUBLIC_IMAGES)}")
+    if args.scope != SCOPE_STATIC:
+        print(f"player destination: {display_path(player_dest)}")
     return 0
 
 

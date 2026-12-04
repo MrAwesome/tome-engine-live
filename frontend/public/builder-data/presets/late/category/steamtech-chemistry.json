@@ -1,0 +1,126 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.2
+    ],
+    "description": "Learn the chemistry side of steamtech.",
+    "generic": true,
+    "id": "steamtech/chemistry",
+    "name": "chemistry",
+    "sourceKinds": [
+      "class",
+      "optional-prodigy"
+    ],
+    "talentIds": [
+      "T_THERAPEUTICS",
+      "T_CHEMISTRY",
+      "T_EXPLOSIVES",
+      "T_STEAM_POWER"
+    ],
+    "type": "steamtech"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Allows you to create therapeutic tinkers of level 6.</p><p>You will learn a new schematic at level 1.</p><p>Each other talent level, you have a 20% chance to learn one more random schematic, if you have not gained it by level 5 you are guaranteed it (unless all are known).</p><p>This talent is required for the following tinkers (you still need to learn/find the schematics):</p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* &hellip;perhaps more to discover&hellip;</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Air Recycler</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Alchemist's Helper</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Antimagic Shell</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Botanical Shell</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Fiery Salve</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Frost Salve</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Fungal Web</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Healing Salve</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Moss Tread</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Pain Suppressor Salve</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Poison Groove</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Power Distributor</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Second Skin</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Unstoppable Force Salve</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Viral Injector</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Water Salve</span></span></p>",
+      "effectiveLevel": 6.0,
+      "id": "T_THERAPEUTICS",
+      "image": "therapeutics.png",
+      "mastery": 1.2,
+      "masteryVariants": [
+        {
+          "description": "<p>Allows you to create therapeutic tinkers of level 5.</p><p>You will learn a new schematic at level 1.</p><p>Each other talent level, you have a 20% chance to learn one more random schematic, if you have not gained it by level 5 you are guaranteed it (unless all are known).</p><p>This talent is required for the following tinkers (you still need to learn/find the schematics):</p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* &hellip;perhaps more to discover&hellip;</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Air Recycler</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Alchemist's Helper</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Antimagic Shell</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Botanical Shell</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Fiery Salve</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Frost Salve</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Fungal Web</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Healing Salve</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Moss Tread</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Pain Suppressor Salve</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Poison Groove</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Power Distributor</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Second Skin</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Unstoppable Force Salve</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Viral Injector</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Water Salve</span></span></p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Allows you to create therapeutic tinkers of level 6.</p><p>You will learn a new schematic at level 1.</p><p>Each other talent level, you have a 20% chance to learn one more random schematic, if you have not gained it by level 5 you are guaranteed it (unless all are known).</p><p>This talent is required for the following tinkers (you still need to learn/find the schematics):</p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* &hellip;perhaps more to discover&hellip;</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Air Recycler</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Alchemist's Helper</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Antimagic Shell</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Botanical Shell</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Fiery Salve</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Frost Salve</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Fungal Web</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Healing Salve</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Moss Tread</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Pain Suppressor Salve</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Poison Groove</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Power Distributor</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Second Skin</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Unstoppable Force Salve</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Viral Injector</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Water Salve</span></span></p>",
+          "effectiveLevel": 6.0,
+          "mastery": 1.2
+        }
+      ],
+      "name": "Therapeutics",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Allows you to create chemical tinkers of level 6.</p><p>You will learn a new schematic at level 1.</p><p>Each other talent level, you have a 20% chance to learn one more random schematic, if you have not gained it by level 5 you are guaranteed it (unless all are known).</p><p>This talent is required for the following tinkers (you still need to learn/find the schematics):</p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* &hellip;perhaps more to discover&hellip;</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Acid Groove</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Alchemist's Helper</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Black Light Emitter</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Corrosive Shell</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Fireproof Coating</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Flash Powder</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Itching Powder</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Rustproof Coating</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Toxic Shell</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Waterproof Coating</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* White Light Emitter</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Winterchill Edge</span></span></p>",
+      "effectiveLevel": 6.0,
+      "id": "T_CHEMISTRY",
+      "image": "chemistry.png",
+      "mastery": 1.2,
+      "masteryVariants": [
+        {
+          "description": "<p>Allows you to create chemical tinkers of level 5.</p><p>You will learn a new schematic at level 1.</p><p>Each other talent level, you have a 20% chance to learn one more random schematic, if you have not gained it by level 5 you are guaranteed it (unless all are known).</p><p>This talent is required for the following tinkers (you still need to learn/find the schematics):</p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* &hellip;perhaps more to discover&hellip;</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Acid Groove</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Alchemist's Helper</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Black Light Emitter</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Corrosive Shell</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Fireproof Coating</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Flash Powder</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Itching Powder</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Rustproof Coating</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Toxic Shell</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Waterproof Coating</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* White Light Emitter</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Winterchill Edge</span></span></p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Allows you to create chemical tinkers of level 6.</p><p>You will learn a new schematic at level 1.</p><p>Each other talent level, you have a 20% chance to learn one more random schematic, if you have not gained it by level 5 you are guaranteed it (unless all are known).</p><p>This talent is required for the following tinkers (you still need to learn/find the schematics):</p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* &hellip;perhaps more to discover&hellip;</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Acid Groove</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Alchemist's Helper</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Black Light Emitter</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Corrosive Shell</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Fireproof Coating</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Flash Powder</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Itching Powder</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Rustproof Coating</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Toxic Shell</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Waterproof Coating</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* White Light Emitter</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Winterchill Edge</span></span></p>",
+          "effectiveLevel": 6.0,
+          "mastery": 1.2
+        }
+      ],
+      "name": "Chemistry",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Allows you to create explosive tinkers of level 6.</p><p>You will learn a new schematic at level 1.</p><p>Each other talent level, you have a 20% chance to learn one more random schematic, if you have not gained it by level 5 you are guaranteed it (unless all are known).</p><p>This talent is required for the following tinkers (you still need to learn/find the schematics):</p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* &hellip;perhaps more to discover&hellip;</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Ablative Armour</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Antimagic Shell</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Botanical Shell</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Corrosive Shell</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Explosive Shell</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Flare Shell</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Hand Cannon</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Headlamp</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Hook Shell</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Incendiary Groove</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Magnetic Shell</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Saw Shell</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Solid Shell</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Steamgun</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Thunder Grenade</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Thunderclap Coating</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Toxic Shell</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Voltaic Shell</span></span></p>",
+      "effectiveLevel": 6.0,
+      "id": "T_EXPLOSIVES",
+      "image": "explosives.png",
+      "mastery": 1.2,
+      "masteryVariants": [
+        {
+          "description": "<p>Allows you to create explosive tinkers of level 5.</p><p>You will learn a new schematic at level 1.</p><p>Each other talent level, you have a 20% chance to learn one more random schematic, if you have not gained it by level 5 you are guaranteed it (unless all are known).</p><p>This talent is required for the following tinkers (you still need to learn/find the schematics):</p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* &hellip;perhaps more to discover&hellip;</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Ablative Armour</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Antimagic Shell</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Botanical Shell</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Corrosive Shell</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Explosive Shell</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Flare Shell</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Hand Cannon</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Headlamp</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Hook Shell</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Incendiary Groove</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Magnetic Shell</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Saw Shell</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Solid Shell</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Steamgun</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Thunder Grenade</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Thunderclap Coating</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Toxic Shell</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Voltaic Shell</span></span></p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Allows you to create explosive tinkers of level 6.</p><p>You will learn a new schematic at level 1.</p><p>Each other talent level, you have a 20% chance to learn one more random schematic, if you have not gained it by level 5 you are guaranteed it (unless all are known).</p><p>This talent is required for the following tinkers (you still need to learn/find the schematics):</p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* &hellip;perhaps more to discover&hellip;</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Ablative Armour</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Antimagic Shell</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Botanical Shell</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Corrosive Shell</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Explosive Shell</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Flare Shell</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Hand Cannon</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Headlamp</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Hook Shell</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Incendiary Groove</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Magnetic Shell</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Saw Shell</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Solid Shell</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Steamgun</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Thunder Grenade</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Thunderclap Coating</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Toxic Shell</span></span></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">* Voltaic Shell</span></span></p>",
+          "effectiveLevel": 6.0,
+          "mastery": 1.2
+        }
+      ],
+      "name": "Explosives",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Increases the efficiency of all steamtech you operate, granting 67 steampower.</p>",
+      "effectiveLevel": 6.0,
+      "id": "T_STEAM_POWER",
+      "image": "steam_power.png",
+      "mastery": 1.2,
+      "masteryVariants": [
+        {
+          "description": "<p>Increases the efficiency of all steamtech you operate, granting 60 steampower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Increases the efficiency of all steamtech you operate, granting 67 steampower.</p>",
+          "effectiveLevel": 6.0,
+          "mastery": 1.2
+        }
+      ],
+      "name": "Steam Power",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

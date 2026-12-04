@@ -1,7 +1,7 @@
 ---
 description: Implements one React/Vite builder feature folder against fixtures
 mode: subagent
-steps: 45
+steps: 70
 permissions:
   - action: "*"
     resource: "*"

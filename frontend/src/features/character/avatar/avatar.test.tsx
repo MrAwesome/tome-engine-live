@@ -1,5 +1,5 @@
 import { fireEvent, render } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 
 import birthDolls from "../../../../../backend/data/birth_dolls.json";
 import {
@@ -9,6 +9,22 @@ import {
   DEFAULT_AVATAR_DOLLS,
   type AvatarImagePack,
 } from "./avatar";
+
+const originalBase = import.meta.env.BASE_URL;
+const originalImageBase = import.meta.env.VITE_IMAGE_BASE;
+
+afterEach(() => {
+  if (originalBase === undefined) {
+    delete (import.meta.env as { BASE_URL?: string }).BASE_URL;
+  } else {
+    import.meta.env.BASE_URL = originalBase;
+  }
+  if (originalImageBase === undefined) {
+    delete (import.meta.env as { VITE_IMAGE_BASE?: string }).VITE_IMAGE_BASE;
+  } else {
+    import.meta.env.VITE_IMAGE_BASE = originalImageBase;
+  }
+});
 
 function imageSources(container: HTMLElement): string[] {
   return Array.from(container.querySelectorAll("img")).map(
@@ -178,6 +194,34 @@ describe("CharacterAvatar", () => {
     expect(classIconCandidates("Writhing One")[0]).toBe(
       "/images/class-icons/writhing_one_128_bg.png",
     );
+  });
+
+  it("resolves doll layers against VITE_IMAGE_BASE", () => {
+    import.meta.env.VITE_IMAGE_BASE = "https://api.example.com/";
+    const { container } = render(
+      <CharacterAvatar race="Undead" subrace="Lich" label="Lich" />,
+    );
+
+    expect(imageSources(container)).toEqual([
+      "https://api.example.com/images/gfx-tome/shockbolt/player/skeleton/base_shadow_01.png",
+      "https://api.example.com/images/gfx-tome/shockbolt/player/skeleton/base_lich_01.png",
+    ]);
+  });
+
+  it("resolves class-icon fallbacks under a project-style BASE_URL", () => {
+    import.meta.env.BASE_URL = "/tome-builder/";
+    const { container } = render(
+      <CharacterAvatar
+        race="Martian"
+        subrace="Alien"
+        characterClass="Berserker"
+        label="Alien"
+      />,
+    );
+
+    expect(imageSources(container)).toEqual([
+      "/tome-builder/images/class-icons/berserker_128_bg.png",
+    ]);
   });
 });
 

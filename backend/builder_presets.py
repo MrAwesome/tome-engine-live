@@ -199,6 +199,10 @@ def make_category(
             item["image"] = talent["image"]
         if talent.get("warnings"):
             item["warnings"] = list(talent["warnings"])
+        if talent.get("masteryVariants"):
+            item["masteryVariants"] = [
+                dict(variant) for variant in talent["masteryVariants"]
+            ]
         talents_out.append(item)
 
     return {

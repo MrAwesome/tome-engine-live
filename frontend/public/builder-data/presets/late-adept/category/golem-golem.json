@@ -1,0 +1,52 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0
+    ],
+    "description": "Golem basic capacity.",
+    "generic": false,
+    "id": "golem/golem",
+    "name": "golem",
+    "sourceKinds": [],
+    "talentIds": [
+      "T_GOLEM_ARMOUR",
+      "T_GOLEM_DESTRUCT"
+    ],
+    "type": "golem"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>The golem automatically reconfigures heavy mail and massive armours designed for living creatures to protect its own vital areas.</p><p>Increases armour value by 2, armour hardiness by 10%, and provides 3% critical hit reduction when wearing heavy mail or massive armour.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_GOLEM_ARMOUR",
+      "image": "golem_armour.png",
+      "mastery": 1.0,
+      "name": "Armour Configuration",
+      "points": 6,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>The golem self-destructs, destroying itself and generating a blast of fire in a radius of 4, doing 550.00 fire damage.</p><p>This spell is only usable when the golem's master is dead.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_GOLEM_DESTRUCT",
+      "image": "golem_destruct.png",
+      "mastery": 1.0,
+      "name": "Self-destruction",
+      "points": 1,
+      "rawLevel": 5
+    }
+  ]
+}

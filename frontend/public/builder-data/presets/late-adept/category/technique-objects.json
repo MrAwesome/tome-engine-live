@@ -1,0 +1,52 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0
+    ],
+    "description": "Techniques of the various objects of the world.",
+    "generic": false,
+    "id": "technique/objects",
+    "name": "object techniques",
+    "sourceKinds": [],
+    "talentIds": [
+      "T_BLOCK",
+      "T_DAGGER_BLOCK"
+    ],
+    "type": "technique"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Raise your shield into blocking position for 2 turns reducing all non-Mind damage by 0. If you block all of an attack's damage, the attacker will be vulnerable to a deadly counterstrike (the next weapon attack will instead deal 200% damage) for one turn.</p><p>Counterstrike can normally only effect one enemy per block.</p><p>If any damage was successfully blocked this effect will be removed at the start of your turn.</p><p>If the shield has damage resistance to the blocked damage type the block value is increased by 50%.</p><p></p><p>Current Bonuses:  error!</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_BLOCK",
+      "image": "block.png",
+      "mastery": 1.0,
+      "name": "Block",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Raise your dagger into blocking position for one turn, reducing the damage of all physical melee attacks against you by 320. If you block all of an attack's damage, the attacker will be vulnerable to a deadly counterstrike (a normal attack will instead deal 200% damage) for one turn and be left disarmed for 3 turns.</p><p>The blocking value will increase with your Dexterity and Cunning.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_DAGGER_BLOCK",
+      "image": "block.png",
+      "mastery": 1.0,
+      "name": "Dagger Block",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

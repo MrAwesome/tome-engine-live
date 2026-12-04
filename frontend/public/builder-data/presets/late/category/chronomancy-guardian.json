@@ -1,0 +1,125 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Warden combat training and techniques.",
+    "generic": false,
+    "id": "chronomancy/guardian",
+    "name": "Temporal Guardian",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_STRENGTH_OF_PURPOSE",
+      "T_GUARDIAN_UNITY",
+      "T_VIGILANCE",
+      "T_WARDEN_S_FOCUS"
+    ],
+    "type": "chronomancy"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Increases weapon damage by 76% and physical power by 30 when using swords, axes, maces, knives, or bows.</p><p>You now also use your Magic in place of Strength when equipping weapons and ammo as well as when calculating weapon damage.</p><p>These bonuses override rather than stack with weapon mastery, dagger mastery, and bow mastery.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_STRENGTH_OF_PURPOSE",
+      "image": "strength_of_purpose.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Increases weapon damage by 66% and physical power by 30 when using swords, axes, maces, knives, or bows.</p><p>You now also use your Magic in place of Strength when equipping weapons and ammo as well as when calculating weapon damage.</p><p>These bonuses override rather than stack with weapon mastery, dagger mastery, and bow mastery.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Increases weapon damage by 76% and physical power by 30 when using swords, axes, maces, knives, or bows.</p><p>You now also use your Magic in place of Strength when equipping weapons and ammo as well as when calculating weapon damage.</p><p>These bonuses override rather than stack with weapon mastery, dagger mastery, and bow mastery.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Strength of Purpose",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>When a single hit deals more than 15% of your maximum life another you appears and takes 60% of the damage as well as 30% of all damage you take for the next 2 turns.</p><p>The clone is out of phase with this reality and deals 50% less damage but its arrows will pass through friendly targets.</p><p>This talent has a cooldown.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_GUARDIAN_UNITY",
+      "image": "guardian_unity.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>When a single hit deals more than 16% of your maximum life another you appears and takes 54% of the damage as well as 27% of all damage you take for the next 2 turns.</p><p>The clone is out of phase with this reality and deals 50% less damage but its arrows will pass through friendly targets.</p><p>This talent has a cooldown.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>When a single hit deals more than 15% of your maximum life another you appears and takes 60% of the damage as well as 30% of all damage you take for the next 2 turns.</p><p>The clone is out of phase with this reality and deals 50% less damage but its arrows will pass through friendly targets.</p><p>This talent has a cooldown.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Guardian Unity",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Improves your capacity to see invisible foes by +39 and to see through stealth by +39.  Additionally you have a 30% chance to recover from a single negative status effect each turn.</p><p>Sense abilities will scale with your Magic stat.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_VIGILANCE",
+      "image": "vigilance.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Improves your capacity to see invisible foes by +35 and to see through stealth by +35.  Additionally you have a 27% chance to recover from a single negative status effect each turn.</p><p>Sense abilities will scale with your Magic stat.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Improves your capacity to see invisible foes by +39 and to see through stealth by +39.  Additionally you have a 30% chance to recover from a single negative status effect each turn.</p><p>Sense abilities will scale with your Magic stat.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Vigilance",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Attack the target with either your ranged or melee weapons for 120% weapon damage.  For the next 10 turns random targeting, such as from Blink Blade and Warden's Call, will focus on this target.</p><p>Attacks against this target gain 30% critical chance and critical strike power while you take 30% less damage from all enemies whose rank is lower then that of your focus target.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_WARDEN_S_FOCUS",
+      "image": "warden_s_focus.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Attack the target with either your ranged or melee weapons for 120% weapon damage.  For the next 10 turns random targeting, such as from Blink Blade and Warden's Call, will focus on this target.</p><p>Attacks against this target gain 27% critical chance and critical strike power while you take 27% less damage from all enemies whose rank is lower then that of your focus target.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Attack the target with either your ranged or melee weapons for 120% weapon damage.  For the next 10 turns random targeting, such as from Blink Blade and Warden's Call, will focus on this target.</p><p>Attacks against this target gain 30% critical chance and critical strike power while you take 30% less damage from all enemies whose rank is lower then that of your focus target.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Warden's Focus",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

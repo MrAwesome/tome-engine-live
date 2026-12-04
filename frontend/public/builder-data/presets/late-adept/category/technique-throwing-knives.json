@@ -1,0 +1,125 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Master the art of throwing knives to fight from a distance.",
+    "generic": false,
+    "id": "technique/throwing-knives",
+    "name": "throwing knives",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_THROWING_KNIVES",
+      "T_FAN_OF_KNIVES",
+      "T_PRECISE_AIM",
+      "T_QUICKDRAW"
+    ],
+    "type": "technique"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Equip a bandolier holding up to 10 throwing knives, allowing you to attack from range.  You automatically reload 2 knives per turn while resting, or half as many while moving.</p><p>The base power, Armour penetration, and critical strike chance of your knives increase with talent level, accuracy increase with your accuracy, and damage is improved with Dagger Mastery.</p><p>Throwing Knives count as melee attacks for the purpose of on-hit effects.</p><p>Effective Throwing Knife Stats:</p><p></p><p>Range: 7</p><p>Net Damage: 85 - 120</p><p>Accuracy: 51 (knife)</p><p>APR: 13</p><p>Crit Chance: +27%</p><p>Crit mult: 150%</p><p>Uses Stats: 50% Str, 70% Dex</p><p></p>",
+      "effectiveLevel": 8.45,
+      "id": "T_THROWING_KNIVES",
+      "image": "throwing_knives.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Equip a bandolier holding up to 10 throwing knives, allowing you to attack from range.  You automatically reload 2 knives per turn while resting, or half as many while moving.</p><p>The base power, Armour penetration, and critical strike chance of your knives increase with talent level, accuracy increase with your accuracy, and damage is improved with Dagger Mastery.</p><p>Throwing Knives count as melee attacks for the purpose of on-hit effects.</p><p>Effective Throwing Knife Stats:</p><p></p><p>Range: 7</p><p>Net Damage: 82 - 115</p><p>Accuracy: 51 (knife)</p><p>APR: 11</p><p>Crit Chance: +27%</p><p>Crit mult: 150%</p><p>Uses Stats: 50% Str, 70% Dex</p><p></p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Equip a bandolier holding up to 10 throwing knives, allowing you to attack from range.  You automatically reload 2 knives per turn while resting, or half as many while moving.</p><p>The base power, Armour penetration, and critical strike chance of your knives increase with talent level, accuracy increase with your accuracy, and damage is improved with Dagger Mastery.</p><p>Throwing Knives count as melee attacks for the purpose of on-hit effects.</p><p>Effective Throwing Knife Stats:</p><p></p><p>Range: 7</p><p>Net Damage: 85 - 120</p><p>Accuracy: 51 (knife)</p><p>APR: 13</p><p>Crit Chance: +27%</p><p>Crit mult: 150%</p><p>Uses Stats: 50% Str, 70% Dex</p><p></p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Throwing Knives",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You keep a special stash of 26 throwing knives in your bandolier, which you can throw all at once at enemies within a radius 5 cone, for 79% damage each.</p><p>Each target can be hit up to 5 times, if the number of knives exceeds the number of enemies.  Creatures block knives from hitting targets behind them.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_FAN_OF_KNIVES",
+      "image": "fan_of_knives.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You keep a special stash of 23 throwing knives in your bandolier, which you can throw all at once at enemies within a radius 5 cone, for 75% damage each.</p><p>Each target can be hit up to 5 times, if the number of knives exceeds the number of enemies.  Creatures block knives from hitting targets behind them.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You keep a special stash of 26 throwing knives in your bandolier, which you can throw all at once at enemies within a radius 5 cone, for 79% damage each.</p><p>Each target can be hit up to 5 times, if the number of knives exceeds the number of enemies.  Creatures block knives from hitting targets behind them.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Fan of Knives",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You are able to target your throwing knives with pinpoint accuracy, increasing their critical strike chance by 21% and critical strike damage by 27%. </p><p>In addition, your critical strikes with throwing knives have a 49% chance to randomly disable your target, possibly disarming, silencing or pinning them for 2 turns.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_PRECISE_AIM",
+      "image": "precise_aim.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You are able to target your throwing knives with pinpoint accuracy, increasing their critical strike chance by 18% and critical strike damage by 23%. </p><p>In addition, your critical strikes with throwing knives have a 45% chance to randomly disable your target, possibly disarming, silencing or pinning them for 2 turns.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You are able to target your throwing knives with pinpoint accuracy, increasing their critical strike chance by 21% and critical strike damage by 27%. </p><p>In addition, your critical strikes with throwing knives have a 49% chance to randomly disable your target, possibly disarming, silencing or pinning them for 2 turns.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Precise Aim",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You can throw knives with lightning speed, increasing your attack speed with them by 39% and giving you a 28% chance when striking a target in melee to throw a knife at a random foe within 7 tiles for 100% damage. </p><p>This bonus attack can only trigger once per turn, and does not trigger from throwing knife attacks.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_QUICKDRAW",
+      "image": "quickdraw.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You can throw knives with lightning speed, increasing your attack speed with them by 35% and giving you a 25% chance when striking a target in melee to throw a knife at a random foe within 7 tiles for 100% damage. </p><p>This bonus attack can only trigger once per turn, and does not trigger from throwing knife attacks.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You can throw knives with lightning speed, increasing your attack speed with them by 39% and giving you a 28% chance when striking a target in melee to throw a knife at a random foe within 7 tiles for 100% damage. </p><p>This bonus attack can only trigger once per turn, and does not trigger from throwing knife attacks.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Quickdraw",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

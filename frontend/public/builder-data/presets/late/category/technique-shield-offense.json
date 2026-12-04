@@ -1,0 +1,125 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Specialized weapon and shield techniques.",
+    "generic": false,
+    "id": "technique/shield-offense",
+    "name": "shield offense",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_SHIELD_PUMMEL",
+      "T_RIPOSTE",
+      "T_SHIELD_SLAM",
+      "T_ASSAULT"
+    ],
+    "type": "technique"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Hits the target with two shield strikes, doing 179% and 222% shield damage. If it hits a second time, it stuns the target for 5 turns.</p><p>The stun chance increases with your Accuracy and your Strength.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_SHIELD_PUMMEL",
+      "image": "shield_pummel.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Hits the target with two shield strikes, doing 170% and 210% shield damage. If it hits a second time, it stuns the target for 4 turns.</p><p>The stun chance increases with your Accuracy and your Strength.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Hits the target with two shield strikes, doing 179% and 222% shield damage. If it hits a second time, it stuns the target for 5 turns.</p><p>The stun chance increases with your Accuracy and your Strength.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Shield Pummel",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Improves your ability to perform counterstrikes after blocks in the following ways:</p><p>Allows counterstrikes after incomplete blocks.</p><p>Increases the number of counterstrikes you can perform on a target while they're vulnerable by 2.</p><p>Increases the crit chance of counterstrikes by 35%. This increase scales with your Dexterity.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_RIPOSTE",
+      "image": "riposte.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Improves your ability to perform counterstrikes after blocks in the following ways:</p><p>Allows counterstrikes after incomplete blocks.</p><p>Increases the number of counterstrikes you can perform on a target while they're vulnerable by 2.</p><p>Increases the crit chance of counterstrikes by 32%. This increase scales with your Dexterity.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Improves your ability to perform counterstrikes after blocks in the following ways:</p><p>Allows counterstrikes after incomplete blocks.</p><p>Increases the number of counterstrikes you can perform on a target while they're vulnerable by 2.</p><p>Increases the crit chance of counterstrikes by 35%. This increase scales with your Dexterity.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Riposte",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Hit your target with your shield 3 times for 109% damage then quickly return to a blocking position.  The bonus block will not check or trigger Block cooldown.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_SHIELD_SLAM",
+      "image": "shield_slam.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Hit your target with your shield 3 times for 100% damage then quickly return to a blocking position.  The bonus block will not check or trigger Block cooldown.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Hit your target with your shield 3 times for 109% damage then quickly return to a blocking position.  The bonus block will not check or trigger Block cooldown.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Shield Slam",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Hits the target with your shield, doing 137% damage. If it hits, you follow up with two automatic critical hits with your weapon, doing 137% base damage each.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_ASSAULT",
+      "image": "assault.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Hits the target with your shield, doing 130% damage. If it hits, you follow up with two automatic critical hits with your weapon, doing 130% base damage each.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Hits the target with your shield, doing 137% damage. If it hits, you follow up with two automatic critical hits with your weapon, doing 137% base damage each.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Assault",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

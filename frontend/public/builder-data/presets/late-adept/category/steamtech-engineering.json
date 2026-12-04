@@ -1,0 +1,146 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.1,
+      1.2
+    ],
+    "description": "You don't just know how tinkering works, you know all the interesting details too!",
+    "generic": true,
+    "id": "steamtech/engineering",
+    "name": "engineering",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_EMERGENCY_STEAM_PURGE",
+      "T_INNOVATION",
+      "T_SUPERCHARGE_TINKERS",
+      "T_LAST_ENGINEER_STANDING"
+    ],
+    "type": "steamtech"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>You open all steam valves at once, releasing a radius 3 wave of superheated steam around yourself which deals 306.22 fire damage (but can not be a critical hit).</p><p>If you had at least 35 steam, the vapours will be so hot that they can burn sensory organs, blinding affected creatures for 5 turns.</p><p>The effects scale with your current steam value; at 1 steam they are only 15% as effective as at 50 or more (current factor 100%).</p>",
+      "effectiveLevel": 7.8,
+      "id": "T_EMERGENCY_STEAM_PURGE",
+      "image": "emergency_steam_purge.png",
+      "mastery": 1.2,
+      "masteryVariants": [
+        {
+          "description": "<p>You open all steam valves at once, releasing a radius 3 wave of superheated steam around yourself which deals 280.80 fire damage (but can not be a critical hit).</p><p>If you had at least 35 steam, the vapours will be so hot that they can burn sensory organs, blinding affected creatures for 5 turns.</p><p>The effects scale with your current steam value; at 1 steam they are only 15% as effective as at 50 or more (current factor 100%).</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You open all steam valves at once, releasing a radius 3 wave of superheated steam around yourself which deals 293.79 fire damage (but can not be a critical hit).</p><p>If you had at least 35 steam, the vapours will be so hot that they can burn sensory organs, blinding affected creatures for 5 turns.</p><p>The effects scale with your current steam value; at 1 steam they are only 15% as effective as at 50 or more (current factor 100%).</p>",
+          "effectiveLevel": 7.15,
+          "mastery": 1.1
+        },
+        {
+          "description": "<p>You open all steam valves at once, releasing a radius 3 wave of superheated steam around yourself which deals 306.22 fire damage (but can not be a critical hit).</p><p>If you had at least 35 steam, the vapours will be so hot that they can burn sensory organs, blinding affected creatures for 5 turns.</p><p>The effects scale with your current steam value; at 1 steam they are only 15% as effective as at 50 or more (current factor 100%).</p>",
+          "effectiveLevel": 7.8,
+          "mastery": 1.2
+        }
+      ],
+      "name": "Emergency Steam Purge",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Your knowledge of physical laws allows you to use and improve equipment in ways their creators never dreamed.</p><p>Increases all stats, saves, armour, and defense bonuses by 19% on equipment that is crafted by a master or powered by steamtech.</p>",
+      "effectiveLevel": 7.8,
+      "id": "T_INNOVATION",
+      "image": "innovation.png",
+      "mastery": 1.2,
+      "masteryVariants": [
+        {
+          "description": "<p>Your knowledge of physical laws allows you to use and improve equipment in ways their creators never dreamed.</p><p>Increases all stats, saves, armour, and defense bonuses by 17% on equipment that is crafted by a master or powered by steamtech.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Your knowledge of physical laws allows you to use and improve equipment in ways their creators never dreamed.</p><p>Increases all stats, saves, armour, and defense bonuses by 18% on equipment that is crafted by a master or powered by steamtech.</p>",
+          "effectiveLevel": 7.15,
+          "mastery": 1.1
+        },
+        {
+          "description": "<p>Your knowledge of physical laws allows you to use and improve equipment in ways their creators never dreamed.</p><p>Increases all stats, saves, armour, and defense bonuses by 19% on equipment that is crafted by a master or powered by steamtech.</p>",
+          "effectiveLevel": 7.8,
+          "mastery": 1.2
+        }
+      ],
+      "name": "Innovation",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Using a huge amount of steam, you temporarily supercharge your tinkers and other steam-powered talents.</p><p>For 5 turns, you gain 59 steampower and 28% steamtech critical chance.</p>",
+      "effectiveLevel": 7.8,
+      "id": "T_SUPERCHARGE_TINKERS",
+      "image": "supercharge_tinkers.png",
+      "mastery": 1.2,
+      "masteryVariants": [
+        {
+          "description": "<p>Using a huge amount of steam, you temporarily supercharge your tinkers and other steam-powered talents.</p><p>For 5 turns, you gain 52 steampower and 24% steamtech critical chance.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Using a huge amount of steam, you temporarily supercharge your tinkers and other steam-powered talents.</p><p>For 5 turns, you gain 55 steampower and 26% steamtech critical chance.</p>",
+          "effectiveLevel": 7.15,
+          "mastery": 1.1
+        },
+        {
+          "description": "<p>Using a huge amount of steam, you temporarily supercharge your tinkers and other steam-powered talents.</p><p>For 5 turns, you gain 59 steampower and 28% steamtech critical chance.</p>",
+          "effectiveLevel": 7.8,
+          "mastery": 1.2
+        }
+      ],
+      "name": "Supercharge Tinkers",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Sometimes, being a master tinker requires taking risks; yours are more calculated than others.</p><p>Gain 15 cunning, 35 physical save, 54% resistance to self-inflicted damage, and 34% chance to avoid being critically hit.</p>",
+      "effectiveLevel": 7.8,
+      "id": "T_LAST_ENGINEER_STANDING",
+      "image": "last_engineer_standing.png",
+      "mastery": 1.2,
+      "masteryVariants": [
+        {
+          "description": "<p>Sometimes, being a master tinker requires taking risks; yours are more calculated than others.</p><p>Gain 13 cunning, 30 physical save, 50% resistance to self-inflicted damage, and 30% chance to avoid being critically hit.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Sometimes, being a master tinker requires taking risks; yours are more calculated than others.</p><p>Gain 14 cunning, 32 physical save, 52% resistance to self-inflicted damage, and 32% chance to avoid being critically hit.</p>",
+          "effectiveLevel": 7.15,
+          "mastery": 1.1
+        },
+        {
+          "description": "<p>Sometimes, being a master tinker requires taking risks; yours are more calculated than others.</p><p>Gain 15 cunning, 35 physical save, 54% resistance to self-inflicted damage, and 34% chance to avoid being critically hit.</p>",
+          "effectiveLevel": 7.8,
+          "mastery": 1.2
+        }
+      ],
+      "name": "Last Engineer Standing",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

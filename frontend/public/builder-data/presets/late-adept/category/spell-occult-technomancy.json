@@ -1,0 +1,126 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Combine the power of steamtech and arcane forces to destroy your foes with arcane and time.",
+    "generic": false,
+    "id": "spell/occult-technomancy",
+    "min_lev": 10,
+    "name": "occult technomancy",
+    "sourceKinds": [
+      "optional-prodigy"
+    ],
+    "talentIds": [
+      "T_METATEMPORAL_SPINNER",
+      "T_REALITY_BREACH",
+      "T_ETHEREAL_STEAM",
+      "T_METAPHASIC_PULSE"
+    ],
+    "type": "spell"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>You imbue a steamsaw with arcane and temporal forces, making it spin very fast around your waist (ignoring requirements).</p><p>The saw spins so fast it it disturbs spacetime around you, increasing your spellpower by up to 71, your spell critical chance by up to 13 and your mana regen by up to 5.9 (depending on steamsaw tier).</p><p>Any successful melee attack against you also triggers an automatic steamsaw attack that cannot miss dealing 229% weapon damage as occult damage (arcane and temporal).</p><p>The steamsaw used will provide its bonus as if it was worn, but you can not Block with it.</p><p>Increases steamsaws weapon damage by 86% and uses Magic instead of Strength to determine their damage.</p><p>If using Aether Avatar, all Occult Technomancy spells become usable for its duration and all occult damage becomes pure arcane.</p><p></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">When you first learn this talent you also learn the Steamsaw tinker creation if you didn't already know it.</span></span></p><p></p>",
+      "effectiveLevel": 8.45,
+      "id": "T_METATEMPORAL_SPINNER",
+      "image": "metatemporal_spinner.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You imbue a steamsaw with arcane and temporal forces, making it spin very fast around your waist (ignoring requirements).</p><p>The saw spins so fast it it disturbs spacetime around you, increasing your spellpower by up to 60, your spell critical chance by up to 11 and your mana regen by up to 4.9 (depending on steamsaw tier).</p><p>Any successful melee attack against you also triggers an automatic steamsaw attack that cannot miss dealing 214% weapon damage as occult damage (arcane and temporal).</p><p>The steamsaw used will provide its bonus as if it was worn, but you can not Block with it.</p><p>Increases steamsaws weapon damage by 76% and uses Magic instead of Strength to determine their damage.</p><p>If using Aether Avatar, all Occult Technomancy spells become usable for its duration and all occult damage becomes pure arcane.</p><p></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">When you first learn this talent you also learn the Steamsaw tinker creation if you didn't already know it.</span></span></p><p></p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You imbue a steamsaw with arcane and temporal forces, making it spin very fast around your waist (ignoring requirements).</p><p>The saw spins so fast it it disturbs spacetime around you, increasing your spellpower by up to 71, your spell critical chance by up to 13 and your mana regen by up to 5.9 (depending on steamsaw tier).</p><p>Any successful melee attack against you also triggers an automatic steamsaw attack that cannot miss dealing 229% weapon damage as occult damage (arcane and temporal).</p><p>The steamsaw used will provide its bonus as if it was worn, but you can not Block with it.</p><p>Increases steamsaws weapon damage by 86% and uses Magic instead of Strength to determine their damage.</p><p>If using Aether Avatar, all Occult Technomancy spells become usable for its duration and all occult damage becomes pure arcane.</p><p></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">When you first learn this talent you also learn the Steamsaw tinker creation if you didn't already know it.</span></span></p><p></p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Metaphasic Spin",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Spin your saw at incredible speeds for an instant, fully breaking reality in a 3-wide beam in front of you.</p><p>Any creatures caught by the beam take 373.38 occult damage and are untethered from reality, reducing their global speed by 42% and the speed of any projectiles they fire by 49% for 4 turns.</p><p>At level 3 any projectiles caught in the beam are instantly annihilated.</p><p>At level 5 the beam is so strong that all creatures caught inside are knocked back 3 tiles.</p><p>The breach is so deep that the beam will always have the maximum possible length it can.</p><p>The damage will increase with your Spellpower.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_REALITY_BREACH",
+      "image": "reality_breach.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Spin your saw at incredible speeds for an instant, fully breaking reality in a 3-wide beam in front of you.</p><p>Any creatures caught by the beam take 329.52 occult damage and are untethered from reality, reducing their global speed by 32% and the speed of any projectiles they fire by 44% for 4 turns.</p><p>At level 3 any projectiles caught in the beam are instantly annihilated.</p><p>At level 5 the beam is so strong that all creatures caught inside are knocked back 3 tiles.</p><p>The breach is so deep that the beam will always have the maximum possible length it can.</p><p>The damage will increase with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Spin your saw at incredible speeds for an instant, fully breaking reality in a 3-wide beam in front of you.</p><p>Any creatures caught by the beam take 373.38 occult damage and are untethered from reality, reducing their global speed by 42% and the speed of any projectiles they fire by 49% for 4 turns.</p><p>At level 3 any projectiles caught in the beam are instantly annihilated.</p><p>At level 5 the beam is so strong that all creatures caught inside are knocked back 3 tiles.</p><p>The breach is so deep that the beam will always have the maximum possible length it can.</p><p>The damage will increase with your Spellpower.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Reality Breach",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You reach out through the aether to all creatures in sight that were slowed by Reality Breach or Congeal Time.</p><p>For each target you create a link of arcane infused steam to it that lasts 16 turns.</p><p>Any time the target uses a talent one of your cooling down spells is reduced by 1 (prioritizing Technomancy spells).</p><p>Each turn the link is up the target and any creature inside the link takes 19.60 occult damage.</p><p>As long as at least one link is up, the cooldown of your Metaphasic Spin spell is set to 6 turns instead of 30.</p><p>The damage will increase with your Spellpower.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_ETHEREAL_STEAM",
+      "image": "ethereal_steam.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You reach out through the aether to all creatures in sight that were slowed by Reality Breach or Congeal Time.</p><p>For each target you create a link of arcane infused steam to it that lasts 15 turns.</p><p>Any time the target uses a talent one of your cooling down spells is reduced by 1 (prioritizing Technomancy spells).</p><p>Each turn the link is up the target and any creature inside the link takes 17.30 occult damage.</p><p>As long as at least one link is up, the cooldown of your Metaphasic Spin spell is set to 6 turns instead of 30.</p><p>The damage will increase with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You reach out through the aether to all creatures in sight that were slowed by Reality Breach or Congeal Time.</p><p>For each target you create a link of arcane infused steam to it that lasts 16 turns.</p><p>Any time the target uses a talent one of your cooling down spells is reduced by 1 (prioritizing Technomancy spells).</p><p>Each turn the link is up the target and any creature inside the link takes 19.60 occult damage.</p><p>As long as at least one link is up, the cooldown of your Metaphasic Spin spell is set to 6 turns instead of 30.</p><p>The damage will increase with your Spellpower.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Ethereal Steam",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Using your sheer arcane power you keep breaches in spacetime open for 7 turns.</p><p>Each turn they are open you project an occult clone of your saw along each breach, damaging any creature caught for 137% occult weapon damage.</p><p>The saw cuts both in a physical and arcane way, reducing the duration of a random beneficial effect on each target by 7 each time.</p><p>Each target can only be affected once per turn.</p><p>This spell is only usable for one turn after casting Reality Breach but any Reality Breach cast during its duration is also recorded inside.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_METAPHASIC_PULSE",
+      "image": "metaphasic_pulse.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Using your sheer arcane power you keep breaches in spacetime open for 6 turns.</p><p>Each turn they are open you project an occult clone of your saw along each breach, damaging any creature caught for 125% occult weapon damage.</p><p>The saw cuts both in a physical and arcane way, reducing the duration of a random beneficial effect on each target by 6 each time.</p><p>Each target can only be affected once per turn.</p><p>This spell is only usable for one turn after casting Reality Breach but any Reality Breach cast during its duration is also recorded inside.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Using your sheer arcane power you keep breaches in spacetime open for 7 turns.</p><p>Each turn they are open you project an occult clone of your saw along each breach, damaging any creature caught for 137% occult weapon damage.</p><p>The saw cuts both in a physical and arcane way, reducing the duration of a random beneficial effect on each target by 7 each time.</p><p>Each target can only be affected once per turn.</p><p>This spell is only usable for one turn after casting Reality Breach but any Reality Breach cast during its duration is also recorded inside.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Metaphasic Echoes",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

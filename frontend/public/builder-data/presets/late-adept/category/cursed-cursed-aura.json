@@ -1,0 +1,76 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0
+    ],
+    "description": "The things you surround yourself with soon wither away.",
+    "generic": true,
+    "id": "cursed/cursed-aura",
+    "name": "cursed aura",
+    "sourceKinds": [
+      "optional-campaign"
+    ],
+    "talentIds": [
+      "T_DEFILING_TOUCH",
+      "T_DARK_GIFTS",
+      "T_RUINED_EARTH",
+      "T_CURSED_SENTRY"
+    ],
+    "type": "cursed"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Your defiling touch permeates everything around you, permanently imparting a random curse on each item you find. When you equip a cursed item, you gain the effects of that curse (shown as a beneficial effect). Each item with the same curse that is equipped increases the curse's power.  Initially curses are harmful, but powerful benefits accumulate as the power of the curse increases.</p><p>The Dark Gifts talent unlocks higher level curse effects and increases their power.</p><p>Your aura permeates your equipment more thoroughly with talent level and can affect items as follows:</p><ul><li>Level 1  &mdash; weapons</li><li>Level 2  &mdash; body armor and cloaks</li><li>Level 3  &mdash; shields and helmets</li><li>Level 4  &mdash; gloves, boots and belts</li><li>Level 6  &mdash; rings</li><li>Level 7  &mdash; amulets/necklaces</li><li>Level 8  &mdash; lites</li><li>Level 9  &mdash; tools/totems/torques/wands</li><li>level 10 &mdash; ammunition</li></ul><p>At level 5, you can activate this talent to surround yourself with an aura that adds 2 levels to a curse of your choosing. (None chosen)</p><p>Also, talent levels above 5 reduce the negative effects of your curses (currently 19% reduction).</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_DEFILING_TOUCH",
+      "image": "defiling_touch.png",
+      "mastery": 1.0,
+      "name": "Defiling Touch",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Your curses bring you dark gifts. Unlocks bonus level 4 effects on all of your curses, allowing you to gain that effect when the power level of your curse reaches that level. At talent level 5, the luck penalty of cursed effects is reduced to 1.</p><p>Talent levels above 5 add bonus power levels to your curses, increasing their effects (currently 1.3).</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_DARK_GIFTS",
+      "image": "dark_gifts.png",
+      "mastery": 1.0,
+      "name": "Dark Gifts",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Curse the earth around you in a radius of 8 for 8 turns. Any who stand upon it are weakened, reducing the damage they inflict by 57%</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_RUINED_EARTH",
+      "image": "ruined_earth.png",
+      "mastery": 1.0,
+      "name": "Ruined Earth",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Instill a part of your living curse into a weapon in your inventory, and toss it nearby. This nearly impervious sentry will attack all nearby enemies for 18 turns. When the curse ends, the weapon will drop to the ground.</p><p>Cursed Sentry attack speed (currently 160%) will improve with talent level.</p><p>When you first select a weapon, it will be remembered and used as long as it's in your inventory. Use Choose Cursed Sentry talent to alter your selection.</p><p>At talent level 3, you get the ability to afflict powerful mundane objects (greater egos).</p><p>At talent level 5, you can corrupt artifacts.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_CURSED_SENTRY",
+      "image": "cursed_sentry.png",
+      "mastery": 1.0,
+      "name": "Cursed Sentry",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

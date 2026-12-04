@@ -5,8 +5,14 @@
  * context, the character store, the latest snapshot, and user settings. Feature
  * folders stay framework-light and receive these values as props.
  *
- * Preset browsing is deliberately independent of the character store. Adept
- * only changes the preset context; it never materialises a character.
+ * Preset browsing is independent of the character store while no document is
+ * loaded. Selecting a preset with a document open goes through the replace
+ * confirmation first. Adept follows the preset context without a document and
+ * the real `T_ADEPT` op once a character exists.
+ *
+ * Wave 6A: the catalog and Late/Late-Adept preset indexes come from static
+ * `builder-data/`. Early/Mid stay on the backend while `/health` is up. Backend
+ * availability gates every request that needs the engine.
  */
 
 import {
@@ -21,6 +27,13 @@ import {
 } from "react";
 
 import { adeptContextKey, presetBundles } from "../data/presets";
+import type {
+  PresetCategoryLoadResult,
+  PresetIndexLoadResult,
+} from "../data/presets";
+import { staticData, staticPresetBundles } from "../data/static";
+import { showToast } from "../components/toast/toast";
+import { saveCharacter } from "../db";
 import { startAutosave } from "../features/character/persistence";
 import {
   createCharacterStore,
@@ -29,23 +42,53 @@ import {
 } from "../features/character/state";
 import { useBuilderSettings } from "../features/options";
 import {
+  ADEPT_PRODIGY,
+  knownProdigiesFromDoc,
+  prodigyView,
+} from "../features/prodigies";
+import {
+  AdeptControlProvider,
+  ADEPT_LEARN_HELP,
+  ADEPT_LEARNED_HELP,
+  ADEPT_PRESET_HELP,
+  type AdeptControlState,
+} from "../features/search/filters/adept-toggle";
+import {
   buildSearchIndex,
   type FuzzySearchIndex,
 } from "../features/search/index/fuzzy-index";
-import { getCatalog, normalizeApiError, postSnapshot } from "../lib/api";
+import {
+  getCatalog,
+  getHealth,
+  normalizeApiError,
+  postSnapshot,
+  type HealthResponse,
+} from "../lib/api";
 import type { BuilderSettings } from "../lib/settings";
 import type {
   Catalog,
+  CharacterDoc,
+  EngineIdentity,
   PresetContext,
   PresetId,
   PresetIndex,
   Snapshot,
 } from "../lib/types";
+import { ReplaceCharacterDialog } from "./screens/replace-character-dialog";
+import { useReplaceCharacterPrompt } from "./screens/replace-character";
 
 export interface AsyncState {
   loading: boolean;
   error: string | null;
 }
+
+/** `unknown` until the first `/health` probe resolves. */
+export type BackendStatus = "unknown" | "up" | "down";
+
+/** Static manifest contexts prefetched at boot; Early/Mid are absent. */
+const STATIC_BOOT_CONTEXTS: readonly PresetContext[] = ["late", "late-adept"];
+
+const HEALTH_TIMEOUT_MS = 2500;
 
 export interface BuilderStateValue {
   catalog: Catalog | null;
@@ -53,9 +96,15 @@ export interface BuilderStateValue {
   presetIndex: PresetIndex | null;
   presetState: AsyncState;
   preset: PresetId;
+  /**
+   * With a character loaded this follows the document's `T_ADEPT` state; with
+   * no character it is the preset-context Adept flag.
+   */
   adept: boolean;
   setPreset: (preset: PresetId) => void;
   setAdept: (adept: boolean) => void;
+  /** Materialise the browsed preset; only valid while no document is loaded. */
+  startPreset?: () => CharacterDoc | null;
   presetContext: PresetContext;
   loadPresetCategory: typeof presetBundles.loadCategory;
   character: CharacterStoreState;
@@ -67,6 +116,17 @@ export interface BuilderStateValue {
   settings: BuilderSettings;
   updateSettings: (patch: Partial<BuilderSettings>) => BuilderSettings;
   resetSettings: () => BuilderSettings;
+  /** `/health` result; `unknown` before the first probe. */
+  backendStatus: BackendStatus;
+  backendAvailable: boolean;
+  /** Contexts present in the static manifest (Late and Late-Adept today). */
+  staticContexts: readonly PresetContext[];
+  /** Static engine identity differs from the backend `/health` engine block. */
+  engineMismatch: boolean;
+  /** Latest `/health` payload, for diagnostics and mismatch display. */
+  health: HealthResponse | null;
+  /** Probe after a backend request failed. Safe to call from feature code. */
+  reportBackendFailure: () => void;
 }
 
 const BuilderStateContext = createContext<BuilderStateValue | null>(null);
@@ -78,13 +138,20 @@ export interface BuilderProviderProps {
   initialAdept?: boolean;
 }
 
+function backendDownResult(
+  context: PresetContext,
+  error: { error: string; code: string },
+): PresetCategoryLoadResult {
+  return { status: "backend-down", context, error };
+}
+
 export function BuilderProvider({
   children,
   initialPreset = "early",
   initialAdept = false,
 }: BuilderProviderProps) {
-  const [preset, setPreset] = useState<PresetId>(initialPreset);
-  const [adept, setAdept] = useState(initialAdept);
+  const [preset, setPresetId] = useState<PresetId>(initialPreset);
+  const [presetAdept, setPresetAdept] = useState(initialAdept);
   const [catalog, setCatalog] = useState<Catalog | null>(null);
   const [catalogState, setCatalogState] = useState<AsyncState>({
     loading: true,
@@ -101,18 +168,30 @@ export function BuilderProvider({
     error: null,
   });
   const [snapshotStale, setSnapshotStale] = useState(false);
+  const [backendStatus, setBackendStatus] = useState<BackendStatus>("unknown");
+  const [health, setHealth] = useState<HealthResponse | null>(null);
+  const [staticEngine, setStaticEngine] = useState<EngineIdentity | null>(null);
+  const [staticContexts, setStaticContexts] = useState<PresetContext[]>([]);
+  const [staticStatus, setStaticStatus] = useState<
+    "loading" | "ready" | "unavailable"
+  >("loading");
 
-  const storeRef = useRef<CharacterStore | null>(null);
-  if (storeRef.current === null) {
-    storeRef.current = createCharacterStore({
+  const statusRef = useRef<BackendStatus>("unknown");
+  const probingRef = useRef<Promise<BackendStatus> | null>(null);
+
+  // The store is replaceable: choosing a preset while a document is loaded
+  // starts a fresh preset-only store so the old document really disappears.
+  const [characterStore, setCharacterStore] = useState<CharacterStore>(() =>
+    createCharacterStore({
       preset: initialPreset,
       adept: initialAdept,
-    });
-  }
-  const characterStore = storeRef.current;
+    }),
+  );
   const [character, setCharacter] = useState<CharacterStoreState>(() =>
     characterStore.getState(),
   );
+  const [replaceSaving, setReplaceSaving] = useState(false);
+  const replace = useReplaceCharacterPrompt();
 
   const {
     settings,
@@ -121,11 +200,49 @@ export function BuilderProvider({
   } = useBuilderSettings();
 
   const presetContext = useMemo(
-    () => adeptContextKey(preset, adept),
-    [preset, adept],
+    () => adeptContextKey(preset, presetAdept),
+    [preset, presetAdept],
   );
 
-  useEffect(() => characterStore.subscribe(setCharacter), [characterStore]);
+  const setStatus = useCallback((next: BackendStatus) => {
+    statusRef.current = next;
+    setBackendStatus(next);
+  }, []);
+
+  /** Bounded `/health` probe; concurrent callers share one request. */
+  const runProbe = useCallback((): Promise<BackendStatus> => {
+    if (probingRef.current) return probingRef.current;
+    const pending = getHealth(HEALTH_TIMEOUT_MS)
+      .then((response) => {
+        setHealth(response);
+        setStatus("up");
+        return "up" as const;
+      })
+      .catch(() => {
+        setHealth(null);
+        setStatus("down");
+        return "down" as const;
+      })
+      .finally(() => {
+        probingRef.current = null;
+      });
+    probingRef.current = pending;
+    return pending;
+  }, [setStatus]);
+
+  /**
+   * Mark the backend down immediately, then confirm with a bounded probe.
+   * Recovery flips back to `up` when `/health` succeeds again.
+   */
+  const reportBackendFailure = useCallback(() => {
+    if (statusRef.current !== "down") setStatus("down");
+    void runProbe();
+  }, [runProbe, setStatus]);
+
+  useEffect(() => {
+    setCharacter(characterStore.getState());
+    return characterStore.subscribe(setCharacter);
+  }, [characterStore]);
 
   useEffect(() => {
     const autosave = startAutosave(characterStore, {
@@ -138,36 +255,126 @@ export function BuilderProvider({
   }, [characterStore]);
 
   useEffect(() => {
-    characterStore.setPreset(preset, adept);
-  }, [characterStore, preset, adept]);
+    characterStore.setPreset(preset, presetAdept);
+  }, [characterStore, preset, presetAdept]);
 
+  // Health: probe once on boot and after focus/online. No polling.
+  useEffect(() => {
+    void runProbe();
+    const onWake = () => {
+      void runProbe();
+    };
+    window.addEventListener("focus", onWake);
+    window.addEventListener("online", onWake);
+    return () => {
+      window.removeEventListener("focus", onWake);
+      window.removeEventListener("online", onWake);
+    };
+  }, [runProbe]);
+
+  // Boot static data: manifest, catalog, and the Late/Late-Adept indexes.
+  // The catalog request never touches `/builder/catalog` unless static data is
+  // unavailable *and* `/health` is up.
   useEffect(() => {
     let cancelled = false;
-    setCatalogState({ loading: true, error: null });
-    getCatalog()
-      .then((next) => {
+
+    const boot = async () => {
+      let manifestAvailable = false;
+      try {
+        const manifest = await staticData.loadManifest();
+        if (cancelled) return;
+        manifestAvailable = true;
+        setStaticEngine(manifest.engine);
+        setStaticContexts([...manifest.presetContexts]);
+        setStaticStatus("ready");
+        for (const context of STATIC_BOOT_CONTEXTS) {
+          if (!manifest.presetContexts.includes(context)) continue;
+          void staticPresetBundles.loadIndex(context);
+        }
+      } catch {
+        if (cancelled) return;
+        setStaticEngine(null);
+        setStaticContexts([]);
+        setStaticStatus("unavailable");
+      }
+
+      if (manifestAvailable) {
+        try {
+          const next = await staticData.loadCatalog();
+          if (cancelled) return;
+          setCatalog(next);
+          setCatalogState({ loading: false, error: null });
+          return;
+        } catch {
+          // Fall through to the backend only while the backend is healthy.
+        }
+      }
+
+      const status = await runProbe();
+      if (cancelled) return;
+      if (status !== "up") {
+        setCatalog(null);
+        setCatalogState({
+          loading: false,
+          error: "Static data and the backend are unavailable.",
+        });
+        return;
+      }
+
+      try {
+        const next = await getCatalog();
         if (cancelled) return;
         setCatalog(next);
         setCatalogState({ loading: false, error: null });
-      })
-      .catch((error: unknown) => {
+      } catch (error: unknown) {
         if (cancelled) return;
+        setCatalog(null);
         setCatalogState({
           loading: false,
           error: normalizeApiError(error).error,
         });
-      });
+        reportBackendFailure();
+      }
+    };
+
+    void boot();
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [reportBackendFailure, runProbe]);
 
   useEffect(() => {
     let cancelled = false;
+    const isStatic = staticContexts.includes(presetContext);
+
+    if (!isStatic && staticStatus === "loading") {
+      setPresetState({ loading: true, error: null });
+      return () => {
+        cancelled = true;
+      };
+    }
+
+    if (!isStatic && backendStatus !== "up") {
+      // Early/Mid need the backend. Do not fetch while it is down or still
+      // being probed; keep the current preset selection untouched.
+      setPresetIndex(null);
+      setPresetState({
+        loading: false,
+        error:
+          backendStatus === "down"
+            ? "Early Game and Mid Game presets need the backend. Switch to Late Game."
+            : null,
+      });
+      return () => {
+        cancelled = true;
+      };
+    }
+
     setPresetState({ loading: true, error: null });
-    presetBundles
+    const loader = isStatic ? staticPresetBundles : presetBundles;
+    loader
       .loadIndex(presetContext)
-      .then((result) => {
+      .then((result: PresetIndexLoadResult) => {
         if (cancelled) return;
         if (result.status === "ready") {
           setPresetIndex(result.data);
@@ -175,6 +382,7 @@ export function BuilderProvider({
         } else {
           setPresetIndex(null);
           setPresetState({ loading: false, error: result.error.error });
+          if (result.status === "backend-down") reportBackendFailure();
         }
       })
       .catch((error: unknown) => {
@@ -188,13 +396,179 @@ export function BuilderProvider({
     return () => {
       cancelled = true;
     };
-  }, [presetContext]);
+  }, [
+    presetContext,
+    staticContexts,
+    staticStatus,
+    backendStatus,
+    reportBackendFailure,
+  ]);
 
   const doc = character.doc;
 
+  const prodigyIds = useMemo(
+    () =>
+      new Set<string>([
+        ADEPT_PRODIGY,
+        ...(catalog?.prodigies.map((prodigy) => prodigy.id) ?? []),
+      ]),
+    [catalog],
+  );
+
+  /**
+   * A loaded character's real `T_ADEPT` state. Base talents and the op log both
+   * count; the preset `adept` flag is irrelevant once a document exists.
+   */
+  const docKnowsAdept = useMemo(
+    () =>
+      doc
+        ? knownProdigiesFromDoc(doc, new Set([ADEPT_PRODIGY])).includes(
+            ADEPT_PRODIGY,
+          )
+        : false,
+    [doc],
+  );
+
+  const adeptProdigy = useMemo(
+    () =>
+      prodigyView({
+        // While a new snapshot is rendering, the previous one describes the
+        // document before this op. Prefer the local estimate so the control
+        // does not briefly contradict the document.
+        snapshot: snapshotStale ? null : snapshot,
+        doc,
+        prodigyIds,
+      }),
+    [doc, snapshot, snapshotStale, prodigyIds],
+  );
+
+  const adeptRingGranted =
+    !snapshotStale && snapshot?.prodigies.ringGranted === ADEPT_PRODIGY;
+  const adeptKnown = docKnowsAdept || adeptRingGranted;
+  const adeptCanLearn = adeptProdigy?.canLearn ?? false;
+  const adeptDisabledReason = !doc
+    ? null
+    : adeptRingGranted
+      ? "Adept comes from the Writhing Ring."
+      : !adeptKnown && !adeptCanLearn
+        ? "Not enough prodigy points."
+        : null;
+  const adeptControl = useMemo<AdeptControlState>(
+    () => ({
+      hasCharacter: doc !== null,
+      learned: doc ? adeptKnown : presetAdept,
+      disabled: adeptDisabledReason !== null,
+      disabledReason: adeptDisabledReason,
+      helpText: !doc
+        ? ADEPT_PRESET_HELP
+        : adeptKnown
+          ? ADEPT_LEARNED_HELP
+          : ADEPT_LEARN_HELP,
+    }),
+    [doc, adeptKnown, presetAdept, adeptDisabledReason],
+  );
+
+  /**
+   * Selecting a preset while a document is loaded always asks first. Confirming
+   * starts a fresh preset-only store; cancelling leaves the document and the
+   * current selection untouched.
+   */
+  const setPreset = useCallback(
+    (next: PresetId) => {
+      if (!doc) {
+        setPresetId(next);
+        return;
+      }
+      void replace
+        .requestReplace({
+          doc,
+          // The contract requires this confirmation even for a clean document.
+          // The dialog is the established replace path; saving stays available.
+          dirty: true,
+          mode: character.mode,
+          targetId: null,
+        })
+        .then((confirmed) => {
+          if (!confirmed) return;
+          const nextStore = createCharacterStore({
+            preset: next,
+            adept: presetAdept,
+          });
+          // Update the store and its snapshot of `character` in the same batch.
+          // Otherwise one frame renders the new preset beside the old document.
+          setCharacter(nextStore.getState());
+          setCharacterStore(nextStore);
+          setPresetId(next);
+        });
+    },
+    [doc, character.mode, replace, presetAdept],
+  );
+
+  const saveAndStartPresetChange = useCallback(async () => {
+    if (!doc) {
+      replace.confirm();
+      return;
+    }
+    setReplaceSaving(true);
+    try {
+      await saveCharacter(doc);
+      characterStore.markSaved();
+      replace.confirm();
+    } catch (error: unknown) {
+      showToast(
+        error instanceof Error ? error.message : "Could not save this character.",
+        { tone: "error" },
+      );
+      // Keep the dialog open so the user can retry or cancel; the preset
+      // selection only changes after `replace.confirm()`.
+    } finally {
+      setReplaceSaving(false);
+    }
+  }, [doc, replace, characterStore]);
+
+  const setAdept = useCallback(
+    (next: boolean) => {
+      if (!doc) {
+        setPresetAdept(next);
+        return;
+      }
+      if (next === adeptKnown) return;
+      if (next && !adeptCanLearn) return;
+      if (!next && adeptRingGranted) return;
+      characterStore.append(
+        next
+          ? { op: "learn_talent", id: ADEPT_PRODIGY, level: 1 }
+          : { op: "unlearn_talent", id: ADEPT_PRODIGY },
+      );
+    },
+    [
+      doc,
+      adeptKnown,
+      adeptCanLearn,
+      adeptRingGranted,
+      characterStore,
+    ],
+  );
+
+  const startPreset = useCallback((): CharacterDoc | null => {
+    if (doc) return null;
+    return characterStore.materialisePreset({
+      preset,
+      adept: presetAdept,
+    });
+  }, [doc, characterStore, preset, presetAdept]);
+
+  // Snapshots need the engine. Never post one while the backend is down, and
+  // wait for the health probe so a down backend cannot race a snapshot request.
   useEffect(() => {
     if (!doc) {
       setSnapshot(null);
+      setSnapshotState({ loading: false, error: null });
+      setSnapshotStale(false);
+      return undefined;
+    }
+
+    if (backendStatus !== "up") {
       setSnapshotState({ loading: false, error: null });
       setSnapshotStale(false);
       return undefined;
@@ -218,6 +592,7 @@ export function BuilderProvider({
             error: normalizeApiError(error).error,
           });
           setSnapshotStale(true);
+          reportBackendFailure();
         });
     }, 180);
 
@@ -225,7 +600,7 @@ export function BuilderProvider({
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [doc, character.docHash]);
+  }, [doc, character.docHash, backendStatus, reportBackendFailure]);
 
   const fuzzyIndex = useMemo(
     () => (catalog ? buildSearchIndex(catalog) : null),
@@ -233,10 +608,32 @@ export function BuilderProvider({
   );
 
   const loadPresetCategory = useCallback(
-    (context: PresetContext, categoryId: string) =>
-      presetBundles.loadCategory(context, categoryId),
-    [],
+    (context: PresetContext, categoryId: string): Promise<PresetCategoryLoadResult> => {
+      if (staticContexts.includes(context)) {
+        return staticPresetBundles.loadCategory(context, categoryId);
+      }
+      if (backendStatus !== "up") {
+        return Promise.resolve(
+          backendDownResult(context, {
+            error: "Backend unavailable.",
+            code: "network_error",
+          }),
+        );
+      }
+      return presetBundles.loadCategory(context, categoryId);
+    },
+    [staticContexts, backendStatus],
   );
+
+  const engineMismatch = useMemo(() => {
+    if (!staticEngine || !health?.engine) return false;
+    return (
+      staticEngine.version !== health.engine.version ||
+      staticEngine.dlcHash !== health.engine.dlcHash
+    );
+  }, [staticEngine, health]);
+
+  const backendAvailable = backendStatus === "up";
 
   const value = useMemo<BuilderStateValue>(
     () => ({
@@ -245,9 +642,10 @@ export function BuilderProvider({
       presetIndex,
       presetState,
       preset,
-      adept,
+      adept: doc ? adeptKnown : presetAdept,
       setPreset,
       setAdept,
+      startPreset,
       presetContext,
       loadPresetCategory,
       character,
@@ -259,6 +657,12 @@ export function BuilderProvider({
       settings,
       updateSettings,
       resetSettings,
+      backendStatus,
+      backendAvailable,
+      staticContexts,
+      engineMismatch,
+      health,
+      reportBackendFailure,
     }),
     [
       catalog,
@@ -266,7 +670,12 @@ export function BuilderProvider({
       presetIndex,
       presetState,
       preset,
-      adept,
+      doc,
+      adeptKnown,
+      presetAdept,
+      setPreset,
+      setAdept,
+      startPreset,
       presetContext,
       loadPresetCategory,
       character,
@@ -278,12 +687,28 @@ export function BuilderProvider({
       settings,
       updateSettings,
       resetSettings,
+      backendStatus,
+      backendAvailable,
+      staticContexts,
+      engineMismatch,
+      health,
+      reportBackendFailure,
     ],
   );
 
   return (
     <BuilderStateContext.Provider value={value}>
-      {children}
+      <AdeptControlProvider value={adeptControl}>
+        {children}
+        <ReplaceCharacterDialog
+          open={replace.open}
+          characterName={replace.characterName}
+          saving={replaceSaving}
+          onCancel={replace.cancel}
+          onSaveAndContinue={saveAndStartPresetChange}
+          onReplaceWithoutSaving={replace.confirm}
+        />
+      </AdeptControlProvider>
     </BuilderStateContext.Provider>
   );
 }

@@ -1,0 +1,74 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0
+    ],
+    "description": "Specialized bow techniques.",
+    "generic": false,
+    "id": "technique/archery-bow",
+    "name": "archery - bows",
+    "sourceKinds": [],
+    "talentIds": [
+      "T_BOW_MASTERY",
+      "T_PIERCING_ARROW",
+      "T_DUAL_ARROWS",
+      "T_VOLLEY_OF_ARROWS"
+    ],
+    "type": "technique"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Increases weapon damage by 66% and physical power by 30 when using bows.</p><p>Also, increases your reload rate by 2.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_BOW_MASTERY",
+      "image": "bow_mastery.png",
+      "mastery": 1.0,
+      "name": "Bow Mastery",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You fire an arrow that cuts right through anything, piercing multiple targets if possible with nigh infinite armor penetration, doing 150% damage.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_PIERCING_ARROW",
+      "image": "piercing_arrow.png",
+      "mastery": 1.0,
+      "name": "Piercing Arrow",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You fire two arrows at your target, hitting it and a nearby foe if possible, doing 190% damage</p><p>This talent does not use any stamina.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_DUAL_ARROWS",
+      "image": "dual_arrows.png",
+      "mastery": 1.0,
+      "name": "Dual Arrows",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You fire multiple arrows at an area of 3 radius, doing 130% damage with each arrow.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_VOLLEY_OF_ARROWS",
+      "image": "volley_of_arrows.png",
+      "mastery": 1.0,
+      "name": "Volley of Arrows",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

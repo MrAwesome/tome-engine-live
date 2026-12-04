@@ -8,6 +8,15 @@ import { makeDoc } from "./test-doc";
 
 const snapshot = snapshotJson as unknown as Snapshot;
 
+function snapshotWithDerived(
+  derived: Record<string, unknown>,
+): Snapshot {
+  return {
+    ...snapshot,
+    context: { ...snapshot.context, derived },
+  };
+}
+
 function renderSheet(
   doc: CharacterDoc,
   props: Partial<SheetTabProps> = {},
@@ -75,6 +84,91 @@ describe("SheetTab derived overrides", () => {
       screen.getByRole("button", { name: "Reset Physical power" }),
     );
     expect(onClearDerivedOverride).toHaveBeenCalledWith("physicalpower");
+  });
+});
+
+describe("SheetTab imported vault derived values", () => {
+  const vaultDoc = makeDoc({
+    vaultDerived: {
+      anchor: {
+        mindpower: 86,
+        damage_increase: { FIRE: 21 },
+        resists: { FIRE: 26 },
+      },
+      baseline: {
+        mindpower: 53,
+        damage_increase: { FIRE: 10 },
+        resists: { FIRE: 5 },
+      },
+    },
+  });
+
+  it("labels a vault anchor and resets it through the derived callback", () => {
+    const onClearDerivedOverride = vi.fn<(id: string) => void>();
+    renderSheet(vaultDoc, {
+      initialTab: "attack",
+      snapshot: snapshotWithDerived({
+        mindpower: 53,
+        damage_increase: { FIRE: 10 },
+      }),
+      onClearDerivedOverride,
+    });
+
+    expect(
+      screen.getByRole("spinbutton", { name: "Mind power" }),
+    ).toHaveValue(86);
+    expect(screen.getAllByText("From vault").length).toBeGreaterThan(0);
+
+    fireEvent.click(screen.getByRole("button", { name: "Reset Mind power" }));
+    expect(onClearDerivedOverride).toHaveBeenCalledWith("mindpower");
+  });
+
+  it("updates mindpower after a talent-level change", () => {
+    const view = renderSheet(vaultDoc, {
+      initialTab: "attack",
+      snapshot: snapshotWithDerived({ mindpower: 53 }),
+    });
+
+    expect(screen.getByRole("spinbutton", { name: "Mind power" })).toHaveValue(
+      86,
+    );
+
+    view.rerender(
+      <SheetTab
+        doc={vaultDoc}
+        snapshot={snapshotWithDerived({ mindpower: 57 })}
+        initialTab="attack"
+      />,
+    );
+
+    expect(screen.getByRole("spinbutton", { name: "Mind power" })).toHaveValue(
+      90,
+    );
+  });
+
+  it("renders nested vault maps with their delta", () => {
+    renderSheet(vaultDoc, {
+      initialTab: "attack",
+      snapshot: snapshotWithDerived({
+        mindpower: 53,
+        damage_increase: { FIRE: 13 },
+      }),
+    });
+
+    expect(screen.getByText("24%")).toBeInTheDocument();
+  });
+
+  it("renders unknown instead of zero when derived data is absent", () => {
+    renderSheet(makeDoc({ origin: "vault" }), {
+      initialTab: "attack",
+      snapshot: snapshotWithDerived({}),
+    });
+
+    const mindpower = screen.getByRole("spinbutton", { name: "Mind power" });
+    expect(mindpower).toBeDisabled();
+    expect(mindpower).toHaveAttribute("placeholder", "Unknown");
+    expect(screen.getAllByText("Unknown").length).toBeGreaterThan(0);
+    expect(screen.queryByText("0")).not.toBeInTheDocument();
   });
 });
 

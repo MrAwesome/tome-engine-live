@@ -1,0 +1,125 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Master the dream forge to create powerful armor and effects.",
+    "generic": true,
+    "id": "psionic/dream-forge",
+    "name": "Dream Forge",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_FORGE_SHIELD",
+      "T_FORGE_BELLOWS",
+      "T_FORGE_ARMOR",
+      "T_DREAMFORGE"
+    ],
+    "type": "psionic"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>When an attack would deal 15% or more of your effective total health, you forge the Dream Shield to protect yourself, reducing the damage of all attacks of that type by 25.05 for the next 2 turn(s).</p><p>You may block multiple damage types at one time, but the base damage threshold increases by 15% per damage type the shield is already blocking.</p><p>If you block all of an attack's damage, the attacker will be vulnerable to a deadly counterstrike (a normal melee or ranged attack will instead deal 200% damage) for one turn.</p><p>At talent level 5, the block effect will last two turns.</p><p>This damage reduction scales with your Mindpower.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_FORGE_SHIELD",
+      "image": "forge_shield.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>When an attack would deal 15% or more of your effective total health, you forge the Dream Shield to protect yourself, reducing the damage of all attacks of that type by 22.11 for the next 2 turn(s).</p><p>You may block multiple damage types at one time, but the base damage threshold increases by 15% per damage type the shield is already blocking.</p><p>If you block all of an attack's damage, the attacker will be vulnerable to a deadly counterstrike (a normal melee or ranged attack will instead deal 200% damage) for one turn.</p><p>At talent level 5, the block effect will last two turns.</p><p>This damage reduction scales with your Mindpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>When an attack would deal 15% or more of your effective total health, you forge the Dream Shield to protect yourself, reducing the damage of all attacks of that type by 25.05 for the next 2 turn(s).</p><p>You may block multiple damage types at one time, but the base damage threshold increases by 15% per damage type the shield is already blocking.</p><p>If you block all of an attack's damage, the attacker will be vulnerable to a deadly counterstrike (a normal melee or ranged attack will instead deal 200% damage) for one turn.</p><p>At talent level 5, the block effect will last two turns.</p><p>This damage reduction scales with your Mindpower.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Forge Shield",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Release the bellows of the forge upon your surroundings, inflicting 45.30 mind damage, 45.30 burning damage, and knocking back your enemies in a radius 7 cone.</p><p>Empty terrain may be changed (50% chance) for 5 turns into forge walls, which block movement and inflict 3.85 mind and 3.85 fire damage on nearby enemies.</p><p>The damage and knockback chance will scale with your Mindpower.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_FORGE_BELLOWS",
+      "image": "forge_bellows.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Release the bellows of the forge upon your surroundings, inflicting 39.98 mind damage, 39.98 burning damage, and knocking back your enemies in a radius 6 cone.</p><p>Empty terrain may be changed (50% chance) for 5 turns into forge walls, which block movement and inflict 3.39 mind and 3.39 fire damage on nearby enemies.</p><p>The damage and knockback chance will scale with your Mindpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Release the bellows of the forge upon your surroundings, inflicting 45.30 mind damage, 45.30 burning damage, and knocking back your enemies in a radius 7 cone.</p><p>Empty terrain may be changed (50% chance) for 5 turns into forge walls, which block movement and inflict 3.85 mind and 3.85 fire damage on nearby enemies.</p><p>The damage and knockback chance will scale with your Mindpower.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Forge Bellows",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Your Forge Shield talent now increases your Armour by 11, your Defense by 11, and gives you 7.75 psi when you're hit by a melee or ranged attack.</p><p>The bonuses will scale with your Mindpower.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_FORGE_ARMOR",
+      "image": "forge_armor.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Your Forge Shield talent now increases your Armour by 10, your Defense by 10, and gives you 6.84 psi when you're hit by a melee or ranged attack.</p><p>The bonuses will scale with your Mindpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Your Forge Shield talent now increases your Armour by 11, your Defense by 11, and gives you 7.75 psi when you're hit by a melee or ranged attack.</p><p>The bonuses will scale with your Mindpower.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Forge Armor",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>The pounding forge of thought in your mind is released upon your surroundings.  Each turn that you remain stationary, you'll strike the dreamforge, inflicting mind and burning damage on enemies around you.</p><p>The effect will build over five turns, until it reaches a maximum radius of 4, maximum mind damage of 13.00, and maximum burning damage of 13.00.</p><p>At this point you'll begin breaking the dreams of enemies who hear the forge, reducing their Mental Save by 20 and giving them a 19% chance of spell failure due to the tremendous echo in their minds for 4 turns.</p><p>Broken Dreams has a 34% chance to brainlock your enemies.</p><p>The damage and dream breaking effect will scale with your Mindpower.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_DREAMFORGE",
+      "image": "dreamforge.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>The pounding forge of thought in your mind is released upon your surroundings.  Each turn that you remain stationary, you'll strike the dreamforge, inflicting mind and burning damage on enemies around you.</p><p>The effect will build over five turns, until it reaches a maximum radius of 4, maximum mind damage of 11.50, and maximum burning damage of 11.50.</p><p>At this point you'll begin breaking the dreams of enemies who hear the forge, reducing their Mental Save by 18 and giving them a 17% chance of spell failure due to the tremendous echo in their minds for 4 turns.</p><p>Broken Dreams has a 30% chance to brainlock your enemies.</p><p>The damage and dream breaking effect will scale with your Mindpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>The pounding forge of thought in your mind is released upon your surroundings.  Each turn that you remain stationary, you'll strike the dreamforge, inflicting mind and burning damage on enemies around you.</p><p>The effect will build over five turns, until it reaches a maximum radius of 4, maximum mind damage of 13.00, and maximum burning damage of 13.00.</p><p>At this point you'll begin breaking the dreams of enemies who hear the forge, reducing their Mental Save by 20 and giving them a 19% chance of spell failure due to the tremendous echo in their minds for 4 turns.</p><p>Broken Dreams has a 34% chance to brainlock your enemies.</p><p>The damage and dream breaking effect will scale with your Mindpower.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Dreamforge",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

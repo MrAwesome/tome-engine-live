@@ -1,0 +1,126 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Doom to all your foes. Crush them.",
+    "generic": false,
+    "id": "spell/eradication",
+    "min_lev": 10,
+    "name": "eradication",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_BONEYARD",
+      "T_TO_THE_GRAVE",
+      "T_IMPENDING_DOOM",
+      "T_ETERNAL_NIGHT"
+    ],
+    "type": "spell"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Spawn a boneyard of radius 5 around you that lasts for 8 turns.</p><p>Any foes inside gain the brittle bones effect, reducing their physical resistance by 20% and making all cooldowns 40% longer.</p><p>When one of your minions stands in the boneyard they gain 79 more physical and spell power.</p><p>At level 5 when a minion dies inside the boneyard it has a 13% chance to resurrect instantly. This effect may only happen once per minion.</p><p></p>",
+      "effectiveLevel": 8.45,
+      "id": "T_BONEYARD",
+      "image": "boneyard.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Spawn a boneyard of radius 5 around you that lasts for 8 turns.</p><p>Any foes inside gain the brittle bones effect, reducing their physical resistance by 17% and making all cooldowns 35% longer.</p><p>When one of your minions stands in the boneyard they gain 66 more physical and spell power.</p><p>At level 5 when a minion dies inside the boneyard it has a 11% chance to resurrect instantly. This effect may only happen once per minion.</p><p></p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Spawn a boneyard of radius 5 around you that lasts for 8 turns.</p><p>Any foes inside gain the brittle bones effect, reducing their physical resistance by 20% and making all cooldowns 40% longer.</p><p>When one of your minions stands in the boneyard they gain 79 more physical and spell power.</p><p>At level 5 when a minion dies inside the boneyard it has a 13% chance to resurrect instantly. This effect may only happen once per minion.</p><p></p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Boneyard",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Teleport all foes in radius 12 to your boneyard, as close to its center as possible.</p><p>Up to 7 ghouls or skeletons are created around them by the boneyard, without any additional soul cost, but they only last 5 turns.</p><p></p>",
+      "effectiveLevel": 8.45,
+      "id": "T_TO_THE_GRAVE",
+      "image": "to_the_grave.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Teleport all foes in radius 10 to your boneyard, as close to its center as possible.</p><p>Up to 6 ghouls or skeletons are created around them by the boneyard, without any additional soul cost, but they only last 5 turns.</p><p></p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Teleport all foes in radius 12 to your boneyard, as close to its center as possible.</p><p>Up to 7 ghouls or skeletons are created around them by the boneyard, without any additional soul cost, but they only last 5 turns.</p><p></p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "To The Grave",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Your target's doom draws near. Its healing factor is reduced by 80%, and it will take 123% of its remaining life (or 1086.78, whichever is lower) over 10 turns as frostdusk damage.</p><p>This spell is so powerful that every 3 turns it tears a part of the target's soul, generating one soul for you.</p><p>The damage will increase with your Spellpower.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_IMPENDING_DOOM",
+      "image": "impending_doom.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Your target's doom draws near. Its healing factor is reduced by 80%, and it will take 120% of its remaining life (or 982.62, whichever is lower) over 10 turns as frostdusk damage.</p><p>This spell is so powerful that every 3 turns it tears a part of the target's soul, generating one soul for you.</p><p>The damage will increase with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Your target's doom draws near. Its healing factor is reduced by 80%, and it will take 123% of its remaining life (or 1086.78, whichever is lower) over 10 turns as frostdusk damage.</p><p>This spell is so powerful that every 3 turns it tears a part of the target's soul, generating one soul for you.</p><p>The damage will increase with your Spellpower.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Impending Doom",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Surround yourself with Frostdusk, increasing all your darkness and cold damage by 14.1%, and ignoring 52% of the darkness and cold resistance of your targets.</p><p>At the end of each turn if you are under 1 life you are healed for 9% of all damage you dealt.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_ETERNAL_NIGHT",
+      "image": "eternal_night.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Surround yourself with Frostdusk, increasing all your darkness and cold damage by 11.9%, and ignoring 49% of the darkness and cold resistance of your targets.</p><p>At the end of each turn if you are under 1 life you are healed for 7% of all damage you dealt.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Surround yourself with Frostdusk, increasing all your darkness and cold damage by 14.1%, and ignoring 52% of the darkness and cold resistance of your targets.</p><p>At the end of each turn if you are under 1 life you are healed for 9% of all damage you dealt.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Eternal Night",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

@@ -1,0 +1,126 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Alchemical control over lightning energies.",
+    "generic": false,
+    "id": "spell/energy-alchemy",
+    "min_lev": 10,
+    "name": "energy alchemy",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_LIGHTNING_INFUSION",
+      "T_DYNAMIC_RECHARGE",
+      "T_THUNDERCLAP",
+      "T_LIVING_LIGHTNING"
+    ],
+    "type": "spell"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>When you throw your alchemist bombs, you infuse them with lightning damage that can daze your foes.</p><p>In addition all lightning damage you do is increased by 30%.</p><p>You cannot have more than one alchemist infusion sustain active at once.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_LIGHTNING_INFUSION",
+      "image": "lightning_infusion.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>When you throw your alchemist bombs, you infuse them with lightning damage that can daze your foes.</p><p>In addition all lightning damage you do is increased by 25%.</p><p>You cannot have more than one alchemist infusion sustain active at once.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>When you throw your alchemist bombs, you infuse them with lightning damage that can daze your foes.</p><p>In addition all lightning damage you do is increased by 30%.</p><p>You cannot have more than one alchemist infusion sustain active at once.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Lightning Infusion",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>While Lightning Infusion is active, your bombs energize your golem.</p><p>All talents on cooldown on your golem have 75% chance to be reduced by 2.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_DYNAMIC_RECHARGE",
+      "image": "dynamic_recharge.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>While Lightning Infusion is active, your bombs energize your golem.</p><p>All talents on cooldown on your golem have 69% chance to be reduced by 1.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>While Lightning Infusion is active, your bombs energize your golem.</p><p>All talents on cooldown on your golem have 75% chance to be reduced by 2.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Dynamic Recharge",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>By crushing an alchemist gem you generate a thunderclap in a cone of radius 9 dealing 98.79 physical damage and 98.79 lightning damage.</p><p>All creatures caught inside are knocked back and disarmed for 7 turns.</p><p>The duration and damage will increase with your Spellpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_THUNDERCLAP",
+      "image": "thunderclap.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>By crushing an alchemist gem you generate a thunderclap in a cone of radius 8 dealing 87.32 physical damage and 87.32 lightning damage.</p><p>All creatures caught inside are knocked back and disarmed for 6 turns.</p><p>The duration and damage will increase with your Spellpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>By crushing an alchemist gem you generate a thunderclap in a cone of radius 9 dealing 98.79 physical damage and 98.79 lightning damage.</p><p>All creatures caught inside are knocked back and disarmed for 7 turns.</p><p>The duration and damage will increase with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Thunderclap",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Infuse your body with lightning energy, bolstering your movement speed by +18%.</p><p>Each turn, a foe within range 5 will be struck by lightning and be dealt 52.6 Lightning damage.</p><p>In addition, damage to your health will energize you.</p><p>At the start of each turn in which you have lost at least 220 life (20% of your maximum life) since your last turn, you will gain 89% of a turn.</p><p>The effects increase with your Spellpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_LIVING_LIGHTNING",
+      "image": "living_lightning.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Infuse your body with lightning energy, bolstering your movement speed by +15%.</p><p>Each turn, a foe within range 5 will be struck by lightning and be dealt 46.5 Lightning damage.</p><p>In addition, damage to your health will energize you.</p><p>At the start of each turn in which you have lost at least 220 life (20% of your maximum life) since your last turn, you will gain 84% of a turn.</p><p>The effects increase with your Spellpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Infuse your body with lightning energy, bolstering your movement speed by +18%.</p><p>Each turn, a foe within range 5 will be struck by lightning and be dealt 52.6 Lightning damage.</p><p>In addition, damage to your health will energize you.</p><p>At the start of each turn in which you have lost at least 220 life (20% of your maximum life) since your last turn, you will gain 89% of a turn.</p><p>The effects increase with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Living Lightning",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

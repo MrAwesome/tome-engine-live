@@ -1,0 +1,125 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Take on the aspects of aged and powerful dragons.",
+    "generic": false,
+    "id": "wild-gift/higher-draconic",
+    "name": "higher draconic abilities",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_PRISMATIC_SLASH",
+      "T_VENOMOUS_BREATH",
+      "T_WYRMIC_GUILE",
+      "T_CHROMATIC_FURY"
+    ],
+    "type": "wild-gift"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Unleash raw, chaotic elemental damage upon your enemy.</p><p>You strike your enemy for 211% weapon damage in one of blinding sand, disarming acid, freezing and slowing ice, dazing lightning or stunning flames, with equal odds.</p><p>Additionally, you will cause a burst that deals 201.15 of that damage to creatures in radius 4, regardless of if you hit with the blow.</p><p>Levels in Prismatic Slash increase your Physical and Mental attack speeds by 12%.</p><p></p><p>This talent will also attack with your shield, if you have one equipped.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_PRISMATIC_SLASH",
+      "image": "prismatic_slash.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Unleash raw, chaotic elemental damage upon your enemy.</p><p>You strike your enemy for 200% weapon damage in one of blinding sand, disarming acid, freezing and slowing ice, dazing lightning or stunning flames, with equal odds.</p><p>Additionally, you will cause a burst that deals 177.78 of that damage to creatures in radius 3, regardless of if you hit with the blow.</p><p>Levels in Prismatic Slash increase your Physical and Mental attack speeds by 10%.</p><p></p><p>This talent will also attack with your shield, if you have one equipped.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Unleash raw, chaotic elemental damage upon your enemy.</p><p>You strike your enemy for 211% weapon damage in one of blinding sand, disarming acid, freezing and slowing ice, dazing lightning or stunning flames, with equal odds.</p><p>Additionally, you will cause a burst that deals 201.15 of that damage to creatures in radius 4, regardless of if you hit with the blow.</p><p>Levels in Prismatic Slash increase your Physical and Mental attack speeds by 12%.</p><p></p><p>This talent will also attack with your shield, if you have one equipped.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Prismatic Slash",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You breathe crippling poison in a frontal cone of radius 10. Any target caught in the area will take 75.86 nature damage each turn for 6 turns.</p><p>The poison also gives enemies a 30% chance to fail actions more complicated than basic attacks and movement, while it is in effect.</p><p>The damage will increase with your Strength, and the critical chance is based on your Mental crit rate.</p><p>Each point in Venomous Breath also increases your nature resistance by 3%, and your nature damage by 4%.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_VENOMOUS_BREATH",
+      "image": "venomous_breath.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You breathe crippling poison in a frontal cone of radius 9. Any target caught in the area will take 68.28 nature damage each turn for 6 turns.</p><p>The poison also gives enemies a 28% chance to fail actions more complicated than basic attacks and movement, while it is in effect.</p><p>The damage will increase with your Strength, and the critical chance is based on your Mental crit rate.</p><p>Each point in Venomous Breath also increases your nature resistance by 3%, and your nature damage by 4%.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You breathe crippling poison in a frontal cone of radius 10. Any target caught in the area will take 75.86 nature damage each turn for 6 turns.</p><p>The poison also gives enemies a 30% chance to fail actions more complicated than basic attacks and movement, while it is in effect.</p><p>The damage will increase with your Strength, and the critical chance is based on your Mental crit rate.</p><p>Each point in Venomous Breath also increases your nature resistance by 3%, and your nature damage by 4%.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Venomous Breath",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You have mastered your draconic nature.</p><p>You gain 49% knockback resistance, and your blindness and stun resistances are increased by 25%.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_WYRMIC_GUILE",
+      "image": "wyrmic_guile.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You have mastered your draconic nature.</p><p>You gain 44% knockback resistance, and your blindness and stun resistances are increased by 21%.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You have mastered your draconic nature.</p><p>You gain 49% knockback resistance, and your blindness and stun resistances are increased by 25%.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Wyrmic Guile",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You have gained the full power of the various drakes throughout the world, and have become both resistant and attuned to physical, fire, cold, lightning, acid, nature, blight, and darkness damage.</p><p>Your resistance to these elements is increased by 3.0% and all damage you deal with them is increased by 20.0% with 30.0% resistance penetration.</p><p></p><p>Learning this talent will add a Willpower bonus to your breath talent damage with the same scaling as Strength, effectively doubling it when the stats are equal.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_CHROMATIC_FURY",
+      "image": "chromatic_fury.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You have gained the full power of the various drakes throughout the world, and have become both resistant and attuned to physical, fire, cold, lightning, acid, nature, blight, and darkness damage.</p><p>Your resistance to these elements is increased by 2.5% and all damage you deal with them is increased by 17.7% with 26.9% resistance penetration.</p><p></p><p>Learning this talent will add a Willpower bonus to your breath talent damage with the same scaling as Strength, effectively doubling it when the stats are equal.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You have gained the full power of the various drakes throughout the world, and have become both resistant and attuned to physical, fire, cold, lightning, acid, nature, blight, and darkness damage.</p><p>Your resistance to these elements is increased by 3.0% and all damage you deal with them is increased by 20.0% with 30.0% resistance penetration.</p><p></p><p>Learning this talent will add a Willpower bonus to your breath talent damage with the same scaling as Strength, effectively doubling it when the stats are equal.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Chromatic Fury",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

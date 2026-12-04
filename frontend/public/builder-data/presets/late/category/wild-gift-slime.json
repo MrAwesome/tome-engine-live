@@ -1,0 +1,125 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Through dedicated consumption of slime mold juice, you have gained an affinity with slime molds.",
+    "generic": false,
+    "id": "wild-gift/slime",
+    "name": "slime",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_SLIME_SPIT",
+      "T_POISONOUS_SPORES",
+      "T_ACIDIC_SKIN",
+      "T_SLIME_ROOTS"
+    ],
+    "type": "wild-gift"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Spit slime at your target doing 229.5 nature damage and slowing it down by 30% for 3 turns.</p><p>The slime can bounce from foe to foe, hitting up to a total of 5 target(s).</p><p>Additional targets must be within 6 tiles of each other and the slime loses 30.0% damage per bounce.</p><p>The damage will increase with your Mindpower</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_SLIME_SPIT",
+      "image": "slime_spit.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Spit slime at your target doing 202.9 nature damage and slowing it down by 30% for 3 turns.</p><p>The slime can bounce from foe to foe, hitting up to a total of 5 target(s).</p><p>Additional targets must be within 6 tiles of each other and the slime loses 34.3% damage per bounce.</p><p>The damage will increase with your Mindpower</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Spit slime at your target doing 229.5 nature damage and slowing it down by 30% for 3 turns.</p><p>The slime can bounce from foe to foe, hitting up to a total of 5 target(s).</p><p>Additional targets must be within 6 tiles of each other and the slime loses 30.0% damage per bounce.</p><p>The damage will increase with your Mindpower</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Slime Spit",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Releases poisonous spores at an area of radius 3, infecting the foes inside with a random poison doing 364.5 Nature damage over 10 turns.</p><p>This attack can crit and deals 30% additional critical damage.</p><p>The damage and critical bonus increase with your Mindpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_POISONOUS_SPORES",
+      "image": "poisonous_spores.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Releases poisonous spores at an area of radius 2, infecting the foes inside with a random poison doing 322.2 Nature damage over 10 turns.</p><p>This attack can crit and deals 27% additional critical damage.</p><p>The damage and critical bonus increase with your Mindpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Releases poisonous spores at an area of radius 3, infecting the foes inside with a random poison doing 364.5 Nature damage over 10 turns.</p><p>This attack can crit and deals 30% additional critical damage.</p><p>The damage and critical bonus increase with your Mindpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Poisonous Spores",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Your skin drips with acid, damaging all that hit you for 38.9 disarming acid damage.</p><p>The damage increases with your Mindpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_ACIDIC_SKIN",
+      "image": "acidic_skin.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Your skin drips with acid, damaging all that hit you for 34.4 disarming acid damage.</p><p>The damage increases with your Mindpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Your skin drips with acid, damaging all that hit you for 38.9 disarming acid damage.</p><p>The damage increases with your Mindpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Acidic Skin",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You extend slimy roots into the ground, follow them, and re-appear somewhere else in a range of 7 with error margin of 1.</p><p>Doing so changes your internal structure slightly, taking 2 random talent(s) off cooldown.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_SLIME_ROOTS",
+      "image": "slime_roots.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You extend slimy roots into the ground, follow them, and re-appear somewhere else in a range of 6 with error margin of 1.</p><p>Doing so changes your internal structure slightly, taking 2 random talent(s) off cooldown.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You extend slimy roots into the ground, follow them, and re-appear somewhere else in a range of 7 with error margin of 1.</p><p>Doing so changes your internal structure slightly, taking 2 random talent(s) off cooldown.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Slime Roots",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

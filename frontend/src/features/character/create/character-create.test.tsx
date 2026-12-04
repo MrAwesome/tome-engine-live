@@ -281,7 +281,7 @@ describe("CharacterCreate", () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole("radio", { name: "Preset template" }));
+    fireEvent.click(screen.getByRole("radio", { name: "Preset" }));
     fireEvent.click(screen.getByRole("radio", { name: "Late Game" }));
     fireEvent.click(screen.getByLabelText("Adept preset"));
     fireEvent.click(screen.getByRole("button", { name: "Materialise preset" }));

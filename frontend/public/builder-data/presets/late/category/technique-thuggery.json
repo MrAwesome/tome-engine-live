@@ -1,0 +1,125 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Whatever wins the day, wins the day.",
+    "generic": true,
+    "id": "technique/thuggery",
+    "name": "thuggery",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_SKULLCRACKER",
+      "T_RIOT-BORN",
+      "T_VICIOUS_STRIKES",
+      "T_TOTAL_THUGGERY"
+    ],
+    "type": "technique"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>You smack your forehead against your enemy's head (or whatever sensitive part you can find), causing 66.2 Physical damage.</p><p>If the attack hits, the target is confused (44% effect) for 6 turns.</p><p>Damage done increases with the quality of your headgear, your Strength, and your physical damage bonuses.</p><p>Confusion power increases with your Dexterity, and chance increases with Accuracy.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_SKULLCRACKER",
+      "image": "skullcracker.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You smack your forehead against your enemy's head (or whatever sensitive part you can find), causing 62.8 Physical damage.</p><p>If the attack hits, the target is confused (44% effect) for 6 turns.</p><p>Damage done increases with the quality of your headgear, your Strength, and your physical damage bonuses.</p><p>Confusion power increases with your Dexterity, and chance increases with Accuracy.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You smack your forehead against your enemy's head (or whatever sensitive part you can find), causing 66.2 Physical damage.</p><p>If the attack hits, the target is confused (44% effect) for 6 turns.</p><p>Damage done increases with the quality of your headgear, your Strength, and your physical damage bonuses.</p><p>Confusion power increases with your Dexterity, and chance increases with Accuracy.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Skullcracker",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Your attunement to violence has given you 49% resistance to stuns and confusion arising in battle.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_RIOT-BORN",
+      "image": "riot_born.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Your attunement to violence has given you 44% resistance to stuns and confusion arising in battle.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Your attunement to violence has given you 49% resistance to stuns and confusion arising in battle.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Riot-born",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You know how to hit the right places, gaining +29% critical damage modifier and 23 armour penetration.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_VICIOUS_STRIKES",
+      "image": "vicious_strikes.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You know how to hit the right places, gaining +24% critical damage modifier and 20 armour penetration.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You know how to hit the right places, gaining +29% critical damage modifier and 23 armour penetration.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Vicious Strikes",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You go all out, trying to burn down your foes as fast as possible.</p><p>You gain +22% attack speed, +26% critical chance and +38% physical resistance penetration, but this talent drains 6 stamina each turn.</p><p>This effect is disabled automatically on rest or run.</p><p></p>",
+      "effectiveLevel": 6.5,
+      "id": "T_TOTAL_THUGGERY",
+      "image": "total_thuggery.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You go all out, trying to burn down your foes as fast as possible.</p><p>You gain +20% attack speed, +23% critical chance and +35% physical resistance penetration, but this talent drains 6 stamina each turn.</p><p>This effect is disabled automatically on rest or run.</p><p></p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You go all out, trying to burn down your foes as fast as possible.</p><p>You gain +22% attack speed, +26% critical chance and +38% physical resistance penetration, but this talent drains 6 stamina each turn.</p><p>This effect is disabled automatically on rest or run.</p><p></p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Total Thuggery",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

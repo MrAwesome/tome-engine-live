@@ -1,0 +1,85 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0
+    ],
+    "description": "Psionic talents of the various horrors of the world.",
+    "generic": false,
+    "id": "psionic/horror",
+    "name": "horror techniques",
+    "sourceKinds": [],
+    "talentIds": [
+      "T_KNIFE_STORM",
+      "T_PSIONIC_PULL",
+      "T_RAZOR_KNIFE",
+      "T_RAZOR_SAW",
+      "T_SAW_STORM"
+    ],
+    "type": "psionic"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Summon a storm of swirling blades to slice your foes, inflicting 57 physical damage and bleeding to anyone who approaches for 8 turns.</p><p>The damage and duration will increase with your Mindpower.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_KNIFE_STORM",
+      "image": "knife_storm.png",
+      "mastery": 1.0,
+      "name": "Knife Storm",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Pull all foes toward you in radius 5 while dealing 90 physical damage.</p><p>The damage will increase with your mindpower.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_PSIONIC_PULL",
+      "image": "psionic_pull.png",
+      "mastery": 1.0,
+      "name": "Psionic Pull",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Launches a knife with intense power doing 153.73 physical damage to all targets in line.</p><p>The damage will increase with Mindpower</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_RAZOR_KNIFE",
+      "image": "razor_knife.png",
+      "mastery": 1.0,
+      "name": "Razor Knife",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Launches a sawblade with intense power doing 269.75 physical damage to all targets in line.</p><p>The damage will increase with Mindpower</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_RAZOR_SAW",
+      "image": "to_the_arms.png",
+      "mastery": 1.0,
+      "name": "Razor Saw",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Summon a storm of swirling sawblades to slice your foes, inflicting 92 physical damage and bleeding to anyone who approaches for 8 turns.</p><p>The damage and duration will increase with your Mindpower.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_SAW_STORM",
+      "image": "sawfield.png",
+      "mastery": 1.0,
+      "name": "Saw Storm",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

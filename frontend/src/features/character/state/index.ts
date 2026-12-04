@@ -3,3 +3,4 @@
 export * from "./doc";
 export * from "./ops";
 export * from "./store";
+export * from "./vault-derived";

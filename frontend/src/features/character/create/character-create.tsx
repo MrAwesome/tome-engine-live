@@ -189,8 +189,8 @@ export function CharacterCreate({
           Create a character
         </h2>
         <p className="character-create__lead">
-          Start from a random legal combination, adjust it, or materialise a
-          preset template.
+          Start from a random legal combination, adjust it, or start from a
+          preset.
         </p>
       </header>
 
@@ -215,7 +215,7 @@ export function CharacterCreate({
               checked={form.mode === "preset"}
               onChange={() => update((current) => setMode(current, "preset"))}
             />
-            <span>Preset template</span>
+            <span>Preset</span>
           </label>
         </div>
       </fieldset>

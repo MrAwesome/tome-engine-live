@@ -1,0 +1,125 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "You channel ooze through your psiblades.",
+    "generic": false,
+    "id": "wild-gift/oozing-blades",
+    "name": "oozing blades",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_OOZEBEAM",
+      "T_NATURAL_ACID",
+      "T_MIND_PARASITE",
+      "T_UNSTOPPABLE_NATURE"
+    ],
+    "type": "wild-gift"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Channel slime through your psiblades, extending their reach to create a beam doing 256.0 Slime damage.</p><p>The damage increases with your Mindpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_OOZEBEAM",
+      "image": "oozebeam.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Channel slime through your psiblades, extending their reach to create a beam doing 226.3 Slime damage.</p><p>The damage increases with your Mindpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Channel slime through your psiblades, extending their reach to create a beam doing 256.0 Slime damage.</p><p>The damage increases with your Mindpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Oozebeam",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You gain 30% Nature resistance.</p><p>When you deal Acid damage to a creature, you gain a 8.1% bonus to Nature damage for 5 turns. </p><p>This damage bonus will improve up to 4 times (no more than once each turn) with later Acid damage you do, up to a maximum of 18.2%.</p><p>The resistance and damage increase improve with your Mindpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_NATURAL_ACID",
+      "image": "natural_acid.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You gain 27% Nature resistance.</p><p>When you deal Acid damage to a creature, you gain a 6.7% bonus to Nature damage for 5 turns. </p><p>This damage bonus will improve up to 4 times (no more than once each turn) with later Acid damage you do, up to a maximum of 15.0%.</p><p>The resistance and damage increase improve with your Mindpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You gain 30% Nature resistance.</p><p>When you deal Acid damage to a creature, you gain a 8.1% bonus to Nature damage for 5 turns. </p><p>This damage bonus will improve up to 4 times (no more than once each turn) with later Acid damage you do, up to a maximum of 18.2%.</p><p>The resistance and damage increase improve with your Mindpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Natural Acid",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You use your psiblades to fire a small worm at a foe.</p><p>When it hits, it will burrow into the target's brain and stay there for 6 turns, interfering with its ability to use talents.</p><p>Each time a talent is used there is 85% chance that 4 talent(s) are placed on a 7 turn(s) cooldown.</p><p>The chance will increase with your Mindpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_MIND_PARASITE",
+      "image": "mind_parasite.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You use your psiblades to fire a small worm at a foe.</p><p>When it hits, it will burrow into the target's brain and stay there for 6 turns, interfering with its ability to use talents.</p><p>Each time a talent is used there is 82% chance that 3 talent(s) are placed on a 6 turn(s) cooldown.</p><p>The chance will increase with your Mindpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You use your psiblades to fire a small worm at a foe.</p><p>When it hits, it will burrow into the target's brain and stay there for 6 turns, interfering with its ability to use talents.</p><p>Each time a talent is used there is 85% chance that 4 talent(s) are placed on a 7 turn(s) cooldown.</p><p>The chance will increase with your Mindpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Mind Parasite",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Surround yourself with natural forces, ignoring 49% nature resistance of your targets.</p><p>In addition, any time you deal damage with a wild gift there is a 54% chance that one of your mucus oozes will spit at the target as a free action.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_UNSTOPPABLE_NATURE",
+      "image": "unstoppable_nature.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Surround yourself with natural forces, ignoring 44% nature resistance of your targets.</p><p>In addition, any time you deal damage with a wild gift there is a 50% chance that one of your mucus oozes will spit at the target as a free action.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Surround yourself with natural forces, ignoring 49% nature resistance of your targets.</p><p>In addition, any time you deal damage with a wild gift there is a 54% chance that one of your mucus oozes will spit at the target as a free action.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Unstoppable Nature",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

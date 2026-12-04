@@ -17,6 +17,10 @@ import vault  # noqa: E402
 
 FIXTURES_DIR = BACKEND_DIR / "fixtures"
 VAULT_EXAMPLE_PATH = FIXTURES_DIR / "vault-example.json"
+VAULT_SHEET_FIXTURES = FIXTURES_DIR / "vault"
+WINNER_EN_PATH = VAULT_SHEET_FIXTURES / "winner-en-oozemancer.html"
+WINNER_JP_PATH = VAULT_SHEET_FIXTURES / "winner-jp-shadowblade.html"
+WINNER_RU_PATH = VAULT_SHEET_FIXTURES / "winner-ru-bulwark.html"
 VAULT_EXAMPLE_URL = (
     "https://te4.org/characters/369201/tome/"
     "557d72bc-495b-40d3-99df-549c70d55a15"
@@ -619,6 +623,158 @@ class VaultParserTests(unittest.TestCase):
     def test_non_sheet_page_is_rejected(self):
         with self.assertRaises(vault.VaultError):
             vault.parse_vault_html("<html><body>not a character</body></html>")
+
+
+class VaultLocalizedSheetTests(unittest.TestCase):
+    """Real winner sheets that exposed the missing localised damage labels.
+
+    te4.org stores the charsheet in the uploading player's game locale.  The
+    table headings stay English, but damage names are localised.  A missing
+    alias used to drop the row and let the renderer fall back to the ``all``
+    value for every elemental type.
+    """
+
+    def parse_fixture(self, path: Path) -> vault.VaultSheet:
+        return vault.parse_vault_html(path.read_text(encoding="utf-8"))
+
+    def test_english_winner_reads_the_vault_mindpower_and_maps(self):
+        sheet = self.parse_fixture(WINNER_EN_PATH)
+        self.assertEqual(sheet.derived["mindpower"], 86)
+        self.assertEqual(
+            sheet.derived["damage_increase"],
+            {
+                "ACID": 67,
+                "PHYSICAL": 25,
+                "COLD": 25,
+                "all": 13,
+                "LIGHTNING": 25,
+                "LIGHT": 25,
+                "TEMPORAL": 19,
+                "FIRE": 25,
+                "NATURE": 88,
+            },
+        )
+        self.assertEqual(
+            sheet.derived["resists"],
+            {
+                "ACID": 70,
+                "BLIGHT": 70,
+                "ARCANE": 70,
+                "COLD": 57,
+                "all": 43,
+                "PHYSICAL": 54,
+                "LIGHTNING": 70,
+                "LIGHT": 53,
+                "TEMPORAL": 56,
+                "MIND": 51,
+                "DARKNESS": 51,
+                "FIRE": 57,
+                "NATURE": 70,
+            },
+        )
+
+    def test_japanese_winner_maps_every_damage_and_resist_row(self):
+        sheet = self.parse_fixture(WINNER_JP_PATH)
+        self.assertEqual(sheet.derived["mindpower"], 53)
+        self.assertEqual(
+            sheet.derived["damage_increase"],
+            {
+                "MIND": 16,
+                "DARKNESS": 114,
+                "all": 7,
+                "BLIGHT": 43,
+                "LIGHTNING": 22,
+                "TEMPORAL": 32,
+                "FIRE": 19,
+                "ACID": 46,
+                "LIGHT": 32,
+                "ARCANE": 77,
+                "NATURE": 47,
+            },
+        )
+        self.assertEqual(
+            sheet.derived["resists"],
+            {
+                "COLD": 66,
+                "DARKNESS": 48,
+                "all": 34,
+                "PHYSICAL": 41,
+                "LIGHTNING": 52,
+                "TEMPORAL": 50,
+                "FIRE": 47,
+                "ACID": 42,
+                "LIGHT": 48,
+                "ARCANE": 62,
+                "NATURE": 44,
+            },
+        )
+        self.assertFalse(
+            any("unknown damage type" in warning for warning in sheet.warnings)
+        )
+
+    def test_russian_winner_maps_every_damage_resist_and_pen_row(self):
+        sheet = self.parse_fixture(WINNER_RU_PATH)
+        self.assertEqual(sheet.derived["mindpower"], 57)
+        self.assertEqual(
+            sheet.derived["damage_increase"],
+            {
+                "DARKNESS": 21,
+                "BLIGHT": 23,
+                "ACID": 21,
+                "PHYSICAL": 55,
+                "NATURE": 55,
+                "all": 15,
+            },
+        )
+        self.assertEqual(
+            sheet.derived["resists"],
+            {
+                "DARKNESS": 65,
+                "FIRE": 40,
+                "BLIGHT": 70,
+                "LIGHTNING": 40,
+                "MIND": 47,
+                "COLD": 40,
+                "LIGHT": 50,
+                "TEMPORAL": 40,
+                "ACID": 61,
+                "NATURE": 57,
+                "all": 29,
+                "ARCANE": 36,
+                "PHYSICAL": 59,
+            },
+        )
+        self.assertEqual(
+            sheet.derived["resist_pen"],
+            {
+                "DARKNESS": 5,
+                "PHYSICAL": 10,
+                "LIGHTNING": 25,
+                "NATURE": 20,
+                "MIND": 20,
+                "all": 0,
+            },
+        )
+        self.assertFalse(
+            any("unknown damage type" in warning for warning in sheet.warnings)
+        )
+
+    def test_korean_fire_label_maps_in_both_tables(self):
+        sheet = vault.parse_vault_html(
+            """
+            <div class="charsheet"><h4>Offense: Damage Bonus</h4><table>
+            <tr><td>화염</td><td>+12%</td></tr>
+            </table></div>
+            <div class="charsheet"><h4>Defense: Resistances</h4><table>
+            <tr><td>화염</td><td>+ 44%( 70%)</td></tr>
+            </table></div>
+            """
+        )
+        self.assertEqual(sheet.derived["damage_increase"], {"FIRE": 12})
+        self.assertEqual(sheet.derived["resists"], {"FIRE": 44})
+        self.assertFalse(
+            any("unknown damage type" in warning for warning in sheet.warnings)
+        )
 
 
 class VaultResponseTests(unittest.TestCase):

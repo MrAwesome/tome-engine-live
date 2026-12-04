@@ -49,6 +49,21 @@ describe("vaultToCharacterDoc", () => {
       imported_at: NOW,
     });
     expect(doc.ops).toEqual([]);
+    expect(doc.vaultDerived?.anchor).toMatchObject({
+      mindpower: 41,
+      damage_increase: { FIRE: 21, all: 4 },
+      resists: { FIRE: 26, all: 3 },
+    });
+    expect(doc.vaultDerived?.baseline).toBeNull();
+  });
+
+  it("leaves no anchor when the vault has no derived values", () => {
+    const doc = vaultToCharacterDoc(
+      { ...vault, derived: {} },
+      { id: "vault-doc", now: NOW },
+    );
+
+    expect(doc.vaultDerived).toBeUndefined();
   });
 
   it("resolves display-name categories when the caller supplies a catalog map", () => {

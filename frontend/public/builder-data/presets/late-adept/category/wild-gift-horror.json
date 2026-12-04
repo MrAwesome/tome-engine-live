@@ -1,0 +1,85 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0
+    ],
+    "description": "Psionic talents of the various horrors of the world.",
+    "generic": false,
+    "id": "wild-gift/horror",
+    "name": "horror techniques",
+    "sourceKinds": [],
+    "talentIds": [
+      "T_DRENCH",
+      "T_OOZE_ROOTS",
+      "T_OOZE_SPIT",
+      "T_SLIME_WAVE",
+      "T_TENTACLE_GRAB"
+    ],
+    "type": "wild-gift"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Blast a wave of water all around you with a radius of 7, making all creatures Wet for 10 turns.</p><p>The damage will increase with your Spellpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_DRENCH",
+      "image": "drench.png",
+      "mastery": 1.0,
+      "name": "Drench",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You extend slimy roots into the ground, follow them, and re-appear somewhere else in a range of 11 with error margin of 1.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_OOZE_ROOTS",
+      "image": "ooze_roots.png",
+      "mastery": 1.0,
+      "name": "Slime Roots",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Spit slime at your target doing 195.24 nature damage and slowing it down by 30% for 3 turns.</p><p>The damage will increase with the Dexterity stat</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_OOZE_SPIT",
+      "image": "slime_spit.png",
+      "mastery": 1.0,
+      "name": "Ooze Spit",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>A wall of slime oozes out from the caster with radius 1, increasing once every two turns to a maximum eventual radius of 7, doing 69.30 slime damage for 13 turns.</p><p>The damage and duration will increase with your Mindpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_SLIME_WAVE",
+      "image": "slime_wave.png",
+      "mastery": 1.0,
+      "name": "Slime Wave",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Grab a target and drag it to your side, holding it in place and silencing non-undead and creatures that need to breathe for 5 turns.</p><p>The grab will also deal 53.36 slime damage per turn.</p><p>The damage will increase with your Mindpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_TENTACLE_GRAB",
+      "image": "tentacle_grab.png",
+      "mastery": 1.0,
+      "name": "Tentacle Grab",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

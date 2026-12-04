@@ -1,0 +1,85 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0
+    ],
+    "description": "Wild gifts of the various objects of the world.",
+    "generic": false,
+    "id": "wild-gift/objects",
+    "name": "object techniques",
+    "sourceKinds": [],
+    "talentIds": [
+      "T_ATTUNE_MINDSTAR",
+      "T_BATTLE_TRANCE",
+      "T_BLOOM_HEAL",
+      "T_DESTROY_MAGIC",
+      "T_OVERGROWTH"
+    ],
+    "type": "wild-gift"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Alter the flow of energies of your equiped mindstars, changing their damage type between nature and mind.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_ATTUNE_MINDSTAR",
+      "image": "attune_mindstar.png",
+      "mastery": 1.0,
+      "name": "Attune Mindstar",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You enter into a fighting trance, gaining 15% resist all, losing 15 mindpower, but gaining 20 mental save. However, each turn after the fifth that this talent is active, there is a chance that you will be overcome and become confused.</p><p>This does not take a turn to use.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_BATTLE_TRANCE",
+      "image": "clarity.png",
+      "mastery": 1.0,
+      "name": "Battle Trance",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Call upon the power of nature to regenerate your body for 57 life every turn for 6 turns.</p><p>The life healed will increase with the Willpower stat.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_BLOOM_HEAL",
+      "image": "regeneration.png",
+      "mastery": 1.0,
+      "name": "Bloom Heal",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>The target has a 8% chance (stacking to a maximum of 65%) to fail to cast any spell.  At level 2 magical effects may be disrupted, at level 3 magical sustains may be disrupted, and at level 5 magical constructs and undead may be stunned.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_DESTROY_MAGIC",
+      "image": "mana_clash.png",
+      "mastery": 1.0,
+      "name": "Destroy Magic",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Instantly grow a moss circle of radius 4 at target area.</p><p>Each turn the moss deals 26.54 nature damage to each foe within its radius.</p><p>This moss is very thick and sticky causing all foes passing through it have their movement speed reduced by 56% and have a 42% chance to be pinned to the ground for 4 turns.</p><p>The moss lasts 8 turns.</p><p>Moss talents are instant but place all other moss talents on cooldown for 3 turns.</p><p>The damage will increase with your Mindpower.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_OVERGROWTH",
+      "image": "overgrowth.png",
+      "mastery": 1.0,
+      "name": "Overgrowth",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

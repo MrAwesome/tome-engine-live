@@ -177,9 +177,9 @@ export function talentProtection(
 export function protectionMessage(protection: TalentProtection): string | null {
   switch (protection) {
     case "protected":
-      return "The last point is protected: this talent is granted by a class or race category.";
+      return "Protected: granted by your class or race.";
     case "warning":
-      return "This talent normally cannot be unlearned below 1 in game; removing its last point is a builder-only change.";
+      return "Normally can't be unlearned below level 1.";
     default:
       return null;
   }

@@ -1,0 +1,126 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Channel the essence of entropy to reduce your foes to dust.",
+    "generic": false,
+    "id": "demented/oblivion",
+    "min_lev": 10,
+    "name": "oblivion",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_NIHIL",
+      "T_UNRAVEL_EXISTENCE",
+      "T_ERASE",
+      "T_ALL_IS_DUST"
+    ],
+    "type": "demented"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Your entropy bleeds into the world around you. On having entropic backlash applied or increased to you, 4 random enemies you can see within radius 10 will be shrouded in entropic forces for 8 turns. This increases the duration of new negative effects and reduces the duration of new beneficial effects applied to the target by 42%.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_NIHIL",
+      "image": "nihil.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Your entropy bleeds into the world around you. On having entropic backlash applied or increased to you, 3 random enemies you can see within radius 10 will be shrouded in entropic forces for 8 turns. This increases the duration of new negative effects and reduces the duration of new beneficial effects applied to the target by 40%.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Your entropy bleeds into the world around you. On having entropic backlash applied or increased to you, 4 random enemies you can see within radius 10 will be shrouded in entropic forces for 8 turns. This increases the duration of new negative effects and reduces the duration of new beneficial effects applied to the target by 42%.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Nihil",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Your Nihil unravels the existence of the target, tearing them apart with entropy.</p><p>If 6 negative magical effects are applied before Nihil expires a Herald of Oblivion will be summoned to assist you for 8 turns.</p><p>Currently existing debuffs, Spellshocked, and Seen by Arcane Eye will not count towards this total.  Refreshing the same debuff is counted.</p><p>The Herald will have a bonus to all attributes equal to your Magic.  Many other stats will scale with level.</p><p>Your increased damage, damage penetration, critical strike chance, and critical strike multiplier stats will all be inherited.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_UNRAVEL_EXISTENCE",
+      "image": "unravel_existence.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Your Nihil unravels the existence of the target, tearing them apart with entropy.</p><p>If 6 negative magical effects are applied before Nihil expires a Herald of Oblivion will be summoned to assist you for 8 turns.</p><p>Currently existing debuffs, Spellshocked, and Seen by Arcane Eye will not count towards this total.  Refreshing the same debuff is counted.</p><p>The Herald will have a bonus to all attributes equal to your Magic.  Many other stats will scale with level.</p><p>Your increased damage, damage penetration, critical strike chance, and critical strike multiplier stats will all be inherited.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Your Nihil unravels the existence of the target, tearing them apart with entropy.</p><p>If 6 negative magical effects are applied before Nihil expires a Herald of Oblivion will be summoned to assist you for 8 turns.</p><p>Currently existing debuffs, Spellshocked, and Seen by Arcane Eye will not count towards this total.  Refreshing the same debuff is counted.</p><p>The Herald will have a bonus to all attributes equal to your Magic.  Many other stats will scale with level.</p><p>Your increased damage, damage penetration, critical strike chance, and critical strike multiplier stats will all be inherited.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Unravel Existence",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Those affected by your Nihil find themselves increasingly removed from reality, reducing all damage they deal by 4% and causing them to take 15.07 temporal damage each turn for each negative magical effect they have.</p><p>The damage will scale with your Spellpower.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_ERASE",
+      "image": "erase.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Those affected by your Nihil find themselves increasingly removed from reality, reducing all damage they deal by 3% and causing them to take 13.30 temporal damage each turn for each negative magical effect they have.</p><p>The damage will scale with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Those affected by your Nihil find themselves increasingly removed from reality, reducing all damage they deal by 4% and causing them to take 15.07 temporal damage each turn for each negative magical effect they have.</p><p>The damage will scale with your Spellpower.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Erase",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Summon a radius 4 storm of all-consuming oblivion at the targeted location for 10 turns, reducing those within to nothing. Targets within will take 15.07 darkness damage and 15.07 temporal damage each turn.  Walls and other terrain within the storm will be disintegrated.</p><p>Each time the storm deals damage enemies will have any detrimental magical effect with less than 3 duration set to 3 duration, and all enemy projectiles will be destroyed.</p><p>The damage will scale with your Spellpower.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_ALL_IS_DUST",
+      "image": "all_is_dust.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Summon a radius 4 storm of all-consuming oblivion at the targeted location for 10 turns, reducing those within to nothing. Targets within will take 13.30 darkness damage and 13.30 temporal damage each turn.  Walls and other terrain within the storm will be disintegrated.</p><p>Each time the storm deals damage enemies will have any detrimental magical effect with less than 3 duration set to 3 duration, and all enemy projectiles will be destroyed.</p><p>The damage will scale with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Summon a radius 4 storm of all-consuming oblivion at the targeted location for 10 turns, reducing those within to nothing. Targets within will take 15.07 darkness damage and 15.07 temporal damage each turn.  Walls and other terrain within the storm will be disintegrated.</p><p>Each time the storm deals damage enemies will have any detrimental magical effect with less than 3 duration set to 3 duration, and all enemy projectiles will be destroyed.</p><p>The damage will scale with your Spellpower.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "All is Dust",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

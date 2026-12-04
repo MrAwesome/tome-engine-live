@@ -1,6 +1,8 @@
 # Builder contract
 
-Status: frozen after T0.1 (2026-11-29).
+Status: frozen after T0.1 (2026-11-29); Wave 6A additions are backward
+compatible (2026-12-03); Wave 6B.1 adds interface copy, a derived identity
+view, and interaction rules without changing stored shapes (2026-12-03).
 
 This is the authoritative interface between the builder frontend, the Python
 API, the Lua snapshot worker, and the generated fixtures. It exists so a
@@ -22,6 +24,7 @@ subagent can work from one short section instead of reading the whole plan.
 ```ts
 type Campaign = "Maj'Eyal" | "Orcs";
 type PresetId = "early" | "mid" | "late";
+type PresetContext = PresetId | `${PresetId}-adept`;
 type Stat = "str" | "dex" | "mag" | "wil" | "cun" | "con" | "lck";
 type SourceKind =
   | "class" | "race" | "optional-escort" | "optional-quest"
@@ -40,6 +43,26 @@ interface EngineIdentity {
 
 `engineKey` is `` `${version}:${dlcHash}` ``. Immutable catalog/preset URLs
 carry it as `?v=<engineKey>`.
+
+## Interface copy
+
+User-visible text describes the action, never the implementation. If a
+sentence needs an internal term, rewrite it around what the user can do.
+
+| Internal term | User-facing phrase |
+| --- | --- |
+| materialise (a preset) | “Start from this preset”; “starts a character” |
+| preset template | “preset” |
+| cached bundle / cached preset bundle | “preset values”; usually just “preset” |
+| non-canonical (mastery, exact effective TL) | “custom mastery”; “set exact mastery”; “set exact level” |
+| contract (as in “the contract does not define…”) | “the builder does not support…”; or omit the sentence |
+| schema | “character file version” (only in a load/save error); usually omit |
+| override key | “manual value”; “custom value” |
+| composite (damage) | “combined”; “total” |
+
+Do not show field names, fixture names, stable error codes, or route internals
+in interface copy. Exact values are labelled “Set exact mastery” and “Set exact
+level” (or “custom”); never say “canonical” or “non-canonical”.
 
 ## CharacterDoc
 
@@ -99,6 +122,11 @@ interface CharacterDoc {
     addons: string[];
     imported_at: string;
   };
+  /** W6B.5b: imported vault display values plus the import-time snapshot. */
+  vaultDerived?: {
+    anchor: Record<string, unknown>;
+    baseline: Record<string, unknown> | null;
+  };
   meta: {
     createdAt: string;
     updatedAt: string;
@@ -118,7 +146,51 @@ Rules:
   `learn_talent`/`unlearn_talent` for `T_ADEPT`.
 - `pools.mode = "manual"` replaces displayed remaining values only.
 - `overrides` never pretend to be engine state.
+- `vaultDerived` is optional import metadata: `anchor` holds the vault's final
+  displayed derived values and `baseline` the engine snapshot captured at
+  import. Display uses `anchor + (current snapshot - baseline)`; the field is
+  persisted local metadata, not sent as an op, and clearing an anchor field
+  reveals the computed value.
 - Names may duplicate; `id` is the key.
+
+## Character identity view
+
+This is a derived display shape, not a new stored field. It does not change
+`CharacterDoc`, preset JSON, endpoint payloads, or fixtures.
+
+```ts
+type CharacterSource = "created" | "imported" | "saved" | "preset";
+
+interface CharacterIdentityView {
+  source: CharacterSource;
+  id: string | null;          // null only for an un-started preset
+  name: string;               // fallback applied
+  level: number;
+  identityLine: string;       // "Level 50 · Cornac Adventurer"
+  icon: { src: string; alt: string };
+}
+```
+
+- `source = "preset"` only while no `CharacterDoc` exists. Once a character
+  exists, map `CharacterDoc.origin`: `new` → `created`, `vault` → `imported`,
+  `saved` → `saved`, `preset` → `created`. Origin records provenance; the header
+  shows a character, not a preset.
+- Preset values: name `<Early|Mid|Late> preset`, level 10/25/50, identity line
+  `Level <n> · Cornac Adventurer` until started, and a tier monogram tile
+  (`E`/`M`/`L`) because no preset art ships yet; do not borrow a class icon for
+  a preset. Adept is shown separately, not appended to the name.
+- Name fallback order: trimmed `CharacterDoc.name`, then `vault.raw_label` for
+  imported characters, then `Unnamed character`. Never fabricate a race, class,
+  or name.
+- `identityLine` is `Level <level> · <race words> <class words>`; words are
+  `race` + `subrace` and `class` + `subclass`, omitting empty or `None` values.
+  Use the middle dot and single spaces as shown.
+- Icon: the existing class icon for the identity class for every character
+  document; a tier monogram tile for `source = "preset"` (see above). Vault
+  doll/avatar art stays out of the identity slot. `alt` names the class or
+  preset, not the file.
+- Create, import, saved, and preset-started headers all render this view; only
+  the source-specific actions differ.
 
 ## CharacterOp
 
@@ -357,28 +429,200 @@ interface PresetIndex {
 `GET /builder/presets/{context}/category/{categoryId}.json?v=<engineKey>`:
 
 ```ts
+interface PresetTalentVariant {
+  mastery: number;
+  effectiveLevel: number;
+  description: string; // sanitized HTML, same shape as /talents
+  warnings?: string[];
+}
+
+interface PresetTalent {
+  id: string;
+  name: string;
+  image?: string;
+  points: number;
+  mastery: number;       // highest category common mastery
+  rawLevel: number;
+  effectiveLevel: number;
+  description: string;   // highest-mastery description
+  warnings?: string[];   // highest-mastery warnings
+  masteryVariants?: PresetTalentVariant[];
+}
+
 interface PresetCategory {
   schema: 1;
   engine: EngineIdentity;
   preset: PresetId;
   adept: boolean;
   category: Catalog["categories"][number];
-  talents: Array<{
-    id: string;
-    name: string;
-    image?: string;
-    points: number;
-    mastery: number;
-    rawLevel: number;
-    effectiveLevel: number;
-    description: string; // sanitized HTML, same shape as /talents
-    warnings?: string[];
+  talents: PresetTalent[]; // exactly one entry per talent id
+}
+```
+
+`talents[]` carries exactly one row per talent ID. When
+`category.commonMasteries` has more than one value, `masteryVariants` is present
+and contains one entry per value, sorted by ascending `mastery`, each rendered
+with the same `rawLevel` and the context's Adept flag. For non-Adept contexts
+`effectiveLevel = rawLevel * mastery`; Adept contexts keep current renderer
+semantics, where omitting `effective_level` adds `1.5 * mastery`, so
+`effectiveLevel = (rawLevel + 1.5) * mastery`. The top-level `mastery`, `effectiveLevel`,
+`description`, and `warnings` mirror the highest common mastery. The field is
+absent for single-mastery categories. Consumers that read only the top-level
+fields keep working.
+
+Preset bundles use the same description format as `/talents`; the frontend
+sanitizes before insertion. Static responses carry immutable cache headers.
+
+## Interface behavior
+
+Stable rules for the Wave 6B interaction work. Copy follows §Interface copy.
+
+### Import default route
+
+- The landing route is Import. Search stays one click away in top-level
+  navigation, and every direct hash URL, including talent deep links
+  (`#/talent/<id>`), still loads its target. Do not redirect a direct URL to the
+  landing route.
+- Saved characters and presets stay reachable from the character area.
+- When the backend is unreachable, the landing route keeps the Import
+  unavailable state from §Backend-down route policy and offers a “Browse presets”
+  link to Search. It does not silently redirect.
+
+### Import row actions
+
+- The import row is the load affordance: clicking or activating the row loads
+  that character (through the replace guard when a document is already loaded).
+- The character name is part of the row; it does not open the vault.
+- “Go to vault” is a separate control at the right edge, shown only when the
+  listing has a vault link. It opens the vault in a new tab and does not load
+  the character.
+- Row and vault control are separately focusable; no nested links. Enter and
+  Space activate the focused control.
+
+### Preset identity
+
+- Selecting a preset with no character shows `CharacterIdentityView` with
+  `source = "preset"` and the primary action “Start from this preset”.
+- “Start from this preset” creates a `CharacterDoc` seeded from the preset
+  values (`origin = "preset"`) and switches to a normal character header
+  (`source = "created"`).
+- Preset browsing without starting creates no document and shows no fake
+  character name.
+
+### Preset replace while loaded
+
+- Selecting a preset while a `CharacterDoc` exists always opens the existing
+  replace-character confirmation, including when it is the document's own
+  preset. It is never a silent no-op.
+- Confirm uses the established replace path for unsaved work, then shows the
+  preset identity with no document. Cancel keeps the current document and
+  selection unchanged.
+
+### Adept semantics
+
+- User-facing name is “Adept”, with no other label.
+- With no character loaded, Adept switches the preset context between
+  `<preset>` and `<preset>-adept`. This changes preset values only: no document,
+  no point cost, and no change to preset identity.
+- With a character loaded, Adept learns or unlearns the real `T_ADEPT` prodigy
+  through `learn_talent`/`unlearn_talent` under the normal prodigy rules and
+  point cost. `toggles.adept` remains a projection (see §CharacterDoc).
+- If the character cannot take or drop Adept (unknown, invalid, or unaffordable),
+  disable the control and show a short reason such as “Not enough prodigy
+  points”. Never simulate a bonus level on a loaded character.
+
+### Category advanced controls
+
+- Default category UI shows Learn/Forget and the category mastery summary.
+- “Mastery +0.2”, “Set exact mastery”, and “Reset category” live behind a
+  three-dot overflow menu.
+- The menu opens by click, Enter, or Space; arrow keys move between items;
+  Escape closes it and returns focus to the trigger; click outside closes it.
+  Menu items invoke the same operations as before.
+- Do not hide Learn/Forget, and do not trade clutter for an inaccessible menu.
+
+## Static frontend data
+
+Wave 6A ships the catalog and selected preset bundles as lazy static frontend
+data. The frontend **prefers static data in every environment**; backend
+`/builder/catalog` and `/builder/presets/*` remain available for Early/Mid
+fallback, diagnostics, and other clients. Static data is not a service worker
+and is not an offline/PWA promise; the static frontend still has to be served.
+
+### Layout and manifest
+
+Committed under `frontend/public/builder-data/`:
+
+```text
+manifest.json
+catalog.json
+presets/
+  late/index.json
+  late/category/<slug>.json
+  late-adept/index.json
+  late-adept/category/<slug>.json
+```
+
+`manifest.json` is the only unversioned entry point. Its proposed shape:
+
+```ts
+interface StaticDataManifest {
+  schema: 1;
+  engine: EngineIdentity;
+  dataVersion: string; // sha256 over catalog + all preset files
+  catalog: { path: string; bytes: number; sha256: string };
+  presetContexts: PresetContext[]; // contexts present in this build
+  presets: Record<string, {
+    index: { path: string; bytes: number; sha256: string };
+    categories: Record<string, { path: string; bytes: number; sha256: string }>;
   }>;
 }
 ```
 
-Preset bundles use the same description format as `/talents`; the frontend
-sanitizes before insertion. Static responses carry immutable cache headers.
+Rules:
+
+- Canonical JSON: sorted keys, two-space indent, UTF-8, one trailing newline.
+- No absolute paths, per-run timestamps, or environment-specific values.
+  Identity is `dataVersion`, not wall-clock time.
+- `catalog.json` and each `index.json` carry the same `engine` block; it must
+  match `manifest.engine`.
+- Static files are URL-addressed relative to the app:
+  `import.meta.env.BASE_URL + "builder-data/"`. The manifest is fetched with
+  `cache: "no-cache"`; every data file is fetched with
+  `?v=<dataVersion>` to survive stale Pages caches. Never use root-absolute
+  `/builder-data/...`.
+- Category bundles load lazily; the search index stays client-built from the
+  catalog.
+- Static data is validated by the generator's `--verify` mode, not by
+  `backend/tools/validate_fixtures.py` fixture names.
+
+### Backend-down route policy
+
+When the backend is unreachable:
+
+- Late and Late-Adept Search, Browse, Results, category expansion, and filters
+  stay usable from static data.
+- Early and Mid contexts are **not** statically cached in Wave 6A. The UI must
+  not silently switch presets; it offers an explicit "switch to Late" action.
+- Character, Import, Sheet, Talents, and Prodigies are disabled with a clear
+  unavailable state. Talent detail is disabled; a result click shows
+  "descriptions unavailable" without making a backend request.
+- Import is the landing route (§Import default route); when it is unavailable,
+  the landing screen offers “Browse presets” instead of redirecting.
+- No `/vault` or `/players*` requests are attempted.
+- Recovery on a successful `/health` probe re-enables backend features.
+
+### Images and engine mismatch
+
+- Talent icons (`images/talents/`) and class icons (`images/class-icons/`) are
+  static frontend assets resolved through `BASE_URL`.
+- Doll layers (`images/gfx-*`) are backend-served at `/images/gfx-*` from
+  `DOLL_IMAGES_DIR`; the frontend resolves them through `VITE_IMAGE_BASE`,
+  defaulting to same-origin. The full doll set stays on the backend; the
+  frontend build does not copy `gfx-*`.
+- If static data's `engine` differs from the backend `/health` engine identity,
+  Search stays available but Character, Import, Sheet, Talents, and Prodigies
+  are disabled with a mismatch banner.
 
 ## Random character
 
@@ -510,6 +754,18 @@ that introduces a new fixture name.
 
 ## Change log
 
+- **2026-12-03 (W6B.5b)** — added optional `CharacterDoc.vaultDerived`
+  (imported display anchor plus import-time snapshot baseline) and the
+  `anchor + (current - baseline)` display rule. No endpoint or fixture change.
+- **2026-12-03 (W6B.1)** — added §Interface copy, §Character identity view
+  (derived display shape only), and §Interface behavior; documented import
+  default routing, import rows, preset identity/replace, Adept semantics, and
+  category overflow controls. No JSON shape, fixture, or endpoint changed.
+- **2026-12-03 (W6A.1)** — added the §Static frontend data manifest/layout and
+  backend-down policy; added optional `PresetTalent.masteryVariants` (top-level
+  preset talent fields still mirror the highest mastery); documented the image
+  origin split and engine-mismatch rule. Wave 6A static coverage is Late and
+  Late-Adept only. Existing shapes are unchanged.
 - **2026-12-03 (T5.8)** — `/vault` errors now use the §Errors envelope with a
   stable `code`; documented the code set. No other shape changed.
 - **2026-11-29 (T0.1)** — contract frozen. No shape changes were needed for

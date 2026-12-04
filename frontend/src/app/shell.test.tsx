@@ -1,29 +1,33 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { parseHash, ROUTES, routeFromHash } from "./router";
+import { IMPORT_ROUTE, parseHash, ROUTES, routeFromHash } from "./router";
 import { Shell } from "./shell";
 
 const DESTINATIONS = ["Search", "Character", "Sheet", "Talents", "Prodigies"];
+const HEADER_DESTINATIONS = ["Import", ...DESTINATIONS];
 
 function routeFor(label: string) {
-  const route = ROUTES.find((candidate) => candidate.label === label);
+  const route =
+    label === "Import"
+      ? IMPORT_ROUTE
+      : ROUTES.find((candidate) => candidate.label === label);
   expect(route, label).toBeDefined();
   return route!;
 }
 
 describe("routeFromHash", () => {
   it("maps every destination hash to its route", () => {
-    for (const label of DESTINATIONS) {
+    for (const label of HEADER_DESTINATIONS) {
       const route = routeFor(label);
       expect(routeFromHash(`#${route.path}`).label).toBe(label);
     }
   });
 
-  it("treats an empty hash as the default screen", () => {
-    expect(routeFromHash("").label).toBe("Search");
-    expect(routeFromHash("#").label).toBe("Search");
-    expect(routeFromHash("#/").label).toBe("Search");
+  it("treats an empty hash as the Import landing screen", () => {
+    expect(routeFromHash("").label).toBe("Import");
+    expect(routeFromHash("#").label).toBe("Import");
+    expect(routeFromHash("#/").label).toBe("Import");
   });
 
   it("keeps nested paths on their destination screen", () => {
@@ -48,11 +52,11 @@ describe("routeFromHash", () => {
 });
 
 describe("Shell", () => {
-  it("renders five destinations in header and bottom tabs", () => {
+  it("lands on Import with Search one link away", () => {
     render(<Shell />);
 
     const nav = screen.getByRole("navigation", { name: "Main" });
-    for (const label of DESTINATIONS) {
+    for (const label of HEADER_DESTINATIONS) {
       expect(within(nav).getByRole("link", { name: label })).toBeInTheDocument();
     }
 
@@ -62,18 +66,21 @@ describe("Shell", () => {
       expect(within(bottom).getByRole("link", { name: label })).toBeInTheDocument();
     }
 
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Search");
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Import");
+    expect(within(nav).getByRole("link", { name: "Import" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
     expect(within(nav).getByRole("link", { name: "Search" })).toHaveAttribute(
-      "aria-current",
-      "page",
+      "href",
+      "#/search",
     );
-    expect(within(bottom).getByRole("link", { name: "Search" })).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
+    expect(
+      within(bottom).getByRole("link", { name: "Character" }),
+    ).toHaveAttribute("aria-current", "page");
   });
 
-  it.each(DESTINATIONS)("renders the %s screen selected by the hash", (label) => {
+  it.each(HEADER_DESTINATIONS)("renders the %s screen selected by the hash", (label) => {
     window.location.hash = `#${routeFor(label).path}`;
     render(<Shell />);
 

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import type { CharacterDoc } from "../../../lib/types";
+import type { CharacterDoc, Snapshot } from "../../../lib/types";
 import {
   DEFAULT_CAMPAIGN,
   DEFAULT_IDENTITY,
@@ -189,6 +189,56 @@ describe("createCharacterStore", () => {
     expect(store.getState().dirty).toBe(true);
     expect(store.getState().doc?.id).toBe("imported-character");
     expect(store.getState().doc?.origin).toBe("vault");
+  });
+
+  it("captures a vault baseline and removes a vault-sourced field", async () => {
+    const baseline = {
+      context: { derived: { mindpower: 53 } },
+    } as unknown as Snapshot;
+    const store = createCharacterStore({
+      now: () => FIXED_NOW,
+      idFactory: () => "vault-character",
+      snapshotLoader: async () => baseline,
+    });
+    const vaultDoc: CharacterDoc = {
+      ...makeDoc(),
+      origin: "vault",
+      vaultDerived: { anchor: { mindpower: 86 }, baseline: null },
+    };
+
+    store.importDoc(vaultDoc);
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(store.getState().doc?.vaultDerived?.baseline).toEqual({
+      mindpower: 53,
+    });
+
+    store.clearOverride("derived", "mindpower");
+    expect(store.getState().doc?.vaultDerived).toBeUndefined();
+  });
+
+  it("captures a baseline when loading a legacy vault document", async () => {
+    const baseline = {
+      context: { derived: { mindpower: 53 } },
+    } as unknown as Snapshot;
+    const store = createCharacterStore({
+      now: () => FIXED_NOW,
+      snapshotLoader: async () => baseline,
+    });
+    const legacy: CharacterDoc = {
+      ...makeDoc(),
+      origin: "vault",
+      vaultDerived: { anchor: { mindpower: 86 }, baseline: null },
+    };
+
+    store.load(legacy);
+    await Promise.resolve();
+    await Promise.resolve();
+
+    expect(store.getState().doc?.vaultDerived?.baseline).toEqual({
+      mindpower: 53,
+    });
   });
 
   it("updates the preset context without discarding a character", () => {

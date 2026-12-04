@@ -95,6 +95,8 @@ function makeBuilderState(overrides: Record<string, unknown> = {}) {
       markSaved: screenMocks.markSaved,
       load: screenMocks.load,
     },
+    preset: "early",
+    startPreset: vi.fn(),
     snapshot: null,
     snapshotState: { loading: false, error: null },
     snapshotStale: false,
@@ -206,6 +208,90 @@ describe("CharacterScreen tabs", () => {
     }
   });
 
+  it("shows an un-started preset through the shared identity header", () => {
+    makeBuilderState({ preset: "late" });
+    render(createElement(CharacterScreen));
+
+    expect(
+      screen.getByRole("heading", { name: "Late preset", level: 2 }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Level 50 · Cornac Adventurer")).toBeInTheDocument();
+
+    const monogram = screen.getByRole("img", { name: "Late preset" });
+    expect(monogram.tagName).toBe("SPAN");
+    expect(monogram).toHaveTextContent("L");
+  });
+
+  it("starts an un-started preset and then shows the normal character header", () => {
+    const startPreset = vi.fn();
+    makeBuilderState({ preset: "late", startPreset });
+    const { rerender } = render(createElement(CharacterScreen));
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Start from this preset" }),
+    );
+    expect(startPreset).toHaveBeenCalledTimes(1);
+
+    const doc = { ...makeDoc("started", "Custom Character"), level: 1 };
+    makeBuilderState({
+      preset: "late",
+      startPreset,
+      character: {
+        mode: "character",
+        preset: "late",
+        presetAdept: false,
+        doc,
+        dirty: true,
+      },
+    });
+    rerender(createElement(CharacterScreen));
+
+    expect(
+      screen.getByRole("heading", { name: "Custom Character", level: 2 }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Start from this preset" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("shows a loaded document with its class icon and identity line", () => {
+    const doc = {
+      ...makeDoc("hero", "Aeryn"),
+      level: 13,
+      identity: {
+        race: "Human",
+        subrace: "Cornac",
+        class: "Rogue",
+        subclass: "",
+        sex: "Male",
+      },
+    } as CharacterDoc;
+    makeBuilderState({
+      preset: "late",
+      character: {
+        mode: "character",
+        preset: "late",
+        presetAdept: false,
+        doc,
+        dirty: false,
+      },
+    });
+
+    render(createElement(CharacterScreen));
+
+    expect(
+      screen.getByRole("heading", { name: "Aeryn", level: 2 }),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Level 13 · Human Cornac Rogue")).toBeInTheDocument();
+
+    const icon = screen.getByRole("img", { name: "Rogue" });
+    expect(icon.tagName).toBe("IMG");
+    expect(icon.getAttribute("src")).toMatch(/\/rogue_128_bg\.png$/);
+    expect(
+      screen.queryByRole("button", { name: "Start from this preset" }),
+    ).not.toBeInTheDocument();
+  });
+
   it("switches to Create after a successful import", async () => {
     window.localStorage.setItem(CHARACTER_TAB_STORAGE_KEY, "import");
     render(createElement(CharacterScreen));
@@ -233,6 +319,43 @@ describe("CharacterScreen tabs", () => {
     expect(screenMocks.showToast).toHaveBeenCalledWith(
       "Vault character imported.",
       { tone: "success" },
+    );
+  });
+
+  it("imports after confirming replacement of a dirty character", async () => {
+    makeBuilderState({
+      character: {
+        mode: "character",
+        preset: "early",
+        presetAdept: false,
+        doc: makeDoc("hero", "Aeryn"),
+        dirty: true,
+      },
+    });
+    render(createElement(CharacterScreen));
+
+    let decision: Promise<boolean> | undefined;
+    act(() => {
+      decision = importedHandler()(
+        makeDoc("imported", "Imported"),
+        { kind: "vault", url: "https://te4.org/characters/1" },
+      ) as Promise<boolean>;
+    });
+
+    expect(
+      screen.getByRole("dialog", { name: "Replace current character?" }),
+    ).toBeInTheDocument();
+
+    await act(async () => {
+      fireEvent.click(
+        screen.getByRole("button", { name: "Replace without saving" }),
+      );
+    });
+
+    await expect(decision).resolves.toBe(true);
+    expect(screenMocks.importDoc).toHaveBeenCalledTimes(1);
+    expect(window.localStorage.getItem(CHARACTER_TAB_STORAGE_KEY)).toBe(
+      "create",
     );
   });
 

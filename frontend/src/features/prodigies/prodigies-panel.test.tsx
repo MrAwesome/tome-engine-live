@@ -123,11 +123,29 @@ describe("ProdigiesPanel", () => {
     renderPanel({ mode: "preset" });
 
     const adept = prodigyRow("Adept");
-    expect(within(adept).getByText("Preset bundle")).toBeInTheDocument();
+    expect(within(adept).getByText("Included in preset")).toBeInTheDocument();
     expect(within(adept).getByRole("button", { name: "Forget Adept" })).toBeDisabled();
     expect(
       screen.getByText(/Preset characters are read-only/),
     ).toBeInTheDocument();
+    expect(screen.getByText(/Start this preset to learn or forget/)).toBeInTheDocument();
+  });
+
+  it("explains an unaffordable prodigy with a short reason", () => {
+    renderPanel({
+      snapshot: withSlots(
+        { level25: false, level42: false },
+        { known: [], points: 0 },
+      ),
+    });
+
+    const fallen = prodigyRow("Fallen (Class Evolution)");
+    const learn = within(fallen).getByRole("button", {
+      name: "Learn Fallen (Class Evolution)",
+    });
+    expect(learn).toBeDisabled();
+    expect(learn).toHaveAttribute("title", "Not enough prodigy points.");
+    expect(screen.getByText("Not enough prodigy points.")).toBeInTheDocument();
   });
 
   it("links granted talents and categories", () => {

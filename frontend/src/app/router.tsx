@@ -1,8 +1,9 @@
 /**
- * Hash router: five destinations behind `#/...` links.
+ * Hash router: six destinations behind `#/...` links.
  *
- * The app is served under `/` (and later possibly `/builder/`) without a
- * server-side route table, so `#/search` style hashes keep deep links working.
+ * Import is the landing route. The app is served under `/` (and later possibly
+ * `/builder/`) without a server-side route table, so `#/search` style hashes
+ * keep deep links working.
  * Nested paths are owned by their destination screen: `#/talent/T_FLAME` opens
  * Search, `#/search/category/spell/fire` opens that category, `#/character/<uuid>`
  * opens Character, and so on. The gear is a modal, not a route.
@@ -12,8 +13,18 @@
  * instead of leaving the app.
  */
 
-import { useSyncExternalStore, type ComponentType } from "react";
+import {
+  useMemo,
+  useState,
+  useSyncExternalStore,
+  type ComponentType,
+} from "react";
 
+import { showToast } from "../components/toast/toast";
+import { saveCharacter } from "../db";
+import { CharacterImport, type ImportHandler } from "../features/character/import";
+import { useBuilderState } from "./builder-state";
+import { makeCategoryIdResolver } from "./category-lookup";
 import {
   CharacterScreen,
   NotFoundScreen,
@@ -22,8 +33,11 @@ import {
   SheetScreen,
   TalentsScreen,
 } from "./screens";
+import { rememberCharacterTab } from "./screens/character-tabs";
+import { ReplaceCharacterDialog } from "./screens/replace-character-dialog";
+import { useReplaceCharacterPrompt } from "./screens/replace-character";
 
-export const DEFAULT_ROUTE = "/search";
+export const DEFAULT_ROUTE = "/import";
 
 export interface AppRoute {
   id: string;
@@ -39,6 +53,91 @@ export const ROUTES: readonly AppRoute[] = [
   { id: "talents", label: "Talents", path: "/talents", Screen: TalentsScreen },
   { id: "prodigies", label: "Prodigies", path: "/prodigies", Screen: ProdigiesScreen },
 ];
+
+/**
+ * Landing screen: the vault import flow is the default destination. It shares
+ * the same replace guard, import store, and toast as the Character tab.
+ */
+export function ImportScreen() {
+  const { catalog, character, characterStore } = useBuilderState();
+  const replace = useReplaceCharacterPrompt();
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const categoryIdFor = useMemo(() => makeCategoryIdResolver(catalog), [catalog]);
+
+  const saveCurrent = async (): Promise<boolean> => {
+    if (!character.doc) return true;
+    setSaving(true);
+    setSaveError(null);
+    try {
+      await saveCharacter(character.doc);
+      characterStore.markSaved();
+      showToast("Character saved.", { tone: "success" });
+      return true;
+    } catch (error) {
+      setSaveError(
+        error instanceof Error ? error.message : "Could not save this character.",
+      );
+      return false;
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const saveAndContinue = async (): Promise<void> => {
+    if (await saveCurrent()) replace.confirm();
+  };
+
+  const importCharacter: ImportHandler = async (doc) => {
+    const allowed = await replace.requestReplace({
+      doc: character.doc,
+      dirty: character.dirty,
+      mode: character.mode,
+      targetId: doc.id,
+    });
+    if (!allowed) return false;
+
+    characterStore.importDoc(doc, { dirty: true });
+    rememberCharacterTab("create");
+    showToast("Vault character imported.", { tone: "success" });
+    navigate("#/character");
+    return true;
+  };
+
+  return (
+    <section className="screen" aria-labelledby="import-screen-title">
+      <header className="screen__header">
+        <h1 id="import-screen-title" className="screen__title">
+          Import
+        </h1>
+      </header>
+      {saveError ? (
+        <p className="screen__error" role="alert">
+          {saveError}
+        </p>
+      ) : null}
+      <CharacterImport categoryIdFor={categoryIdFor} onImport={importCharacter} />
+      <ReplaceCharacterDialog
+        open={replace.open}
+        characterName={replace.characterName}
+        saving={saving}
+        onCancel={replace.cancel}
+        onSaveAndContinue={saveAndContinue}
+        onReplaceWithoutSaving={replace.confirm}
+      />
+    </section>
+  );
+}
+
+export const IMPORT_ROUTE: AppRoute = {
+  id: "import",
+  label: "Import",
+  path: "/import",
+  Screen: ImportScreen,
+};
+
+/** Header navigation includes the Import landing destination. */
+export const NAV_ROUTES: readonly AppRoute[] = [IMPORT_ROUTE, ...ROUTES];
 
 export const NOT_FOUND_ROUTE: AppRoute = {
   id: "not-found",
@@ -64,8 +163,8 @@ export function parseHash(hash: string): HashLocation {
   const base = segments[0] ?? "";
 
   const route: AppRoute =
-    base === ""
-      ? ROUTES[0]
+    base === "" || base === "import"
+      ? IMPORT_ROUTE
       : base === "talent"
         ? ROUTES[0]
         : (ROUTES.find((candidate) => candidate.path === `/${base}`) ?? NOT_FOUND_ROUTE);
@@ -189,5 +288,35 @@ export function useHashRoute(): AppRoute {
 
 export function Router() {
   const location = useHashLocation();
+  const { backendStatus, engineMismatch } = useBuilderState();
+
+  // Search stays available with static data. Character/Import (the Character
+  // route), Sheet, Talents, and Prodigies need a matching, reachable engine.
+  // Wait for the first health probe before mounting a guarded screen so a
+  // direct deep link cannot fire snapshot/vault requests against an unknown
+  // backend.
+  const guarded = location.route.id !== "search" && location.route.id !== "not-found";
+  const unavailable = guarded && (backendStatus !== "up" || engineMismatch);
+
+  if (unavailable) {
+    return (
+      <section className="screen" aria-labelledby="screen-title">
+        <h1 id="screen-title" className="screen__title">
+          {location.route.label}
+        </h1>
+        <p className="screen__error" role="alert">
+          {engineMismatch
+            ? "This character tool needs a matching game version."
+            : backendStatus === "unknown"
+              ? "Checking backend availability…"
+              : "Character tools are unavailable while the backend is offline."}
+        </p>
+        <p className="screen__prompt">
+          <a href="#/search">Browse presets</a>
+        </p>
+      </section>
+    );
+  }
+
   return <location.route.Screen />;
 }

@@ -1,0 +1,76 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0
+    ],
+    "description": "Sing of death and damnation.",
+    "generic": true,
+    "id": "celestial/dirge",
+    "name": "Dirges",
+    "sourceKinds": [
+      "optional-prodigy"
+    ],
+    "talentIds": [
+      "T_DIRGE_ACOLYTE",
+      "T_DIRGE_INTONER",
+      "T_DIRGE_ADEPT",
+      "T_DIRGE_NIHILIST"
+    ],
+    "type": "celestial"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Even now, something compels you to sing.</p><p>Dirge of Famine: Increases health regen by 4.</p><p>Dirge of Conquest: Gives you part of a turn on critical (10%) or kill (61%).</p><p>Dirge of Pestilence: Shields you for 0 when an enemy inflicts a detrimental effect on you (5 turn cooldown).</p><p>You may only have one Dirge active at a time.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_DIRGE_ACOLYTE",
+      "image": "dirge_acolyte.png",
+      "mastery": 1.0,
+      "name": "Dirge Acolyte",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Your dirges carry the pain within you, which threatens to swallow those who come too close.  Anyone who hits you in melee suffers 75.62 mind damage.</p><p>You, on the other hand, are steadied by the song.  Your dirges increase your resistance to stun and knockback by 43%.</p><p>The damage will increase with your Mindpower and your level.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_DIRGE_INTONER",
+      "image": "dirge_intoner.png",
+      "mastery": 1.0,
+      "name": "Dirge Intoner",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Your dirges echo mournfully through the air.  When you end a dirge, you continue to gain its acolyte-level effects for 5 turns.  You can only benefit from one such lingering dirge at a time.</p><p></p><p>Furthermore, you are given focus by the song.  Your dirges increase your resistance to confusion and fear by 43%.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_DIRGE_ADEPT",
+      "image": "dirge_adept.png",
+      "mastery": 1.0,
+      "name": "Dirge Adept",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Your dirges deaden you to the outside world, reducing all incoming damage by 24.</p><p>The damage reduction will increase with your Spellpower.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_DIRGE_NIHILIST",
+      "image": "dirge_nihilist.png",
+      "mastery": 1.0,
+      "name": "Dirge Nihilist",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

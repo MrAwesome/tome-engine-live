@@ -1,0 +1,74 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0
+    ],
+    "description": "Specialized two-handed techniques.",
+    "generic": false,
+    "id": "technique/2hweapon-offense",
+    "name": "two-handed weapons",
+    "sourceKinds": [],
+    "talentIds": [
+      "T_DEATH_DANCE",
+      "T_BERSERKER",
+      "T_WARSHOUT",
+      "T_DEATH_BLOW"
+    ],
+    "type": "technique"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Spin around, extending your weapon and damaging all targets around you for 210% weapon damage.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_DEATH_DANCE",
+      "image": "death_dance.png",
+      "mastery": 1.0,
+      "name": "Death Dance",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You enter an aggressive battle stance, increasing Accuracy by 40 and Physical Power by 40, at the cost of -10 Defense and -10 Armour.</p><p>While berserking, you are nearly unstoppable, granting you 44% stun and pinning resistance.</p><p>The Accuracy bonus increases with your Dexterity, and the Physical Power bonus with your Strength.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_BERSERKER",
+      "image": "berserker.png",
+      "mastery": 1.0,
+      "name": "Berserker",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Shout your warcry in a frontal cone of radius 8. Any targets caught inside will be confused (power 42%) for 8 turns.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_WARSHOUT",
+      "image": "warshout.png",
+      "mastery": 1.0,
+      "name": "Warshout",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Tries to perform a killing blow, doing 130% weapon damage and dealing an automatic critical hit. If the target ends up with low enough life (&lt;20%), it might be instantly killed.</p><p>At level 4, it drains half your remaining stamina, and uses it to increase the blow damage by 100% of it.</p><p>The chance to instantly kill will increase with your Physical Power.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_DEATH_BLOW",
+      "image": "death_blow.png",
+      "mastery": 1.0,
+      "name": "Death Blow",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

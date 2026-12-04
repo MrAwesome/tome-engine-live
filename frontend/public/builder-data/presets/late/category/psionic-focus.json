@@ -1,0 +1,125 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Use gems to focus your energies.",
+    "generic": false,
+    "id": "psionic/focus",
+    "name": "focus",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_BRAIN_STORM",
+      "T_MINDLASH",
+      "T_PYROKINESIS",
+      "T_IRON_WILL"
+    ],
+    "type": "psionic"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Mentally focus electricity into a ball of plasma and hurl it at the target.</p><p>The plasma will explode on impact, dealing 256.0 Lightning damage within radius 3.</p><p>This talent will apply cross tier Brainlock.</p><p>The damage will increase with your Mindpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_BRAIN_STORM",
+      "image": "brain_storm.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Mentally focus electricity into a ball of plasma and hurl it at the target.</p><p>The plasma will explode on impact, dealing 226.3 Lightning damage within radius 3.</p><p>This talent will apply cross tier Brainlock.</p><p>The damage will increase with your Mindpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Mentally focus electricity into a ball of plasma and hurl it at the target.</p><p>The plasma will explode on impact, dealing 256.0 Lightning damage within radius 3.</p><p>This talent will apply cross tier Brainlock.</p><p>The damage will increase with your Mindpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Brain Storm",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Focus energies into a beam to lash all creatures in a line with physical force, doing 198 Physical damage and knocking them off balance (-15% damage penalty) for 2 turns.</p><p>The damage will scale with your Mindpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_MINDLASH",
+      "image": "mindlash.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Focus energies into a beam to lash all creatures in a line with physical force, doing 175 Physical damage and knocking them off balance (-15% damage penalty) for 2 turns.</p><p>The damage will scale with your Mindpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Focus energies into a beam to lash all creatures in a line with physical force, doing 198 Physical damage and knocking them off balance (-15% damage penalty) for 2 turns.</p><p>The damage will scale with your Mindpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Mindlash",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Telekinetically energize the matter of all foes within 6 squares at the molecular level, setting them ablaze. This does 404.3 fire damage over six turns.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_PYROKINESIS",
+      "image": "pyrokinesis.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Telekinetically energize the matter of all foes within 6 squares at the molecular level, setting them ablaze. This does 357.3 fire damage over six turns.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Telekinetically energize the matter of all foes within 6 squares at the molecular level, setting them ablaze. This does 404.3 fire damage over six turns.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Pyrokinesis",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Your Iron Will improves your stun immunity by 40% and gives you a 30% chance of recovering from a random mental effect each turn.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_IRON_WILL",
+      "image": "iron_will.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Your Iron Will improves your stun immunity by 35% and gives you a 26% chance of recovering from a random mental effect each turn.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Your Iron Will improves your stun immunity by 40% and gives you a 30% chance of recovering from a random mental effect each turn.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Iron Will",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

@@ -1,0 +1,3933 @@
+{
+  "catalog": {
+    "bytes": 840863,
+    "path": "catalog.json",
+    "sha256": "a8d9b163686f52f2efef7222583e74ffc87dd3d1a30fb751ad634cdaaa1ec82f"
+  },
+  "dataVersion": "6759f5df5ab0450f46a12a7513e6ef9727c1a1311a023815142299bee625ec53",
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "presetContexts": [
+    "late",
+    "late-adept"
+  ],
+  "presets": {
+    "late": {
+      "categories": {
+        "base/class": {
+          "bytes": 8703,
+          "path": "presets/late/category/base-class.json",
+          "sha256": "b48c8420d07b143a370c7e1858c508671618b6b0ec53a25ccc6c303cb11bbfde"
+        },
+        "base/race": {
+          "bytes": 1937,
+          "path": "presets/late/category/base-race.json",
+          "sha256": "c542a322195f2b780afa3b799bd88abd641dcaba85f8ba39440321305818aaed"
+        },
+        "celestial/chants": {
+          "bytes": 8757,
+          "path": "presets/late/category/celestial-chants.json",
+          "sha256": "5715bee769deb1406ad20c535e028824d954d17f09ad28c0a1e946d40810b706"
+        },
+        "celestial/chants-chants": {
+          "bytes": 2807,
+          "path": "presets/late/category/celestial-chants-chants.json",
+          "sha256": "2792571c111fb425eb4e50bbeee45d4115ba1f125c76697e500ca828b599fe18"
+        },
+        "celestial/circles": {
+          "bytes": 8150,
+          "path": "presets/late/category/celestial-circles.json",
+          "sha256": "16b471472245e4543b6b74dc06dabfc7d4e3682ddad1c3aed452a2191fbe47e1"
+        },
+        "celestial/combat": {
+          "bytes": 6274,
+          "path": "presets/late/category/celestial-combat.json",
+          "sha256": "5ed579cab6456292f9a9e04424f230140397cdf1018b92d406a889b5e61dcd71"
+        },
+        "celestial/cosmic": {
+          "bytes": 5975,
+          "path": "presets/late/category/celestial-cosmic.json",
+          "sha256": "3f4a12256a39f7123ea6e493753fad464ee506123ed25f0c0e34b269f6bc2109"
+        },
+        "celestial/crusader": {
+          "bytes": 6080,
+          "path": "presets/late/category/celestial-crusader.json",
+          "sha256": "987e85916b4d15427fe98bfe31429da27a37f8ba980b27cda24b802f9c660cec"
+        },
+        "celestial/dark-sun": {
+          "bytes": 2874,
+          "path": "presets/late/category/celestial-dark-sun.json",
+          "sha256": "1c44d184ec0ff0ef8d9e1e5d9c29ec4de5a53cf70ef2b269241eb6bc32ec9ec8"
+        },
+        "celestial/darkside": {
+          "bytes": 3079,
+          "path": "presets/late/category/celestial-darkside.json",
+          "sha256": "585d3b5a51b5b581023e356bb1ea9d7002cf82805a2eb289b9e5f793f7864abb"
+        },
+        "celestial/dirge": {
+          "bytes": 2718,
+          "path": "presets/late/category/celestial-dirge.json",
+          "sha256": "ac33d048643de3eabe59e8a091f1b659551ec2204daafb1255c4c5d8e10d34ec"
+        },
+        "celestial/dirges": {
+          "bytes": 2097,
+          "path": "presets/late/category/celestial-dirges.json",
+          "sha256": "7abb1de1cebda185047f29c025a97590eb81728c44742d136f3afaf9f28cb2f6"
+        },
+        "celestial/eclipse": {
+          "bytes": 5310,
+          "path": "presets/late/category/celestial-eclipse.json",
+          "sha256": "1f6278f1352bf439b17573d365ea0482c3359c3576e803d0d6506b33a9f5925f"
+        },
+        "celestial/energies": {
+          "bytes": 5135,
+          "path": "presets/late/category/celestial-energies.json",
+          "sha256": "9d85a0f46a59175f7fa4f7fe07025e3b74eccd8c82fa62d9cd9472b824b8e7df"
+        },
+        "celestial/glyphs": {
+          "bytes": 10348,
+          "path": "presets/late/category/celestial-glyphs.json",
+          "sha256": "026cf777edda8bfd340e5b843ca9e9dfa0351f34df4d6d0140092b65a50199f4"
+        },
+        "celestial/guardian": {
+          "bytes": 6790,
+          "path": "presets/late/category/celestial-guardian.json",
+          "sha256": "7af11632d9de740bd57b57996de617dccdb08aa1e025c50ddf41d2816c8368a5"
+        },
+        "celestial/hymns": {
+          "bytes": 9183,
+          "path": "presets/late/category/celestial-hymns.json",
+          "sha256": "9cfc0a73ad75d2cae2a9e779dae811b8795ff915d97d362b4eec9ec55232637e"
+        },
+        "celestial/hymns-hymns": {
+          "bytes": 2801,
+          "path": "presets/late/category/celestial-hymns-hymns.json",
+          "sha256": "0a226f2dd8d5f00f3a0f88563eb2640237907bab88f753068e69a41ca327256a"
+        },
+        "celestial/light": {
+          "bytes": 5570,
+          "path": "presets/late/category/celestial-light.json",
+          "sha256": "0336264fccb6e99c046d94a95f280c3eacbda6d3311a6d9904e48ff92c3c4843"
+        },
+        "celestial/other": {
+          "bytes": 3897,
+          "path": "presets/late/category/celestial-other.json",
+          "sha256": "4753eb08a9234e4ee7c781bda1162e84f1da5e913b9b0fe68a45e7d59411d3b1"
+        },
+        "celestial/radiance": {
+          "bytes": 8032,
+          "path": "presets/late/category/celestial-radiance.json",
+          "sha256": "117d6c5b28f60640a13e5eb64140935a725c38429609ad1dfcd63fe93cf2261f"
+        },
+        "celestial/reflection": {
+          "bytes": 4357,
+          "path": "presets/late/category/celestial-reflection.json",
+          "sha256": "748638dbe7ca4a973c68e99d0fa23c70acc4b97604279412e57e52bc9bbbda74"
+        },
+        "celestial/sol": {
+          "bytes": 4370,
+          "path": "presets/late/category/celestial-sol.json",
+          "sha256": "8e8a85a92cc0fe7d059d116a028438e36c35b3e6ef128c739883072aacd6326e"
+        },
+        "celestial/star-fury": {
+          "bytes": 4702,
+          "path": "presets/late/category/celestial-star-fury.json",
+          "sha256": "e0841fd3c9c876503a1c4afd81b0720b9e2286ecc49e12484963826b2f0b05ef"
+        },
+        "celestial/sun": {
+          "bytes": 6617,
+          "path": "presets/late/category/celestial-sun.json",
+          "sha256": "585dd04f3c1c8313508c45423669bb84627eeabcefed291f260850296a3c8c84"
+        },
+        "celestial/sunlight": {
+          "bytes": 6062,
+          "path": "presets/late/category/celestial-sunlight.json",
+          "sha256": "a055f9f560ccde246cd02317d498c2e650dd2c06297177c3e6b47b694d1b6828"
+        },
+        "celestial/twilight": {
+          "bytes": 6186,
+          "path": "presets/late/category/celestial-twilight.json",
+          "sha256": "29f416afc3bbf49b36752b841531bd822d6068e020a2f51cc8f014d01eca141d"
+        },
+        "celestial/void": {
+          "bytes": 6467,
+          "path": "presets/late/category/celestial-void.json",
+          "sha256": "20dc4850ffaca511a873ff6f84c97bd67ae73681fd89ad57ee1ed3f1f33851a1"
+        },
+        "chronomancy/age-manipulation": {
+          "bytes": 2391,
+          "path": "presets/late/category/chronomancy-age-manipulation.json",
+          "sha256": "5303c400094d6e3ae897d4a04f8d019072e6e063b8bcf486f2ef0ff8ffea1fc8"
+        },
+        "chronomancy/anomalies": {
+          "bytes": 12678,
+          "path": "presets/late/category/chronomancy-anomalies.json",
+          "sha256": "29341b44bd649821aa8a468794e8e3835f89c6d63e04f1e54b7a876e4e0ea217"
+        },
+        "chronomancy/blade-threading": {
+          "bytes": 5856,
+          "path": "presets/late/category/chronomancy-blade-threading.json",
+          "sha256": "155085a971d569a0ace78fc72fddf2b4a5c41b25998dc01d8767cdbc4d91c13f"
+        },
+        "chronomancy/bow-threading": {
+          "bytes": 6473,
+          "path": "presets/late/category/chronomancy-bow-threading.json",
+          "sha256": "ff282b9422518d5b9dc0518bdff898a5ddea6b85a8877f23d9ed35f962cecd82"
+        },
+        "chronomancy/chronomancy": {
+          "bytes": 7824,
+          "path": "presets/late/category/chronomancy-chronomancy.json",
+          "sha256": "f960ebfad7ebf2c8eb121ca0df33e34e6023c0421edc1247a8859e98fe5c897a"
+        },
+        "chronomancy/energy": {
+          "bytes": 4547,
+          "path": "presets/late/category/chronomancy-energy.json",
+          "sha256": "f13ff6f3fa20799ffdd46d3d9f79fa3c1c92405101ce86b25b6ceb3034459276"
+        },
+        "chronomancy/fate-weaving": {
+          "bytes": 5312,
+          "path": "presets/late/category/chronomancy-fate-weaving.json",
+          "sha256": "6760ee053b7ed42b4c38a4f919438a94fd27f76b67a78c3427e58b2e58ed7f3d"
+        },
+        "chronomancy/flux": {
+          "bytes": 6408,
+          "path": "presets/late/category/chronomancy-flux.json",
+          "sha256": "19c4bee64b6d9977ddb105851488bdc89aa9d516ae06d3f0752bdea0262866c0"
+        },
+        "chronomancy/gravity": {
+          "bytes": 6621,
+          "path": "presets/late/category/chronomancy-gravity.json",
+          "sha256": "9b7fe76c22bff634be27c34648454f3a6139c783921a97c33d55eebd13965667"
+        },
+        "chronomancy/guardian": {
+          "bytes": 6517,
+          "path": "presets/late/category/chronomancy-guardian.json",
+          "sha256": "2b63dcfd6586811e76757669969144e9e5616733ee796580fb0dbd525c1f2b26"
+        },
+        "chronomancy/manifold": {
+          "bytes": 2408,
+          "path": "presets/late/category/chronomancy-manifold.json",
+          "sha256": "d8bddd35f43911d7a957d8aa03aa7a6121b9236132d67e376cc84c2397c216a4"
+        },
+        "chronomancy/matter": {
+          "bytes": 5840,
+          "path": "presets/late/category/chronomancy-matter.json",
+          "sha256": "47fe0958b66d4a2654cceaf3fbd4774c79c5dc0b3399018208651ac25702813d"
+        },
+        "chronomancy/other": {
+          "bytes": 14186,
+          "path": "presets/late/category/chronomancy-other.json",
+          "sha256": "f9a76ee6c0756dfcee2d379555432bd1a4ea35eff5a1503f07c621d45e684527"
+        },
+        "chronomancy/paradox": {
+          "bytes": 521,
+          "path": "presets/late/category/chronomancy-paradox.json",
+          "sha256": "50cfb2254862fcf9c4ad2433e76c85e9f60025ab07b84d9cd0049c1b7b0e59f7"
+        },
+        "chronomancy/spacetime-folding": {
+          "bytes": 6928,
+          "path": "presets/late/category/chronomancy-spacetime-folding.json",
+          "sha256": "1192f665ab47a1abec4729126a4822246696cf2ed3cbd1c019486e61d5e7d933"
+        },
+        "chronomancy/spacetime-weaving": {
+          "bytes": 5199,
+          "path": "presets/late/category/chronomancy-spacetime-weaving.json",
+          "sha256": "675f9275c32814bf2ccbf722581a67bbc208a441ff0c94d379c3ba893491aa49"
+        },
+        "chronomancy/speed-control": {
+          "bytes": 3902,
+          "path": "presets/late/category/chronomancy-speed-control.json",
+          "sha256": "b66872c6b713adc145b3e14fb9dc491d2decc0ee3ccafaa17e1db43720697357"
+        },
+        "chronomancy/spellbinding": {
+          "bytes": 4668,
+          "path": "presets/late/category/chronomancy-spellbinding.json",
+          "sha256": "745327f1c375a67fb1b4e5cbca079e160a0167f97267332ee18cf2082e84aa00"
+        },
+        "chronomancy/stasis": {
+          "bytes": 6163,
+          "path": "presets/late/category/chronomancy-stasis.json",
+          "sha256": "57f18df483adafbdce1ede7a27583e4ec1a7feadca93c1379fd82063dbd2430a"
+        },
+        "chronomancy/temporal-archery": {
+          "bytes": 2265,
+          "path": "presets/late/category/chronomancy-temporal-archery.json",
+          "sha256": "54b6fa1e66eeaa6b8bb43c9096d8a7d804210d4b35e8d8c191d42bfda355c8e7"
+        },
+        "chronomancy/temporal-combat": {
+          "bytes": 6951,
+          "path": "presets/late/category/chronomancy-temporal-combat.json",
+          "sha256": "880799060e8d486392124f972d53b3625f53816cb17377d8bda5515862926120"
+        },
+        "chronomancy/temporal-hounds": {
+          "bytes": 8260,
+          "path": "presets/late/category/chronomancy-temporal-hounds.json",
+          "sha256": "5c882fbda77360bd910ab207a686f61d77a569057eda772b450406a84593ee61"
+        },
+        "chronomancy/threaded-combat": {
+          "bytes": 6832,
+          "path": "presets/late/category/chronomancy-threaded-combat.json",
+          "sha256": "0c4d6610996788f8f4484e4e5f65d64bc0b9b4a61f8f47e45f369da48e136b1a"
+        },
+        "chronomancy/timeline-threading": {
+          "bytes": 7166,
+          "path": "presets/late/category/chronomancy-timeline-threading.json",
+          "sha256": "2b8d7b4756bee2ecce3d173e15cece727031b97ffa533eb57091013be804cdf5"
+        },
+        "chronomancy/timetravel": {
+          "bytes": 5370,
+          "path": "presets/late/category/chronomancy-timetravel.json",
+          "sha256": "350ac440f867ba8252704638d1c2a326017d9891ba71ec577e293fbd6ed8db08"
+        },
+        "corruption/black-magic": {
+          "bytes": 6377,
+          "path": "presets/late/category/corruption-black-magic.json",
+          "sha256": "b93f7536d1214b0215543ec598d23ee4866effc7d6bd7ff4d35cc7e6e4a03202"
+        },
+        "corruption/blight": {
+          "bytes": 7179,
+          "path": "presets/late/category/corruption-blight.json",
+          "sha256": "2b5a958e290262c18b1250bc898e24765db65c830f062103a8aa2e6e5a19ca23"
+        },
+        "corruption/blood": {
+          "bytes": 6205,
+          "path": "presets/late/category/corruption-blood.json",
+          "sha256": "727a9223bdc5f5369025fe5f7ac90c1923cf84cc4ccc7089ab100250f06d30b6"
+        },
+        "corruption/bone": {
+          "bytes": 5725,
+          "path": "presets/late/category/corruption-bone.json",
+          "sha256": "00237e919fc2cf4688ce29fbcb77b933bac7d2f4380d1e33c9d8d5293dafc83c"
+        },
+        "corruption/brutality": {
+          "bytes": 5688,
+          "path": "presets/late/category/corruption-brutality.json",
+          "sha256": "65bb771d4aeecbc8c4f74658595cfffc6ca0ebdfbc849f40a01e684d5bf51b8b"
+        },
+        "corruption/curses": {
+          "bytes": 4477,
+          "path": "presets/late/category/corruption-curses.json",
+          "sha256": "bdd5e6a5a00f0d52c7f0ab6b92560739f17800fd2eba1391969540e39bd95fa0"
+        },
+        "corruption/demon-seeds": {
+          "bytes": 16408,
+          "path": "presets/late/category/corruption-demon-seeds.json",
+          "sha256": "221b7e6a08d217f3eaadc4819988c1ef09a91bcee7fab3aa6055c5e8c56f90c6"
+        },
+        "corruption/demonic-pact": {
+          "bytes": 12878,
+          "path": "presets/late/category/corruption-demonic-pact.json",
+          "sha256": "78c8f9dbd0aa78c2f5cfae043d3e8de1b9a7a162825c0989c9db4693df540811"
+        },
+        "corruption/demonic-strength": {
+          "bytes": 6193,
+          "path": "presets/late/category/corruption-demonic-strength.json",
+          "sha256": "b3c500bea97a64577c9204586542adbe6730b9113c3384fa5954de1b85dcd45d"
+        },
+        "corruption/doom-covenant": {
+          "bytes": 7084,
+          "path": "presets/late/category/corruption-doom-covenant.json",
+          "sha256": "4e403fde061bdcd08f8f9bc59379cc8deb9d1b136a1d863474b4e966980d9b35"
+        },
+        "corruption/doom-shield": {
+          "bytes": 6663,
+          "path": "presets/late/category/corruption-doom-shield.json",
+          "sha256": "3ed4de3efb101b5ff6194d8d417cd0df392514db7a38a8adcaea00658ae076eb"
+        },
+        "corruption/fearfire": {
+          "bytes": 6429,
+          "path": "presets/late/category/corruption-fearfire.json",
+          "sha256": "6cd7a39d879c322089bd586fc6b259ab965b9fe53ab220d1ebfbd998ab53c3ee"
+        },
+        "corruption/heart-of-fire": {
+          "bytes": 6945,
+          "path": "presets/late/category/corruption-heart-of-fire.json",
+          "sha256": "387ca1b5300a49ba573e032a7e3159e58e8d2ffe2429d58d947707b0131d869e"
+        },
+        "corruption/hexes": {
+          "bytes": 6613,
+          "path": "presets/late/category/corruption-hexes.json",
+          "sha256": "7e880adccdd69c8ff9e9057046c5f80d7d2c56314917d1dea2e07b1bafe663ff"
+        },
+        "corruption/horror": {
+          "bytes": 546,
+          "path": "presets/late/category/corruption-horror.json",
+          "sha256": "fc1c2a61fbbf6e2008e71e486667f3ffc1364da388216090aedbf1ccdf7cd323"
+        },
+        "corruption/infernal-combat": {
+          "bytes": 6382,
+          "path": "presets/late/category/corruption-infernal-combat.json",
+          "sha256": "701a86aaef6f2e67f2b586a189b4cb2b4f8006dc1452b9e20046c0544f1933d8"
+        },
+        "corruption/oppression": {
+          "bytes": 5317,
+          "path": "presets/late/category/corruption-oppression.json",
+          "sha256": "1eec269fe195068ef22e5a28b4a222d30a382cda5abad165c4eb0de7dad2fce0"
+        },
+        "corruption/other": {
+          "bytes": 2234,
+          "path": "presets/late/category/corruption-other.json",
+          "sha256": "3ab4cc763cdcca1d317f506a2fc0773ab0c68d5ad0646afa48b4eab55f691cab"
+        },
+        "corruption/plague": {
+          "bytes": 7764,
+          "path": "presets/late/category/corruption-plague.json",
+          "sha256": "e958f086cc51d215a48cd98bec219967d5aa0e67ac0e794acb1f466648270862"
+        },
+        "corruption/reaving-combat": {
+          "bytes": 5621,
+          "path": "presets/late/category/corruption-reaving-combat.json",
+          "sha256": "07cd1b8f544fb0ae922f919da93f48e368c877dff89b9d469b66a53c7eaf8b9d"
+        },
+        "corruption/rot": {
+          "bytes": 8099,
+          "path": "presets/late/category/corruption-rot.json",
+          "sha256": "d21ba4cce0a70d8d07272313328884d3b37120be2074ea6c289241e285546c3a"
+        },
+        "corruption/sanguisuge": {
+          "bytes": 4722,
+          "path": "presets/late/category/corruption-sanguisuge.json",
+          "sha256": "2106b53e008c3ae16a3823e6bafae9a600e89aa8eac455446d9f8dec922646f5"
+        },
+        "corruption/scourge": {
+          "bytes": 5021,
+          "path": "presets/late/category/corruption-scourge.json",
+          "sha256": "c6a9345cef88774aa25d1ca3aafbfb7f678b35217ad93e9ace7e2bcc89cd7f3f"
+        },
+        "corruption/shadowflame": {
+          "bytes": 7359,
+          "path": "presets/late/category/corruption-shadowflame.json",
+          "sha256": "63a6019ad56da25cff38f4a506bb4dcdee1d6f528af5267058697b97dd70247f"
+        },
+        "corruption/spellblaze": {
+          "bytes": 6580,
+          "path": "presets/late/category/corruption-spellblaze.json",
+          "sha256": "5072ff4d6bbd02bb2fb2f1f0620dfd43c4deef98e388098d8b9e183049a86fc0"
+        },
+        "corruption/torment": {
+          "bytes": 5092,
+          "path": "presets/late/category/corruption-torment.json",
+          "sha256": "a12b7ec895419fa8b0891f54a8cc9ba774da6ca796a6619f15f89f5cb873f0ad"
+        },
+        "corruption/torture": {
+          "bytes": 7132,
+          "path": "presets/late/category/corruption-torture.json",
+          "sha256": "9d9e9eed624ec12e2eaf32df954d72cd0623e9a63f207925d6deedb906ebad0c"
+        },
+        "corruption/vile-life": {
+          "bytes": 2871,
+          "path": "presets/late/category/corruption-vile-life.json",
+          "sha256": "0df492922ff79ecbd456dade8f3c72eae0ebf1d29ad527bc2e3d315e5a05e52d"
+        },
+        "corruption/vim": {
+          "bytes": 5393,
+          "path": "presets/late/category/corruption-vim.json",
+          "sha256": "15040b2f6ee256da433cf186f686d588d0862dd91fff8dfcf2d3de2d1b6c1b0f"
+        },
+        "corruption/wrath": {
+          "bytes": 7626,
+          "path": "presets/late/category/corruption-wrath.json",
+          "sha256": "559bdd5f8a44006c81ec162d8bf79597917b8dc895e58cfcb3ee19fff5d2578b"
+        },
+        "cunning/ambush": {
+          "bytes": 6503,
+          "path": "presets/late/category/cunning-ambush.json",
+          "sha256": "474e1e4ecfe38b6d99e782fc69f441ea91ea5f87b34e7714790dcec016565c8c"
+        },
+        "cunning/artifice": {
+          "bytes": 16240,
+          "path": "presets/late/category/cunning-artifice.json",
+          "sha256": "80fd276a7762b6cdb1e6a58a096c02ce3fe7a8302f7eab889f2a13035832f2d7"
+        },
+        "cunning/called-shots": {
+          "bytes": 6770,
+          "path": "presets/late/category/cunning-called-shots.json",
+          "sha256": "607537aabee39336eb98f0c6f4ea0bc3c7d13e3da4d89ba591c69875e70860d7"
+        },
+        "cunning/dirty": {
+          "bytes": 6899,
+          "path": "presets/late/category/cunning-dirty.json",
+          "sha256": "ca0a6aa549baab0fa72f17f04c8bab14e721ac7c93c91d4030fadc9fea8f84da"
+        },
+        "cunning/lethality": {
+          "bytes": 5889,
+          "path": "presets/late/category/cunning-lethality.json",
+          "sha256": "a96b392a4cc90d29d6d1c5140e1c2536bc7ecd95a9f72cb51cac3d5e9f2a27c6"
+        },
+        "cunning/poisons": {
+          "bytes": 8348,
+          "path": "presets/late/category/cunning-poisons.json",
+          "sha256": "ab72fe0507385b1a57330d94f4a240601a7ea99d05bd4e9d2674d94a8d17771f"
+        },
+        "cunning/poisons-effects": {
+          "bytes": 3685,
+          "path": "presets/late/category/cunning-poisons-effects.json",
+          "sha256": "e98bbfe8af4a41f48996744e55f5a50f82d82426ca52741caf48c4314102225b"
+        },
+        "cunning/scoundrel": {
+          "bytes": 8430,
+          "path": "presets/late/category/cunning-scoundrel.json",
+          "sha256": "706d77df1c84713895ccfa8cc1f93e7b6607aa2cd01cd57252be01aa4f0852be"
+        },
+        "cunning/shadow-magic": {
+          "bytes": 4857,
+          "path": "presets/late/category/cunning-shadow-magic.json",
+          "sha256": "296d2a3263be90c262c0389b6ce0115e6c6e8635e812d570421de016184f8d4a"
+        },
+        "cunning/stealth": {
+          "bytes": 8473,
+          "path": "presets/late/category/cunning-stealth.json",
+          "sha256": "4727647b5ab7286fb2f091ed6df9c0514045bac428b1b51f3c19f12d74bc7abc"
+        },
+        "cunning/stealth-base": {
+          "bytes": 523,
+          "path": "presets/late/category/cunning-stealth-base.json",
+          "sha256": "f966bde5eb842f4356836558c2ba6404abc374f9a5c8dda0b120a73ae3d35a51"
+        },
+        "cunning/survival": {
+          "bytes": 10389,
+          "path": "presets/late/category/cunning-survival.json",
+          "sha256": "120bc4ba2ec6c6f877895c7686c3fa58759d1bdf4dbc125bfcfb15018e65a57d"
+        },
+        "cunning/tactical": {
+          "bytes": 6006,
+          "path": "presets/late/category/cunning-tactical.json",
+          "sha256": "ba0968514efd3ebd3636ed9ba1cfaadfb57f347f532b63be3172b3e3211a05d2"
+        },
+        "cunning/tools": {
+          "bytes": 6102,
+          "path": "presets/late/category/cunning-tools.json",
+          "sha256": "9853edb0b186ef1f71ef372137a134f1ae27766dc1aa9d9e5d0a39954a5593fa"
+        },
+        "cunning/trapping": {
+          "bytes": 8418,
+          "path": "presets/late/category/cunning-trapping.json",
+          "sha256": "42a7497687fe011e2794c6b0966e78a45b9a6dd731021a8949255029a63f5e37"
+        },
+        "cunning/traps": {
+          "bytes": 9528,
+          "path": "presets/late/category/cunning-traps.json",
+          "sha256": "dc6adfc8a0f3e66bcab405e5ad1bfa51a6ffe2513107615641eb70c12c5c82e4"
+        },
+        "cursed/advanced-shadowmancy": {
+          "bytes": 5797,
+          "path": "presets/late/category/cursed-advanced-shadowmancy.json",
+          "sha256": "2eeba7e3fea514639c6656959ebbe9150af85b6246d778f1e2b0e239fae97335"
+        },
+        "cursed/bloodstained": {
+          "bytes": 2791,
+          "path": "presets/late/category/cursed-bloodstained.json",
+          "sha256": "60f67c8f4365fddfb206dc1edd695797ca93dcda35b61cb4cfa6e69007a43286"
+        },
+        "cursed/crimson-templar": {
+          "bytes": 3533,
+          "path": "presets/late/category/cursed-crimson-templar.json",
+          "sha256": "19797825ea1adbeca8798f0672055490b49bebc55431ee1cfdda5b5abffcb87c"
+        },
+        "cursed/cursed-aura": {
+          "bytes": 3906,
+          "path": "presets/late/category/cursed-cursed-aura.json",
+          "sha256": "2a3b4d1f1459b5836a9d4001fe2b5a96c2d5f751a8bee7c0e3d327d7a0d52aee"
+        },
+        "cursed/cursed-form": {
+          "bytes": 2759,
+          "path": "presets/late/category/cursed-cursed-form.json",
+          "sha256": "f7f4b20bc6d5aa6e96b0f398f456cd1d5891e27618a3dbab4904632cb5d04cdb"
+        },
+        "cursed/curses": {
+          "bytes": 851,
+          "path": "presets/late/category/cursed-curses.json",
+          "sha256": "d4aaff7646939d4c6bb9957e62d1c9e002dbf13b9ad4f1ac9ca4ff7f1c89f674"
+        },
+        "cursed/dark-sustenance": {
+          "bytes": 4973,
+          "path": "presets/late/category/cursed-dark-sustenance.json",
+          "sha256": "203233e7dba9d4e2afac9621c683fca86faf75b8a48b6df66af8fe927c204c91"
+        },
+        "cursed/darkness": {
+          "bytes": 7711,
+          "path": "presets/late/category/cursed-darkness.json",
+          "sha256": "034af487dc3f031eb44682704d2a6fd2efb056ebbc84a55bf0b0067aaae06aa4"
+        },
+        "cursed/endless-hunt": {
+          "bytes": 8785,
+          "path": "presets/late/category/cursed-endless-hunt.json",
+          "sha256": "94e994b8529a170b116833fa98eb5ccfb74f9a8ddda892786892b42f5316f3b8"
+        },
+        "cursed/fears": {
+          "bytes": 8521,
+          "path": "presets/late/category/cursed-fears.json",
+          "sha256": "7c037caf66fc8c32a62044c278fd1aeecc300e7f0e3d790712c67186535d744a"
+        },
+        "cursed/force-of-will": {
+          "bytes": 7186,
+          "path": "presets/late/category/cursed-force-of-will.json",
+          "sha256": "726c90ccedc08efcceb2c530f4a036c3e1746af34513c6d0ced0cda786ded6fb"
+        },
+        "cursed/gestures": {
+          "bytes": 7745,
+          "path": "presets/late/category/cursed-gestures.json",
+          "sha256": "75eb77e6ef4b1928b8c29519c12ffb0ad7e7ba407bdb720afe06fbfb5f970b5f"
+        },
+        "cursed/gloom": {
+          "bytes": 6731,
+          "path": "presets/late/category/cursed-gloom.json",
+          "sha256": "ca5741fc21b35d9125090c59e927bde9c0543640279819a4bc80a382d8058f10"
+        },
+        "cursed/hatred": {
+          "bytes": 3302,
+          "path": "presets/late/category/cursed-hatred.json",
+          "sha256": "5f64a028b555f3af65c8c21518f954c476302617086ba628915fca4c30cc4e6b"
+        },
+        "cursed/misc": {
+          "bytes": 930,
+          "path": "presets/late/category/cursed-misc.json",
+          "sha256": "963646d8f1373978e69286b6ed0ad21b3e6662c04696e0a20dc1820c5f02f027"
+        },
+        "cursed/one-with-shadows": {
+          "bytes": 5520,
+          "path": "presets/late/category/cursed-one-with-shadows.json",
+          "sha256": "a43b55c23ef19cdb4224e82775664ffa0ae2f67f96e0022ea8fb41a9101f18ca"
+        },
+        "cursed/other": {
+          "bytes": 832,
+          "path": "presets/late/category/cursed-other.json",
+          "sha256": "d27534496b8b591b75bc984550fbf557c7a711c2329760af4b0b99b27588a619"
+        },
+        "cursed/predator": {
+          "bytes": 6157,
+          "path": "presets/late/category/cursed-predator.json",
+          "sha256": "e640dd07eb2fb68d52bac9c15a7b138d6d65cb67ae01c275c80e802685edeba3"
+        },
+        "cursed/punishments": {
+          "bytes": 7445,
+          "path": "presets/late/category/cursed-punishments.json",
+          "sha256": "d225c88d59bd1c368b167bbd5c3af723071ae0f675c5b6d8aa48b7419fe4c722"
+        },
+        "cursed/rampage": {
+          "bytes": 6629,
+          "path": "presets/late/category/cursed-rampage.json",
+          "sha256": "874b699b115863a6a6b661346aa0eed1d4c1d40ed6894f46ecde53aa8d5f1a9a"
+        },
+        "cursed/shadows": {
+          "bytes": 7205,
+          "path": "presets/late/category/cursed-shadows.json",
+          "sha256": "6c624409ec3763168303ada7ab5cb801f9c2e081523f6c910c99d3ec2990e09f"
+        },
+        "cursed/slaughter": {
+          "bytes": 7122,
+          "path": "presets/late/category/cursed-slaughter.json",
+          "sha256": "99279f9f0c0f7c6e564b8a4330d222573ab84f4c241ad9259aded1a7849ce6f5"
+        },
+        "cursed/strife": {
+          "bytes": 7124,
+          "path": "presets/late/category/cursed-strife.json",
+          "sha256": "3980672052d7b29fceef86d7801e657cc005238800169fc808ec23f16af1ac7b"
+        },
+        "demented/beyond-sanity": {
+          "bytes": 5632,
+          "path": "presets/late/category/demented-beyond-sanity.json",
+          "sha256": "e3af87e466f99b66cae03c599b8418d5b24825a30a5c0ddedd8b2774f964d9ab"
+        },
+        "demented/calamity": {
+          "bytes": 6758,
+          "path": "presets/late/category/demented-calamity.json",
+          "sha256": "4648fb03ac17396a090ead9d8b535d3f0e2b4fae128ddef332a04abef30786e6"
+        },
+        "demented/chronophage": {
+          "bytes": 6390,
+          "path": "presets/late/category/demented-chronophage.json",
+          "sha256": "a0c8ed040f4bfa5809d5f566df9be29735bcb10483c794c1e3723ec01214c4a8"
+        },
+        "demented/controlled-horrors": {
+          "bytes": 8420,
+          "path": "presets/late/category/demented-controlled-horrors.json",
+          "sha256": "4238320dfb263357e92ae2b6efa50af06fb928a0534c983dcfc734639c907158"
+        },
+        "demented/disfigured-face": {
+          "bytes": 7489,
+          "path": "presets/late/category/demented-disfigured-face.json",
+          "sha256": "496c694ee33ab1e49d46526dc40233d1e38ab4060719af0647fd792350fa98c5"
+        },
+        "demented/doom": {
+          "bytes": 7736,
+          "path": "presets/late/category/demented-doom.json",
+          "sha256": "ba9097fe12e591f390af83b16c36327be0fea1eb8f975a3c7e6e3a4ae7821fa0"
+        },
+        "demented/entropy": {
+          "bytes": 6742,
+          "path": "presets/late/category/demented-entropy.json",
+          "sha256": "a12b72ec7fd389515624c3a06d129ca4226c42c66eef651d19e21b86d5a35a4c"
+        },
+        "demented/friend-of-the-worm": {
+          "bytes": 7101,
+          "path": "presets/late/category/demented-friend-of-the-worm.json",
+          "sha256": "e5e68df66b8e813f8522919364a0191c6c9680698d6c3a4ddecd6bf25fb95862"
+        },
+        "demented/horrific-body": {
+          "bytes": 5917,
+          "path": "presets/late/category/demented-horrific-body.json",
+          "sha256": "70fbdbcd2b8008a3a6120dc1a34444e4145c840ace301f8226334b0f2c152164"
+        },
+        "demented/madness": {
+          "bytes": 6378,
+          "path": "presets/late/category/demented-madness.json",
+          "sha256": "b1fbda40e312acd24a64c4d7903f28c6bb64b5fb9b7ebb70692e7d723cfca7a0"
+        },
+        "demented/nether": {
+          "bytes": 9533,
+          "path": "presets/late/category/demented-nether.json",
+          "sha256": "847f5e67112d406e38dc99f66003ca897de3971ebb118e1fb087c53c3481b50a"
+        },
+        "demented/oblivion": {
+          "bytes": 7753,
+          "path": "presets/late/category/demented-oblivion.json",
+          "sha256": "09d8b2ee1fad717eaae40c7b5a19acc65082e3a4b75a5d4bb992e44f0cce29c7"
+        },
+        "demented/other": {
+          "bytes": 1882,
+          "path": "presets/late/category/demented-other.json",
+          "sha256": "41fc5e56daec6c4f9a70bb69906c7cf24c6de329f00c38a51068721e9a0237fe"
+        },
+        "demented/path-of-horror": {
+          "bytes": 6234,
+          "path": "presets/late/category/demented-path-of-horror.json",
+          "sha256": "a83bcc9d131dab65afb78956551eadd9a2677182becad487d85329213903b1aa"
+        },
+        "demented/prophecy": {
+          "bytes": 2220,
+          "path": "presets/late/category/demented-prophecy.json",
+          "sha256": "d0f5512c09517bd29e0947abf94c103ed791eb47471b2f1a3c003be257462723"
+        },
+        "demented/rift": {
+          "bytes": 9428,
+          "path": "presets/late/category/demented-rift.json",
+          "sha256": "54cfda5f80dea74c9d0c1ee1e9a8faa77c9a8ffeaec156078b4452cfb2637fb9"
+        },
+        "demented/scourge-drake": {
+          "bytes": 6143,
+          "path": "presets/late/category/demented-scourge-drake.json",
+          "sha256": "0a8528349eadbd35637a1020e180e15e43565ad3c54e89b6a8add2e95b0d64eb"
+        },
+        "demented/slow-death": {
+          "bytes": 6986,
+          "path": "presets/late/category/demented-slow-death.json",
+          "sha256": "1d86584e8c23dfc2642c2c5852de4f69b191363ff2483df94fc6a33318df7dc9"
+        },
+        "demented/tentacles": {
+          "bytes": 12113,
+          "path": "presets/late/category/demented-tentacles.json",
+          "sha256": "5aad260b5fd6242984fb090e8d06155fd7d70aa1b36543349c2bdee1da81bb1a"
+        },
+        "demented/timethief": {
+          "bytes": 6566,
+          "path": "presets/late/category/demented-timethief.json",
+          "sha256": "3dfbc0bb6a35e0ff04a39455427cec9c8cf9143c107fda35c03b387d58c0a36d"
+        },
+        "demented/void": {
+          "bytes": 6285,
+          "path": "presets/late/category/demented-void.json",
+          "sha256": "11153d4f35cb6dd8a5ffe494b11650fc9ae3fa2bb218776d9aaa477aee5a7ca9"
+        },
+        "demented/writhing-body": {
+          "bytes": 3697,
+          "path": "presets/late/category/demented-writhing-body.json",
+          "sha256": "da537f6337638909d4a332b13e1380aef9d3e37acb9173169d62c2443e984927"
+        },
+        "golem/arcane": {
+          "bytes": 5732,
+          "path": "presets/late/category/golem-arcane.json",
+          "sha256": "c6b7f20330a72454f2659f711f07a811b5ba5b0c2ff35a78ef7826c1e3866287"
+        },
+        "golem/drolem": {
+          "bytes": 921,
+          "path": "presets/late/category/golem-drolem.json",
+          "sha256": "47c76682333b846944a589975c7c911f955b609743046fe1ab7f44bf3aec771a"
+        },
+        "golem/fighting": {
+          "bytes": 5147,
+          "path": "presets/late/category/golem-fighting.json",
+          "sha256": "44f6059d277608d1c4db27eef50f8584cbfe3b5bc1f80978bee19e4a98ad1e46"
+        },
+        "golem/glass": {
+          "bytes": 1222,
+          "path": "presets/late/category/golem-glass.json",
+          "sha256": "39de3134756ca3bff603a2c5aa929d1a79d2b3d29677f556f3aaa2a808901f7f"
+        },
+        "golem/golem": {
+          "bytes": 1484,
+          "path": "presets/late/category/golem-golem.json",
+          "sha256": "14eb0ee8474b96a8370fa1bd79ee2650f8729818667ef60f27a035fa1d45dc9f"
+        },
+        "inscriptions/implants": {
+          "bytes": 4782,
+          "path": "presets/late/category/inscriptions-implants.json",
+          "sha256": "91b52b968d57ed9905b0b5fe33ad0cbb59f8722763043900ddaa8ab8073fb3c5"
+        },
+        "inscriptions/infusions": {
+          "bytes": 19346,
+          "path": "presets/late/category/inscriptions-infusions.json",
+          "sha256": "36f524f0cae72d59e40c262bbc97dae26a3de671d3513fb69e45dba6949139ec"
+        },
+        "inscriptions/runes": {
+          "bytes": 46982,
+          "path": "presets/late/category/inscriptions-runes.json",
+          "sha256": "5b7676a4a44d325d36e18aa8d4cbb63c23e62e61f52e4b06fed3a85c790e2d51"
+        },
+        "inscriptions/taints": {
+          "bytes": 4511,
+          "path": "presets/late/category/inscriptions-taints.json",
+          "sha256": "453e9cc8bc60123cf44260e979e54f0892b0a0e71ca47c27ee73f98af7b2d765"
+        },
+        "misc/objects": {
+          "bytes": 18222,
+          "path": "presets/late/category/misc-objects.json",
+          "sha256": "ac4b80e54ff15a293008d61830a387d3a9847a9cb236ed769c8d3716ada0111c"
+        },
+        "other/horror": {
+          "bytes": 3283,
+          "path": "presets/late/category/other-horror.json",
+          "sha256": "16225a72a440de4da82db3f39a3781e20f56af0f7b4257b3faeb99deea7012ef"
+        },
+        "other/objects": {
+          "bytes": 811,
+          "path": "presets/late/category/other-objects.json",
+          "sha256": "aa92fc80e8bde7fcb1646bb261aa5c3691b53bdc14b0e77f2d4f928b6209cf6e"
+        },
+        "other/other": {
+          "bytes": 9016,
+          "path": "presets/late/category/other-other.json",
+          "sha256": "9bad953526c183045cdf55db151d9f32542aa0edc86f6c15b4b2d20acc286047"
+        },
+        "psionic/absorption": {
+          "bytes": 9981,
+          "path": "presets/late/category/psionic-absorption.json",
+          "sha256": "cc260d0ae401c569949ed463b61356b481abc1ead349b95b955fcf01f32358af"
+        },
+        "psionic/action-at-a-distance": {
+          "bytes": 6092,
+          "path": "presets/late/category/psionic-action-at-a-distance.json",
+          "sha256": "4880a07b5f1471b6422de555289208390165bd961c56272e0bedfe0c6a653e12"
+        },
+        "psionic/augmented-mobility": {
+          "bytes": 5457,
+          "path": "presets/late/category/psionic-augmented-mobility.json",
+          "sha256": "6c318946415b52ee8c69e1f9ca39b8dc72e03addedf49c9b6a6c1d4ace783585"
+        },
+        "psionic/augmented-striking": {
+          "bytes": 6850,
+          "path": "presets/late/category/psionic-augmented-striking.json",
+          "sha256": "4ab4b61bcbae52131b859e58faafb0f08c585c829622d7cd2f4f73a6d51879d1"
+        },
+        "psionic/battle-psionics": {
+          "bytes": 9062,
+          "path": "presets/late/category/psionic-battle-psionics.json",
+          "sha256": "f6357a0f8c156d3157dd303d254ff19c3cbccd5fdc0a9c17be5cc2b2d069b9f5"
+        },
+        "psionic/body-snatcher": {
+          "bytes": 6598,
+          "path": "presets/late/category/psionic-body-snatcher.json",
+          "sha256": "2ddf245189e4069f281b8ac729607d8634bfd189c3e1cd2ae5f303f233f1feec"
+        },
+        "psionic/charged-mastery": {
+          "bytes": 7975,
+          "path": "presets/late/category/psionic-charged-mastery.json",
+          "sha256": "da7523b898903ca9d1e26b8b4815b9f38e832cffa9a6db2592e0f3a363f38a8b"
+        },
+        "psionic/deep-horror": {
+          "bytes": 6921,
+          "path": "presets/late/category/psionic-deep-horror.json",
+          "sha256": "5b0bfa43f8482c98e42926291fa0a8255c3fec21f7ae4eaaef6d009a85d5874c"
+        },
+        "psionic/discharge": {
+          "bytes": 7230,
+          "path": "presets/late/category/psionic-discharge.json",
+          "sha256": "f428c77007a44fd1eb336acb09823d7b52eea1aad9e9e3c0ff9207120771e744"
+        },
+        "psionic/distortion": {
+          "bytes": 9364,
+          "path": "presets/late/category/psionic-distortion.json",
+          "sha256": "2e49bf7a428eef0c27321d6ec72b838889e8133f5faa766c29d12fbcd48b58f7"
+        },
+        "psionic/dream-forge": {
+          "bytes": 8498,
+          "path": "presets/late/category/psionic-dream-forge.json",
+          "sha256": "f3b39f516eef8f2d93ac531c47a522c137881c782f66d138c35f429c62879207"
+        },
+        "psionic/dream-smith": {
+          "bytes": 9146,
+          "path": "presets/late/category/psionic-dream-smith.json",
+          "sha256": "3d0b6570ac47092713269da77d2fecb96500b5339798dd05d2ef96825d400b2b"
+        },
+        "psionic/dreaming": {
+          "bytes": 7850,
+          "path": "presets/late/category/psionic-dreaming.json",
+          "sha256": "52405c2f8d74b61acc4b0659cb3509b7e5b8cd15861b713922f878a2379175a9"
+        },
+        "psionic/feedback": {
+          "bytes": 5555,
+          "path": "presets/late/category/psionic-feedback.json",
+          "sha256": "f03f2a3e6cd76ab43124c4910caa41707b1ed8fe33450c1ba4a1d86811900f22"
+        },
+        "psionic/finer-energy-manipulations": {
+          "bytes": 7680,
+          "path": "presets/late/category/psionic-finer-energy-manipulations.json",
+          "sha256": "36d250bd5ffd17a30bf8ca6eebbcd1055ca591c8420003f553faef728bdb4d76"
+        },
+        "psionic/focus": {
+          "bytes": 4893,
+          "path": "presets/late/category/psionic-focus.json",
+          "sha256": "1c2fd52f8ff75c91fb3ff451002ea258f16f541d8908b4913ce668d874b734a6"
+        },
+        "psionic/gestalt": {
+          "bytes": 7531,
+          "path": "presets/late/category/psionic-gestalt.json",
+          "sha256": "63511ddd0f219ae61100b10e9ca392451929739f31cb1542b6acf16a56fffc43"
+        },
+        "psionic/horror": {
+          "bytes": 2585,
+          "path": "presets/late/category/psionic-horror.json",
+          "sha256": "151856a6b3fd91fa96dba4bf331f9b485a996c90478e44b5f07ebbf86307a6e1"
+        },
+        "psionic/kinetic-mastery": {
+          "bytes": 9239,
+          "path": "presets/late/category/psionic-kinetic-mastery.json",
+          "sha256": "cb560d999a45428e8e16b4b16b99ed49def746b70ce31c58e21828d5aa3b0d59"
+        },
+        "psionic/mentalism": {
+          "bytes": 6294,
+          "path": "presets/late/category/psionic-mentalism.json",
+          "sha256": "167309f733b6c03dc6c7b3d9a5164d3096bf13fa4a481b1ca60d04feda4b7b1e"
+        },
+        "psionic/nightmare": {
+          "bytes": 8021,
+          "path": "presets/late/category/psionic-nightmare.json",
+          "sha256": "f22012f39f7705aa6476fff7afdad6b21df0c4e1298423d164bdc09943152333"
+        },
+        "psionic/other": {
+          "bytes": 12586,
+          "path": "presets/late/category/psionic-other.json",
+          "sha256": "fede1cde98448105e754389aa53dc25b06b9a85e0db54f3a902067ac9b1bd844"
+        },
+        "psionic/possession": {
+          "bytes": 8776,
+          "path": "presets/late/category/psionic-possession.json",
+          "sha256": "6edda8ead505727987140ba0791fda4c237f21081651d3adbf1f426b2dbdaf22"
+        },
+        "psionic/projection": {
+          "bytes": 12388,
+          "path": "presets/late/category/psionic-projection.json",
+          "sha256": "2547c7d3d29802658e8163352f3387f95b4dd21b05c53590c97d8dc9252ec470"
+        },
+        "psionic/psi-fighting": {
+          "bytes": 7698,
+          "path": "presets/late/category/psionic-psi-fighting.json",
+          "sha256": "244c47d3fcc6434594b3bde4ea5f6f8b8ef8d6c8296c7f9aff031a71286103e4"
+        },
+        "psionic/psionic-fog": {
+          "bytes": 6982,
+          "path": "presets/late/category/psionic-psionic-fog.json",
+          "sha256": "bb8f991250191b8336a8bb1d61af4d764f73586b530d648ce3881d14af118f51"
+        },
+        "psionic/psionic-menace": {
+          "bytes": 7993,
+          "path": "presets/late/category/psionic-psionic-menace.json",
+          "sha256": "dab2f10d350cf750b1796c4d1e1e9361c028092d151f0628880160f116cda4c9"
+        },
+        "psionic/psychic-assault": {
+          "bytes": 5377,
+          "path": "presets/late/category/psionic-psychic-assault.json",
+          "sha256": "86319e0e647a010c72575215ed38124599cfcef18da4a1a811c2e8315257ff1a"
+        },
+        "psionic/psychic-blows": {
+          "bytes": 7776,
+          "path": "presets/late/category/psionic-psychic-blows.json",
+          "sha256": "29055a4c63b8593d1f7a64c1bf37d477553adfb9300cb20e8b9693b66d3ce7d1"
+        },
+        "psionic/ravenous-mind": {
+          "bytes": 5772,
+          "path": "presets/late/category/psionic-ravenous-mind.json",
+          "sha256": "cfeb7f16da889b3f420257159766841e937333ff72eec9c55f88203efabc9c7e"
+        },
+        "psionic/slumber": {
+          "bytes": 7028,
+          "path": "presets/late/category/psionic-slumber.json",
+          "sha256": "6c1c970a854e8db334740aa7fb255c0138d70aacec18a8588b9eba9b87dd0739"
+        },
+        "psionic/solipsism": {
+          "bytes": 9177,
+          "path": "presets/late/category/psionic-solipsism.json",
+          "sha256": "e3e3026063f0b710773f51711dfc35e952c11830b5d150e00887a202561bd3a1"
+        },
+        "psionic/thermal-mastery": {
+          "bytes": 8290,
+          "path": "presets/late/category/psionic-thermal-mastery.json",
+          "sha256": "102b0d867a1fd0e13db31297004be24137a7feb4870f89b86651985da1442858"
+        },
+        "psionic/thought-forms": {
+          "bytes": 7213,
+          "path": "presets/late/category/psionic-thought-forms.json",
+          "sha256": "b00f06e5872b096589f201d5c1f80fb92d9d26d6f24620e3bc5b62f8566fc0bc"
+        },
+        "psionic/trance": {
+          "bytes": 515,
+          "path": "presets/late/category/psionic-trance.json",
+          "sha256": "7e0dbc012f511b062eadca908f0eb2f0c8f2addd69db3298e0ada5747908300f"
+        },
+        "psionic/voracity": {
+          "bytes": 6822,
+          "path": "presets/late/category/psionic-voracity.json",
+          "sha256": "9901243d6842ad5c74057671928387e7622a1bbe7bee28d904154c56c181f67c"
+        },
+        "race/doomelf": {
+          "bytes": 3250,
+          "path": "presets/late/category/race-doomelf.json",
+          "sha256": "6ff27b5e4e762b9db35168d90e1728420c1b9b3a0f0262e31bc4a7b1f16b66b8"
+        },
+        "race/drem": {
+          "bytes": 2780,
+          "path": "presets/late/category/race-drem.json",
+          "sha256": "2f60236387d89e764e5155ae3642bf0b0c92b163bad5c09c05532199bd714f30"
+        },
+        "race/dwarf": {
+          "bytes": 2657,
+          "path": "presets/late/category/race-dwarf.json",
+          "sha256": "ecae6a5067a14f7a25059d3cd96429ca4ea892b48fa8db6c5f9ddc81aaf8826f"
+        },
+        "race/halfling": {
+          "bytes": 2596,
+          "path": "presets/late/category/race-halfling.json",
+          "sha256": "5f54c27f190f4ab731841ccc62b9793f8420e0fdd1bfc50c8509f67eea773327"
+        },
+        "race/higher": {
+          "bytes": 2847,
+          "path": "presets/late/category/race-higher.json",
+          "sha256": "3b95cc1d591fcaba7a66bbf5800a562022b636a6d8b1fabd62e703c9991c82fa"
+        },
+        "race/krog": {
+          "bytes": 3445,
+          "path": "presets/late/category/race-krog.json",
+          "sha256": "b10ecdd79661b53367fc4e210fe24fef0f568e06e9853ac56ac6716454fd4306"
+        },
+        "race/ogre": {
+          "bytes": 3230,
+          "path": "presets/late/category/race-ogre.json",
+          "sha256": "27a6bf202ce12b9a251bebb465d46e59188cbe07b003d7ad9a262039e1c13cb5"
+        },
+        "race/orc": {
+          "bytes": 2759,
+          "path": "presets/late/category/race-orc.json",
+          "sha256": "94d356126ce80658c4a079baa7e1828a960c36aff1553d5faec02c4d2757b7af"
+        },
+        "race/parasite": {
+          "bytes": 2811,
+          "path": "presets/late/category/race-parasite.json",
+          "sha256": "d315ae667946657b3dc1d00969b2a7d296fc9def5be30394029dce00485169e0"
+        },
+        "race/shalore": {
+          "bytes": 2499,
+          "path": "presets/late/category/race-shalore.json",
+          "sha256": "ef81bdfb5b0a5009f90d2c4e0d41f43135d34b6146e38063fefe6c3edc01db3b"
+        },
+        "race/thalore": {
+          "bytes": 2624,
+          "path": "presets/late/category/race-thalore.json",
+          "sha256": "7312578bbc49d6215dd580c0cea7bd1a74ce5f7be1670ddf2fa56ab098145a5f"
+        },
+        "race/whitehooves": {
+          "bytes": 2503,
+          "path": "presets/late/category/race-whitehooves.json",
+          "sha256": "94e56e22bab44ca58fa963eb82efbb90b491324e91cf28803fa0bdecee1203f1"
+        },
+        "race/yeek": {
+          "bytes": 2693,
+          "path": "presets/late/category/race-yeek.json",
+          "sha256": "4dbdf56072fa3c80d7337554fea198cad0ae89cb0993927b8d0792d2a346e74f"
+        },
+        "race/yeti": {
+          "bytes": 2591,
+          "path": "presets/late/category/race-yeti.json",
+          "sha256": "21759cc2e752e311f3cbab289f30b0d739d2d1a90c09072f9d88df27886ea684"
+        },
+        "sher'tul/fortress": {
+          "bytes": 848,
+          "path": "presets/late/category/sher'tul-fortress.json",
+          "sha256": "936bfa1c526435e85eb80834546ecf029f5d08c3ac17e375c35b30683d2a3d65"
+        },
+        "spell/acid-alchemy": {
+          "bytes": 6239,
+          "path": "presets/late/category/spell-acid-alchemy.json",
+          "sha256": "b88a719913ec3f49c1f881e115996caae57c0aaae72217e3cd9d48f577e91219"
+        },
+        "spell/advanced-golemancy": {
+          "bytes": 5195,
+          "path": "presets/late/category/spell-advanced-golemancy.json",
+          "sha256": "f33c09cb68c3729f820995108bee06159e0e2b4148499e562e4a421df64b7e66"
+        },
+        "spell/aegis": {
+          "bytes": 6626,
+          "path": "presets/late/category/spell-aegis.json",
+          "sha256": "cec15933dcdbbcb821036899247e2900392ab5d8d986689ea7446b491425d3da"
+        },
+        "spell/aether": {
+          "bytes": 7704,
+          "path": "presets/late/category/spell-aether.json",
+          "sha256": "f2bbfe169b5a1d0532aa9c4d3b403c0e9fdbcb14cd0c4583a0638383e66cf536"
+        },
+        "spell/age-of-dusk": {
+          "bytes": 7162,
+          "path": "presets/late/category/spell-age-of-dusk.json",
+          "sha256": "6002a40cd0aae018c9a19fd83dc8540efe7520058d3bd9e6f75eeda1d7ea6fdc"
+        },
+        "spell/air": {
+          "bytes": 6026,
+          "path": "presets/late/category/spell-air.json",
+          "sha256": "18f80b757680591d06c0506b8af35e01897c1118612393274232a6b2c7626c9b"
+        },
+        "spell/animus": {
+          "bytes": 7440,
+          "path": "presets/late/category/spell-animus.json",
+          "sha256": "95385e7cc78850e52bdda7c350b826e53109f9acbdedbf11d50fc675185748f6"
+        },
+        "spell/arcane": {
+          "bytes": 8177,
+          "path": "presets/late/category/spell-arcane.json",
+          "sha256": "57f8c9083f07df191087906e11dcdb36dde2101b1498ccb68eaefee2740a35a6"
+        },
+        "spell/conveyance": {
+          "bytes": 7699,
+          "path": "presets/late/category/spell-conveyance.json",
+          "sha256": "2a9d3b149353a306d225dc7bd3adbfb4557efbc3ad1a47ee924c2b1e70f6b806"
+        },
+        "spell/death": {
+          "bytes": 6491,
+          "path": "presets/late/category/spell-death.json",
+          "sha256": "f8bc0e8401f5c8281e174534e35dffb709eac4dc58f399f9afdc3d6c431ee30f"
+        },
+        "spell/deeprock": {
+          "bytes": 15437,
+          "path": "presets/late/category/spell-deeprock.json",
+          "sha256": "7f27e224257a39edb3d96245bf82d945304cd2b4555879b9fd498564b84a4cfd"
+        },
+        "spell/divination": {
+          "bytes": 6561,
+          "path": "presets/late/category/spell-divination.json",
+          "sha256": "d4a0fb60533bc4d98334e7412a38364e2991665d5cbbc737f614eca4feb1c51d"
+        },
+        "spell/dreadmaster": {
+          "bytes": 5535,
+          "path": "presets/late/category/spell-dreadmaster.json",
+          "sha256": "c994bd6ee5a42e8c01339ca55a39d3f2fef5a2ffb8091ad8aa1c4bd0a8f15338"
+        },
+        "spell/earth": {
+          "bytes": 5765,
+          "path": "presets/late/category/spell-earth.json",
+          "sha256": "528847599519e9749715fc8c64ee50c6f5740bbad53df76996dbaf4231a96116"
+        },
+        "spell/eldritch-shield": {
+          "bytes": 7491,
+          "path": "presets/late/category/spell-eldritch-shield.json",
+          "sha256": "9999ee971f2c468cb8c885c233e4b143ca1a04defa8abfeb4970731e6c1c7c6c"
+        },
+        "spell/eldritch-stone": {
+          "bytes": 6038,
+          "path": "presets/late/category/spell-eldritch-stone.json",
+          "sha256": "5c56537b1e4b92e63ea35f2a13d4ddbebfd4698ca084bc0094fb24d1a9c7ff73"
+        },
+        "spell/energy-alchemy": {
+          "bytes": 6054,
+          "path": "presets/late/category/spell-energy-alchemy.json",
+          "sha256": "a35af3becce28ce539c777f1e1c636c0a8c9d0189510f4e953fde5f7a8e00f1e"
+        },
+        "spell/enhancement": {
+          "bytes": 5534,
+          "path": "presets/late/category/spell-enhancement.json",
+          "sha256": "00a3b5ab9376c1a15e1c559d83b95b182e1f3b064229783de143d70970c044a2"
+        },
+        "spell/eradication": {
+          "bytes": 6494,
+          "path": "presets/late/category/spell-eradication.json",
+          "sha256": "61e1013795d7d2473177f40e31e3ab82261a34553404d14f7f869873a1364953"
+        },
+        "spell/explosives": {
+          "bytes": 5901,
+          "path": "presets/late/category/spell-explosives.json",
+          "sha256": "51020cb15d232aaeae70a79a0b0133fe0716ea210503986f494b6e008a0153ac"
+        },
+        "spell/fire": {
+          "bytes": 4843,
+          "path": "presets/late/category/spell-fire.json",
+          "sha256": "a0817d56a3a6af58eac9740de768f5a1830859335060cd6301a601cceeed3f12"
+        },
+        "spell/fire-alchemy": {
+          "bytes": 6211,
+          "path": "presets/late/category/spell-fire-alchemy.json",
+          "sha256": "1e4947353aea47cab449d7874a36a10305363d0ea4e35125a9d7fdf0ad50911d"
+        },
+        "spell/frost-alchemy": {
+          "bytes": 5992,
+          "path": "presets/late/category/spell-frost-alchemy.json",
+          "sha256": "972e057bfbaad2a5f4087c031cd36dc3f622f8278f6b0099e18d51abd11f9acc"
+        },
+        "spell/galvanic-technomancy": {
+          "bytes": 8606,
+          "path": "presets/late/category/spell-galvanic-technomancy.json",
+          "sha256": "ba1b80baedb6a982ea28342ad1c367e38b3d7b37fda704b497cc19dec31baed3"
+        },
+        "spell/glacial-waste": {
+          "bytes": 7278,
+          "path": "presets/late/category/spell-glacial-waste.json",
+          "sha256": "c888041a0013be2388dc87d3883aabd464b1688b654b99f715324d1a3c3ee623"
+        },
+        "spell/golemancy": {
+          "bytes": 3982,
+          "path": "presets/late/category/spell-golemancy.json",
+          "sha256": "070f7115f82f172dd840b657abe5e9abcdf9706e98583cafad920e8aa8138e1b"
+        },
+        "spell/golemancy-base": {
+          "bytes": 1522,
+          "path": "presets/late/category/spell-golemancy-base.json",
+          "sha256": "8b12ddb2d346f666ee003852cc24241b0a0b49e48aae2f06f8fb39b4cb7bd889"
+        },
+        "spell/grave": {
+          "bytes": 7087,
+          "path": "presets/late/category/spell-grave.json",
+          "sha256": "525ed7ad6a1d775e136cf1223cfafed42967b9a756c41f59d05030561f0d625b"
+        },
+        "spell/horror": {
+          "bytes": 1321,
+          "path": "presets/late/category/spell-horror.json",
+          "sha256": "73c8fea24c773f68229d7781170da4808be8019dc773585fbbf11a70eacf5864"
+        },
+        "spell/ice": {
+          "bytes": 6527,
+          "path": "presets/late/category/spell-ice.json",
+          "sha256": "59a9669ddcacbc579047714673e62896f2658bb0fb489eea534f2c215cd7be1d"
+        },
+        "spell/infusion": {
+          "bytes": 539,
+          "path": "presets/late/category/spell-infusion.json",
+          "sha256": "169ce64688b0c87510b2df01738afce0cabb990b4b0972f595b20c004a499dda"
+        },
+        "spell/master-necromancer": {
+          "bytes": 7593,
+          "path": "presets/late/category/spell-master-necromancer.json",
+          "sha256": "fde81e89fa661e1bf24dc2bfeee0f7cd902234a8bc15bf9343cce84c9cf8da02"
+        },
+        "spell/master-of-bones": {
+          "bytes": 10443,
+          "path": "presets/late/category/spell-master-of-bones.json",
+          "sha256": "e4d1c168334386ddaff5f72dfb289393de215a6f9eb1b59b3e1265ba2cea2ff3"
+        },
+        "spell/master-of-flesh": {
+          "bytes": 9000,
+          "path": "presets/late/category/spell-master-of-flesh.json",
+          "sha256": "34a89e3ea5290ef8638fe0b4da75124818ac768ddcf053d8bc39270ddf13a12d"
+        },
+        "spell/meta": {
+          "bytes": 6584,
+          "path": "presets/late/category/spell-meta.json",
+          "sha256": "d60b1c5172764aecd5afb5af0ad4eab76dd947ef2f450d39f8b6b4001c528446"
+        },
+        "spell/necrosis": {
+          "bytes": 6456,
+          "path": "presets/late/category/spell-necrosis.json",
+          "sha256": "d86ad2a1b70ed05473f8b1ad743dcf0215fc82aeaab15c2ccfcea31ff72bf318"
+        },
+        "spell/nightfall": {
+          "bytes": 6472,
+          "path": "presets/late/category/spell-nightfall.json",
+          "sha256": "309a1323b79a3831242b5ebab0f461982bb6ce4e2466a6a69cf5b52960b3b448"
+        },
+        "spell/objects": {
+          "bytes": 1904,
+          "path": "presets/late/category/spell-objects.json",
+          "sha256": "bd0d2c1ba2e4edaa36a9e8770dea811222e4a99ff7cecd11fc46d49e55d8b2a9"
+        },
+        "spell/occult-technomancy": {
+          "bytes": 11319,
+          "path": "presets/late/category/spell-occult-technomancy.json",
+          "sha256": "8c95a7986f0199d300823bebdcf9071481ee791507238c7d1605cf587b8f4436"
+        },
+        "spell/other": {
+          "bytes": 17725,
+          "path": "presets/late/category/spell-other.json",
+          "sha256": "3c8d7f61331d459313a4545babd8bf6035ed8191bd5915ca2353774c73cb96d1"
+        },
+        "spell/other-technomancy": {
+          "bytes": 1374,
+          "path": "presets/late/category/spell-other-technomancy.json",
+          "sha256": "d9c5120a194bb43ac316e41d1e0e289ce7447e7044fd409a1f6875b0dcf798a9"
+        },
+        "spell/phantasm": {
+          "bytes": 8049,
+          "path": "presets/late/category/spell-phantasm.json",
+          "sha256": "5c7fbf9af1df8f560e8509d4665a9f1d9c74c063422f7153842c87de083de08d"
+        },
+        "spell/rime-wraith": {
+          "bytes": 7560,
+          "path": "presets/late/category/spell-rime-wraith.json",
+          "sha256": "15cd2e94f2c1b34603105b4d568d0dc8a9bc274977d7602bc5d3de6d6b31ce21"
+        },
+        "spell/spectre": {
+          "bytes": 5167,
+          "path": "presets/late/category/spell-spectre.json",
+          "sha256": "4cae48b5d52f73a99e91b4487ace71c1a8429afe46c30d72a15a10dd94f0a3e4"
+        },
+        "spell/staff-combat": {
+          "bytes": 4660,
+          "path": "presets/late/category/spell-staff-combat.json",
+          "sha256": "4f2246ea7082745aa85b0fb9ce637e1c03104e10ada0ca70ac7331c4740409d7"
+        },
+        "spell/stone": {
+          "bytes": 6510,
+          "path": "presets/late/category/spell-stone.json",
+          "sha256": "153d5118ce885383fc05828d6b193d83c0298f5d01c1ecccea584385d6d327d6"
+        },
+        "spell/stone-alchemy": {
+          "bytes": 5507,
+          "path": "presets/late/category/spell-stone-alchemy.json",
+          "sha256": "e8c4c0721ba495fab115565095e4ce2f502aa3eb8aea0b5829be18b3146a6d91"
+        },
+        "spell/stone-alchemy-base": {
+          "bytes": 1008,
+          "path": "presets/late/category/spell-stone-alchemy-base.json",
+          "sha256": "cbd5e3e6e367259406e53646227e68b95e2d668e6146521d093125ad425ff845"
+        },
+        "spell/storm": {
+          "bytes": 6021,
+          "path": "presets/late/category/spell-storm.json",
+          "sha256": "203a14d9a99cd32b89c9380c6c4ac911d344f6b5b93adc7820f519bedf1cc617"
+        },
+        "spell/temporal": {
+          "bytes": 5543,
+          "path": "presets/late/category/spell-temporal.json",
+          "sha256": "22395ef439e62eb6c2dc6a8f3f46928912992ffc2a0a74d19b37f29ecc8fbd4c"
+        },
+        "spell/terrene-technomancy": {
+          "bytes": 9493,
+          "path": "presets/late/category/spell-terrene-technomancy.json",
+          "sha256": "923b2fee4af4baedb14a82b24951e2dabfc4b553522881787f995e8fbb5598b7"
+        },
+        "spell/thaumaturgy": {
+          "bytes": 14211,
+          "path": "presets/late/category/spell-thaumaturgy.json",
+          "sha256": "c57bbcf01217f07a266b2c92cab33c8ac970706325b2b7c49ea2197299f74f08"
+        },
+        "spell/undead-drake": {
+          "bytes": 5949,
+          "path": "presets/late/category/spell-undead-drake.json",
+          "sha256": "6c147febb1f968105a9851894af2763a506c98188027f244273597b236a8e1bd"
+        },
+        "spell/war-alchemy": {
+          "bytes": 899,
+          "path": "presets/late/category/spell-war-alchemy.json",
+          "sha256": "b9700aba0f3b8bab8d25618409beef445bf4e895747b19cbdf558b790e1d9c02"
+        },
+        "spell/water": {
+          "bytes": 12967,
+          "path": "presets/late/category/spell-water.json",
+          "sha256": "bbb3b0865437fbcc6bf31d215f457b36b3421da21f85e4be6196510acd5ab6d3"
+        },
+        "spell/wildfire": {
+          "bytes": 5866,
+          "path": "presets/late/category/spell-wildfire.json",
+          "sha256": "8a227cbb969f458a42137c89ec1d62d68ecc04327b72cb8fde6be13690ba47cf"
+        },
+        "steam/objects": {
+          "bytes": 1390,
+          "path": "presets/late/category/steam-objects.json",
+          "sha256": "d81f535a0af25a3e894503eb43fe9c2dcfa09b2a1b82945e7f187194b8cd3a9a"
+        },
+        "steamtech/armament": {
+          "bytes": 2597,
+          "path": "presets/late/category/steamtech-armament.json",
+          "sha256": "486458907c38ed843bd686f3e4e448f6eeaa3fc0f5f2435b10d2ad0f49892bb2"
+        },
+        "steamtech/artillery": {
+          "bytes": 7277,
+          "path": "presets/late/category/steamtech-artillery.json",
+          "sha256": "7e914624453e0b3ddb59d6a6d00ec25b264dcfdd420195cc7fcda2582bd2a3b9"
+        },
+        "steamtech/assault": {
+          "bytes": 2789,
+          "path": "presets/late/category/steamtech-assault.json",
+          "sha256": "df0f26200db9bfdfdd8daf7ae5377d4e02c9d0e0270f45025a9c78a0ecf5b5ba"
+        },
+        "steamtech/automated-butchery": {
+          "bytes": 7535,
+          "path": "presets/late/category/steamtech-automated-butchery.json",
+          "sha256": "9045b2d9c627e1b9356a6a9f46dd77175acb0ef4df8dec0e8519152a438c97da"
+        },
+        "steamtech/automation": {
+          "bytes": 5761,
+          "path": "presets/late/category/steamtech-automation.json",
+          "sha256": "ae5264916a95435b9bb785a3108b98fc43e3dbfea4e255bead0bdc2a9e018907"
+        },
+        "steamtech/avoidance": {
+          "bytes": 6062,
+          "path": "presets/late/category/steamtech-avoidance.json",
+          "sha256": "1a1b6a2467751d7e612084c432db2bca2a17ab1b26e1fa447357d3f06171d5fd"
+        },
+        "steamtech/battle-machinery": {
+          "bytes": 7338,
+          "path": "presets/late/category/steamtech-battle-machinery.json",
+          "sha256": "9f12af1f9a6c1139eec3a8227bce7d9b7e1b1abd08839ad143e6de277b3cd4b5"
+        },
+        "steamtech/battlefield-management": {
+          "bytes": 7779,
+          "path": "presets/late/category/steamtech-battlefield-management.json",
+          "sha256": "35ec28a85a292285fa970813adeb99e54741dce005745d5bc55a9873e0d57d9d"
+        },
+        "steamtech/blacksmith": {
+          "bytes": 7293,
+          "path": "presets/late/category/steamtech-blacksmith.json",
+          "sha256": "110b372e1f9c5ac1d132f604b47fb103a6116734fb220bcebd5dcf1656fd2a8c"
+        },
+        "steamtech/bullets-mastery": {
+          "bytes": 6422,
+          "path": "presets/late/category/steamtech-bullets-mastery.json",
+          "sha256": "d99dbaa7478a1a3a184206159f2b41b95428857ad31f772437aa36305bbbe5c4"
+        },
+        "steamtech/butchery": {
+          "bytes": 5519,
+          "path": "presets/late/category/steamtech-butchery.json",
+          "sha256": "2d080bb0cc669a0afc45acf001812e05a3bfe0a448e8d41ce1c515757169dedb"
+        },
+        "steamtech/chemical-warfare": {
+          "bytes": 7301,
+          "path": "presets/late/category/steamtech-chemical-warfare.json",
+          "sha256": "c3b30b46487e7d1f1b04a62a12406f92a9dc5aedadca4f7fa23dc32b2fbf4a28"
+        },
+        "steamtech/chemistry": {
+          "bytes": 21916,
+          "path": "presets/late/category/steamtech-chemistry.json",
+          "sha256": "3bdacc5bb8e1208fbe858010ecc111fcbd27735181de47b5618d654640fbe3ca"
+        },
+        "steamtech/demolition": {
+          "bytes": 8218,
+          "path": "presets/late/category/steamtech-demolition.json",
+          "sha256": "f3524e42384b947ec9a703fd0587b70b584f1a9184caef79b23b7358479fdeec"
+        },
+        "steamtech/dread": {
+          "bytes": 6009,
+          "path": "presets/late/category/steamtech-dread.json",
+          "sha256": "35aa8630710b25aa32402895ff5ff61130e49dab2bbec823bed5859aa1f2c08a"
+        },
+        "steamtech/elusiveness": {
+          "bytes": 5792,
+          "path": "presets/late/category/steamtech-elusiveness.json",
+          "sha256": "2250c4db763e99fa70831322fe9c9eb5229154a4f7952418544e13fa0f5b07c4"
+        },
+        "steamtech/engineering": {
+          "bytes": 7589,
+          "path": "presets/late/category/steamtech-engineering.json",
+          "sha256": "1e1a910b838442463890fa25798a18cd993316590578d556366ee19b508a262c"
+        },
+        "steamtech/furnace": {
+          "bytes": 7906,
+          "path": "presets/late/category/steamtech-furnace.json",
+          "sha256": "01b29f7d30546eb3537df82afb06178a676417823422634fef0cfc21e56733d1"
+        },
+        "steamtech/gadgets": {
+          "bytes": 7938,
+          "path": "presets/late/category/steamtech-gadgets.json",
+          "sha256": "b87b5a9aae6b6343175d8ffc62a5b4eaacdf44c1088fcfccbeb508b23cbafb95"
+        },
+        "steamtech/gunner-training": {
+          "bytes": 5342,
+          "path": "presets/late/category/steamtech-gunner-training.json",
+          "sha256": "5a20e73ba784e89f629e5fc56ee84d02cae5e06f7f8e5811a6083daf56425da1"
+        },
+        "steamtech/gunslinging": {
+          "bytes": 7584,
+          "path": "presets/late/category/steamtech-gunslinging.json",
+          "sha256": "b0f5f9857d09983595e9c9c90140dbbf07965258ad28da66e27b272ed0d0b70d"
+        },
+        "steamtech/heavy-weapons": {
+          "bytes": 18577,
+          "path": "presets/late/category/steamtech-heavy-weapons.json",
+          "sha256": "7e242d8ccff667604ed93f4cdf540da73fcf5d45a67525e9d8b50389a3f65466"
+        },
+        "steamtech/magnetism": {
+          "bytes": 8188,
+          "path": "presets/late/category/steamtech-magnetism.json",
+          "sha256": "a5029fa0116e25c58ae6bf5e40df3efc2646e42fef2b6c34e94099c80895794b"
+        },
+        "steamtech/mecharachnid": {
+          "bytes": 8398,
+          "path": "presets/late/category/steamtech-mecharachnid.json",
+          "sha256": "e37aa4f43da5dc8911fa697f86b10e3118f092eb9118e0558c0034841a42e9b6"
+        },
+        "steamtech/mechstar": {
+          "bytes": 6004,
+          "path": "presets/late/category/steamtech-mechstar.json",
+          "sha256": "65c09968fdec8bc0ddc6e313247b7d0cdc3ed624b290b68dabfc82490599e92a"
+        },
+        "steamtech/objects": {
+          "bytes": 1530,
+          "path": "presets/late/category/steamtech-objects.json",
+          "sha256": "431935f8d2c13f8d9f18505de9072442fffba61a23d4135f0e9b4be4aaabee02"
+        },
+        "steamtech/other": {
+          "bytes": 28328,
+          "path": "presets/late/category/steamtech-other.json",
+          "sha256": "888a40a23d28763bbf3166765868a89ca003374d46e8e6afd7a267f9b07f709d"
+        },
+        "steamtech/physics": {
+          "bytes": 23682,
+          "path": "presets/late/category/steamtech-physics.json",
+          "sha256": "f5da5bff476f5492ceb8e9737f7ea7e5afd759ef9118c95d889246947ce7958e"
+        },
+        "steamtech/psytech-gunnery": {
+          "bytes": 5768,
+          "path": "presets/late/category/steamtech-psytech-gunnery.json",
+          "sha256": "59ee329142452df032b82a6e640865743e4ca5025f63d1a5fd280ee09599ec4a"
+        },
+        "steamtech/sawmaiming": {
+          "bytes": 7873,
+          "path": "presets/late/category/steamtech-sawmaiming.json",
+          "sha256": "6f7a6eae92eb285efa0d547bb1d519e20bf5afca68b97a5270fcdfe100679b3b"
+        },
+        "steamtech/thoughts-of-iron": {
+          "bytes": 5711,
+          "path": "presets/late/category/steamtech-thoughts-of-iron.json",
+          "sha256": "966c13125b4a7ea7b9a25e79e540df9e98db4344655cea3a7d6a1ace5d3819c8"
+        },
+        "steamtech/turret-types": {
+          "bytes": 1721,
+          "path": "presets/late/category/steamtech-turret-types.json",
+          "sha256": "e2cbd5aecaea31f0c3f1d26e5430be860e2c8171ce4dc402cf125efd609978e9"
+        },
+        "steamtech/turrets": {
+          "bytes": 10276,
+          "path": "presets/late/category/steamtech-turrets.json",
+          "sha256": "55e0b042f1e20b11fbaaeb441baae8b73aeaebcd63d01bba8d850a6dcbe28aaf"
+        },
+        "technique/2hweapon-assault": {
+          "bytes": 5417,
+          "path": "presets/late/category/technique-2hweapon-assault.json",
+          "sha256": "e6c25cac28d00c203053a52b688470356354dcfd5ad90a163d6e827e08b52146"
+        },
+        "technique/2hweapon-cripple": {
+          "bytes": 2487,
+          "path": "presets/late/category/technique-2hweapon-cripple.json",
+          "sha256": "be56d2bf2242662291de8e63abf2f323b84ffc8f579dab59608ca204253d29e0"
+        },
+        "technique/2hweapon-offense": {
+          "bytes": 2438,
+          "path": "presets/late/category/technique-2hweapon-offense.json",
+          "sha256": "4dd67f70d621237a0cb90225e7f8a9ccf5f525a48343db5cfa415397c8802dcb"
+        },
+        "technique/acrobatics": {
+          "bytes": 3003,
+          "path": "presets/late/category/technique-acrobatics.json",
+          "sha256": "406bcdb38c18a6dc2e9efb0d02150bfb8968410a9ed928e4ce47d2ae4928cb00"
+        },
+        "technique/agility": {
+          "bytes": 7018,
+          "path": "presets/late/category/technique-agility.json",
+          "sha256": "b315c6ce1996034569820300eb08c2f454cd3555f64eae54b44edfcf62735bc0"
+        },
+        "technique/archery-base": {
+          "bytes": 798,
+          "path": "presets/late/category/technique-archery-base.json",
+          "sha256": "ebb0fc9550fbd737a3fed1eadc457c505d5436fed9408fe6766c1923506b5fe7"
+        },
+        "technique/archery-bow": {
+          "bytes": 2049,
+          "path": "presets/late/category/technique-archery-bow.json",
+          "sha256": "8046ab285ed3d0e16596c5cba192653e47987c0399388c2883e7c9b3f82fb2a6"
+        },
+        "technique/archery-excellence": {
+          "bytes": 2605,
+          "path": "presets/late/category/technique-archery-excellence.json",
+          "sha256": "cbe84ac8a060d5cc53ea640afe32fa2dc3632015563d7ac45c008a882dc58a9b"
+        },
+        "technique/archery-sling": {
+          "bytes": 2010,
+          "path": "presets/late/category/technique-archery-sling.json",
+          "sha256": "42d3ca5382428720dc4640819f032109e6c982fe3d6125e68720ddfb90cdace2"
+        },
+        "technique/archery-training": {
+          "bytes": 6133,
+          "path": "presets/late/category/technique-archery-training.json",
+          "sha256": "293a54a5a6fe29ad660d360af754394a4870cccf6d4da64acb2af65c4911bf37"
+        },
+        "technique/archery-utility": {
+          "bytes": 5613,
+          "path": "presets/late/category/technique-archery-utility.json",
+          "sha256": "d277efb64131e6114537413c54df19a05a5b89c592af9dfbf150d46fb4965ed2"
+        },
+        "technique/assassination": {
+          "bytes": 7209,
+          "path": "presets/late/category/technique-assassination.json",
+          "sha256": "05a1dfce386816984e1364bca9a1ba0f3102ba3df0ac617fba48d55c6c381579"
+        },
+        "technique/battle-tactics": {
+          "bytes": 6427,
+          "path": "presets/late/category/technique-battle-tactics.json",
+          "sha256": "3866da6966f9c1581ae813f4b9a9dda7152bebbd7a40748dfac0b50a6f0b3650"
+        },
+        "technique/bloodthirst": {
+          "bytes": 6414,
+          "path": "presets/late/category/technique-bloodthirst.json",
+          "sha256": "043c004831d74e252320b0e324d72a6e681f0b4ec67612cdea18be56807b324c"
+        },
+        "technique/buckler-training": {
+          "bytes": 6051,
+          "path": "presets/late/category/technique-buckler-training.json",
+          "sha256": "28647840bb44feeb585710fa143e87890467eb5bcdebf674b2d275b6fbcee7bc"
+        },
+        "technique/combat-techniques-active": {
+          "bytes": 4648,
+          "path": "presets/late/category/technique-combat-techniques-active.json",
+          "sha256": "e8a15cba9a327285a9289a068bdb1569285e0ceb0dbd4473803de83f41cf71c4"
+        },
+        "technique/combat-techniques-passive": {
+          "bytes": 3668,
+          "path": "presets/late/category/technique-combat-techniques-passive.json",
+          "sha256": "b7c2adac6e6e5a9a550551214e4a0ba07ba2d0b416ce027472b2ea56dfdd371d"
+        },
+        "technique/combat-training": {
+          "bytes": 8469,
+          "path": "presets/late/category/technique-combat-training.json",
+          "sha256": "211252ee954ea2d50c9b17091b700ec94ed125fcddd4c17d1c6773ddb6cf3651"
+        },
+        "technique/conditioning": {
+          "bytes": 6998,
+          "path": "presets/late/category/technique-conditioning.json",
+          "sha256": "852c0fde2c62a6ba99c6b353f9310608158249ee1c65b79878666d01aeef44fb"
+        },
+        "technique/dualweapon-attack": {
+          "bytes": 4982,
+          "path": "presets/late/category/technique-dualweapon-attack.json",
+          "sha256": "dbe30aee09f7b955a568964b16862b325f7e302d8617f9875260a333f780212f"
+        },
+        "technique/dualweapon-training": {
+          "bytes": 3136,
+          "path": "presets/late/category/technique-dualweapon-training.json",
+          "sha256": "881966cd9bff8a553a6e4e76cd65eadd5b7479b18cce8a64c012259df0616bb5"
+        },
+        "technique/duelist": {
+          "bytes": 7697,
+          "path": "presets/late/category/technique-duelist.json",
+          "sha256": "e6a6522cf09102a591881d507c6e739b0679619240c170691195582fb67e1e90"
+        },
+        "technique/field-control": {
+          "bytes": 1379,
+          "path": "presets/late/category/technique-field-control.json",
+          "sha256": "aa152b316d85af9dc7c9c22c4ce1786fbd5eab77403be3f5691185788ace6f27"
+        },
+        "technique/finishing-moves": {
+          "bytes": 6838,
+          "path": "presets/late/category/technique-finishing-moves.json",
+          "sha256": "8eab953f07c19a54caf5ea4a26b723a54fe41388d6f264299d97fdfa4165126b"
+        },
+        "technique/grappling": {
+          "bytes": 7705,
+          "path": "presets/late/category/technique-grappling.json",
+          "sha256": "108886d032d7447c665e032d11b46c25e56822f820f2994d1ae6f8bd252fca79"
+        },
+        "technique/horror": {
+          "bytes": 1965,
+          "path": "presets/late/category/technique-horror.json",
+          "sha256": "bae83eb20ab0615a470e8609a6afa5334c52d9f03910537a0c02d3f7c38f9967"
+        },
+        "technique/magical-combat": {
+          "bytes": 6266,
+          "path": "presets/late/category/technique-magical-combat.json",
+          "sha256": "8137022b48a9084421aa4ef7733c2952807033d88a6219d3283df633a9bf6643"
+        },
+        "technique/marksmanship": {
+          "bytes": 6424,
+          "path": "presets/late/category/technique-marksmanship.json",
+          "sha256": "1c07f76f6eb5af8ed59d0ae164d32d8a82618f7d0a7d9d0ef3a8d7d006389300"
+        },
+        "technique/mobility": {
+          "bytes": 7255,
+          "path": "presets/late/category/technique-mobility.json",
+          "sha256": "bb186bed82e9975553e8d8ac1e4f5b5773bcf15205baa97897eb6a4103ac5919"
+        },
+        "technique/munitions": {
+          "bytes": 4472,
+          "path": "presets/late/category/technique-munitions.json",
+          "sha256": "1fec9dbdbb37f686e01afe56aca962c74a00ae21e95cf7d817a4c3fbaa798c20"
+        },
+        "technique/objects": {
+          "bytes": 1978,
+          "path": "presets/late/category/technique-objects.json",
+          "sha256": "cc3a7fc279565ae960c3b0f9a106f87c115df414274b8755dccfe2e91af5e4fc"
+        },
+        "technique/other": {
+          "bytes": 21830,
+          "path": "presets/late/category/technique-other.json",
+          "sha256": "61a9b491d4477fbe25b26c9146fdebc69a41899e4a037e88d298dd80883138f6"
+        },
+        "technique/pugilism": {
+          "bytes": 6518,
+          "path": "presets/late/category/technique-pugilism.json",
+          "sha256": "100e7c8c9058b04f01519c02829c26097623e319b1a11e083420bff6e6683927"
+        },
+        "technique/reflexes": {
+          "bytes": 6434,
+          "path": "presets/late/category/technique-reflexes.json",
+          "sha256": "841e0309e087c7a37335a89a73e950890e3263971b956d023fa6eb13bbf200a6"
+        },
+        "technique/shield-defense": {
+          "bytes": 6593,
+          "path": "presets/late/category/technique-shield-defense.json",
+          "sha256": "f1d904cc3a24cdb9bb09e1d54f709860359295dee3ac9e098829becea1fbc569"
+        },
+        "technique/shield-offense": {
+          "bytes": 5199,
+          "path": "presets/late/category/technique-shield-offense.json",
+          "sha256": "6f6d7196ee18ce3bf365caffd0a3d739aa8e2ab4ebb007f25d3568aca8a374da"
+        },
+        "technique/skirmisher-slings": {
+          "bytes": 4644,
+          "path": "presets/late/category/technique-skirmisher-slings.json",
+          "sha256": "fcf430a3231077aa5c909ace3ca65019a8564b82da45ae8ac646c06ff461d140"
+        },
+        "technique/sniper": {
+          "bytes": 7994,
+          "path": "presets/late/category/technique-sniper.json",
+          "sha256": "270ba0aa4d1a513ae2a44d82e4373399cab62eef35a37b9dd299fbab022e7c3c"
+        },
+        "technique/strength-of-the-berserker": {
+          "bytes": 6324,
+          "path": "presets/late/category/technique-strength-of-the-berserker.json",
+          "sha256": "90cb9a01e8f41e11eaa854f2c5060d930f8ebae3360b343a86eefb521fbc5d73"
+        },
+        "technique/superiority": {
+          "bytes": 4901,
+          "path": "presets/late/category/technique-superiority.json",
+          "sha256": "7a6f4293706f84c10e784ea0e573222f68a39c2cfdbc52267bbad2b5bafad58a"
+        },
+        "technique/throwing-knives": {
+          "bytes": 7526,
+          "path": "presets/late/category/technique-throwing-knives.json",
+          "sha256": "bb7972d888e2f4556d1551d20ba9625bcc0c25333ad867f74f2aad943b608fc8"
+        },
+        "technique/thuggery": {
+          "bytes": 5262,
+          "path": "presets/late/category/technique-thuggery.json",
+          "sha256": "40de8ffed0b299b208fa9e2871e71bbaaf320ef3c2fc3516615ca4d3773957e9"
+        },
+        "technique/tireless-combatant": {
+          "bytes": 6765,
+          "path": "presets/late/category/technique-tireless-combatant.json",
+          "sha256": "55420cf0209c0550ec24c71877b8519f70d045560444cd97408279c0b96713e4"
+        },
+        "technique/unarmed-discipline": {
+          "bytes": 7525,
+          "path": "presets/late/category/technique-unarmed-discipline.json",
+          "sha256": "e59c0f1249346d269fee49dcbedf008e17b7c57b5176021369aa9735f86befb8"
+        },
+        "technique/unarmed-other": {
+          "bytes": 1823,
+          "path": "presets/late/category/technique-unarmed-other.json",
+          "sha256": "50d01dceb77a79ecdc0f81cd7dad19bda2690fee3e5aff1c1aecbdfc480c5ac4"
+        },
+        "technique/unarmed-training": {
+          "bytes": 5378,
+          "path": "presets/late/category/technique-unarmed-training.json",
+          "sha256": "1684b3457ea4aa537b81a864040d73808c23da723a6a868ea217d3675f178035"
+        },
+        "technique/warcries": {
+          "bytes": 4934,
+          "path": "presets/late/category/technique-warcries.json",
+          "sha256": "edcdb8a40299ccdfe99cba979050c5dc795db98a72ec71993514db51a337d7d3"
+        },
+        "uber/constitution": {
+          "bytes": 5457,
+          "path": "presets/late/category/uber-constitution.json",
+          "sha256": "d336b54eb76fb9043dc43d53f3a9367b22ca9e8c330d68509d7142be68592ce2"
+        },
+        "uber/cunning": {
+          "bytes": 9898,
+          "path": "presets/late/category/uber-cunning.json",
+          "sha256": "9b2f327e18ae95b24bd2c1064517b83e0cf71d3296a765659dc09f4c020acf76"
+        },
+        "uber/dexterity": {
+          "bytes": 5211,
+          "path": "presets/late/category/uber-dexterity.json",
+          "sha256": "41256718629b270e39ba2e7d02b2adb8501d9d06bf87017d3472212be909dd49"
+        },
+        "uber/magic": {
+          "bytes": 12454,
+          "path": "presets/late/category/uber-magic.json",
+          "sha256": "b97e30a0350d76aaa9ef2c5cf398be25a2c97a4cd96c700a6ff378349b84edc7"
+        },
+        "uber/other": {
+          "bytes": 914,
+          "path": "presets/late/category/uber-other.json",
+          "sha256": "6d6aa254b3b32807782a5f99ed16d8ba802e3a65e449c7b9a24922756b8b11c3"
+        },
+        "uber/strength": {
+          "bytes": 7228,
+          "path": "presets/late/category/uber-strength.json",
+          "sha256": "d1af19250b5783ba4703f0b5f0460f9b86680e326b13f07ebb3d2560e46a1d3c"
+        },
+        "uber/willpower": {
+          "bytes": 7818,
+          "path": "presets/late/category/uber-willpower.json",
+          "sha256": "3dc9c5ef695426696f089486dbc30732cf2cfc177793ded8302ea6c5ae76f7ca"
+        },
+        "undead/base": {
+          "bytes": 889,
+          "path": "presets/late/category/undead-base.json",
+          "sha256": "73980143b1203305b6868411b8e5422eefcd2b4e0d85d949ccc4ae8bbf939e3c"
+        },
+        "undead/ghoul": {
+          "bytes": 5946,
+          "path": "presets/late/category/undead-ghoul.json",
+          "sha256": "362f5468bc2c1af1f5872e068ba59d78d0202c4f8ab53d68c75f4ccf9b50aee6"
+        },
+        "undead/keepsake": {
+          "bytes": 1549,
+          "path": "presets/late/category/undead-keepsake.json",
+          "sha256": "008d45c196010258eb5bf0b98aba0d36d5f67b9b9c72e28841fbdcfaab45249e"
+        },
+        "undead/lich": {
+          "bytes": 3346,
+          "path": "presets/late/category/undead-lich.json",
+          "sha256": "3379fd2cca7127d769e0349683d6086b2a4e62cf1fab6310a7a64b78ee69f0b4"
+        },
+        "undead/other": {
+          "bytes": 929,
+          "path": "presets/late/category/undead-other.json",
+          "sha256": "0845c04fa0c758483f0cea111f33f93a4a237a16b0e8ef0707a2531292dd5199"
+        },
+        "undead/skeleton": {
+          "bytes": 4188,
+          "path": "presets/late/category/undead-skeleton.json",
+          "sha256": "19a57817453f42b62444b414a4ac8246343905d2ab6086dad906048a9c107249"
+        },
+        "undead/vampire": {
+          "bytes": 509,
+          "path": "presets/late/category/undead-vampire.json",
+          "sha256": "82bbda7eb1986aebb9138532f16369baa978b56410bc10aec83ab5bc05a8a28e"
+        },
+        "wild-gift/antimagic": {
+          "bytes": 11188,
+          "path": "presets/late/category/wild-gift-antimagic.json",
+          "sha256": "6a5426c8a94811bbfa54f2d7d35bf9e4cdab83717be7e203ec82b4cc8f6a43d0"
+        },
+        "wild-gift/call": {
+          "bytes": 5621,
+          "path": "presets/late/category/wild-gift-call.json",
+          "sha256": "28a3d2482b9fea00874f94fb41b05b728efd0eff77b6b2a5788859eaef35aad3"
+        },
+        "wild-gift/cold-drake": {
+          "bytes": 7521,
+          "path": "presets/late/category/wild-gift-cold-drake.json",
+          "sha256": "f3d88fbca61b5cbc756750df0c31076d8dc94624d207296c9feec1006bd72505"
+        },
+        "wild-gift/corrosive-blades": {
+          "bytes": 6006,
+          "path": "presets/late/category/wild-gift-corrosive-blades.json",
+          "sha256": "87cd2ce2e41102787818a21e5503d80d42f09e703974b424cc2e25d4d568fa8e"
+        },
+        "wild-gift/dwarven-nature": {
+          "bytes": 6507,
+          "path": "presets/late/category/wild-gift-dwarven-nature.json",
+          "sha256": "aa271321f811ca32e46961ad0ecfe08e4bedf1ac06ebb8ed0a860b40bc444fe5"
+        },
+        "wild-gift/earthen-power": {
+          "bytes": 7677,
+          "path": "presets/late/category/wild-gift-earthen-power.json",
+          "sha256": "b120e580a7389556edfd6d645c558537b5d65d59c049d3728f1af73d606565c6"
+        },
+        "wild-gift/earthen-vines": {
+          "bytes": 6414,
+          "path": "presets/late/category/wild-gift-earthen-vines.json",
+          "sha256": "921f8d1c16470670feb128f3e0adef59953b3b93359af41849b0de138c290b64"
+        },
+        "wild-gift/eyals-fury": {
+          "bytes": 7150,
+          "path": "presets/late/category/wild-gift-eyals-fury.json",
+          "sha256": "d75e11dc3ea44dc80d2cf2e8de517806861a3ff97c4a47477dece51892111eec"
+        },
+        "wild-gift/fire-drake": {
+          "bytes": 6950,
+          "path": "presets/late/category/wild-gift-fire-drake.json",
+          "sha256": "f5deaf41d4e6ff6723a874ed020da5c897fe0fb3af8b1c130adfeaadded7fe24"
+        },
+        "wild-gift/fungus": {
+          "bytes": 5935,
+          "path": "presets/late/category/wild-gift-fungus.json",
+          "sha256": "e8d3f0cf4a977300d8760bca01eecfa3e0e4613f62e258ce4cb8251e04d6fa5b"
+        },
+        "wild-gift/harmony": {
+          "bytes": 6250,
+          "path": "presets/late/category/wild-gift-harmony.json",
+          "sha256": "66fea9dcacb411ac1be74e95747b51ae73eb73c7b66afc221687bcb9710c7e24"
+        },
+        "wild-gift/higher-draconic": {
+          "bytes": 7834,
+          "path": "presets/late/category/wild-gift-higher-draconic.json",
+          "sha256": "6022a929e6a91f598dd84710db5ff367fea5a3bab70bbd4291134fc418f33122"
+        },
+        "wild-gift/horror": {
+          "bytes": 2667,
+          "path": "presets/late/category/wild-gift-horror.json",
+          "sha256": "462e738d4897bbb429326e462a33a5e8d88915d24486cde6c7f7242f33946b55"
+        },
+        "wild-gift/malleable-body": {
+          "bytes": 2814,
+          "path": "presets/late/category/wild-gift-malleable-body.json",
+          "sha256": "217163fa15b67ced1a309d937eafb4404023d4db3a05dcacde3ff016ed9ceac9"
+        },
+        "wild-gift/mindstar-mastery": {
+          "bytes": 7349,
+          "path": "presets/late/category/wild-gift-mindstar-mastery.json",
+          "sha256": "17825c2519d4da704067e8dc766ab36c297a16b7d15dba0203e3f95415ffef3d"
+        },
+        "wild-gift/moss": {
+          "bytes": 8072,
+          "path": "presets/late/category/wild-gift-moss.json",
+          "sha256": "710bd2ffccf7e52d2317ff0d99a6f74cba08fffa282fba418af10c964a384753"
+        },
+        "wild-gift/mucus": {
+          "bytes": 8113,
+          "path": "presets/late/category/wild-gift-mucus.json",
+          "sha256": "2eeef123a947815210dfcfab9718f71aa448ef366c3f9b03c01767d3a9c11695"
+        },
+        "wild-gift/objects": {
+          "bytes": 3074,
+          "path": "presets/late/category/wild-gift-objects.json",
+          "sha256": "20385d066a3d03f1ab016c051ee2cdd06a3608cb31fa84b56dceaa0a49d85c85"
+        },
+        "wild-gift/ooze": {
+          "bytes": 8312,
+          "path": "presets/late/category/wild-gift-ooze.json",
+          "sha256": "f4613d1acb16a19688632d3d7c37bdc4891b1bb00793a6d2f367c7616f352170"
+        },
+        "wild-gift/oozing-blades": {
+          "bytes": 5881,
+          "path": "presets/late/category/wild-gift-oozing-blades.json",
+          "sha256": "55321edfae8d5010dc35e9c1337812ad5642f2df72adeab620a26a54dabb19d1"
+        },
+        "wild-gift/other": {
+          "bytes": 14544,
+          "path": "presets/late/category/wild-gift-other.json",
+          "sha256": "60af4eb9f90eae4dd913aa657ca20a8992ad97812577f23fc0dd1b2f48387a35"
+        },
+        "wild-gift/sand-drake": {
+          "bytes": 8603,
+          "path": "presets/late/category/wild-gift-sand-drake.json",
+          "sha256": "391203663438c9a14c3f52829e11066cb17f2bfdc52c55cbaffe77ebd8093246"
+        },
+        "wild-gift/slime": {
+          "bytes": 5552,
+          "path": "presets/late/category/wild-gift-slime.json",
+          "sha256": "e74e86d2f1a9e21a68918fae621117dea66f971275b0cfe4b803f76a4b5dc465"
+        },
+        "wild-gift/storm-drake": {
+          "bytes": 8972,
+          "path": "presets/late/category/wild-gift-storm-drake.json",
+          "sha256": "c97be19617f930e11bf334fd0e16f194c2fcb70feb8277e8fecd483c756f0364"
+        },
+        "wild-gift/summon-advanced": {
+          "bytes": 9801,
+          "path": "presets/late/category/wild-gift-summon-advanced.json",
+          "sha256": "b0bb9cedced7de3e669387b3c39138a4b8d14f0001ff447461be798b3f248268"
+        },
+        "wild-gift/summon-augmentation": {
+          "bytes": 7547,
+          "path": "presets/late/category/wild-gift-summon-augmentation.json",
+          "sha256": "452fa3fc4cf6dd786a076cc400dbebc23250d7b84b467e1008f5972856f6371b"
+        },
+        "wild-gift/summon-distance": {
+          "bytes": 7925,
+          "path": "presets/late/category/wild-gift-summon-distance.json",
+          "sha256": "52fe65af6bff182cccafbe40816dd5b9aeb824f35a734ce792e09627e017e68d"
+        },
+        "wild-gift/summon-melee": {
+          "bytes": 7529,
+          "path": "presets/late/category/wild-gift-summon-melee.json",
+          "sha256": "02de27c5866c58ef61e2a65a84c43bb4e5ae5249949827c7b03b8561bb54fcb2"
+        },
+        "wild-gift/summon-utility": {
+          "bytes": 7366,
+          "path": "presets/late/category/wild-gift-summon-utility.json",
+          "sha256": "3a11bf24cd4edd6b1a373c4c4d5c79d0eef707a7657c0922b4b3cf8e69fbdcb6"
+        },
+        "wild-gift/venom-drake": {
+          "bytes": 7931,
+          "path": "presets/late/category/wild-gift-venom-drake.json",
+          "sha256": "d415e49bd868993b5c7d57b3f0f0320a5f404f46f9615c4d78769ab34813eb4d"
+        }
+      },
+      "index": {
+        "bytes": 78477,
+        "path": "presets/late/index.json",
+        "sha256": "30d159edeb5aa972f123737293041dff2acdaa4562a0eb07c9181d4cff758aa8"
+      }
+    },
+    "late-adept": {
+      "categories": {
+        "base/class": {
+          "bytes": 8702,
+          "path": "presets/late-adept/category/base-class.json",
+          "sha256": "cd3a8387beea5c14572ef5d90078351876956776b9bc6328cacb5b305b2b6d84"
+        },
+        "base/race": {
+          "bytes": 1936,
+          "path": "presets/late-adept/category/base-race.json",
+          "sha256": "fd317dbccede02bcc7cf176f3046b704d30437528e7c858465a8b5223737980c"
+        },
+        "celestial/chants": {
+          "bytes": 8764,
+          "path": "presets/late-adept/category/celestial-chants.json",
+          "sha256": "c2339d08af9416171e2f2b48cf029b8139fe9c403cff8ac1aa85ad8eecc46032"
+        },
+        "celestial/chants-chants": {
+          "bytes": 2806,
+          "path": "presets/late-adept/category/celestial-chants-chants.json",
+          "sha256": "5cb806cbce6efc0974801dfe678c195db5e69f61871b723b7f22338cbf8c9fcf"
+        },
+        "celestial/circles": {
+          "bytes": 8163,
+          "path": "presets/late-adept/category/celestial-circles.json",
+          "sha256": "a673acaf2969fc3a93f33b7ad7aaa100f9e79829fab82e55b990ac256242573b"
+        },
+        "celestial/combat": {
+          "bytes": 6282,
+          "path": "presets/late-adept/category/celestial-combat.json",
+          "sha256": "81bbe9ae2b012aeadc636d5446a9b3f631ba1e5af909cdb07b05137e9c462f41"
+        },
+        "celestial/cosmic": {
+          "bytes": 5982,
+          "path": "presets/late-adept/category/celestial-cosmic.json",
+          "sha256": "6ae11a3dc39107f37cf6a2fefce46525c1fcce21fb7b7eebbe7b5a6c7a9884b8"
+        },
+        "celestial/crusader": {
+          "bytes": 6089,
+          "path": "presets/late-adept/category/celestial-crusader.json",
+          "sha256": "d08335133d56329865ba69155873d2204c6b3bb95ab2ff0571538d8ab60939a0"
+        },
+        "celestial/dark-sun": {
+          "bytes": 2873,
+          "path": "presets/late-adept/category/celestial-dark-sun.json",
+          "sha256": "e922bf832068325aa7fb463b7358397613b3674d2e485c838c581d4f6a1e2fca"
+        },
+        "celestial/darkside": {
+          "bytes": 3078,
+          "path": "presets/late-adept/category/celestial-darkside.json",
+          "sha256": "bd715c121c677d905589bb59d06e8ec5be959562d9f2d7968c3333518ecaa537"
+        },
+        "celestial/dirge": {
+          "bytes": 2717,
+          "path": "presets/late-adept/category/celestial-dirge.json",
+          "sha256": "99d98a35511f7e80cbd97b1955fed0c580011345233f52904e0c289abc0a6f7c"
+        },
+        "celestial/dirges": {
+          "bytes": 2096,
+          "path": "presets/late-adept/category/celestial-dirges.json",
+          "sha256": "5be0cad088d4b28d45fb9b1a469ada46c53b462af1d09bdd744a0102a46301b0"
+        },
+        "celestial/eclipse": {
+          "bytes": 5318,
+          "path": "presets/late-adept/category/celestial-eclipse.json",
+          "sha256": "8a961b539a6d08797a203bc3408089c2ec50db0d1c34de7784a8b848a88b832f"
+        },
+        "celestial/energies": {
+          "bytes": 5142,
+          "path": "presets/late-adept/category/celestial-energies.json",
+          "sha256": "35326237530e3ffb6537250847db9db02e2b617897182fb3f9fadafa796b2682"
+        },
+        "celestial/glyphs": {
+          "bytes": 10355,
+          "path": "presets/late-adept/category/celestial-glyphs.json",
+          "sha256": "dfc2b8490ba30185caa350116c9761c147937b6a1eac01e95fa086dae1a0d6f6"
+        },
+        "celestial/guardian": {
+          "bytes": 6799,
+          "path": "presets/late-adept/category/celestial-guardian.json",
+          "sha256": "4c7f6b47335a365438526975a760b6f87797a18f19bfad3f9d74e05567f11c17"
+        },
+        "celestial/hymns": {
+          "bytes": 9190,
+          "path": "presets/late-adept/category/celestial-hymns.json",
+          "sha256": "00dc91ea01abad7e8dfe2f9ffb928408dc115bb01214da2a2797abae0986ebeb"
+        },
+        "celestial/hymns-hymns": {
+          "bytes": 2800,
+          "path": "presets/late-adept/category/celestial-hymns-hymns.json",
+          "sha256": "95d539bdec78e9b1be482218a520a24a9605adf3443c6542d632184db697a038"
+        },
+        "celestial/light": {
+          "bytes": 5577,
+          "path": "presets/late-adept/category/celestial-light.json",
+          "sha256": "b4efb531b8ee78fbedc0c8258749616d4591f1932f937a8f4af7d7c1b5fce464"
+        },
+        "celestial/other": {
+          "bytes": 3896,
+          "path": "presets/late-adept/category/celestial-other.json",
+          "sha256": "6d9313d5bf0bfd8a79880d9ebcc61ca9f6bce0465509ef708a0ea21d03143281"
+        },
+        "celestial/radiance": {
+          "bytes": 8040,
+          "path": "presets/late-adept/category/celestial-radiance.json",
+          "sha256": "b39e34e799a189888a8358814dd5450e804f157bb7d04d3ea5b8e2c4100c5d97"
+        },
+        "celestial/reflection": {
+          "bytes": 4364,
+          "path": "presets/late-adept/category/celestial-reflection.json",
+          "sha256": "85e46386593d6bacbc652743a3cca863e72bd6ad5ba1196f297997448935b029"
+        },
+        "celestial/sol": {
+          "bytes": 4380,
+          "path": "presets/late-adept/category/celestial-sol.json",
+          "sha256": "1567f5366e9ed64de11d8fec994d45ceafde5d2a185985708293d9565ab7e023"
+        },
+        "celestial/star-fury": {
+          "bytes": 4711,
+          "path": "presets/late-adept/category/celestial-star-fury.json",
+          "sha256": "e4ba21dbb6317cec7e0debd95e38708e962f5be0fec23eeaacc5024bbbd04aa1"
+        },
+        "celestial/sun": {
+          "bytes": 6624,
+          "path": "presets/late-adept/category/celestial-sun.json",
+          "sha256": "261ae07c24e90b89647d9dd9bbf2565cadbc168bd42f2ca1e17308124f272759"
+        },
+        "celestial/sunlight": {
+          "bytes": 6069,
+          "path": "presets/late-adept/category/celestial-sunlight.json",
+          "sha256": "dd3ab65090adc5c9e132c0fe779f124f1c4a849e1a6fc4537089adc3ef8b843b"
+        },
+        "celestial/twilight": {
+          "bytes": 6194,
+          "path": "presets/late-adept/category/celestial-twilight.json",
+          "sha256": "22c9d8cbf47904268b8062733b622f0760b58441f734c5ae42ac36019d001332"
+        },
+        "celestial/void": {
+          "bytes": 6469,
+          "path": "presets/late-adept/category/celestial-void.json",
+          "sha256": "952d29526fab0bde0381403b499f6df5fa68d8ac74400585e1eb7a63ad309f92"
+        },
+        "chronomancy/age-manipulation": {
+          "bytes": 2391,
+          "path": "presets/late-adept/category/chronomancy-age-manipulation.json",
+          "sha256": "5ce02befd76de78ce7749eab4c0af768787c2d38cc720757a8d9fa5c041e6db2"
+        },
+        "chronomancy/anomalies": {
+          "bytes": 12677,
+          "path": "presets/late-adept/category/chronomancy-anomalies.json",
+          "sha256": "88affbbf8beff1ceced9b0b9cb2888c5a9e987bce334c09024799717ac967334"
+        },
+        "chronomancy/blade-threading": {
+          "bytes": 5863,
+          "path": "presets/late-adept/category/chronomancy-blade-threading.json",
+          "sha256": "ef5a1318da72c5b5fb27c96c4dc14adbbd4ac2a3e1f71e87bf5a3369e57cec40"
+        },
+        "chronomancy/bow-threading": {
+          "bytes": 6482,
+          "path": "presets/late-adept/category/chronomancy-bow-threading.json",
+          "sha256": "8f986efcf8b10a872125c8213c4d1d29ae16456ebfeed12cbe4ef0be28a6ffe1"
+        },
+        "chronomancy/chronomancy": {
+          "bytes": 7833,
+          "path": "presets/late-adept/category/chronomancy-chronomancy.json",
+          "sha256": "bc26cd5997991de875c48618b61ea687ec7c8062f7dc8d02717fe469c3db5705"
+        },
+        "chronomancy/energy": {
+          "bytes": 4557,
+          "path": "presets/late-adept/category/chronomancy-energy.json",
+          "sha256": "e40ba7a3125725a3befb75792d3ff09754d9f1dd8318caf393696ca097fea44f"
+        },
+        "chronomancy/fate-weaving": {
+          "bytes": 5321,
+          "path": "presets/late-adept/category/chronomancy-fate-weaving.json",
+          "sha256": "f54abb435de71590d86b1894ac300cdb3c9c80c0d712b1733516331b62967110"
+        },
+        "chronomancy/flux": {
+          "bytes": 6416,
+          "path": "presets/late-adept/category/chronomancy-flux.json",
+          "sha256": "d547a63c2f0a1bc33c7b94e10a61a2702edf18da0f56837a4784f4150904bcd8"
+        },
+        "chronomancy/gravity": {
+          "bytes": 6632,
+          "path": "presets/late-adept/category/chronomancy-gravity.json",
+          "sha256": "0c4a7cabc38495293bd2552b463a80af2e34a3da2dcd250d1e9c27ebe05b7a4c"
+        },
+        "chronomancy/guardian": {
+          "bytes": 6524,
+          "path": "presets/late-adept/category/chronomancy-guardian.json",
+          "sha256": "8ca6a7f44fba659050e8ff623d814b00a20d8bfe789aa7cdf7183564ed4f1f94"
+        },
+        "chronomancy/manifold": {
+          "bytes": 2407,
+          "path": "presets/late-adept/category/chronomancy-manifold.json",
+          "sha256": "4922b4fbb72af902413567600e7e51e54982d3418ca4ffe015bd018b9c335e33"
+        },
+        "chronomancy/matter": {
+          "bytes": 5851,
+          "path": "presets/late-adept/category/chronomancy-matter.json",
+          "sha256": "49a2494451b2c049b51c22e76ba0cc528bbc35860945500e34287272b0236fb9"
+        },
+        "chronomancy/other": {
+          "bytes": 14188,
+          "path": "presets/late-adept/category/chronomancy-other.json",
+          "sha256": "a2327c9c43f801a4558314c6961c1d97748d4e38dcae38ca4de51eb3c4d0c245"
+        },
+        "chronomancy/paradox": {
+          "bytes": 520,
+          "path": "presets/late-adept/category/chronomancy-paradox.json",
+          "sha256": "235755cc458eadee4ae10b96a29027eab29d073b3997c3b89fd2775100e59947"
+        },
+        "chronomancy/spacetime-folding": {
+          "bytes": 6942,
+          "path": "presets/late-adept/category/chronomancy-spacetime-folding.json",
+          "sha256": "d5b6ba949f9988eff0a315067ae612f602aba8d4e069593b83da20ef48d59acb"
+        },
+        "chronomancy/spacetime-weaving": {
+          "bytes": 5207,
+          "path": "presets/late-adept/category/chronomancy-spacetime-weaving.json",
+          "sha256": "7aabf7b9bebeb7d7d3378d322558af1fb985e93f171347af9c9d9b6a21c88201"
+        },
+        "chronomancy/speed-control": {
+          "bytes": 3909,
+          "path": "presets/late-adept/category/chronomancy-speed-control.json",
+          "sha256": "8c24c93a7d44c97f8f63c02419f21ab601f88d3742b9dfbfe9381d224271f56f"
+        },
+        "chronomancy/spellbinding": {
+          "bytes": 4675,
+          "path": "presets/late-adept/category/chronomancy-spellbinding.json",
+          "sha256": "b2deb95faed58102fbcb4723b9231b1602eb5a66b5e533d1c95fbe2a31968874"
+        },
+        "chronomancy/stasis": {
+          "bytes": 6172,
+          "path": "presets/late-adept/category/chronomancy-stasis.json",
+          "sha256": "efccbc3c60187de52ca3f84b2826f5f986a54045f384fc31cf452b9e825b3338"
+        },
+        "chronomancy/temporal-archery": {
+          "bytes": 2264,
+          "path": "presets/late-adept/category/chronomancy-temporal-archery.json",
+          "sha256": "b83ce895d83a2c00f1de089b12de5a2a4018bdbb159fcbd5a37b6e1f62283655"
+        },
+        "chronomancy/temporal-combat": {
+          "bytes": 6958,
+          "path": "presets/late-adept/category/chronomancy-temporal-combat.json",
+          "sha256": "1f25116a3cde14539dd6208490979d6f00f13e0c3a85093d00514ef2b9035844"
+        },
+        "chronomancy/temporal-hounds": {
+          "bytes": 8268,
+          "path": "presets/late-adept/category/chronomancy-temporal-hounds.json",
+          "sha256": "b6dfe84a18d63797a029ce289cb10de3f354bbdd6c8b3c13c6eb49486a7b7a95"
+        },
+        "chronomancy/threaded-combat": {
+          "bytes": 6839,
+          "path": "presets/late-adept/category/chronomancy-threaded-combat.json",
+          "sha256": "4ca769f8e07950598940b88aa1d3b7f9ea689343fee33fcc4fb0d7b5ed6c648d"
+        },
+        "chronomancy/timeline-threading": {
+          "bytes": 7176,
+          "path": "presets/late-adept/category/chronomancy-timeline-threading.json",
+          "sha256": "12f68e45fee47f4b01d84cb9ccf84e7a78c0d94bc574ff9a571503009997b747"
+        },
+        "chronomancy/timetravel": {
+          "bytes": 5377,
+          "path": "presets/late-adept/category/chronomancy-timetravel.json",
+          "sha256": "f7ce57108f05b50727306cd2e3d0600b063f5711588435f3d90aa89cf803c277"
+        },
+        "corruption/black-magic": {
+          "bytes": 6388,
+          "path": "presets/late-adept/category/corruption-black-magic.json",
+          "sha256": "b401e6041b07356fd2a3f19dd9d7107d4a8427f5aa97369d29574a1c363adbb9"
+        },
+        "corruption/blight": {
+          "bytes": 7188,
+          "path": "presets/late-adept/category/corruption-blight.json",
+          "sha256": "99b2b1c3654dee92bc70b8b60acc5d2d67dfd9ff22b5f92ba1cc90c3695598ef"
+        },
+        "corruption/blood": {
+          "bytes": 6216,
+          "path": "presets/late-adept/category/corruption-blood.json",
+          "sha256": "33ea72529299b14dbeb0b64ef073506a8af65b5e2c8768f95650e1cda0173c1d"
+        },
+        "corruption/bone": {
+          "bytes": 5735,
+          "path": "presets/late-adept/category/corruption-bone.json",
+          "sha256": "21d01659b1450f490e86079c55f49f2a4b97a2f20a8c8f263a11e051ee5012a6"
+        },
+        "corruption/brutality": {
+          "bytes": 5695,
+          "path": "presets/late-adept/category/corruption-brutality.json",
+          "sha256": "ede94bbc24729ede42b9bdd62d611fd3f2152c7f0ddd664602a59b6cdcdc09c8"
+        },
+        "corruption/curses": {
+          "bytes": 4484,
+          "path": "presets/late-adept/category/corruption-curses.json",
+          "sha256": "1929b72e04827b70db7cd9cc13ca56d7eb7e85e6d3def3cb3e97b77d2d805dfc"
+        },
+        "corruption/demon-seeds": {
+          "bytes": 16410,
+          "path": "presets/late-adept/category/corruption-demon-seeds.json",
+          "sha256": "e2127ee90290d3b6a65a1ebbd06e606e46f7ec5f3f96c8bc61a8ddc1088652dc"
+        },
+        "corruption/demonic-pact": {
+          "bytes": 12886,
+          "path": "presets/late-adept/category/corruption-demonic-pact.json",
+          "sha256": "d2c9fa62e0aaa7107288cf55e2e1162655d223d11bd43c81ec145c11d63c3e51"
+        },
+        "corruption/demonic-strength": {
+          "bytes": 6202,
+          "path": "presets/late-adept/category/corruption-demonic-strength.json",
+          "sha256": "c6a49ea614779c0869424e7ec06cc3eda03661cc4d93e594b3cf5a3cb5577054"
+        },
+        "corruption/doom-covenant": {
+          "bytes": 7091,
+          "path": "presets/late-adept/category/corruption-doom-covenant.json",
+          "sha256": "e3f46c5502b2aab90cd9d6f7133dfa3e0f108bab3bf1e9348b335df2a0a2b314"
+        },
+        "corruption/doom-shield": {
+          "bytes": 6670,
+          "path": "presets/late-adept/category/corruption-doom-shield.json",
+          "sha256": "3e93bacd2a14899c57d417d958d7e5d610a0d441c1339c7ecf875f7b50b4ac24"
+        },
+        "corruption/fearfire": {
+          "bytes": 6438,
+          "path": "presets/late-adept/category/corruption-fearfire.json",
+          "sha256": "26c7c2b28006f1f0ccca6aee901bfac470972649a45028aa527312ef7bc9e0be"
+        },
+        "corruption/heart-of-fire": {
+          "bytes": 6953,
+          "path": "presets/late-adept/category/corruption-heart-of-fire.json",
+          "sha256": "badf768f9a19ee9db46abf7f4398cedb8e36754da730f932d691fa19ac180235"
+        },
+        "corruption/hexes": {
+          "bytes": 6624,
+          "path": "presets/late-adept/category/corruption-hexes.json",
+          "sha256": "40e93cdef863d7800822dd58c193156d033913f4436f10b11239b9100de5e31a"
+        },
+        "corruption/horror": {
+          "bytes": 545,
+          "path": "presets/late-adept/category/corruption-horror.json",
+          "sha256": "662cdb1e5023b54d6d76921e3defc06b59d980c8e0947fc4bfe554f48df8fa05"
+        },
+        "corruption/infernal-combat": {
+          "bytes": 6391,
+          "path": "presets/late-adept/category/corruption-infernal-combat.json",
+          "sha256": "ed18d69223ee35cf5cefbcd155edcd773e4041da44fda5362f95fd5169ce5dac"
+        },
+        "corruption/oppression": {
+          "bytes": 5326,
+          "path": "presets/late-adept/category/corruption-oppression.json",
+          "sha256": "f73b2e7f1486cd4d0e9bb6e4507cf1e9c992926e7feb2ad46743bd6b0a0ee878"
+        },
+        "corruption/other": {
+          "bytes": 2233,
+          "path": "presets/late-adept/category/corruption-other.json",
+          "sha256": "9b73b3dd75a53fde70ecb53800625147f39c4ad0e616352bd533f78d00f6c545"
+        },
+        "corruption/plague": {
+          "bytes": 7773,
+          "path": "presets/late-adept/category/corruption-plague.json",
+          "sha256": "c30496e8b172e40e8d81c40bba5db6ce5d2a40f6d3d13edfb35b4835575ad20d"
+        },
+        "corruption/reaving-combat": {
+          "bytes": 5628,
+          "path": "presets/late-adept/category/corruption-reaving-combat.json",
+          "sha256": "1a94c04def8424b652b4cd242d4e53fa8bf8ff2129e9d06f6b11fc0fe3cac0d4"
+        },
+        "corruption/rot": {
+          "bytes": 8107,
+          "path": "presets/late-adept/category/corruption-rot.json",
+          "sha256": "14e0552e54768d5f4355a69c52dbfa73fe4aebc8382fd392e6760a0efc26cdd7"
+        },
+        "corruption/sanguisuge": {
+          "bytes": 4728,
+          "path": "presets/late-adept/category/corruption-sanguisuge.json",
+          "sha256": "8a3e71dd78fcd48e532d13481ec24a3af08978359f03e433ad7c41dde0e4c09d"
+        },
+        "corruption/scourge": {
+          "bytes": 5028,
+          "path": "presets/late-adept/category/corruption-scourge.json",
+          "sha256": "257ad69e411a15733b5d8caa872adc763081c913ac1c042c316e81896b7bd301"
+        },
+        "corruption/shadowflame": {
+          "bytes": 7372,
+          "path": "presets/late-adept/category/corruption-shadowflame.json",
+          "sha256": "cb8f151158ea7f184a679668d9a44a7f4af911524cd11671daf0acb8e4d8c8cb"
+        },
+        "corruption/spellblaze": {
+          "bytes": 6589,
+          "path": "presets/late-adept/category/corruption-spellblaze.json",
+          "sha256": "91485340bc5b1403a087315fa5bad6ddd6af849e1bf19b0dd4753cea432f2100"
+        },
+        "corruption/torment": {
+          "bytes": 5100,
+          "path": "presets/late-adept/category/corruption-torment.json",
+          "sha256": "851731d3d33a1637205abedf82f27ebc406f93577c46cc4a1db9e0e0474a5435"
+        },
+        "corruption/torture": {
+          "bytes": 7139,
+          "path": "presets/late-adept/category/corruption-torture.json",
+          "sha256": "0c09ed1658ad4ce39767222b8b5c1da424fd6c8beb0b0f86f4855f8a0d3b50a0"
+        },
+        "corruption/vile-life": {
+          "bytes": 2870,
+          "path": "presets/late-adept/category/corruption-vile-life.json",
+          "sha256": "8e815ddffbf46fb04d04d26ba0efb58286132d5d15d421da57cf7dacc696aa1d"
+        },
+        "corruption/vim": {
+          "bytes": 5402,
+          "path": "presets/late-adept/category/corruption-vim.json",
+          "sha256": "424402051ca0b58038b027e19a5c3eaf4482aecdf9901a265bd5f5c03b6ebb60"
+        },
+        "corruption/wrath": {
+          "bytes": 7633,
+          "path": "presets/late-adept/category/corruption-wrath.json",
+          "sha256": "041fb25507d126a34e38fc6380b279e5eccd00dceabe0c978b0d7926dcbb5168"
+        },
+        "cunning/ambush": {
+          "bytes": 6510,
+          "path": "presets/late-adept/category/cunning-ambush.json",
+          "sha256": "5c53c3f7d2c9dc2de4bc91b0cc12b292e44929b62676ec948a08087aee58f6cf"
+        },
+        "cunning/artifice": {
+          "bytes": 16250,
+          "path": "presets/late-adept/category/cunning-artifice.json",
+          "sha256": "0a82607075b6358de436ea29d755bff605c0e4b20872c1401d94ed467906a19c"
+        },
+        "cunning/called-shots": {
+          "bytes": 6777,
+          "path": "presets/late-adept/category/cunning-called-shots.json",
+          "sha256": "f33d66745688e4c69c135ba7aed2acb5739b5d8a1e955b8a0fd27ac9428ad300"
+        },
+        "cunning/dirty": {
+          "bytes": 6906,
+          "path": "presets/late-adept/category/cunning-dirty.json",
+          "sha256": "aeef741e2b3c0357c132bc7910c721f2790f2343616a0eaf810eba367efe0bcc"
+        },
+        "cunning/lethality": {
+          "bytes": 5896,
+          "path": "presets/late-adept/category/cunning-lethality.json",
+          "sha256": "47f8d6d900a01b34c2421c41aaf95b56e9f7c232d50385fb768776708bf5841b"
+        },
+        "cunning/poisons": {
+          "bytes": 8355,
+          "path": "presets/late-adept/category/cunning-poisons.json",
+          "sha256": "914c36a2cd779baf3cbc0e43ba4f16c0cd8b47afd344e0e9ae637ce901004f10"
+        },
+        "cunning/poisons-effects": {
+          "bytes": 3684,
+          "path": "presets/late-adept/category/cunning-poisons-effects.json",
+          "sha256": "655a86d5ee8f1a067b2f6bcab413f3c61a073ea1b4c7efc6d9d53442e6e75bee"
+        },
+        "cunning/scoundrel": {
+          "bytes": 8441,
+          "path": "presets/late-adept/category/cunning-scoundrel.json",
+          "sha256": "fd18d10e39fdc1ea0ec5944ea7d67c4449c307d1e5caa48fa351135ff781b8e0"
+        },
+        "cunning/shadow-magic": {
+          "bytes": 4864,
+          "path": "presets/late-adept/category/cunning-shadow-magic.json",
+          "sha256": "4fcc520e2b2235f1393e743f10c0805fb4e452a43569d52b239799ba39cad1dd"
+        },
+        "cunning/stealth": {
+          "bytes": 8480,
+          "path": "presets/late-adept/category/cunning-stealth.json",
+          "sha256": "a078ef5f2c6ab47cc441684a5d9653bfcfe2789947b441b712345a49100a43e2"
+        },
+        "cunning/stealth-base": {
+          "bytes": 522,
+          "path": "presets/late-adept/category/cunning-stealth-base.json",
+          "sha256": "710e33bb76ec0565e034e8d90dbd90660ab397a271260b204f9693dda7a4e231"
+        },
+        "cunning/survival": {
+          "bytes": 10405,
+          "path": "presets/late-adept/category/cunning-survival.json",
+          "sha256": "d29094bdbf014204483706beb58057bdba3a1f05132de7289276e90036bffabc"
+        },
+        "cunning/tactical": {
+          "bytes": 6015,
+          "path": "presets/late-adept/category/cunning-tactical.json",
+          "sha256": "2bfdb4796f153541c0dfe363e0063dcda3a98df3f7ba4478bce7e35d6c1f336e"
+        },
+        "cunning/tools": {
+          "bytes": 6102,
+          "path": "presets/late-adept/category/cunning-tools.json",
+          "sha256": "7c570ff19daebd9c3669817c98e14ff8f020f6cd160a7ac03f6a47e119e83511"
+        },
+        "cunning/trapping": {
+          "bytes": 8428,
+          "path": "presets/late-adept/category/cunning-trapping.json",
+          "sha256": "9fc1192a4403e449264769e69cb7da121e392d24707f0c2eb067b4c146e89526"
+        },
+        "cunning/traps": {
+          "bytes": 9529,
+          "path": "presets/late-adept/category/cunning-traps.json",
+          "sha256": "2613e179ba7ddd7ed0a5f76470210078e233b5a55232454511b1706045fd1469"
+        },
+        "cursed/advanced-shadowmancy": {
+          "bytes": 5804,
+          "path": "presets/late-adept/category/cursed-advanced-shadowmancy.json",
+          "sha256": "f9b14e740765be489079ba699ad8eb7f9766f75fce05416238b07e0b499ce6ee"
+        },
+        "cursed/bloodstained": {
+          "bytes": 2792,
+          "path": "presets/late-adept/category/cursed-bloodstained.json",
+          "sha256": "7565079610461be8e2b2f73acd6b029c8982b639b32789c3b6058ca8f11796cd"
+        },
+        "cursed/crimson-templar": {
+          "bytes": 3532,
+          "path": "presets/late-adept/category/cursed-crimson-templar.json",
+          "sha256": "62dc0197fed1af15d3f7a1143cd2bf848505a14d3d6f3fdead1a6b63fceb4150"
+        },
+        "cursed/cursed-aura": {
+          "bytes": 3906,
+          "path": "presets/late-adept/category/cursed-cursed-aura.json",
+          "sha256": "f0e9233dd9844dd06df436111d18f4071d92d98e6749020c6ba39eb943ae0e3d"
+        },
+        "cursed/cursed-form": {
+          "bytes": 2758,
+          "path": "presets/late-adept/category/cursed-cursed-form.json",
+          "sha256": "dcd564364a589d19ffc62a6f3384d4823075b9a811c82d94238ebcfd8ef1bd31"
+        },
+        "cursed/curses": {
+          "bytes": 850,
+          "path": "presets/late-adept/category/cursed-curses.json",
+          "sha256": "cc1585cdc59f9739c13d368142e5f1fb9cf6e5ddf4982886afaa6a96a73ce18e"
+        },
+        "cursed/dark-sustenance": {
+          "bytes": 4980,
+          "path": "presets/late-adept/category/cursed-dark-sustenance.json",
+          "sha256": "b49a1d8e84b7fc765b4fc1ec5cf199c9a4d31ad98b57895d90cd281b041c1a60"
+        },
+        "cursed/darkness": {
+          "bytes": 7718,
+          "path": "presets/late-adept/category/cursed-darkness.json",
+          "sha256": "cb3e65d6a66406d986823afba6c2728e38e9f2f2c3c8ed18f17c78f24b7352b9"
+        },
+        "cursed/endless-hunt": {
+          "bytes": 8792,
+          "path": "presets/late-adept/category/cursed-endless-hunt.json",
+          "sha256": "e9090134d9a79de9bf38b1d41a0f605f599f06a51f60ddb777abaf9ef4e2abaf"
+        },
+        "cursed/fears": {
+          "bytes": 8528,
+          "path": "presets/late-adept/category/cursed-fears.json",
+          "sha256": "b881f072c7489dfdff746d7ab50bb898f781a97644397e1a10959ef533803ac5"
+        },
+        "cursed/force-of-will": {
+          "bytes": 7192,
+          "path": "presets/late-adept/category/cursed-force-of-will.json",
+          "sha256": "5d1c000dba78f3ba3c7b5f673c9e3942589d47aaf501e04c3dae270623385820"
+        },
+        "cursed/gestures": {
+          "bytes": 7758,
+          "path": "presets/late-adept/category/cursed-gestures.json",
+          "sha256": "7750fa75ba1c548b47dc8706067530589d1da7eead1a94bac3d1792555cf6f6c"
+        },
+        "cursed/gloom": {
+          "bytes": 6738,
+          "path": "presets/late-adept/category/cursed-gloom.json",
+          "sha256": "b6ccf6adf615eaa1fe08cbebe6e913d759d62ba01816b07dddf71439c4d68589"
+        },
+        "cursed/hatred": {
+          "bytes": 3301,
+          "path": "presets/late-adept/category/cursed-hatred.json",
+          "sha256": "256786aa7d6f6a47c7f668e893921cbc403d8b68e47ecda0c01df95621b3b870"
+        },
+        "cursed/misc": {
+          "bytes": 929,
+          "path": "presets/late-adept/category/cursed-misc.json",
+          "sha256": "cd5fce3592778a73ac2c8c2d133e9f27a1d0f5bf93f18f778604f91b50d8bb47"
+        },
+        "cursed/one-with-shadows": {
+          "bytes": 5527,
+          "path": "presets/late-adept/category/cursed-one-with-shadows.json",
+          "sha256": "aed837640c0ec263d06a1e9a7ca806139847120810b199f9d155f84f94d0ebf6"
+        },
+        "cursed/other": {
+          "bytes": 831,
+          "path": "presets/late-adept/category/cursed-other.json",
+          "sha256": "272deb7666a08acfa4473b6d8876d93397c2503a785fc063e0b912ecac71fd54"
+        },
+        "cursed/predator": {
+          "bytes": 6164,
+          "path": "presets/late-adept/category/cursed-predator.json",
+          "sha256": "cbfcb854c09960ed2a4d6ba116afa7a0abf872ae56253445923238b498c1b740"
+        },
+        "cursed/punishments": {
+          "bytes": 7452,
+          "path": "presets/late-adept/category/cursed-punishments.json",
+          "sha256": "834465ccd199ea31a30acc3723ccc5b3900d55172a58d9549a592072341cd433"
+        },
+        "cursed/rampage": {
+          "bytes": 6637,
+          "path": "presets/late-adept/category/cursed-rampage.json",
+          "sha256": "ec4c08b5dce08a8ea39edfb0138787d3a2befe2f95edb1a6a7a19122416cf58b"
+        },
+        "cursed/shadows": {
+          "bytes": 7213,
+          "path": "presets/late-adept/category/cursed-shadows.json",
+          "sha256": "8a46fdcab308ae8b0956f0e799885820a36db5534352d110713a965b2f3b6970"
+        },
+        "cursed/slaughter": {
+          "bytes": 7129,
+          "path": "presets/late-adept/category/cursed-slaughter.json",
+          "sha256": "92cf0cb55a26ba4fa653abfed4466815febbe2d5335ee8e19f38c21ec09b5068"
+        },
+        "cursed/strife": {
+          "bytes": 7131,
+          "path": "presets/late-adept/category/cursed-strife.json",
+          "sha256": "c62387b6723818564cbdf8c7fc59f856c9a1fc189126699127683879f0e6e8f6"
+        },
+        "demented/beyond-sanity": {
+          "bytes": 5638,
+          "path": "presets/late-adept/category/demented-beyond-sanity.json",
+          "sha256": "76c056b1d73d337847f47cf8f9c7f88b464eca478b0f249707a7133a1085460a"
+        },
+        "demented/calamity": {
+          "bytes": 6766,
+          "path": "presets/late-adept/category/demented-calamity.json",
+          "sha256": "bf8d82bf809aa3ffe42df6030854630615cecf54e82dcf5c30c75c7e07507014"
+        },
+        "demented/chronophage": {
+          "bytes": 6397,
+          "path": "presets/late-adept/category/demented-chronophage.json",
+          "sha256": "b2111d75bbe0f1c77ec2f58e536d0d8fb1279e2558b90b0b183cefc618ee550e"
+        },
+        "demented/controlled-horrors": {
+          "bytes": 8427,
+          "path": "presets/late-adept/category/demented-controlled-horrors.json",
+          "sha256": "24a9bf1e88c479564965bfbe519464924ad20e1109336495eb9084d8da8a63dc"
+        },
+        "demented/disfigured-face": {
+          "bytes": 7496,
+          "path": "presets/late-adept/category/demented-disfigured-face.json",
+          "sha256": "0190437122c8b542f503052e4d3375dc036e6e2dc37e95fbd7c499efffc64f9d"
+        },
+        "demented/doom": {
+          "bytes": 7743,
+          "path": "presets/late-adept/category/demented-doom.json",
+          "sha256": "9a6f5a50da85ced248f1d22314551d4501f4433454263867b4258ee01de5d7fa"
+        },
+        "demented/entropy": {
+          "bytes": 6749,
+          "path": "presets/late-adept/category/demented-entropy.json",
+          "sha256": "b5e6b9684b310e27996c46d64de4d36e3aa76c28a5b25fa33679c20e92669797"
+        },
+        "demented/friend-of-the-worm": {
+          "bytes": 7108,
+          "path": "presets/late-adept/category/demented-friend-of-the-worm.json",
+          "sha256": "880b6eab671d12cd285bcadda6238454173b3ee858ae59f82901c3dda05adefb"
+        },
+        "demented/horrific-body": {
+          "bytes": 5924,
+          "path": "presets/late-adept/category/demented-horrific-body.json",
+          "sha256": "7c47478fcecb2c0f5ba9d88f6a0de36eaa613f2f834cd7a75b0e89fc9f87df05"
+        },
+        "demented/madness": {
+          "bytes": 6385,
+          "path": "presets/late-adept/category/demented-madness.json",
+          "sha256": "17e7f24f1186f3aabe1e91c8c2c60e38233abbd5bd3459b71a5e1c7685a6be9d"
+        },
+        "demented/nether": {
+          "bytes": 9542,
+          "path": "presets/late-adept/category/demented-nether.json",
+          "sha256": "f3a3f564d1bc7b1515bd553cf845f40e1cc42c9c31471c7911ec683288b820a8"
+        },
+        "demented/oblivion": {
+          "bytes": 7761,
+          "path": "presets/late-adept/category/demented-oblivion.json",
+          "sha256": "3cea9df807baed4b2ea25a783b11616a1db0f17e210f8809fa53f55a17c9f9dc"
+        },
+        "demented/other": {
+          "bytes": 1883,
+          "path": "presets/late-adept/category/demented-other.json",
+          "sha256": "2ab321943cb6fa1142d16e005d1f1717ad7d9f32a8d5f55301f52f6a274a141c"
+        },
+        "demented/path-of-horror": {
+          "bytes": 6241,
+          "path": "presets/late-adept/category/demented-path-of-horror.json",
+          "sha256": "29aa973d2864afb2baa326937ffaf0e8b9ef13e5ec86feaa5d6a9f8a1cd9e082"
+        },
+        "demented/prophecy": {
+          "bytes": 2219,
+          "path": "presets/late-adept/category/demented-prophecy.json",
+          "sha256": "e7a0a1a812b372c18f74579c5d140685e9b26039c36005367d7bb44a8dd218ac"
+        },
+        "demented/rift": {
+          "bytes": 9435,
+          "path": "presets/late-adept/category/demented-rift.json",
+          "sha256": "2a203d37a511a990331bd929120d974db6fb97dcbf09f86016491ffd7dfaadd1"
+        },
+        "demented/scourge-drake": {
+          "bytes": 6155,
+          "path": "presets/late-adept/category/demented-scourge-drake.json",
+          "sha256": "91aaa1504241ff533a182ed89a9ac8cb7f0de16e1d733771e968c4dbfa287848"
+        },
+        "demented/slow-death": {
+          "bytes": 6993,
+          "path": "presets/late-adept/category/demented-slow-death.json",
+          "sha256": "1378f07031bc02777e71f7a75336aecdcef2b6dc25f54afcf3e60c56922b1fd9"
+        },
+        "demented/tentacles": {
+          "bytes": 12120,
+          "path": "presets/late-adept/category/demented-tentacles.json",
+          "sha256": "e040908611a42a96ad4b950b3c8c0daf462c46cedabb5f3ac56ad058982340b9"
+        },
+        "demented/timethief": {
+          "bytes": 6573,
+          "path": "presets/late-adept/category/demented-timethief.json",
+          "sha256": "4549ad55d9575ed2106134da4d77895a701f42b92ae2b75900c3d1c349c08796"
+        },
+        "demented/void": {
+          "bytes": 6292,
+          "path": "presets/late-adept/category/demented-void.json",
+          "sha256": "e5b1c887d0ab897a2e1ab8588a54fa7621ebcbfc25347cdc3e4556846fe58297"
+        },
+        "demented/writhing-body": {
+          "bytes": 3696,
+          "path": "presets/late-adept/category/demented-writhing-body.json",
+          "sha256": "a21e54d889b3f4322d948015fa7fd8f85dce912e18a38bcae5c547c7422857ad"
+        },
+        "golem/arcane": {
+          "bytes": 5743,
+          "path": "presets/late-adept/category/golem-arcane.json",
+          "sha256": "7b74ede6de63233df6173392bdf4c58a813bb488da89ef7275c180393714fed3"
+        },
+        "golem/drolem": {
+          "bytes": 920,
+          "path": "presets/late-adept/category/golem-drolem.json",
+          "sha256": "a6b0cf1283f01250f3aa929f43078fdea0ddf7b3abe4860374459f966434920b"
+        },
+        "golem/fighting": {
+          "bytes": 5154,
+          "path": "presets/late-adept/category/golem-fighting.json",
+          "sha256": "6999b10fcfd9a354bdf0e3c4e4992461aaa58dce574dec9c4cb27fcb7754050e"
+        },
+        "golem/glass": {
+          "bytes": 1221,
+          "path": "presets/late-adept/category/golem-glass.json",
+          "sha256": "eb185ee6b042fa47442dc87fa532b0bdee02130b77fbeb29fdfd7ba1e3e5a09d"
+        },
+        "golem/golem": {
+          "bytes": 1483,
+          "path": "presets/late-adept/category/golem-golem.json",
+          "sha256": "7113d1640fddca59e9c82be0411ea29fb0f53f5f7a3c17d795d17c1cc7d3a564"
+        },
+        "inscriptions/implants": {
+          "bytes": 4781,
+          "path": "presets/late-adept/category/inscriptions-implants.json",
+          "sha256": "e7c36bb189c9b28b726a8bbb5d4d0461907fadcb34ec3bd0f96c86b01f69dab2"
+        },
+        "inscriptions/infusions": {
+          "bytes": 19345,
+          "path": "presets/late-adept/category/inscriptions-infusions.json",
+          "sha256": "27c606e312ca838810cee3ff013f9a92fbefdaa3cc3b649c2579517949a36a36"
+        },
+        "inscriptions/runes": {
+          "bytes": 46981,
+          "path": "presets/late-adept/category/inscriptions-runes.json",
+          "sha256": "dd6d804c1fafb8bc1b0141e6b5c2110308646ea8647754ff4d727715ea99b0fc"
+        },
+        "inscriptions/taints": {
+          "bytes": 4510,
+          "path": "presets/late-adept/category/inscriptions-taints.json",
+          "sha256": "7dc0581ed27a6310f035b76597ee36e30200e717b65b209f59dfff1fb53ec66e"
+        },
+        "misc/objects": {
+          "bytes": 18221,
+          "path": "presets/late-adept/category/misc-objects.json",
+          "sha256": "8d9f70170d21da09afc466d1af360d29aa43faf5b3e521bb905927f0b24e917f"
+        },
+        "other/horror": {
+          "bytes": 3282,
+          "path": "presets/late-adept/category/other-horror.json",
+          "sha256": "5815f5cd1dfba4ccaa5262bc1f8ac82cbab3a4fab70e27367dbf08387798b18d"
+        },
+        "other/objects": {
+          "bytes": 810,
+          "path": "presets/late-adept/category/other-objects.json",
+          "sha256": "9a1e346711d8aa53babba910af6d0a3304890099f1407eee77757e1488adbf3a"
+        },
+        "other/other": {
+          "bytes": 9017,
+          "path": "presets/late-adept/category/other-other.json",
+          "sha256": "c4161ee5734de7e4c73d21489e3cfe0cf4d9335e59220b494dd044ad46f0a66a"
+        },
+        "psionic/absorption": {
+          "bytes": 9988,
+          "path": "presets/late-adept/category/psionic-absorption.json",
+          "sha256": "655ecf8dd4e85da8b2687aaf7be33e6931e9514f2c8b04592184afaf2879f212"
+        },
+        "psionic/action-at-a-distance": {
+          "bytes": 6099,
+          "path": "presets/late-adept/category/psionic-action-at-a-distance.json",
+          "sha256": "7d7a20a4eee976b6a1d7599beb247b8b8d333e047b7d66ae4fbc2a6e7bcab5e1"
+        },
+        "psionic/augmented-mobility": {
+          "bytes": 5464,
+          "path": "presets/late-adept/category/psionic-augmented-mobility.json",
+          "sha256": "ad8d14ce74b5ad3aadb9727d8fadeffe428482dd119520e674e0469af4e406e9"
+        },
+        "psionic/augmented-striking": {
+          "bytes": 6858,
+          "path": "presets/late-adept/category/psionic-augmented-striking.json",
+          "sha256": "60173fdd837ca73e60252a65a64673cf53307c4c02009cf51799e5b8e72faf25"
+        },
+        "psionic/battle-psionics": {
+          "bytes": 9069,
+          "path": "presets/late-adept/category/psionic-battle-psionics.json",
+          "sha256": "3219e6ca2bb3abf178a29a5790c97f624576d185551c1e137780de5757854a29"
+        },
+        "psionic/body-snatcher": {
+          "bytes": 6609,
+          "path": "presets/late-adept/category/psionic-body-snatcher.json",
+          "sha256": "c22371a5ce8b6bbb0025f561da10c94767ccd8b10ec83c5267d1d9604e66c026"
+        },
+        "psionic/charged-mastery": {
+          "bytes": 7982,
+          "path": "presets/late-adept/category/psionic-charged-mastery.json",
+          "sha256": "a7312c7bdd3f8743b653067ee3b0121872892c84cdabd44693c78d522d38628c"
+        },
+        "psionic/deep-horror": {
+          "bytes": 6930,
+          "path": "presets/late-adept/category/psionic-deep-horror.json",
+          "sha256": "cd4b2d2e0fab30e84203c2657adfe030c7661953eda4f20f2572a26e34c13f03"
+        },
+        "psionic/discharge": {
+          "bytes": 7238,
+          "path": "presets/late-adept/category/psionic-discharge.json",
+          "sha256": "a51ad12912d1e533bfc0140647706c69f0f56f278add8ebd560f60275688da6e"
+        },
+        "psionic/distortion": {
+          "bytes": 9375,
+          "path": "presets/late-adept/category/psionic-distortion.json",
+          "sha256": "3b9aff1c06f6a3d98d0d935c1d5913c728a50030e1f8580dd4f854d8bf378416"
+        },
+        "psionic/dream-forge": {
+          "bytes": 8507,
+          "path": "presets/late-adept/category/psionic-dream-forge.json",
+          "sha256": "2c0f9f9875090eca0af495dcd6965f69bb32bd2915660ed20f1d13d93254bc7c"
+        },
+        "psionic/dream-smith": {
+          "bytes": 9153,
+          "path": "presets/late-adept/category/psionic-dream-smith.json",
+          "sha256": "9e63c168b182efd1d3aaa61906c739a7c985a63dcec9b46d6519e525bf1494d6"
+        },
+        "psionic/dreaming": {
+          "bytes": 7857,
+          "path": "presets/late-adept/category/psionic-dreaming.json",
+          "sha256": "e915e0a33ee266252d3485c9a49929f00e927863a905b0055345d43dc534c76e"
+        },
+        "psionic/feedback": {
+          "bytes": 5564,
+          "path": "presets/late-adept/category/psionic-feedback.json",
+          "sha256": "cab782788bedb9854fd1420e3df2b3092a6ef883ad1070c614c323247560851a"
+        },
+        "psionic/finer-energy-manipulations": {
+          "bytes": 7688,
+          "path": "presets/late-adept/category/psionic-finer-energy-manipulations.json",
+          "sha256": "97aba5896866443e2041e777f45667efd2e03fc76b1cc160cf981b2d870fc312"
+        },
+        "psionic/focus": {
+          "bytes": 4900,
+          "path": "presets/late-adept/category/psionic-focus.json",
+          "sha256": "2b18b68e996ab3f71091de57efd60fbc367d38ca263c5510a00ca053a6b5192f"
+        },
+        "psionic/gestalt": {
+          "bytes": 7538,
+          "path": "presets/late-adept/category/psionic-gestalt.json",
+          "sha256": "47b47bd569da1a0748d10e2c3ff763a8624a4908136a2f6ba28aa21867fdae36"
+        },
+        "psionic/horror": {
+          "bytes": 2586,
+          "path": "presets/late-adept/category/psionic-horror.json",
+          "sha256": "be35cd88a7f921d7932671adc6297796feeb4ac1f50c7a9c2ac214ddf9c3d2fc"
+        },
+        "psionic/kinetic-mastery": {
+          "bytes": 9246,
+          "path": "presets/late-adept/category/psionic-kinetic-mastery.json",
+          "sha256": "29d43fba6a3412456cbb4d1b8561419d78d0b0a9c5016c8dfe089864fa76cf63"
+        },
+        "psionic/mentalism": {
+          "bytes": 6301,
+          "path": "presets/late-adept/category/psionic-mentalism.json",
+          "sha256": "b9d9a258e0f9bb74d862806c183c58e0bf1efd4dccfaffa644e7a8f5ad907466"
+        },
+        "psionic/nightmare": {
+          "bytes": 8030,
+          "path": "presets/late-adept/category/psionic-nightmare.json",
+          "sha256": "8ec260b1ecd2ff8aa218727f9c3e79d087c81efe4100eb7384bc4947cf04de62"
+        },
+        "psionic/other": {
+          "bytes": 12587,
+          "path": "presets/late-adept/category/psionic-other.json",
+          "sha256": "6cdf84ae74e8a8c0831ab6e813e76d5af91c0e3b2fa7ff7baa30f0d6763a3523"
+        },
+        "psionic/possession": {
+          "bytes": 8783,
+          "path": "presets/late-adept/category/psionic-possession.json",
+          "sha256": "ca39c4a809c743e67f8aebf5b6498c12ae167a95da3287c2fb1eca0fe7260e73"
+        },
+        "psionic/projection": {
+          "bytes": 12397,
+          "path": "presets/late-adept/category/psionic-projection.json",
+          "sha256": "b38b10a9cfb5b1027e8d02714ffc66ee1051c74eeb6037752a4e23cea945d8b9"
+        },
+        "psionic/psi-fighting": {
+          "bytes": 7705,
+          "path": "presets/late-adept/category/psionic-psi-fighting.json",
+          "sha256": "fdabaf2b59bcdb6252ad7f0670e36457175ba55e66f3086f6ce6b618dd532b7e"
+        },
+        "psionic/psionic-fog": {
+          "bytes": 6991,
+          "path": "presets/late-adept/category/psionic-psionic-fog.json",
+          "sha256": "725771bbe9fd6ea5761dc2096fcd7bb9f04f87e7b8d7d41d8ee6103b447be9c1"
+        },
+        "psionic/psionic-menace": {
+          "bytes": 8002,
+          "path": "presets/late-adept/category/psionic-psionic-menace.json",
+          "sha256": "3a7ec8e19a59c395af1ad0b49f12c3ceb61d6a6672734186832de0a903c651f2"
+        },
+        "psionic/psychic-assault": {
+          "bytes": 5384,
+          "path": "presets/late-adept/category/psionic-psychic-assault.json",
+          "sha256": "d6f406bf90ce2efc91cfa7b3834533f8f32efe5e8ea2486343a714a1030d071b"
+        },
+        "psionic/psychic-blows": {
+          "bytes": 7783,
+          "path": "presets/late-adept/category/psionic-psychic-blows.json",
+          "sha256": "0f3e7e268fc044ea1679d1da6ea6683a334870bd27921204c79f5d7f146823f5"
+        },
+        "psionic/ravenous-mind": {
+          "bytes": 5780,
+          "path": "presets/late-adept/category/psionic-ravenous-mind.json",
+          "sha256": "389646221bb7aab92cf0a2d24c836f53798fd1d0e8db8d5091164f7d4eacc680"
+        },
+        "psionic/slumber": {
+          "bytes": 7036,
+          "path": "presets/late-adept/category/psionic-slumber.json",
+          "sha256": "676b70bb305ae5e97c17032853fd55e7baf1a0f164568e42fac6bf17801bf434"
+        },
+        "psionic/solipsism": {
+          "bytes": 9185,
+          "path": "presets/late-adept/category/psionic-solipsism.json",
+          "sha256": "4a0c0378bff53a3a6c9d014ae9d738f115c7231f10d2d29e3d47716640a8abc8"
+        },
+        "psionic/thermal-mastery": {
+          "bytes": 8297,
+          "path": "presets/late-adept/category/psionic-thermal-mastery.json",
+          "sha256": "62162aa2958ac63522cb099b09efb76879e9d34b5404e3666ae2ad1be35d5bad"
+        },
+        "psionic/thought-forms": {
+          "bytes": 7221,
+          "path": "presets/late-adept/category/psionic-thought-forms.json",
+          "sha256": "e62c9e4d80951fd06323e8db36f111a1a8208255f54a40dd89c2418f61e5aaa8"
+        },
+        "psionic/trance": {
+          "bytes": 514,
+          "path": "presets/late-adept/category/psionic-trance.json",
+          "sha256": "a5a51aafb9a49f6ae405ca9779af177eba9a8869c7e39286d61adad9b5491e42"
+        },
+        "psionic/voracity": {
+          "bytes": 6829,
+          "path": "presets/late-adept/category/psionic-voracity.json",
+          "sha256": "10488820958dc66588871e4cecf9e04d4965eade195f56cf465d17451e2389a2"
+        },
+        "race/doomelf": {
+          "bytes": 3249,
+          "path": "presets/late-adept/category/race-doomelf.json",
+          "sha256": "6b12c73d8386a6ef9f8ab4bdbc56128022ea332319a26016ad856288b69e16ef"
+        },
+        "race/drem": {
+          "bytes": 2780,
+          "path": "presets/late-adept/category/race-drem.json",
+          "sha256": "7907dd03ca784f67e3ec650d2f2f06b9a8893898448fafda26f6aca0437ed258"
+        },
+        "race/dwarf": {
+          "bytes": 2656,
+          "path": "presets/late-adept/category/race-dwarf.json",
+          "sha256": "550bf0a3c163e51ea70b5045f3719ae69dc4c38aa3d44546aca867bd7c4f472f"
+        },
+        "race/halfling": {
+          "bytes": 2595,
+          "path": "presets/late-adept/category/race-halfling.json",
+          "sha256": "21ecc1c56d327d869074bf4566d96f60519a4048bba56589b2bd85a46a71437a"
+        },
+        "race/higher": {
+          "bytes": 2846,
+          "path": "presets/late-adept/category/race-higher.json",
+          "sha256": "8c795852ac2a1ff56ed4c3a05d990be1126aad5360891193d1ffe2237936253c"
+        },
+        "race/krog": {
+          "bytes": 3444,
+          "path": "presets/late-adept/category/race-krog.json",
+          "sha256": "77fb7a95529e7fa0725aff9d04846d6a1f294551c3140ea78d7baab8d87e0845"
+        },
+        "race/ogre": {
+          "bytes": 3229,
+          "path": "presets/late-adept/category/race-ogre.json",
+          "sha256": "72504cef49d893c8ba63b6d8fdf5db2565bc229131e49b716fc0f96602ec7966"
+        },
+        "race/orc": {
+          "bytes": 2758,
+          "path": "presets/late-adept/category/race-orc.json",
+          "sha256": "e929b10a6a7ef748ff8509564021341df019bc193ef74c1abe99de5bcc88d531"
+        },
+        "race/parasite": {
+          "bytes": 2810,
+          "path": "presets/late-adept/category/race-parasite.json",
+          "sha256": "4c1cdea98992f77f87b603f7eff164ad4935c6a991005da5299585416d3ffac2"
+        },
+        "race/shalore": {
+          "bytes": 2498,
+          "path": "presets/late-adept/category/race-shalore.json",
+          "sha256": "996081c594c5b2cb93a0b80775fcec1f1de247839b0fc1e09798908305a12315"
+        },
+        "race/thalore": {
+          "bytes": 2623,
+          "path": "presets/late-adept/category/race-thalore.json",
+          "sha256": "edf9dc7b16a58a925c6dfc868b52a4a42b25d413880615c6842b7f9c13ec18c8"
+        },
+        "race/whitehooves": {
+          "bytes": 2502,
+          "path": "presets/late-adept/category/race-whitehooves.json",
+          "sha256": "08c6b0b8bd1ca823404570c9ee7bdd42d385f6de607b71ea8b44e07417db9616"
+        },
+        "race/yeek": {
+          "bytes": 2692,
+          "path": "presets/late-adept/category/race-yeek.json",
+          "sha256": "351ab735d3722199e5cd5ff12c71e75ec79452f74cbbe65d4c8572533832eeae"
+        },
+        "race/yeti": {
+          "bytes": 2590,
+          "path": "presets/late-adept/category/race-yeti.json",
+          "sha256": "65bcafbbdeda83c1e6485b518a02b35c2a59d2985c6eabc157181323ae29080d"
+        },
+        "sher'tul/fortress": {
+          "bytes": 847,
+          "path": "presets/late-adept/category/sher'tul-fortress.json",
+          "sha256": "f6c5e2cc559d6804331dc3f9469a1b154b51988ae7b35f5799247f2769d90f27"
+        },
+        "spell/acid-alchemy": {
+          "bytes": 6247,
+          "path": "presets/late-adept/category/spell-acid-alchemy.json",
+          "sha256": "b133c1361aa1f8f6731653643fad2c11b5ba87e6f99a22ec40910ccd0fcd9005"
+        },
+        "spell/advanced-golemancy": {
+          "bytes": 5202,
+          "path": "presets/late-adept/category/spell-advanced-golemancy.json",
+          "sha256": "76832d37587fdd2c803bc08d8a0a480fc6ba84ed4fca761f6f629072cbc1303c"
+        },
+        "spell/aegis": {
+          "bytes": 6633,
+          "path": "presets/late-adept/category/spell-aegis.json",
+          "sha256": "6252317c63197dcb9d38349a76712fc73ede2197dd25ee446b4017e7a64373d0"
+        },
+        "spell/aether": {
+          "bytes": 7712,
+          "path": "presets/late-adept/category/spell-aether.json",
+          "sha256": "3b205da0deeac30a1bd06d3c23115095219910566589e5378e1a0d4d7b6e817c"
+        },
+        "spell/age-of-dusk": {
+          "bytes": 7176,
+          "path": "presets/late-adept/category/spell-age-of-dusk.json",
+          "sha256": "851457b6fa2b0013d16e333b2e24446badbc01fcf966ce89a8ba39823ec2a521"
+        },
+        "spell/air": {
+          "bytes": 6038,
+          "path": "presets/late-adept/category/spell-air.json",
+          "sha256": "04a014d77b9464924304afad56061c49639d371ecdb92b2160aaa17cfb73087a"
+        },
+        "spell/animus": {
+          "bytes": 7449,
+          "path": "presets/late-adept/category/spell-animus.json",
+          "sha256": "e9ba06a5ca00a19f64bf99f8ca255de88e629f76abfb0805d9964f63d6f81944"
+        },
+        "spell/arcane": {
+          "bytes": 8186,
+          "path": "presets/late-adept/category/spell-arcane.json",
+          "sha256": "adf8536b4af8e7515e7722b1cffe87eec5f9e5171abf7849e282fc4ef2f601fa"
+        },
+        "spell/conveyance": {
+          "bytes": 7706,
+          "path": "presets/late-adept/category/spell-conveyance.json",
+          "sha256": "10aa6f5467ac2b9297aceddd9d28dd4ab1e8d3dc426dadbd757d57862b784caf"
+        },
+        "spell/death": {
+          "bytes": 6499,
+          "path": "presets/late-adept/category/spell-death.json",
+          "sha256": "cf6bc6a115febac1f6b998b7465e4717eb747bfcd9147ceac0acca530ee70c08"
+        },
+        "spell/deeprock": {
+          "bytes": 15444,
+          "path": "presets/late-adept/category/spell-deeprock.json",
+          "sha256": "3f2520f8894fcc587fb353d3b6053f1a1a54bb854f4ef4d836c469ff741f6bb1"
+        },
+        "spell/divination": {
+          "bytes": 6569,
+          "path": "presets/late-adept/category/spell-divination.json",
+          "sha256": "dfba2306bf9880ffb117aa377dc7a0f04dcba0a1cc76335ce8ef92d46153fe70"
+        },
+        "spell/dreadmaster": {
+          "bytes": 5547,
+          "path": "presets/late-adept/category/spell-dreadmaster.json",
+          "sha256": "39c0270078243f78b4d6fcefddd62307870abc95912cc9df947ec450420560da"
+        },
+        "spell/earth": {
+          "bytes": 5775,
+          "path": "presets/late-adept/category/spell-earth.json",
+          "sha256": "8192298bb15448c02d379cb6345d826cc9bef0f456bd219691449ed4bedf6eb7"
+        },
+        "spell/eldritch-shield": {
+          "bytes": 7500,
+          "path": "presets/late-adept/category/spell-eldritch-shield.json",
+          "sha256": "c117392c1c132ee8ace95277c76701d300dfbb6626b5f3aaffb8ecd1940cffbe"
+        },
+        "spell/eldritch-stone": {
+          "bytes": 6049,
+          "path": "presets/late-adept/category/spell-eldritch-stone.json",
+          "sha256": "24f73a9846f4ca9303c457aaf1a371688cd59fffb2170b9f3f079a34633ed3fc"
+        },
+        "spell/energy-alchemy": {
+          "bytes": 6067,
+          "path": "presets/late-adept/category/spell-energy-alchemy.json",
+          "sha256": "3b156a82d274c12dbfa0a69af17c9a12951628099327d4e989257d7aeda97da0"
+        },
+        "spell/enhancement": {
+          "bytes": 5545,
+          "path": "presets/late-adept/category/spell-enhancement.json",
+          "sha256": "9b2a5c88ad14552e91fe5763b9609a2dfb0eb10ce77a15f4a9b5854e2dfaf745"
+        },
+        "spell/eradication": {
+          "bytes": 6505,
+          "path": "presets/late-adept/category/spell-eradication.json",
+          "sha256": "7ebfa784402fb487c97dd0c0e5a4951888851f031555910a8cd61a2c06ed24bf"
+        },
+        "spell/explosives": {
+          "bytes": 5908,
+          "path": "presets/late-adept/category/spell-explosives.json",
+          "sha256": "6ef652c160c383c2f33cc370b8ca11cf9d1fdc92d8e940cb5bda2cd161342ced"
+        },
+        "spell/fire": {
+          "bytes": 4852,
+          "path": "presets/late-adept/category/spell-fire.json",
+          "sha256": "fa6f6a782fb46067fb5c24733a1c5e12ae14ab9a7dbb8e18df246d9fc7b277dd"
+        },
+        "spell/fire-alchemy": {
+          "bytes": 6219,
+          "path": "presets/late-adept/category/spell-fire-alchemy.json",
+          "sha256": "62ec30929702d94a121cf4ae665d9b40422aa6bd21c6942a118fc158dbaafd72"
+        },
+        "spell/frost-alchemy": {
+          "bytes": 6001,
+          "path": "presets/late-adept/category/spell-frost-alchemy.json",
+          "sha256": "8539878d0e689b3ff74cd080202cbd214687edbb1cca36c5c2c9c55b8396501c"
+        },
+        "spell/galvanic-technomancy": {
+          "bytes": 8615,
+          "path": "presets/late-adept/category/spell-galvanic-technomancy.json",
+          "sha256": "eee79b598dad8cad506636faa004b9b1da2496be594ddad19487297c0d197c17"
+        },
+        "spell/glacial-waste": {
+          "bytes": 7286,
+          "path": "presets/late-adept/category/spell-glacial-waste.json",
+          "sha256": "aead3976e503526ead72eea75aac379a55fa788d23e368a936d853fe5d6c2b6a"
+        },
+        "spell/golemancy": {
+          "bytes": 3989,
+          "path": "presets/late-adept/category/spell-golemancy.json",
+          "sha256": "2c49569044cff54b17a68826974ebd6c3a6a028d7e69a3afcba3a8fe6d6dea3b"
+        },
+        "spell/golemancy-base": {
+          "bytes": 1521,
+          "path": "presets/late-adept/category/spell-golemancy-base.json",
+          "sha256": "c5d4800c8722391218c6607abbfae82bd85a163ae67a7c03773e729be4b9ec0a"
+        },
+        "spell/grave": {
+          "bytes": 7094,
+          "path": "presets/late-adept/category/spell-grave.json",
+          "sha256": "08ff6cd1f94d5755278dc2f9af84a63c4a8bc3d45820595c462b4a06275cb4a6"
+        },
+        "spell/horror": {
+          "bytes": 1321,
+          "path": "presets/late-adept/category/spell-horror.json",
+          "sha256": "5842c3cfc7b529db783bbe6362e898a430fdfb23d5b077944231b1ff288c05b9"
+        },
+        "spell/ice": {
+          "bytes": 6536,
+          "path": "presets/late-adept/category/spell-ice.json",
+          "sha256": "4cd4082231247139a154ef263b4bd83abb6fe9efd84ebc987dbb8844f5de9d69"
+        },
+        "spell/infusion": {
+          "bytes": 538,
+          "path": "presets/late-adept/category/spell-infusion.json",
+          "sha256": "29af7d1987191425a5efc794ba4ab4f6efd92ab4876240b30c45503b5b0a422d"
+        },
+        "spell/master-necromancer": {
+          "bytes": 7602,
+          "path": "presets/late-adept/category/spell-master-necromancer.json",
+          "sha256": "e78052554b3ed35422657217d1b0d7ad3a2446c5f92cb1f0e743a634794f94f2"
+        },
+        "spell/master-of-bones": {
+          "bytes": 10452,
+          "path": "presets/late-adept/category/spell-master-of-bones.json",
+          "sha256": "b0f665d1e2d7286cc731f41f1197c2375757c4ad355b5d680e8badd0f30cac08"
+        },
+        "spell/master-of-flesh": {
+          "bytes": 9009,
+          "path": "presets/late-adept/category/spell-master-of-flesh.json",
+          "sha256": "2ed9cffb292cbdf277d065d564cb355de1fa518a483ae0720ee4661d0c5fafb3"
+        },
+        "spell/meta": {
+          "bytes": 6592,
+          "path": "presets/late-adept/category/spell-meta.json",
+          "sha256": "d610d84cfc754d595af701cfda22365b9e838b8bddced73e7782367979a712ae"
+        },
+        "spell/necrosis": {
+          "bytes": 6463,
+          "path": "presets/late-adept/category/spell-necrosis.json",
+          "sha256": "2829950f31ca08a00b947e145694ea4c353493618b1fca535c9d002f6ed1fe35"
+        },
+        "spell/nightfall": {
+          "bytes": 6479,
+          "path": "presets/late-adept/category/spell-nightfall.json",
+          "sha256": "e72f501da9d26c17270d45997187c14db6f3479721685a8bc72b433039f3834d"
+        },
+        "spell/objects": {
+          "bytes": 1904,
+          "path": "presets/late-adept/category/spell-objects.json",
+          "sha256": "d125837d7abeb033061144cff251fa0ae2ed70468830e4db8583f2d9f810189b"
+        },
+        "spell/occult-technomancy": {
+          "bytes": 11326,
+          "path": "presets/late-adept/category/spell-occult-technomancy.json",
+          "sha256": "1c92a188ba815eb7abdfc0352223b0fd664a35b98c5362b34aea81223126e60b"
+        },
+        "spell/other": {
+          "bytes": 17730,
+          "path": "presets/late-adept/category/spell-other.json",
+          "sha256": "86e70a959fd9f206473883e98c4a7ef3a16a55d28524a34fc5d24aa62a2f1d37"
+        },
+        "spell/other-technomancy": {
+          "bytes": 1373,
+          "path": "presets/late-adept/category/spell-other-technomancy.json",
+          "sha256": "52d2da734c3802d10697221c9759ef1438fdb973912e811ce1d042d5a19d6f18"
+        },
+        "spell/phantasm": {
+          "bytes": 8056,
+          "path": "presets/late-adept/category/spell-phantasm.json",
+          "sha256": "ed93ec2b66004893e37212641d0ecfca67906cc12b9f8fb0ffb6bb7c200d2678"
+        },
+        "spell/rime-wraith": {
+          "bytes": 7567,
+          "path": "presets/late-adept/category/spell-rime-wraith.json",
+          "sha256": "ea3ca10f019486a74b659278d8ed02cd71ce9bebcc1e02fa942e4441b9802fe9"
+        },
+        "spell/spectre": {
+          "bytes": 5176,
+          "path": "presets/late-adept/category/spell-spectre.json",
+          "sha256": "64e2f29949fcab650bd1db6678a19aaeeb872c5521370088893ad3e775a85809"
+        },
+        "spell/staff-combat": {
+          "bytes": 4667,
+          "path": "presets/late-adept/category/spell-staff-combat.json",
+          "sha256": "2ca75a402712a36fc049706f2b19871bdb6bafc680148f9a6043640d3178c858"
+        },
+        "spell/stone": {
+          "bytes": 6519,
+          "path": "presets/late-adept/category/spell-stone.json",
+          "sha256": "28c60c243f7f7624a18351c6ff21e6761c13413685164d2c7a8fc14ff24c288c"
+        },
+        "spell/stone-alchemy": {
+          "bytes": 5514,
+          "path": "presets/late-adept/category/spell-stone-alchemy.json",
+          "sha256": "a9a9f13c63348f4c0468d261a3c6cbcf536baab39c42549c2ad86acef1b5e48b"
+        },
+        "spell/stone-alchemy-base": {
+          "bytes": 1007,
+          "path": "presets/late-adept/category/spell-stone-alchemy-base.json",
+          "sha256": "2913a4ba5ab9aae760709368d79326bb95cec041f29f8548e6a77e8f8293d4bf"
+        },
+        "spell/storm": {
+          "bytes": 6028,
+          "path": "presets/late-adept/category/spell-storm.json",
+          "sha256": "56ea5034360c695bc21699a26cf032bcb5c33ec57a2da1323f20eb8cb78806d3"
+        },
+        "spell/temporal": {
+          "bytes": 5550,
+          "path": "presets/late-adept/category/spell-temporal.json",
+          "sha256": "2c15ba959fcb4055efb515ae2df611889e1bc679acc8c0c4a506e04dadbc6d67"
+        },
+        "spell/terrene-technomancy": {
+          "bytes": 9504,
+          "path": "presets/late-adept/category/spell-terrene-technomancy.json",
+          "sha256": "c3d99666819f294134afe802db8671d888bee908a5f5d62a0a13f3c6ef47cb07"
+        },
+        "spell/thaumaturgy": {
+          "bytes": 14218,
+          "path": "presets/late-adept/category/spell-thaumaturgy.json",
+          "sha256": "bbc720cd8a4a729d52cebb3457ea5d9de6a747de831b4f7cb0f86e81ac63db8d"
+        },
+        "spell/undead-drake": {
+          "bytes": 5957,
+          "path": "presets/late-adept/category/spell-undead-drake.json",
+          "sha256": "e223802b0e3985fec285076a7592d4adf6f2bec77d0e77a60a7ce110323e32b5"
+        },
+        "spell/war-alchemy": {
+          "bytes": 898,
+          "path": "presets/late-adept/category/spell-war-alchemy.json",
+          "sha256": "18107d743c588dfa66cc8d4a426af2920e91c8386097c3c143bd409744aa74c1"
+        },
+        "spell/water": {
+          "bytes": 12977,
+          "path": "presets/late-adept/category/spell-water.json",
+          "sha256": "c3940be318c3182abb836e85544e293b370f59c715d386b7d4bd4ab10cbf18ad"
+        },
+        "spell/wildfire": {
+          "bytes": 5875,
+          "path": "presets/late-adept/category/spell-wildfire.json",
+          "sha256": "adfd9306d896d27bb76b6261c57ac714cf84b707fcda2a79b8fa77f424f352a4"
+        },
+        "steam/objects": {
+          "bytes": 1389,
+          "path": "presets/late-adept/category/steam-objects.json",
+          "sha256": "57312e89f94caf4de17d74eca3a5b06727f38fff926460a8a1ff09e3820aa066"
+        },
+        "steamtech/armament": {
+          "bytes": 2597,
+          "path": "presets/late-adept/category/steamtech-armament.json",
+          "sha256": "66d78c06a82ad66ae128d3566f8d8b00acea32ed7f074bb02ca2582e2676d917"
+        },
+        "steamtech/artillery": {
+          "bytes": 7284,
+          "path": "presets/late-adept/category/steamtech-artillery.json",
+          "sha256": "bd4bc55470369689eacbc1f9b1fa9438403bd1787d64df2e3b9ac381b1816c12"
+        },
+        "steamtech/assault": {
+          "bytes": 2788,
+          "path": "presets/late-adept/category/steamtech-assault.json",
+          "sha256": "78a02c6a53b435e364e1288883457fb94a8395b40c9dfb856d8c52022555a0d9"
+        },
+        "steamtech/automated-butchery": {
+          "bytes": 7542,
+          "path": "presets/late-adept/category/steamtech-automated-butchery.json",
+          "sha256": "454ef198018a27d9e2d78694e09297b741c4168523bf5d744553834d1f18b27f"
+        },
+        "steamtech/automation": {
+          "bytes": 5768,
+          "path": "presets/late-adept/category/steamtech-automation.json",
+          "sha256": "cd90c16f29dfbcc2cd1c4cb2092530256fdd402ab87a30b470eb3a4b2ce49159"
+        },
+        "steamtech/avoidance": {
+          "bytes": 6072,
+          "path": "presets/late-adept/category/steamtech-avoidance.json",
+          "sha256": "ebd167da8bc06d9d6217a53d96a5b5ff3d07e9fd53338049e7b4776398970f32"
+        },
+        "steamtech/battle-machinery": {
+          "bytes": 7345,
+          "path": "presets/late-adept/category/steamtech-battle-machinery.json",
+          "sha256": "6d9e08902cd86a378380c66028892ac70dc7d637843aa656805257165f4c9bd6"
+        },
+        "steamtech/battlefield-management": {
+          "bytes": 7788,
+          "path": "presets/late-adept/category/steamtech-battlefield-management.json",
+          "sha256": "19f0e38b19484f13d2df2754f7670c53f4f5e8c0eadeee6117a4e9a55ee0ab59"
+        },
+        "steamtech/blacksmith": {
+          "bytes": 7296,
+          "path": "presets/late-adept/category/steamtech-blacksmith.json",
+          "sha256": "a4381c447bc6eb1356d715abbd1b7695e7ef324042a41d8e340b41ff025a9d9d"
+        },
+        "steamtech/bullets-mastery": {
+          "bytes": 6430,
+          "path": "presets/late-adept/category/steamtech-bullets-mastery.json",
+          "sha256": "5181b65eb6f5026b29bd023eb642bb1c437a017a33e6bc041270f71b6facc8a9"
+        },
+        "steamtech/butchery": {
+          "bytes": 5530,
+          "path": "presets/late-adept/category/steamtech-butchery.json",
+          "sha256": "11e57096becb5efbeb6824d7eabecbdc5b23a7d77c9d7333c466b74dabe42188"
+        },
+        "steamtech/chemical-warfare": {
+          "bytes": 7308,
+          "path": "presets/late-adept/category/steamtech-chemical-warfare.json",
+          "sha256": "caccc4e6cd7b38bee3486050a80c1365200ad38d4bdaed3dd18393c222fe3485"
+        },
+        "steamtech/chemistry": {
+          "bytes": 21915,
+          "path": "presets/late-adept/category/steamtech-chemistry.json",
+          "sha256": "9553e79c98096c648545f82bbde6a6a5d313ba5709f6b50d19a4cbf4fa9d8e32"
+        },
+        "steamtech/demolition": {
+          "bytes": 8225,
+          "path": "presets/late-adept/category/steamtech-demolition.json",
+          "sha256": "e7bf937964ac170ac72bfe0b971803e0eb1c358ac8609bbb49cc410692529640"
+        },
+        "steamtech/dread": {
+          "bytes": 6016,
+          "path": "presets/late-adept/category/steamtech-dread.json",
+          "sha256": "67b2f062b87c7986d3064a2349478f38e6ba972945522bdfca7cdfde0244e2a0"
+        },
+        "steamtech/elusiveness": {
+          "bytes": 5800,
+          "path": "presets/late-adept/category/steamtech-elusiveness.json",
+          "sha256": "270e8ec594ccbd7b3b8a636bb74bc2d7a14feafaf62a1fed61ce27fc4ae261ce"
+        },
+        "steamtech/engineering": {
+          "bytes": 7592,
+          "path": "presets/late-adept/category/steamtech-engineering.json",
+          "sha256": "c8352fce840b1bdfb4cceaa4eacf5445f6f77c3f67d5384660f2716edc3c17ba"
+        },
+        "steamtech/furnace": {
+          "bytes": 7913,
+          "path": "presets/late-adept/category/steamtech-furnace.json",
+          "sha256": "4a77f9d4396737d2dcee90a56742b09a0080cd8a5126ea1b71cb20493b80b96e"
+        },
+        "steamtech/gadgets": {
+          "bytes": 7946,
+          "path": "presets/late-adept/category/steamtech-gadgets.json",
+          "sha256": "ef31c9fed3bf7b022d7cda385eacd74ebb59dfe75a17ca4a862e85ca66a49b0e"
+        },
+        "steamtech/gunner-training": {
+          "bytes": 5349,
+          "path": "presets/late-adept/category/steamtech-gunner-training.json",
+          "sha256": "10de2871f6d25149f7cbb8d25596b308ef0ddad00f92dbb6f985c7beb177a29d"
+        },
+        "steamtech/gunslinging": {
+          "bytes": 7589,
+          "path": "presets/late-adept/category/steamtech-gunslinging.json",
+          "sha256": "180ee6e283efff5e43932e662172813a603a357857f55b9d4fe6e5c7c40eeb87"
+        },
+        "steamtech/heavy-weapons": {
+          "bytes": 18585,
+          "path": "presets/late-adept/category/steamtech-heavy-weapons.json",
+          "sha256": "14b7497d93b6ebf80028b97596b4ce21e7c328d671040218b8c1a88ddc3ba66c"
+        },
+        "steamtech/magnetism": {
+          "bytes": 8195,
+          "path": "presets/late-adept/category/steamtech-magnetism.json",
+          "sha256": "a4c34b4415104a97f53a0b2a3ecb1cb8e031b022534d34cfa5f1cf4eed4f90f7"
+        },
+        "steamtech/mecharachnid": {
+          "bytes": 8405,
+          "path": "presets/late-adept/category/steamtech-mecharachnid.json",
+          "sha256": "0be12f3a8d118b9cd7f71d479b6fc24b0b068437cbb55c76b2e8c4e0be8a91e3"
+        },
+        "steamtech/mechstar": {
+          "bytes": 6014,
+          "path": "presets/late-adept/category/steamtech-mechstar.json",
+          "sha256": "6b3eaa24683e710fb39abeb20582dd1eed63050a4f39efb6f59b9c9878d58e9f"
+        },
+        "steamtech/objects": {
+          "bytes": 1529,
+          "path": "presets/late-adept/category/steamtech-objects.json",
+          "sha256": "6988cd5a4851bb1de8f6c2e37713748b3add9cef1289745088c27ed2bbbbf5d9"
+        },
+        "steamtech/other": {
+          "bytes": 28327,
+          "path": "presets/late-adept/category/steamtech-other.json",
+          "sha256": "4f99121961ecd7f813177ccabdfaf931cabe5f63f7ff70ca5ac0dc78456162d6"
+        },
+        "steamtech/physics": {
+          "bytes": 23681,
+          "path": "presets/late-adept/category/steamtech-physics.json",
+          "sha256": "d0a13fc71d71c3f13a4e1ba7646807bdb4991657dfe8402dc9c4e1bc420a9464"
+        },
+        "steamtech/psytech-gunnery": {
+          "bytes": 5775,
+          "path": "presets/late-adept/category/steamtech-psytech-gunnery.json",
+          "sha256": "b361018107561b816742bf21356d6c4124b6411209d5e75a07e972232674057b"
+        },
+        "steamtech/sawmaiming": {
+          "bytes": 7880,
+          "path": "presets/late-adept/category/steamtech-sawmaiming.json",
+          "sha256": "42910ce4fc20541abfbaa63540df2dc722df536e0479e87ada3d4351978efe71"
+        },
+        "steamtech/thoughts-of-iron": {
+          "bytes": 5717,
+          "path": "presets/late-adept/category/steamtech-thoughts-of-iron.json",
+          "sha256": "88a5048c5b0d2f4001757ed42829a8eb6405b52f32a97c590fc7b1ef7426a648"
+        },
+        "steamtech/turret-types": {
+          "bytes": 1720,
+          "path": "presets/late-adept/category/steamtech-turret-types.json",
+          "sha256": "e51d2656ef7cd48448cbfe72e3aab62b63b8f2e2d9fd1ee4746587f69e0f56f9"
+        },
+        "steamtech/turrets": {
+          "bytes": 10284,
+          "path": "presets/late-adept/category/steamtech-turrets.json",
+          "sha256": "011cefeb8446a5e2e68bf362a4cec8e909b979538572608e2c775537460dc7e7"
+        },
+        "technique/2hweapon-assault": {
+          "bytes": 5424,
+          "path": "presets/late-adept/category/technique-2hweapon-assault.json",
+          "sha256": "d44dd6f5aad00891ec6dc5b4635447e75033d60d5686ba2558b3eff5ee6ed29e"
+        },
+        "technique/2hweapon-cripple": {
+          "bytes": 2488,
+          "path": "presets/late-adept/category/technique-2hweapon-cripple.json",
+          "sha256": "ccb97825472d20728c3d08c00455ad20520f5b30a64e72ee5077b9144da7adb2"
+        },
+        "technique/2hweapon-offense": {
+          "bytes": 2437,
+          "path": "presets/late-adept/category/technique-2hweapon-offense.json",
+          "sha256": "3f9a9a2ae6a561311a03c79ea1a68eb36d0674106a6db29f7a22dddb0fb9f3f9"
+        },
+        "technique/acrobatics": {
+          "bytes": 3003,
+          "path": "presets/late-adept/category/technique-acrobatics.json",
+          "sha256": "4c17f4767f53dae69f99dfefb0b5dea1702a9786a8b6f14f384cebb842c80e7a"
+        },
+        "technique/agility": {
+          "bytes": 7025,
+          "path": "presets/late-adept/category/technique-agility.json",
+          "sha256": "90f463b4a17a1c2140734d5cf4e1b2ca78cb6f4d463e35d326ed8a656f46af49"
+        },
+        "technique/archery-base": {
+          "bytes": 797,
+          "path": "presets/late-adept/category/technique-archery-base.json",
+          "sha256": "3b5d7ba0003560a1eb3e8f094d256246e407f7beb9db76d9869daaac928d2156"
+        },
+        "technique/archery-bow": {
+          "bytes": 2048,
+          "path": "presets/late-adept/category/technique-archery-bow.json",
+          "sha256": "854a3f1974faa01fba517e2fb336b3b28ff99311542523888bccc33ec1ac5cea"
+        },
+        "technique/archery-excellence": {
+          "bytes": 2604,
+          "path": "presets/late-adept/category/technique-archery-excellence.json",
+          "sha256": "48b64eaa66f7b7bc2a0833364803ff14c2e9f8619f587cc8190c7371eb9feed8"
+        },
+        "technique/archery-sling": {
+          "bytes": 2009,
+          "path": "presets/late-adept/category/technique-archery-sling.json",
+          "sha256": "925ce5b69170aafd8347e0217fbc7106e225abe45234a8636cdf05ce75127e9e"
+        },
+        "technique/archery-training": {
+          "bytes": 6140,
+          "path": "presets/late-adept/category/technique-archery-training.json",
+          "sha256": "f40c7053f20b5f428b8ff8fbdb354252d1f471bf2b39ad5726d4ade4d365437f"
+        },
+        "technique/archery-utility": {
+          "bytes": 5620,
+          "path": "presets/late-adept/category/technique-archery-utility.json",
+          "sha256": "d1f9beea05391b20206836f11b3686a31e39d95214b807aaffce81f82ed17ce7"
+        },
+        "technique/assassination": {
+          "bytes": 7216,
+          "path": "presets/late-adept/category/technique-assassination.json",
+          "sha256": "4bb135bfceb4b31416686005dd12a5a564b45b8b60dfb6367ded7b4b1808f4c6"
+        },
+        "technique/battle-tactics": {
+          "bytes": 6434,
+          "path": "presets/late-adept/category/technique-battle-tactics.json",
+          "sha256": "c41f4fe0f7d023180f20fcfe5cc83ae42d839b37706a39543be8d142c2783bb3"
+        },
+        "technique/bloodthirst": {
+          "bytes": 6421,
+          "path": "presets/late-adept/category/technique-bloodthirst.json",
+          "sha256": "7000d0e5e9c50088de414249a5c4618c9459544de745869a2de755cf6a36c0d6"
+        },
+        "technique/buckler-training": {
+          "bytes": 6058,
+          "path": "presets/late-adept/category/technique-buckler-training.json",
+          "sha256": "1cbce093d8822884869ef3104502c62cdbc6f26004d88bc259942067fe028765"
+        },
+        "technique/combat-techniques-active": {
+          "bytes": 4655,
+          "path": "presets/late-adept/category/technique-combat-techniques-active.json",
+          "sha256": "179d419ee93de124ad3d3803d48d6844c86cfdfd9d70dfb43448a61fb0275e6c"
+        },
+        "technique/combat-techniques-passive": {
+          "bytes": 3677,
+          "path": "presets/late-adept/category/technique-combat-techniques-passive.json",
+          "sha256": "2665b142ef2ebb9771b9b1a9188be0d59bf22aa7e09ff46ec0ede2ca948ba6a3"
+        },
+        "technique/combat-training": {
+          "bytes": 8482,
+          "path": "presets/late-adept/category/technique-combat-training.json",
+          "sha256": "b639d99318ec1d9fc42d4e90079b831f0b810d2730f09589daa71d4a47731503"
+        },
+        "technique/conditioning": {
+          "bytes": 7005,
+          "path": "presets/late-adept/category/technique-conditioning.json",
+          "sha256": "f7d1fdd07b6657a413c3bedafd6f14a92060e191b23c3a64b83ae5ef44e146d1"
+        },
+        "technique/dualweapon-attack": {
+          "bytes": 4989,
+          "path": "presets/late-adept/category/technique-dualweapon-attack.json",
+          "sha256": "8437682c28f07e4c08df44eef4370acd781f7253e7fa3d335877edf72f02ee38"
+        },
+        "technique/dualweapon-training": {
+          "bytes": 3135,
+          "path": "presets/late-adept/category/technique-dualweapon-training.json",
+          "sha256": "459c056abb5a86299a27ff93bd7f6504159501f56dc621aa543782f3ceaeed67"
+        },
+        "technique/duelist": {
+          "bytes": 7704,
+          "path": "presets/late-adept/category/technique-duelist.json",
+          "sha256": "005b1c2497f0615d08d38bf5b811c0874f8d3046a0011af2bbd11b120596b1b6"
+        },
+        "technique/field-control": {
+          "bytes": 1378,
+          "path": "presets/late-adept/category/technique-field-control.json",
+          "sha256": "9ff30012c06212236bd1faebc4a30b9374f9befb30b2263a60b9818e7d740bc1"
+        },
+        "technique/finishing-moves": {
+          "bytes": 6846,
+          "path": "presets/late-adept/category/technique-finishing-moves.json",
+          "sha256": "99a5e145cadbbe22edca395fcbea485bda8d31d80d20a98fb4667169b77e9267"
+        },
+        "technique/grappling": {
+          "bytes": 7712,
+          "path": "presets/late-adept/category/technique-grappling.json",
+          "sha256": "f631e9500e49fe8da7aece8f97f7791acb8178b674f94292d146809f523d78ba"
+        },
+        "technique/horror": {
+          "bytes": 1964,
+          "path": "presets/late-adept/category/technique-horror.json",
+          "sha256": "dcade1670ac8ee9cd92c8b26dec7a744487f2ff53c0db1d09fc771d686d1f26b"
+        },
+        "technique/magical-combat": {
+          "bytes": 6277,
+          "path": "presets/late-adept/category/technique-magical-combat.json",
+          "sha256": "0d539e6c5f5311d3de559212721fcb982670619f695682753a8a16358290ff04"
+        },
+        "technique/marksmanship": {
+          "bytes": 6431,
+          "path": "presets/late-adept/category/technique-marksmanship.json",
+          "sha256": "9b2141b456720fb05c5890f745ea7a4ca4ede4761f948138feab07b84c7ed384"
+        },
+        "technique/mobility": {
+          "bytes": 7262,
+          "path": "presets/late-adept/category/technique-mobility.json",
+          "sha256": "23b196f888b2cdde6085d70b8cbe1aeb80fc759b24770f0cfbac92c2775d0b21"
+        },
+        "technique/munitions": {
+          "bytes": 4471,
+          "path": "presets/late-adept/category/technique-munitions.json",
+          "sha256": "f7acb3b3a7ac23e32f8c80b1b1002547f3cee0a3c9b8b8ed3c7ded94c9cc0365"
+        },
+        "technique/objects": {
+          "bytes": 1977,
+          "path": "presets/late-adept/category/technique-objects.json",
+          "sha256": "3888f4752a2391d9a4afb94b17cdcd61ed3753d0c682ff3dc46a9bc1986acc2e"
+        },
+        "technique/other": {
+          "bytes": 21830,
+          "path": "presets/late-adept/category/technique-other.json",
+          "sha256": "269a21340448ce577c81c83824283d7d5468ee164ef342bb05dd578829489d3d"
+        },
+        "technique/pugilism": {
+          "bytes": 6525,
+          "path": "presets/late-adept/category/technique-pugilism.json",
+          "sha256": "0d632ca5238a5a24158c25063083b30025c9c3ca963d544ba3edde430adf8aa0"
+        },
+        "technique/reflexes": {
+          "bytes": 6441,
+          "path": "presets/late-adept/category/technique-reflexes.json",
+          "sha256": "dc37aca01b388ea6dd2bfa57b378831c1f273d4689b3e102b77ac4e7d13c3560"
+        },
+        "technique/shield-defense": {
+          "bytes": 6600,
+          "path": "presets/late-adept/category/technique-shield-defense.json",
+          "sha256": "88b9ec40c70f2f7e7b76529c3a79ecb045f0614303ec12d43f4636bc61f85895"
+        },
+        "technique/shield-offense": {
+          "bytes": 5206,
+          "path": "presets/late-adept/category/technique-shield-offense.json",
+          "sha256": "dfdfe074d4f14748b53609dc1e5e750b0c47c01d5f53da119a78e3393c7fd217"
+        },
+        "technique/skirmisher-slings": {
+          "bytes": 4651,
+          "path": "presets/late-adept/category/technique-skirmisher-slings.json",
+          "sha256": "4d00b5018161f771cdf36d260296ec5c12f91db7feabea931b4b2a3def93601d"
+        },
+        "technique/sniper": {
+          "bytes": 8003,
+          "path": "presets/late-adept/category/technique-sniper.json",
+          "sha256": "d6028d8ec56e39f552b1b0f5183ce9cba2b31bbd19404a45862af0ab4f9f160c"
+        },
+        "technique/strength-of-the-berserker": {
+          "bytes": 6336,
+          "path": "presets/late-adept/category/technique-strength-of-the-berserker.json",
+          "sha256": "52a4016dee658386ada139494df389cbdf4c44ebeb1870f04f9e8ec214d9f5ac"
+        },
+        "technique/superiority": {
+          "bytes": 4908,
+          "path": "presets/late-adept/category/technique-superiority.json",
+          "sha256": "e585575a0373549b5b6ccd1af2bc11ac6b5867ec802579baa6546dfe9679b620"
+        },
+        "technique/throwing-knives": {
+          "bytes": 7534,
+          "path": "presets/late-adept/category/technique-throwing-knives.json",
+          "sha256": "976a469ab7f11d9b09b561b8cbc0ab925883d40c7e61b74b71c951fb218868dc"
+        },
+        "technique/thuggery": {
+          "bytes": 5269,
+          "path": "presets/late-adept/category/technique-thuggery.json",
+          "sha256": "0279bbebb04f6ac912711ee9b7fa738234254d0b3371fd78127390033d2752f0"
+        },
+        "technique/tireless-combatant": {
+          "bytes": 6772,
+          "path": "presets/late-adept/category/technique-tireless-combatant.json",
+          "sha256": "eae911a081dbae212b4975e04fb6ca7170a1164ebbce703864082916007a77da"
+        },
+        "technique/unarmed-discipline": {
+          "bytes": 7532,
+          "path": "presets/late-adept/category/technique-unarmed-discipline.json",
+          "sha256": "1543a175d97fa03415fdf960f86d7dbd9ac55e7901b21a74827a357c93d2065c"
+        },
+        "technique/unarmed-other": {
+          "bytes": 1822,
+          "path": "presets/late-adept/category/technique-unarmed-other.json",
+          "sha256": "12560b738af82b7405b554b135b349a73725e2029b91bdd73a733e90ea3b3116"
+        },
+        "technique/unarmed-training": {
+          "bytes": 5385,
+          "path": "presets/late-adept/category/technique-unarmed-training.json",
+          "sha256": "64b44a2a2289eff09e32a7aaf9e244673ef03b091cb73b502bba6710c3600387"
+        },
+        "technique/warcries": {
+          "bytes": 4945,
+          "path": "presets/late-adept/category/technique-warcries.json",
+          "sha256": "8f80d7ee7f5e15e969b749a03e939fcbeac1aac5d5aa90f36e3f967541713a65"
+        },
+        "uber/constitution": {
+          "bytes": 5456,
+          "path": "presets/late-adept/category/uber-constitution.json",
+          "sha256": "28d51d6e48ad4dd047a2d41bd743e25df78c8826e73b26279e4fd9aae8bacfdf"
+        },
+        "uber/cunning": {
+          "bytes": 9897,
+          "path": "presets/late-adept/category/uber-cunning.json",
+          "sha256": "6b6c6ae306730d29571d688a921b07ca1bf7360d9af0bc33e94fcefad9932e40"
+        },
+        "uber/dexterity": {
+          "bytes": 5210,
+          "path": "presets/late-adept/category/uber-dexterity.json",
+          "sha256": "8673c581932c7bbab73268ee2ac68cfa4b521278819aef7f698bd1466cbb7f37"
+        },
+        "uber/magic": {
+          "bytes": 12453,
+          "path": "presets/late-adept/category/uber-magic.json",
+          "sha256": "070bc650fae4686e9ba4774c7d14025f0c72437fdce9c5c87176d6bf6242072c"
+        },
+        "uber/other": {
+          "bytes": 913,
+          "path": "presets/late-adept/category/uber-other.json",
+          "sha256": "836356bc90b228c3e993b29717eec8e49f4ceb3bf0d84c52533e404e91133685"
+        },
+        "uber/strength": {
+          "bytes": 7227,
+          "path": "presets/late-adept/category/uber-strength.json",
+          "sha256": "561f7100bab204fe2a42f44cacf7b05bd7d7b0bb1814f5e6b6084ca9edbbee67"
+        },
+        "uber/willpower": {
+          "bytes": 7817,
+          "path": "presets/late-adept/category/uber-willpower.json",
+          "sha256": "e1e4b9ac51c998190e6a086a5a40db40dff32e77019d4dff843e39262a445a2b"
+        },
+        "undead/base": {
+          "bytes": 888,
+          "path": "presets/late-adept/category/undead-base.json",
+          "sha256": "6c8c68ecd8af6f81a6fd09fb64453ccc21c74c6d0e4b3ac918c3800e2e6b0bdd"
+        },
+        "undead/ghoul": {
+          "bytes": 5953,
+          "path": "presets/late-adept/category/undead-ghoul.json",
+          "sha256": "5092a9eee84056f4d310a08a15945bb0083388d8ac00408d00877ccab05bc340"
+        },
+        "undead/keepsake": {
+          "bytes": 1548,
+          "path": "presets/late-adept/category/undead-keepsake.json",
+          "sha256": "2961f35c92166e7640c9d8847fc72b7aa05fc585233a05560a02a906e865eab7"
+        },
+        "undead/lich": {
+          "bytes": 3347,
+          "path": "presets/late-adept/category/undead-lich.json",
+          "sha256": "5014a8049a211df375ac94f9e23f27bc68ad37952ffe3690d1204a22753985d1"
+        },
+        "undead/other": {
+          "bytes": 928,
+          "path": "presets/late-adept/category/undead-other.json",
+          "sha256": "d73b8bc8816a192e0d5b0585f60e6a3100355af438af0f03fe241473ffdc3092"
+        },
+        "undead/skeleton": {
+          "bytes": 4195,
+          "path": "presets/late-adept/category/undead-skeleton.json",
+          "sha256": "631e034a35c8c94f3032594b6e3f98294d8d5cd62e35086379ff7e81ff96fd69"
+        },
+        "undead/vampire": {
+          "bytes": 508,
+          "path": "presets/late-adept/category/undead-vampire.json",
+          "sha256": "9e171d76634c297945abe1beda8b9443d3a7f561c7d68931f0e5d9b5986a3d8e"
+        },
+        "wild-gift/antimagic": {
+          "bytes": 11198,
+          "path": "presets/late-adept/category/wild-gift-antimagic.json",
+          "sha256": "871ac4de1b55c25764ca07a18126e7194d43ca9de8f105d1b73311393bdd66b8"
+        },
+        "wild-gift/call": {
+          "bytes": 5628,
+          "path": "presets/late-adept/category/wild-gift-call.json",
+          "sha256": "e399237aab6396f21694c5f6743ee2cdf01dadaa67b5ca9887b968dc237807af"
+        },
+        "wild-gift/cold-drake": {
+          "bytes": 7534,
+          "path": "presets/late-adept/category/wild-gift-cold-drake.json",
+          "sha256": "91def563933af559a1f969a2d0dc3c5a363c93e8ae1417af1404c66e5f36fee7"
+        },
+        "wild-gift/corrosive-blades": {
+          "bytes": 6013,
+          "path": "presets/late-adept/category/wild-gift-corrosive-blades.json",
+          "sha256": "4f3f9778a5544f1c7b4e1cb63fc61b6b37f212ec6593e3dfcd2bfcde8924d1b6"
+        },
+        "wild-gift/dwarven-nature": {
+          "bytes": 6520,
+          "path": "presets/late-adept/category/wild-gift-dwarven-nature.json",
+          "sha256": "bdb9b27767a73f0c0a34dc0f8178015525446b963bbc2e20123d0209a63ed1b0"
+        },
+        "wild-gift/earthen-power": {
+          "bytes": 7686,
+          "path": "presets/late-adept/category/wild-gift-earthen-power.json",
+          "sha256": "b93b534b1bd911cc01949b8290865eda86cad7ff30f32af636903e02ea022845"
+        },
+        "wild-gift/earthen-vines": {
+          "bytes": 6422,
+          "path": "presets/late-adept/category/wild-gift-earthen-vines.json",
+          "sha256": "4b54981de6b1e12ea8b6b5cad92035a4965d3364792756028a05c06d5659c50e"
+        },
+        "wild-gift/eyals-fury": {
+          "bytes": 7161,
+          "path": "presets/late-adept/category/wild-gift-eyals-fury.json",
+          "sha256": "b74331f75f79c5db807e52816c684e2555d85d3f19771729bdc65a66743eaf62"
+        },
+        "wild-gift/fire-drake": {
+          "bytes": 6959,
+          "path": "presets/late-adept/category/wild-gift-fire-drake.json",
+          "sha256": "0995b3f01bdbe77d21ec2dc555ea1333a502995bc9b36f747ccc11a35825173b"
+        },
+        "wild-gift/fungus": {
+          "bytes": 5942,
+          "path": "presets/late-adept/category/wild-gift-fungus.json",
+          "sha256": "3cc8b7b75a1465a96c38d87383a494d19e2b7e268d04f3c3cf40a4c0d73d3eb8"
+        },
+        "wild-gift/harmony": {
+          "bytes": 6258,
+          "path": "presets/late-adept/category/wild-gift-harmony.json",
+          "sha256": "d90980426b0ae63f8e7643e9133280f74e7486024337eaa8c98a021ec95052b8"
+        },
+        "wild-gift/higher-draconic": {
+          "bytes": 7842,
+          "path": "presets/late-adept/category/wild-gift-higher-draconic.json",
+          "sha256": "0de80d7fb7695dc043efba3fe38d0376ad7d6075451bb02c8cfeacb465439758"
+        },
+        "wild-gift/horror": {
+          "bytes": 2666,
+          "path": "presets/late-adept/category/wild-gift-horror.json",
+          "sha256": "1447c514fcee88e11821209330dc2b03f875eb56ea2c6ac3ba2beee8f5c1b630"
+        },
+        "wild-gift/malleable-body": {
+          "bytes": 2813,
+          "path": "presets/late-adept/category/wild-gift-malleable-body.json",
+          "sha256": "dafbb08790110daa941149514f705263475e121c2b5e7d06ab727965ac2a0ac4"
+        },
+        "wild-gift/mindstar-mastery": {
+          "bytes": 7356,
+          "path": "presets/late-adept/category/wild-gift-mindstar-mastery.json",
+          "sha256": "f63d9a7df6c9905f8f3a630dc5d6b4a0375c1c45bd2023ed00d6c9cc417f0c46"
+        },
+        "wild-gift/moss": {
+          "bytes": 8083,
+          "path": "presets/late-adept/category/wild-gift-moss.json",
+          "sha256": "a03095f012f6f26b2a645e448601447af3a8f1d2770273bdb8b6c3c16c1d51fb"
+        },
+        "wild-gift/mucus": {
+          "bytes": 8120,
+          "path": "presets/late-adept/category/wild-gift-mucus.json",
+          "sha256": "81871be33159ea6a9ecef518f3cb093cd8316d50efdb96c9c2263178e00beb8b"
+        },
+        "wild-gift/objects": {
+          "bytes": 3074,
+          "path": "presets/late-adept/category/wild-gift-objects.json",
+          "sha256": "0cb3bfbf07b033efd8a777a8f06579110f63036cc5e0cc591858e1ba82753a02"
+        },
+        "wild-gift/ooze": {
+          "bytes": 8321,
+          "path": "presets/late-adept/category/wild-gift-ooze.json",
+          "sha256": "0b665c1a7003fab433ba454dd7166df58fe53f3488c96ec671b34cd0c7fdf025"
+        },
+        "wild-gift/oozing-blades": {
+          "bytes": 5888,
+          "path": "presets/late-adept/category/wild-gift-oozing-blades.json",
+          "sha256": "2dc6d33d2708249ad22d952cc067839e39f35c3ef7f5078d5421bb2457a406f5"
+        },
+        "wild-gift/other": {
+          "bytes": 14549,
+          "path": "presets/late-adept/category/wild-gift-other.json",
+          "sha256": "6ad2d51bf896675838847717149ebc10e282833162a5b8b74a03eaa77a36485f"
+        },
+        "wild-gift/sand-drake": {
+          "bytes": 8611,
+          "path": "presets/late-adept/category/wild-gift-sand-drake.json",
+          "sha256": "b4fd5ea70f67dac3e44722bcb4c8a568976a63190b89c8f63984fb05507e7b61"
+        },
+        "wild-gift/slime": {
+          "bytes": 5559,
+          "path": "presets/late-adept/category/wild-gift-slime.json",
+          "sha256": "2998e5612870b9dd0e8118b3360eadcab3f2665026bb2d48c8e4b5387f704d3d"
+        },
+        "wild-gift/storm-drake": {
+          "bytes": 8980,
+          "path": "presets/late-adept/category/wild-gift-storm-drake.json",
+          "sha256": "1890ab571b385297416f20d1befa0157603a9d121800b911518cb55bcc350163"
+        },
+        "wild-gift/summon-advanced": {
+          "bytes": 9809,
+          "path": "presets/late-adept/category/wild-gift-summon-advanced.json",
+          "sha256": "3323391a631ef30e9d690408e142fb14f03de3d12d8383bd29a7d076b49e4946"
+        },
+        "wild-gift/summon-augmentation": {
+          "bytes": 7557,
+          "path": "presets/late-adept/category/wild-gift-summon-augmentation.json",
+          "sha256": "8548f0c4ec1bf097568f372ce45106ddda090b9ce7f73ac80f663e9f3b7ff4a8"
+        },
+        "wild-gift/summon-distance": {
+          "bytes": 7938,
+          "path": "presets/late-adept/category/wild-gift-summon-distance.json",
+          "sha256": "0abbf04f01e7a0aa8269e1c586cc0072676f25972e4ed1779a9380c134032565"
+        },
+        "wild-gift/summon-melee": {
+          "bytes": 7545,
+          "path": "presets/late-adept/category/wild-gift-summon-melee.json",
+          "sha256": "ea224a2dbb3aad76216ce662082615f69ab1875f65f1c342a68b23559737ba86"
+        },
+        "wild-gift/summon-utility": {
+          "bytes": 7377,
+          "path": "presets/late-adept/category/wild-gift-summon-utility.json",
+          "sha256": "4728d64e71600d4f417ab9944f231601635bbe17c64f0a2ddc638cc4af914788"
+        },
+        "wild-gift/venom-drake": {
+          "bytes": 7939,
+          "path": "presets/late-adept/category/wild-gift-venom-drake.json",
+          "sha256": "0edf594ba26398cc67b9f716d3b9a8522e465aaed095b228ea390910a441eac8"
+        }
+      },
+      "index": {
+        "bytes": 78476,
+        "path": "presets/late-adept/index.json",
+        "sha256": "322cddf8d87a38287a9744ef439675ed5cb5f5ddca803830aaf8caa0a84f6ccd"
+      }
+    }
+  },
+  "schema": 1
+}

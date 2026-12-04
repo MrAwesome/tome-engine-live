@@ -1,0 +1,63 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0
+    ],
+    "description": "The songs the Fallen sing.",
+    "generic": false,
+    "id": "celestial/dirges",
+    "name": "Dirges",
+    "sourceKinds": [],
+    "talentIds": [
+      "T_DIRGE_OF_CONQUEST",
+      "T_DIRGE_OF_FAMINE",
+      "T_DIRGE_OF_PESTILENCE"
+    ],
+    "type": "celestial"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Sing a song of violence and victory (mostly violence) and sustain yourself through cruelty.</p><p>Each time you deal a critical strike you gain 10% of a turn (only once per turn).</p><p>Each time you kill a creature you gain 61% of a turn (only once per turn).</p><p></p>",
+      "effectiveLevel": 5.0,
+      "id": "T_DIRGE_OF_CONQUEST",
+      "image": "dirge_of_conquest.png",
+      "mastery": 1.0,
+      "name": "Dirge of Conquest",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Sing a song of wasting and desolation which sustains you in hard times.</p><p></p><p>This dirge increases your health regeneration by 42.  The regeneration will increase with your level.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_DIRGE_OF_FAMINE",
+      "image": "dirge_of_famine.png",
+      "mastery": 1.0,
+      "name": "Dirge of Famine",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Sing a song of decay and defiance and sustain yourself through spite.</p><p>Each time you suffer a detrimental effect, you gain a shield with strength 200, that lasts as long as the effect would.  This will add to and extend an existing shield if possible.</p><p>This can only trigger once every 5 turns</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_DIRGE_OF_PESTILENCE",
+      "image": "dirge_of_pestilence.png",
+      "mastery": 1.0,
+      "name": "Dirge of Pestilence",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

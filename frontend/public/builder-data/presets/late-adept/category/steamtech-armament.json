@@ -1,0 +1,74 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0
+    ],
+    "description": "Ranged combat mecharachnid abilities.",
+    "generic": false,
+    "id": "steamtech/armament",
+    "name": "armament",
+    "sourceKinds": [],
+    "talentIds": [
+      "T_GAUSS_CANNON",
+      "T_MAGNETIC_ACCELERATOR",
+      "T_HAYWIRE_MISSILES",
+      "T_ADVANCED_TARGETING_SYSTEM"
+    ],
+    "type": "steamtech"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Fire a charged shot at the farthest target with your tail-mounted steamgun that pierces through your enemies, ignoring armor and dealing 268% weapon damage as lightning.</p><p>This takes no time to use.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_GAUSS_CANNON",
+      "image": "gauss_cannon.png",
+      "mastery": 1.0,
+      "name": "Gauss Cannon",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Improved power output increases the speed of your projectiles by 100%, critical damage by 41%, and allows you to automatically reload each turn.</p><p>In addition, you can instantly activate this talent to gain a sudden burst of speed, moving to a tile in range 7.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_MAGNETIC_ACCELERATOR",
+      "image": "magnetic_accelerator.png",
+      "mastery": 1.0,
+      "name": "Magnetic Accelerator",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Fires a barrage of charged missiles from your tail-mounted steamgun at a radius 4 area, dealing 225% steamgun damage as lightning as well as dazing those within for 2 turns.</p><p>The daze chance increases with your Accuracy.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_HAYWIRE_MISSILES",
+      "image": "haywire_missiles.png",
+      "mastery": 1.0,
+      "name": "Haywire Missiles",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Enhancements to your targeting systems give all ranged attacks a 40% chance to trigger an immediate shot from your tail-mounted steamgun for 100% damage as lightning.</p><p>In addition, your physical and lightning resistance penetration is increased by 50%.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_ADVANCED_TARGETING_SYSTEM",
+      "image": "advanced_targeting_system.png",
+      "mastery": 1.0,
+      "name": "Advanced Targeting System",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

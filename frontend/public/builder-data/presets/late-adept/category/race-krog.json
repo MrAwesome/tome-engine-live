@@ -1,0 +1,76 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0
+    ],
+    "description": "The various racial bonuses a character can have.",
+    "generic": true,
+    "id": "race/krog",
+    "name": "krog",
+    "sourceKinds": [
+      "race"
+    ],
+    "talentIds": [
+      "T_KROG_WRATH",
+      "T_DRAKE-INFUSED_BLOOD",
+      "T_FUEL_PAIN",
+      "T_WARBORN"
+    ],
+    "type": "race"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>You unleash the wrath of the wilds for 5 turns.</p><p>When you deal damage to a creature while wrath is active you have 20% chance (100% for the first creature hit each turn) to stun them for 3 turns.</p><p>This effect can only stun a creature once per turn.</p><p>Chance scales with your Constitution and apply power is the highest or your physical or mind power.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_KROG_WRATH",
+      "image": "krog_wrath.png",
+      "mastery": 1.0,
+      "name": "Wrath of the Wilds",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Since ziguranth removed those filthy magic runes from your body you have needed an alternative form of power to sustain your body. Thanks to drake blood you have found that power.</p><p>Your blood hardens yourself, passively increasing stun resistance by 72%, <span style=\"color: #ff0068\"><span class=\"tstr-color-LIGHT_RED\">fire</span></span> resistance by 60% and dealing 80 <span style=\"color: #ff0068\"><span class=\"tstr-color-LIGHT_RED\">fire</span></span> damage on melee attacks.</p><p>You can activate this talent to change which drake aspect to bring forth, altering the elemental type of the bonus.</p><p>The resistance and damage scales with your Willpower.</p><p></p><p>Changing your aspect requires combat experience, you may only do so after slaying 100 enemies (current 0).</p><p></p><p>When you learn this talent you become so strong you can wield any type of one handed weapon in your offhand.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_DRAKE-INFUSED_BLOOD",
+      "image": "drake_infused_blood.png",
+      "mastery": 1.0,
+      "name": "Drake-Infused Blood",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Your body is used to pain. When you take a hit of 20% or more of your max life one of your inscriptions is taken off cooldown and infusion saturation is removed.</p><p>This effect has a cooldown of 10 turns.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_FUEL_PAIN",
+      "image": "fuel_pain.png",
+      "mastery": 1.0,
+      "name": "Fuel Pain",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You were created by ziguranth for one purpose only, to wage war on magic!</p><p>Strike your target dealing 321% <span style=\"color: #ff0068\"><span class=\"tstr-color-LIGHT_RED\">fire</span></span> weapon damage and silencing them for 3 turns.</p><p>The damage type will change with your drake aspect.</p><p>The chance to silence will increase with the highest of your physical or mind power.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_WARBORN",
+      "image": "warborn.png",
+      "mastery": 1.0,
+      "name": "Drakeblood Strike",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

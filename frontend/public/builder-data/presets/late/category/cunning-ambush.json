@@ -1,0 +1,126 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Using darkness and a bit of magic, you manipulate the shadows.",
+    "generic": false,
+    "id": "cunning/ambush",
+    "min_lev": 10,
+    "name": "ambush",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_SHADOWGUARD",
+      "T_SHADOW_GRASP",
+      "T_UMBRAL_AGILITY",
+      "T_SHADOW_VEIL"
+    ],
+    "type": "cunning"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Your Soothing Darkness talent effect now grants 25% all damage resistance on exiting stealth.</p><p>When your life drops below 50% you become immune to negative detrimental effects for 2 turns and gain 58 defense and 58 spellpower for 5 turns.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_SHADOWGUARD",
+      "image": "shadowguard.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Your Soothing Darkness talent effect now grants 25% all damage resistance on exiting stealth.</p><p>When your life drops below 50% you become immune to negative detrimental effects for 2 turns and gain 52 defense and 52 spellpower for 5 turns.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Your Soothing Darkness talent effect now grants 25% all damage resistance on exiting stealth.</p><p>When your life drops below 50% you become immune to negative detrimental effects for 2 turns and gain 58 defense and 58 spellpower for 5 turns.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Shadowguard",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You reach out with the shadows silencing and disarming your target for 3 turns.</p><p>The shadows will deal 338 darkness damage to the target and pull it to you.</p><p>The chance to apply debuffs improves with your Accuracy and the damage with your Spellpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_SHADOW_GRASP",
+      "image": "shadow_ambush.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You reach out with the shadows silencing and disarming your target for 3 turns.</p><p>The shadows will deal 299 darkness damage to the target and pull it to you.</p><p>The chance to apply debuffs improves with your Accuracy and the damage with your Spellpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You reach out with the shadows silencing and disarming your target for 3 turns.</p><p>The shadows will deal 338 darkness damage to the target and pull it to you.</p><p>The chance to apply debuffs improves with your Accuracy and the damage with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Shadow Grasp",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Your mastery of dark magic empowers you.</p><p>You gain 38 Accuracy, 38 Defense, and 27% Darkness damage penetration.</p><p>The effects will increase with your Spellpower stat.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_UMBRAL_AGILITY",
+      "image": "ambuscade.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Your mastery of dark magic empowers you.</p><p>You gain 33 Accuracy, 33 Defense, and 24% Darkness damage penetration.</p><p>The effects will increase with your Spellpower stat.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Your mastery of dark magic empowers you.</p><p>You gain 38 Accuracy, 38 Defense, and 27% Darkness damage penetration.</p><p>The effects will increase with your Spellpower stat.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Umbral Agility",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You veil yourself in shadows and let them control you.</p><p>Immediately after activation and each turn for 3 turns, you blink to a nearby foe (within range 7 of the location of the first target hit), hitting it for 215% darkness weapon damage.</p><p>While veiled, you become immune to status effects and gain 34% all resistance.</p><p>While this goes on, you cannot be stopped unless you are killed, and you cannot control your character.</p><p>If a target isn't found this effect ends.</p><p>The movement is not considered a teleport.</p><p>The resistance will increase with your Spellpower stat.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_SHADOW_VEIL",
+      "image": "shadow_veil.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You veil yourself in shadows and let them control you.</p><p>Immediately after activation and each turn for 3 turns, you blink to a nearby foe (within range 7 of the location of the first target hit), hitting it for 200% darkness weapon damage.</p><p>While veiled, you become immune to status effects and gain 30% all resistance.</p><p>While this goes on, you cannot be stopped unless you are killed, and you cannot control your character.</p><p>If a target isn't found this effect ends.</p><p>The movement is not considered a teleport.</p><p>The resistance will increase with your Spellpower stat.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You veil yourself in shadows and let them control you.</p><p>Immediately after activation and each turn for 3 turns, you blink to a nearby foe (within range 7 of the location of the first target hit), hitting it for 215% darkness weapon damage.</p><p>While veiled, you become immune to status effects and gain 34% all resistance.</p><p>While this goes on, you cannot be stopped unless you are killed, and you cannot control your character.</p><p>If a target isn't found this effect ends.</p><p>The movement is not considered a teleport.</p><p>The resistance will increase with your Spellpower stat.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Shadow Veil",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

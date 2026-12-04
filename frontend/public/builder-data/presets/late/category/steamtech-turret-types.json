@@ -1,0 +1,63 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0
+    ],
+    "description": "The various kinds of turrets.",
+    "generic": false,
+    "id": "steamtech/turret-types",
+    "name": "turrets",
+    "sourceKinds": [],
+    "talentIds": [
+      "T_FLAME_TURRET",
+      "T_MEDIC_TURRET",
+      "T_STEAMGUN_TURRET"
+    ],
+    "type": "steamtech"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Deploy a turret mounted with a flamethrower, scorching nearby targets. The turret gains +2 Dexterity, Constitution and Cunning.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_FLAME_TURRET",
+      "image": "flame_turret.png",
+      "mastery": 1.0,
+      "name": "Flame Turret",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Deploy a turret that emits a healing mist in radius 3. The turret gains +2 Dexterity, Constitution and Cunning.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_MEDIC_TURRET",
+      "image": "medic_turret.png",
+      "mastery": 1.0,
+      "name": "Medic Turret",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Deploy a turret mounted with a steamgun that fires at foes within range for 100% steamgun damage. The turret gains +2 Dexterity, Constitution and Cunning and 0.00 Steamgun Mastery.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_STEAMGUN_TURRET",
+      "image": "steamgun_turret.png",
+      "mastery": 1.0,
+      "name": "Steamgun Turret",
+      "points": 1,
+      "rawLevel": 5
+    }
+  ]
+}

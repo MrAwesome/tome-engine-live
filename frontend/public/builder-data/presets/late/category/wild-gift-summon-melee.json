@@ -1,0 +1,125 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "The art of calling creatures adept in melee combat to your aid.",
+    "generic": false,
+    "id": "wild-gift/summon-melee",
+    "name": "summoning (melee)",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_WAR_HOUND",
+      "T_JELLY",
+      "T_MINOTAUR",
+      "T_STONE_GOLEM"
+    ],
+    "type": "wild-gift"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Summon a War Hound for 9 turns to attack your foes. War hounds are good basic melee attackers.</p><p>It will get 167 Strength, 97 Dexterity and 15 Constitution.</p><p>Your summons inherit some of your stats: increased damage%, resistance penetration %, stun/pin/confusion/blindness resistance, armour penetration.</p><p>The hound's Strength and Dexterity will increase with your Mindpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_WAR_HOUND",
+      "image": "war_hound.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Summon a War Hound for 9 turns to attack your foes. War hounds are good basic melee attackers.</p><p>It will get 137 Strength, 81 Dexterity and 15 Constitution.</p><p>Your summons inherit some of your stats: increased damage%, resistance penetration %, stun/pin/confusion/blindness resistance, armour penetration.</p><p>The hound's Strength and Dexterity will increase with your Mindpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Summon a War Hound for 9 turns to attack your foes. War hounds are good basic melee attackers.</p><p>It will get 167 Strength, 97 Dexterity and 15 Constitution.</p><p>Your summons inherit some of your stats: increased damage%, resistance penetration %, stun/pin/confusion/blindness resistance, armour penetration.</p><p>The hound's Strength and Dexterity will increase with your Mindpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "War Hound",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Summon a Jelly for 9 turns to attack your foes. Jellies do not move, but your equilibrium will be reduced by 10% of all damage received by the jelly.</p><p>It will get 121 Constitution and 22 Strength.</p><p>Your summons inherit some of your stats: increased damage%, resistance penetration %, stun/pin/confusion/blindness resistance, armour penetration.</p><p>The jelly's Constitution will increase with your Mindpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_JELLY",
+      "image": "jelly.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Summon a Jelly for 9 turns to attack your foes. Jellies do not move, but your equilibrium will be reduced by 10% of all damage received by the jelly.</p><p>It will get 99 Constitution and 20 Strength.</p><p>Your summons inherit some of your stats: increased damage%, resistance penetration %, stun/pin/confusion/blindness resistance, armour penetration.</p><p>The jelly's Constitution will increase with your Mindpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Summon a Jelly for 9 turns to attack your foes. Jellies do not move, but your equilibrium will be reduced by 10% of all damage received by the jelly.</p><p>It will get 121 Constitution and 22 Strength.</p><p>Your summons inherit some of your stats: increased damage%, resistance penetration %, stun/pin/confusion/blindness resistance, armour penetration.</p><p>The jelly's Constitution will increase with your Mindpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Jelly",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Summon a Minotaur for 6 turns to attack your foes. Minotaurs cannot stay summoned for long, but they deal high damage.</p><p>It will get 184 Strength, 22 Constitution and 148 Dexterity.</p><p>Your summons inherit some of your stats: increased damage%, resistance penetration %, stun/pin/confusion/blindness resistance, armour penetration.</p><p>The minotaur's Strength and Dexterity will increase with your Mindpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_MINOTAUR",
+      "image": "minotaur.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Summon a Minotaur for 6 turns to attack your foes. Minotaurs cannot stay summoned for long, but they deal high damage.</p><p>It will get 152 Strength, 20 Constitution and 120 Dexterity.</p><p>Your summons inherit some of your stats: increased damage%, resistance penetration %, stun/pin/confusion/blindness resistance, armour penetration.</p><p>The minotaur's Strength and Dexterity will increase with your Mindpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Summon a Minotaur for 6 turns to attack your foes. Minotaurs cannot stay summoned for long, but they deal high damage.</p><p>It will get 184 Strength, 22 Constitution and 148 Dexterity.</p><p>Your summons inherit some of your stats: increased damage%, resistance penetration %, stun/pin/confusion/blindness resistance, armour penetration.</p><p>The minotaur's Strength and Dexterity will increase with your Mindpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Minotaur",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Summon a Stone Golem for 9 turns to attack your foes. Stone golems are formidable foes that can become unstoppable.</p><p>It will get 167 Strength, 22 Constitution and 160 Dexterity.</p><p>Your summons inherit some of your stats: increased damage%, resistance penetration %, stun/pin/confusion/blindness resistance, armour penetration.</p><p>The golem's Strength and Dexterity will increase with your Mindpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_STONE_GOLEM",
+      "image": "stone_golem.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Summon a Stone Golem for 9 turns to attack your foes. Stone golems are formidable foes that can become unstoppable.</p><p>It will get 137 Strength, 20 Constitution and 131 Dexterity.</p><p>Your summons inherit some of your stats: increased damage%, resistance penetration %, stun/pin/confusion/blindness resistance, armour penetration.</p><p>The golem's Strength and Dexterity will increase with your Mindpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Summon a Stone Golem for 9 turns to attack your foes. Stone golems are formidable foes that can become unstoppable.</p><p>It will get 167 Strength, 22 Constitution and 160 Dexterity.</p><p>Your summons inherit some of your stats: increased damage%, resistance penetration %, stun/pin/confusion/blindness resistance, armour penetration.</p><p>The golem's Strength and Dexterity will increase with your Mindpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Stone Golem",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

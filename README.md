@@ -43,12 +43,30 @@ cd /workspaces/tome-engine-live/backend
 ```
 
 `start.sh` installs LuaJIT and LPeg if needed, then runs the API on
-`0.0.0.0:8000`. Make the port public if you want to call it from outside the
-Codespace:
+`0.0.0.0:8000`. Codespaces does not put a port in its tunnel until something
+forwards it, and `gh codespace ports visibility` only changes an existing
+forwarded port. If `gh codespace ports -c <codespace-name>` is empty, forward
+the port first and leave the command running (or open the Codespace in the
+browser or VS Code, which forwards it automatically):
 
 ```sh
-gh codespace ports visibility 8000:public -c "$CODESPACE_NAME"
+gh codespace ports forward 8000:8000 -c <codespace-name>
+gh codespace ports visibility 8000:public -c <codespace-name>
 ```
+
+The site is then at `https://<codespace-name>-8000.app.github.dev/`.
+
+To mirror the local working tree (including uncommitted and untracked source)
+into an existing Codespace, then rebuild the frontend and restart the backend:
+
+```sh
+scripts/sync-codespace.sh
+```
+
+The script uses `rsync --delete` for tracked and untracked source files but
+leaves generated paths alone (`frontend/node_modules`, `frontend/dist`,
+`backend/.runtime`, test output, and the legacy `frontend/public/images/gfx-*`
+dump). Use `--no-build`, `--no-restart`, or `--dry-run` to change what it does.
 
 ## Builder frontend
 
@@ -69,18 +87,20 @@ npm run dev         # optional; Vite proxies /builder, /talents, /vault to :8000
 
 Talent icons (`frontend/public/images/talents/`) and class icons
 (`frontend/public/images/class-icons/`) are committed with the frontend, so a
-build without the ToME tree still has the icons the builder needs. `npm run
-build` first runs the `prebuild` hook,
-`python3 ../scripts/sync-images.py --player-only --if-available`, which copies
-only the vault doll layers from the ToME tree into
-`frontend/public/images/gfx-*/` so Vite bundles them into
-`frontend/dist/images/`. Without a ToME tree the hook prints a skip note and
-the build continues, but dolls will be missing. Refresh the tracked icons with
-`npm run sync:talent-icons`, the doll layers with `npm run sync:player-images`,
-or both with `npm run sync:images`; verify with
-`npm run sync:images -- --check` (the check is strict and fails when the engine
-is absent). There is deliberately no `predev` hook: the doll sync hashes about
-20k files and would slow every dev start.
+build without the ToME tree still has the icons the builder needs. The catalog
+and Late/Late-Adept preset bundles are committed under
+`frontend/public/builder-data/` and are copied into `dist/` as static assets.
+Doll layers are **backend-served**: `npm run build` first runs the `prebuild`
+guard `python3 ../scripts/check-no-doll-images.py`, which fails if a stale
+`frontend/public/images/gfx-*` tree exists, so dolls cannot leak into `dist`.
+Generate the backend set with `npm run sync:player-images` (writes
+`backend/.runtime/images`, or pass `--dest`); the full set is about 20,505
+files / 167.8 MiB and is not part of the frontend build. Refresh tracked icons
+with `npm run sync:talent-icons` and both sets with `npm run sync:images`;
+`--check` stays strict when the engine is absent. There is deliberately no
+`predev` hook: the doll sync hashes about 20k files and would slow every dev
+start. See [`docs/deployment.md`](docs/deployment.md) for Pages/backend
+topologies and the `VITE_API_BASE`/`VITE_IMAGE_BASE`/base-path settings.
 
 `server.py` serves `frontend/dist` when present and keeps
 `frontend-legacy/` as the fallback. Build the builder once before relying on

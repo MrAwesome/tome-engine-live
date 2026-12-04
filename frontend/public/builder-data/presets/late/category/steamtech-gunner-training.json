@@ -1,0 +1,125 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Use steam powered guns to rain bullets of death on your foes!  (Learning these talents allow you to fire two steamguns at once.)",
+    "generic": false,
+    "id": "steamtech/gunner-training",
+    "name": "gunner training",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_STEAMGUN_MASTERY",
+      "T_DOUBLE_SHOTS",
+      "T_UNCANNY_RELOAD",
+      "T_STATIC_SHOT"
+    ],
+    "type": "steamtech"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Increases weapon damage by 76% and Physical Power by 30 when using steamguns.</p><p>Also, increases your reload rate by 3.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_STEAMGUN_MASTERY",
+      "image": "steamgun_mastery.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Increases weapon damage by 66% and Physical Power by 30 when using steamguns.</p><p>Also, increases your reload rate by 2.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Increases weapon damage by 76% and Physical Power by 30 when using steamguns.</p><p>Also, increases your reload rate by 3.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Steamgun Mastery",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>In an overpowering display of marksmanship, you fire your steamgun(s) twice in rapid succession.</p><p>Each shot (targeted separately) deals 77% damage and stuns its target for 2 turns.</p><p>The stun chance increases with your Steampower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_DOUBLE_SHOTS",
+      "image": "double_shots.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>In an overpowering display of marksmanship, you fire your steamgun(s) twice in rapid succession.</p><p>Each shot (targeted separately) deals 70% damage and stuns its target for 2 turns.</p><p>The stun chance increases with your Steampower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>In an overpowering display of marksmanship, you fire your steamgun(s) twice in rapid succession.</p><p>Each shot (targeted separately) deals 77% damage and stuns its target for 2 turns.</p><p>The stun chance increases with your Steampower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Double Shots",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You focus on managing your steamgun ammo for 5 turns.</p><p>While the effect lasts your attacks do not consume shots.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_UNCANNY_RELOAD",
+      "image": "uncanny_reload.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You focus on managing your steamgun ammo for 5 turns.</p><p>While the effect lasts your attacks do not consume shots.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You focus on managing your steamgun ammo for 5 turns.</p><p>While the effect lasts your attacks do not consume shots.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Uncanny Reload",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You fire a special, electrically charged shot with your steamgun(s) at a spot within range.</p><p>When each shot reaches its target, it bursts into electrified shrapnel within radius 2, which shocks each target hit and deals 128% weapon damage as lightning.</p><p>Shocked targets lose up to 1 non-magical effects (for the first shot that hits).</p><p>This talent does not use ammo.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_STATIC_SHOT",
+      "image": "static_shot.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You fire a special, electrically charged shot with your steamgun(s) at a spot within range.</p><p>When each shot reaches its target, it bursts into electrified shrapnel within radius 2, which shocks each target hit and deals 120% weapon damage as lightning.</p><p>Shocked targets lose up to 1 non-magical effects (for the first shot that hits).</p><p>This talent does not use ammo.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You fire a special, electrically charged shot with your steamgun(s) at a spot within range.</p><p>When each shot reaches its target, it bursts into electrified shrapnel within radius 2, which shocks each target hit and deals 128% weapon damage as lightning.</p><p>Shocked targets lose up to 1 non-magical effects (for the first shot that hits).</p><p>This talent does not use ammo.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Static Shot",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

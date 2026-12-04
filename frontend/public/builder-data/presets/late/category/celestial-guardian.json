@@ -1,0 +1,126 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Your devotion grants you additional protection.",
+    "generic": false,
+    "id": "celestial/guardian",
+    "min_lev": 10,
+    "name": "guardian",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_SHIELD_OF_LIGHT",
+      "T_BRANDISH",
+      "T_RETRIBUTION",
+      "T_CRUSADE"
+    ],
+    "type": "celestial"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Infuse your shield with light, healing you for 15.19 each time you take damage at the expense of up to 2 positive energy.</p><p>If you do not have any positive energy, the effect will not trigger.</p><p>Additionally, once per turn successful melee attacks will trigger a bonus attack with your shield dealing 89% light damage.</p><p>The healing done will increase with your Spellpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_SHIELD_OF_LIGHT",
+      "image": "shield_of_light.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Infuse your shield with light, healing you for 13.43 each time you take damage at the expense of up to 2 positive energy.</p><p>If you do not have any positive energy, the effect will not trigger.</p><p>Additionally, once per turn successful melee attacks will trigger a bonus attack with your shield dealing 80% light damage.</p><p>The healing done will increase with your Spellpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Infuse your shield with light, healing you for 15.19 each time you take damage at the expense of up to 2 positive energy.</p><p>If you do not have any positive energy, the effect will not trigger.</p><p>Additionally, once per turn successful melee attacks will trigger a bonus attack with your shield dealing 89% light damage.</p><p>The healing done will increase with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Shield of Light",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Hits the target with your weapon doing 191% damage, and with a shield strike doing 191% damage. If the shield strike connects, your shield will explode in a burst of light that inflicts 254.30 light damage on all targets except yourself within radius 5 of the target, and light up all tiles in that radius.</p><p>The light damage will increase with your Spellpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_BRANDISH",
+      "image": "brandish.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Hits the target with your weapon doing 180% damage, and with a shield strike doing 180% damage. If the shield strike connects, your shield will explode in a burst of light that inflicts 224.76 light damage on all targets except yourself within radius 4 of the target, and light up all tiles in that radius.</p><p>The light damage will increase with your Spellpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Hits the target with your weapon doing 191% damage, and with a shield strike doing 191% damage. If the shield strike connects, your shield will explode in a burst of light that inflicts 254.30 light damage on all targets except yourself within radius 5 of the target, and light up all tiles in that radius.</p><p>The light damage will increase with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Brandish",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Retribution negates half of all damage you take while it is active. Once Retribution has negated 375.86 damage, your shield will explode in a burst of light, inflicting damage equal to the amount negated in a radius of 7 and deactivating the talent.</p><p>The amount absorbed will increase with your Spellpower.</p><p></p>",
+      "effectiveLevel": 6.5,
+      "id": "T_RETRIBUTION",
+      "image": "retribution.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Retribution negates half of all damage you take while it is active. Once Retribution has negated 332.19 damage, your shield will explode in a burst of light, inflicting damage equal to the amount negated in a radius of 6 and deactivating the talent.</p><p>The amount absorbed will increase with your Spellpower.</p><p></p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Retribution negates half of all damage you take while it is active. Once Retribution has negated 375.86 damage, your shield will explode in a burst of light, inflicting damage equal to the amount negated in a radius of 7 and deactivating the talent.</p><p>The amount absorbed will increase with your Spellpower.</p><p></p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Retribution",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You demonstrate your dedication to the light with a measured attack striking once with your weapon for 132% Light damage and once with your shield for 132% Light damage.</p><p>If the first strike connects 4 random talent cooldowns are reduced by 1.</p><p>If the second strike connects you are cleansed of 1 debuffs.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_CRUSADE",
+      "image": "crusade.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You demonstrate your dedication to the light with a measured attack striking once with your weapon for 120% Light damage and once with your shield for 120% Light damage.</p><p>If the first strike connects 3 random talent cooldowns are reduced by 1.</p><p>If the second strike connects you are cleansed of 1 debuffs.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You demonstrate your dedication to the light with a measured attack striking once with your weapon for 132% Light damage and once with your shield for 132% Light damage.</p><p>If the first strike connects 4 random talent cooldowns are reduced by 1.</p><p>If the second strike connects you are cleansed of 1 debuffs.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Crusade",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

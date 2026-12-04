@@ -1,0 +1,125 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Apply some of your formidable willpower through steam devices.",
+    "generic": false,
+    "id": "steamtech/thoughts-of-iron",
+    "name": "thoughts of iron",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_MOLTEN_IRON_BLOOD",
+      "T_MIND_DRONES",
+      "T_PSIONIC_MIRROR",
+      "T_MIND_INJECTION"
+    ],
+    "type": "steamtech"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Using psionic energies you temporarily alter your blood, turning it into molten iron.</p><p>When affected by molten blood all creatures that hit you in melee take 34.80 fire damage, all your resistances are increased by 20% and all new detrimental effects on you have their duration reduced by 25%.</p><p>Damage increases with your Steampower.</p><p></p>",
+      "effectiveLevel": 6.5,
+      "id": "T_MOLTEN_IRON_BLOOD",
+      "image": "molten_iron_blood.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Using psionic energies you temporarily alter your blood, turning it into molten iron.</p><p>When affected by molten blood all creatures that hit you in melee take 30.76 fire damage, all your resistances are increased by 17% and all new detrimental effects on you have their duration reduced by 21%.</p><p>Damage increases with your Steampower.</p><p></p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Using psionic energies you temporarily alter your blood, turning it into molten iron.</p><p>When affected by molten blood all creatures that hit you in melee take 34.80 fire damage, all your resistances are increased by 20% and all new detrimental effects on you have their duration reduced by 25%.</p><p>Damage increases with your Steampower.</p><p></p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Molten Iron Blood",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Melding psionics with steamtech you create 5 mind drones at your sides that fly towards your target.</p><p>If they encounter a creature they will latch on it and bore into its skull for 6 turns, disrupting its thoughts.</p><p>Disrupted creatures have 35% chances to fail to use talents and suffer a -65% reduction to fear and sleep immunity.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_MIND_DRONES",
+      "image": "mind_drones.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Melding psionics with steamtech you create 5 mind drones at your sides that fly towards your target.</p><p>If they encounter a creature they will latch on it and bore into its skull for 6 turns, disrupting its thoughts.</p><p>Disrupted creatures have 32% chances to fail to use talents and suffer a -61% reduction to fear and sleep immunity.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Melding psionics with steamtech you create 5 mind drones at your sides that fly towards your target.</p><p>If they encounter a creature they will latch on it and bore into its skull for 6 turns, disrupting its thoughts.</p><p>Disrupted creatures have 35% chances to fail to use talents and suffer a -65% reduction to fear and sleep immunity.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Mind Drones",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You cleanse your mind of 6 mental debuffs.</p><p>Cleansed effects will be randomly sent to closeby foes (range 5, subject to a mental save).</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_PSIONIC_MIRROR",
+      "image": "psionic_mirror.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You cleanse your mind of 5 mental debuffs.</p><p>Cleansed effects will be randomly sent to closeby foes (range 5, subject to a mental save).</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You cleanse your mind of 6 mental debuffs.</p><p>Cleansed effects will be randomly sent to closeby foes (range 5, subject to a mental save).</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Psionic Mirror",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>By using a direct psionic link to your body you can use even more therapeutics. This talent acts as an extra medical injector with 120% efficiency and 95% cooldown mod.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_MIND_INJECTION",
+      "image": "mind_injection.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>By using a direct psionic link to your body you can use even more therapeutics. This talent acts as an extra medical injector with 110% efficiency and 100% cooldown mod.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>By using a direct psionic link to your body you can use even more therapeutics. This talent acts as an extra medical injector with 120% efficiency and 95% cooldown mod.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Mind Injection",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

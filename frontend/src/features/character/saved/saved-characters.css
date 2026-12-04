@@ -56,13 +56,6 @@
   min-width: 0;
 }
 
-.saved-characters__name {
-  overflow-wrap: anywhere;
-  color: var(--color-text);
-  font-size: var(--text-md);
-  font-weight: 600;
-}
-
 .saved-characters__meta {
   color: var(--color-text-muted);
   font-size: var(--text-xs);

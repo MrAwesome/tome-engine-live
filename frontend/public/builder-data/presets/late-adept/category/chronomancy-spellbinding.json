@@ -1,0 +1,126 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Manipulate chronomantic spells.",
+    "generic": false,
+    "id": "chronomancy/spellbinding",
+    "min_lev": 10,
+    "name": "Spellbinding",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_EMPOWER",
+      "T_EXTENSION",
+      "T_MATRIX",
+      "T_QUICKEN"
+    ],
+    "type": "chronomancy"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Empowers the selected chronomancy spell, increasing spellpower when casting it by 61%.</p><p>Each spell can only be spellbound in one way at a time.</p><p></p><p>Current Empowered Spell: None</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_EMPOWER",
+      "image": "empower.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Empowers the selected chronomancy spell, increasing spellpower when casting it by 55%.</p><p>Each spell can only be spellbound in one way at a time.</p><p></p><p>Current Empowered Spell: None</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Empowers the selected chronomancy spell, increasing spellpower when casting it by 61%.</p><p>Each spell can only be spellbound in one way at a time.</p><p></p><p>Current Empowered Spell: None</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Empower",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Extends the duration of the selected chronomancy spell by 33%.</p><p>Each spell can only be spellbound in one way at a time.</p><p></p><p>Current Extended Spell: None</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_EXTENSION",
+      "image": "extension.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Extends the duration of the selected chronomancy spell by 29%.</p><p>Each spell can only be spellbound in one way at a time.</p><p></p><p>Current Extended Spell: None</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Extends the duration of the selected chronomancy spell by 33%.</p><p>Each spell can only be spellbound in one way at a time.</p><p></p><p>Current Extended Spell: None</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Extension",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Reduces the cooldown of the selected chronomancy spell by 33%.</p><p>Each spell can only be spellbound in one way at a time.</p><p></p><p>Current Matrix Spell: None</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_MATRIX",
+      "image": "matrix.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Reduces the cooldown of the selected chronomancy spell by 29%.</p><p>Each spell can only be spellbound in one way at a time.</p><p></p><p>Current Matrix Spell: None</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Reduces the cooldown of the selected chronomancy spell by 33%.</p><p>Each spell can only be spellbound in one way at a time.</p><p></p><p>Current Matrix Spell: None</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Matrix",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Reduces the casting speed of the selected chronomancy spell by 61%.</p><p>Each spell can only be spellbound in one way at a time.</p><p></p><p>Current Quickened Spell: None</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_QUICKEN",
+      "image": "quicken.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Reduces the casting speed of the selected chronomancy spell by 55%.</p><p>Each spell can only be spellbound in one way at a time.</p><p></p><p>Current Quickened Spell: None</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Reduces the casting speed of the selected chronomancy spell by 61%.</p><p>Each spell can only be spellbound in one way at a time.</p><p></p><p>Current Quickened Spell: None</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Quicken",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

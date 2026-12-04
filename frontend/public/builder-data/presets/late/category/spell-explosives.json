@@ -1,0 +1,125 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Manipulate gems to turn them into explosive magical bombs.",
+    "generic": false,
+    "id": "spell/explosives",
+    "name": "explosive admixtures",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_THROW_BOMB",
+      "T_ALCHEMIST_PROTECTION",
+      "T_EXPLOSION_EXPERT",
+      "T_SHOCKWAVE_BOMB"
+    ],
+    "type": "spell"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Imbue an alchemist gem with an explosive charge of mana and throw it.</p><p>The gem will explode for 1.0 fire damage.</p><p>Each kind of gem will also provide a specific effect.</p><p>The damage will improve with better gems and with your Spellpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_THROW_BOMB",
+      "image": "throw_bomb.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Imbue an alchemist gem with an explosive charge of mana and throw it.</p><p>The gem will explode for 1.0 fire damage.</p><p>Each kind of gem will also provide a specific effect.</p><p>The damage will improve with better gems and with your Spellpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Imbue an alchemist gem with an explosive charge of mana and throw it.</p><p>The gem will explode for 1.0 fire damage.</p><p>Each kind of gem will also provide a specific effect.</p><p>The damage will improve with better gems and with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Throw Bomb",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Grants 100% protection to you, your golem and other friendly creatures against the elemental damage of your own bombs, and against external elemental damage (fire, cold, lightning and acid) by 20%.</p><p>At talent level 5 it also protects against all side effects of your bombs.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_ALCHEMIST_PROTECTION",
+      "image": "alchemist_protection.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Grants 100% protection to you, your golem and other friendly creatures against the elemental damage of your own bombs, and against external elemental damage (fire, cold, lightning and acid) by 17%.</p><p>At talent level 5 it also protects against all side effects of your bombs.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Grants 100% protection to you, your golem and other friendly creatures against the elemental damage of your own bombs, and against external elemental damage (fire, cold, lightning and acid) by 20%.</p><p>At talent level 5 it also protects against all side effects of your bombs.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Alchemist Protection",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Your alchemist bombs now affect a radius of 6 around them.</p><p>Explosion damage may increase by 0% (if the explosion is not contained) to 216% if the area of effect is confined.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_EXPLOSION_EXPERT",
+      "image": "explosion_expert.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Your alchemist bombs now affect a radius of 6 around them.</p><p>Explosion damage may increase by 0% (if the explosion is not contained) to 216% if the area of effect is confined.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Your alchemist bombs now affect a radius of 6 around them.</p><p>Explosion damage may increase by 0% (if the explosion is not contained) to 216% if the area of effect is confined.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Explosion Expert",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Crush together two alchemist gems, making them extremely unstable.</p><p>You then throw them to a target area, where they explode on impact, dealing 1.00 physical damage and knocking back any creatures in the blast radius.</p><p>Each kind of gem will also provide a specific effect.</p><p>The damage will improve with better gems and with your Spellpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_SHOCKWAVE_BOMB",
+      "image": "shockwave_bomb.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Crush together two alchemist gems, making them extremely unstable.</p><p>You then throw them to a target area, where they explode on impact, dealing 1.00 physical damage and knocking back any creatures in the blast radius.</p><p>Each kind of gem will also provide a specific effect.</p><p>The damage will improve with better gems and with your Spellpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Crush together two alchemist gems, making them extremely unstable.</p><p>You then throw them to a target area, where they explode on impact, dealing 1.00 physical damage and knocking back any creatures in the blast radius.</p><p>Each kind of gem will also provide a specific effect.</p><p>The damage will improve with better gems and with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Shockwave Bomb",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

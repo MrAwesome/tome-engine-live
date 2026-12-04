@@ -1,0 +1,3129 @@
+{
+  "adept": true,
+  "categories": [
+    {
+      "bundle": "category/base-class.json",
+      "generic": false,
+      "id": "base/class",
+      "name": "class",
+      "talentCount": 21,
+      "type": "base"
+    },
+    {
+      "bundle": "category/base-race.json",
+      "generic": false,
+      "id": "base/race",
+      "name": "race",
+      "talentCount": 4,
+      "type": "base"
+    },
+    {
+      "bundle": "category/celestial-chants.json",
+      "generic": true,
+      "id": "celestial/chants",
+      "name": "chants",
+      "talentCount": 4,
+      "type": "celestial"
+    },
+    {
+      "bundle": "category/celestial-chants-chants.json",
+      "generic": true,
+      "id": "celestial/chants-chants",
+      "name": "chants",
+      "talentCount": 4,
+      "type": "celestial"
+    },
+    {
+      "bundle": "category/celestial-circles.json",
+      "generic": false,
+      "id": "celestial/circles",
+      "name": "circles",
+      "talentCount": 4,
+      "type": "celestial"
+    },
+    {
+      "bundle": "category/celestial-combat.json",
+      "generic": false,
+      "id": "celestial/combat",
+      "name": "combat",
+      "talentCount": 4,
+      "type": "celestial"
+    },
+    {
+      "bundle": "category/celestial-cosmic.json",
+      "generic": false,
+      "id": "celestial/cosmic",
+      "name": "Cosmic",
+      "talentCount": 4,
+      "type": "celestial"
+    },
+    {
+      "bundle": "category/celestial-crusader.json",
+      "generic": false,
+      "id": "celestial/crusader",
+      "name": "crusader",
+      "talentCount": 4,
+      "type": "celestial"
+    },
+    {
+      "bundle": "category/celestial-dark-sun.json",
+      "generic": false,
+      "id": "celestial/dark-sun",
+      "name": "Dark Sun",
+      "talentCount": 4,
+      "type": "celestial"
+    },
+    {
+      "bundle": "category/celestial-darkside.json",
+      "generic": false,
+      "id": "celestial/darkside",
+      "name": "Darkside",
+      "talentCount": 4,
+      "type": "celestial"
+    },
+    {
+      "bundle": "category/celestial-dirge.json",
+      "generic": true,
+      "id": "celestial/dirge",
+      "name": "Dirges",
+      "talentCount": 4,
+      "type": "celestial"
+    },
+    {
+      "bundle": "category/celestial-dirges.json",
+      "generic": false,
+      "id": "celestial/dirges",
+      "name": "Dirges",
+      "talentCount": 3,
+      "type": "celestial"
+    },
+    {
+      "bundle": "category/celestial-eclipse.json",
+      "generic": false,
+      "id": "celestial/eclipse",
+      "name": "eclipse",
+      "talentCount": 4,
+      "type": "celestial"
+    },
+    {
+      "bundle": "category/celestial-energies.json",
+      "generic": false,
+      "id": "celestial/energies",
+      "name": "Energies",
+      "talentCount": 4,
+      "type": "celestial"
+    },
+    {
+      "bundle": "category/celestial-glyphs.json",
+      "generic": false,
+      "id": "celestial/glyphs",
+      "name": "glyphs",
+      "talentCount": 4,
+      "type": "celestial"
+    },
+    {
+      "bundle": "category/celestial-guardian.json",
+      "generic": false,
+      "id": "celestial/guardian",
+      "name": "guardian",
+      "talentCount": 4,
+      "type": "celestial"
+    },
+    {
+      "bundle": "category/celestial-hymns.json",
+      "generic": true,
+      "id": "celestial/hymns",
+      "name": "hymns",
+      "talentCount": 4,
+      "type": "celestial"
+    },
+    {
+      "bundle": "category/celestial-hymns-hymns.json",
+      "generic": true,
+      "id": "celestial/hymns-hymns",
+      "name": "hymns",
+      "talentCount": 4,
+      "type": "celestial"
+    },
+    {
+      "bundle": "category/celestial-light.json",
+      "generic": true,
+      "id": "celestial/light",
+      "name": "light",
+      "talentCount": 4,
+      "type": "celestial"
+    },
+    {
+      "bundle": "category/celestial-other.json",
+      "generic": false,
+      "id": "celestial/other",
+      "name": "other",
+      "talentCount": 8,
+      "type": "celestial"
+    },
+    {
+      "bundle": "category/celestial-radiance.json",
+      "generic": false,
+      "id": "celestial/radiance",
+      "name": "radiance",
+      "talentCount": 4,
+      "type": "celestial"
+    },
+    {
+      "bundle": "category/celestial-reflection.json",
+      "generic": false,
+      "id": "celestial/reflection",
+      "name": "Reflection",
+      "talentCount": 4,
+      "type": "celestial"
+    },
+    {
+      "bundle": "category/celestial-sol.json",
+      "generic": false,
+      "id": "celestial/sol",
+      "name": "Sol",
+      "talentCount": 4,
+      "type": "celestial"
+    },
+    {
+      "bundle": "category/celestial-star-fury.json",
+      "generic": false,
+      "id": "celestial/star-fury",
+      "name": "star fury",
+      "talentCount": 4,
+      "type": "celestial"
+    },
+    {
+      "bundle": "category/celestial-sun.json",
+      "generic": false,
+      "id": "celestial/sun",
+      "name": "sun",
+      "talentCount": 4,
+      "type": "celestial"
+    },
+    {
+      "bundle": "category/celestial-sunlight.json",
+      "generic": false,
+      "id": "celestial/sunlight",
+      "name": "sunlight",
+      "talentCount": 4,
+      "type": "celestial"
+    },
+    {
+      "bundle": "category/celestial-twilight.json",
+      "generic": false,
+      "id": "celestial/twilight",
+      "name": "twilight",
+      "talentCount": 4,
+      "type": "celestial"
+    },
+    {
+      "bundle": "category/celestial-void.json",
+      "generic": false,
+      "id": "celestial/void",
+      "name": "Void",
+      "talentCount": 4,
+      "type": "celestial"
+    },
+    {
+      "bundle": "category/chronomancy-age-manipulation.json",
+      "generic": false,
+      "id": "chronomancy/age-manipulation",
+      "name": "Age Manipulation",
+      "talentCount": 4,
+      "type": "chronomancy"
+    },
+    {
+      "bundle": "category/chronomancy-anomalies.json",
+      "generic": false,
+      "id": "chronomancy/anomalies",
+      "name": "anomalies",
+      "talentCount": 36,
+      "type": "chronomancy"
+    },
+    {
+      "bundle": "category/chronomancy-blade-threading.json",
+      "generic": false,
+      "id": "chronomancy/blade-threading",
+      "name": "Blade Threading",
+      "talentCount": 4,
+      "type": "chronomancy"
+    },
+    {
+      "bundle": "category/chronomancy-bow-threading.json",
+      "generic": false,
+      "id": "chronomancy/bow-threading",
+      "name": "Bow Threading",
+      "talentCount": 4,
+      "type": "chronomancy"
+    },
+    {
+      "bundle": "category/chronomancy-chronomancy.json",
+      "generic": true,
+      "id": "chronomancy/chronomancy",
+      "name": "Chronomancy",
+      "talentCount": 4,
+      "type": "chronomancy"
+    },
+    {
+      "bundle": "category/chronomancy-energy.json",
+      "generic": true,
+      "id": "chronomancy/energy",
+      "name": "energy",
+      "talentCount": 4,
+      "type": "chronomancy"
+    },
+    {
+      "bundle": "category/chronomancy-fate-weaving.json",
+      "generic": true,
+      "id": "chronomancy/fate-weaving",
+      "name": "Fate Weaving",
+      "talentCount": 4,
+      "type": "chronomancy"
+    },
+    {
+      "bundle": "category/chronomancy-flux.json",
+      "generic": false,
+      "id": "chronomancy/flux",
+      "name": "flux",
+      "talentCount": 4,
+      "type": "chronomancy"
+    },
+    {
+      "bundle": "category/chronomancy-gravity.json",
+      "generic": false,
+      "id": "chronomancy/gravity",
+      "name": "gravity",
+      "talentCount": 4,
+      "type": "chronomancy"
+    },
+    {
+      "bundle": "category/chronomancy-guardian.json",
+      "generic": false,
+      "id": "chronomancy/guardian",
+      "name": "Temporal Guardian",
+      "talentCount": 4,
+      "type": "chronomancy"
+    },
+    {
+      "bundle": "category/chronomancy-manifold.json",
+      "generic": true,
+      "id": "chronomancy/manifold",
+      "name": "Manifold",
+      "talentCount": 3,
+      "type": "chronomancy"
+    },
+    {
+      "bundle": "category/chronomancy-matter.json",
+      "generic": false,
+      "id": "chronomancy/matter",
+      "name": "matter",
+      "talentCount": 4,
+      "type": "chronomancy"
+    },
+    {
+      "bundle": "category/chronomancy-other.json",
+      "generic": false,
+      "id": "chronomancy/other",
+      "name": "other",
+      "talentCount": 25,
+      "type": "chronomancy"
+    },
+    {
+      "bundle": "category/chronomancy-paradox.json",
+      "generic": false,
+      "id": "chronomancy/paradox",
+      "name": "paradox",
+      "talentCount": 0,
+      "type": "chronomancy"
+    },
+    {
+      "bundle": "category/chronomancy-spacetime-folding.json",
+      "generic": false,
+      "id": "chronomancy/spacetime-folding",
+      "name": "Spacetime Folding",
+      "talentCount": 4,
+      "type": "chronomancy"
+    },
+    {
+      "bundle": "category/chronomancy-spacetime-weaving.json",
+      "generic": true,
+      "id": "chronomancy/spacetime-weaving",
+      "name": "Spacetime Weaving",
+      "talentCount": 4,
+      "type": "chronomancy"
+    },
+    {
+      "bundle": "category/chronomancy-speed-control.json",
+      "generic": false,
+      "id": "chronomancy/speed-control",
+      "name": "Speed Control",
+      "talentCount": 4,
+      "type": "chronomancy"
+    },
+    {
+      "bundle": "category/chronomancy-spellbinding.json",
+      "generic": false,
+      "id": "chronomancy/spellbinding",
+      "name": "Spellbinding",
+      "talentCount": 4,
+      "type": "chronomancy"
+    },
+    {
+      "bundle": "category/chronomancy-stasis.json",
+      "generic": false,
+      "id": "chronomancy/stasis",
+      "name": "stasis",
+      "talentCount": 4,
+      "type": "chronomancy"
+    },
+    {
+      "bundle": "category/chronomancy-temporal-archery.json",
+      "generic": false,
+      "id": "chronomancy/temporal-archery",
+      "name": "Temporal Archery",
+      "talentCount": 4,
+      "type": "chronomancy"
+    },
+    {
+      "bundle": "category/chronomancy-temporal-combat.json",
+      "generic": false,
+      "id": "chronomancy/temporal-combat",
+      "name": "Temporal Combat",
+      "talentCount": 4,
+      "type": "chronomancy"
+    },
+    {
+      "bundle": "category/chronomancy-temporal-hounds.json",
+      "generic": false,
+      "id": "chronomancy/temporal-hounds",
+      "name": "Temporal Hounds",
+      "talentCount": 4,
+      "type": "chronomancy"
+    },
+    {
+      "bundle": "category/chronomancy-threaded-combat.json",
+      "generic": false,
+      "id": "chronomancy/threaded-combat",
+      "name": "Threaded Combat",
+      "talentCount": 4,
+      "type": "chronomancy"
+    },
+    {
+      "bundle": "category/chronomancy-timeline-threading.json",
+      "generic": false,
+      "id": "chronomancy/timeline-threading",
+      "name": "Timeline Threading",
+      "talentCount": 4,
+      "type": "chronomancy"
+    },
+    {
+      "bundle": "category/chronomancy-timetravel.json",
+      "generic": false,
+      "id": "chronomancy/timetravel",
+      "name": "timetravel",
+      "talentCount": 4,
+      "type": "chronomancy"
+    },
+    {
+      "bundle": "category/corruption-black-magic.json",
+      "generic": true,
+      "id": "corruption/black-magic",
+      "name": "black-magic",
+      "talentCount": 4,
+      "type": "corruption"
+    },
+    {
+      "bundle": "category/corruption-blight.json",
+      "generic": false,
+      "id": "corruption/blight",
+      "name": "blight",
+      "talentCount": 4,
+      "type": "corruption"
+    },
+    {
+      "bundle": "category/corruption-blood.json",
+      "generic": false,
+      "id": "corruption/blood",
+      "name": "blood",
+      "talentCount": 4,
+      "type": "corruption"
+    },
+    {
+      "bundle": "category/corruption-bone.json",
+      "generic": false,
+      "id": "corruption/bone",
+      "name": "bone",
+      "talentCount": 4,
+      "type": "corruption"
+    },
+    {
+      "bundle": "category/corruption-brutality.json",
+      "generic": false,
+      "id": "corruption/brutality",
+      "name": "brutality",
+      "talentCount": 4,
+      "type": "corruption"
+    },
+    {
+      "bundle": "category/corruption-curses.json",
+      "generic": true,
+      "id": "corruption/curses",
+      "name": "curses",
+      "talentCount": 4,
+      "type": "corruption"
+    },
+    {
+      "bundle": "category/corruption-demon-seeds.json",
+      "generic": false,
+      "id": "corruption/demon-seeds",
+      "name": "demon seeds",
+      "talentCount": 31,
+      "type": "corruption"
+    },
+    {
+      "bundle": "category/corruption-demonic-pact.json",
+      "generic": false,
+      "id": "corruption/demonic-pact",
+      "name": "demonic pact",
+      "talentCount": 4,
+      "type": "corruption"
+    },
+    {
+      "bundle": "category/corruption-demonic-strength.json",
+      "generic": true,
+      "id": "corruption/demonic-strength",
+      "name": "demonic strength",
+      "talentCount": 4,
+      "type": "corruption"
+    },
+    {
+      "bundle": "category/corruption-doom-covenant.json",
+      "generic": false,
+      "id": "corruption/doom-covenant",
+      "name": "doom covenant",
+      "talentCount": 4,
+      "type": "corruption"
+    },
+    {
+      "bundle": "category/corruption-doom-shield.json",
+      "generic": false,
+      "id": "corruption/doom-shield",
+      "name": "doom shield",
+      "talentCount": 4,
+      "type": "corruption"
+    },
+    {
+      "bundle": "category/corruption-fearfire.json",
+      "generic": false,
+      "id": "corruption/fearfire",
+      "name": "Fearfire",
+      "talentCount": 4,
+      "type": "corruption"
+    },
+    {
+      "bundle": "category/corruption-heart-of-fire.json",
+      "generic": false,
+      "id": "corruption/heart-of-fire",
+      "name": "Heart of Fire",
+      "talentCount": 4,
+      "type": "corruption"
+    },
+    {
+      "bundle": "category/corruption-hexes.json",
+      "generic": true,
+      "id": "corruption/hexes",
+      "name": "hexes",
+      "talentCount": 4,
+      "type": "corruption"
+    },
+    {
+      "bundle": "category/corruption-horror.json",
+      "generic": false,
+      "id": "corruption/horror",
+      "name": "horror spells",
+      "talentCount": 0,
+      "type": "corruption"
+    },
+    {
+      "bundle": "category/corruption-infernal-combat.json",
+      "generic": false,
+      "id": "corruption/infernal-combat",
+      "name": "infernal combat",
+      "talentCount": 4,
+      "type": "corruption"
+    },
+    {
+      "bundle": "category/corruption-oppression.json",
+      "generic": true,
+      "id": "corruption/oppression",
+      "name": "Oppression",
+      "talentCount": 4,
+      "type": "corruption"
+    },
+    {
+      "bundle": "category/corruption-other.json",
+      "generic": false,
+      "id": "corruption/other",
+      "name": "other",
+      "talentCount": 4,
+      "type": "corruption"
+    },
+    {
+      "bundle": "category/corruption-plague.json",
+      "generic": false,
+      "id": "corruption/plague",
+      "name": "plague",
+      "talentCount": 4,
+      "type": "corruption"
+    },
+    {
+      "bundle": "category/corruption-reaving-combat.json",
+      "generic": false,
+      "id": "corruption/reaving-combat",
+      "name": "reaving combat",
+      "talentCount": 4,
+      "type": "corruption"
+    },
+    {
+      "bundle": "category/corruption-rot.json",
+      "generic": false,
+      "id": "corruption/rot",
+      "name": "rot",
+      "talentCount": 4,
+      "type": "corruption"
+    },
+    {
+      "bundle": "category/corruption-sanguisuge.json",
+      "generic": false,
+      "id": "corruption/sanguisuge",
+      "name": "sanguisuge",
+      "talentCount": 4,
+      "type": "corruption"
+    },
+    {
+      "bundle": "category/corruption-scourge.json",
+      "generic": false,
+      "id": "corruption/scourge",
+      "name": "scourge",
+      "talentCount": 4,
+      "type": "corruption"
+    },
+    {
+      "bundle": "category/corruption-shadowflame.json",
+      "generic": false,
+      "id": "corruption/shadowflame",
+      "name": "Shadowflame",
+      "talentCount": 4,
+      "type": "corruption"
+    },
+    {
+      "bundle": "category/corruption-spellblaze.json",
+      "generic": false,
+      "id": "corruption/spellblaze",
+      "name": "spellblaze",
+      "talentCount": 4,
+      "type": "corruption"
+    },
+    {
+      "bundle": "category/corruption-torment.json",
+      "generic": true,
+      "id": "corruption/torment",
+      "name": "torment",
+      "talentCount": 4,
+      "type": "corruption"
+    },
+    {
+      "bundle": "category/corruption-torture.json",
+      "generic": false,
+      "id": "corruption/torture",
+      "name": "torture",
+      "talentCount": 4,
+      "type": "corruption"
+    },
+    {
+      "bundle": "category/corruption-vile-life.json",
+      "generic": true,
+      "id": "corruption/vile-life",
+      "name": "vile life",
+      "talentCount": 4,
+      "type": "corruption"
+    },
+    {
+      "bundle": "category/corruption-vim.json",
+      "generic": false,
+      "id": "corruption/vim",
+      "name": "vim",
+      "talentCount": 4,
+      "type": "corruption"
+    },
+    {
+      "bundle": "category/corruption-wrath.json",
+      "generic": false,
+      "id": "corruption/wrath",
+      "name": "wrath",
+      "talentCount": 4,
+      "type": "corruption"
+    },
+    {
+      "bundle": "category/cunning-ambush.json",
+      "generic": false,
+      "id": "cunning/ambush",
+      "name": "ambush",
+      "talentCount": 4,
+      "type": "cunning"
+    },
+    {
+      "bundle": "category/cunning-artifice.json",
+      "generic": false,
+      "id": "cunning/artifice",
+      "name": "artifice",
+      "talentCount": 4,
+      "type": "cunning"
+    },
+    {
+      "bundle": "category/cunning-called-shots.json",
+      "generic": false,
+      "id": "cunning/called-shots",
+      "name": "Called Shots",
+      "talentCount": 4,
+      "type": "cunning"
+    },
+    {
+      "bundle": "category/cunning-dirty.json",
+      "generic": false,
+      "id": "cunning/dirty",
+      "name": "dirty fighting",
+      "talentCount": 4,
+      "type": "cunning"
+    },
+    {
+      "bundle": "category/cunning-lethality.json",
+      "generic": true,
+      "id": "cunning/lethality",
+      "name": "lethality",
+      "talentCount": 4,
+      "type": "cunning"
+    },
+    {
+      "bundle": "category/cunning-poisons.json",
+      "generic": false,
+      "id": "cunning/poisons",
+      "name": "poisons",
+      "talentCount": 4,
+      "type": "cunning"
+    },
+    {
+      "bundle": "category/cunning-poisons-effects.json",
+      "generic": false,
+      "id": "cunning/poisons-effects",
+      "name": "poisons",
+      "talentCount": 7,
+      "type": "cunning"
+    },
+    {
+      "bundle": "category/cunning-scoundrel.json",
+      "generic": true,
+      "id": "cunning/scoundrel",
+      "name": "scoundrel",
+      "talentCount": 4,
+      "type": "cunning"
+    },
+    {
+      "bundle": "category/cunning-shadow-magic.json",
+      "generic": false,
+      "id": "cunning/shadow-magic",
+      "name": "shadow magic",
+      "talentCount": 4,
+      "type": "cunning"
+    },
+    {
+      "bundle": "category/cunning-stealth.json",
+      "generic": false,
+      "id": "cunning/stealth",
+      "name": "stealth",
+      "talentCount": 4,
+      "type": "cunning"
+    },
+    {
+      "bundle": "category/cunning-stealth-base.json",
+      "generic": false,
+      "id": "cunning/stealth-base",
+      "name": "stealth",
+      "talentCount": 0,
+      "type": "cunning"
+    },
+    {
+      "bundle": "category/cunning-survival.json",
+      "generic": true,
+      "id": "cunning/survival",
+      "name": "survival",
+      "talentCount": 4,
+      "type": "cunning"
+    },
+    {
+      "bundle": "category/cunning-tactical.json",
+      "generic": false,
+      "id": "cunning/tactical",
+      "name": "tactical",
+      "talentCount": 4,
+      "type": "cunning"
+    },
+    {
+      "bundle": "category/cunning-tools.json",
+      "generic": false,
+      "id": "cunning/tools",
+      "name": "tools",
+      "talentCount": 10,
+      "type": "cunning"
+    },
+    {
+      "bundle": "category/cunning-trapping.json",
+      "generic": false,
+      "id": "cunning/trapping",
+      "name": "trapping",
+      "talentCount": 4,
+      "type": "cunning"
+    },
+    {
+      "bundle": "category/cunning-traps.json",
+      "generic": false,
+      "id": "cunning/traps",
+      "name": "traps",
+      "talentCount": 16,
+      "type": "cunning"
+    },
+    {
+      "bundle": "category/cursed-advanced-shadowmancy.json",
+      "generic": false,
+      "id": "cursed/advanced-shadowmancy",
+      "name": "advanced shadowmancy",
+      "talentCount": 4,
+      "type": "cursed"
+    },
+    {
+      "bundle": "category/cursed-bloodstained.json",
+      "generic": false,
+      "id": "cursed/bloodstained",
+      "name": "Bloodstained",
+      "talentCount": 4,
+      "type": "cursed"
+    },
+    {
+      "bundle": "category/cursed-crimson-templar.json",
+      "generic": false,
+      "id": "cursed/crimson-templar",
+      "name": "Crimson Templar",
+      "talentCount": 4,
+      "type": "cursed"
+    },
+    {
+      "bundle": "category/cursed-cursed-aura.json",
+      "generic": true,
+      "id": "cursed/cursed-aura",
+      "name": "cursed aura",
+      "talentCount": 4,
+      "type": "cursed"
+    },
+    {
+      "bundle": "category/cursed-cursed-form.json",
+      "generic": true,
+      "id": "cursed/cursed-form",
+      "name": "cursed form",
+      "talentCount": 4,
+      "type": "cursed"
+    },
+    {
+      "bundle": "category/cursed-curses.json",
+      "generic": false,
+      "id": "cursed/curses",
+      "name": "curses",
+      "talentCount": 1,
+      "type": "cursed"
+    },
+    {
+      "bundle": "category/cursed-dark-sustenance.json",
+      "generic": true,
+      "id": "cursed/dark-sustenance",
+      "name": "dark sustenance",
+      "talentCount": 4,
+      "type": "cursed"
+    },
+    {
+      "bundle": "category/cursed-darkness.json",
+      "generic": false,
+      "id": "cursed/darkness",
+      "name": "darkness",
+      "talentCount": 4,
+      "type": "cursed"
+    },
+    {
+      "bundle": "category/cursed-endless-hunt.json",
+      "generic": false,
+      "id": "cursed/endless-hunt",
+      "name": "endless hunt",
+      "talentCount": 4,
+      "type": "cursed"
+    },
+    {
+      "bundle": "category/cursed-fears.json",
+      "generic": false,
+      "id": "cursed/fears",
+      "name": "fears",
+      "talentCount": 4,
+      "type": "cursed"
+    },
+    {
+      "bundle": "category/cursed-force-of-will.json",
+      "generic": false,
+      "id": "cursed/force-of-will",
+      "name": "force of will",
+      "talentCount": 4,
+      "type": "cursed"
+    },
+    {
+      "bundle": "category/cursed-gestures.json",
+      "generic": true,
+      "id": "cursed/gestures",
+      "name": "gestures",
+      "talentCount": 4,
+      "type": "cursed"
+    },
+    {
+      "bundle": "category/cursed-gloom.json",
+      "generic": false,
+      "id": "cursed/gloom",
+      "name": "gloom",
+      "talentCount": 4,
+      "type": "cursed"
+    },
+    {
+      "bundle": "category/cursed-hatred.json",
+      "generic": true,
+      "id": "cursed/hatred",
+      "name": "Hatred",
+      "talentCount": 4,
+      "type": "cursed"
+    },
+    {
+      "bundle": "category/cursed-misc.json",
+      "generic": false,
+      "id": "cursed/misc",
+      "name": "misc",
+      "talentCount": 1,
+      "type": "cursed"
+    },
+    {
+      "bundle": "category/cursed-one-with-shadows.json",
+      "generic": false,
+      "id": "cursed/one-with-shadows",
+      "name": "one with shadows",
+      "talentCount": 4,
+      "type": "cursed"
+    },
+    {
+      "bundle": "category/cursed-other.json",
+      "generic": false,
+      "id": "cursed/other",
+      "name": "Cursed",
+      "talentCount": 1,
+      "type": "cursed"
+    },
+    {
+      "bundle": "category/cursed-predator.json",
+      "generic": false,
+      "id": "cursed/predator",
+      "name": "predator",
+      "talentCount": 4,
+      "type": "cursed"
+    },
+    {
+      "bundle": "category/cursed-punishments.json",
+      "generic": false,
+      "id": "cursed/punishments",
+      "name": "punishments",
+      "talentCount": 4,
+      "type": "cursed"
+    },
+    {
+      "bundle": "category/cursed-rampage.json",
+      "generic": false,
+      "id": "cursed/rampage",
+      "name": "rampage",
+      "talentCount": 4,
+      "type": "cursed"
+    },
+    {
+      "bundle": "category/cursed-shadows.json",
+      "generic": false,
+      "id": "cursed/shadows",
+      "name": "shadows",
+      "talentCount": 4,
+      "type": "cursed"
+    },
+    {
+      "bundle": "category/cursed-slaughter.json",
+      "generic": false,
+      "id": "cursed/slaughter",
+      "name": "slaughter",
+      "talentCount": 4,
+      "type": "cursed"
+    },
+    {
+      "bundle": "category/cursed-strife.json",
+      "generic": false,
+      "id": "cursed/strife",
+      "name": "strife",
+      "talentCount": 4,
+      "type": "cursed"
+    },
+    {
+      "bundle": "category/demented-beyond-sanity.json",
+      "generic": true,
+      "id": "demented/beyond-sanity",
+      "name": "beyond sanity",
+      "talentCount": 4,
+      "type": "demented"
+    },
+    {
+      "bundle": "category/demented-calamity.json",
+      "generic": true,
+      "id": "demented/calamity",
+      "name": "calamity",
+      "talentCount": 4,
+      "type": "demented"
+    },
+    {
+      "bundle": "category/demented-chronophage.json",
+      "generic": false,
+      "id": "demented/chronophage",
+      "name": "chronophage",
+      "talentCount": 4,
+      "type": "demented"
+    },
+    {
+      "bundle": "category/demented-controlled-horrors.json",
+      "generic": false,
+      "id": "demented/controlled-horrors",
+      "name": "controlled horrors",
+      "talentCount": 4,
+      "type": "demented"
+    },
+    {
+      "bundle": "category/demented-disfigured-face.json",
+      "generic": false,
+      "id": "demented/disfigured-face",
+      "name": "disfigured face",
+      "talentCount": 4,
+      "type": "demented"
+    },
+    {
+      "bundle": "category/demented-doom.json",
+      "generic": true,
+      "id": "demented/doom",
+      "name": "doom",
+      "talentCount": 4,
+      "type": "demented"
+    },
+    {
+      "bundle": "category/demented-entropy.json",
+      "generic": false,
+      "id": "demented/entropy",
+      "name": "entropy",
+      "talentCount": 4,
+      "type": "demented"
+    },
+    {
+      "bundle": "category/demented-friend-of-the-worm.json",
+      "generic": false,
+      "id": "demented/friend-of-the-worm",
+      "name": "friend of the worm",
+      "talentCount": 4,
+      "type": "demented"
+    },
+    {
+      "bundle": "category/demented-horrific-body.json",
+      "generic": false,
+      "id": "demented/horrific-body",
+      "name": "horrific body",
+      "talentCount": 4,
+      "type": "demented"
+    },
+    {
+      "bundle": "category/demented-madness.json",
+      "generic": false,
+      "id": "demented/madness",
+      "name": "madness",
+      "talentCount": 4,
+      "type": "demented"
+    },
+    {
+      "bundle": "category/demented-nether.json",
+      "generic": false,
+      "id": "demented/nether",
+      "name": "nether",
+      "talentCount": 4,
+      "type": "demented"
+    },
+    {
+      "bundle": "category/demented-oblivion.json",
+      "generic": false,
+      "id": "demented/oblivion",
+      "name": "oblivion",
+      "talentCount": 4,
+      "type": "demented"
+    },
+    {
+      "bundle": "category/demented-other.json",
+      "generic": false,
+      "id": "demented/other",
+      "name": "other",
+      "talentCount": 3,
+      "type": "demented"
+    },
+    {
+      "bundle": "category/demented-path-of-horror.json",
+      "generic": false,
+      "id": "demented/path-of-horror",
+      "name": "path of horror",
+      "talentCount": 4,
+      "type": "demented"
+    },
+    {
+      "bundle": "category/demented-prophecy.json",
+      "generic": false,
+      "id": "demented/prophecy",
+      "name": "prophecy",
+      "talentCount": 3,
+      "type": "demented"
+    },
+    {
+      "bundle": "category/demented-rift.json",
+      "generic": false,
+      "id": "demented/rift",
+      "name": "rift",
+      "talentCount": 4,
+      "type": "demented"
+    },
+    {
+      "bundle": "category/demented-scourge-drake.json",
+      "generic": false,
+      "id": "demented/scourge-drake",
+      "name": "scourge drake",
+      "talentCount": 4,
+      "type": "demented"
+    },
+    {
+      "bundle": "category/demented-slow-death.json",
+      "generic": false,
+      "id": "demented/slow-death",
+      "name": "slow death",
+      "talentCount": 4,
+      "type": "demented"
+    },
+    {
+      "bundle": "category/demented-tentacles.json",
+      "generic": false,
+      "id": "demented/tentacles",
+      "name": "tentacles",
+      "talentCount": 4,
+      "type": "demented"
+    },
+    {
+      "bundle": "category/demented-timethief.json",
+      "generic": false,
+      "id": "demented/timethief",
+      "name": "timethief",
+      "talentCount": 4,
+      "type": "demented"
+    },
+    {
+      "bundle": "category/demented-void.json",
+      "generic": false,
+      "id": "demented/void",
+      "name": "void",
+      "talentCount": 4,
+      "type": "demented"
+    },
+    {
+      "bundle": "category/demented-writhing-body.json",
+      "generic": false,
+      "id": "demented/writhing-body",
+      "name": "writhing body",
+      "talentCount": 4,
+      "type": "demented"
+    },
+    {
+      "bundle": "category/golem-arcane.json",
+      "generic": false,
+      "id": "golem/arcane",
+      "name": "arcane",
+      "talentCount": 4,
+      "type": "golem"
+    },
+    {
+      "bundle": "category/golem-drolem.json",
+      "generic": false,
+      "id": "golem/drolem",
+      "name": "drolem",
+      "talentCount": 1,
+      "type": "golem"
+    },
+    {
+      "bundle": "category/golem-fighting.json",
+      "generic": false,
+      "id": "golem/fighting",
+      "name": "fighting",
+      "talentCount": 4,
+      "type": "golem"
+    },
+    {
+      "bundle": "category/golem-glass.json",
+      "generic": false,
+      "id": "golem/glass",
+      "name": "glass",
+      "talentCount": 1,
+      "type": "golem"
+    },
+    {
+      "bundle": "category/golem-golem.json",
+      "generic": false,
+      "id": "golem/golem",
+      "name": "golem",
+      "talentCount": 2,
+      "type": "golem"
+    },
+    {
+      "bundle": "category/inscriptions-implants.json",
+      "generic": false,
+      "id": "inscriptions/implants",
+      "name": "implants",
+      "talentCount": 12,
+      "type": "inscriptions"
+    },
+    {
+      "bundle": "category/inscriptions-infusions.json",
+      "generic": false,
+      "id": "inscriptions/infusions",
+      "name": "infusions",
+      "talentCount": 54,
+      "type": "inscriptions"
+    },
+    {
+      "bundle": "category/inscriptions-runes.json",
+      "generic": false,
+      "id": "inscriptions/runes",
+      "name": "runes",
+      "talentCount": 138,
+      "type": "inscriptions"
+    },
+    {
+      "bundle": "category/inscriptions-taints.json",
+      "generic": false,
+      "id": "inscriptions/taints",
+      "name": "taints",
+      "talentCount": 12,
+      "type": "inscriptions"
+    },
+    {
+      "bundle": "category/misc-objects.json",
+      "generic": false,
+      "id": "misc/objects",
+      "name": "object techniques",
+      "talentCount": 57,
+      "type": "misc"
+    },
+    {
+      "bundle": "category/other-horror.json",
+      "generic": false,
+      "id": "other/horror",
+      "name": "horror powers",
+      "talentCount": 7,
+      "type": "other"
+    },
+    {
+      "bundle": "category/other-objects.json",
+      "generic": false,
+      "id": "other/objects",
+      "name": "object powers",
+      "talentCount": 1,
+      "type": "other"
+    },
+    {
+      "bundle": "category/other-other.json",
+      "generic": false,
+      "id": "other/other",
+      "name": "other",
+      "talentCount": 18,
+      "type": "other"
+    },
+    {
+      "bundle": "category/psionic-absorption.json",
+      "generic": false,
+      "id": "psionic/absorption",
+      "name": "absorption",
+      "talentCount": 4,
+      "type": "psionic"
+    },
+    {
+      "bundle": "category/psionic-action-at-a-distance.json",
+      "generic": false,
+      "id": "psionic/action-at-a-distance",
+      "name": "action at a distance",
+      "talentCount": 4,
+      "type": "psionic"
+    },
+    {
+      "bundle": "category/psionic-augmented-mobility.json",
+      "generic": true,
+      "id": "psionic/augmented-mobility",
+      "name": "augmented mobility",
+      "talentCount": 4,
+      "type": "psionic"
+    },
+    {
+      "bundle": "category/psionic-augmented-striking.json",
+      "generic": false,
+      "id": "psionic/augmented-striking",
+      "name": "augmented striking",
+      "talentCount": 4,
+      "type": "psionic"
+    },
+    {
+      "bundle": "category/psionic-battle-psionics.json",
+      "generic": false,
+      "id": "psionic/battle-psionics",
+      "name": "battle psionics",
+      "talentCount": 4,
+      "type": "psionic"
+    },
+    {
+      "bundle": "category/psionic-body-snatcher.json",
+      "generic": false,
+      "id": "psionic/body-snatcher",
+      "name": "body snatcher",
+      "talentCount": 4,
+      "type": "psionic"
+    },
+    {
+      "bundle": "category/psionic-charged-mastery.json",
+      "generic": false,
+      "id": "psionic/charged-mastery",
+      "name": "charged mastery",
+      "talentCount": 4,
+      "type": "psionic"
+    },
+    {
+      "bundle": "category/psionic-deep-horror.json",
+      "generic": false,
+      "id": "psionic/deep-horror",
+      "name": "deep horror",
+      "talentCount": 4,
+      "type": "psionic"
+    },
+    {
+      "bundle": "category/psionic-discharge.json",
+      "generic": false,
+      "id": "psionic/discharge",
+      "name": "discharge",
+      "talentCount": 4,
+      "type": "psionic"
+    },
+    {
+      "bundle": "category/psionic-distortion.json",
+      "generic": false,
+      "id": "psionic/distortion",
+      "name": "distortion",
+      "talentCount": 4,
+      "type": "psionic"
+    },
+    {
+      "bundle": "category/psionic-dream-forge.json",
+      "generic": true,
+      "id": "psionic/dream-forge",
+      "name": "Dream Forge",
+      "talentCount": 4,
+      "type": "psionic"
+    },
+    {
+      "bundle": "category/psionic-dream-smith.json",
+      "generic": false,
+      "id": "psionic/dream-smith",
+      "name": "Dream Smith",
+      "talentCount": 4,
+      "type": "psionic"
+    },
+    {
+      "bundle": "category/psionic-dreaming.json",
+      "generic": true,
+      "id": "psionic/dreaming",
+      "name": "dreaming",
+      "talentCount": 4,
+      "type": "psionic"
+    },
+    {
+      "bundle": "category/psionic-feedback.json",
+      "generic": true,
+      "id": "psionic/feedback",
+      "name": "feedback",
+      "talentCount": 4,
+      "type": "psionic"
+    },
+    {
+      "bundle": "category/psionic-finer-energy-manipulations.json",
+      "generic": true,
+      "id": "psionic/finer-energy-manipulations",
+      "name": "finer energy manipulations",
+      "talentCount": 4,
+      "type": "psionic"
+    },
+    {
+      "bundle": "category/psionic-focus.json",
+      "generic": false,
+      "id": "psionic/focus",
+      "name": "focus",
+      "talentCount": 4,
+      "type": "psionic"
+    },
+    {
+      "bundle": "category/psionic-gestalt.json",
+      "generic": false,
+      "id": "psionic/gestalt",
+      "name": "gestalt",
+      "talentCount": 4,
+      "type": "psionic"
+    },
+    {
+      "bundle": "category/psionic-horror.json",
+      "generic": false,
+      "id": "psionic/horror",
+      "name": "horror techniques",
+      "talentCount": 5,
+      "type": "psionic"
+    },
+    {
+      "bundle": "category/psionic-kinetic-mastery.json",
+      "generic": false,
+      "id": "psionic/kinetic-mastery",
+      "name": "kinetic mastery",
+      "talentCount": 4,
+      "type": "psionic"
+    },
+    {
+      "bundle": "category/psionic-mentalism.json",
+      "generic": true,
+      "id": "psionic/mentalism",
+      "name": "mentalism",
+      "talentCount": 4,
+      "type": "psionic"
+    },
+    {
+      "bundle": "category/psionic-nightmare.json",
+      "generic": false,
+      "id": "psionic/nightmare",
+      "name": "nightmare",
+      "talentCount": 4,
+      "type": "psionic"
+    },
+    {
+      "bundle": "category/psionic-other.json",
+      "generic": false,
+      "id": "psionic/other",
+      "name": "other",
+      "talentCount": 23,
+      "type": "psionic"
+    },
+    {
+      "bundle": "category/psionic-possession.json",
+      "generic": false,
+      "id": "psionic/possession",
+      "name": "possession",
+      "talentCount": 4,
+      "type": "psionic"
+    },
+    {
+      "bundle": "category/psionic-projection.json",
+      "generic": false,
+      "id": "psionic/projection",
+      "name": "projection",
+      "talentCount": 4,
+      "type": "psionic"
+    },
+    {
+      "bundle": "category/psionic-psi-fighting.json",
+      "generic": false,
+      "id": "psionic/psi-fighting",
+      "name": "psi-fighting",
+      "talentCount": 4,
+      "type": "psionic"
+    },
+    {
+      "bundle": "category/psionic-psionic-fog.json",
+      "generic": false,
+      "id": "psionic/psionic-fog",
+      "name": "psionic fog",
+      "talentCount": 4,
+      "type": "psionic"
+    },
+    {
+      "bundle": "category/psionic-psionic-menace.json",
+      "generic": false,
+      "id": "psionic/psionic-menace",
+      "name": "psionic menace",
+      "talentCount": 4,
+      "type": "psionic"
+    },
+    {
+      "bundle": "category/psionic-psychic-assault.json",
+      "generic": false,
+      "id": "psionic/psychic-assault",
+      "name": "Psychic Assault",
+      "talentCount": 4,
+      "type": "psionic"
+    },
+    {
+      "bundle": "category/psionic-psychic-blows.json",
+      "generic": false,
+      "id": "psionic/psychic-blows",
+      "name": "psychic blows",
+      "talentCount": 4,
+      "type": "psionic"
+    },
+    {
+      "bundle": "category/psionic-ravenous-mind.json",
+      "generic": true,
+      "id": "psionic/ravenous-mind",
+      "name": "ravenous mind",
+      "talentCount": 4,
+      "type": "psionic"
+    },
+    {
+      "bundle": "category/psionic-slumber.json",
+      "generic": false,
+      "id": "psionic/slumber",
+      "name": "slumber",
+      "talentCount": 4,
+      "type": "psionic"
+    },
+    {
+      "bundle": "category/psionic-solipsism.json",
+      "generic": false,
+      "id": "psionic/solipsism",
+      "name": "solipsism",
+      "talentCount": 4,
+      "type": "psionic"
+    },
+    {
+      "bundle": "category/psionic-thermal-mastery.json",
+      "generic": false,
+      "id": "psionic/thermal-mastery",
+      "name": "thermal mastery",
+      "talentCount": 4,
+      "type": "psionic"
+    },
+    {
+      "bundle": "category/psionic-thought-forms.json",
+      "generic": false,
+      "id": "psionic/thought-forms",
+      "name": "Thought-Forms",
+      "talentCount": 4,
+      "type": "psionic"
+    },
+    {
+      "bundle": "category/psionic-trance.json",
+      "generic": true,
+      "id": "psionic/trance",
+      "name": "trance",
+      "talentCount": 0,
+      "type": "psionic"
+    },
+    {
+      "bundle": "category/psionic-voracity.json",
+      "generic": false,
+      "id": "psionic/voracity",
+      "name": "voracity",
+      "talentCount": 4,
+      "type": "psionic"
+    },
+    {
+      "bundle": "category/race-doomelf.json",
+      "generic": true,
+      "id": "race/doomelf",
+      "name": "doomelf",
+      "talentCount": 4,
+      "type": "race"
+    },
+    {
+      "bundle": "category/race-drem.json",
+      "generic": true,
+      "id": "race/drem",
+      "name": "drem",
+      "talentCount": 4,
+      "type": "race"
+    },
+    {
+      "bundle": "category/race-dwarf.json",
+      "generic": true,
+      "id": "race/dwarf",
+      "name": "dwarf",
+      "talentCount": 4,
+      "type": "race"
+    },
+    {
+      "bundle": "category/race-halfling.json",
+      "generic": true,
+      "id": "race/halfling",
+      "name": "halfling",
+      "talentCount": 4,
+      "type": "race"
+    },
+    {
+      "bundle": "category/race-higher.json",
+      "generic": true,
+      "id": "race/higher",
+      "name": "higher",
+      "talentCount": 4,
+      "type": "race"
+    },
+    {
+      "bundle": "category/race-krog.json",
+      "generic": true,
+      "id": "race/krog",
+      "name": "krog",
+      "talentCount": 4,
+      "type": "race"
+    },
+    {
+      "bundle": "category/race-ogre.json",
+      "generic": true,
+      "id": "race/ogre",
+      "name": "ogre",
+      "talentCount": 4,
+      "type": "race"
+    },
+    {
+      "bundle": "category/race-orc.json",
+      "generic": true,
+      "id": "race/orc",
+      "name": "orc",
+      "talentCount": 4,
+      "type": "race"
+    },
+    {
+      "bundle": "category/race-parasite.json",
+      "generic": true,
+      "id": "race/parasite",
+      "name": "parasite",
+      "talentCount": 4,
+      "type": "race"
+    },
+    {
+      "bundle": "category/race-shalore.json",
+      "generic": true,
+      "id": "race/shalore",
+      "name": "shalore",
+      "talentCount": 4,
+      "type": "race"
+    },
+    {
+      "bundle": "category/race-thalore.json",
+      "generic": true,
+      "id": "race/thalore",
+      "name": "thalore",
+      "talentCount": 4,
+      "type": "race"
+    },
+    {
+      "bundle": "category/race-whitehooves.json",
+      "generic": true,
+      "id": "race/whitehooves",
+      "name": "whitehooves",
+      "talentCount": 4,
+      "type": "race"
+    },
+    {
+      "bundle": "category/race-yeek.json",
+      "generic": true,
+      "id": "race/yeek",
+      "name": "yeek",
+      "talentCount": 4,
+      "type": "race"
+    },
+    {
+      "bundle": "category/race-yeti.json",
+      "generic": true,
+      "id": "race/yeti",
+      "name": "yeti",
+      "talentCount": 4,
+      "type": "race"
+    },
+    {
+      "bundle": "category/sher'tul-fortress.json",
+      "generic": false,
+      "id": "sher'tul/fortress",
+      "name": "fortress",
+      "talentCount": 1,
+      "type": "sher'tul"
+    },
+    {
+      "bundle": "category/spell-acid-alchemy.json",
+      "generic": false,
+      "id": "spell/acid-alchemy",
+      "name": "acid alchemy",
+      "talentCount": 4,
+      "type": "spell"
+    },
+    {
+      "bundle": "category/spell-advanced-golemancy.json",
+      "generic": false,
+      "id": "spell/advanced-golemancy",
+      "name": "advanced-golemancy",
+      "talentCount": 4,
+      "type": "spell"
+    },
+    {
+      "bundle": "category/spell-aegis.json",
+      "generic": true,
+      "id": "spell/aegis",
+      "name": "aegis",
+      "talentCount": 4,
+      "type": "spell"
+    },
+    {
+      "bundle": "category/spell-aether.json",
+      "generic": false,
+      "id": "spell/aether",
+      "name": "aether",
+      "talentCount": 4,
+      "type": "spell"
+    },
+    {
+      "bundle": "category/spell-age-of-dusk.json",
+      "generic": false,
+      "id": "spell/age-of-dusk",
+      "name": "age of dusk",
+      "talentCount": 4,
+      "type": "spell"
+    },
+    {
+      "bundle": "category/spell-air.json",
+      "generic": false,
+      "id": "spell/air",
+      "name": "air",
+      "talentCount": 4,
+      "type": "spell"
+    },
+    {
+      "bundle": "category/spell-animus.json",
+      "generic": false,
+      "id": "spell/animus",
+      "name": "animus",
+      "talentCount": 4,
+      "type": "spell"
+    },
+    {
+      "bundle": "category/spell-arcane.json",
+      "generic": false,
+      "id": "spell/arcane",
+      "name": "arcane",
+      "talentCount": 4,
+      "type": "spell"
+    },
+    {
+      "bundle": "category/spell-conveyance.json",
+      "generic": true,
+      "id": "spell/conveyance",
+      "name": "conveyance",
+      "talentCount": 4,
+      "type": "spell"
+    },
+    {
+      "bundle": "category/spell-death.json",
+      "generic": false,
+      "id": "spell/death",
+      "name": "death",
+      "talentCount": 4,
+      "type": "spell"
+    },
+    {
+      "bundle": "category/spell-deeprock.json",
+      "generic": false,
+      "id": "spell/deeprock",
+      "name": "deeprock",
+      "talentCount": 4,
+      "type": "spell"
+    },
+    {
+      "bundle": "category/spell-divination.json",
+      "generic": true,
+      "id": "spell/divination",
+      "name": "divination",
+      "talentCount": 4,
+      "type": "spell"
+    },
+    {
+      "bundle": "category/spell-dreadmaster.json",
+      "generic": false,
+      "id": "spell/dreadmaster",
+      "name": "dreadmaster",
+      "talentCount": 4,
+      "type": "spell"
+    },
+    {
+      "bundle": "category/spell-earth.json",
+      "generic": false,
+      "id": "spell/earth",
+      "name": "earth",
+      "talentCount": 4,
+      "type": "spell"
+    },
+    {
+      "bundle": "category/spell-eldritch-shield.json",
+      "generic": false,
+      "id": "spell/eldritch-shield",
+      "name": "eldritch shield",
+      "talentCount": 4,
+      "type": "spell"
+    },
+    {
+      "bundle": "category/spell-eldritch-stone.json",
+      "generic": false,
+      "id": "spell/eldritch-stone",
+      "name": "eldritch stone",
+      "talentCount": 4,
+      "type": "spell"
+    },
+    {
+      "bundle": "category/spell-energy-alchemy.json",
+      "generic": false,
+      "id": "spell/energy-alchemy",
+      "name": "energy alchemy",
+      "talentCount": 4,
+      "type": "spell"
+    },
+    {
+      "bundle": "category/spell-enhancement.json",
+      "generic": false,
+      "id": "spell/enhancement",
+      "name": "enhancement",
+      "talentCount": 4,
+      "type": "spell"
+    },
+    {
+      "bundle": "category/spell-eradication.json",
+      "generic": false,
+      "id": "spell/eradication",
+      "name": "eradication",
+      "talentCount": 4,
+      "type": "spell"
+    },
+    {
+      "bundle": "category/spell-explosives.json",
+      "generic": false,
+      "id": "spell/explosives",
+      "name": "explosive admixtures",
+      "talentCount": 4,
+      "type": "spell"
+    },
+    {
+      "bundle": "category/spell-fire.json",
+      "generic": false,
+      "id": "spell/fire",
+      "name": "fire",
+      "talentCount": 4,
+      "type": "spell"
+    },
+    {
+      "bundle": "category/spell-fire-alchemy.json",
+      "generic": false,
+      "id": "spell/fire-alchemy",
+      "name": "fire alchemy",
+      "talentCount": 4,
+      "type": "spell"
+    },
+    {
+      "bundle": "category/spell-frost-alchemy.json",
+      "generic": false,
+      "id": "spell/frost-alchemy",
+      "name": "frost alchemy",
+      "talentCount": 4,
+      "type": "spell"
+    },
+    {
+      "bundle": "category/spell-galvanic-technomancy.json",
+      "generic": false,
+      "id": "spell/galvanic-technomancy",
+      "name": "galvanic technomancy",
+      "talentCount": 4,
+      "type": "spell"
+    },
+    {
+      "bundle": "category/spell-glacial-waste.json",
+      "generic": false,
+      "id": "spell/glacial-waste",
+      "name": "glacial waste",
+      "talentCount": 4,
+      "type": "spell"
+    },
+    {
+      "bundle": "category/spell-golemancy.json",
+      "generic": false,
+      "id": "spell/golemancy",
+      "name": "golemancy",
+      "talentCount": 4,
+      "type": "spell"
+    },
+    {
+      "bundle": "category/spell-golemancy-base.json",
+      "generic": false,
+      "id": "spell/golemancy-base",
+      "name": "golemancy",
+      "talentCount": 2,
+      "type": "spell"
+    },
+    {
+      "bundle": "category/spell-grave.json",
+      "generic": false,
+      "id": "spell/grave",
+      "name": "grave",
+      "talentCount": 4,
+      "type": "spell"
+    },
+    {
+      "bundle": "category/spell-horror.json",
+      "generic": false,
+      "id": "spell/horror",
+      "name": "horror spells",
+      "talentCount": 2,
+      "type": "spell"
+    },
+    {
+      "bundle": "category/spell-ice.json",
+      "generic": false,
+      "id": "spell/ice",
+      "name": "ice",
+      "talentCount": 4,
+      "type": "spell"
+    },
+    {
+      "bundle": "category/spell-infusion.json",
+      "generic": false,
+      "id": "spell/infusion",
+      "name": "infusion",
+      "talentCount": 0,
+      "type": "spell"
+    },
+    {
+      "bundle": "category/spell-master-necromancer.json",
+      "generic": false,
+      "id": "spell/master-necromancer",
+      "name": "master necromancer",
+      "talentCount": 4,
+      "type": "spell"
+    },
+    {
+      "bundle": "category/spell-master-of-bones.json",
+      "generic": false,
+      "id": "spell/master-of-bones",
+      "name": "master of bones",
+      "talentCount": 4,
+      "type": "spell"
+    },
+    {
+      "bundle": "category/spell-master-of-flesh.json",
+      "generic": false,
+      "id": "spell/master-of-flesh",
+      "name": "master of flesh",
+      "talentCount": 4,
+      "type": "spell"
+    },
+    {
+      "bundle": "category/spell-meta.json",
+      "generic": false,
+      "id": "spell/meta",
+      "name": "meta",
+      "talentCount": 4,
+      "type": "spell"
+    },
+    {
+      "bundle": "category/spell-necrosis.json",
+      "generic": true,
+      "id": "spell/necrosis",
+      "name": "necrosis",
+      "talentCount": 4,
+      "type": "spell"
+    },
+    {
+      "bundle": "category/spell-nightfall.json",
+      "generic": false,
+      "id": "spell/nightfall",
+      "name": "nightfall",
+      "talentCount": 4,
+      "type": "spell"
+    },
+    {
+      "bundle": "category/spell-objects.json",
+      "generic": false,
+      "id": "spell/objects",
+      "name": "object spells",
+      "talentCount": 3,
+      "type": "spell"
+    },
+    {
+      "bundle": "category/spell-occult-technomancy.json",
+      "generic": false,
+      "id": "spell/occult-technomancy",
+      "name": "occult technomancy",
+      "talentCount": 4,
+      "type": "spell"
+    },
+    {
+      "bundle": "category/spell-other.json",
+      "generic": false,
+      "id": "spell/other",
+      "name": "other",
+      "talentCount": 41,
+      "type": "spell"
+    },
+    {
+      "bundle": "category/spell-other-technomancy.json",
+      "generic": false,
+      "id": "spell/other-technomancy",
+      "name": "other technomancy",
+      "talentCount": 1,
+      "type": "spell"
+    },
+    {
+      "bundle": "category/spell-phantasm.json",
+      "generic": false,
+      "id": "spell/phantasm",
+      "name": "phantasm",
+      "talentCount": 4,
+      "type": "spell"
+    },
+    {
+      "bundle": "category/spell-rime-wraith.json",
+      "generic": false,
+      "id": "spell/rime-wraith",
+      "name": "rime wraith",
+      "talentCount": 4,
+      "type": "spell"
+    },
+    {
+      "bundle": "category/spell-spectre.json",
+      "generic": true,
+      "id": "spell/spectre",
+      "name": "spectre",
+      "talentCount": 4,
+      "type": "spell"
+    },
+    {
+      "bundle": "category/spell-staff-combat.json",
+      "generic": true,
+      "id": "spell/staff-combat",
+      "name": "staff combat",
+      "talentCount": 4,
+      "type": "spell"
+    },
+    {
+      "bundle": "category/spell-stone.json",
+      "generic": false,
+      "id": "spell/stone",
+      "name": "stone",
+      "talentCount": 4,
+      "type": "spell"
+    },
+    {
+      "bundle": "category/spell-stone-alchemy.json",
+      "generic": true,
+      "id": "spell/stone-alchemy",
+      "name": "stone alchemy",
+      "talentCount": 4,
+      "type": "spell"
+    },
+    {
+      "bundle": "category/spell-stone-alchemy-base.json",
+      "generic": false,
+      "id": "spell/stone-alchemy-base",
+      "name": "stone alchemy",
+      "talentCount": 1,
+      "type": "spell"
+    },
+    {
+      "bundle": "category/spell-storm.json",
+      "generic": false,
+      "id": "spell/storm",
+      "name": "storm",
+      "talentCount": 4,
+      "type": "spell"
+    },
+    {
+      "bundle": "category/spell-temporal.json",
+      "generic": false,
+      "id": "spell/temporal",
+      "name": "temporal",
+      "talentCount": 4,
+      "type": "spell"
+    },
+    {
+      "bundle": "category/spell-terrene-technomancy.json",
+      "generic": false,
+      "id": "spell/terrene-technomancy",
+      "name": "terrene technomancy",
+      "talentCount": 4,
+      "type": "spell"
+    },
+    {
+      "bundle": "category/spell-thaumaturgy.json",
+      "generic": false,
+      "id": "spell/thaumaturgy",
+      "name": "thaumaturgy",
+      "talentCount": 4,
+      "type": "spell"
+    },
+    {
+      "bundle": "category/spell-undead-drake.json",
+      "generic": false,
+      "id": "spell/undead-drake",
+      "name": "undead drake",
+      "talentCount": 4,
+      "type": "spell"
+    },
+    {
+      "bundle": "category/spell-war-alchemy.json",
+      "generic": false,
+      "id": "spell/war-alchemy",
+      "name": "fire alchemy",
+      "talentCount": 1,
+      "type": "spell"
+    },
+    {
+      "bundle": "category/spell-water.json",
+      "generic": false,
+      "id": "spell/water",
+      "name": "water",
+      "talentCount": 4,
+      "type": "spell"
+    },
+    {
+      "bundle": "category/spell-wildfire.json",
+      "generic": false,
+      "id": "spell/wildfire",
+      "name": "wildfire",
+      "talentCount": 4,
+      "type": "spell"
+    },
+    {
+      "bundle": "category/steam-objects.json",
+      "generic": false,
+      "id": "steam/objects",
+      "name": "object techniques",
+      "talentCount": 2,
+      "type": "steam"
+    },
+    {
+      "bundle": "category/steamtech-armament.json",
+      "generic": false,
+      "id": "steamtech/armament",
+      "name": "armament",
+      "talentCount": 4,
+      "type": "steamtech"
+    },
+    {
+      "bundle": "category/steamtech-artillery.json",
+      "generic": false,
+      "id": "steamtech/artillery",
+      "name": "artillery",
+      "talentCount": 4,
+      "type": "steamtech"
+    },
+    {
+      "bundle": "category/steamtech-assault.json",
+      "generic": false,
+      "id": "steamtech/assault",
+      "name": "assault",
+      "talentCount": 4,
+      "type": "steamtech"
+    },
+    {
+      "bundle": "category/steamtech-automated-butchery.json",
+      "generic": false,
+      "id": "steamtech/automated-butchery",
+      "name": "automated butchery",
+      "talentCount": 4,
+      "type": "steamtech"
+    },
+    {
+      "bundle": "category/steamtech-automation.json",
+      "generic": false,
+      "id": "steamtech/automation",
+      "name": "automation",
+      "talentCount": 4,
+      "type": "steamtech"
+    },
+    {
+      "bundle": "category/steamtech-avoidance.json",
+      "generic": false,
+      "id": "steamtech/avoidance",
+      "name": "avoidance",
+      "talentCount": 4,
+      "type": "steamtech"
+    },
+    {
+      "bundle": "category/steamtech-battle-machinery.json",
+      "generic": false,
+      "id": "steamtech/battle-machinery",
+      "name": "battle machinery",
+      "talentCount": 4,
+      "type": "steamtech"
+    },
+    {
+      "bundle": "category/steamtech-battlefield-management.json",
+      "generic": false,
+      "id": "steamtech/battlefield-management",
+      "name": "battlefield management",
+      "talentCount": 4,
+      "type": "steamtech"
+    },
+    {
+      "bundle": "category/steamtech-blacksmith.json",
+      "generic": true,
+      "id": "steamtech/blacksmith",
+      "name": "blacksmith",
+      "talentCount": 4,
+      "type": "steamtech"
+    },
+    {
+      "bundle": "category/steamtech-bullets-mastery.json",
+      "generic": false,
+      "id": "steamtech/bullets-mastery",
+      "name": "bullets mastery",
+      "talentCount": 4,
+      "type": "steamtech"
+    },
+    {
+      "bundle": "category/steamtech-butchery.json",
+      "generic": false,
+      "id": "steamtech/butchery",
+      "name": "butchery",
+      "talentCount": 4,
+      "type": "steamtech"
+    },
+    {
+      "bundle": "category/steamtech-chemical-warfare.json",
+      "generic": false,
+      "id": "steamtech/chemical-warfare",
+      "name": "chemical warfare",
+      "talentCount": 4,
+      "type": "steamtech"
+    },
+    {
+      "bundle": "category/steamtech-chemistry.json",
+      "generic": true,
+      "id": "steamtech/chemistry",
+      "name": "chemistry",
+      "talentCount": 4,
+      "type": "steamtech"
+    },
+    {
+      "bundle": "category/steamtech-demolition.json",
+      "generic": false,
+      "id": "steamtech/demolition",
+      "name": "demolition",
+      "talentCount": 4,
+      "type": "steamtech"
+    },
+    {
+      "bundle": "category/steamtech-dread.json",
+      "generic": false,
+      "id": "steamtech/dread",
+      "name": "dread",
+      "talentCount": 4,
+      "type": "steamtech"
+    },
+    {
+      "bundle": "category/steamtech-elusiveness.json",
+      "generic": false,
+      "id": "steamtech/elusiveness",
+      "name": "elusiveness",
+      "talentCount": 4,
+      "type": "steamtech"
+    },
+    {
+      "bundle": "category/steamtech-engineering.json",
+      "generic": true,
+      "id": "steamtech/engineering",
+      "name": "engineering",
+      "talentCount": 4,
+      "type": "steamtech"
+    },
+    {
+      "bundle": "category/steamtech-furnace.json",
+      "generic": false,
+      "id": "steamtech/furnace",
+      "name": "furnace",
+      "talentCount": 4,
+      "type": "steamtech"
+    },
+    {
+      "bundle": "category/steamtech-gadgets.json",
+      "generic": false,
+      "id": "steamtech/gadgets",
+      "name": "gadgets",
+      "talentCount": 4,
+      "type": "steamtech"
+    },
+    {
+      "bundle": "category/steamtech-gunner-training.json",
+      "generic": false,
+      "id": "steamtech/gunner-training",
+      "name": "gunner training",
+      "talentCount": 4,
+      "type": "steamtech"
+    },
+    {
+      "bundle": "category/steamtech-gunslinging.json",
+      "generic": false,
+      "id": "steamtech/gunslinging",
+      "name": "gunslinging",
+      "talentCount": 4,
+      "type": "steamtech"
+    },
+    {
+      "bundle": "category/steamtech-heavy-weapons.json",
+      "generic": false,
+      "id": "steamtech/heavy-weapons",
+      "name": "heavy weapons",
+      "talentCount": 4,
+      "type": "steamtech"
+    },
+    {
+      "bundle": "category/steamtech-magnetism.json",
+      "generic": false,
+      "id": "steamtech/magnetism",
+      "name": "magnetism",
+      "talentCount": 4,
+      "type": "steamtech"
+    },
+    {
+      "bundle": "category/steamtech-mecharachnid.json",
+      "generic": false,
+      "id": "steamtech/mecharachnid",
+      "name": "mecharachnid",
+      "talentCount": 4,
+      "type": "steamtech"
+    },
+    {
+      "bundle": "category/steamtech-mechstar.json",
+      "generic": false,
+      "id": "steamtech/mechstar",
+      "name": "mechstar",
+      "talentCount": 4,
+      "type": "steamtech"
+    },
+    {
+      "bundle": "category/steamtech-objects.json",
+      "generic": false,
+      "id": "steamtech/objects",
+      "name": "other",
+      "talentCount": 3,
+      "type": "steamtech"
+    },
+    {
+      "bundle": "category/steamtech-other.json",
+      "generic": false,
+      "id": "steamtech/other",
+      "name": "other",
+      "talentCount": 55,
+      "type": "steamtech"
+    },
+    {
+      "bundle": "category/steamtech-physics.json",
+      "generic": true,
+      "id": "steamtech/physics",
+      "name": "physics",
+      "talentCount": 4,
+      "type": "steamtech"
+    },
+    {
+      "bundle": "category/steamtech-psytech-gunnery.json",
+      "generic": false,
+      "id": "steamtech/psytech-gunnery",
+      "name": "psytech gunnery",
+      "talentCount": 4,
+      "type": "steamtech"
+    },
+    {
+      "bundle": "category/steamtech-sawmaiming.json",
+      "generic": false,
+      "id": "steamtech/sawmaiming",
+      "name": "sawmaiming",
+      "talentCount": 4,
+      "type": "steamtech"
+    },
+    {
+      "bundle": "category/steamtech-thoughts-of-iron.json",
+      "generic": false,
+      "id": "steamtech/thoughts-of-iron",
+      "name": "thoughts of iron",
+      "talentCount": 4,
+      "type": "steamtech"
+    },
+    {
+      "bundle": "category/steamtech-turret-types.json",
+      "generic": false,
+      "id": "steamtech/turret-types",
+      "name": "turrets",
+      "talentCount": 3,
+      "type": "steamtech"
+    },
+    {
+      "bundle": "category/steamtech-turrets.json",
+      "generic": false,
+      "id": "steamtech/turrets",
+      "name": "turrets",
+      "talentCount": 4,
+      "type": "steamtech"
+    },
+    {
+      "bundle": "category/technique-2hweapon-assault.json",
+      "generic": false,
+      "id": "technique/2hweapon-assault",
+      "name": "two-handed assault",
+      "talentCount": 4,
+      "type": "technique"
+    },
+    {
+      "bundle": "category/technique-2hweapon-cripple.json",
+      "generic": false,
+      "id": "technique/2hweapon-cripple",
+      "name": "two-handed maiming",
+      "talentCount": 4,
+      "type": "technique"
+    },
+    {
+      "bundle": "category/technique-2hweapon-offense.json",
+      "generic": false,
+      "id": "technique/2hweapon-offense",
+      "name": "two-handed weapons",
+      "talentCount": 4,
+      "type": "technique"
+    },
+    {
+      "bundle": "category/technique-acrobatics.json",
+      "generic": true,
+      "id": "technique/acrobatics",
+      "name": "Acrobatics",
+      "talentCount": 4,
+      "type": "technique"
+    },
+    {
+      "bundle": "category/technique-agility.json",
+      "generic": false,
+      "id": "technique/agility",
+      "name": "agility",
+      "talentCount": 4,
+      "type": "technique"
+    },
+    {
+      "bundle": "category/technique-archery-base.json",
+      "generic": false,
+      "id": "technique/archery-base",
+      "name": "archery - base",
+      "talentCount": 1,
+      "type": "technique"
+    },
+    {
+      "bundle": "category/technique-archery-bow.json",
+      "generic": false,
+      "id": "technique/archery-bow",
+      "name": "archery - bows",
+      "talentCount": 4,
+      "type": "technique"
+    },
+    {
+      "bundle": "category/technique-archery-excellence.json",
+      "generic": false,
+      "id": "technique/archery-excellence",
+      "name": "archery excellence",
+      "talentCount": 4,
+      "type": "technique"
+    },
+    {
+      "bundle": "category/technique-archery-sling.json",
+      "generic": false,
+      "id": "technique/archery-sling",
+      "name": "archery - slings",
+      "talentCount": 4,
+      "type": "technique"
+    },
+    {
+      "bundle": "category/technique-archery-training.json",
+      "generic": false,
+      "id": "technique/archery-training",
+      "name": "archery training",
+      "talentCount": 4,
+      "type": "technique"
+    },
+    {
+      "bundle": "category/technique-archery-utility.json",
+      "generic": false,
+      "id": "technique/archery-utility",
+      "name": "archery prowess",
+      "talentCount": 4,
+      "type": "technique"
+    },
+    {
+      "bundle": "category/technique-assassination.json",
+      "generic": false,
+      "id": "technique/assassination",
+      "name": "assassination",
+      "talentCount": 4,
+      "type": "technique"
+    },
+    {
+      "bundle": "category/technique-battle-tactics.json",
+      "generic": false,
+      "id": "technique/battle-tactics",
+      "name": "battle tactics",
+      "talentCount": 4,
+      "type": "technique"
+    },
+    {
+      "bundle": "category/technique-bloodthirst.json",
+      "generic": false,
+      "id": "technique/bloodthirst",
+      "name": "bloodthirst",
+      "talentCount": 4,
+      "type": "technique"
+    },
+    {
+      "bundle": "category/technique-buckler-training.json",
+      "generic": false,
+      "id": "technique/buckler-training",
+      "name": "Buckler Training",
+      "talentCount": 4,
+      "type": "technique"
+    },
+    {
+      "bundle": "category/technique-combat-techniques-active.json",
+      "generic": false,
+      "id": "technique/combat-techniques-active",
+      "name": "combat techniques",
+      "talentCount": 4,
+      "type": "technique"
+    },
+    {
+      "bundle": "category/technique-combat-techniques-passive.json",
+      "generic": false,
+      "id": "technique/combat-techniques-passive",
+      "name": "combat veteran",
+      "talentCount": 4,
+      "type": "technique"
+    },
+    {
+      "bundle": "category/technique-combat-training.json",
+      "generic": true,
+      "id": "technique/combat-training",
+      "name": "combat training",
+      "talentCount": 7,
+      "type": "technique"
+    },
+    {
+      "bundle": "category/technique-conditioning.json",
+      "generic": true,
+      "id": "technique/conditioning",
+      "name": "conditioning",
+      "talentCount": 4,
+      "type": "technique"
+    },
+    {
+      "bundle": "category/technique-dualweapon-attack.json",
+      "generic": false,
+      "id": "technique/dualweapon-attack",
+      "name": "dual techniques",
+      "talentCount": 4,
+      "type": "technique"
+    },
+    {
+      "bundle": "category/technique-dualweapon-training.json",
+      "generic": false,
+      "id": "technique/dualweapon-training",
+      "name": "dual weapons",
+      "talentCount": 4,
+      "type": "technique"
+    },
+    {
+      "bundle": "category/technique-duelist.json",
+      "generic": false,
+      "id": "technique/duelist",
+      "name": "duelist",
+      "talentCount": 4,
+      "type": "technique"
+    },
+    {
+      "bundle": "category/technique-field-control.json",
+      "generic": true,
+      "id": "technique/field-control",
+      "name": "field control",
+      "talentCount": 2,
+      "type": "technique"
+    },
+    {
+      "bundle": "category/technique-finishing-moves.json",
+      "generic": false,
+      "id": "technique/finishing-moves",
+      "name": "finishing moves",
+      "talentCount": 4,
+      "type": "technique"
+    },
+    {
+      "bundle": "category/technique-grappling.json",
+      "generic": false,
+      "id": "technique/grappling",
+      "name": "grappling",
+      "talentCount": 4,
+      "type": "technique"
+    },
+    {
+      "bundle": "category/technique-horror.json",
+      "generic": false,
+      "id": "technique/horror",
+      "name": "horror techniques",
+      "talentCount": 3,
+      "type": "technique"
+    },
+    {
+      "bundle": "category/technique-magical-combat.json",
+      "generic": false,
+      "id": "technique/magical-combat",
+      "name": "magical combat",
+      "talentCount": 4,
+      "type": "technique"
+    },
+    {
+      "bundle": "category/technique-marksmanship.json",
+      "generic": false,
+      "id": "technique/marksmanship",
+      "name": "marksmanship",
+      "talentCount": 4,
+      "type": "technique"
+    },
+    {
+      "bundle": "category/technique-mobility.json",
+      "generic": true,
+      "id": "technique/mobility",
+      "name": "mobility",
+      "talentCount": 4,
+      "type": "technique"
+    },
+    {
+      "bundle": "category/technique-munitions.json",
+      "generic": false,
+      "id": "technique/munitions",
+      "name": "munitions",
+      "talentCount": 4,
+      "type": "technique"
+    },
+    {
+      "bundle": "category/technique-objects.json",
+      "generic": false,
+      "id": "technique/objects",
+      "name": "object techniques",
+      "talentCount": 2,
+      "type": "technique"
+    },
+    {
+      "bundle": "category/technique-other.json",
+      "generic": false,
+      "id": "technique/other",
+      "name": "other",
+      "talentCount": 49,
+      "type": "technique"
+    },
+    {
+      "bundle": "category/technique-pugilism.json",
+      "generic": false,
+      "id": "technique/pugilism",
+      "name": "pugilism",
+      "talentCount": 4,
+      "type": "technique"
+    },
+    {
+      "bundle": "category/technique-reflexes.json",
+      "generic": false,
+      "id": "technique/reflexes",
+      "name": "reflexes",
+      "talentCount": 4,
+      "type": "technique"
+    },
+    {
+      "bundle": "category/technique-shield-defense.json",
+      "generic": false,
+      "id": "technique/shield-defense",
+      "name": "shield defense",
+      "talentCount": 4,
+      "type": "technique"
+    },
+    {
+      "bundle": "category/technique-shield-offense.json",
+      "generic": false,
+      "id": "technique/shield-offense",
+      "name": "shield offense",
+      "talentCount": 4,
+      "type": "technique"
+    },
+    {
+      "bundle": "category/technique-skirmisher-slings.json",
+      "generic": false,
+      "id": "technique/skirmisher-slings",
+      "name": "Skirmisher - Slings",
+      "talentCount": 4,
+      "type": "technique"
+    },
+    {
+      "bundle": "category/technique-sniper.json",
+      "generic": false,
+      "id": "technique/sniper",
+      "name": "sniper",
+      "talentCount": 4,
+      "type": "technique"
+    },
+    {
+      "bundle": "category/technique-strength-of-the-berserker.json",
+      "generic": false,
+      "id": "technique/strength-of-the-berserker",
+      "name": "berserker's strength",
+      "talentCount": 4,
+      "type": "technique"
+    },
+    {
+      "bundle": "category/technique-superiority.json",
+      "generic": false,
+      "id": "technique/superiority",
+      "name": "superiority",
+      "talentCount": 4,
+      "type": "technique"
+    },
+    {
+      "bundle": "category/technique-throwing-knives.json",
+      "generic": false,
+      "id": "technique/throwing-knives",
+      "name": "throwing knives",
+      "talentCount": 4,
+      "type": "technique"
+    },
+    {
+      "bundle": "category/technique-thuggery.json",
+      "generic": true,
+      "id": "technique/thuggery",
+      "name": "thuggery",
+      "talentCount": 4,
+      "type": "technique"
+    },
+    {
+      "bundle": "category/technique-tireless-combatant.json",
+      "generic": false,
+      "id": "technique/tireless-combatant",
+      "name": "Tireless Combatant",
+      "talentCount": 4,
+      "type": "technique"
+    },
+    {
+      "bundle": "category/technique-unarmed-discipline.json",
+      "generic": false,
+      "id": "technique/unarmed-discipline",
+      "name": "unarmed discipline",
+      "talentCount": 4,
+      "type": "technique"
+    },
+    {
+      "bundle": "category/technique-unarmed-other.json",
+      "generic": true,
+      "id": "technique/unarmed-other",
+      "name": "unarmed other",
+      "talentCount": 3,
+      "type": "technique"
+    },
+    {
+      "bundle": "category/technique-unarmed-training.json",
+      "generic": true,
+      "id": "technique/unarmed-training",
+      "name": "unarmed training",
+      "talentCount": 4,
+      "type": "technique"
+    },
+    {
+      "bundle": "category/technique-warcries.json",
+      "generic": false,
+      "id": "technique/warcries",
+      "name": "warcries",
+      "talentCount": 4,
+      "type": "technique"
+    },
+    {
+      "bundle": "category/uber-constitution.json",
+      "generic": false,
+      "id": "uber/constitution",
+      "name": "constitution",
+      "talentCount": 9,
+      "type": "uber"
+    },
+    {
+      "bundle": "category/uber-cunning.json",
+      "generic": false,
+      "id": "uber/cunning",
+      "name": "cunning",
+      "talentCount": 11,
+      "type": "uber"
+    },
+    {
+      "bundle": "category/uber-dexterity.json",
+      "generic": false,
+      "id": "uber/dexterity",
+      "name": "dexterity",
+      "talentCount": 9,
+      "type": "uber"
+    },
+    {
+      "bundle": "category/uber-magic.json",
+      "generic": false,
+      "id": "uber/magic",
+      "name": "magic",
+      "talentCount": 13,
+      "type": "uber"
+    },
+    {
+      "bundle": "category/uber-other.json",
+      "generic": false,
+      "id": "uber/other",
+      "name": "other",
+      "talentCount": 1,
+      "type": "uber"
+    },
+    {
+      "bundle": "category/uber-strength.json",
+      "generic": false,
+      "id": "uber/strength",
+      "name": "strength",
+      "talentCount": 10,
+      "type": "uber"
+    },
+    {
+      "bundle": "category/uber-willpower.json",
+      "generic": false,
+      "id": "uber/willpower",
+      "name": "willpower",
+      "talentCount": 10,
+      "type": "uber"
+    },
+    {
+      "bundle": "category/undead-base.json",
+      "generic": true,
+      "id": "undead/base",
+      "name": "base",
+      "talentCount": 1,
+      "type": "undead"
+    },
+    {
+      "bundle": "category/undead-ghoul.json",
+      "generic": true,
+      "id": "undead/ghoul",
+      "name": "ghoul",
+      "talentCount": 4,
+      "type": "undead"
+    },
+    {
+      "bundle": "category/undead-keepsake.json",
+      "generic": true,
+      "id": "undead/keepsake",
+      "name": "keepsake shadow",
+      "talentCount": 3,
+      "type": "undead"
+    },
+    {
+      "bundle": "category/undead-lich.json",
+      "generic": true,
+      "id": "undead/lich",
+      "name": "lich",
+      "talentCount": 4,
+      "type": "undead"
+    },
+    {
+      "bundle": "category/undead-other.json",
+      "generic": false,
+      "id": "undead/other",
+      "name": "other",
+      "talentCount": 1,
+      "type": "undead"
+    },
+    {
+      "bundle": "category/undead-skeleton.json",
+      "generic": true,
+      "id": "undead/skeleton",
+      "name": "skeleton",
+      "talentCount": 4,
+      "type": "undead"
+    },
+    {
+      "bundle": "category/undead-vampire.json",
+      "generic": true,
+      "id": "undead/vampire",
+      "name": "vampire",
+      "talentCount": 0,
+      "type": "undead"
+    },
+    {
+      "bundle": "category/wild-gift-antimagic.json",
+      "generic": true,
+      "id": "wild-gift/antimagic",
+      "name": "antimagic",
+      "talentCount": 4,
+      "type": "wild-gift"
+    },
+    {
+      "bundle": "category/wild-gift-call.json",
+      "generic": true,
+      "id": "wild-gift/call",
+      "name": "call of the wild",
+      "talentCount": 4,
+      "type": "wild-gift"
+    },
+    {
+      "bundle": "category/wild-gift-cold-drake.json",
+      "generic": false,
+      "id": "wild-gift/cold-drake",
+      "name": "cold drake aspect",
+      "talentCount": 4,
+      "type": "wild-gift"
+    },
+    {
+      "bundle": "category/wild-gift-corrosive-blades.json",
+      "generic": false,
+      "id": "wild-gift/corrosive-blades",
+      "name": "corrosive blades",
+      "talentCount": 4,
+      "type": "wild-gift"
+    },
+    {
+      "bundle": "category/wild-gift-dwarven-nature.json",
+      "generic": false,
+      "id": "wild-gift/dwarven-nature",
+      "name": "dwarven nature",
+      "talentCount": 4,
+      "type": "wild-gift"
+    },
+    {
+      "bundle": "category/wild-gift-earthen-power.json",
+      "generic": false,
+      "id": "wild-gift/earthen-power",
+      "name": "earthen power",
+      "talentCount": 4,
+      "type": "wild-gift"
+    },
+    {
+      "bundle": "category/wild-gift-earthen-vines.json",
+      "generic": false,
+      "id": "wild-gift/earthen-vines",
+      "name": "earthen vines",
+      "talentCount": 4,
+      "type": "wild-gift"
+    },
+    {
+      "bundle": "category/wild-gift-eyals-fury.json",
+      "generic": false,
+      "id": "wild-gift/eyals-fury",
+      "name": "eyal's fury",
+      "talentCount": 4,
+      "type": "wild-gift"
+    },
+    {
+      "bundle": "category/wild-gift-fire-drake.json",
+      "generic": false,
+      "id": "wild-gift/fire-drake",
+      "name": "fire drake aspect",
+      "talentCount": 4,
+      "type": "wild-gift"
+    },
+    {
+      "bundle": "category/wild-gift-fungus.json",
+      "generic": true,
+      "id": "wild-gift/fungus",
+      "name": "fungus",
+      "talentCount": 4,
+      "type": "wild-gift"
+    },
+    {
+      "bundle": "category/wild-gift-harmony.json",
+      "generic": true,
+      "id": "wild-gift/harmony",
+      "name": "harmony",
+      "talentCount": 4,
+      "type": "wild-gift"
+    },
+    {
+      "bundle": "category/wild-gift-higher-draconic.json",
+      "generic": false,
+      "id": "wild-gift/higher-draconic",
+      "name": "higher draconic abilities",
+      "talentCount": 4,
+      "type": "wild-gift"
+    },
+    {
+      "bundle": "category/wild-gift-horror.json",
+      "generic": false,
+      "id": "wild-gift/horror",
+      "name": "horror techniques",
+      "talentCount": 5,
+      "type": "wild-gift"
+    },
+    {
+      "bundle": "category/wild-gift-malleable-body.json",
+      "generic": false,
+      "id": "wild-gift/malleable-body",
+      "name": "malleable body",
+      "talentCount": 4,
+      "type": "wild-gift"
+    },
+    {
+      "bundle": "category/wild-gift-mindstar-mastery.json",
+      "generic": true,
+      "id": "wild-gift/mindstar-mastery",
+      "name": "mindstar mastery",
+      "talentCount": 4,
+      "type": "wild-gift"
+    },
+    {
+      "bundle": "category/wild-gift-moss.json",
+      "generic": false,
+      "id": "wild-gift/moss",
+      "name": "moss",
+      "talentCount": 4,
+      "type": "wild-gift"
+    },
+    {
+      "bundle": "category/wild-gift-mucus.json",
+      "generic": false,
+      "id": "wild-gift/mucus",
+      "name": "mucus",
+      "talentCount": 4,
+      "type": "wild-gift"
+    },
+    {
+      "bundle": "category/wild-gift-objects.json",
+      "generic": false,
+      "id": "wild-gift/objects",
+      "name": "object techniques",
+      "talentCount": 5,
+      "type": "wild-gift"
+    },
+    {
+      "bundle": "category/wild-gift-ooze.json",
+      "generic": false,
+      "id": "wild-gift/ooze",
+      "name": "ooze",
+      "talentCount": 4,
+      "type": "wild-gift"
+    },
+    {
+      "bundle": "category/wild-gift-oozing-blades.json",
+      "generic": false,
+      "id": "wild-gift/oozing-blades",
+      "name": "oozing blades",
+      "talentCount": 4,
+      "type": "wild-gift"
+    },
+    {
+      "bundle": "category/wild-gift-other.json",
+      "generic": false,
+      "id": "wild-gift/other",
+      "name": "other",
+      "talentCount": 35,
+      "type": "wild-gift"
+    },
+    {
+      "bundle": "category/wild-gift-sand-drake.json",
+      "generic": false,
+      "id": "wild-gift/sand-drake",
+      "name": "sand drake aspect",
+      "talentCount": 4,
+      "type": "wild-gift"
+    },
+    {
+      "bundle": "category/wild-gift-slime.json",
+      "generic": false,
+      "id": "wild-gift/slime",
+      "name": "slime",
+      "talentCount": 4,
+      "type": "wild-gift"
+    },
+    {
+      "bundle": "category/wild-gift-storm-drake.json",
+      "generic": false,
+      "id": "wild-gift/storm-drake",
+      "name": "storm drake aspect",
+      "talentCount": 4,
+      "type": "wild-gift"
+    },
+    {
+      "bundle": "category/wild-gift-summon-advanced.json",
+      "generic": false,
+      "id": "wild-gift/summon-advanced",
+      "name": "summoning (advanced)",
+      "talentCount": 4,
+      "type": "wild-gift"
+    },
+    {
+      "bundle": "category/wild-gift-summon-augmentation.json",
+      "generic": false,
+      "id": "wild-gift/summon-augmentation",
+      "name": "summoning (augmentation)",
+      "talentCount": 4,
+      "type": "wild-gift"
+    },
+    {
+      "bundle": "category/wild-gift-summon-distance.json",
+      "generic": false,
+      "id": "wild-gift/summon-distance",
+      "name": "summoning (distance)",
+      "talentCount": 4,
+      "type": "wild-gift"
+    },
+    {
+      "bundle": "category/wild-gift-summon-melee.json",
+      "generic": false,
+      "id": "wild-gift/summon-melee",
+      "name": "summoning (melee)",
+      "talentCount": 4,
+      "type": "wild-gift"
+    },
+    {
+      "bundle": "category/wild-gift-summon-utility.json",
+      "generic": false,
+      "id": "wild-gift/summon-utility",
+      "name": "summoning (utility)",
+      "talentCount": 4,
+      "type": "wild-gift"
+    },
+    {
+      "bundle": "category/wild-gift-venom-drake.json",
+      "generic": false,
+      "id": "wild-gift/venom-drake",
+      "name": "venom drake aspect",
+      "talentCount": 4,
+      "type": "wild-gift"
+    }
+  ],
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1
+}

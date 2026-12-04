@@ -1,0 +1,126 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Summon an undead minion of pure cold to harass your foes.",
+    "generic": false,
+    "id": "spell/rime-wraith",
+    "min_lev": 10,
+    "name": "rime wraith",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_RIME_WRAITH",
+      "T_FRIGID_PLUNGE",
+      "T_GELID_HOST",
+      "T_PERMAFROST"
+    ],
+    "type": "spell"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>You summon a Rime Wraith inside of you, an intangible creature, that haunts both foes and allies for 22 turns.</p><p>Every turn the wraith will select a new target and jump to it.</p><p>When the wraith enters a creature they are covered in hoarfrost for 3 turns:</p><ul><li> if friendly: increases cold resistance by 34%, converts all damage done to cold and increases cold damage by 34%.</li><li> if hostile: reduces cold resistance by 17% and move 45% slower</li></ul><p>When selecting a target the wraith prefers one that is not affected by hoarfrost if possible.</p><p></p>",
+      "effectiveLevel": 6.5,
+      "id": "T_RIME_WRAITH",
+      "image": "rime_wraith.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You summon a Rime Wraith inside of you, an intangible creature, that haunts both foes and allies for 20 turns.</p><p>Every turn the wraith will select a new target and jump to it.</p><p>When the wraith enters a creature they are covered in hoarfrost for 3 turns:</p><ul><li> if friendly: increases cold resistance by 30%, converts all damage done to cold and increases cold damage by 30%.</li><li> if hostile: reduces cold resistance by 15% and move 40% slower</li></ul><p>When selecting a target the wraith prefers one that is not affected by hoarfrost if possible.</p><p></p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You summon a Rime Wraith inside of you, an intangible creature, that haunts both foes and allies for 22 turns.</p><p>Every turn the wraith will select a new target and jump to it.</p><p>When the wraith enters a creature they are covered in hoarfrost for 3 turns:</p><ul><li> if friendly: increases cold resistance by 34%, converts all damage done to cold and increases cold damage by 34%.</li><li> if hostile: reduces cold resistance by 17% and move 45% slower</li></ul><p>When selecting a target the wraith prefers one that is not affected by hoarfrost if possible.</p><p></p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Rime Wraith",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>When switching targets your rime wraith now always prefers the one farther away if possible.</p><p>Any creatures on the path of the wraith while it travels are affected:</p><ul><li> if friendly: they are healed for 37</li><li> if hostile: they take 78.76 cold damage, because the wraith is inside the creature the damage fully ignores any damage shield</li></ul><p>The damage and healing will increase with your Spellpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_FRIGID_PLUNGE",
+      "image": "frigid_plunge.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>When switching targets your rime wraith now always prefers the one farther away if possible.</p><p>Any creatures on the path of the wraith while it travels are affected:</p><ul><li> if friendly: they are healed for 32</li><li> if hostile: they take 69.61 cold damage, because the wraith is inside the creature the damage fully ignores any damage shield</li></ul><p>The damage and healing will increase with your Spellpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>When switching targets your rime wraith now always prefers the one farther away if possible.</p><p>Any creatures on the path of the wraith while it travels are affected:</p><ul><li> if friendly: they are healed for 37</li><li> if hostile: they take 78.76 cold damage, because the wraith is inside the creature the damage fully ignores any damage shield</li></ul><p>The damage and healing will increase with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Frigid Plunge",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>By crushing one more soul you reinforce your existing rime wraith, duplicating it out of its current host.</p><p>The new wraith will exist for 11 turns and cannot be used for another cast of Gelid Host.</p><p>When it is created the current host and all foes in radius 4 are blasted for 184.19 cold damage.</p><p>The damage will increase with your Spellpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_GELID_HOST",
+      "image": "gelid_host.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>By crushing one more soul you reinforce your existing rime wraith, duplicating it out of its current host.</p><p>The new wraith will exist for 10 turns and cannot be used for another cast of Gelid Host.</p><p>When it is created the current host and all foes in radius 4 are blasted for 162.79 cold damage.</p><p>The damage will increase with your Spellpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>By crushing one more soul you reinforce your existing rime wraith, duplicating it out of its current host.</p><p>The new wraith will exist for 11 turns and cannot be used for another cast of Gelid Host.</p><p>When it is created the current host and all foes in radius 4 are blasted for 184.19 cold damage.</p><p>The damage will increase with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Gelid Host",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Hoarfrost now has additional effects:</p><ul><li> if friendly: magical and physical saves increased by 35, at level 5 healing factor is also increased by 15%.</li><li> if hostile: magical and physical saves reduced by 35, at level 5 all talents cool down 15% slower.</li></ul><p></p>",
+      "effectiveLevel": 6.5,
+      "id": "T_PERMAFROST",
+      "image": "permafrost.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Hoarfrost now has additional effects:</p><ul><li> if friendly: magical and physical saves increased by 30, at level 5 healing factor is also increased by 15%.</li><li> if hostile: magical and physical saves reduced by 30, at level 5 all talents cool down 15% slower.</li></ul><p></p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Hoarfrost now has additional effects:</p><ul><li> if friendly: magical and physical saves increased by 35, at level 5 healing factor is also increased by 15%.</li><li> if hostile: magical and physical saves reduced by 35, at level 5 all talents cool down 15% slower.</li></ul><p></p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Permafrost",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

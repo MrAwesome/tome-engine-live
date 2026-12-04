@@ -1,0 +1,147 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.2,
+      1.3
+    ],
+    "description": "Bind the power of the Moon into circles at your feet.",
+    "generic": false,
+    "id": "celestial/circles",
+    "min_lev": 10,
+    "name": "circles",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_CIRCLE_OF_SHIFTING_SHADOWS",
+      "T_CIRCLE_OF_SANCTITY",
+      "T_CIRCLE_OF_WARDING",
+      "T_CELESTIAL_SURGE"
+    ],
+    "type": "celestial"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Creates a circle of radius 5 at your feet; the circle increases your defense and all saves by 23 while dealing 23.58 darkness damage per turn to everyone else within its radius. The circle lasts 10 turns.</p><p>The damage will increase with your Spellpower.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_CIRCLE_OF_SHIFTING_SHADOWS",
+      "image": "circle_of_shifting_shadows.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Creates a circle of radius 5 at your feet; the circle increases your defense and all saves by 20 while dealing 20.81 darkness damage per turn to everyone else within its radius. The circle lasts 9 turns.</p><p>The damage will increase with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Creates a circle of radius 5 at your feet; the circle increases your defense and all saves by 22 while dealing 22.69 darkness damage per turn to everyone else within its radius. The circle lasts 9 turns.</p><p>The damage will increase with your Spellpower.</p>",
+          "effectiveLevel": 7.8,
+          "mastery": 1.2
+        },
+        {
+          "description": "<p>Creates a circle of radius 5 at your feet; the circle increases your defense and all saves by 23 while dealing 23.58 darkness damage per turn to everyone else within its radius. The circle lasts 10 turns.</p><p>The damage will increase with your Spellpower.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Circle of Shifting Shadows",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Creates a circle of radius 5 at your feet; the circle protects you from silence effects while you remain in its radius while silencing and dealing 23 light damage to everyone else who enters. The circle lasts 7 turns.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_CIRCLE_OF_SANCTITY",
+      "image": "circle_of_sanctity.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Creates a circle of radius 5 at your feet; the circle protects you from silence effects while you remain in its radius while silencing and dealing 20 light damage to everyone else who enters. The circle lasts 6 turns.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Creates a circle of radius 5 at your feet; the circle protects you from silence effects while you remain in its radius while silencing and dealing 22 light damage to everyone else who enters. The circle lasts 7 turns.</p>",
+          "effectiveLevel": 7.8,
+          "mastery": 1.2
+        },
+        {
+          "description": "<p>Creates a circle of radius 5 at your feet; the circle protects you from silence effects while you remain in its radius while silencing and dealing 23 light damage to everyone else who enters. The circle lasts 7 turns.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Circle of Sanctity",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Creates a circle of radius 5 at your feet; the circle slows incoming projectiles by 76% and attempts to push all creatures other than yourself out of its radius, inflicting 15.21 light damage and 15.21 darkness damage per turn as it does so.  The circle lasts 10 turns.</p><p>The effects will increase with your Spellpower.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_CIRCLE_OF_WARDING",
+      "image": "circle_of_warding.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Creates a circle of radius 5 at your feet; the circle slows incoming projectiles by 67% and attempts to push all creatures other than yourself out of its radius, inflicting 13.42 light damage and 13.42 darkness damage per turn as it does so.  The circle lasts 9 turns.</p><p>The effects will increase with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Creates a circle of radius 5 at your feet; the circle slows incoming projectiles by 73% and attempts to push all creatures other than yourself out of its radius, inflicting 14.63 light damage and 14.63 darkness damage per turn as it does so.  The circle lasts 9 turns.</p><p>The effects will increase with your Spellpower.</p>",
+          "effectiveLevel": 7.8,
+          "mastery": 1.2
+        },
+        {
+          "description": "<p>Creates a circle of radius 5 at your feet; the circle slows incoming projectiles by 76% and attempts to push all creatures other than yourself out of its radius, inflicting 15.21 light damage and 15.21 darkness damage per turn as it does so.  The circle lasts 10 turns.</p><p>The effects will increase with your Spellpower.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Circle of Warding",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Conjure a surge of celestial power through your circles. Any foe standing within one of your circles will be slowed by 50% for 5 turns and take 64 light and 64 darkness damage.</p><p>Residual power from the surge will emanate from your circles for 10 turns; each circle you stand in will increase your celestial resources.</p><p>Shifting Shadows: +1 negative.</p><p>Sanctity: +1 postive.</p><p>Warding: +0.5 postive and negative.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_CELESTIAL_SURGE",
+      "image": "celestial_surge.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Conjure a surge of celestial power through your circles. Any foe standing within one of your circles will be slowed by 50% for 5 turns and take 56 light and 56 darkness damage.</p><p>Residual power from the surge will emanate from your circles for 10 turns; each circle you stand in will increase your celestial resources.</p><p>Shifting Shadows: +1 negative.</p><p>Sanctity: +1 postive.</p><p>Warding: +0.5 postive and negative.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Conjure a surge of celestial power through your circles. Any foe standing within one of your circles will be slowed by 50% for 5 turns and take 61 light and 61 darkness damage.</p><p>Residual power from the surge will emanate from your circles for 10 turns; each circle you stand in will increase your celestial resources.</p><p>Shifting Shadows: +1 negative.</p><p>Sanctity: +1 postive.</p><p>Warding: +0.5 postive and negative.</p>",
+          "effectiveLevel": 7.8,
+          "mastery": 1.2
+        },
+        {
+          "description": "<p>Conjure a surge of celestial power through your circles. Any foe standing within one of your circles will be slowed by 50% for 5 turns and take 64 light and 64 darkness damage.</p><p>Residual power from the surge will emanate from your circles for 10 turns; each circle you stand in will increase your celestial resources.</p><p>Shifting Shadows: +1 negative.</p><p>Sanctity: +1 postive.</p><p>Warding: +0.5 postive and negative.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Celestial Surge",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

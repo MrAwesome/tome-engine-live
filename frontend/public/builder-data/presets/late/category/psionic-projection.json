@@ -1,0 +1,125 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Project energy to damage foes.",
+    "generic": false,
+    "id": "psionic/projection",
+    "name": "projection",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_CHARGED_AURA",
+      "T_KINETIC_AURA",
+      "T_THERMAL_AURA",
+      "T_FRENZIED_FOCUS"
+    ],
+    "type": "psionic"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Fills the air around you with crackling energy.</p><p>If you have a gem or mindstar in your psionically wielded slot, this will do 30.8 Lightning damage to all adjacent enemies, costing 0.5 energy per creature. </p><p>If you have a conventional weapon in your psionically wielded slot, this will add 30.8 Lightning damage to all your weapon hits, costing 0.5 energy per hit.</p><p>When deactivated, if you have at least 6 energy, a massive spike of electrical energy jumps between up to 6 nearby targets, doing up to 308.4 Lightning damage to each with a 50% chance of dazing them.</p><p><span style=\"font-weight: bold\"><span class=\"tstr-font-bold\">Activating the aura takes no time but de-activating it does.</span></span></p><p>To turn off an aura without spiking it, deactivate it and target yourself. The damage will improve with your Mindpower.</p><p>You can only have two of these auras active at once.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_CHARGED_AURA",
+      "image": "charged_aura.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Fills the air around you with crackling energy.</p><p>If you have a gem or mindstar in your psionically wielded slot, this will do 27.3 Lightning damage to all adjacent enemies, costing 0.5 energy per creature. </p><p>If you have a conventional weapon in your psionically wielded slot, this will add 27.3 Lightning damage to all your weapon hits, costing 0.5 energy per hit.</p><p>When deactivated, if you have at least 6 energy, a massive spike of electrical energy jumps between up to 5 nearby targets, doing up to 272.5 Lightning damage to each with a 50% chance of dazing them.</p><p><span style=\"font-weight: bold\"><span class=\"tstr-font-bold\">Activating the aura takes no time but de-activating it does.</span></span></p><p>To turn off an aura without spiking it, deactivate it and target yourself. The damage will improve with your Mindpower.</p><p>You can only have two of these auras active at once.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Fills the air around you with crackling energy.</p><p>If you have a gem or mindstar in your psionically wielded slot, this will do 30.8 Lightning damage to all adjacent enemies, costing 0.5 energy per creature. </p><p>If you have a conventional weapon in your psionically wielded slot, this will add 30.8 Lightning damage to all your weapon hits, costing 0.5 energy per hit.</p><p>When deactivated, if you have at least 6 energy, a massive spike of electrical energy jumps between up to 6 nearby targets, doing up to 308.4 Lightning damage to each with a 50% chance of dazing them.</p><p><span style=\"font-weight: bold\"><span class=\"tstr-font-bold\">Activating the aura takes no time but de-activating it does.</span></span></p><p>To turn off an aura without spiking it, deactivate it and target yourself. The damage will improve with your Mindpower.</p><p>You can only have two of these auras active at once.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Charged Aura",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Fills the air around you with reactive currents of force.</p><p>If you have a gem or mindstar in your psionically wielded slot, this will do 30.8 Physical damage to all adjacent enemies, costing 0.5 energy per creature. </p><p>If you have a conventional weapon in your psionically wielded slot, this will add 30.8 Physical damage to all your weapon hits, costing 0.5 energy per hit.</p><p>When deactivated, if you have at least 6 energy, a massive spike of kinetic energy is released as a range 6 beam, smashing targets for up to 246 physical damage and sending them flying.</p><p><span style=\"font-weight: bold\"><span class=\"tstr-font-bold\">Activating the aura takes no time but de-activating it does.</span></span></p><p>To turn off an aura without spiking it, deactivate it and target yourself. The damage will improve with your Mindpower.</p><p>You can only have two of these auras active at once.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_KINETIC_AURA",
+      "image": "kinetic_aura.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Fills the air around you with reactive currents of force.</p><p>If you have a gem or mindstar in your psionically wielded slot, this will do 27.3 Physical damage to all adjacent enemies, costing 0.5 energy per creature. </p><p>If you have a conventional weapon in your psionically wielded slot, this will add 27.3 Physical damage to all your weapon hits, costing 0.5 energy per hit.</p><p>When deactivated, if you have at least 6 energy, a massive spike of kinetic energy is released as a range 6 beam, smashing targets for up to 218 physical damage and sending them flying.</p><p><span style=\"font-weight: bold\"><span class=\"tstr-font-bold\">Activating the aura takes no time but de-activating it does.</span></span></p><p>To turn off an aura without spiking it, deactivate it and target yourself. The damage will improve with your Mindpower.</p><p>You can only have two of these auras active at once.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Fills the air around you with reactive currents of force.</p><p>If you have a gem or mindstar in your psionically wielded slot, this will do 30.8 Physical damage to all adjacent enemies, costing 0.5 energy per creature. </p><p>If you have a conventional weapon in your psionically wielded slot, this will add 30.8 Physical damage to all your weapon hits, costing 0.5 energy per hit.</p><p>When deactivated, if you have at least 6 energy, a massive spike of kinetic energy is released as a range 6 beam, smashing targets for up to 246 physical damage and sending them flying.</p><p><span style=\"font-weight: bold\"><span class=\"tstr-font-bold\">Activating the aura takes no time but de-activating it does.</span></span></p><p>To turn off an aura without spiking it, deactivate it and target yourself. The damage will improve with your Mindpower.</p><p>You can only have two of these auras active at once.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Kinetic Aura",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Fills the air around you with reactive currents of furnace-like heat.</p><p>If you have a gem or mindstar in your psionically wielded slot, this will do 30.8 Fire damage to all adjacent enemies, costing 0.5 energy per creature. </p><p>If you have a conventional weapon in your psionically wielded slot, this will add 30.8 Fire damage to all your weapon hits, costing 0.5 energy per hit.</p><p>When deactivated, if you have at least 6 energy, a massive spike of thermal energy is released as a conical blast (radius 6) of superheated air. Anybody caught in it will suffer up to 308 fire damage over several turns.</p><p><span style=\"font-weight: bold\"><span class=\"tstr-font-bold\">Activating the aura takes no time but de-activating it does.</span></span></p><p>To turn off an aura without spiking it, deactivate it and target yourself. The damage will improve with your Mindpower.</p><p>You can only have two of these auras active at once.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_THERMAL_AURA",
+      "image": "thermal_aura.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Fills the air around you with reactive currents of furnace-like heat.</p><p>If you have a gem or mindstar in your psionically wielded slot, this will do 27.3 Fire damage to all adjacent enemies, costing 0.5 energy per creature. </p><p>If you have a conventional weapon in your psionically wielded slot, this will add 27.3 Fire damage to all your weapon hits, costing 0.5 energy per hit.</p><p>When deactivated, if you have at least 6 energy, a massive spike of thermal energy is released as a conical blast (radius 6) of superheated air. Anybody caught in it will suffer up to 272 fire damage over several turns.</p><p><span style=\"font-weight: bold\"><span class=\"tstr-font-bold\">Activating the aura takes no time but de-activating it does.</span></span></p><p>To turn off an aura without spiking it, deactivate it and target yourself. The damage will improve with your Mindpower.</p><p>You can only have two of these auras active at once.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Fills the air around you with reactive currents of furnace-like heat.</p><p>If you have a gem or mindstar in your psionically wielded slot, this will do 30.8 Fire damage to all adjacent enemies, costing 0.5 energy per creature. </p><p>If you have a conventional weapon in your psionically wielded slot, this will add 30.8 Fire damage to all your weapon hits, costing 0.5 energy per hit.</p><p>When deactivated, if you have at least 6 energy, a massive spike of thermal energy is released as a conical blast (radius 6) of superheated air. Anybody caught in it will suffer up to 308 fire damage over several turns.</p><p><span style=\"font-weight: bold\"><span class=\"tstr-font-bold\">Activating the aura takes no time but de-activating it does.</span></span></p><p>To turn off an aura without spiking it, deactivate it and target yourself. The damage will improve with your Mindpower.</p><p>You can only have two of these auras active at once.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Thermal Aura",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Overcharge your psionic focus with energy for 9 turns, producing a different effect depending on what it is.</p><p>A telekinetically wielded melee weapon enters a frenzy, striking up to 4 enemies per turn, also increases the radius by 4.</p><p>A mindstar will attempt to pull in all enemies within its normal range.</p><p>A gem will fire an energy bolt at a random enemy in range 6, each turn for 164.0 damage. The type is determined by the colour of the gem. Damage scales with Mindpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_FRENZIED_FOCUS",
+      "image": "frenzied_focus.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Overcharge your psionic focus with energy for 8 turns, producing a different effect depending on what it is.</p><p>A telekinetically wielded melee weapon enters a frenzy, striking up to 3 enemies per turn, also increases the radius by 3.</p><p>A mindstar will attempt to pull in all enemies within its normal range.</p><p>A gem will fire an energy bolt at a random enemy in range 6, each turn for 145.0 damage. The type is determined by the colour of the gem. Damage scales with Mindpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Overcharge your psionic focus with energy for 9 turns, producing a different effect depending on what it is.</p><p>A telekinetically wielded melee weapon enters a frenzy, striking up to 4 enemies per turn, also increases the radius by 4.</p><p>A mindstar will attempt to pull in all enemies within its normal range.</p><p>A gem will fire an energy bolt at a random enemy in range 6, each turn for 164.0 damage. The type is determined by the colour of the gem. Damage scales with Mindpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Frenzied Focus",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

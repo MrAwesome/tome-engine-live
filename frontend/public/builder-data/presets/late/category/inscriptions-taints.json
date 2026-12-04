@@ -1,0 +1,182 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0
+    ],
+    "description": "Taints are not class abilities, you must find them or learn them from other people.",
+    "generic": false,
+    "id": "inscriptions/taints",
+    "name": "taints",
+    "sourceKinds": [],
+    "talentIds": [
+      "T_TAINT:_DEVOURER_1",
+      "T_TAINT:_DEVOURER_2",
+      "T_TAINT:_DEVOURER_3",
+      "T_TAINT:_DEVOURER_4",
+      "T_TAINT:_DEVOURER_5",
+      "T_TAINT:_DEVOURER_6",
+      "T_TAINT:_TELEPATHY_1",
+      "T_TAINT:_TELEPATHY_2",
+      "T_TAINT:_TELEPATHY_3",
+      "T_TAINT:_TELEPATHY_4",
+      "T_TAINT:_TELEPATHY_5",
+      "T_TAINT:_TELEPATHY_6"
+    ],
+    "type": "inscriptions"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Activate the taint on a foe, removing up to 0 magical or physical effects or sustains from it and healing you for 0 for each effect.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_TAINT:_DEVOURER_1",
+      "image": "taint__devourer.png",
+      "mastery": 1.0,
+      "name": "Taint: Devourer",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_TAINT:_DEVOURER_2",
+      "mastery": 1.0,
+      "name": "T_TAINT:_DEVOURER_2",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_TAINT:_DEVOURER_2"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_TAINT:_DEVOURER_3",
+      "mastery": 1.0,
+      "name": "T_TAINT:_DEVOURER_3",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_TAINT:_DEVOURER_3"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_TAINT:_DEVOURER_4",
+      "mastery": 1.0,
+      "name": "T_TAINT:_DEVOURER_4",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_TAINT:_DEVOURER_4"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_TAINT:_DEVOURER_5",
+      "mastery": 1.0,
+      "name": "T_TAINT:_DEVOURER_5",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_TAINT:_DEVOURER_5"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_TAINT:_DEVOURER_6",
+      "mastery": 1.0,
+      "name": "T_TAINT:_DEVOURER_6",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_TAINT:_DEVOURER_6"
+      ]
+    },
+    {
+      "description": "<p>Strip the protective barriers from your mind for 0 turns, allowing in the thoughts all creatures within 10 squares but reducing mind save by 10 and increasing your mindpower by 35 for 10 turns.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_TAINT:_TELEPATHY_1",
+      "image": "taint__telepathy.png",
+      "mastery": 1.0,
+      "name": "Taint: Telepathy",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_TAINT:_TELEPATHY_2",
+      "mastery": 1.0,
+      "name": "T_TAINT:_TELEPATHY_2",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_TAINT:_TELEPATHY_2"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_TAINT:_TELEPATHY_3",
+      "mastery": 1.0,
+      "name": "T_TAINT:_TELEPATHY_3",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_TAINT:_TELEPATHY_3"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_TAINT:_TELEPATHY_4",
+      "mastery": 1.0,
+      "name": "T_TAINT:_TELEPATHY_4",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_TAINT:_TELEPATHY_4"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_TAINT:_TELEPATHY_5",
+      "mastery": 1.0,
+      "name": "T_TAINT:_TELEPATHY_5",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_TAINT:_TELEPATHY_5"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_TAINT:_TELEPATHY_6",
+      "mastery": 1.0,
+      "name": "T_TAINT:_TELEPATHY_6",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_TAINT:_TELEPATHY_6"
+      ]
+    }
+  ]
+}

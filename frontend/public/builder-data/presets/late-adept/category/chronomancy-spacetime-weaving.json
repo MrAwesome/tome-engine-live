@@ -1,0 +1,125 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Weave the threads of spacetime.",
+    "generic": true,
+    "id": "chronomancy/spacetime-weaving",
+    "name": "Spacetime Weaving",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_DIMENSIONAL_STEP",
+      "T_DIMENSIONAL_SHIFT",
+      "T_WORMHOLE",
+      "T_PHASE_PULSE"
+    ],
+    "type": "chronomancy"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Teleports you to up to 11 tiles away, to a targeted location in line of sight.</p><p>At talent level 5 you may swap positions with a target creature.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_DIMENSIONAL_STEP",
+      "image": "dimensional_step.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Teleports you to up to 10 tiles away, to a targeted location in line of sight.</p><p>At talent level 5 you may swap positions with a target creature.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Teleports you to up to 11 tiles away, to a targeted location in line of sight.</p><p>At talent level 5 you may swap positions with a target creature.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Dimensional Step",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>When you teleport you reduce the duration of a single detrimental effect by 9 turns.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_DIMENSIONAL_SHIFT",
+      "image": "dimensional_shift.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>When you teleport you reduce the duration of a single detrimental effect by 7 turns.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>When you teleport you reduce the duration of a single detrimental effect by 9 turns.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Dimensional Shift",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You fold the space between yourself and a second point within a range of 10, creating a pair of wormholes.  Any creature stepping on either wormhole will be teleported near the other (radius 1 accuracy).  </p><p>The wormholes will last 12 turns and must be placed at least two tiles apart.</p><p>The chance of teleporting enemies will scale with your Spellpower.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_WORMHOLE",
+      "image": "wormhole.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You fold the space between yourself and a second point within a range of 10, creating a pair of wormholes.  Any creature stepping on either wormhole will be teleported near the other (radius 1 accuracy).  </p><p>The wormholes will last 11 turns and must be placed at least two tiles apart.</p><p>The chance of teleporting enemies will scale with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You fold the space between yourself and a second point within a range of 10, creating a pair of wormholes.  Any creature stepping on either wormhole will be teleported near the other (radius 1 accuracy).  </p><p>The wormholes will last 12 turns and must be placed at least two tiles apart.</p><p>The chance of teleporting enemies will scale with your Spellpower.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Wormhole",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>When you teleport you fire a pulse that jolts enemies out of phase in a radius of 2 around both the start and the destination point. </p><p>Each target has a 16% chance per tile you travelled to be stunned, blinded, confused, or pinned for 5 turns.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_PHASE_PULSE",
+      "image": "phase_pulse.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>When you teleport you fire a pulse that jolts enemies out of phase in a radius of 2 around both the start and the destination point. </p><p>Each target has a 14% chance per tile you travelled to be stunned, blinded, confused, or pinned for 4 turns.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>When you teleport you fire a pulse that jolts enemies out of phase in a radius of 2 around both the start and the destination point. </p><p>Each target has a 16% chance per tile you travelled to be stunned, blinded, confused, or pinned for 5 turns.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Phase Pulse",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

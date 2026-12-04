@@ -1,0 +1,125 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Grappling techniques that may not be practiced in massive armor or while a weapon or shield is equipped.",
+    "generic": false,
+    "id": "technique/grappling",
+    "name": "grappling",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_CLINCH",
+      "T_CRUSHING_HOLD",
+      "T_TAKE_DOWN",
+      "T_HURRICANE_THROW"
+    ],
+    "type": "technique"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Make a melee attack for 100% damage and then attempt to grapple a target up to one size category larger than yourself for 5 turns. A grappled opponent will be unable to move, take 82 damage each turn, and 35% of the damage you receive from any source will be redirected to them as physical damage.</p><p>Any movement from the target or you will break the grapple. Maintaining a grapple drains 6 stamina per turn.</p><p>You may only grapple a single target at a time, and using any targeted unarmed talent on a target that you're not grappling will break the grapple.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_CLINCH",
+      "image": "clinch.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Make a melee attack for 100% damage and then attempt to grapple a target up to one size category larger than yourself for 5 turns. A grappled opponent will be unable to move, take 72 damage each turn, and 30% of the damage you receive from any source will be redirected to them as physical damage.</p><p>Any movement from the target or you will break the grapple. Maintaining a grapple drains 6 stamina per turn.</p><p>You may only grapple a single target at a time, and using any targeted unarmed talent on a target that you're not grappling will break the grapple.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Make a melee attack for 100% damage and then attempt to grapple a target up to one size category larger than yourself for 5 turns. A grappled opponent will be unable to move, take 82 damage each turn, and 35% of the damage you receive from any source will be redirected to them as physical damage.</p><p>Any movement from the target or you will break the grapple. Maintaining a grapple drains 6 stamina per turn.</p><p>You may only grapple a single target at a time, and using any targeted unarmed talent on a target that you're not grappling will break the grapple.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Clinch",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Enhances your grapples with additional effects. All additional effects will apply to every grapple with no additional save or resist check.</p><p><span style=\"color: #c90000\"><span class=\"tstr-color-RED\">Talent Level 1:  Reduces physical power by 24</p><p>Talent Level 3:  Silences</p><p>Talent Level 5:  Reduces global action speed by 28%</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_CRUSHING_HOLD",
+      "image": "crushing_hold.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Enhances your grapples with additional effects. All additional effects will apply to every grapple with no additional save or resist check.</p><p><span style=\"color: #c90000\"><span class=\"tstr-color-RED\">Talent Level 1:  Reduces physical power by 21</p><p>Talent Level 3:  Silences</p><p>Talent Level 5:  Reduces global action speed by 25%</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Enhances your grapples with additional effects. All additional effects will apply to every grapple with no additional save or resist check.</p><p><span style=\"color: #c90000\"><span class=\"tstr-color-RED\">Talent Level 1:  Reduces physical power by 24</p><p>Talent Level 3:  Silences</p><p>Talent Level 5:  Reduces global action speed by 28%</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Crushing Hold",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Rushes forward and attempts to take the target to the ground, making a melee attack for 127% damage then attempting to grapple them. If you're already grappling the target you'll instead slam them into the ground creating a radius 5 shockwave for 365 physical damage and breaking your grapple.</p><p>The grapple effects and duration will be based off your grapple talent, if you have it, and the damage will scale with your Physical Power.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_TAKE_DOWN",
+      "image": "take_down.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Rushes forward and attempts to take the target to the ground, making a melee attack for 112% damage then attempting to grapple them. If you're already grappling the target you'll instead slam them into the ground creating a radius 5 shockwave for 322 physical damage and breaking your grapple.</p><p>The grapple effects and duration will be based off your grapple talent, if you have it, and the damage will scale with your Physical Power.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Rushes forward and attempts to take the target to the ground, making a melee attack for 127% damage then attempting to grapple them. If you're already grappling the target you'll instead slam them into the ground creating a radius 5 shockwave for 365 physical damage and breaking your grapple.</p><p>The grapple effects and duration will be based off your grapple talent, if you have it, and the damage will scale with your Physical Power.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Take Down",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>In a mighty show of strength you whirl your grappled victim around and throw them into the air causing 425% damage to them and enemies in radius 1 on landing.  </p><p>If at least 1 other enemy is hit the thrown enemy will be shaken by the impact losing a full turn.</p><p>You can only throw enemies that could move normally.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_HURRICANE_THROW",
+      "image": "hurricane_throw.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>In a mighty show of strength you whirl your grappled victim around and throw them into the air causing 385% damage to them and enemies in radius 1 on landing.  </p><p>If at least 1 other enemy is hit the thrown enemy will be shaken by the impact losing a full turn.</p><p>You can only throw enemies that could move normally.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>In a mighty show of strength you whirl your grappled victim around and throw them into the air causing 425% damage to them and enemies in radius 1 on landing.  </p><p>If at least 1 other enemy is hit the thrown enemy will be shaken by the impact losing a full turn.</p><p>You can only throw enemies that could move normally.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Hurricane Throw",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

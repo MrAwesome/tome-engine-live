@@ -1,0 +1,125 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Specialized weapon and shield techniques.",
+    "generic": false,
+    "id": "technique/shield-defense",
+    "name": "shield defense",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_SHIELD_WALL",
+      "T_REPULSION",
+      "T_SHIELD_EXPERTISE",
+      "T_LAST_STAND"
+    ],
+    "type": "technique"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Enter a protective battle stance allowing you to defend yourself more proficiently while using a shield.</p><p>Increases Armour by 55, Block value by 128, and reduces Block cooldown by 2.</p><p>Increases stun and knockback resistance by 55%.</p><p>The Armor and Block bonuses increase equally with your Dexterity and Strength.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_SHIELD_WALL",
+      "image": "shield_wall.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Enter a protective battle stance allowing you to defend yourself more proficiently while using a shield.</p><p>Increases Armour by 49, Block value by 115, and reduces Block cooldown by 2.</p><p>Increases stun and knockback resistance by 49%.</p><p>The Armor and Block bonuses increase equally with your Dexterity and Strength.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Enter a protective battle stance allowing you to defend yourself more proficiently while using a shield.</p><p>Increases Armour by 55, Block value by 128, and reduces Block cooldown by 2.</p><p>Increases stun and knockback resistance by 55%.</p><p>The Armor and Block bonuses increase equally with your Dexterity and Strength.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Shield Wall",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Smash your shield into the face of all adjacent foes dealing 295% shield damage and knocking them back 9 grids.</p><p>In addition, all creatures knocked back will also be dazed for 11 turns.</p><p>If known, activating this talent will refresh your Rush cooldown if the attack hits.</p><p>The distance increases with your talent level, and the Daze duration with your Strength.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_REPULSION",
+      "image": "repulsion.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Smash your shield into the face of all adjacent foes dealing 271% shield damage and knocking them back 8 grids.</p><p>In addition, all creatures knocked back will also be dazed for 11 turns.</p><p>If known, activating this talent will refresh your Rush cooldown if the attack hits.</p><p>The distance increases with your talent level, and the Daze duration with your Strength.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Smash your shield into the face of all adjacent foes dealing 295% shield damage and knocking them back 9 grids.</p><p>In addition, all creatures knocked back will also be dazed for 11 turns.</p><p>If known, activating this talent will refresh your Rush cooldown if the attack hits.</p><p>The distance increases with your talent level, and the Daze duration with your Strength.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Repulsion",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Improves your damage with shield-based skills, and increases your Spell (+14) and Physical (+30) Saves.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_SHIELD_EXPERTISE",
+      "image": "shield_expertise.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Improves your damage with shield-based skills, and increases your Spell (+12) and Physical (+24) Saves.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Improves your damage with shield-based skills, and increases your Spell (+14) and Physical (+30) Saves.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Shield Expertise",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You brace yourself for the final stand, increasing Defense and Armor by 19, maximum and current life by 484, but making you unable to move.</p><p>Your stand lets you concentrate on every blow, allowing you to avoid death from normally fatal wounds. You can only die when reaching -484 life.</p><p>If your life is below 0 when Last Stand ends it will be set to 1.</p><p>The increase in Defense and Armor is based on your Dexterity, and the increase in life is based on your Constitution and normal maximum life.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_LAST_STAND",
+      "image": "last_stand.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You brace yourself for the final stand, increasing Defense and Armor by 17, maximum and current life by 427, but making you unable to move.</p><p>Your stand lets you concentrate on every blow, allowing you to avoid death from normally fatal wounds. You can only die when reaching -427 life.</p><p>If your life is below 0 when Last Stand ends it will be set to 1.</p><p>The increase in Defense and Armor is based on your Dexterity, and the increase in life is based on your Constitution and normal maximum life.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You brace yourself for the final stand, increasing Defense and Armor by 19, maximum and current life by 484, but making you unable to move.</p><p>Your stand lets you concentrate on every blow, allowing you to avoid death from normally fatal wounds. You can only die when reaching -484 life.</p><p>If your life is below 0 when Last Stand ends it will be set to 1.</p><p>The increase in Defense and Armor is based on your Dexterity, and the increase in life is based on your Constitution and normal maximum life.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Last Stand",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

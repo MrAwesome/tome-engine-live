@@ -1,7 +1,7 @@
 ---
 description: Reviews builder tasks against the contract; owns fixture schemas and integration merges
 mode: subagent
-steps: 25
+steps: 40
 permissions:
   - action: "*"
     resource: "*"

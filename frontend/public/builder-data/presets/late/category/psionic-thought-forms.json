@@ -1,0 +1,125 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Manifest your thoughts as psionic summons.",
+    "generic": false,
+    "id": "psionic/thought-forms",
+    "name": "Thought-Forms",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_THOUGHT_FORMS",
+      "T_TRANSCENDENT_THOUGHT_FORMS",
+      "T_OVER_MIND",
+      "T_TF_UNITY"
+    ],
+    "type": "psionic"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Forge a guardian from your thoughts alone.  Your guardian's primary stat will be improved by 37, its two secondary stats by 18, and it will have Magic, Cunning, and Willpower equal to your own.</p><p>At talent level one, you may forge a mighty bowman clad in leather armor; at level three a powerful warrior wielding a two-handed weapon; and at level five a strong defender using a sword and shield.</p><p>Thought forms can only be maintained up to a range of 10, and will rematerialize next to you if this range is exceeded.</p><p>Only one thought-form may be active at a time, and the stat bonuses will improve with your Mindpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_THOUGHT_FORMS",
+      "image": "thought_forms.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Forge a guardian from your thoughts alone.  Your guardian's primary stat will be improved by 33, its two secondary stats by 16, and it will have Magic, Cunning, and Willpower equal to your own.</p><p>At talent level one, you may forge a mighty bowman clad in leather armor; at level three a powerful warrior wielding a two-handed weapon; and at level five a strong defender using a sword and shield.</p><p>Thought forms can only be maintained up to a range of 10, and will rematerialize next to you if this range is exceeded.</p><p>Only one thought-form may be active at a time, and the stat bonuses will improve with your Mindpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Forge a guardian from your thoughts alone.  Your guardian's primary stat will be improved by 37, its two secondary stats by 18, and it will have Magic, Cunning, and Willpower equal to your own.</p><p>At talent level one, you may forge a mighty bowman clad in leather armor; at level three a powerful warrior wielding a two-handed weapon; and at level five a strong defender using a sword and shield.</p><p>Thought forms can only be maintained up to a range of 10, and will rematerialize next to you if this range is exceeded.</p><p>Only one thought-form may be active at a time, and the stat bonuses will improve with your Mindpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Thought-Forms",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Your thought-forms now know Lucid Dreamer, Biofeedback, and Psychometry at talent level 6.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_TRANSCENDENT_THOUGHT_FORMS",
+      "image": "transcendent_thought_forms.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Your thought-forms now know Lucid Dreamer, Biofeedback, and Psychometry at talent level 5.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Your thought-forms now know Lucid Dreamer, Biofeedback, and Psychometry at talent level 6.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Transcendent Thought-Forms",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Take direct control of your active thought-form, improving its damage, attack speed, and maximum life by 37%, but leaving your body a defenseless shell.</p><p>At talent level 1, any Feedback your Thought-Forms gain will be given to you as well. At level 3, your Thought-Forms gain a bonus to all saves equal to your Mental Save. At level 5, they gain a bonus to all damage equal to your bonus mind damage.</p><p>The secondary bonuses apply whether or not this talent is currently active.</p><p>The life, damage, and speed bonus will improve with your Mindpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_OVER_MIND",
+      "image": "over_mind.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Take direct control of your active thought-form, improving its damage, attack speed, and maximum life by 33%, but leaving your body a defenseless shell.</p><p>At talent level 1, any Feedback your Thought-Forms gain will be given to you as well. At level 3, your Thought-Forms gain a bonus to all saves equal to your Mental Save. At level 5, they gain a bonus to all damage equal to your bonus mind damage.</p><p>The secondary bonuses apply whether or not this talent is currently active.</p><p>The life, damage, and speed bonus will improve with your Mindpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Take direct control of your active thought-form, improving its damage, attack speed, and maximum life by 37%, but leaving your body a defenseless shell.</p><p>At talent level 1, any Feedback your Thought-Forms gain will be given to you as well. At level 3, your Thought-Forms gain a bonus to all saves equal to your Mental Save. At level 5, they gain a bonus to all damage equal to your bonus mind damage.</p><p>The secondary bonuses apply whether or not this talent is currently active.</p><p>The life, damage, and speed bonus will improve with your Mindpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Over Mind",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You now gain 10% mind speed while Thought-Form: Bowman is active, 22 Mindpower while Thought-Form: Warrior is active, and 6% resist all while Thought-Form: Defender is active. </p><p>These bonuses scale with your Mindpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_TF_UNITY",
+      "image": "tf_unity.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You now gain 9% mind speed while Thought-Form: Bowman is active, 20 Mindpower while Thought-Form: Warrior is active, and 6% resist all while Thought-Form: Defender is active. </p><p>These bonuses scale with your Mindpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You now gain 10% mind speed while Thought-Form: Bowman is active, 22 Mindpower while Thought-Form: Warrior is active, and 6% resist all while Thought-Form: Defender is active. </p><p>These bonuses scale with your Mindpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Thought-Form Unity",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

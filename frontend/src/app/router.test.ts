@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import catalogJson from "../../fixtures/catalog.json";
 import lateFireJson from "../../fixtures/preset-late-category-spell-fire.json";
 import lateIndexJson from "../../fixtures/preset-late.json";
+import { ApiError } from "../lib/api";
 import type {
   Catalog,
   PresetCategory,
@@ -16,9 +17,12 @@ import { useBuilderState, type BuilderStateValue } from "./builder-state";
 import {
   categoryHref,
   categoryPathFromHash,
+  DEFAULT_ROUTE,
+  IMPORT_ROUTE,
   navigate,
   parseHash,
   routeFromHash,
+  Router,
   searchHref,
   talentHref,
   talentIdFromHash,
@@ -93,6 +97,12 @@ function builderValue(): BuilderStateValue {
     settings: { ...DEFAULT_SETTINGS },
     updateSettings: vi.fn(() => ({ ...DEFAULT_SETTINGS })),
     resetSettings: vi.fn(() => ({ ...DEFAULT_SETTINGS })),
+    backendStatus: "up",
+    backendAvailable: true,
+    staticContexts: ["late", "late-adept"],
+    engineMismatch: false,
+    health: null,
+    reportBackendFailure: vi.fn(),
   };
 }
 
@@ -119,6 +129,35 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+});
+
+describe("import landing route", () => {
+  it("defaults empty hashes to Import without redirecting direct links", () => {
+    expect(DEFAULT_ROUTE).toBe("/import");
+    expect(IMPORT_ROUTE.label).toBe("Import");
+
+    for (const hash of ["", "#", "#/", "#/import"]) {
+      expect(routeFromHash(hash).id).toBe("import");
+    }
+
+    expect(routeFromHash("#/talent/T_FLAME").id).toBe("search");
+    expect(routeFromHash("#/search?q=fire").id).toBe("search");
+    expect(routeFromHash("#/character/8a4f").id).toBe("character");
+  });
+
+  it("renders the import flow at the landing route", () => {
+    window.location.hash = "";
+
+    render(createElement(Router));
+
+    expect(screen.getByRole("heading", { name: "Import" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Import a character" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Import" }),
+    ).toBeInTheDocument();
+  });
 });
 
 describe("search deep-link parsing", () => {
@@ -355,5 +394,34 @@ describe("SearchScreen deep links", () => {
     });
     expect(screen.queryByTestId("search-detail")).not.toBeInTheDocument();
     expect(screen.getByTestId("search-results")).not.toHaveAttribute("hidden");
+  });
+
+  it("re-probes /health when the detail loader hits a backend failure", async () => {
+    // A talent outside the focused Browse index keeps the category-browser
+    // body out of this path; the scroll restoration offset also skips its
+    // category fetch so only the detail loader calls the failing transport.
+    window.history.replaceState(
+      { searchScroll: { browse: 0 } },
+      "",
+      "#/talent/T_ABDUCTION",
+    );
+    const value = builderValue();
+    const reportBackendFailure = vi.fn();
+    value.reportBackendFailure = reportBackendFailure;
+    value.loadPresetCategory = vi.fn<BuilderStateValue["loadPresetCategory"]>(
+      async () => {
+        throw new ApiError(
+          { error: "network request failed", code: "network_error" },
+          0,
+        );
+      },
+    );
+    useBuilderStateMock.mockReturnValue(value);
+
+    render(createElement(SearchScreen));
+
+    await waitFor(() => {
+      expect(reportBackendFailure).toHaveBeenCalledTimes(1);
+    });
   });
 });

@@ -1,0 +1,76 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0
+    ],
+    "description": "Close combat mecharachnid abilities.",
+    "generic": false,
+    "id": "steamtech/assault",
+    "name": "assault",
+    "sourceKinds": [
+      "optional-campaign"
+    ],
+    "talentIds": [
+      "T_OVERRUN",
+      "T_DEFENSIVE_PROTOCOL",
+      "T_PINCER_STRIKE",
+      "T_AUTOMATED_REPAIR_SYSTEM"
+    ],
+    "type": "steamtech"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>You rush to the target and strike with your tailsaw, dealing 311% damage and taunting enemies within radius 3.</p><p>You now also use your Dexterity in place of Strength when equipping Steamsaws as well as when calculating weapon damage, and have your Steamsaw damage increased by 76% and Physical Power by 30.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_OVERRUN",
+      "image": "overrun.png",
+      "mastery": 1.0,
+      "name": "Overrun",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Enhancements to your mecharachnid combat skill increases your melee and ranged evasion by 30%, and causes you to automatically strike adjacent enemies with your tailsaw for 164% damage each turn.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_DEFENSIVE_PROTOCOL",
+      "image": "defensive_protocol.png",
+      "mastery": 1.0,
+      "name": "Defensive Protocol",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You strike the target with your tailsaw for 216% damage. If this hits, you attempt to clamp them with your pincers for 8 turns. This pins, reduces their attack, spell and mind speed by 35%, and lets you make a free, unavoidable strike with your tailsaw against them each turn for 108% damage. This ends if you move more than 1 tile from the target.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_PINCER_STRIKE",
+      "image": "pincer_strike.png",
+      "mastery": 1.0,
+      "name": "Pincer Strike",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>On falling below 0 life, you engage an automated repair mode. While in this mode you cannot act, but can survive below -802 life, heal for 135.0 life each turn and have all resistances increased by 40%. This will last until you are destroyed or until you are fully healed.</p><p>This effect has a cooldown.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_AUTOMATED_REPAIR_SYSTEM",
+      "image": "automated_repair_system.png",
+      "mastery": 1.0,
+      "name": "Automated Repair System",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

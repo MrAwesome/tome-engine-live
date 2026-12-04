@@ -1,0 +1,125 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "",
+    "generic": false,
+    "id": "celestial/energies",
+    "name": "Energies",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_CELESTIAL_ACCELERATION",
+      "T_POLARIZATION",
+      "T_MAGNETIC_INVERSION",
+      "T_PLASMA_BOLT"
+    ],
+    "type": "celestial"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Increases your movement speed by 0.45% per percent of positive energy and your casting speed by 0.45% per percent of negative energy, up to a maximum of 36.34% at 80%. Sustained energy still counts toward the maximum.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_CELESTIAL_ACCELERATION",
+      "image": "celestial_acceleration.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Increases your movement speed by 0.38% per percent of positive energy and your casting speed by 0.38% per percent of negative energy, up to a maximum of 30.00% at 80%. Sustained energy still counts toward the maximum.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Increases your movement speed by 0.45% per percent of positive energy and your casting speed by 0.45% per percent of negative energy, up to a maximum of 36.34% at 80%. Sustained energy still counts toward the maximum.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Celestial Acceleration",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Whichever of your positive and negative energies is a higher percentage regenerates towards its max instead of its normal resting value (0 positive, 0 negative). Your negative and positive regeneration/degeneration rates are increased to 1.23.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_POLARIZATION",
+      "image": "polarization.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Whichever of your positive and negative energies is a higher percentage regenerates towards its max instead of its normal resting value (0 positive, 0 negative). Your negative and positive regeneration/degeneration rates are increased to 1.00.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Whichever of your positive and negative energies is a higher percentage regenerates towards its max instead of its normal resting value (0 positive, 0 negative). Your negative and positive regeneration/degeneration rates are increased to 1.23.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Polarization",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Swap your current positive and negative energy levels. This spell takes no time to cast.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_MAGNETIC_INVERSION",
+      "image": "magnetic_inversion.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Swap your current positive and negative energy levels. This spell takes no time to cast.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Swap your current positive and negative energy levels. This spell takes no time to cast.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Magnetic Inversion",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Fires out a bolt of pure energy, dealing 258.50 light and 0.00 darkness damage in a radius of 1, and slowing targets hit. Their movement is reduced by 0% and attacking, casting and mind attacks by 30%. The bolt will attune to your current positive and negative energy amounts.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_PLASMA_BOLT",
+      "image": "plasma_bolt.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Fires out a bolt of pure energy, dealing 228.47 light and 0.00 darkness damage in a radius of 1, and slowing targets hit. Their movement is reduced by 0% and attacking, casting and mind attacks by 29%. The bolt will attune to your current positive and negative energy amounts.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Fires out a bolt of pure energy, dealing 258.50 light and 0.00 darkness damage in a radius of 1, and slowing targets hit. Their movement is reduced by 0% and attacking, casting and mind attacks by 30%. The bolt will attune to your current positive and negative energy amounts.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Plasma Bolt",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

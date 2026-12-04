@@ -1,0 +1,125 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Let loose the hate that has grown within.",
+    "generic": false,
+    "id": "cursed/rampage",
+    "name": "rampage",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_RAMPAGE",
+      "T_BRUTALITY",
+      "T_TENACITY",
+      "T_SLAM"
+    ],
+    "type": "cursed"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>You enter a terrible rampage for 5 turns (up to a maximum of 8 turns), destroying everything in your path. Starting a rampage is instantaneous. You may also enter a rampage (50% chance) when you are hit for more than 8% of your max life. </p><p>Any talent, rune or infusion you use while rampaging becomes a distraction, and reduces the duration of the rampage by 1. Your first movement while rampaging increases the rampage duration by 1.</p><p>Rampage Bonus: +250% movement speed.</p><p>Rampage Bonus: +44% attack speed.</p><p>Rampage Bonus: +44% mind speed.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_RAMPAGE",
+      "image": "rampage.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You enter a terrible rampage for 5 turns (up to a maximum of 8 turns), destroying everything in your path. Starting a rampage is instantaneous. You may also enter a rampage (50% chance) when you are hit for more than 8% of your max life. </p><p>Any talent, rune or infusion you use while rampaging becomes a distraction, and reduces the duration of the rampage by 1. Your first movement while rampaging increases the rampage duration by 1.</p><p>Rampage Bonus: +212% movement speed.</p><p>Rampage Bonus: +39% attack speed.</p><p>Rampage Bonus: +39% mind speed.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You enter a terrible rampage for 5 turns (up to a maximum of 8 turns), destroying everything in your path. Starting a rampage is instantaneous. You may also enter a rampage (50% chance) when you are hit for more than 8% of your max life. </p><p>Any talent, rune or infusion you use while rampaging becomes a distraction, and reduces the duration of the rampage by 1. Your first movement while rampaging increases the rampage duration by 1.</p><p>Rampage Bonus: +250% movement speed.</p><p>Rampage Bonus: +44% attack speed.</p><p>Rampage Bonus: +44% mind speed.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Rampage",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You attack with mindless brutality. The first critical hit inflicted while rampaging increases the rampage duration by 1.</p><p>Rampage Bonus: Your physical damage increases by 43%.</p><p>Rampage Bonus: Your Physical Save increases by 22 and Mental Save increases by 22.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_BRUTALITY",
+      "image": "brutality.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You attack with mindless brutality. The first critical hit inflicted while rampaging increases the rampage duration by 1.</p><p>Rampage Bonus: Your physical damage increases by 37%.</p><p>Rampage Bonus: Your Physical Save increases by 18 and Mental Save increases by 18.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You attack with mindless brutality. The first critical hit inflicted while rampaging increases the rampage duration by 1.</p><p>Rampage Bonus: Your physical damage increases by 43%.</p><p>Rampage Bonus: Your Physical Save increases by 22 and Mental Save increases by 22.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Brutality",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Nothing will stop your rampage.</p><p>Rampage Bonus: You shrug off up to 74 damage each turn during your rampage. If you shrug off more than 299 damage, the rampage duration increases by 1.</p><p>The amount of damage you can shrug off improves with your Strength.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_TENACITY",
+      "image": "tenacity.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Nothing will stop your rampage.</p><p>Rampage Bonus: You shrug off up to 67 damage each turn during your rampage. If you shrug off more than 268 damage, the rampage duration increases by 1.</p><p>The amount of damage you can shrug off improves with your Strength.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Nothing will stop your rampage.</p><p>Rampage Bonus: You shrug off up to 74 damage each turn during your rampage. If you shrug off more than 299 damage, the rampage duration increases by 1.</p><p>The amount of damage you can shrug off improves with your Strength.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Tenacity",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>While rampaging, you slam up to 5 adjacent opponents, stunning them for 2 turns and damaging them for between 54 and 108 physical damage. Your first slam of at least two opponents increases the rampage duration by 1.</p><p>Damage increases with your Physical Power.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_SLAM",
+      "image": "slam.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>While rampaging, you slam up to 4 adjacent opponents, stunning them for 2 turns and damaging them for between 47 and 95 physical damage. Your first slam of at least two opponents increases the rampage duration by 1.</p><p>Damage increases with your Physical Power.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>While rampaging, you slam up to 5 adjacent opponents, stunning them for 2 turns and damaging them for between 54 and 108 physical damage. Your first slam of at least two opponents increases the rampage duration by 1.</p><p>Damage increases with your Physical Power.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Slam",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

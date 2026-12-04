@@ -91,8 +91,8 @@
 
 /*
  * The row-sized action sits behind the content, so the whole card is the
- * import target. Hover/active/focus states are on that action only; the name
- * link stays a separate, pointer-enabled target above it.
+ * import target. Hover/active/focus states are on that action only; the
+ * separate “Go to vault” button above it opens the vault without loading.
  */
 .character-import__entry:has(> .character-import__row-action:hover:not(:disabled)) {
   background: var(--color-bg-raised);
@@ -174,26 +174,10 @@
 }
 
 .character-import__name {
-  position: relative;
-  z-index: 2;
   overflow-wrap: anywhere;
   color: var(--color-text);
   font-size: var(--text-md);
   font-weight: 600;
-  text-decoration: underline;
-  text-decoration-color: transparent;
-  text-underline-offset: 0.15em;
-  pointer-events: auto;
-}
-
-.character-import__name:hover,
-.character-import__name:focus-visible {
-  text-decoration-color: currentColor;
-}
-
-.character-import__name:focus-visible {
-  outline: 2px solid var(--color-accent-strong);
-  outline-offset: 2px;
 }
 
 .character-import__entry--dead .character-import__name {
@@ -225,6 +209,34 @@
 
 .character-import__badge--winner {
   color: var(--color-success);
+}
+
+.character-import__vault {
+  position: relative;
+  z-index: 2;
+  flex: 0 0 auto;
+  margin-inline-start: auto;
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-bg-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  pointer-events: auto;
+}
+
+.character-import__vault:hover:not(:disabled) {
+  border-color: var(--color-accent);
+}
+
+.character-import__vault:focus-visible {
+  outline: 2px solid var(--color-accent-strong);
+  outline-offset: 2px;
+}
+
+.character-import__vault:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
 }
 
 .character-import__form button,

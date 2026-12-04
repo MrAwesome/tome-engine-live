@@ -1,0 +1,52 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0
+    ],
+    "description": "Steam powers of the various objects of the world.",
+    "generic": false,
+    "id": "steam/objects",
+    "name": "object techniques",
+    "sourceKinds": [],
+    "talentIds": [
+      "T_GUN_SUREKILL",
+      "T_TALOSIS_CEASEFIRE"
+    ],
+    "type": "steam"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>You fire an exceptionally lethal shot at an enemy, doing 191% damage.</p><p>Damage dealt by this talent is increased by half your critical multiplier, if doing so would kill the target.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_GUN_SUREKILL",
+      "image": "anatomy.png",
+      "mastery": 1.0,
+      "name": "Surekill",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You fire an incredibly potent shot at an enemy, doing 191% damage and dazing them for 8 turns.</p><p>The daze chance increases with your Steampower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_TALOSIS_CEASEFIRE",
+      "image": "talosis_ceasefire.png",
+      "mastery": 1.0,
+      "name": "Ceasefire",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

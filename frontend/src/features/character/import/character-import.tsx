@@ -5,8 +5,8 @@
  * Contract: `docs/builder-contract.md` §Vault additions; the T4.10 payload adds
  * top-level `icon_layers`, ordered back-to-front. A vault URL is loaded and
  * imported in one step; a username lists rows, and the whole character row is
- * the import affordance. Row names stay normal links to the vault page, so the
- * import action does not hide the source.
+ * the import affordance. A separate right-aligned “Go to vault” button opens
+ * the source page without loading the character.
  *
  * The component owns only loading/selection state. It produces a `CharacterDoc`
  * through `vaultToCharacterDoc` and calls `onImport`; the app shell wires that
@@ -15,6 +15,7 @@
 
 import { useId, useState, type FormEvent } from "react";
 
+import { dollImageUrl } from "../../../lib/assets";
 import type { CharacterDoc } from "../../../lib/types";
 import {
   loadPlayerCharacters as defaultLoadPlayers,
@@ -71,7 +72,7 @@ function Doll({ layers }: { layers: string[] }) {
       {layers.map((src, index) => (
         <img
           key={`${src}:${index}`}
-          src={src}
+          src={dollImageUrl(src)}
           alt=""
           width={64}
           height={64}
@@ -123,21 +124,14 @@ function CharacterRow({
       <button
         type="button"
         className="character-import__row-action"
-        aria-label={`Import ${name} from the vault`}
+        aria-label={`Load ${name}`}
         disabled={disabled}
         onClick={onSelect}
       />
       <div className="character-import__entry-content">
         <Doll layers={layers} />
         <div className="character-import__entry-main">
-          <a
-            className="character-import__name"
-            href={vaultUrl}
-            target="_blank"
-            rel="noreferrer"
-          >
-            {name}
-          </a>
+          <span className="character-import__name">{name}</span>
           {meta.length > 0 ? (
             <p className="character-import__meta">{meta.join(" · ")}</p>
           ) : null}
@@ -154,6 +148,19 @@ function CharacterRow({
             </span>
           ) : null}
         </div>
+        {vaultUrl ? (
+          <button
+            type="button"
+            className="character-import__vault"
+            aria-label={`Go to vault for ${name}`}
+            disabled={disabled}
+            onClick={() => {
+              window.open(vaultUrl, "_blank", "noopener,noreferrer");
+            }}
+          >
+            Go to vault
+          </button>
+        ) : null}
       </div>
     </li>
   );

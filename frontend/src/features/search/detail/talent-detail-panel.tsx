@@ -12,6 +12,7 @@
 
 import { useEffect, useState } from "react";
 
+import { TalentIcon } from "../results/results-list";
 import { ContextMenu, type ContextMenuAction } from "./context-menu";
 import { sanitizeTalentDescription, talentPointVariants } from "./description";
 import {
@@ -20,6 +21,8 @@ import {
   type TalentPointLevel,
 } from "./types";
 import "./detail.css";
+
+export { talentImageUrl } from "../results/results-list";
 
 export const DEFAULT_HOVER_DELAY_MS = 180;
 
@@ -49,11 +52,6 @@ function formatMastery(value: number): string {
 
 function formatLevel(value: number): string {
   return Number.isInteger(value) ? String(value) : value.toFixed(1);
-}
-
-/** Catalog images are bare file names; icons are served under /images/talents. */
-export function talentImageUrl(image: string): string {
-  return `/images/talents/${image}`;
 }
 
 export function TalentDetailPanel({
@@ -96,6 +94,17 @@ export function TalentDetailPanel({
     : "";
   const pointVariants = talentPointVariants(safeDescription);
   const activeMastery = mastery ?? commonMasteries[0] ?? 1.0;
+
+  const statusNode = loading ? (
+    <p className="talent-detail__status" role="status">
+      Loading description…
+    </p>
+  ) : null;
+  const errorNode = error ? (
+    <p className="talent-detail__error" role="alert">
+      {error}
+    </p>
+  ) : null;
 
   const actions: ContextMenuAction[] = [];
   if (displayed) {
@@ -140,17 +149,12 @@ export function TalentDetailPanel({
         <>
           <header className="talent-detail__header">
             <div className="talent-detail__heading">
-              <span className="talent-detail__icon" aria-hidden="true">
-                {displayed.image ? (
-                  <img
-                    src={talentImageUrl(displayed.image)}
-                    alt=""
-                    loading="lazy"
-                  />
-                ) : (
-                  displayed.name.charAt(0).toUpperCase()
-                )}
-              </span>
+              <TalentIcon
+                key={displayed.id}
+                className="talent-detail__icon"
+                image={displayed.image}
+                name={displayed.name}
+              />
               <div className="talent-detail__heading-text">
                 <p className="talent-detail__eyebrow">
                   {onNavigateCategory ? (
@@ -188,17 +192,9 @@ export function TalentDetailPanel({
             </p>
           ) : null}
 
-          {loading ? (
-            <p className="talent-detail__status" role="status">
-              Loading description…
-            </p>
-          ) : null}
+          {statusNode}
 
-          {error ? (
-            <p className="talent-detail__error" role="alert">
-              {error}
-            </p>
-          ) : null}
+          {errorNode}
 
           {!loading && !error ? (
             safeDescription ? (
@@ -242,6 +238,10 @@ export function TalentDetailPanel({
             </ul>
           ) : null}
         </>
+      ) : errorNode ? (
+        errorNode
+      ) : statusNode ? (
+        statusNode
       ) : (
         <p className="talent-detail__placeholder">
           Hover or focus a talent to preview it.

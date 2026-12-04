@@ -1,6 +1,6 @@
 # Builder performance
 
-Measured 2026-12-01 against ToME 1.7.6 with all four DLCs on the local
+Measured 2026-12-01/03 against ToME 1.7.6 with all four DLCs on the local
 development machine. Numbers are single-process, warm-cache samples and are
 meant as budgets/regression signals, not guarantees.
 
@@ -13,15 +13,24 @@ meant as budgets/regression signals, not guarantees.
 | `GET /builder/presets/*/category/*.json` | 2–4 KB | <1 KB | 7–14 ms cold, ~1 ms cached | worker renders one category; immutable ETag |
 | `POST /builder/snapshot` | ~6 KB | 1.3 KB | 5 ms | empty character; scales with op count |
 
-The current app bundle is 506.39 KB raw / 151.61 KB gzip JavaScript and 72.44 KB
-raw / 10.03 KB gzip CSS (plus a 0.61 KB `index.html`), plus the catalog and
-preset responses. That is above the previous 503.42 KB / 150.48 KB JavaScript
-reference recorded before wave 5; the measured build is now the regression
-budget. The preset index is still small enough to fetch on every context change;
-category bundles are fetched only when a bucket expands or a talent detail
-opens.
+The current app bundle is 530.65 KB raw / 158.48 KB gzip JavaScript, 75.13 KB
+raw / 10.15 KB gzip CSS, and a 0.61 KB `index.html` (0.35 KB gzip), plus the
+static `builder-data` files. Measured 2026-12-04 on the Wave 6B worktree.
+Wave 6A did not import the data into the JS payload; the static-data client and
+health/route guards account for that earlier growth. Wave 6B adds the import
+landing route, shared character identity header, category overflow menu, and
+the shared talent-icon fallback: +10.44 KB raw / +3.11 KB gzip JS and +2.67 KB
+raw / +0.12 KB gzip CSS over the Wave 6A build. The measured build is the
+regression budget. The preset index is still small enough to fetch on every
+context change; category bundles are fetched only when a bucket expands or a
+talent detail opens.
 
-### Mocked e2e flow request counts
+### Mocked e2e flow request counts (pre-Wave 6A backend path)
+
+The table below records the pre-Wave 6A backend-preset path and is kept for
+history. With Wave 6A the catalog and Late/Late-Adept indexes/categories come
+from `builder-data/`, so the catalog/index columns are now 0 for those flows;
+`frontend/e2e/wave6a.spec.ts` asserts the static path.
 
 Measured 2026-12-01 by `frontend/e2e/wave4.spec.ts` and
 `frontend/e2e/wave5.spec.ts` against the checked-in fixtures on Chromium
@@ -48,49 +57,87 @@ The mock fixture bodies used by these flows remain within the request budgets
 above: catalog 840,187 B, preset index 77,117 B, category 2,298 B, snapshot
 6,357 B, and vault 4,887 B.
 
+Wave 6B request-count changes: a loaded character's shared identity header adds
+one same-origin class-icon request per rendered identity (for example
+`/images/class-icons/berserker_128_bg.png`). Import is the landing route; a
+username listing adds one `/players/{username}/characters` request, a row import
+then follows the normal `/vault` plus snapshot path, and “Go to vault” opens the
+external URL without an API request. The historical table above predates the
+identity icon, so its `/images` totals are one lower per loaded character; the
+existing Wave 4/5 doll-layer assertions now count `/images/gfx-` specifically to
+keep their original intent.
+
 ## Preset browsing
 
 - Index and category responses are immutable per
   `version + dlcHash + context + categoryId`; the server sets
   `Cache-Control: public, max-age=31536000, immutable` and a strong `ETag`.
   `If-None-Match` returns `304`.
-- The client keeps an in-memory index/category cache. After one successful
-  load, the same browser session keeps browsing after the backend drops:
-  uncached categories return `cached-miss`, cached categories still render.
-- There is no service worker and no persistent bundle cache across a full page
-  reload. A cold reload requires the service. This is deliberate until the
-  bundle format is versioned client-side.
-- Each preset replays its own synthetic level/stat context on the server
-  (10/10, 25/50, 50/100), so early/mid/late descriptions differ. The replay is
-  cached per preset; the late fixture is only a fallback.
+- Wave 6A static Late/Late-Adept bundles are committed under
+  `frontend/public/builder-data/`, so those contexts browse during a cold page
+  reload and with the backend down. Early/Mid still use the backend preset
+  endpoints while healthy.
+- The client keeps an in-memory index/category cache for network presets. After
+  one successful load, cached categories still render after the backend drops;
+  uncached Early/Mid categories return `cached-miss`.
+- There is no service worker and no promise of offline operation. Static files
+  must still be served; only backend availability is optional.
+- Early/Mid presets replay their own synthetic level/stat context on the server
+  (10/10, 25/50, 50/100). Static Late/Late-Adept categories carry the same
+  engine-rendered descriptions with per-mastery variants.
 
 ## Preset-only path
 
-Search is the landing route and never posts a snapshot. Adept toggles the
-context and swaps the preset index/category bundle without materialising a
-character. The first non-preset edit creates a character and only then does the
-shell start `POST /builder/snapshot` (180 ms debounce).
+Import is the landing route and neither Import nor Search posts a snapshot in
+preset-only mode. Adept toggles the context and swaps the preset index/category
+bundle without materialising a character. The first non-preset edit creates a
+character and only then does the shell start `POST /builder/snapshot`
+(180 ms debounce).
+
+## Static builder data (Wave 6A)
+
+Late-only static data measured 2026-12-03 by
+`backend/tools/build_frontend_data.py` against ToME 1.7.6 + all four DLCs:
+
+| Artifact | Raw | gzip | Notes |
+| --- | ---: | ---: | --- |
+| Total `frontend/public/builder-data/` | 6,196,662 B (5.91 MiB) | 1,179,086 B (1.12 MiB) | 782 files; within 8 MiB / 2 MiB budget |
+| `catalog.json` | 840,863 B | 104,609 B | matches the backend catalog reference |
+| `presets/late/index.json` | 78,477 B | 6,968 B | 389 categories |
+| `presets/late-adept/index.json` | 78,476 B | 6,971 B | 389 categories |
+| Category bundle | 2–47 KB | 904 B gzip for `spell-fire`; 6,099 B worst case | 778 bundles; 0 exceed the 15 KiB gzip fail line |
+| Manifest | 176,978 B | 45,690 B | catalogue of per-file bytes + sha256 |
+
+Per context: 389 categories, 2,087 talent rows, 1,131 rows carry
+`masteryVariants` (2,302 variant rows). The catalog mastery distribution is 108
+single-mastery, 273 two, 8 three, and 1 four. Initial search load is manifest +
+catalog + one index = 1,096,318 B raw / 157,267 B gzip (153.6 KiB); an expanded
+`spell/fire` bundle is 4,843 B / 904 B gzip and the worst category stays under
+6.1 KB gzip. This exceeds the plan's 125 KiB initial-load target by ~32 KiB,
+mostly the per-file sha256 manifest (45,690 B gzip); accepted for Wave 6A with a
+follow-up to slim the manifest (or drop category hashes from the entry point) in
+a later wave. The 8 MiB raw / 2 MiB gzip total budget still passes. Data files carry `?v=<dataVersion>`; `manifest.json` is `no-cache`.
+
+`frontend/dist` without dolls is 26 MiB / 2,676 files, within the 30 MiB Pages
+target. The JavaScript bundle is unchanged by the data payload.
 
 ## Build-time image sync
 
-`npm run build` runs `scripts/sync-images.py --player-only` through the
-`prebuild` hook before `tsc` and `vite`. Measured 2026-12-01 on a warm local
-tree:
+`npm run build` now runs `scripts/check-no-doll-images.py` through the
+`prebuild` hook. It fails with a clear message if
+`frontend/public/images/gfx-*` exists, so a stale local doll tree cannot leak
+into `dist`. Doll layers are generated for the backend instead:
 
-- 20,505 player-layer files / 167.8 MiB copied from the five ToME sources
-  (`gfx-tome`, `gfx-ashes`, `gfx-cults`, `gfx-orcs`, `gfx-possessors`) into
-  `frontend/public/images/gfx-*/`. These trees are gitignored.
+- `npm run sync:player-images` runs `scripts/sync-images.py --player-only
+  --dest backend/.runtime/images` and copies 20,505 files / 167.8 MiB from the
+  five ToME sources (`gfx-tome`, `gfx-ashes`, `gfx-cults`, `gfx-orcs`,
+  `gfx-possessors`). The destination is gitignored.
 - 1,890 static files / 11.5 MiB are committed under
   `frontend/public/images/talents` and `frontend/public/images/class-icons`.
-  `prebuild` does not rewrite them; refresh with `npm run sync:talent-icons`.
-  1,814 are talent icon PNGs (the catalog carries 1,845 talent image names;
-  not every one ships an icon file).
-- Whole `npm run build` (doll sync + `tsc --noEmit` + vite) completed in
-  ~5.9 s with the full tree; the vite build itself is 0.94 s.
-- Without a ToME tree the `--if-available` flag makes `prebuild` print a skip
-  note and the build continues. The committed talent and class icons still
-  work; only doll layers are missing. `npm run sync:images -- --check` stays
-  strict in that case, so CI can gate an out-of-date tree separately.
+  Refresh them with `npm run sync:talent-icons`.
+- `npm run build` without a ToME tree completes normally; only the guard and
+  the committed assets are used. `docs/deployment.md` documents the backend
+  `DOLL_IMAGES_DIR` and Pages variables.
 
 ## Icon audit
 
@@ -113,11 +160,17 @@ npm run test:e2e           # Playwright desktop + 360x640 mobile
 npm run build              # typecheck + production bundle
 ```
 
-The Playwright suite mocks builder responses, so it does not need the Python
-worker. It runs 23 tests per project (46 total across desktop and 360x640) and
-covers preset browsing, Adept switching, talent click-through, preset-switch
-refresh of the open detail, cached-category use during a backend outage, options
-feedback, the mobile layout, the combined race/class pickers, the header preset
-menu, character-subtab persistence, one-step vault URL import, vault-import
-error handling, and the replace-character prompt. The Vitest suite holds 327
-tests in 43 files.
+The Playwright suite mocks builder responses and static data, so it does not
+need the Python worker. It runs 41 tests per project (82 total across desktop
+and 360x640), including the ten Wave 6A static/offline flows and eight Wave 6B
+flows: Import landing; import row load versus “Go to vault”; preset selection
+replace confirmation; loaded-character Adept `T_ADEPT`; keyboard-opened
+category overflow; initial talent description; and stable result/detail icons
+with a present and a missing image. It also covers preset browsing, Adept
+switching, talent click-through, preset-switch refresh of the open detail,
+cached-category use during a backend outage, options feedback, the mobile
+layout, the combined race/class pickers, the header preset menu,
+character-subtab persistence, one-step vault URL import, vault-import error
+handling, and the replace-character prompt. The Vitest suite holds 410 tests in
+49 files. A no-ToME `TOME_ROOT=/nonexistent npm run build` produces a 26 MiB
+`dist` (2,676 files) with `builder-data/` and icons and no `gfx-*` tree.

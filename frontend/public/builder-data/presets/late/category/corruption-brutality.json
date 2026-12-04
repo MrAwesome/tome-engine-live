@@ -1,0 +1,125 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Devastating two-handed physical attacks fueled by demonic power.",
+    "generic": false,
+    "id": "corruption/brutality",
+    "name": "brutality",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_DRAINING_ASSAULT",
+      "T_FIERY_GRASP",
+      "T_RECKLESS_STRIKE",
+      "T_SHARE_THE_PAIN"
+    ],
+    "type": "corruption"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Hits the target twice, doing 139% weapon damage each hit. You gain life equal to 24% of the damage dealt, and you gain 25 vim for each attack that hits.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_DRAINING_ASSAULT",
+      "image": "draining_assault.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Hits the target twice, doing 130% weapon damage each hit. You gain life equal to 21% of the damage dealt, and you gain 21 vim for each attack that hits.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Hits the target twice, doing 139% weapon damage each hit. You gain life equal to 24% of the damage dealt, and you gain 25 vim for each attack that hits.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Draining Assault",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Send out a claw of fire, striking in a line doing 21.47 damage leading to a target. The target is caught in the claw's grasp, taking 149% weapon damage as fire damage and becoming unable to move for 5 turns, while also taking 21.47 damage per turn.</p><p>Starting from talent level 4, it will also silence.</p><p>The beam damage and damage over time will increase with your Spellpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_FIERY_GRASP",
+      "image": "fiery_grasp.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Send out a claw of fire, striking in a line doing 18.98 damage leading to a target. The target is caught in the claw's grasp, taking 139% weapon damage as fire damage and becoming unable to move for 4 turns, while also taking 18.98 damage per turn.</p><p>Starting from talent level 4, it will also silence.</p><p>The beam damage and damage over time will increase with your Spellpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Send out a claw of fire, striking in a line doing 21.47 damage leading to a target. The target is caught in the claw's grasp, taking 149% weapon damage as fire damage and becoming unable to move for 5 turns, while also taking 21.47 damage per turn.</p><p>Starting from talent level 4, it will also silence.</p><p>The beam damage and damage over time will increase with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Fiery Grasp",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Hits the target doing 328% weapon damage. This attack cannot miss, and ignores all armor and resistances on the target. However, you take damage equal to 25% of the damage dealt, or 30% of your current HP, whichever is lower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_RECKLESS_STRIKE",
+      "image": "reckless_strike.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Hits the target doing 300% weapon damage. This attack cannot miss, and ignores all armor and resistances on the target. However, you take damage equal to 25% of the damage dealt, or 30% of your current HP, whichever is lower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Hits the target doing 328% weapon damage. This attack cannot miss, and ignores all armor and resistances on the target. However, you take damage equal to 25% of the damage dealt, or 30% of your current HP, whichever is lower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Reckless Strike",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You revel in the heat of battle. Whenever an enemy damages you within melee range, you have a 47% chance to counter with an attack for 79% weapon damage.</p><p>You get once chance to deal this damage to a particular target each turn.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_SHARE_THE_PAIN",
+      "image": "share_the_pain.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You revel in the heat of battle. Whenever an enemy damages you within melee range, you have a 40% chance to counter with an attack for 75% weapon damage.</p><p>You get once chance to deal this damage to a particular target each turn.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You revel in the heat of battle. Whenever an enemy damages you within melee range, you have a 47% chance to counter with an attack for 79% weapon damage.</p><p>You get once chance to deal this damage to a particular target each turn.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Share the Pain",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0
+    ],
+    "description": "The various racial bonuses a character can have.",
+    "generic": true,
+    "id": "race/yeti",
+    "name": "yeti",
+    "sourceKinds": [
+      "race"
+    ],
+    "talentIds": [
+      "T_ALGID_RAGE",
+      "T_THICK_FUR",
+      "T_RESILIENT_BODY",
+      "T_MINDWAVE"
+    ],
+    "type": "race"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Your yeti is attuned to the cold climates.</p><p>For 5 turns all damage you deal has 50% chance to encase the target in an iceblock for 3 turns.</p><p>While Algid Rage is up you easily pierce through iceblocks, reducing the damage they absorb by 50%.</p><p>The bonus will increase with your Willpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_ALGID_RAGE",
+      "image": "algid_rage.png",
+      "mastery": 1.0,
+      "name": "Algid Rage",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Your yeti's fur acts like a shield, providing 34% cold resistance, 21% physical resistance and 30 magical save.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_THICK_FUR",
+      "image": "thick_fur.png",
+      "mastery": 1.0,
+      "name": "Thick Fur",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Your yeti's body is very resilient to detrimental effects.</p><p>Each time you are hit by a physical, magical, or mental detrimental effect your body reacts with a burst of healing.</p><p>This effect heals for 80 and can only occur up to 3 times per turn.</p><p>It increases with your Constitution stat.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_RESILIENT_BODY",
+      "image": "resilient_body.png",
+      "mastery": 1.0,
+      "name": "Resilient Body",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You willingly fry a few parts of your yeti's brain to trigger a huge psionic blast in cone of radius 5.</p><p>Any foes caught in the blast will suffer 300.00 mind damage and be confused (35% power) for 5 turns.</p><p>The damage will increase with your Constitution and the apply power will be the highest of your mind, spell, or physical power.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_MINDWAVE",
+      "image": "mindwave.png",
+      "mastery": 1.0,
+      "name": "Mindwave",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

@@ -1,0 +1,483 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0
+    ],
+    "description": "Talents of the various entities of the world.",
+    "generic": false,
+    "id": "spell/other",
+    "name": "other",
+    "sourceKinds": [],
+    "talentIds": [
+      "T_AMBUSCADE",
+      "T_ARCANE_AMPLIFICATION_DRONE_EFFECT",
+      "T_BLIGHT_BOLT",
+      "T_BLUR_SIGHT",
+      "T_COLD_FLAMES",
+      "T_CORROSIVE_VAPOUR",
+      "T_CRUMBLE",
+      "T_DWARVEN_HALF_EARTHEN_MISSILES",
+      "T_ELEMENTAL_BOLT",
+      "T_FLAME_BOLT",
+      "T_FROST_GRAB",
+      "T_GHOST_WALK_RETURN",
+      "T_ICE_BOLT",
+      "T_ICE_STORM",
+      "T_INFERNAL_BREATH",
+      "T_MANAFLOW",
+      "T_MARTYRDOM",
+      "T_MIND_DISRUPTION",
+      "T_QUICKEN_SPELLS",
+      "T_REGENERATION",
+      "T_RESTORATION",
+      "T_SHADOW_AMBUSH",
+      "T_SHADOW_BLINDSIDE",
+      "T_SHADOW_COLD",
+      "T_SHADOW_DARKNESS",
+      "T_SHADOW_FADE",
+      "T_SHADOW_FLAMES",
+      "T_SHADOW_LEASH",
+      "T_SHADOW_LIGHTNING",
+      "T_SHADOW_PHASE_DOOR",
+      "T_SHADOW_REFORM",
+      "T_STRIKE",
+      "T_THAUMATURGIST_UNLOCK_CHECKER",
+      "T_TWISTED_EVOLUTION",
+      "T_VOID_BLAST",
+      "T_VOLCANO",
+      "T_WATER_BOLT",
+      "T_WATER_JET",
+      "T_CIRCLE_OF_BLAZING_LIGHT",
+      "T_FROST_HANDS",
+      "T_METEOR_RAIN"
+    ],
+    "type": "spell"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>You take full control of your own shadow for 8 turns.</p><p>Your shadow possesses your talents and stats, has 58% life and deals 75% damage, -30% all resistances, -100% light resistance and +100% darkness resistance.</p><p>Your shadow is permanently stealthed (100 power), and all melee damage it deals is converted to darkness damage.</p><p>The shadow cannot teleport.</p><p>If you release control early or if it leaves your sight for too long, your shadow will dissipate.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_AMBUSCADE",
+      "image": "ambuscade.png",
+      "mastery": 1.0,
+      "name": "Ambuscade",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Spell damage done to it ripples in radius 4 doing 130% arcane damage.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_ARCANE_AMPLIFICATION_DRONE_EFFECT",
+      "image": "arcane_amplification_drone.png",
+      "mastery": 1.0,
+      "name": "Arcane Amplification Drone Effect",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Projects a bolt of pure blight, doing 115.53 blight damage.</p><p>This spell has an improved critical strike chance of +25.00%.</p><p>The damage will increase with your Spellpower.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_BLIGHT_BOLT",
+      "image": "blight_bolt.png",
+      "mastery": 1.0,
+      "name": "Blight Bolt",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>The caster's image blurs, granting a 28 bonus to Defense.</p><p>The bonus will increase with your Spellpower.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_BLUR_SIGHT",
+      "image": "blur_sight.png",
+      "mastery": 1.0,
+      "name": "Blur Sight",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Cold Flames slowly spread from 10 spots in a radius of 3 around the targeted location. The flames deal 60.35 cold damage, and have a chance of freezing.</p><p>Damage improves with your Spellpower.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_COLD_FLAMES",
+      "image": "cold_flames.png",
+      "mastery": 1.0,
+      "name": "Cold Flames",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Corrosive fumes rise from the ground doing 31.28 acid damage in a radius of 3 each turn for 7 turns.</p><p>The damage will increase with your Spellpower.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_CORROSIVE_VAPOUR",
+      "image": "corrosive_vapour.png",
+      "mastery": 1.0,
+      "name": "Corrosive Vapour",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Fire a blast of darkness at an enemy dealing 236.34 damage and destroying any walls in radius 3 around them.</p><p>The damage will increase with your Spellpower.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_CRUMBLE",
+      "image": "crumble.png",
+      "mastery": 1.0,
+      "name": "Crumble",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Conjures 3 missile-shaped rocks that you target individually at any target or targets in range.  Each missile deals 73.71 physical damage, and an additional 12.29 bleeding damage every turn for 5 turns.</p><p>At talent level 5, you can conjure one additional missile.</p><p>The damage will increase with your Spellpower.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_DWARVEN_HALF_EARTHEN_MISSILES",
+      "image": "dwarven_half_earthen_missiles.png",
+      "mastery": 1.0,
+      "name": "Earthen Missiles",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Fire a slow bolt of a random element for 449 damage. Damage increases with the magic stat.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_ELEMENTAL_BOLT",
+      "image": "elemental_bolt.png",
+      "mastery": 1.0,
+      "name": "Elemental Bolt",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Conjures up a bolt of fire, setting the target ablaze and doing 115.53 fire damage over 3 turns.</p><p>The damage will increase with your Spellpower.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_FLAME_BOLT",
+      "image": "flame_bolt.png",
+      "mastery": 1.0,
+      "name": "Flame Bolt",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Grab a target and pull it next to you, covering it with frost while reducing its movement speed by 50% for 8 turns.</p><p>The ice will also deal 92.02 cold damage.</p><p>The damage and chance to slow will increase with your Spellpower.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_FROST_GRAB",
+      "image": "frost_grab.png",
+      "mastery": 1.0,
+      "name": "Frost Grab",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Return to the location you used Ghost Walk from.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_GHOST_WALK_RETURN",
+      "image": "ghost_walk_return.png",
+      "mastery": 1.0,
+      "name": "Ghost Walk - Return",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Hurl ice shard at the target dealing 88.95 ice damage.</p><p>The damage will increase with your Spellpower.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_ICE_BOLT",
+      "image": "ice_bolt.png",
+      "mastery": 1.0,
+      "name": "Ice Bolt",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>A furious ice storm rages around the caster, doing 58.12 cold damage in a radius of 3 each turn for 12 turns.</p><p>It has a 25% chance to freeze damaged targets.</p><p>If the target is wet the damage increases by 30% and the freeze chance increases to 50%.</p><p>The damage and duration will increase with your Spellpower.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_ICE_STORM",
+      "image": "ice_storm.png",
+      "mastery": 1.0,
+      "name": "Ice Storm",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Exhale a wave of dark fire with radius 8. Any non demon caught in the area will take 207.75 fire damage, and flames will be left dealing a further 48.54 each turn. Demons will be healed for the same amount.</p><p>The damage will increase with your Strength Stat.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_INFERNAL_BREATH",
+      "image": "flame_of_urh_rok.png",
+      "mastery": 1.0,
+      "name": "Infernal Breath",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Engulf yourself in a surge of mana, quickly restoring 17 mana every turn for 10 turns.</p><p>The mana restored will increase with your Spellpower.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_MANAFLOW",
+      "image": "manaflow.png",
+      "mastery": 1.0,
+      "name": "Manaflow",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Designate a target as a martyr for 10 turns. When the martyr deals damage, it also damages itself for 39% of the damage dealt.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_MARTYRDOM",
+      "image": "martyrdom.png",
+      "mastery": 1.0,
+      "name": "Martyrdom",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Try to confuse the target's mind for 7 (power 42%) turns.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_MIND_DISRUPTION",
+      "image": "mind_disruption.png",
+      "mastery": 1.0,
+      "name": "Mind Disruption",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Reduces the cooldown of all spells by 30%.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_QUICKEN_SPELLS",
+      "image": "quicken_spells.png",
+      "mastery": 1.0,
+      "name": "Quicken Spells",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Call upon the forces of nature to regenerate your body for 20 life every turn for 10 turns.</p><p>The life healed increases with Spellpower.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_REGENERATION",
+      "image": "regeneration.png",
+      "mastery": 1.0,
+      "name": "Regeneration",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Call upon the forces of nature to cure your body of 5 poisons and diseases.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_RESTORATION",
+      "image": "restoration.png",
+      "mastery": 1.0,
+      "name": "Restoration",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You reach out with shadowy vines toward your target, pulling it to you and silencing it for 6 turns and dazing it for 2 turns.</p><p>The chance to hit improves with your Accuracy.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_SHADOW_AMBUSH",
+      "image": "shadow_ambush.png",
+      "mastery": 1.0,
+      "name": "Shadow Ambush",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>With blinding speed you suddenly appear next to a target up to 10 spaces away and attack for 190% damage.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_SHADOW_BLINDSIDE",
+      "image": "shadow_blindside.png",
+      "mastery": 1.0,
+      "name": "Blindside",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Bathes the target in frost doing 147.43 damage</p><p>The damage will increase with Spellpower</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_SHADOW_COLD",
+      "image": "shadow_cold.png",
+      "mastery": 1.0,
+      "name": "Shadow Cold Touch",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Blast the target with darkness doing 101.74 damage</p><p>The damage will increase with Spellpower</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_SHADOW_DARKNESS",
+      "image": "shadow_darkness.png",
+      "mastery": 1.0,
+      "name": "Shadow Invoke Darkness",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You fade from sight, making you invulnerable until the beginning of your next turn.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_SHADOW_FADE",
+      "image": "shadow_fade.png",
+      "mastery": 1.0,
+      "name": "Fade",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Bathes the target in flames doing 101.74 damage</p><p>The damage will increase with the Magic stat</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_SHADOW_FLAMES",
+      "image": "shadow_flames.png",
+      "mastery": 1.0,
+      "name": "Shadow Flames",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>For an instant, your weapons turn into a shadow leash that tries to grab the target's weapon, disarming it for 6 turns.</p><p>The chance to hit improves with your Accuracy.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_SHADOW_LEASH",
+      "image": "shadow_leash.png",
+      "mastery": 1.0,
+      "name": "Shadow Leash",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Strikes the target with a spark of lightning doing 49.14 to 147.43 damage (98.28 average).</p><p>The damage will increase with the Magic stat</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_SHADOW_LIGHTNING",
+      "image": "shadow_lightning.png",
+      "mastery": 1.0,
+      "name": "Shadow Lightning",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Teleports you within a small range.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_SHADOW_PHASE_DOOR",
+      "image": "shadow_phase_door.png",
+      "mastery": 1.0,
+      "name": "Phase Door",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>When a shadow is hit and killed, there is a 50% chance it will reform unhurt.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_SHADOW_REFORM",
+      "image": "shadow_reform.png",
+      "mastery": 1.0,
+      "name": "Reform",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Conjures up a fist of stone, doing 157.83 physical damage and knocking the target back 3 grids.</p><p>The damage will increase with your Spellpower.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_STRIKE",
+      "image": "strike.png",
+      "mastery": 1.0,
+      "name": "Strike",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_THAUMATURGIST_UNLOCK_CHECKER",
+      "mastery": 1.0,
+      "name": "T_THAUMATURGIST_UNLOCK_CHECKER",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_THAUMATURGIST_UNLOCK_CHECKER"
+      ]
+    },
+    {
+      "description": "<p>Evolve 5 allies within radius 10 in random ways for 5 turns.</p><p><span style=\"color: #da70d6\"><span class=\"tstr-color-ORCHID\">Speed:</span></span> Increases global speed by 25%.</p><p><span style=\"color: #da70d6\"><span class=\"tstr-color-ORCHID\">Form:</span></span> Increases all stats by 14.</p><p><span style=\"color: #da70d6\"><span class=\"tstr-color-ORCHID\">Power:</span></span> Increases all damage by 11%.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_TWISTED_EVOLUTION",
+      "image": "twisted_evolution.png",
+      "mastery": 1.0,
+      "name": "Twisted Evolution",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Fires a blast of void energies that slowly travel to their target, dealing 173.02 arcane damage on impact.</p><p>The damage will increase with your Spellpower.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_VOID_BLAST",
+      "image": "void_blast.png",
+      "mastery": 1.0,
+      "name": "Void Blast",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Summons a small raging volcano for 9 turns. Every turn, it will fire a molten boulder towards up to 5 of your foes, dealing 27.60 fire and 27.60 physical damage.</p><p>The damage will scale with your Spellpower.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_VOLCANO",
+      "image": "volcano.png",
+      "mastery": 1.0,
+      "name": "Volcano",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Condenses ambient water on a target, inflicting 78.2 cold damage.</p><p>The damage will increase with your Spellpower.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_WATER_BOLT",
+      "image": "water_bolt.png",
+      "mastery": 1.0,
+      "name": "Water Bolt",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Condenses ambient water on a target, inflicting 65.0 cold damage and stunning it for 4 turns.</p><p>The damage will increase with your Spellpower</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_WATER_JET",
+      "image": "water_jet.png",
+      "mastery": 1.0,
+      "name": "Water Jet",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Creates a circle of radius 4 at your feet; the circle lights up affected tiles, increases your positive energy by 3 each turn and deals 8.79 light damage and 8.79 fire damage per turn to everyone else within its radius.  The circle lasts 8 turns.</p><p>The damage will increase with your Spellpower.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_CIRCLE_OF_BLAZING_LIGHT",
+      "image": "circle_of_blazing_light.png",
+      "mastery": 1.0,
+      "name": "Circle of Blazing Light",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Engulfs your hands (and weapons) in a sheath of frost, dealing 11.96 cold damage per melee attack and increasing all cold damage by 8%.</p><p>The effects will increase with your Spellpower.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_FROST_HANDS",
+      "image": "shock_hands.png",
+      "mastery": 1.0,
+      "name": "Frost Hands",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Use arcane forces to summon 4 meteors that fall to the ground within range 2 of the target.</p><p>Each meteor smashes everything within radius 2, dealing 90.26 fire and 90.26 physical damage to creatures other than yourself, while liquefying some of the terrain into lava for 8 turns.</p><p>The damage increases with your Spellpower.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_METEOR_RAIN",
+      "image": "meteor_rain.png",
+      "mastery": 1.0,
+      "name": "Meteor Rain",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

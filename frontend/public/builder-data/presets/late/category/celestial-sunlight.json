@@ -1,0 +1,125 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Summon the power of the Sun to burn your foes.",
+    "generic": false,
+    "id": "celestial/sunlight",
+    "name": "sunlight",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_SEARING_LIGHT",
+      "T_SUN_FLARE",
+      "T_FIREBEAM",
+      "T_SUNBURST"
+    ],
+    "type": "celestial"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Calls the power of the Sun into a searing lance, doing 136 damage to the target and leaving a radius 1 area of searing light on the ground for 4 turns that does 68 light damage to all foes within it.</p><p>The damage dealt will increase with your Spellpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_SEARING_LIGHT",
+      "image": "searing_light.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Calls the power of the Sun into a searing lance, doing 120 damage to the target and leaving a radius 1 area of searing light on the ground for 4 turns that does 60 light damage to all foes within it.</p><p>The damage dealt will increase with your Spellpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Calls the power of the Sun into a searing lance, doing 136 damage to the target and leaving a radius 1 area of searing light on the ground for 4 turns that does 68 light damage to all foes within it.</p><p>The damage dealt will increase with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Searing Light",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Invokes the Sun to cause a flare within radius 5, blinding your foes for 4 turns and lighting up the area.</p><p>All enemies effected will take 197.59 light damage.</p><p>At talent level 3 you gain 38% light, darkness, and fire resistance for 4 turns.</p><p>The damage done and resistances will increase with your Spellpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_SUN_FLARE",
+      "image": "sun_flare.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Invokes the Sun to cause a flare within radius 4, blinding your foes for 4 turns and lighting up the area.</p><p>All enemies effected will take 174.63 light damage.</p><p>At talent level 3 you gain 33% light, darkness, and fire resistance for 4 turns.</p><p>The damage done and resistances will increase with your Spellpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Invokes the Sun to cause a flare within radius 5, blinding your foes for 4 turns and lighting up the area.</p><p>All enemies effected will take 197.59 light damage.</p><p>At talent level 3 you gain 38% light, darkness, and fire resistance for 4 turns.</p><p>The damage done and resistances will increase with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Sun Flare",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Call forth the Sun to summon a fiery beam that pierces to the farthest enemy dealing 44 fire damage to all enemies hit.</p><p>This spell will automatically cast again at the start of your next two turns.</p><p>You will gain 5.50 positive energy each time firebeam or an instant damage proc caused by firebeam deals damage.</p><p>The damage done will increase with your Spellpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_FIREBEAM",
+      "image": "firebeam.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Call forth the Sun to summon a fiery beam that pierces to the farthest enemy dealing 40 fire damage to all enemies hit.</p><p>This spell will automatically cast again at the start of your next two turns.</p><p>You will gain 4.94 positive energy each time firebeam or an instant damage proc caused by firebeam deals damage.</p><p>The damage done will increase with your Spellpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Call forth the Sun to summon a fiery beam that pierces to the farthest enemy dealing 44 fire damage to all enemies hit.</p><p>This spell will automatically cast again at the start of your next two turns.</p><p>You will gain 5.50 positive energy each time firebeam or an instant damage proc caused by firebeam deals damage.</p><p>The damage done will increase with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Firebeam",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Release a burst of sunlight beams at 6 random foes in radius 10, dealing 197 damage to all foes hit and increasing your bonus light damage by 70% of your bonus darkness damage for 4 turns.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_SUNBURST",
+      "image": "sunburst.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Release a burst of sunlight beams at 5 random foes in radius 10, dealing 174 damage to all foes hit and increasing your bonus light damage by 64% of your bonus darkness damage for 4 turns.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Release a burst of sunlight beams at 6 random foes in radius 10, dealing 197 damage to all foes hit and increasing your bonus light damage by 70% of your bonus darkness damage for 4 turns.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Sunburst",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

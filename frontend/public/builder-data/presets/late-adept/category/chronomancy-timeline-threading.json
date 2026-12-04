@@ -1,0 +1,126 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Examine and alter the timelines that make up the spacetime continuum.",
+    "generic": false,
+    "id": "chronomancy/timeline-threading",
+    "min_lev": 10,
+    "name": "Timeline Threading",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_RETHREAD",
+      "T_TEMPORAL_FUGUE",
+      "T_BRAID_LIFELINES",
+      "T_CEASE_TO_EXIST"
+    ],
+    "type": "chronomancy"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Rethread the timeline, dealing 218.57 temporal damage to the target before moving on to a second target.</p><p>Rethread can hit up to 3 targets up to 10 grids apart, and will never hit the same one twice; nor will it hit the caster.</p><p>The damage will increase with your Spellpower.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_RETHREAD",
+      "image": "rethread.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Rethread the timeline, dealing 192.90 temporal damage to the target before moving on to a second target.</p><p>Rethread can hit up to 3 targets up to 10 grids apart, and will never hit the same one twice; nor will it hit the caster.</p><p>The damage will increase with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Rethread the timeline, dealing 218.57 temporal damage to the target before moving on to a second target.</p><p>Rethread can hit up to 3 targets up to 10 grids apart, and will never hit the same one twice; nor will it hit the caster.</p><p>The damage will increase with your Spellpower.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Rethread",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>For the next 10 turns two alternate versions of you enter your timeline.  While the effect is active all damage done by you or your copies is reduced by two thirds and all damage received is split between the three of you.</p><p>Temporal Fugue does not normally cooldown while active.  You may take direct control of your clones, give them orders, and set their talent usage.</p><p>Damage you deal to Fugue Clones or that they deal to you or each other is reduced to zero.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_TEMPORAL_FUGUE",
+      "image": "temporal_fugue.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>For the next 9 turns two alternate versions of you enter your timeline.  While the effect is active all damage done by you or your copies is reduced by two thirds and all damage received is split between the three of you.</p><p>Temporal Fugue does not normally cooldown while active.  You may take direct control of your clones, give them orders, and set their talent usage.</p><p>Damage you deal to Fugue Clones or that they deal to you or each other is reduced to zero.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>For the next 10 turns two alternate versions of you enter your timeline.  While the effect is active all damage done by you or your copies is reduced by two thirds and all damage received is split between the three of you.</p><p>Temporal Fugue does not normally cooldown while active.  You may take direct control of your clones, give them orders, and set their talent usage.</p><p>Damage you deal to Fugue Clones or that they deal to you or each other is reduced to zero.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Temporal Fugue",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Your Rethread now braids the lifelines of all targets it hits for 9 turns.  Braided targets take 36% of all damage dealt to other braided targets.</p><p>The amount of damage shared will scale with your Spellpower.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_BRAID_LIFELINES",
+      "image": "braid_lifelines.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Your Rethread now braids the lifelines of all targets it hits for 8 turns.  Braided targets take 32% of all damage dealt to other braided targets.</p><p>The amount of damage shared will scale with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Your Rethread now braids the lifelines of all targets it hits for 9 turns.  Braided targets take 36% of all damage dealt to other braided targets.</p><p>The amount of damage shared will scale with your Spellpower.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Braid Lifelines",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Over the next 11 turns, you attempt to remove the target from the timeline, lowering its resistance to physical and temporal damage by 66%.</p><p>If you manage to kill the target while the spell is in effect, you'll be returned to the point in time you cast this spell and the target will be slain.</p><p>This spell splits the timeline.  Attempting to use another spell that also splits the timeline while this effect is active will be unsuccessful.</p><p>The resistance penalty will scale with your Spellpower.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_CEASE_TO_EXIST",
+      "image": "cease_to_exist.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Over the next 10 turns, you attempt to remove the target from the timeline, lowering its resistance to physical and temporal damage by 57%.</p><p>If you manage to kill the target while the spell is in effect, you'll be returned to the point in time you cast this spell and the target will be slain.</p><p>This spell splits the timeline.  Attempting to use another spell that also splits the timeline while this effect is active will be unsuccessful.</p><p>The resistance penalty will scale with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Over the next 11 turns, you attempt to remove the target from the timeline, lowering its resistance to physical and temporal damage by 66%.</p><p>If you manage to kill the target while the spell is in effect, you'll be returned to the point in time you cast this spell and the target will be slain.</p><p>This spell splits the timeline.  Attempting to use another spell that also splits the timeline while this effect is active will be unsuccessful.</p><p>The resistance penalty will scale with your Spellpower.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Cease to Exist",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

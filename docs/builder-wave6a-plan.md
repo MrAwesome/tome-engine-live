@@ -1,6 +1,6 @@
 # Builder Wave 6A — Static frontend data and backend-hosted dolls
 
-Status: planned; ready for orchestration.
+Status: done 2026-12-03; all cards merged and QA green.
 Owner: `builder-orchestrator`.
 Scope: two coupled changes:
 
@@ -129,7 +129,9 @@ Rules:
   mastery. It is sorted by ascending mastery and includes every value from
   `category.commonMasteries`.
 - Each variant is rendered with the same `rawLevel` (5) and the context's Adept
-  flag; `effectiveLevel = rawLevel * mastery` to preserve current semantics.
+  flag. For non-Adept contexts `effectiveLevel = rawLevel * mastery`; Adept
+  contexts keep current renderer semantics (`(rawLevel + 1.5) * mastery`, because
+  the renderer adds `1.5 * mastery` when `effective_level` is omitted).
 - Generators, validators, and frontend types must accept the optional field.
   Existing consumers that only read the top-level fields keep working.
 

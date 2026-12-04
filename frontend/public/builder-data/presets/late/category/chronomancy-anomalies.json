@@ -1,0 +1,426 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0
+    ],
+    "description": "Spacetime anomalies that can randomly occur when paradox is to high.",
+    "generic": false,
+    "id": "chronomancy/anomalies",
+    "name": "anomalies",
+    "sourceKinds": [],
+    "talentIds": [
+      "T_ANOMALY_BLAZING_FIRE",
+      "T_ANOMALY_BLINK",
+      "T_ANOMALY_CALCIFY",
+      "T_ANOMALY_CALL",
+      "T_ANOMALY_DEUS_EX",
+      "T_ANOMALY_DIG",
+      "T_ANOMALY_DISPLACEMENT_SHIELD",
+      "T_ANOMALY_DUST_STORM",
+      "T_ANOMALY_ENTOMB",
+      "T_ANOMALY_ENTROPY",
+      "T_ANOMALY_EVIL_TWIN",
+      "T_ANOMALY_FLAWED_DESIGN",
+      "T_ANOMALY_GRAVITY_PULL",
+      "T_ANOMALY_GRAVITY_WELL",
+      "T_ANOMALY_HASTE",
+      "T_ANOMALY_INTERSECTING_THREADS",
+      "T_ANOMALY_INVIGORATE",
+      "T_ANOMALY_MASS_DIG",
+      "T_ANOMALY_METEOR",
+      "T_ANOMALY_PROBABILITY_TRAVEL",
+      "T_ANOMALY_QUAKE",
+      "T_ANOMALY_REARRANGE",
+      "T_ANOMALY_SLOW",
+      "T_ANOMALY_SPACETIME_TEAR",
+      "T_ANOMALY_SPHERE_OF_DESTRUCTION",
+      "T_ANOMALY_STOP",
+      "T_ANOMALY_SUMMON_TIME_ELEMENTAL",
+      "T_ANOMALY_SUMMON_TOWNSFOLK",
+      "T_ANOMALY_SWAP",
+      "T_ANOMALY_TELEPORT",
+      "T_ANOMALY_TEMPORAL_BUBBLE",
+      "T_ANOMALY_TEMPORAL_CLONE",
+      "T_ANOMALY_TEMPORAL_SHIELD",
+      "T_ANOMALY_TEMPORAL_STORM",
+      "T_ANOMALY_TORNADO",
+      "T_ANOMALY_WORMHOLE"
+    ],
+    "type": "chronomancy"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Summons three to six blazing fires.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_ANOMALY_BLAZING_FIRE",
+      "image": "anomaly_blazing_fire.png",
+      "mastery": 1.0,
+      "name": "Anomaly Blazing Fire",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Up to five targets in a radius of 3 are teleporting 7 tiles every turn.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_ANOMALY_BLINK",
+      "image": "anomaly_blink.png",
+      "mastery": 1.0,
+      "name": "Anomaly Blink",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Turns up to 5 targets in a radius 3 ball to stone for 7 turns.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_ANOMALY_CALCIFY",
+      "image": "anomaly_calcify.png",
+      "mastery": 1.0,
+      "name": "Anomaly Calcify",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Teleports between 3 and 6 targets to the caster.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_ANOMALY_CALL",
+      "image": "anomaly_call.png",
+      "mastery": 1.0,
+      "name": "Anomaly Call",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Substantially toughens and hastes one target for 7 turns.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_ANOMALY_DEUS_EX",
+      "image": "anomaly_deus_ex.png",
+      "mastery": 1.0,
+      "name": "Anomaly Deus Ex",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Digs out all terrain in a radius 3 ball.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_ANOMALY_DIG",
+      "image": "anomaly_dig.png",
+      "mastery": 1.0,
+      "name": "Anomaly Dig",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>50% chance that damage the caster takes will be warped to a set target.</p><p>Once the maximum damage (170) is absorbed, the time runs out, or the target dies, the shield will crumble.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_ANOMALY_DISPLACEMENT_SHIELD",
+      "image": "anomaly_displacement_shield.png",
+      "mastery": 1.0,
+      "name": "Anomaly Displacement Shield",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Summons three to six dust storms.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_ANOMALY_DUST_STORM",
+      "image": "anomaly_dust_storm.png",
+      "mastery": 1.0,
+      "name": "Anomaly Dust Storm",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Entombs a single target in a wall of stone.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_ANOMALY_ENTOMB",
+      "image": "anomaly_entomb.png",
+      "mastery": 1.0,
+      "name": "Anomaly Entomb",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Places between three and six talents of up to 5 targets in a radius 3 ball on cooldown for up to 7 turns.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_ANOMALY_ENTROPY",
+      "image": "anomaly_entropy.png",
+      "mastery": 1.0,
+      "name": "Anomaly Entropy",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Clones the caster.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_ANOMALY_EVIL_TWIN",
+      "image": "anomaly_evil_twin.png",
+      "mastery": 1.0,
+      "name": "Anomaly Evil Twin",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Reduces the resistances of up to five targets in a ball of radius 3 by 24%.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_ANOMALY_FLAWED_DESIGN",
+      "image": "anomaly_flawed_design.png",
+      "mastery": 1.0,
+      "name": "Anomaly Flawed Design",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Increases localized gravity, pulling in targets in a radius of 3.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_ANOMALY_GRAVITY_PULL",
+      "image": "anomaly_gravity_pull.png",
+      "mastery": 1.0,
+      "name": "Anomaly Gravity Pull",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Creates a gravity well in a radius 3 ball, pinning up to five targets.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_ANOMALY_GRAVITY_WELL",
+      "image": "anomaly_gravity_well.png",
+      "mastery": 1.0,
+      "name": "Anomaly Gravity Well",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Increases global speed of up to five targets in a radius 3 ball by 19%.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_ANOMALY_HASTE",
+      "image": "anomaly_haste.png",
+      "mastery": 1.0,
+      "name": "Anomaly Haste",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Clones all creatures in a radius of 10.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_ANOMALY_INTERSECTING_THREADS",
+      "image": "anomaly_intersecting_threads.png",
+      "mastery": 1.0,
+      "name": "Anomaly Intersecting Threads",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Invigorates up to five targets in a radius of 3.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_ANOMALY_INVIGORATE",
+      "image": "anomaly_invigorate.png",
+      "mastery": 1.0,
+      "name": "Anomaly Invigorate",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Digs out all terrain in between three and six radius 3 balls.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_ANOMALY_MASS_DIG",
+      "image": "anomaly_mass_dig.png",
+      "mastery": 1.0,
+      "name": "Anomaly Mass Dig",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Causes a meteor to fall from the sky.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_ANOMALY_METEOR",
+      "image": "anomaly_meteor.png",
+      "mastery": 1.0,
+      "name": "Anomaly Meteor",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Allows up to five targets in a radius of 14 to travel up to 7 tiles through walls.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_ANOMALY_PROBABILITY_TRAVEL",
+      "image": "anomaly_probability_travel.png",
+      "mastery": 1.0,
+      "name": "Anomaly Probability Travel",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Causes an earthquake in a radius of 3.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_ANOMALY_QUAKE",
+      "image": "anomaly_quake.png",
+      "mastery": 1.0,
+      "name": "Anomaly Quake",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Teleports up to five targets in a radius of 3 up to ten tiles away.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_ANOMALY_REARRANGE",
+      "image": "anomaly_rearrange.png",
+      "mastery": 1.0,
+      "name": "Anomaly Rearrange",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Slows up to five targets in a radius 3 ball by 19%.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_ANOMALY_SLOW",
+      "image": "anomaly_slow.png",
+      "mastery": 1.0,
+      "name": "Anomaly Slow",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Tears a hole in the fabric of spacetime.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_ANOMALY_SPACETIME_TEAR",
+      "image": "anomaly_spacetime_tear.png",
+      "mastery": 1.0,
+      "name": "Anomaly Spacetime Tear",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Summons a sphere of destruction.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_ANOMALY_SPHERE_OF_DESTRUCTION",
+      "image": "anomaly_sphere_of_destruction.png",
+      "mastery": 1.0,
+      "name": "Anomaly Sphere of Destruction",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Stuns up to five targets in a radius 3 ball.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_ANOMALY_STOP",
+      "image": "anomaly_stop.png",
+      "mastery": 1.0,
+      "name": "Anomaly Stop",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Time elementals have been attracted to the timeline.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_ANOMALY_SUMMON_TIME_ELEMENTAL",
+      "image": "anomaly_summon_time_elemental.png",
+      "mastery": 1.0,
+      "name": "Anomaly Summon Time Elemental",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Pulls innocent people into the fight.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_ANOMALY_SUMMON_TOWNSFOLK",
+      "image": "anomaly_summon_townsfolk.png",
+      "mastery": 1.0,
+      "name": "Anomaly Summon Townsfolk",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You swap locations with a random target.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_ANOMALY_SWAP",
+      "image": "anomaly_swap.png",
+      "mastery": 1.0,
+      "name": "Anomaly Swap",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Teleports up to five targets in a radius of 3 up to 30 tiles away.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_ANOMALY_TELEPORT",
+      "image": "anomaly_teleport.png",
+      "mastery": 1.0,
+      "name": "Anomaly Teleport",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Time Prisons up to five targets in a radius 3 ball.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_ANOMALY_TEMPORAL_BUBBLE",
+      "image": "anomaly_temporal_bubble.png",
+      "mastery": 1.0,
+      "name": "Anomaly Temporal Bubble",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Clones a random creature within range.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_ANOMALY_TEMPORAL_CLONE",
+      "image": "anomaly_temporal_clone.png",
+      "mastery": 1.0,
+      "name": "Anomaly Temporal Clone",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Time Shields up to five targets in a radius of 3.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_ANOMALY_TEMPORAL_SHIELD",
+      "image": "anomaly_temporal_shield.png",
+      "mastery": 1.0,
+      "name": "Anomaly Temporal Shield",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Creates a temporal storm for 2 to 4 turns that deals between 10.52 and 31.57 temporal damage each turn.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_ANOMALY_TEMPORAL_STORM",
+      "image": "anomaly_temporal_storm.png",
+      "mastery": 1.0,
+      "name": "Anomaly Temporal Storm",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Summons three to six tornados.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_ANOMALY_TORNADO",
+      "image": "anomaly_tornado.png",
+      "mastery": 1.0,
+      "name": "Anomaly Tornado",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Creates a wormhole nearby and a second wormhole up to ten tiles away.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_ANOMALY_WORMHOLE",
+      "image": "anomaly_wormhole.png",
+      "mastery": 1.0,
+      "name": "Anomaly Wormhole",
+      "points": 1,
+      "rawLevel": 5
+    }
+  ]
+}

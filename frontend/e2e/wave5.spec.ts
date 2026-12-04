@@ -66,8 +66,8 @@ function count(calls: ApiCall[], method: string, pathPrefix: string): number {
 }
 
 async function expectPresetBoot(calls: ApiCall[]): Promise<void> {
-  // Development React StrictMode performs the initial catalog fetch twice.
-  await expectRequests(calls, "GET", "/builder/catalog", 2);
+  // Wave 6A boots the catalog from static data; only Early/Mid hit the backend.
+  expect(count(calls, "GET", "/builder/catalog")).toBe(0);
   await expectRequests(calls, "GET", "/builder/presets/early/index.json", 1);
 }
 
@@ -216,8 +216,8 @@ test("Character subtab survives a reload", async ({ page }) => {
   await expect(page.getByRole("tabpanel", { name: "Saved" })).toBeVisible();
   await expect(page.getByRole("tabpanel", { name: "Create" })).toBeHidden();
 
-  // The reload boots the shell again: two catalog fetches per boot in dev.
-  await expectRequests(calls, "GET", "/builder/catalog", 4);
+  // The reload boots the shell again: static catalog, one Early index per boot.
+  expect(count(calls, "GET", "/builder/catalog")).toBe(0);
   await expectRequests(calls, "GET", "/builder/presets/early/index.json", 2);
   await expectRequests(calls, "POST", "/builder/snapshot", 0);
   expect(count(calls, "GET", "/images/")).toBe(0);
@@ -246,7 +246,7 @@ test("vault URL import lands on Create in one step with one vault request", asyn
   await expectPresetBoot(calls);
   await expectRequests(calls, "GET", "/vault", 1);
   await expectRequests(calls, "POST", "/builder/snapshot", 1);
-  await expectRequests(calls, "GET", "/images/", 5);
+  await expectRequests(calls, "GET", "/images/gfx-", 5);
   // The one-step import never issues a listing request.
   expect(calls.filter((call) => call.path.startsWith("/players/"))).toEqual([]);
 });
@@ -318,5 +318,5 @@ test("replacing an unsaved character prompts, and Cancel keeps it", async ({ pag
   await expectPresetBoot(calls);
   await expectRequests(calls, "GET", "/vault", 2);
   await expectRequests(calls, "POST", "/builder/snapshot", 2);
-  await expectRequests(calls, "GET", "/images/", 10);
+  await expectRequests(calls, "GET", "/images/gfx-", 10);
 });

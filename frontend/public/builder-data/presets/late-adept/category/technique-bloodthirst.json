@@ -1,0 +1,126 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Delight in the act of battle and the spilling of blood.",
+    "generic": false,
+    "id": "technique/bloodthirst",
+    "min_lev": 10,
+    "name": "bloodthirst",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_MORTAL_TERROR",
+      "T_BLOODBATH",
+      "T_BLOODY_BUTCHER",
+      "T_UNSTOPPABLE"
+    ],
+    "type": "technique"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Your mighty blows inspire utter terror on your foes. Any melee strike you do that deals more than 17% of the target's total life puts them in a mortal terror, dazing them for 5 turns.</p><p>Your critical strike chance also increase by 20%.</p><p>The daze chance increase with your Physical Power.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_MORTAL_TERROR",
+      "image": "mortal_terror.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Your mighty blows inspire utter terror on your foes. Any melee strike you do that deals more than 20% of the target's total life puts them in a mortal terror, dazing them for 5 turns.</p><p>Your critical strike chance also increase by 16%.</p><p>The daze chance increase with your Physical Power.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Your mighty blows inspire utter terror on your foes. Any melee strike you do that deals more than 17% of the target's total life puts them in a mortal terror, dazing them for 5 turns.</p><p>Your critical strike chance also increase by 20%.</p><p>The daze chance increase with your Physical Power.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Mortal Terror",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Delight in spilling the blood of your foes.  After scoring a critical hit, your maximum hit points will be increased by 15%, your life regeneration by 6.79 per turn, and your stamina regeneration by 1.36 per turn for 12 turns.</p><p>The life and stamina regeneration will stack up to five times, for a maximum of 33.95 and 6.79 each turn, respectively.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_BLOODBATH",
+      "image": "bloodbath.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Delight in spilling the blood of your foes.  After scoring a critical hit, your maximum hit points will be increased by 14%, your life regeneration by 5.84 per turn, and your stamina regeneration by 1.17 per turn for 11 turns.</p><p>The life and stamina regeneration will stack up to five times, for a maximum of 29.18 and 5.84 each turn, respectively.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Delight in spilling the blood of your foes.  After scoring a critical hit, your maximum hit points will be increased by 15%, your life regeneration by 6.79 per turn, and your stamina regeneration by 1.36 per turn for 12 turns.</p><p>The life and stamina regeneration will stack up to five times, for a maximum of 33.95 and 6.79 each turn, respectively.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Bloodbath",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You delight in the inflicting of wounds, providing 43 physical power.</p><p>In addition when you make a creature bleed its physical damage resistance is reduced by 56% (but never below 0%).</p><p>Physical power depends on your Strength stat.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_BLOODY_BUTCHER",
+      "image": "bloody_butcher.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You delight in the inflicting of wounds, providing 38 physical power.</p><p>In addition when you make a creature bleed its physical damage resistance is reduced by 47% (but never below 0%).</p><p>Physical power depends on your Strength stat.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You delight in the inflicting of wounds, providing 43 physical power.</p><p>In addition when you make a creature bleed its physical damage resistance is reduced by 56% (but never below 0%).</p><p>Physical power depends on your Strength stat.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Bloody Butcher",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You enter a battle frenzy for 7 turns. During that time, you can not use items, healing has no effect, and your health cannot drop below 1.</p><p>At the end of the frenzy, you regain 22% of your health per foe slain during the frenzy.</p><p>While Unstoppable is active, Berserker Rage critical bonus is disabled as you lose the thrill of the risk of death.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_UNSTOPPABLE",
+      "image": "unstoppable.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You enter a battle frenzy for 7 turns. During that time, you can not use items, healing has no effect, and your health cannot drop below 1.</p><p>At the end of the frenzy, you regain 20% of your health per foe slain during the frenzy.</p><p>While Unstoppable is active, Berserker Rage critical bonus is disabled as you lose the thrill of the risk of death.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You enter a battle frenzy for 7 turns. During that time, you can not use items, healing has no effect, and your health cannot drop below 1.</p><p>At the end of the frenzy, you regain 22% of your health per foe slain during the frenzy.</p><p>While Unstoppable is active, Berserker Rage critical bonus is disabled as you lose the thrill of the risk of death.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Unstoppable",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

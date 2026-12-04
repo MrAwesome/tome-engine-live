@@ -8,7 +8,14 @@
  * refetches immediately sees the new point totals.
  */
 
-import { useEffect, useId, useMemo, useState } from "react";
+import {
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+} from "react";
 
 import { postTalent } from "../../lib/api";
 import type {
@@ -65,6 +72,14 @@ interface CategoryActions {
   onAdd: (talent: TalentView) => void;
   onRemove: (talent: TalentView) => void;
   onSelect: (talent: TalentView) => void;
+}
+
+interface DescriptionState {
+  talentId: string | null;
+  description: string | null;
+  warnings: string[];
+  error: string | null;
+  loading: boolean;
 }
 
 function safeId(value: string): string {
@@ -132,50 +147,244 @@ function TalentIcon({
   );
 }
 
-function MasteryEditor({
+function enabledMenuItems(menu: HTMLElement | null): HTMLButtonElement[] {
+  if (!menu) return [];
+  return Array.from(
+    menu.querySelectorAll<HTMLButtonElement>(
+      '[role="menuitem"]:not(:disabled)',
+    ),
+  );
+}
+
+function CategoryMenu({
   category,
-  onExact,
+  actions,
 }: {
   category: CategoryView;
-  onExact: (categoryId: string, mastery: number) => void;
+  actions: CategoryActions;
 }) {
+  const [open, setOpen] = useState(false);
+  const [mode, setMode] = useState<"menu" | "exact">("menu");
+  const [exact, setExact] = useState(() => String(category.mastery));
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const menuId = useId();
   const inputId = useId();
-  const [value, setValue] = useState(() => String(category.mastery));
+  const next = nextMastery(category.mastery, category.defaultMastery);
 
   useEffect(() => {
-    setValue(String(category.mastery));
-  }, [category.mastery]);
+    if (open) setExact(String(category.mastery));
+  }, [open, category.mastery]);
+
+  useEffect(() => {
+    if (!open) return undefined;
+
+    if (mode === "exact") {
+      menuRef.current?.querySelector<HTMLInputElement>("input")?.focus();
+    } else {
+      enabledMenuItems(menuRef.current)[0]?.focus();
+    }
+
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as Node | null;
+      if (!target) return;
+      if (menuRef.current?.contains(target)) return;
+      if (triggerRef.current?.contains(target)) return;
+      setOpen(false);
+    };
+
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => document.removeEventListener("pointerdown", onPointerDown);
+  }, [open, mode]);
+
+  const toggle = () => {
+    if (open) {
+      setOpen(false);
+      return;
+    }
+    setMode("menu");
+    setOpen(true);
+  };
+
+  const close = (returnFocus: boolean) => {
+    setOpen(false);
+    if (returnFocus) triggerRef.current?.focus();
+  };
+
+  const onMenuKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      close(true);
+      return;
+    }
+    if (event.key === "Tab") {
+      event.preventDefault();
+      close(true);
+      return;
+    }
+
+    const items = enabledMenuItems(menuRef.current);
+    if (items.length === 0) return;
+
+    // Number inputs keep the arrow keys for stepping the value.
+    if (
+      event.target instanceof HTMLInputElement &&
+      (event.key === "ArrowDown" || event.key === "ArrowUp")
+    ) {
+      return;
+    }
+
+    const activeIndex = items.indexOf(
+      document.activeElement as HTMLButtonElement,
+    );
+
+    switch (event.key) {
+      case "ArrowDown": {
+        event.preventDefault();
+        const nextIndex =
+          activeIndex < 0 ? 0 : (activeIndex + 1) % items.length;
+        items[nextIndex]?.focus();
+        break;
+      }
+      case "ArrowUp": {
+        event.preventDefault();
+        const previousIndex =
+          activeIndex < 0
+            ? items.length - 1
+            : (activeIndex - 1 + items.length) % items.length;
+        items[previousIndex]?.focus();
+        break;
+      }
+      case "Home":
+        event.preventDefault();
+        items[0]?.focus();
+        break;
+      case "End":
+        event.preventDefault();
+        items[items.length - 1]?.focus();
+        break;
+      default:
+        break;
+    }
+  };
 
   return (
-    <details className="talents-mastery">
-      <summary>Exact mastery (non-canonical)</summary>
-      <form
-        className="talents-mastery__form"
-        onSubmit={(event) => {
-          event.preventDefault();
-          const parsed = Number(value);
-          if (Number.isFinite(parsed)) onExact(category.id, parsed);
+    <div className="talents-overflow">
+      <button
+        ref={triggerRef}
+        type="button"
+        className="talents-overflow__trigger"
+        aria-label={`More options for ${category.name}`}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-controls={open ? menuId : undefined}
+        data-testid={`talents-overflow-${category.id}`}
+        onClick={toggle}
+        onKeyDown={(event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            toggle();
+          }
         }}
       >
-        <label htmlFor={inputId}>Mastery</label>
-        <input
-          id={inputId}
-          type="number"
-          min={0}
-          max={5}
-          step={0.05}
-          value={value}
-          onChange={(event) => setValue(event.target.value)}
-        />
-        <button type="submit" className="talents-button">
-          Apply mastery
-        </button>
-      </form>
-      <p className="talents-mastery__note">
-        Values other than a single +0.2 purchase are advanced and may not match
-        the game&apos;s own category training.
-      </p>
-    </details>
+        <span aria-hidden="true">⋯</span>
+      </button>
+
+      {open ? (
+        <div
+          ref={menuRef}
+          id={menuId}
+          className="talents-overflow__menu"
+          onKeyDown={onMenuKeyDown}
+        >
+          {mode === "menu" ? (
+            <div
+              role="menu"
+              aria-label={`${category.name} options`}
+              className="talents-overflow__items"
+            >
+              {category.canTrainMastery ? (
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="talents-overflow__item"
+                  data-testid={`talents-mastery-${category.id}`}
+                  onClick={() => {
+                    actions.onTrain(category);
+                    close(true);
+                  }}
+                >
+                  Mastery +0.2
+                </button>
+              ) : next === null && category.known ? (
+                <p className="talents-overflow__hint">Mastery already increased</p>
+              ) : null}
+
+              <button
+                type="button"
+                role="menuitem"
+                className="talents-overflow__item"
+                data-testid={`talents-exact-${category.id}`}
+                onClick={() => setMode("exact")}
+              >
+                Set exact mastery
+              </button>
+
+              {category.canReset ? (
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="talents-overflow__item"
+                  data-testid={`talents-reset-${category.id}`}
+                  onClick={() => {
+                    actions.onReset(category);
+                    close(true);
+                  }}
+                >
+                  Reset category
+                </button>
+              ) : null}
+            </div>
+          ) : (
+            <form
+              className="talents-overflow__form"
+              onSubmit={(event) => {
+                event.preventDefault();
+                const parsed = Number(exact);
+                if (!Number.isFinite(parsed)) return;
+                actions.onExact(category.id, parsed);
+                close(true);
+              }}
+            >
+              <label htmlFor={inputId} className="talents-overflow__label">
+                Set exact mastery
+              </label>
+              <div className="talents-overflow__form-row">
+                <input
+                  id={inputId}
+                  type="number"
+                  min={0}
+                  max={5}
+                  step={0.05}
+                  value={exact}
+                  onChange={(event) => setExact(event.target.value)}
+                />
+                <button type="submit" className="talents-button">
+                  Apply
+                </button>
+                <button
+                  type="button"
+                  className="talents-overflow__back"
+                  onClick={() => setMode("menu")}
+                >
+                  Back
+                </button>
+              </div>
+            </form>
+          )}
+        </div>
+      ) : null}
+    </div>
   );
 }
 
@@ -192,7 +401,6 @@ function CategoryCard({
 }) {
   const talents = visibleTalents(category);
   const hiddenCount = category.talents.length - talents.length;
-  const next = nextMastery(category.mastery, category.defaultMastery);
   const optional = category.optional;
 
   return (
@@ -211,7 +419,7 @@ function CategoryCard({
             className="talents-category__mastery-value"
             aria-label={`Mastery ${category.mastery}`}
           >
-            {formatMastery(category.mastery)}
+            Mastery {formatMastery(category.mastery)}
           </span>
         </div>
         {category.description ? (
@@ -229,32 +437,7 @@ function CategoryCard({
       </header>
 
       <div className="talents-category__actions">
-        {category.canTrainMastery ? (
-          <button
-            type="button"
-            className="talents-button"
-            aria-label={`Train ${category.name} mastery by 0.2`}
-            data-testid={`talents-mastery-${category.id}`}
-            onClick={() => actions.onTrain(category)}
-          >
-            Mastery +0.2
-          </button>
-        ) : next === null && category.known ? (
-          <span className="talents-category__hint">
-            Mastery purchase used
-          </span>
-        ) : null}
-        {category.canReset ? (
-          <button
-            type="button"
-            className="talents-button"
-            aria-label={`Reset ${category.name} category`}
-            data-testid={`talents-reset-${category.id}`}
-            onClick={() => actions.onReset(category)}
-          >
-            Reset category
-          </button>
-        ) : null}
+        <CategoryMenu category={category} actions={actions} />
       </div>
 
       {talents.length === 0 ? (
@@ -341,7 +524,6 @@ function CategoryCard({
           {hiddenCount} hidden talent{hiddenCount === 1 ? "" : "s"} not shown.
         </p>
       ) : null}
-      <MasteryEditor category={category} onExact={actions.onExact} />
     </article>
   );
 }
@@ -445,10 +627,13 @@ export function TalentsTab({
     const first = Object.keys(snapshot.known.talents)[0];
     return first && board.talentById[first] ? first : null;
   });
-  const [description, setDescription] = useState<string | null>(null);
-  const [descriptionWarnings, setDescriptionWarnings] = useState<string[]>([]);
-  const [descriptionError, setDescriptionError] = useState<string | null>(null);
-  const [descriptionLoading, setDescriptionLoading] = useState(false);
+  const [descriptionState, setDescriptionState] = useState<DescriptionState>({
+    talentId: null,
+    description: null,
+    warnings: [],
+    error: null,
+    loading: false,
+  });
 
   const selectedTalent = selectedTalentId
     ? board.talentById[selectedTalentId]
@@ -458,15 +643,19 @@ export function TalentsTab({
     : undefined;
 
   useEffect(() => {
-    if (step !== "detail" || !selectedTalent) return undefined;
+    if (!selectedTalent) return undefined;
 
     let cancelled = false;
-    setDescriptionLoading(true);
-    setDescriptionError(null);
-    setDescription(null);
-    setDescriptionWarnings([]);
+    const talentId = selectedTalent.id;
+    setDescriptionState({
+      talentId,
+      description: null,
+      warnings: [],
+      error: null,
+      loading: true,
+    });
 
-    postTalent(selectedTalent.id, {
+    postTalent(talentId, {
       player: snapshot.context.player,
       derived: snapshot.context.derived,
       mastery: selectedCategory?.mastery,
@@ -475,25 +664,44 @@ export function TalentsTab({
     })
       .then((response) => {
         if (cancelled) return;
-        setDescription(response.description);
-        setDescriptionWarnings(response.warnings ?? []);
+        setDescriptionState({
+          talentId,
+          description: response.description,
+          warnings: response.warnings ?? [],
+          error: null,
+          loading: false,
+        });
       })
       .catch((error: unknown) => {
         if (cancelled) return;
-        setDescriptionError(
-          error instanceof Error
-            ? error.message
-            : "Could not load the description.",
-        );
-      })
-      .finally(() => {
-        if (!cancelled) setDescriptionLoading(false);
+        setDescriptionState({
+          talentId,
+          description: null,
+          warnings: [],
+          error:
+            error instanceof Error
+              ? error.message
+              : "Could not load the description.",
+          loading: false,
+        });
       });
 
     return () => {
       cancelled = true;
     };
-  }, [step, selectedTalent, selectedCategory?.mastery, snapshot.context]);
+  }, [selectedTalent, selectedCategory?.mastery, snapshot.context]);
+
+  const descriptionMatches =
+    selectedTalent !== undefined &&
+    descriptionState.talentId === selectedTalent.id;
+  const description = descriptionMatches ? descriptionState.description : null;
+  const descriptionWarnings = descriptionMatches
+    ? descriptionState.warnings
+    : [];
+  const descriptionError = descriptionMatches ? descriptionState.error : null;
+  const descriptionLoading = selectedTalent
+    ? !descriptionMatches || descriptionState.loading
+    : false;
 
   const selectTalent = (talentId: string) => {
     setSelectedTalentId(talentId);

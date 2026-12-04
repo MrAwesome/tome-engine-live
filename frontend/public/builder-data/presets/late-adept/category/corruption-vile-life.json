@@ -1,0 +1,77 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0
+    ],
+    "description": "Manipulate life for your vile needs.",
+    "generic": true,
+    "id": "corruption/vile-life",
+    "name": "vile life",
+    "sourceKinds": [
+      "class",
+      "optional-campaign"
+    ],
+    "talentIds": [
+      "T_BLOOD_SPLASH",
+      "T_ELEMENTAL_DISCORD",
+      "T_HEALING_INVERSION",
+      "T_VILE_TRANSPLANT"
+    ],
+    "type": "corruption"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Inflicting pain and death invigorates you.</p><p>Each time you deal a critical strike you gain 60 life (this effect can only happen once per turn).</p><p>Each time you kill a creature you gain 60 life (this effect can only happen once per turn).</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_BLOOD_SPLASH",
+      "image": "blood_splash.png",
+      "mastery": 1.0,
+      "name": "Blood Splash",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Use elemental damage dealt to you to trigger terrible effects on the source:</p><ul><li> Fire: burn for 322.14 fire damage over 5 turns</li><li> Cold: freeze for 3 turns with 406 iceblock power</li><li> Acid: blind for 6 turns</li><li> Lightning: daze for 6 turns</li><li> Nature: 55% slow for 4 turns</li></ul><p>This effect can only happen once every 10 turns per damage type.</p><p>The damage will increase with your Spellpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_ELEMENTAL_DISCORD",
+      "image": "elemental_discord.png",
+      "mastery": 1.0,
+      "name": "Elemental Discord",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You manipulate the vim of enemies in radius 4 to temporarily invert all healing done to them (but not natural regeneration).</p><p>For 5 turns all healing will instead damage them for 43% of the healing done as blight.</p><p>The effect will increase with your Spellpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_HEALING_INVERSION",
+      "image": "healing_inversion.png",
+      "mastery": 1.0,
+      "name": "Healing Inversion",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You transfer up to 4 physical or magical detrimental effects currently affecting you to a nearby creature at a cost of 18 vim per effect.</p><p>Specific effect immunities will not prevent the transfer.</p><p>The chance to transfer each effect increases with your Spellpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_VILE_TRANSPLANT",
+      "image": "vile_transplant.png",
+      "mastery": 1.0,
+      "name": "Vile Transplant",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

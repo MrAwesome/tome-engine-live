@@ -1,0 +1,126 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Conjure your Worm that Walks friend!",
+    "generic": false,
+    "id": "demented/friend-of-the-worm",
+    "min_lev": 10,
+    "name": "friend of the worm",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_WORM_THAT_WALKS",
+      "T_WORM_THAT_STABS",
+      "T_SHARED_INSANITY",
+      "T_TERRIBLE_SIGHT"
+    ],
+    "type": "demented"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>You invoke a long standing pact with a fellow horror, a Worm that Walks, to help you in your travels.</p><p>You can fully control, level, and equip it.</p><p>Using this spell will ressurect your friendly horror if it died, giving it back 69% life.</p><p>Higher raw talent levels will give your horror more equipment slots:</p><p><li>Level 1:  Mainhand, Offhand</li><li>Level 2:  Body</li><li>Level 3:  Belt</li><li>Level 4:  Ring, Ring</li><li>Level 5:  Ring, Ring, Trinket</li></ul><p></p><p>To change your horror's equipment and talents first transfer the equipment from your inventory then take control of it.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_WORM_THAT_WALKS",
+      "image": "worm_that_walks.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You invoke a long standing pact with a fellow horror, a Worm that Walks, to help you in your travels.</p><p>You can fully control, level, and equip it.</p><p>Using this spell will ressurect your friendly horror if it died, giving it back 62% life.</p><p>Higher raw talent levels will give your horror more equipment slots:</p><p><li>Level 1:  Mainhand, Offhand</li><li>Level 2:  Body</li><li>Level 3:  Belt</li><li>Level 4:  Ring, Ring</li><li>Level 5:  Ring, Ring, Trinket</li></ul><p></p><p>To change your horror's equipment and talents first transfer the equipment from your inventory then take control of it.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You invoke a long standing pact with a fellow horror, a Worm that Walks, to help you in your travels.</p><p>You can fully control, level, and equip it.</p><p>Using this spell will ressurect your friendly horror if it died, giving it back 69% life.</p><p>Higher raw talent levels will give your horror more equipment slots:</p><p><li>Level 1:  Mainhand, Offhand</li><li>Level 2:  Body</li><li>Level 3:  Belt</li><li>Level 4:  Ring, Ring</li><li>Level 5:  Ring, Ring, Trinket</li></ul><p></p><p>To change your horror's equipment and talents first transfer the equipment from your inventory then take control of it.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Worm that Walks",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You and your Worm that Walks both teleport to an enemy in range 10 and make a melee attack for 148% damage.</p><p>Your Worm that Walks' Blindside talent cooldown is reduced by 3.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_WORM_THAT_STABS",
+      "image": "worm_that_stabs.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You and your Worm that Walks both teleport to an enemy in range 10 and make a melee attack for 138% damage.</p><p>Your Worm that Walks' Blindside talent cooldown is reduced by 3.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You and your Worm that Walks both teleport to an enemy in range 10 and make a melee attack for 148% damage.</p><p>Your Worm that Walks' Blindside talent cooldown is reduced by 3.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Foul Convergence",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You establish a powerful mental link with your Worm that Walks.</p><p>As long as you remain within radius 3 of your worm that walks each of you gains 30% all resistance for 5 turns.</p><p>Additionally, your Worm that Walks permanently gains an inscription slot every 2 raw talent levels (2).</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_SHARED_INSANITY",
+      "image": "shared_insanity.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You establish a powerful mental link with your Worm that Walks.</p><p>As long as you remain within radius 3 of your worm that walks each of you gains 27% all resistance for 5 turns.</p><p>Additionally, your Worm that Walks permanently gains an inscription slot every 2 raw talent levels (2).</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You establish a powerful mental link with your Worm that Walks.</p><p>As long as you remain within radius 3 of your worm that walks each of you gains 30% all resistance for 5 turns.</p><p>Additionally, your Worm that Walks permanently gains an inscription slot every 2 raw talent levels (2).</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Shared Insanity",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>While within range 3 of your Worm that Walks you can project an aura of terror.</p><p>At the sight of two maddening horrors fighting together all your foes in radius 7 must make a physical save against your spellpower or be stunned for 8 turns.</p><p></p><p>Additionally your Shared Insanity effect will cause enemies in radius 3 to lose 47 spell save and 47 defense for 3 turns.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_TERRIBLE_SIGHT",
+      "image": "terrible_sight.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>While within range 3 of your Worm that Walks you can project an aura of terror.</p><p>At the sight of two maddening horrors fighting together all your foes in radius 6 must make a physical save against your spellpower or be stunned for 8 turns.</p><p></p><p>Additionally your Shared Insanity effect will cause enemies in radius 3 to lose 42 spell save and 42 defense for 3 turns.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>While within range 3 of your Worm that Walks you can project an aura of terror.</p><p>At the sight of two maddening horrors fighting together all your foes in radius 7 must make a physical save against your spellpower or be stunned for 8 turns.</p><p></p><p>Additionally your Shared Insanity effect will cause enemies in radius 3 to lose 47 spell save and 47 defense for 3 turns.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Terrible Sight",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

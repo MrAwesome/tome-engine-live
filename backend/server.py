@@ -44,6 +44,11 @@ FRONTEND_DIST_DIR = Path(
 FRONTEND_LEGACY_DIR = (BACKEND_DIR.parent / "frontend-legacy").resolve()
 # Backwards-compatible name for the configured primary static root.
 FRONTEND_DIR = FRONTEND_DIST_DIR
+# Doll layers live on the backend; the frontend build never copies `gfx-*`.
+DOLL_IMAGES_DIR = Path(
+    os.environ.get("DOLL_IMAGES_DIR", str(RUNTIME_DIR / "images"))
+).expanduser().resolve()
+IMMUTABLE_CACHE_CONTROL = "public, max-age=31536000, immutable"
 
 STATIC_MIME_TYPES = {
     ".css": "text/css; charset=utf-8",
@@ -550,6 +555,16 @@ def discover_addons(root: Path) -> list[tuple[str, Path]]:
     return [found[k] for k in sorted(found)]
 
 
+def engine_identity(version: str, root: Path) -> dict[str, object]:
+    """Return the same engine identity the Lua catalog/snapshot render."""
+    dlcs = [key for key, _ in discover_addons(root)]
+    payload = version + "\n" + "\n".join(dlcs)
+    hash_value = 5381
+    for byte in payload.encode("utf-8"):
+        hash_value = (hash_value * 33 + byte) % 4294967296
+    return {"version": version, "dlcs": dlcs, "dlcHash": f"{hash_value:08x}"}
+
+
 def prepare_runtime(root: Path, version: str) -> tuple[Path, list[str]]:
     required = [
         root / "game/engines/default/engine",
@@ -828,6 +843,60 @@ class ApiHandler(BaseHTTPRequestHandler):
         self.wfile.write(body)
         return True
 
+    def serve_doll_image(self, path: str, *, head_only: bool = False) -> bool:
+        """Serve a backend doll layer from ``DOLL_IMAGES_DIR``.
+
+        Only ``/images/gfx-*`` paths are eligible; traversal is rejected and a
+        missing file returns False so the caller can send a 404 instead of the
+        SPA fallback.
+        """
+        decoded = unquote(path)
+        if not decoded.startswith("/images/gfx-"):
+            return False
+        relative = decoded[len("/images/") :]
+        parts = relative.split("/")
+        if not relative or any(part in {"", ".", ".."} for part in parts):
+            return False
+
+        root = DOLL_IMAGES_DIR
+        try:
+            candidate = (root / relative).resolve()
+            candidate.relative_to(root)
+        except (OSError, ValueError):
+            return False
+        if not candidate.is_file():
+            return False
+
+        content_type = STATIC_MIME_TYPES.get(candidate.suffix.lower())
+        if not content_type:
+            content_type = mimetypes.guess_type(candidate.name)[0] or "application/octet-stream"
+        body = candidate.read_bytes()
+
+        self.send_response(HTTPStatus.OK)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", IMMUTABLE_CACHE_CONTROL)
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.end_headers()
+        if not head_only:
+            self.wfile.write(body)
+        return True
+
+    def do_HEAD(self) -> None:  # noqa: N802
+        path = urlparse(self.path).path.rstrip("/") or "/"
+        if path.startswith("/images/gfx-"):
+            if self.serve_doll_image(path, head_only=True):
+                return
+            self.send_response(HTTPStatus.NOT_FOUND)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", "0")
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.end_headers()
+            return
+        self.send_response(HTTPStatus.METHOD_NOT_ALLOWED)
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
     def do_POST(self) -> None:  # noqa: N802
         parsed = urlparse(self.path)
         path = parsed.path.rstrip("/") or "/"
@@ -915,6 +984,15 @@ class ApiHandler(BaseHTTPRequestHandler):
         query = parse_qs(parsed.query)
 
         try:
+            if path.startswith("/images/gfx-"):
+                if self.serve_doll_image(path):
+                    return
+                self.send_json(
+                    HTTPStatus.NOT_FOUND,
+                    {"error": "not found", "code": "not_found"},
+                )
+                return
+
             if path == "/builder/random-character":
                 unknown = set(query) - {"campaign"}
                 if unknown:
@@ -1012,6 +1090,7 @@ class ApiHandler(BaseHTTPRequestHandler):
                 pool_health.update(
                     {
                         "version": self.server.version,  # type: ignore[attr-defined]
+                        "engine": self.server.engine,  # type: ignore[attr-defined]
                         "tome_root": str(self.server.tome_root),  # type: ignore[attr-defined]
                         "uptime_s": round(time.monotonic() - self.server.started_at, 1),  # type: ignore[attr-defined]
                     }
@@ -1128,6 +1207,7 @@ class ApiServer(ThreadingHTTPServer):
     worker: LuaWorker | WorkerPool
     pool: WorkerPool
     version: str
+    engine: dict[str, object]
     tome_root: Path
     started_at: float
     characters_timeout: float
@@ -1171,6 +1251,7 @@ def main() -> int:
     server.worker = worker
     server.pool = worker
     server.version = version
+    server.engine = engine_identity(version, root)
     server.tome_root = root
     server.started_at = time.monotonic()
     server.characters_timeout = args.characters_timeout

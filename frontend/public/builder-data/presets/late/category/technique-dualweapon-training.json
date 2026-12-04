@@ -1,0 +1,74 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0
+    ],
+    "description": "Specialized dual wielding techniques.",
+    "generic": false,
+    "id": "technique/dualweapon-training",
+    "name": "dual weapons",
+    "sourceKinds": [],
+    "talentIds": [
+      "T_DUAL_WEAPON_TRAINING",
+      "T_DUAL_WEAPON_DEFENSE",
+      "T_CLOSE_COMBAT_MANAGEMENT",
+      "T_OFFHAND_JAB"
+    ],
+    "type": "technique"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Increases the damage of your off-hand weapon to 81%.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_DUAL_WEAPON_TRAINING",
+      "image": "dual_weapon_training.png",
+      "mastery": 1.0,
+      "name": "Dual Weapon Training",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You have learned to block incoming blows with your offhand weapon.</p><p>When dual wielding, your defense is increased by 45.</p><p>Up to 2.2 times a turn, you have a 75% chance to parry up to 0 damage (based on your your offhand weapon damage) from a melee attack.</p><p>A successful parry reduces damage like armour (before any attack multipliers) and prevents critical strikes.  Partial parries have a proportionally reduced chance to succeed.  It is difficult to parry attacks from unseen attackers and you cannot parry with a mindstar.</p><p>The defense and chance to parry improve with Dexterity.  The number of parries increases with Cunning.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_DUAL_WEAPON_DEFENSE",
+      "image": "dual_weapon_defense.png",
+      "mastery": 1.0,
+      "name": "Dual Weapon Defense",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You have learned how to carefully manage contact between you and your opponent.</p><p>When striking in melee with your dual wielded weapons, you automatically avoid up to 35 damage dealt to you from each of your target's on hit effects.  This improves with your Dexterity, but is not possible with mindstars.</p><p>In addition, while this talent is active, you redirect 26% of the damage you avoid this way back to your target.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_CLOSE_COMBAT_MANAGEMENT",
+      "image": "counter_attack.png",
+      "mastery": 1.0,
+      "name": "Close Combat Management",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>With a quick shift of your momentum, you execute a surprise unarmed strike in place of your normal offhand attack.</p><p>This allows you to attack with your mainhand weapon for 150% damage and unarmed for 187% damage.  If the unarmed attack hits, the target is confused (37% power) for 4 turns.</p><p>The chance to confuse increases with your Accuracy.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_OFFHAND_JAB",
+      "image": "golem_crush.png",
+      "mastery": 1.0,
+      "name": "Offhand Jab",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

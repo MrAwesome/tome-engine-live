@@ -1,0 +1,126 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Combine the power of steamtech and arcane forces to destroy your foes with earth and water.",
+    "generic": false,
+    "id": "spell/terrene-technomancy",
+    "min_lev": 10,
+    "name": "terrene technomancy",
+    "sourceKinds": [
+      "optional-prodigy"
+    ],
+    "talentIds": [
+      "T_MICRO_SPIDERBOT",
+      "T_CRYOGENIC_DIGS",
+      "T_RAMMING_BOT",
+      "T_SPIDERBOT_SHIELD"
+    ],
+    "type": "spell"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>You build 3 micro spiderbot(s) from the earthly elements around you. Spiderbots are powered by an arcane cryogenic power unit directly linked to your own power.</p><p>Spiderbots will deal 26.38 terrene damage (physical and cold) each turn to their targets. The deep cold of the attack has 25% chance to freeze the feet of the target, pinning it to the ground for 5 turns.</p><p>If a target dies, the spiderbot will jump onto a new target in range 10 around you.</p><p>If there are multiple spiderbots on a single target and more free targets are in range they will dispatch on as many as possible.</p><p>If there are multiple spiderbots on a single target they attack as one, stacking their damage (with disminishing returns) and trying to freeze once.</p><p>You can maintain up to 13 spiderbots at once and each can last up to 17 turns, but spiderbots need to be in sight to be able to act.</p><p>The cooldown of this spell is affected by Body of Stone.</p><p>The damage will increase with your Spellpower.</p><p></p><p>You have currently 0 spiderbot(s) up.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_MICRO_SPIDERBOT",
+      "image": "micro_spiderbot.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You build 3 micro spiderbot(s) from the earthly elements around you. Spiderbots are powered by an arcane cryogenic power unit directly linked to your own power.</p><p>Spiderbots will deal 23.31 terrene damage (physical and cold) each turn to their targets. The deep cold of the attack has 25% chance to freeze the feet of the target, pinning it to the ground for 5 turns.</p><p>If a target dies, the spiderbot will jump onto a new target in range 10 around you.</p><p>If there are multiple spiderbots on a single target and more free targets are in range they will dispatch on as many as possible.</p><p>If there are multiple spiderbots on a single target they attack as one, stacking their damage (with disminishing returns) and trying to freeze once.</p><p>You can maintain up to 10 spiderbots at once and each can last up to 15 turns, but spiderbots need to be in sight to be able to act.</p><p>The cooldown of this spell is affected by Body of Stone.</p><p>The damage will increase with your Spellpower.</p><p></p><p>You have currently 0 spiderbot(s) up.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You build 3 micro spiderbot(s) from the earthly elements around you. Spiderbots are powered by an arcane cryogenic power unit directly linked to your own power.</p><p>Spiderbots will deal 26.38 terrene damage (physical and cold) each turn to their targets. The deep cold of the attack has 25% chance to freeze the feet of the target, pinning it to the ground for 5 turns.</p><p>If a target dies, the spiderbot will jump onto a new target in range 10 around you.</p><p>If there are multiple spiderbots on a single target and more free targets are in range they will dispatch on as many as possible.</p><p>If there are multiple spiderbots on a single target they attack as one, stacking their damage (with disminishing returns) and trying to freeze once.</p><p>You can maintain up to 13 spiderbots at once and each can last up to 17 turns, but spiderbots need to be in sight to be able to act.</p><p>The cooldown of this spell is affected by Body of Stone.</p><p>The damage will increase with your Spellpower.</p><p></p><p>You have currently 0 spiderbot(s) up.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Micro Spiderbot",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Each time a spiderbot expires it digs around, producing either a Glacial Vapour (44.79 cold damage and doing 30% more damage to wet targets) or Earthquake (44.79 physical damage and 25% chances to stun for 2 turns) of radius 1 that last for 9 turns.</p><p>Those special kinds of Glacial Vapour and Earthquake do not affect the caster.</p><p>The damage will increase with your Spellpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_CRYOGENIC_DIGS",
+      "image": "cryogenic_digs.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Each time a spiderbot expires it digs around, producing either a Glacial Vapour (39.59 cold damage and doing 30% more damage to wet targets) or Earthquake (39.59 physical damage and 25% chances to stun for 2 turns) of radius 1 that last for 8 turns.</p><p>Those special kinds of Glacial Vapour and Earthquake do not affect the caster.</p><p>The damage will increase with your Spellpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Each time a spiderbot expires it digs around, producing either a Glacial Vapour (44.79 cold damage and doing 30% more damage to wet targets) or Earthquake (44.79 physical damage and 25% chances to stun for 2 turns) of radius 1 that last for 9 turns.</p><p>Those special kinds of Glacial Vapour and Earthquake do not affect the caster.</p><p>The damage will increase with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Cryogenic Digs",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Command a random spiderbot to jump onto your target at ramming speed. The impact destroys the bot (possibly triggering Cryogenic Digs).</p><p>This creates a radius 3 explosion dealing 294.13 terrene damage to all creatures while also freezing them for 6 turns and rendering them wet for 12 turns.</p><p>The cooldown of this spell is affected by Body of Stone.</p><p>The damage will increase with your Spellpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_RAMMING_BOT",
+      "image": "ramming_bot.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Command a random spiderbot to jump onto your target at ramming speed. The impact destroys the bot (possibly triggering Cryogenic Digs).</p><p>This creates a radius 3 explosion dealing 259.96 terrene damage to all creatures while also freezing them for 5 turns and rendering them wet for 11 turns.</p><p>The cooldown of this spell is affected by Body of Stone.</p><p>The damage will increase with your Spellpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Command a random spiderbot to jump onto your target at ramming speed. The impact destroys the bot (possibly triggering Cryogenic Digs).</p><p>This creates a radius 3 explosion dealing 294.13 terrene damage to all creatures while also freezing them for 6 turns and rendering them wet for 12 turns.</p><p>The cooldown of this spell is affected by Body of Stone.</p><p>The damage will increase with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Ramming Bot",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You call back up to 9 spiderbots to you to create protective barrier for 26 turns.</p><p>Spiderbots have 113 life and they take damage in order, always fully absorbing the blow that destroyed them.</p><p>If Cryogenic Digs is active when a spiderbot is destroyed it jumps to the attacker and triggers the dig there.</p><p>The cooldown of this spell is affected by Body of Stone.</p><p></p>",
+      "effectiveLevel": 6.5,
+      "id": "T_SPIDERBOT_SHIELD",
+      "image": "spiderbot_shield.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You call back up to 8 spiderbots to you to create protective barrier for 22 turns.</p><p>Spiderbots have 100 life and they take damage in order, always fully absorbing the blow that destroyed them.</p><p>If Cryogenic Digs is active when a spiderbot is destroyed it jumps to the attacker and triggers the dig there.</p><p>The cooldown of this spell is affected by Body of Stone.</p><p></p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You call back up to 9 spiderbots to you to create protective barrier for 26 turns.</p><p>Spiderbots have 113 life and they take damage in order, always fully absorbing the blow that destroyed them.</p><p>If Cryogenic Digs is active when a spiderbot is destroyed it jumps to the attacker and triggers the dig there.</p><p>The cooldown of this spell is affected by Body of Stone.</p><p></p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Spiderbot Shield",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

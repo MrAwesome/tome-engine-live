@@ -1,0 +1,714 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0
+    ],
+    "description": "Infusions are not class abilities, you must find them or learn them from other people.",
+    "generic": false,
+    "id": "inscriptions/infusions",
+    "name": "infusions",
+    "sourceKinds": [],
+    "talentIds": [
+      "T_INFUSION:_HEALING_1",
+      "T_INFUSION:_HEALING_2",
+      "T_INFUSION:_HEALING_3",
+      "T_INFUSION:_HEALING_4",
+      "T_INFUSION:_HEALING_5",
+      "T_INFUSION:_HEALING_6",
+      "T_INFUSION:_HEROISM_1",
+      "T_INFUSION:_HEROISM_2",
+      "T_INFUSION:_HEROISM_3",
+      "T_INFUSION:_HEROISM_4",
+      "T_INFUSION:_HEROISM_5",
+      "T_INFUSION:_HEROISM_6",
+      "T_INFUSION:_INSIDIOUS_POISON_1",
+      "T_INFUSION:_INSIDIOUS_POISON_2",
+      "T_INFUSION:_INSIDIOUS_POISON_3",
+      "T_INFUSION:_INSIDIOUS_POISON_4",
+      "T_INFUSION:_INSIDIOUS_POISON_5",
+      "T_INFUSION:_INSIDIOUS_POISON_6",
+      "T_INFUSION:_MOVEMENT_1",
+      "T_INFUSION:_MOVEMENT_2",
+      "T_INFUSION:_MOVEMENT_3",
+      "T_INFUSION:_MOVEMENT_4",
+      "T_INFUSION:_MOVEMENT_5",
+      "T_INFUSION:_MOVEMENT_6",
+      "T_INFUSION:_PRIMAL_1",
+      "T_INFUSION:_PRIMAL_2",
+      "T_INFUSION:_PRIMAL_3",
+      "T_INFUSION:_PRIMAL_4",
+      "T_INFUSION:_PRIMAL_5",
+      "T_INFUSION:_PRIMAL_6",
+      "T_INFUSION:_REGENERATION_1",
+      "T_INFUSION:_REGENERATION_2",
+      "T_INFUSION:_REGENERATION_3",
+      "T_INFUSION:_REGENERATION_4",
+      "T_INFUSION:_REGENERATION_5",
+      "T_INFUSION:_REGENERATION_6",
+      "T_INFUSION:_SUN_1",
+      "T_INFUSION:_SUN_2",
+      "T_INFUSION:_SUN_3",
+      "T_INFUSION:_SUN_4",
+      "T_INFUSION:_SUN_5",
+      "T_INFUSION:_SUN_6",
+      "T_INFUSION:_WILD_1",
+      "T_INFUSION:_WILD_2",
+      "T_INFUSION:_WILD_3",
+      "T_INFUSION:_WILD_4",
+      "T_INFUSION:_WILD_5",
+      "T_INFUSION:_WILD_6",
+      "T_INFUSION:_WILD_GROWTH_1",
+      "T_INFUSION:_WILD_GROWTH_2",
+      "T_INFUSION:_WILD_GROWTH_3",
+      "T_INFUSION:_WILD_GROWTH_4",
+      "T_INFUSION:_WILD_GROWTH_5",
+      "T_INFUSION:_WILD_GROWTH_6"
+    ],
+    "type": "inscriptions"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Activate the infusion to instantly heal yourself for 0 then cleanse 1 wound, poison, and disease effect.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_INFUSION:_HEALING_1",
+      "image": "infusion__healing.png",
+      "mastery": 1.0,
+      "name": "Infusion: Healing",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_INFUSION:_HEALING_2",
+      "mastery": 1.0,
+      "name": "T_INFUSION:_HEALING_2",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_INFUSION:_HEALING_2"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_INFUSION:_HEALING_3",
+      "mastery": 1.0,
+      "name": "T_INFUSION:_HEALING_3",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_INFUSION:_HEALING_3"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_INFUSION:_HEALING_4",
+      "mastery": 1.0,
+      "name": "T_INFUSION:_HEALING_4",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_INFUSION:_HEALING_4"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_INFUSION:_HEALING_5",
+      "mastery": 1.0,
+      "name": "T_INFUSION:_HEALING_5",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_INFUSION:_HEALING_5"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_INFUSION:_HEALING_6",
+      "mastery": 1.0,
+      "name": "T_INFUSION:_HEALING_6",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_INFUSION:_HEALING_6"
+      ]
+    },
+    {
+      "description": "<p>Activate the infusion to endure even the most grievous of wounds for 0 turns.</p><p>While Heroism is active, you will only die when reaching -0 life.</p><p>The duration and life will increase by 1% for every 1% life you have lost, to a maximum of 100% at 0 life or less (currently 0 life, 0 duration)</p><p>If your life is below 0 when this effect wears off it will be set to 1.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_INFUSION:_HEROISM_1",
+      "image": "infusion__heroism.png",
+      "mastery": 1.0,
+      "name": "Infusion: Heroism",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_INFUSION:_HEROISM_2",
+      "mastery": 1.0,
+      "name": "T_INFUSION:_HEROISM_2",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_INFUSION:_HEROISM_2"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_INFUSION:_HEROISM_3",
+      "mastery": 1.0,
+      "name": "T_INFUSION:_HEROISM_3",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_INFUSION:_HEROISM_3"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_INFUSION:_HEROISM_4",
+      "mastery": 1.0,
+      "name": "T_INFUSION:_HEROISM_4",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_INFUSION:_HEROISM_4"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_INFUSION:_HEROISM_5",
+      "mastery": 1.0,
+      "name": "T_INFUSION:_HEROISM_5",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_INFUSION:_HEROISM_5"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_INFUSION:_HEROISM_6",
+      "mastery": 1.0,
+      "name": "T_INFUSION:_HEROISM_6",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_INFUSION:_HEROISM_6"
+      ]
+    },
+    {
+      "description": "<p>Activate the infusion to spit a bolt of poison doing 0.00 nature damage per turn for 7 turns, and reducing the target's healing received by 0%.</p><p>The sudden stream of natural forces also strips you of one random detrimental magical effect.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_INFUSION:_INSIDIOUS_POISON_1",
+      "image": "infusion__insidious_poison.png",
+      "mastery": 1.0,
+      "name": "Infusion: Insidious Poison",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_INFUSION:_INSIDIOUS_POISON_2",
+      "mastery": 1.0,
+      "name": "T_INFUSION:_INSIDIOUS_POISON_2",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_INFUSION:_INSIDIOUS_POISON_2"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_INFUSION:_INSIDIOUS_POISON_3",
+      "mastery": 1.0,
+      "name": "T_INFUSION:_INSIDIOUS_POISON_3",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_INFUSION:_INSIDIOUS_POISON_3"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_INFUSION:_INSIDIOUS_POISON_4",
+      "mastery": 1.0,
+      "name": "T_INFUSION:_INSIDIOUS_POISON_4",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_INFUSION:_INSIDIOUS_POISON_4"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_INFUSION:_INSIDIOUS_POISON_5",
+      "mastery": 1.0,
+      "name": "T_INFUSION:_INSIDIOUS_POISON_5",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_INFUSION:_INSIDIOUS_POISON_5"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_INFUSION:_INSIDIOUS_POISON_6",
+      "mastery": 1.0,
+      "name": "T_INFUSION:_INSIDIOUS_POISON_6",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_INFUSION:_INSIDIOUS_POISON_6"
+      ]
+    },
+    {
+      "description": "<p>Activate the infusion to increase movement speed by 0% for 1 game turn.</p><p>You gain 100% stun, daze, and pin immunity during the effect.</p><p>Any actions other than movement will cancel the effect.</p><p>Note: since you will be moving very fast, game turns will pass very slowly.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_INFUSION:_MOVEMENT_1",
+      "image": "infusion__movement.png",
+      "mastery": 1.0,
+      "name": "Infusion: Movement",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_INFUSION:_MOVEMENT_2",
+      "mastery": 1.0,
+      "name": "T_INFUSION:_MOVEMENT_2",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_INFUSION:_MOVEMENT_2"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_INFUSION:_MOVEMENT_3",
+      "mastery": 1.0,
+      "name": "T_INFUSION:_MOVEMENT_3",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_INFUSION:_MOVEMENT_3"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_INFUSION:_MOVEMENT_4",
+      "mastery": 1.0,
+      "name": "T_INFUSION:_MOVEMENT_4",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_INFUSION:_MOVEMENT_4"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_INFUSION:_MOVEMENT_5",
+      "mastery": 1.0,
+      "name": "T_INFUSION:_MOVEMENT_5",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_INFUSION:_MOVEMENT_5"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_INFUSION:_MOVEMENT_6",
+      "mastery": 1.0,
+      "name": "T_INFUSION:_MOVEMENT_6",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_INFUSION:_MOVEMENT_6"
+      ]
+    },
+    {
+      "description": "<p>Activate the infusion to heal for 0% of all damage taken (calculated before resistances) and reduce the duration of a random debuff by 0 each turn for 0 turns.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_INFUSION:_PRIMAL_1",
+      "image": "infusion__wild.png",
+      "mastery": 1.0,
+      "name": "Infusion: Primal",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_INFUSION:_PRIMAL_2",
+      "mastery": 1.0,
+      "name": "T_INFUSION:_PRIMAL_2",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_INFUSION:_PRIMAL_2"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_INFUSION:_PRIMAL_3",
+      "mastery": 1.0,
+      "name": "T_INFUSION:_PRIMAL_3",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_INFUSION:_PRIMAL_3"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_INFUSION:_PRIMAL_4",
+      "mastery": 1.0,
+      "name": "T_INFUSION:_PRIMAL_4",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_INFUSION:_PRIMAL_4"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_INFUSION:_PRIMAL_5",
+      "mastery": 1.0,
+      "name": "T_INFUSION:_PRIMAL_5",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_INFUSION:_PRIMAL_5"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_INFUSION:_PRIMAL_6",
+      "mastery": 1.0,
+      "name": "T_INFUSION:_PRIMAL_6",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_INFUSION:_PRIMAL_6"
+      ]
+    },
+    {
+      "description": "<p>Activate the infusion to heal yourself for 0 life over 0 turns.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_INFUSION:_REGENERATION_1",
+      "image": "infusion__regeneration.png",
+      "mastery": 1.0,
+      "name": "Infusion: Regeneration",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_INFUSION:_REGENERATION_2",
+      "mastery": 1.0,
+      "name": "T_INFUSION:_REGENERATION_2",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_INFUSION:_REGENERATION_2"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_INFUSION:_REGENERATION_3",
+      "mastery": 1.0,
+      "name": "T_INFUSION:_REGENERATION_3",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_INFUSION:_REGENERATION_3"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_INFUSION:_REGENERATION_4",
+      "mastery": 1.0,
+      "name": "T_INFUSION:_REGENERATION_4",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_INFUSION:_REGENERATION_4"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_INFUSION:_REGENERATION_5",
+      "mastery": 1.0,
+      "name": "T_INFUSION:_REGENERATION_5",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_INFUSION:_REGENERATION_5"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_INFUSION:_REGENERATION_6",
+      "mastery": 1.0,
+      "name": "T_INFUSION:_REGENERATION_6",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_INFUSION:_REGENERATION_6"
+      ]
+    },
+    {
+      "description": "<p>Activate the infusion to brighten the area in a radius of 0 and illuminate stealthy creatures, possibly revealing them (reduces stealth power by 0).</p><p>It will also blind any creatures caught inside (power 0) for 0 turns.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_INFUSION:_SUN_1",
+      "image": "infusion__sun.png",
+      "mastery": 1.0,
+      "name": "Infusion: Sun",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_INFUSION:_SUN_2",
+      "mastery": 1.0,
+      "name": "T_INFUSION:_SUN_2",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_INFUSION:_SUN_2"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_INFUSION:_SUN_3",
+      "mastery": 1.0,
+      "name": "T_INFUSION:_SUN_3",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_INFUSION:_SUN_3"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_INFUSION:_SUN_4",
+      "mastery": 1.0,
+      "name": "T_INFUSION:_SUN_4",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_INFUSION:_SUN_4"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_INFUSION:_SUN_5",
+      "mastery": 1.0,
+      "name": "T_INFUSION:_SUN_5",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_INFUSION:_SUN_5"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_INFUSION:_SUN_6",
+      "mastery": 1.0,
+      "name": "T_INFUSION:_SUN_6",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_INFUSION:_SUN_6"
+      ]
+    },
+    {
+      "description": "<p>Activate the infusion to cure yourself of one random physical, mental, or magical effect and reduce all damage taken by 0% for 0 turns.</p><p>Also removes cross-tier effects of the affected types for free.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_INFUSION:_WILD_1",
+      "image": "infusion__wild.png",
+      "mastery": 1.0,
+      "name": "Infusion: Wild",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_INFUSION:_WILD_2",
+      "mastery": 1.0,
+      "name": "T_INFUSION:_WILD_2",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_INFUSION:_WILD_2"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_INFUSION:_WILD_3",
+      "mastery": 1.0,
+      "name": "T_INFUSION:_WILD_3",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_INFUSION:_WILD_3"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_INFUSION:_WILD_4",
+      "mastery": 1.0,
+      "name": "T_INFUSION:_WILD_4",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_INFUSION:_WILD_4"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_INFUSION:_WILD_5",
+      "mastery": 1.0,
+      "name": "T_INFUSION:_WILD_5",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_INFUSION:_WILD_5"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_INFUSION:_WILD_6",
+      "mastery": 1.0,
+      "name": "T_INFUSION:_WILD_6",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_INFUSION:_WILD_6"
+      ]
+    },
+    {
+      "description": "<p>Causes thick vines to spring from the ground and entangle all targets within 5 squares for 0 turns, pinning them in place for 5 turns and dealing 70.53 physical damage and 141.07 nature damage.</p><p>The vines also grow all around you, increasing your armour by 50 and armour hardiness by 30.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_INFUSION:_WILD_GROWTH_1",
+      "image": "infusion__wild_growth.png",
+      "mastery": 1.0,
+      "name": "Infusion: Wild Growth",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_INFUSION:_WILD_GROWTH_2",
+      "mastery": 1.0,
+      "name": "T_INFUSION:_WILD_GROWTH_2",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_INFUSION:_WILD_GROWTH_2"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_INFUSION:_WILD_GROWTH_3",
+      "mastery": 1.0,
+      "name": "T_INFUSION:_WILD_GROWTH_3",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_INFUSION:_WILD_GROWTH_3"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_INFUSION:_WILD_GROWTH_4",
+      "mastery": 1.0,
+      "name": "T_INFUSION:_WILD_GROWTH_4",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_INFUSION:_WILD_GROWTH_4"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_INFUSION:_WILD_GROWTH_5",
+      "mastery": 1.0,
+      "name": "T_INFUSION:_WILD_GROWTH_5",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_INFUSION:_WILD_GROWTH_5"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_INFUSION:_WILD_GROWTH_6",
+      "mastery": 1.0,
+      "name": "T_INFUSION:_WILD_GROWTH_6",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_INFUSION:_WILD_GROWTH_6"
+      ]
+    }
+  ]
+}

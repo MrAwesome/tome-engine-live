@@ -25,6 +25,11 @@ import {
   endgamifySaved,
   resetSavedToVault,
 } from "../../features/character/saved";
+import {
+  CharacterIdentity,
+  identityForDocument,
+  identityForPreset,
+} from "../../features/character/identity/identity";
 import type { CharacterDoc } from "../../lib/types";
 import {
   CHARACTER_TABS,
@@ -49,6 +54,8 @@ export function CharacterScreen() {
     catalogState,
     character,
     characterStore,
+    preset,
+    startPreset,
     snapshot,
     snapshotState,
     snapshotStale,
@@ -63,6 +70,9 @@ export function CharacterScreen() {
   const replace = useReplaceCharacterPrompt();
 
   const categoryIdFor = useMemo(() => makeCategoryIdResolver(catalog), [catalog]);
+  const identityView = character.doc
+    ? identityForDocument(character.doc)
+    : identityForPreset(preset ?? character.preset ?? "early");
   const refreshSaved = () => setSavedRevision((value) => value + 1);
 
   const selectTab = (tab: CharacterTabId): void => {
@@ -176,23 +186,38 @@ export function CharacterScreen() {
         </p>
       ) : null}
 
-      {character.doc ? (
-        <section className="character-screen__current" aria-labelledby="current-title">
-          <div>
-            <h2 id="current-title" className="character-screen__current-title">
-              {character.doc.name || "Unnamed"}
-            </h2>
+      <section
+        className="character-screen__current"
+        aria-labelledby="current-title"
+      >
+        <div>
+          <CharacterIdentity
+            view={identityView}
+            heading="h2"
+            headingId="current-title"
+          />
+          {!character.doc && startPreset ? (
+            <button
+              type="button"
+              className="button character-screen__start"
+              onClick={() => startPreset?.()}
+            >
+              Start from this preset
+            </button>
+          ) : null}
+          {character.doc ? (
             <p className="screen__summary">
-              Level {character.doc.level} · {character.doc.identity.subrace}{" "}
-              {character.doc.identity.subclass} · {character.doc.origin}
+              {character.doc.origin}
               {character.dirty ? " · unsaved changes" : " · saved"}
             </p>
+          ) : null}
+          {character.doc ? (
             <p className="screen__status" role="status">
               {snapshotText}
             </p>
-          </div>
-        </section>
-      ) : null}
+          ) : null}
+        </div>
+      </section>
 
       <div
         className="character-screen__tabs"

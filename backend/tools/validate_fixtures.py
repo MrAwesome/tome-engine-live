@@ -657,6 +657,33 @@ def check_preset_category(check: Checker, value, path: str = "$") -> None:
                     for warning_index, warning in enumerate(warnings):
                         if not isinstance(warning, str):
                             check._wrong(f"{item_path}.warnings[{warning_index}]", "string", warning)
+            if "masteryVariants" in item:
+                variants = check.arr(
+                    item["masteryVariants"], f"{item_path}.masteryVariants"
+                )
+                if variants is not None:
+                    for variant_index, variant_value in enumerate(variants):
+                        variant_path = f"{item_path}.masteryVariants[{variant_index}]"
+                        variant = check.obj(variant_value, variant_path)
+                        if variant is None:
+                            continue
+                        check.number(variant, "mastery", variant_path)
+                        check.number(variant, "effectiveLevel", variant_path)
+                        check.string(variant, "description", variant_path)
+                        if "warnings" in variant:
+                            variant_warnings = check.arr(
+                                variant["warnings"], f"{variant_path}.warnings"
+                            )
+                            if variant_warnings is not None:
+                                for warning_index, warning in enumerate(
+                                    variant_warnings
+                                ):
+                                    if not isinstance(warning, str):
+                                        check._wrong(
+                                            f"{variant_path}.warnings[{warning_index}]",
+                                            "string",
+                                            warning,
+                                        )
 
 
 def _check_random_character(check: Checker, value, path: str) -> None:

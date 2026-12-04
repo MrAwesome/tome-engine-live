@@ -1,0 +1,126 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Master the warcries to improve yourself and weaken others.",
+    "generic": false,
+    "id": "technique/warcries",
+    "min_lev": 10,
+    "name": "warcries",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_SHATTERING_SHOUT",
+      "T_SECOND_WIND",
+      "T_BATTLE_SHOUT",
+      "T_BATTLE_CRY"
+    ],
+    "type": "technique"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Release a powerful shout, doing 285.97 physical damage in a radius 9 cone in front of you.</p><p>At level 5 the shout is so strong it shatters all incomming projectiles caught inside.</p><p>The damage increases with your Strength.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_SHATTERING_SHOUT",
+      "image": "shattering_shout.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Release a powerful shout, doing 252.75 physical damage in a radius 8 cone in front of you.</p><p>At level 5 the shout is so strong it shatters all incomming projectiles caught inside.</p><p>The damage increases with your Strength.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Release a powerful shout, doing 285.97 physical damage in a radius 9 cone in front of you.</p><p>At level 5 the shout is so strong it shatters all incomming projectiles caught inside.</p><p>The damage increases with your Strength.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Shattering Shout",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Take a deep breath to recover 270 stamina.  The stamina recovery improves with your Strength and Willpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_SECOND_WIND",
+      "image": "second_wind.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Take a deep breath to recover 244 stamina.  The stamina recovery improves with your Strength and Willpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Take a deep breath to recover 270 stamina.  The stamina recovery improves with your Strength and Willpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Second Wind",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Boost your life and stamina by 25.0% for 14 turns by bellowing your battle shout.</p><p>When the effect ends, the additional life and stamina will be lost.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_BATTLE_SHOUT",
+      "image": "battle_shout.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Boost your life and stamina by 22.4% for 13 turns by bellowing your battle shout.</p><p>When the effect ends, the additional life and stamina will be lost.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Boost your life and stamina by 25.0% for 14 turns by bellowing your battle shout.</p><p>When the effect ends, the additional life and stamina will be lost.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Battle Shout",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Your battle cry shatters the will of your foes within a radius of 9, lowering their Defense by 45 for 7 turns, making them easier to hit.</p><p>All evasion and concealment bonuses are also disabled.</p><p>The chance to hit increases with your Physical Power.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_BATTLE_CRY",
+      "image": "battle_cry.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Your battle cry shatters the will of your foes within a radius of 8, lowering their Defense by 35 for 7 turns, making them easier to hit.</p><p>All evasion and concealment bonuses are also disabled.</p><p>The chance to hit increases with your Physical Power.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Your battle cry shatters the will of your foes within a radius of 9, lowering their Defense by 45 for 7 turns, making them easier to hit.</p><p>All evasion and concealment bonuses are also disabled.</p><p>The chance to hit increases with your Physical Power.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Battle Cry",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

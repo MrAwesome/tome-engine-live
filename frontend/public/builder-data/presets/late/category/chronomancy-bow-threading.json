@@ -1,0 +1,125 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "A blend of chronomancy and ranged combat.",
+    "generic": false,
+    "id": "chronomancy/bow-threading",
+    "name": "Bow Threading",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_ARROW_STITCHING",
+      "T_SINGULARITY_ARROW",
+      "T_ARROW_ECHOES",
+      "T_ARROW_THREADING"
+    ],
+    "type": "chronomancy"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Fire an arrow for 108% weapon damage and call up to 2 wardens, depending on available space, that will each fire a single arrow before returning to their timelines.</p><p>The wardens are out of phase with normal reality and deal 50% less damage but shoot through friendly targets. All your arrows, including arrows from Shoot and other talents, now phase through friendly targets without causing them harm.</p><p></p><p>Bow Threading talents will freely swap to your bow when activated if you have one in your secondary slot. You may use the Shoot talent in a similar manner.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_ARROW_STITCHING",
+      "image": "arrow_stitching.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Fire an arrow for 100% weapon damage and call up to 2 wardens, depending on available space, that will each fire a single arrow before returning to their timelines.</p><p>The wardens are out of phase with normal reality and deal 50% less damage but shoot through friendly targets. All your arrows, including arrows from Shoot and other talents, now phase through friendly targets without causing them harm.</p><p></p><p>Bow Threading talents will freely swap to your bow when activated if you have one in your secondary slot. You may use the Shoot talent in a similar manner.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Fire an arrow for 108% weapon damage and call up to 2 wardens, depending on available space, that will each fire a single arrow before returning to their timelines.</p><p>The wardens are out of phase with normal reality and deal 50% less damage but shoot through friendly targets. All your arrows, including arrows from Shoot and other talents, now phase through friendly targets without causing them harm.</p><p></p><p>Bow Threading talents will freely swap to your bow when activated if you have one in your secondary slot. You may use the Shoot talent in a similar manner.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Arrow Stitching",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Fire an arrow for 157% weapon damage. When the arrow reaches its destination or hits a target it will draw in all other targets in a radius of 3 and inflict 198.07 physical damage.</p><p>Each target moved beyond the first increases the damage 24.76 (up to 99.04 bonus damage).</p><p>Targets take reduced damage the further they are from the epicenter (20% less per tile).</p><p>The additional damage scales with your Spellpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_SINGULARITY_ARROW",
+      "image": "singularity_arrow.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Fire an arrow for 150% weapon damage. When the arrow reaches its destination or hits a target it will draw in all other targets in a radius of 3 and inflict 175.06 physical damage.</p><p>Each target moved beyond the first increases the damage 21.88 (up to 87.53 bonus damage).</p><p>Targets take reduced damage the further they are from the epicenter (20% less per tile).</p><p>The additional damage scales with your Spellpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Fire an arrow for 157% weapon damage. When the arrow reaches its destination or hits a target it will draw in all other targets in a radius of 3 and inflict 198.07 physical damage.</p><p>Each target moved beyond the first increases the damage 24.76 (up to 99.04 bonus damage).</p><p>Targets take reduced damage the further they are from the epicenter (20% less per tile).</p><p>The additional damage scales with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Singularity Arrow",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Over the next 4 turns you'll fire up to 4 arrows at this target from this location, each dealing 141% weapon damage to the target. </p><p>These shots do not consume ammo.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_ARROW_ECHOES",
+      "image": "arrow_echoes.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Over the next 4 turns you'll fire up to 4 arrows at this target from this location, each dealing 130% weapon damage to the target. </p><p>These shots do not consume ammo.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Over the next 4 turns you'll fire up to 4 arrows at this target from this location, each dealing 141% weapon damage to the target. </p><p>These shots do not consume ammo.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Arrow Echoes",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Your arrows now tune your Paradox 7.00 points towards your preferred Paradox on hit.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_ARROW_THREADING",
+      "image": "arrow_threading.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Your arrows now tune your Paradox 6.00 points towards your preferred Paradox on hit.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Your arrows now tune your Paradox 7.00 points towards your preferred Paradox on hit.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Arrow Threading",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

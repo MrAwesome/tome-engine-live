@@ -1,0 +1,125 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Learn to craft and upgrade your golem.",
+    "generic": false,
+    "id": "spell/golemancy",
+    "name": "golemancy",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_GOLEM_POWER",
+      "T_GOLEM_RESILIENCE",
+      "T_INVOKE_GOLEM",
+      "T_GOLEM_PORTAL"
+    ],
+    "type": "spell"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Improves your golem's proficiency with weapons, increasing its attack and damage.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_GOLEM_POWER",
+      "image": "golem_power.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Improves your golem's proficiency with weapons, increasing its attack and damage.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Improves your golem's proficiency with weapons, increasing its attack and damage.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Golem Power",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Improves your golem's armour training, damage resistance, and healing efficiency.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_GOLEM_RESILIENCE",
+      "image": "golem_resilience.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Improves your golem's armour training, damage resistance, and healing efficiency.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Improves your golem's armour training, damage resistance, and healing efficiency.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Golem Resilience",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You invoke your golem to your side, granting it a temporary melee power increase of 38 for 5 turns.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_INVOKE_GOLEM",
+      "image": "invoke_golem.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You invoke your golem to your side, granting it a temporary melee power increase of 33 for 5 turns.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You invoke your golem to your side, granting it a temporary melee power increase of 38 for 5 turns.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Invoke Golem",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Teleport to your golem, while your golem teleports to your location. Your foes will be confused, and those that were attacking you will have a 100% chance to target your golem instead.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_GOLEM_PORTAL",
+      "image": "golem_portal.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Teleport to your golem, while your golem teleports to your location. Your foes will be confused, and those that were attacking you will have a 100% chance to target your golem instead.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Teleport to your golem, while your golem teleports to your location. Your foes will be confused, and those that were attacking you will have a 100% chance to target your golem instead.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Golem Portal",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

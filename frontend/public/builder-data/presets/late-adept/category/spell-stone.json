@@ -1,0 +1,126 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Harness the power of the stone to protect and destroy.",
+    "generic": false,
+    "id": "spell/stone",
+    "min_lev": 10,
+    "name": "stone",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_EARTHEN_MISSILES",
+      "T_BODY_OF_STONE",
+      "T_EARTHQUAKE",
+      "T_CRYSTALLINE_FOCUS"
+    ],
+    "type": "spell"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Conjures 3 missile-shaped rocks that you target individually at any target or targets in range.  Each missile deals 94.50 physical damage, and an additional 15.75 bleeding damage every turn for 5 turns.</p><p>At talent level 5, you can conjure one additional missile.</p><p>The damage will increase with your Spellpower.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_EARTHEN_MISSILES",
+      "image": "earthen_missiles.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Conjures 3 missile-shaped rocks that you target individually at any target or targets in range.  Each missile deals 83.40 physical damage, and an additional 13.90 bleeding damage every turn for 5 turns.</p><p>At talent level 5, you can conjure one additional missile.</p><p>The damage will increase with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Conjures 3 missile-shaped rocks that you target individually at any target or targets in range.  Each missile deals 94.50 physical damage, and an additional 15.75 bleeding damage every turn for 5 turns.</p><p>At talent level 5, you can conjure one additional missile.</p><p>The damage will increase with your Spellpower.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Earthen Missiles",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You root yourself into the earth, and transform your flesh into stone.  While this spell is sustained, you may not move, and any forced movement will end the effect.</p><p>Your stone form and your affinity with the earth while the spell is active has the following effects:</p><ul><li> Reduces the cooldown of Earthen Missiles, Pulverizing Auger, Earthquake, and Mudslide by 42%.</li><li> Grants 65% Fire Resistance, 40% Lightning Resistance, 15% Acid Resistance, and 84% Stun Resistance.</li></ul><p>Resistances scale with your Spellpower.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_BODY_OF_STONE",
+      "image": "body_of_stone.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You root yourself into the earth, and transform your flesh into stone.  While this spell is sustained, you may not move, and any forced movement will end the effect.</p><p>Your stone form and your affinity with the earth while the spell is active has the following effects:</p><ul><li> Reduces the cooldown of Earthen Missiles, Pulverizing Auger, Earthquake, and Mudslide by 40%.</li><li> Grants 58% Fire Resistance, 35% Lightning Resistance, 13% Acid Resistance, and 65% Stun Resistance.</li></ul><p>Resistances scale with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You root yourself into the earth, and transform your flesh into stone.  While this spell is sustained, you may not move, and any forced movement will end the effect.</p><p>Your stone form and your affinity with the earth while the spell is active has the following effects:</p><ul><li> Reduces the cooldown of Earthen Missiles, Pulverizing Auger, Earthquake, and Mudslide by 42%.</li><li> Grants 65% Fire Resistance, 40% Lightning Resistance, 15% Acid Resistance, and 84% Stun Resistance.</li></ul><p>Resistances scale with your Spellpower.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Body of Stone",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Causes a violent earthquake that deals 70.76 physical damage in a radius of 5 each turn for 10 turns, and potentially stuns any and all creatures it affects.</p><p>The damage will increase with your Spellpower.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_EARTHQUAKE",
+      "image": "earthquake.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Causes a violent earthquake that deals 62.45 physical damage in a radius of 5 each turn for 9 turns, and potentially stuns any and all creatures it affects.</p><p>The damage will increase with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Causes a violent earthquake that deals 70.76 physical damage in a radius of 5 each turn for 10 turns, and potentially stuns any and all creatures it affects.</p><p>The damage will increase with your Spellpower.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Earthquake",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Concentrate on maintaining a Crystalline Focus, increasing all your physical damage by 14.1% and ignoring 52% physical resistance of your targets.</p><p>Also raises your physical and magical saves by 42.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_CRYSTALLINE_FOCUS",
+      "image": "crystalline_focus.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Concentrate on maintaining a Crystalline Focus, increasing all your physical damage by 11.9% and ignoring 49% physical resistance of your targets.</p><p>Also raises your physical and magical saves by 32.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Concentrate on maintaining a Crystalline Focus, increasing all your physical damage by 14.1% and ignoring 52% physical resistance of your targets.</p><p>Also raises your physical and magical saves by 42.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Crystalline Focus",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

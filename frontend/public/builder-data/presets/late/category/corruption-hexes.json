@@ -1,0 +1,147 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.1,
+      1.3
+    ],
+    "description": "Hex your foes, hindering and crippling them.",
+    "generic": true,
+    "id": "corruption/hexes",
+    "name": "hexes",
+    "sourceKinds": [
+      "class",
+      "optional-quest"
+    ],
+    "talentIds": [
+      "T_PACIFICATION_HEX",
+      "T_BURNING_HEX",
+      "T_EMPATHIC_HEX",
+      "T_DOMINATION_HEX"
+    ],
+    "type": "corruption"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Hexes your target, dazing it and everything in a 2 radius ball around it for 3 turns and giving a 39% chance to daze affected targets again each turn for 20 turns.</p><p>The chance will increase with your Spellpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_PACIFICATION_HEX",
+      "image": "pacification_hex.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Hexes your target, dazing it and everything in a 2 radius ball around it for 3 turns and giving a 36% chance to daze affected targets again each turn for 20 turns.</p><p>The chance will increase with your Spellpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Hexes your target, dazing it and everything in a 2 radius ball around it for 3 turns and giving a 37% chance to daze affected targets again each turn for 20 turns.</p><p>The chance will increase with your Spellpower.</p>",
+          "effectiveLevel": 5.5,
+          "mastery": 1.1
+        },
+        {
+          "description": "<p>Hexes your target, dazing it and everything in a 2 radius ball around it for 3 turns and giving a 39% chance to daze affected targets again each turn for 20 turns.</p><p>The chance will increase with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Pacification Hex",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Hexes your target and everything within a radius 2 ball around it for 20 turns. Each time an affected target uses a resource (stamina, mana, vim, &hellip;), it takes 65.23 fire damage.</p><p>In addition, the cooldown of any talent used while so hexed is increased by 58% + 1 turn.</p><p>The damage will increase with your Spellpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_BURNING_HEX",
+      "image": "burning_hex.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Hexes your target and everything within a radius 2 ball around it for 20 turns. Each time an affected target uses a resource (stamina, mana, vim, &hellip;), it takes 57.65 fire damage.</p><p>In addition, the cooldown of any talent used while so hexed is increased by 50% + 1 turn.</p><p>The damage will increase with your Spellpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Hexes your target and everything within a radius 2 ball around it for 20 turns. Each time an affected target uses a resource (stamina, mana, vim, &hellip;), it takes 60.29 fire damage.</p><p>In addition, the cooldown of any talent used while so hexed is increased by 53% + 1 turn.</p><p>The damage will increase with your Spellpower.</p>",
+          "effectiveLevel": 5.5,
+          "mastery": 1.1
+        },
+        {
+          "description": "<p>Hexes your target and everything within a radius 2 ball around it for 20 turns. Each time an affected target uses a resource (stamina, mana, vim, &hellip;), it takes 65.23 fire damage.</p><p>In addition, the cooldown of any talent used while so hexed is increased by 58% + 1 turn.</p><p>The damage will increase with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Burning Hex",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Hexes your target and everything within a radius 2 ball around it. Each time they do damage, they take 13% of the same damage for 20 turns.</p><p>The damage will increase with your Spellpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_EMPATHIC_HEX",
+      "image": "empathic_hex.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Hexes your target and everything within a radius 2 ball around it. Each time they do damage, they take 12% of the same damage for 20 turns.</p><p>The damage will increase with your Spellpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Hexes your target and everything within a radius 2 ball around it. Each time they do damage, they take 12% of the same damage for 20 turns.</p><p>The damage will increase with your Spellpower.</p>",
+          "effectiveLevel": 5.5,
+          "mastery": 1.1
+        },
+        {
+          "description": "<p>Hexes your target and everything within a radius 2 ball around it. Each time they do damage, they take 13% of the same damage for 20 turns.</p><p>The damage will increase with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Empathic Hex",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Hexes your target, forcing it to be your thrall for 8 turns.</p><p>If you damage the target, it will be freed from the hex.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_DOMINATION_HEX",
+      "image": "domination_hex.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Hexes your target, forcing it to be your thrall for 7 turns.</p><p>If you damage the target, it will be freed from the hex.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Hexes your target, forcing it to be your thrall for 7 turns.</p><p>If you damage the target, it will be freed from the hex.</p>",
+          "effectiveLevel": 5.5,
+          "mastery": 1.1
+        },
+        {
+          "description": "<p>Hexes your target, forcing it to be your thrall for 8 turns.</p><p>If you damage the target, it will be freed from the hex.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Domination Hex",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

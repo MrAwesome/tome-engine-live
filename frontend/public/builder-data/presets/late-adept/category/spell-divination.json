@@ -1,0 +1,126 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Divination allows the caster to sense its surroundings, and find hidden things.",
+    "generic": true,
+    "id": "spell/divination",
+    "name": "divination",
+    "sourceKinds": [
+      "class",
+      "optional-escort"
+    ],
+    "talentIds": [
+      "T_ARCANE_EYE",
+      "T_KEEN_SENSES",
+      "T_VISION",
+      "T_PREMONITION"
+    ],
+    "type": "spell"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Summons an ethereal magical eye at the designated location that lasts for 35 turns.</p><p>The eye cannot be seen or attacked by other creatures, and possesses magical vision that allows it to see any creature in a 11 range around it.</p><p>It does not require light to do so, but it cannot see through walls.</p><p>Casting the eye does not take a turn.</p><p>Only one arcane eye can exist at any given time.</p><p>At level 4, if cast on a creature it will follow it until it expires, or until the creature dies.</p><p>At level 5, it will place a magical marker on the creatures, negating invisibility and stealth effects.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_ARCANE_EYE",
+      "image": "arcane_eye.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Summons an ethereal magical eye at the designated location that lasts for 29 turns.</p><p>The eye cannot be seen or attacked by other creatures, and possesses magical vision that allows it to see any creature in a 10 range around it.</p><p>It does not require light to do so, but it cannot see through walls.</p><p>Casting the eye does not take a turn.</p><p>Only one arcane eye can exist at any given time.</p><p>At level 4, if cast on a creature it will follow it until it expires, or until the creature dies.</p><p>At level 5, it will place a magical marker on the creatures, negating invisibility and stealth effects.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Summons an ethereal magical eye at the designated location that lasts for 35 turns.</p><p>The eye cannot be seen or attacked by other creatures, and possesses magical vision that allows it to see any creature in a 11 range around it.</p><p>It does not require light to do so, but it cannot see through walls.</p><p>Casting the eye does not take a turn.</p><p>Only one arcane eye can exist at any given time.</p><p>At level 4, if cast on a creature it will follow it until it expires, or until the creature dies.</p><p>At level 5, it will place a magical marker on the creatures, negating invisibility and stealth effects.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Arcane Eye",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You focus your senses, getting information from moments in the future.</p><p>Improves your capacity to see invisible foes by +35, to see through stealth by +15, and to perform a critical spell cast by +8%.</p><p>The effects will improve with your Spellpower.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_KEEN_SENSES",
+      "image": "keen_senses.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You focus your senses, getting information from moments in the future.</p><p>Improves your capacity to see invisible foes by +31, to see through stealth by +13, and to perform a critical spell cast by +7%.</p><p>The effects will improve with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You focus your senses, getting information from moments in the future.</p><p>Improves your capacity to see invisible foes by +35, to see through stealth by +15, and to perform a critical spell cast by +8%.</p><p>The effects will improve with your Spellpower.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Keen Senses",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Form a map of your surroundings in your mind in a radius of 13</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_VISION",
+      "image": "vision.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Form a map of your surroundings in your mind in a radius of 12</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Form a map of your surroundings in your mind in a radius of 13</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Vision",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Echoes of the future flash before your eyes, allowing you to sense some incoming attacks.</p><p>If the attack is not physical, you will erect a temporary shield that reduces all damage of this type by 29% for 5 turns.</p><p>This effect can only happen once every 5 turns, and happens before damage is taken.</p><p>The bonus will increase with your Spellpower.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_PREMONITION",
+      "image": "premonition.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Echoes of the future flash before your eyes, allowing you to sense some incoming attacks.</p><p>If the attack is not physical, you will erect a temporary shield that reduces all damage of this type by 26% for 5 turns.</p><p>This effect can only happen once every 5 turns, and happens before damage is taken.</p><p>The bonus will increase with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Echoes of the future flash before your eyes, allowing you to sense some incoming attacks.</p><p>If the attack is not physical, you will erect a temporary shield that reduces all damage of this type by 29% for 5 turns.</p><p>This effect can only happen once every 5 turns, and happens before damage is taken.</p><p>The bonus will increase with your Spellpower.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Premonition",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

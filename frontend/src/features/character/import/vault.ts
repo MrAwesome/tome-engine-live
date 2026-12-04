@@ -22,6 +22,7 @@ import {
 } from "../state/doc";
 import { emptyOverrides, emptyPools, emptyToggles } from "../state/ops";
 import type { CharacterStore } from "../state/store";
+import { createVaultDerived } from "../state/vault-derived";
 import { loadVaultCharacter } from "./loaders";
 import type { PlayerCharacter, VaultLoader } from "./types";
 
@@ -207,6 +208,7 @@ export function vaultToCharacterDoc(
     stringValue(character, "game_version") ??
     options.engine?.version ??
     "";
+  const vaultDerived = createVaultDerived(vault.derived);
 
   return normalizeCharacterDoc({
     schema: 1,
@@ -256,6 +258,7 @@ export function vaultToCharacterDoc(
       addons: stringArray(vault.addons),
       imported_at: now,
     },
+    vaultDerived,
     meta: {
       createdAt: now,
       updatedAt: now,

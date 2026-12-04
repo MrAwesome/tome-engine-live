@@ -1,0 +1,63 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0
+    ],
+    "description": "Passive effects that Weapon Folding can trigger.",
+    "generic": true,
+    "id": "chronomancy/manifold",
+    "name": "Manifold",
+    "sourceKinds": [],
+    "talentIds": [
+      "T_FOLD_FATE",
+      "T_FOLD_GRAVITY",
+      "T_FOLD_WARP"
+    ],
+    "type": "chronomancy"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>When you hit with Weapon Folding you have a 27% chance of dealing an additional 41.13 temporal damage to enemies in a radius of 2.</p><p>Affected targets may also have their physical and temporal resistance reduced by 30% for 2 turns.</p><p>This effect has a cooldown.  If it triggers while on cooldown it will reduce the cooldown of Fold Gravity and Fold Warp by one turn.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_FOLD_FATE",
+      "image": "fold_fate.png",
+      "mastery": 1.0,
+      "name": "Fold Fate",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>When you hit with Weapon Folding you have a 27% chance of dealing an additional 41.13 physical (gravity) damage to enemies in a radius of 2.</p><p>Affected targets may also be slowed, decreasing their global speed speed by 30% for 2 turns</p><p>This effect has a cooldown.  If it triggers while on cooldown it will reduce the cooldown of Fold Fate and Fold Warp by one turn.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_FOLD_GRAVITY",
+      "image": "fold_gravity.png",
+      "mastery": 1.0,
+      "name": "Fold Gravity",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>When you hit with Weapon Folding you have a 27% chance of dealing an additional 20.57 physical and 20.57 temporal (warp) damage to enemies in a radius of 2.</p><p>Each target hit may be stunned, blinded, pinned, or confused for 2 turns.</p><p>This effect has a cooldown.  If it triggers while on cooldown it will reduce the cooldown of Fold Gravity and Fold Fate by one turn.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_FOLD_WARP",
+      "image": "fold_warp.png",
+      "mastery": 1.0,
+      "name": "Fold Warp",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

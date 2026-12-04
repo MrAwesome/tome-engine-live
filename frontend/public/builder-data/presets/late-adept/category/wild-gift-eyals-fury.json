@@ -1,0 +1,125 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Unleash nature's fury against foes around you.",
+    "generic": false,
+    "id": "wild-gift/eyals-fury",
+    "name": "eyal's fury",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_RECLAIM",
+      "T_NATURE_S_DEFIANCE",
+      "T_ACIDFIRE",
+      "T_EYAL_S_WRATH"
+    ],
+    "type": "wild-gift"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>You focus the inexorable pull of nature against a single creature, eroding it and allowing it to be reclaimed by the cycle of life.</p><p>This deals 160.7 Nature and 160.7 Acid damage to the target, and is particularly devastating against undead and constructs, dealing 25% more damage to them.</p><p>The damage increases with your Mindpower.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_RECLAIM",
+      "image": "reclaim.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You focus the inexorable pull of nature against a single creature, eroding it and allowing it to be reclaimed by the cycle of life.</p><p>This deals 141.8 Nature and 141.8 Acid damage to the target, and is particularly devastating against undead and constructs, dealing 25% more damage to them.</p><p>The damage increases with your Mindpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You focus the inexorable pull of nature against a single creature, eroding it and allowing it to be reclaimed by the cycle of life.</p><p>This deals 160.7 Nature and 160.7 Acid damage to the target, and is particularly devastating against undead and constructs, dealing 25% more damage to them.</p><p>The damage increases with your Mindpower.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Reclaim",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Your devotion to nature has made your body more attuned to the natural world and resistant to unnatural energies.</p><p>You gain 42 Spell save, 33.8% Arcane resistance, and 28.1% Nature damage affinity.</p><p>You defy arcane forces, so that any time you take damage from a spell, you restore 6.2 Equilibrium each turn for 9 turns.</p><p>The effects increase with your Mindpower.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_NATURE_S_DEFIANCE",
+      "image": "nature_s_defiance.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Your devotion to nature has made your body more attuned to the natural world and resistant to unnatural energies.</p><p>You gain 37 Spell save, 29.8% Arcane resistance, and 25.0% Nature damage affinity.</p><p>You defy arcane forces, so that any time you take damage from a spell, you restore 5.5 Equilibrium each turn for 8 turns.</p><p>The effects increase with your Mindpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Your devotion to nature has made your body more attuned to the natural world and resistant to unnatural energies.</p><p>You gain 42 Spell save, 33.8% Arcane resistance, and 28.1% Nature damage affinity.</p><p>You defy arcane forces, so that any time you take damage from a spell, you restore 6.2 Equilibrium each turn for 9 turns.</p><p>The effects increase with your Mindpower.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Nature's Defiance",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You call upon the earth to create a blinding, corrosive cloud in an area of radius 4 for 5 turns.</p><p>Each turn, this cloud deals 109.5 acid damage to each foe with a 25% chance to blind and a 43% chance of burning away one magical sustain or beneficial magical effect.</p><p>The damage increases with your Mindpower.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_ACIDFIRE",
+      "image": "acidfire.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You call upon the earth to create a blinding, corrosive cloud in an area of radius 4 for 5 turns.</p><p>Each turn, this cloud deals 96.7 acid damage to each foe with a 25% chance to blind and a 40% chance of burning away one magical sustain or beneficial magical effect.</p><p>The damage increases with your Mindpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You call upon the earth to create a blinding, corrosive cloud in an area of radius 4 for 5 turns.</p><p>Each turn, this cloud deals 109.5 acid damage to each foe with a 25% chance to blind and a 43% chance of burning away one magical sustain or beneficial magical effect.</p><p>The damage increases with your Mindpower.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Acidfire",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You draw deeply from your connection with nature to create a radius 8 storm of natural forces around you for 10 turns.</p><p>This storm moves with you and deals 90.6 Nature damage each turn to all foes it hits.</p><p>In addtion, it will drain up to 25 Mana, 12 Vim, 6 Positive, and 6 Negative energy from each enemy within it's area every turn, while you restore Equilibrium equal to 10% of the amount drained.</p><p>The damage and drain increase with your Mindpower.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_EYAL_S_WRATH",
+      "image": "eyal_s_wrath.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You draw deeply from your connection with nature to create a radius 8 storm of natural forces around you for 9 turns.</p><p>This storm moves with you and deals 80.0 Nature damage each turn to all foes it hits.</p><p>In addtion, it will drain up to 22 Mana, 11 Vim, 5 Positive, and 5 Negative energy from each enemy within it's area every turn, while you restore Equilibrium equal to 10% of the amount drained.</p><p>The damage and drain increase with your Mindpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You draw deeply from your connection with nature to create a radius 8 storm of natural forces around you for 10 turns.</p><p>This storm moves with you and deals 90.6 Nature damage each turn to all foes it hits.</p><p>In addtion, it will drain up to 25 Mana, 12 Vim, 6 Positive, and 6 Negative energy from each enemy within it's area every turn, while you restore Equilibrium equal to 10% of the amount drained.</p><p>The damage and drain increase with your Mindpower.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Eyal's Wrath",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

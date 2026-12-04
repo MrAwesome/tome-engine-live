@@ -1,0 +1,125 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Track and kill your prey with single-minded focus.",
+    "generic": false,
+    "id": "cursed/predator",
+    "name": "predator",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_PREDATOR",
+      "T_SAVAGE_HUNTER",
+      "T_SHROUDED_HUNTER",
+      "T_MARK_PREY"
+    ],
+    "type": "cursed"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Improve your predation by learning from past hunts. You gain 1.46 accuracy and 0.73 armor penetration against foes for each foe of that type you have previously slain, to a maximum of 72 accuracy and 36 apr.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_PREDATOR",
+      "image": "predator.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Improve your predation by learning from past hunts. You gain 1.20 accuracy and 0.60 armor penetration against foes for each foe of that type you have previously slain, to a maximum of 60 accuracy and 30 apr.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Improve your predation by learning from past hunts. You gain 1.46 accuracy and 0.73 armor penetration against foes for each foe of that type you have previously slain, to a maximum of 72 accuracy and 36 apr.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Predator",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Upon making a critical melee attack the savagery of your predation causes a Cursed Miasma to begin permeating your hunting grounds.</p><p>The miasma will seep from 6 locations, including your own, within radius 4, deals 43.75 damage split between Darkness and Mind and blocks sight.</p><p>Prey lost within your miasma have a 17% chance to lose track of you and may mistake friends for foe.</p><p>Savage Hunter costs <span style=\"color: #FFA0FF\"><span class=\"tstr-color-FFA0FF\">8 Hate</span></span> on trigger and does not trigger when you're in Cursed Miasma.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_SAVAGE_HUNTER",
+      "image": "savage_hunter.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Upon making a critical melee attack the savagery of your predation causes a Cursed Miasma to begin permeating your hunting grounds.</p><p>The miasma will seep from 6 locations, including your own, within radius 4, deals 38.67 damage split between Darkness and Mind and blocks sight.</p><p>Prey lost within your miasma have a 15% chance to lose track of you and may mistake friends for foe.</p><p>Savage Hunter costs <span style=\"color: #FFA0FF\"><span class=\"tstr-color-FFA0FF\">8 Hate</span></span> on trigger and does not trigger when you're in Cursed Miasma.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Upon making a critical melee attack the savagery of your predation causes a Cursed Miasma to begin permeating your hunting grounds.</p><p>The miasma will seep from 6 locations, including your own, within radius 4, deals 43.75 damage split between Darkness and Mind and blocks sight.</p><p>Prey lost within your miasma have a 17% chance to lose track of you and may mistake friends for foe.</p><p>Savage Hunter costs <span style=\"color: #FFA0FF\"><span class=\"tstr-color-FFA0FF\">8 Hate</span></span> on trigger and does not trigger when you're in Cursed Miasma.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Savage Hunter",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>While shrouded in cursed miasma you gain stealth (52 power) and 58 physical power.</p><p>The stealth power and physical power will increase with your mindpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_SHROUDED_HUNTER",
+      "image": "shrouded_hunter.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>While shrouded in cursed miasma you gain stealth (46 power) and 51 physical power.</p><p>The stealth power and physical power will increase with your mindpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>While shrouded in cursed miasma you gain stealth (52 power) and 58 physical power.</p><p>The stealth power and physical power will increase with your mindpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Shrouded Hunter",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Focus your predation on the most worthy prey. Upon entering a level for the first time, up to 4 foes are marked as your prey. You gain vision of them, wherever they are. Additionally, all damage you receive from their subtype is reduced by 17%.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_MARK_PREY",
+      "image": "mark_prey.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Focus your predation on the most worthy prey. Upon entering a level for the first time, up to 3 foes are marked as your prey. You gain vision of them, wherever they are. Additionally, all damage you receive from their subtype is reduced by 15%.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Focus your predation on the most worthy prey. Upon entering a level for the first time, up to 4 foes are marked as your prey. You gain vision of them, wherever they are. Additionally, all damage you receive from their subtype is reduced by 17%.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Mark Prey",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

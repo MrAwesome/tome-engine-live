@@ -1,0 +1,125 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Use various kinds of technology to temporarily enhance your bullets.  (Learning these talents allow you to fire two steamguns at once.)",
+    "generic": false,
+    "id": "steamtech/bullets-mastery",
+    "name": "bullets mastery",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_OVERHEAT_BULLETS",
+      "T_SUPERCHARGE_BULLETS",
+      "T_PERCUSSIVE_BULLETS",
+      "T_COMBUSTIVE_BULLETS"
+    ],
+    "type": "steamtech"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>By sending a stream of hot steam over your bullets you overheat them. For the next 7 turns, each bullet will set the target ablaze, making it burn for 127.15 fire damage over 5 turns (most of your shooting talents fire two bullets at once).</p><p>Damage will increase with Steampower.</p><p>Only one bullet enhancement can be used at once.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_OVERHEAT_BULLETS",
+      "image": "overheat_bullets.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>By sending a stream of hot steam over your bullets you overheat them. For the next 7 turns, each bullet will set the target ablaze, making it burn for 112.38 fire damage over 5 turns (most of your shooting talents fire two bullets at once).</p><p>Damage will increase with Steampower.</p><p>Only one bullet enhancement can be used at once.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>By sending a stream of hot steam over your bullets you overheat them. For the next 7 turns, each bullet will set the target ablaze, making it burn for 127.15 fire damage over 5 turns (most of your shooting talents fire two bullets at once).</p><p>Damage will increase with Steampower.</p><p>Only one bullet enhancement can be used at once.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Overheat Bullets",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You are able to polish your bullets so well they can go through multiple targets for 7 turns.</p><p>This also improves their armour penetration by 36.</p><p>Only one bullet enhancement can be used at once.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_SUPERCHARGE_BULLETS",
+      "image": "supercharge_bullets.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You are able to polish your bullets so well they can go through multiple targets for 7 turns.</p><p>This also improves their armour penetration by 32.</p><p>Only one bullet enhancement can be used at once.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You are able to polish your bullets so well they can go through multiple targets for 7 turns.</p><p>This also improves their armour penetration by 36.</p><p>Only one bullet enhancement can be used at once.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Supercharge Bullets",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You swap your bullets for more massive ones for 7 turns.</p><p>When striking a creature, these bullets have a 50% chance of knocking it back 3 tiles and a 30% chance of stunning it for 3 turns.</p><p>The chances to knockback and stun increase with your Steampower.</p><p>Only one bullet enhancement can be used at once.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_PERCUSSIVE_BULLETS",
+      "image": "percussive_bullets.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You swap your bullets for more massive ones for 7 turns.</p><p>When striking a creature, these bullets have a 46% chance of knocking it back 3 tiles and a 26% chance of stunning it for 3 turns.</p><p>The chances to knockback and stun increase with your Steampower.</p><p>Only one bullet enhancement can be used at once.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You swap your bullets for more massive ones for 7 turns.</p><p>When striking a creature, these bullets have a 50% chance of knocking it back 3 tiles and a 30% chance of stunning it for 3 turns.</p><p>The chances to knockback and stun increase with your Steampower.</p><p>Only one bullet enhancement can be used at once.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Percussive Bullets",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You coat your bullets with flammable materials, for the next 7 turns each bullet will explode when it hits its target, dealing 105.19 fire damage to all foes within radius 2 (most of your shooting talents fire two bullets at once).</p><p>Damage will increase with Steampower.</p><p>Only one bullet enhancement can be used at once.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_COMBUSTIVE_BULLETS",
+      "image": "combustive_bullets.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You coat your bullets with flammable materials, for the next 7 turns each bullet will explode when it hits its target, dealing 92.97 fire damage to all foes within radius 2 (most of your shooting talents fire two bullets at once).</p><p>Damage will increase with Steampower.</p><p>Only one bullet enhancement can be used at once.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You coat your bullets with flammable materials, for the next 7 turns each bullet will explode when it hits its target, dealing 105.19 fire damage to all foes within radius 2 (most of your shooting talents fire two bullets at once).</p><p>Damage will increase with Steampower.</p><p>Only one bullet enhancement can be used at once.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Combustive Bullets",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

@@ -22,8 +22,11 @@ const flameshock: DetailTalent = {
   description: "<p>Stuns targets in a cone.</p>",
 };
 
+const originalBase = import.meta.env.BASE_URL;
+
 afterEach(() => {
   vi.useRealTimers();
+  import.meta.env.BASE_URL = originalBase;
 });
 
 describe("TalentDetailPanel hover preview", () => {
@@ -272,6 +275,20 @@ describe("TalentDetailPanel controls", () => {
     expect(icon?.getAttribute("alt")).toBe("");
   });
 
+  it("prefixes the talent icon with a project-style BASE_URL", () => {
+    import.meta.env.BASE_URL = "/tome-builder/";
+    const { container } = render(
+      <TalentDetailPanel talent={flame} commonMasteries={[1]} />,
+    );
+
+    const icon = container.querySelector<HTMLImageElement>(
+      ".talent-detail__icon img",
+    );
+    expect(icon?.getAttribute("src")).toBe(
+      "/tome-builder/images/talents/flame.png",
+    );
+  });
+
   it("falls back to an initial tile when the talent has no image", () => {
     const { container } = render(
       <TalentDetailPanel
@@ -281,6 +298,66 @@ describe("TalentDetailPanel controls", () => {
     );
 
     const icon = container.querySelector(".talent-detail__icon");
+    expect(icon).toHaveTextContent("F");
+    expect(icon?.querySelector("img")).toBeNull();
+  });
+
+  it("resets the icon when the displayed talent changes", () => {
+    const { container, rerender } = render(
+      <TalentDetailPanel talent={flame} commonMasteries={[1]} />,
+    );
+
+    expect(
+      container
+        .querySelector(".talent-detail__icon img")
+        ?.getAttribute("src"),
+    ).toBe("/images/talents/flame.png");
+
+    rerender(
+      <TalentDetailPanel
+        talent={{ ...flame, id: "T_BLANK", name: "Blank", image: undefined }}
+        commonMasteries={[1]}
+      />,
+    );
+
+    let icon = container.querySelector(".talent-detail__icon");
+    expect(icon).toHaveTextContent("B");
+    expect(icon?.querySelector("img")).toBeNull();
+
+    rerender(
+      <TalentDetailPanel
+        talent={{
+          ...flame,
+          id: "T_SHOCK",
+          name: "Shock",
+          image: "shock.png",
+        }}
+        commonMasteries={[1]}
+      />,
+    );
+
+    icon = container.querySelector(".talent-detail__icon");
+    expect(
+      icon?.querySelector<HTMLImageElement>("img")?.getAttribute("src"),
+    ).toBe("/images/talents/shock.png");
+  });
+
+  it("falls back once when the detail icon fails and stays stable on rerender", () => {
+    const { container, rerender } = render(
+      <TalentDetailPanel talent={flame} commonMasteries={[1]} />,
+    );
+
+    const icon = container.querySelector(".talent-detail__icon");
+    const image = icon?.querySelector<HTMLImageElement>("img");
+    expect(image).not.toBeNull();
+
+    fireEvent.error(image as HTMLImageElement);
+
+    expect(icon).toHaveTextContent("F");
+    expect(icon?.querySelector("img")).toBeNull();
+
+    rerender(<TalentDetailPanel talent={flame} commonMasteries={[1]} />);
+
     expect(icon).toHaveTextContent("F");
     expect(icon?.querySelector("img")).toBeNull();
   });
@@ -347,6 +424,29 @@ describe("TalentDetailPanel controls", () => {
     );
     expect(
       screen.queryByRole("region", { name: "Talent description" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("shows the offline error and loading status without a selected talent", () => {
+    const offline = "Descriptions unavailable while the backend is offline.";
+    const { rerender } = render(
+      <TalentDetailPanel
+        talent={null}
+        commonMasteries={[1]}
+        error={offline}
+      />,
+    );
+
+    expect(screen.getByRole("alert")).toHaveTextContent(offline);
+    expect(
+      screen.queryByText(/hover or focus a talent/i),
+    ).not.toBeInTheDocument();
+
+    rerender(<TalentDetailPanel talent={null} commonMasteries={[1]} loading />);
+
+    expect(screen.getByRole("status")).toHaveTextContent("Loading description…");
+    expect(
+      screen.queryByText(/hover or focus a talent/i),
     ).not.toBeInTheDocument();
   });
 });

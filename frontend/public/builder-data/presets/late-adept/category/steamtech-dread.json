@@ -1,0 +1,125 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Behold the mechanized horrors.",
+    "generic": false,
+    "id": "steamtech/dread",
+    "name": "dread",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_MECHANICAL_ARMS",
+      "T_LUCID_SHOT",
+      "T_PSY_WORM",
+      "T_NO_HOPE"
+    ],
+    "type": "steamtech"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Using psionic forces you maintain in place on your back two giant horrific mechanical arms.</p><p>Each basic turn (as if you had 100% speed) they can automatically attack up to 2 foes within range 3 with a mindstar attack doing 151% weapon damage.</p><p>Creatures harassed by the mechanical arms have their damage reduced by 36% for 5 turns.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_MECHANICAL_ARMS",
+      "image": "mechanical_arms.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Using psionic forces you maintain in place on your back two giant horrific mechanical arms.</p><p>Each basic turn (as if you had 100% speed) they can automatically attack up to 2 foes within range 3 with a mindstar attack doing 139% weapon damage.</p><p>Creatures harassed by the mechanical arms have their damage reduced by 33% for 5 turns.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Using psionic forces you maintain in place on your back two giant horrific mechanical arms.</p><p>Each basic turn (as if you had 100% speed) they can automatically attack up to 2 foes within range 3 with a mindstar attack doing 151% weapon damage.</p><p>Creatures harassed by the mechanical arms have their damage reduced by 36% for 5 turns.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Mechanical Arms",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Fire a powerful shot at a foe doing 280% weapon damage.</p><p>If the creature, or any creatures in radius 3, was affected by a fear or nightmare effect it violently wakes up, shaking it off only to find itself disoriented, unable to discern friends from foes for 7 turns.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_LUCID_SHOT",
+      "image": "lucid_shot.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Fire a powerful shot at a foe doing 264% weapon damage.</p><p>If the creature, or any creatures in radius 3, was affected by a fear or nightmare effect it violently wakes up, shaking it off only to find itself disoriented, unable to discern friends from foes for 7 turns.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Fire a powerful shot at a foe doing 280% weapon damage.</p><p>If the creature, or any creatures in radius 3, was affected by a fear or nightmare effect it violently wakes up, shaking it off only to find itself disoriented, unable to discern friends from foes for 7 turns.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Lucid Shot",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Fire a psionic-enhanced shot at a foe doing 128% mind weapon damage and infecting it with a psy worm for 8 turns.</p><p>Each turn the worm will do 46.13 mind damage and restore 1 psi to you, double if stunned or feared.</p><p>Also each turn the worm has 25% chances to spread to a nearby foe in radius 3.</p><p>When a creature infected by Psy Worm dies it spreads to all enemies in a radius of 3.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_PSY_WORM",
+      "image": "psy_worm.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Fire a psionic-enhanced shot at a foe doing 118% mind weapon damage and infecting it with a psy worm for 8 turns.</p><p>Each turn the worm will do 40.71 mind damage and restore 1 psi to you, double if stunned or feared.</p><p>Also each turn the worm has 25% chances to spread to a nearby foe in radius 3.</p><p>When a creature infected by Psy Worm dies it spreads to all enemies in a radius of 3.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Fire a psionic-enhanced shot at a foe doing 128% mind weapon damage and infecting it with a psy worm for 8 turns.</p><p>Each turn the worm will do 46.13 mind damage and restore 1 psi to you, double if stunned or feared.</p><p>Also each turn the worm has 25% chances to spread to a nearby foe in radius 3.</p><p>When a creature infected by Psy Worm dies it spreads to all enemies in a radius of 3.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Psy Worm",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Entering the mind of your foe you manipulate it to make it lose hope of defeating you, reducing all its damage by 40% for 9 turns.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_NO_HOPE",
+      "image": "no_hope.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Entering the mind of your foe you manipulate it to make it lose hope of defeating you, reducing all its damage by 40% for 8 turns.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Entering the mind of your foe you manipulate it to make it lose hope of defeating you, reducing all its damage by 40% for 9 turns.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "No Hope",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

@@ -1,8 +1,112 @@
 # Builder task board
 
-Status: active; Wave 0–5 done; Wave 6 (presets editable, advanced display,
-backlog) not yet planned. Wave 6A (static frontend data + backend-hosted dolls)
-is planned in [`builder-wave6a-plan.md`](builder-wave6a-plan.md).
+Status: active; Wave 0–5 done; broad Wave 6 backlog still unplanned. Wave 6A
+(static frontend data + backend-hosted dolls) is **done 2026-12-03**; see
+[`builder-wave6a-plan.md`](builder-wave6a-plan.md). Wave 6B (interface cleanup
+mini phase) is **done 2026-12-04**; dispatch source was
+[`builder-wave6b-plan.md`](builder-wave6b-plan.md).
+
+Wave 6A cards (dispatch source is the wave plan; statuses are rolled up here):
+
+| Card | Scope | Status |
+| --- | --- | --- |
+| W6A.1 | Freeze contract and wave decisions | done |
+| W6A.2a | Backend preset mastery variants | done |
+| W6A.2b | Static data generator | done |
+| W6A.3 | Generate and commit Late-only static data | done |
+| W6A.4 | Static data client | done |
+| W6A.5 | Wire static data, health, and route guards | done |
+| W6A.6 | Image URL helper and feature adoption | done |
+| W6A.7 | Backend doll image route and sync destination | done |
+| W6A.8 | Build, Pages, and deployment docs | done |
+| W6A.9 | Offline search and image-origin QA | done |
+
+Wave 6A close-out (2026-12-03):
+
+- Static data committed under `frontend/public/builder-data/`: 782 files,
+  6,196,662 B raw / 1,179,086 B gzip (5.91 MiB / 1.12 MiB), 389 categories and
+  2,087 talent rows per Late context, 2,302 mastery variants per context.
+  `--verify` and `--check` pass; dataVersion `6759f5df…`.
+- Frontend: 365 unit tests in 46 files; 66 mocked e2e (33 per project) including
+  ten Wave 6A static/offline flows; no-ToME build passes with a 26 MiB `dist`,
+  committed builder-data/icons, and no `gfx-*`.
+- Backend: 195 tests (3 skipped); `/images/gfx-*` serves from `DOLL_IMAGES_DIR`
+  with immutable cache, traversal rejection, HEAD support; `/health.engine`
+  matches the Lua identity (1.7.6 / `56056ea6`).
+- Deviations/follow-ups: initial static search load is 153.6 KiB gzip, above the
+  125 KiB target (manifest sha256 table is 45.7 KiB gzip) — accepted for 6A,
+  slim the manifest later. Early/Mid static bundles remain deferred; they use
+  the backend while healthy and show the switch-to-Late state when down.
+  `frontend/e2e/support.ts` gained the shared health/static helpers outside the
+  card write lists. Search result hits now carry catalog images so talent icons
+  render from the frontend origin while offline.
+
+Wave 6B — interface cleanup (dispatch source is the wave plan; statuses are
+rolled up here). W6B.1 froze copy, identity, and interaction rules in the
+contract; W6B.2–W6B.9 implemented and verified them.
+
+| Card | Scope | Status |
+| --- | --- | --- |
+| W6B.1 | Freeze copy, identity, and interaction decisions | done |
+| W6B.2 | Unified character header and identity | done |
+| W6B.3 | Import default and import-row behavior | done |
+| W6B.4 | Preset selection and Adept semantics | done |
+| W6B.5a | Vault import fidelity audit | done |
+| W6B.5b | Derived stats update and display | done |
+| W6B.6 | Talent tab and category overflow polish | done |
+| W6B.7 | Search icon consistency | done |
+| W6B.8 | In-game interface direction and agent workflow | done |
+| W6B.9 | QA and close-out | done |
+
+Wave 6B close-out (2026-12-04):
+
+- Import is the landing route (`#/import`); Search and all direct hash URLs
+  still resolve. Import rows load the character (through the replace guard when
+  a document is loaded); a separate “Go to vault” button opens the vault in a
+  new tab without loading.
+- Create/imported/saved/preset characters share the contract identity view.
+  An un-started preset shows `<Tier> preset` and an E/M/L monogram tile (no
+  preset art ships yet); a started preset is a normal `created` character with
+  the class icon. Name fallback never fabricates a race or class.
+- Selecting a preset with a loaded character always opens the existing replace
+  confirmation; confirm switches context/identity, cancel keeps the document.
+  “Start from this preset” materialises through the existing path.
+- Adept has one user-facing name. With no document it switches the preset
+  context; with a document it learns/unlearns real `T_ADEPT` through the normal
+  prodigy rules and point cost, with a short disabled reason when invalid or
+  unaffordable.
+- Category advanced controls (mastery +0.2, exact mastery, reset) live behind a
+  keyboard/Escape/click-outside overflow menu; Learn/Forget and the mastery
+  summary stay visible. The initially selected talent renders its description
+  without a list click; right and left search icons share one resolver and a
+  stable fallback.
+- Vault fidelity: localized damage/resist labels were missing aliases in
+  `backend/vault.py` (ja/ko/ru fixtures and tests added). The reported 86-vs-53
+  mindpower mismatch was the frontend import path discarding `vault.derived`,
+  not the parser. Imported values now use an optional
+  `CharacterDoc.vaultDerived` anchor plus import-time snapshot baseline:
+  display is `anchor + (current - baseline)`, vault-marked and removable;
+  absent values render “unknown”.
+- Verification: 410 unit tests in 49 files; 82 mocked e2e (41 per project);
+  backend 199 tests (3 skipped); build passes at 530.65 KB raw / 158.48 KB gzip
+  JS, 75.13 KB / 10.15 KB gzip CSS; no-ToME `dist` is 26 MiB with no `gfx-*`.
+  Request delta: one class-icon per rendered identity and one listing request
+  per username; “Go to vault” sends no API request.
+- [`builder-ui-direction.md`](builder-ui-direction.md) proposes the visual
+  system and a sequenced W6V.1–W6V.8 restyle queue; none of those cards are
+  scheduled in Wave 6B.
+- Deviations/follow-ups: no preset-tier art exists, so the contract now
+  specifies the monogram tile; `CharacterDoc.vaultDerived` is a documented
+  optional field added to `frontend/src/lib/types.ts`; W6B.3’s router-level
+  `ImportScreen` duplicates CharacterScreen’s save/replace controller
+  (consolidate later); saved `CharacterSummary` rows still lack race/class, so
+  they show `Level n` until opened; create/import forms keep their own compact
+  headings; W6B.7 left `talentImageUrl` in `results-list.tsx` rather than
+  `lib/assets.ts`; W6B.5b backfills a missing baseline after load, so edits
+  made in that short window can be swallowed by the baseline; the replace dialog
+  still says “has unsaved changes” when the contract forces confirmation for a
+  clean document; W6B.8 could not read the engine tree in its sandbox and cites
+  reference paths rather than verified engine facts.
 
 This is the dispatch surface for parallel subagents. The authoritative
 interfaces live in [`builder-contract.md`](builder-contract.md); the product

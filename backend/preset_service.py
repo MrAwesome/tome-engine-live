@@ -182,9 +182,82 @@ class PresetService:
             raise PresetNotFound(f"unknown preset category slug {slug!r}")
 
         talent_ids = [str(talent_id) for talent_id in category.get("talentIds", ())]
+        # Exactly one row per talent id, in catalog order.
+        unique_ids = list(dict.fromkeys(talent_ids))
         common = category.get("commonMasteries") or [1.0]
-        mastery = max(float(value) for value in common)
+        masteries = sorted({float(value) for value in common})
         context_block = self._preset_context(preset)
+        rendered_by_mastery = {
+            mastery: self._describe_mastery(
+                unique_ids,
+                mastery,
+                context_block,
+                adept,
+            )
+            for mastery in masteries
+        }
+
+        catalog_talents = {
+            str(talent["id"]): talent
+            for talent in catalog.get("talents", ())
+            if isinstance(talent, Mapping)
+        }
+        highest = masteries[-1]
+        rendered = []
+        for talent_id in unique_ids:
+            variants = [
+                self._mastery_variant(
+                    rendered_by_mastery[mastery].get(talent_id),
+                    mastery,
+                    adept,
+                )
+                for mastery in masteries
+            ]
+            top = variants[-1]
+            reference = rendered_by_mastery[highest].get(talent_id)
+            talent = reference.get("talent") if isinstance(reference, Mapping) else None
+            catalog_talent = catalog_talents.get(talent_id, {})
+            if isinstance(talent, Mapping):
+                name = str(talent.get("name", talent_id))
+                points = int(talent.get("points", catalog_talent.get("points", 5)))
+                raw_level = int(talent.get("raw_level", PRESET_TALENT_LEVEL))
+            else:
+                name = str(catalog_talent.get("name", talent_id))
+                points = int(catalog_talent.get("points", 5))
+                raw_level = PRESET_TALENT_LEVEL
+            row = {
+                "id": talent_id,
+                "name": name,
+                "points": points,
+                "mastery": highest,
+                "rawLevel": PRESET_TALENT_LEVEL,
+                "effectiveLevel": self._effective_level(raw_level, highest, adept),
+                "description": top["description"],
+            }
+            if isinstance(talent, Mapping) and talent.get("image"):
+                row["image"] = str(talent["image"])
+            if top.get("warnings"):
+                row["warnings"] = list(top["warnings"])
+            if len(variants) > 1:
+                row["masteryVariants"] = variants
+            rendered.append(row)
+
+        return builder_presets.make_category(
+            engine=catalog["engine"],
+            preset=preset,
+            adept=adept,
+            category=category,
+            talents=rendered,
+        )
+
+    def _describe_mastery(
+        self,
+        talent_ids: list[str],
+        mastery: float,
+        context_block: Mapping[str, Any],
+        adept: bool,
+    ) -> dict[str, Mapping[str, Any]]:
+        """Render one ``describe_many`` request for a single mastery value."""
         request = {
             "op": "describe_many",
             "player": context_block.get("player") or {},
@@ -207,57 +280,54 @@ class PresetService:
                 else "worker returned a non-object response"
             )
             raise PresetRenderError(str(error))
-
-        catalog_talents = {
-            str(talent["id"]): talent
-            for talent in catalog.get("talents", ())
-            if isinstance(talent, Mapping)
-        }
-        rendered = []
+        results: dict[str, Mapping[str, Any]] = {}
         for item in envelope.get("results", ()):
             if not isinstance(item, Mapping):
                 continue
-            talent = item.get("talent")
             talent_id = str(item.get("id", ""))
-            if not item.get("ok") or not isinstance(talent, Mapping):
-                catalog_talent = catalog_talents.get(talent_id, {})
-                rendered.append(
-                    {
-                        "id": talent_id,
-                        "name": str(catalog_talent.get("name", talent_id)),
-                        "points": int(catalog_talent.get("points", 5)),
-                        "mastery": mastery,
-                        "rawLevel": PRESET_TALENT_LEVEL,
-                        "effectiveLevel": PRESET_TALENT_LEVEL * mastery,
-                        "description": "",
-                        "warnings": [str(item.get("error", "renderer failed"))],
-                    }
-                )
-                continue
-            row = {
-                "id": str(talent.get("id", talent_id)),
-                "name": str(talent.get("name", talent_id)),
-                "points": int(talent.get("points", 5)),
-                "mastery": float(talent.get("mastery", mastery)),
-                "rawLevel": int(talent.get("raw_level", PRESET_TALENT_LEVEL)),
-                "effectiveLevel": float(
-                    talent.get("effective_level", PRESET_TALENT_LEVEL * mastery)
-                ),
-                "description": str(talent.get("description", "")),
-            }
-            if talent.get("image"):
-                row["image"] = str(talent["image"])
-            if talent.get("warnings"):
-                row["warnings"] = [str(value) for value in talent["warnings"]]
-            rendered.append(row)
+            results.setdefault(talent_id, item)
+        return results
 
-        return builder_presets.make_category(
-            engine=catalog["engine"],
-            preset=preset,
-            adept=adept,
-            category=category,
-            talents=rendered,
-        )
+    @staticmethod
+    def _effective_level(raw_level: int, mastery: float, adept: bool) -> float:
+        # The renderer adds 1.5 * mastery when effective_level is omitted and
+        # the context is Adept; non-Adept contexts are plain raw * mastery.
+        bonus = 1.5 if adept else 0.0
+        return round((raw_level + bonus) * mastery, 6)
+
+    def _mastery_variant(
+        self,
+        item: Mapping[str, Any] | None,
+        mastery: float,
+        adept: bool,
+    ) -> dict[str, Any]:
+        talent = item.get("talent") if isinstance(item, Mapping) else None
+        if not isinstance(item, Mapping) or not item.get("ok") or not isinstance(
+            talent, Mapping
+        ):
+            error = (
+                item.get("error", "renderer returned no result")
+                if isinstance(item, Mapping)
+                else "renderer returned no result"
+            )
+            return {
+                "mastery": mastery,
+                "effectiveLevel": self._effective_level(
+                    PRESET_TALENT_LEVEL, mastery, adept
+                ),
+                "description": "",
+                "warnings": [str(error)],
+            }
+        variant_mastery = float(talent.get("mastery", mastery))
+        raw_level = int(talent.get("raw_level", PRESET_TALENT_LEVEL))
+        variant = {
+            "mastery": variant_mastery,
+            "effectiveLevel": self._effective_level(raw_level, variant_mastery, adept),
+            "description": str(talent.get("description", "")),
+        }
+        if talent.get("warnings"):
+            variant["warnings"] = [str(value) for value in talent["warnings"]]
+        return variant
 
     # -- source documents ----------------------------------------------
 

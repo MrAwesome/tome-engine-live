@@ -1,7 +1,7 @@
 ---
 description: Read-only review of one builder task diff, acceptance output, and contract conformance
 mode: subagent
-steps: 15
+steps: 25
 permissions:
   - action: "*"
     resource: "*"

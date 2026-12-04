@@ -234,6 +234,23 @@ format, which is why the vault parser can only recover a lossy subset.
 Use it as the field-name reference when extending the API, but prefer live
 engine values when accuracy matters.
 
+- Vault charsheets keep the English table headings but localise damage-type
+  labels to the uploading player's game language; a missing alias drops the row
+  and `derived_damage_value` then falls back to the `all` value
+  (`backend/vault.py:_DAMAGE_ALIASES`,
+  `backend/lua/tome_descriptions.lua:derived_damage_value`). Japanese 火炎/冷気
+  /暗黒, Russian Огонь/Тьма/Молнии, and Korean 화염 were missing aliases.
+- Vault `Offense: Mind`, `Offense: Damage Bonus`, and `Defense: Resistances`
+  cells are final displayed values (already include the `all` row). The parser
+  puts them in `derived`; recomputing from the legacy raw `player` tables would
+  aggregate `all` twice (`backend/vault.py:parse_vault_html`, `API.md` §Derived
+  scalar fields).
+- `vaultToCharacterDoc` imports only `base` stats/talents and calls
+  `emptyOverrides()`, discarding `vault.derived`; an imported character's
+  mindpower/resists/damage increase are therefore recomputed or fall back until
+  the import path carries derived overrides
+  (`frontend/src/features/character/import/vault.ts:vaultToCharacterDoc`).
+
 ## Renderer integration
 
 The talent worker is a single Lua VM with one `game.player`. `apply_character`

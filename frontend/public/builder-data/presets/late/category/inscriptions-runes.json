@@ -1,0 +1,1778 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0
+    ],
+    "description": "Runes are not class abilities, you must find them or learn them from other people.",
+    "generic": false,
+    "id": "inscriptions/runes",
+    "name": "runes",
+    "sourceKinds": [],
+    "talentIds": [
+      "T_RUNE:_ACID_WAVE_1",
+      "T_RUNE:_ACID_WAVE_2",
+      "T_RUNE:_ACID_WAVE_3",
+      "T_RUNE:_ACID_WAVE_4",
+      "T_RUNE:_ACID_WAVE_5",
+      "T_RUNE:_ACID_WAVE_6",
+      "T_RUNE:_BITING_GALE_1",
+      "T_RUNE:_BITING_GALE_2",
+      "T_RUNE:_BITING_GALE_3",
+      "T_RUNE:_BITING_GALE_4",
+      "T_RUNE:_BITING_GALE_5",
+      "T_RUNE:_BITING_GALE_6",
+      "T_RUNE:_BLINK_1",
+      "T_RUNE:_BLINK_2",
+      "T_RUNE:_BLINK_3",
+      "T_RUNE:_BLINK_4",
+      "T_RUNE:_BLINK_5",
+      "T_RUNE:_BLINK_6",
+      "T_RUNE:_CONTROLLED_PHASE_DOOR_1",
+      "T_RUNE:_CONTROLLED_PHASE_DOOR_2",
+      "T_RUNE:_CONTROLLED_PHASE_DOOR_3",
+      "T_RUNE:_CONTROLLED_PHASE_DOOR_4",
+      "T_RUNE:_CONTROLLED_PHASE_DOOR_5",
+      "T_RUNE:_CONTROLLED_PHASE_DOOR_6",
+      "T_RUNE:_DISSIPATION_1",
+      "T_RUNE:_DISSIPATION_2",
+      "T_RUNE:_DISSIPATION_3",
+      "T_RUNE:_DISSIPATION_4",
+      "T_RUNE:_DISSIPATION_5",
+      "T_RUNE:_DISSIPATION_6",
+      "T_RUNE:_ETHEREAL_1",
+      "T_RUNE:_ETHEREAL_2",
+      "T_RUNE:_ETHEREAL_3",
+      "T_RUNE:_ETHEREAL_4",
+      "T_RUNE:_ETHEREAL_5",
+      "T_RUNE:_ETHEREAL_6",
+      "T_RUNE:_FROZEN_SPEAR_1",
+      "T_RUNE:_FROZEN_SPEAR_2",
+      "T_RUNE:_FROZEN_SPEAR_3",
+      "T_RUNE:_FROZEN_SPEAR_4",
+      "T_RUNE:_FROZEN_SPEAR_5",
+      "T_RUNE:_FROZEN_SPEAR_6",
+      "T_RUNE:_HEAT_BEAM_1",
+      "T_RUNE:_HEAT_BEAM_2",
+      "T_RUNE:_HEAT_BEAM_3",
+      "T_RUNE:_HEAT_BEAM_4",
+      "T_RUNE:_HEAT_BEAM_5",
+      "T_RUNE:_HEAT_BEAM_6",
+      "T_RUNE:_INVISIBILITY_1",
+      "T_RUNE:_INVISIBILITY_2",
+      "T_RUNE:_INVISIBILITY_3",
+      "T_RUNE:_INVISIBILITY_4",
+      "T_RUNE:_INVISIBILITY_5",
+      "T_RUNE:_INVISIBILITY_6",
+      "T_RUNE:_LIGHTNING_1",
+      "T_RUNE:_LIGHTNING_2",
+      "T_RUNE:_LIGHTNING_3",
+      "T_RUNE:_LIGHTNING_4",
+      "T_RUNE:_LIGHTNING_5",
+      "T_RUNE:_LIGHTNING_6",
+      "T_RUNE:_MANASURGE_1",
+      "T_RUNE:_MANASURGE_2",
+      "T_RUNE:_MANASURGE_3",
+      "T_RUNE:_MANASURGE_4",
+      "T_RUNE:_MANASURGE_5",
+      "T_RUNE:_MANASURGE_6",
+      "T_RUNE:_MIRROR_IMAGE_1",
+      "T_RUNE:_MIRROR_IMAGE_2",
+      "T_RUNE:_MIRROR_IMAGE_3",
+      "T_RUNE:_MIRROR_IMAGE_4",
+      "T_RUNE:_MIRROR_IMAGE_5",
+      "T_RUNE:_MIRROR_IMAGE_6",
+      "T_RUNE:_PHASE_DOOR_1",
+      "T_RUNE:_PHASE_DOOR_2",
+      "T_RUNE:_PHASE_DOOR_3",
+      "T_RUNE:_PHASE_DOOR_4",
+      "T_RUNE:_PHASE_DOOR_5",
+      "T_RUNE:_PHASE_DOOR_6",
+      "T_RUNE:_PRISMATIC_1",
+      "T_RUNE:_PRISMATIC_2",
+      "T_RUNE:_PRISMATIC_3",
+      "T_RUNE:_PRISMATIC_4",
+      "T_RUNE:_PRISMATIC_5",
+      "T_RUNE:_PRISMATIC_6",
+      "T_RUNE:_REFLECTION_SHIELD_1",
+      "T_RUNE:_REFLECTION_SHIELD_2",
+      "T_RUNE:_REFLECTION_SHIELD_3",
+      "T_RUNE:_REFLECTION_SHIELD_4",
+      "T_RUNE:_REFLECTION_SHIELD_5",
+      "T_RUNE:_REFLECTION_SHIELD_6",
+      "T_RUNE:_SHATTER_AFFLICTIONS_1",
+      "T_RUNE:_SHATTER_AFFLICTIONS_2",
+      "T_RUNE:_SHATTER_AFFLICTIONS_3",
+      "T_RUNE:_SHATTER_AFFLICTIONS_4",
+      "T_RUNE:_SHATTER_AFFLICTIONS_5",
+      "T_RUNE:_SHATTER_AFFLICTIONS_6",
+      "T_RUNE:_SHIELDING_1",
+      "T_RUNE:_SHIELDING_2",
+      "T_RUNE:_SHIELDING_3",
+      "T_RUNE:_SHIELDING_4",
+      "T_RUNE:_SHIELDING_5",
+      "T_RUNE:_SHIELDING_6",
+      "T_RUNE:_SPEED_1",
+      "T_RUNE:_SPEED_2",
+      "T_RUNE:_SPEED_3",
+      "T_RUNE:_SPEED_4",
+      "T_RUNE:_SPEED_5",
+      "T_RUNE:_SPEED_6",
+      "T_RUNE:_STORMSHIELD_1",
+      "T_RUNE:_STORMSHIELD_2",
+      "T_RUNE:_STORMSHIELD_3",
+      "T_RUNE:_STORMSHIELD_4",
+      "T_RUNE:_STORMSHIELD_5",
+      "T_RUNE:_STORMSHIELD_6",
+      "T_RUNE:_TELEPORTATION_1",
+      "T_RUNE:_TELEPORTATION_2",
+      "T_RUNE:_TELEPORTATION_3",
+      "T_RUNE:_TELEPORTATION_4",
+      "T_RUNE:_TELEPORTATION_5",
+      "T_RUNE:_TELEPORTATION_6",
+      "T_RUNE:_VISION_1",
+      "T_RUNE:_VISION_2",
+      "T_RUNE:_VISION_3",
+      "T_RUNE:_VISION_4",
+      "T_RUNE:_VISION_5",
+      "T_RUNE:_VISION_6",
+      "T_RUNE_OF_THE_RIFT_1",
+      "T_RUNE_OF_THE_RIFT_2",
+      "T_RUNE_OF_THE_RIFT_3",
+      "T_RUNE_OF_THE_RIFT_4",
+      "T_RUNE_OF_THE_RIFT_5",
+      "T_RUNE_OF_THE_RIFT_6",
+      "T_TAINT:_PURGING_1",
+      "T_TAINT:_PURGING_2",
+      "T_TAINT:_PURGING_3",
+      "T_TAINT:_PURGING_4",
+      "T_TAINT:_PURGING_5",
+      "T_TAINT:_PURGING_6"
+    ],
+    "type": "inscriptions"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Activate the rune to unleash a cone dealing 0.00 acid damage.</p><p>The corrosive acid will also disarm enemies struck for 0 turns.</p><p>This effect can be resisted but not saved against.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_ACID_WAVE_1",
+      "image": "rune__acid_wave.png",
+      "mastery": 1.0,
+      "name": "Rune: Acid Wave",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_ACID_WAVE_2",
+      "mastery": 1.0,
+      "name": "T_RUNE:_ACID_WAVE_2",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_ACID_WAVE_2"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_ACID_WAVE_3",
+      "mastery": 1.0,
+      "name": "T_RUNE:_ACID_WAVE_3",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_ACID_WAVE_3"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_ACID_WAVE_4",
+      "mastery": 1.0,
+      "name": "T_RUNE:_ACID_WAVE_4",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_ACID_WAVE_4"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_ACID_WAVE_5",
+      "mastery": 1.0,
+      "name": "T_RUNE:_ACID_WAVE_5",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_ACID_WAVE_5"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_ACID_WAVE_6",
+      "mastery": 1.0,
+      "name": "T_RUNE:_ACID_WAVE_6",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_ACID_WAVE_6"
+      ]
+    },
+    {
+      "description": "<p>Activate the rune to direct a cone of chilling stormwind doing 0.00 cold damage.</p><p>The storm will soak enemies hit reducing their resistance to stuns by 50% then attempt to freeze them for 0 turns.</p><p>These effects can be resisted but not saved against.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_BITING_GALE_1",
+      "image": "rune__biting_gale.png",
+      "mastery": 1.0,
+      "name": "Rune: Biting Gale",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_BITING_GALE_2",
+      "mastery": 1.0,
+      "name": "T_RUNE:_BITING_GALE_2",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_BITING_GALE_2"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_BITING_GALE_3",
+      "mastery": 1.0,
+      "name": "T_RUNE:_BITING_GALE_3",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_BITING_GALE_3"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_BITING_GALE_4",
+      "mastery": 1.0,
+      "name": "T_RUNE:_BITING_GALE_4",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_BITING_GALE_4"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_BITING_GALE_5",
+      "mastery": 1.0,
+      "name": "T_RUNE:_BITING_GALE_5",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_BITING_GALE_5"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_BITING_GALE_6",
+      "mastery": 1.0,
+      "name": "T_RUNE:_BITING_GALE_6",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_BITING_GALE_6"
+      ]
+    },
+    {
+      "description": "<p>Activate the rune to teleport up to 0 spaces within line of sight.  Afterwards you stay out of phase for 3 turns. In this state all new negative status effects duration is reduced by 0%, your defense is increased by 0 and all your resistances by 0%.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_BLINK_1",
+      "image": "rune__controlled_phase_door.png",
+      "mastery": 1.0,
+      "name": "Rune: Blink",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_BLINK_2",
+      "mastery": 1.0,
+      "name": "T_RUNE:_BLINK_2",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_BLINK_2"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_BLINK_3",
+      "mastery": 1.0,
+      "name": "T_RUNE:_BLINK_3",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_BLINK_3"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_BLINK_4",
+      "mastery": 1.0,
+      "name": "T_RUNE:_BLINK_4",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_BLINK_4"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_BLINK_5",
+      "mastery": 1.0,
+      "name": "T_RUNE:_BLINK_5",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_BLINK_5"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_BLINK_6",
+      "mastery": 1.0,
+      "name": "T_RUNE:_BLINK_6",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_BLINK_6"
+      ]
+    },
+    {
+      "description": "<p>Activate the rune to teleport in a range of 0.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_CONTROLLED_PHASE_DOOR_1",
+      "image": "rune__controlled_phase_door.png",
+      "mastery": 1.0,
+      "name": "Rune: Controlled Phase Door",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_CONTROLLED_PHASE_DOOR_2",
+      "mastery": 1.0,
+      "name": "T_RUNE:_CONTROLLED_PHASE_DOOR_2",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_CONTROLLED_PHASE_DOOR_2"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_CONTROLLED_PHASE_DOOR_3",
+      "mastery": 1.0,
+      "name": "T_RUNE:_CONTROLLED_PHASE_DOOR_3",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_CONTROLLED_PHASE_DOOR_3"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_CONTROLLED_PHASE_DOOR_4",
+      "mastery": 1.0,
+      "name": "T_RUNE:_CONTROLLED_PHASE_DOOR_4",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_CONTROLLED_PHASE_DOOR_4"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_CONTROLLED_PHASE_DOOR_5",
+      "mastery": 1.0,
+      "name": "T_RUNE:_CONTROLLED_PHASE_DOOR_5",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_CONTROLLED_PHASE_DOOR_5"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_CONTROLLED_PHASE_DOOR_6",
+      "mastery": 1.0,
+      "name": "T_RUNE:_CONTROLLED_PHASE_DOOR_6",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_CONTROLLED_PHASE_DOOR_6"
+      ]
+    },
+    {
+      "description": "<p>Activate the rune to remove 8 beneficial magical sustains from an enemy target or all magical debuffs from you.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_DISSIPATION_1",
+      "image": "disperse_magic.png",
+      "mastery": 1.0,
+      "name": "Rune: Dissipation",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_DISSIPATION_2",
+      "mastery": 1.0,
+      "name": "T_RUNE:_DISSIPATION_2",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_DISSIPATION_2"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_DISSIPATION_3",
+      "mastery": 1.0,
+      "name": "T_RUNE:_DISSIPATION_3",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_DISSIPATION_3"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_DISSIPATION_4",
+      "mastery": 1.0,
+      "name": "T_RUNE:_DISSIPATION_4",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_DISSIPATION_4"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_DISSIPATION_5",
+      "mastery": 1.0,
+      "name": "T_RUNE:_DISSIPATION_5",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_DISSIPATION_5"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_DISSIPATION_6",
+      "mastery": 1.0,
+      "name": "T_RUNE:_DISSIPATION_6",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_DISSIPATION_6"
+      ]
+    },
+    {
+      "description": "<p>Activate the rune to become ethereal for 5 turns.</p><p>While ethereal all damage you deal is reduced by 0%, you gain 0% all resistance, you move 0% faster, and you are invisible (power 0).</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_ETHEREAL_1",
+      "image": "rune__invisibility.png",
+      "mastery": 1.0,
+      "name": "Rune: Ethereal",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_ETHEREAL_2",
+      "mastery": 1.0,
+      "name": "T_RUNE:_ETHEREAL_2",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_ETHEREAL_2"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_ETHEREAL_3",
+      "mastery": 1.0,
+      "name": "T_RUNE:_ETHEREAL_3",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_ETHEREAL_3"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_ETHEREAL_4",
+      "mastery": 1.0,
+      "name": "T_RUNE:_ETHEREAL_4",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_ETHEREAL_4"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_ETHEREAL_5",
+      "mastery": 1.0,
+      "name": "T_RUNE:_ETHEREAL_5",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_ETHEREAL_5"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_ETHEREAL_6",
+      "mastery": 1.0,
+      "name": "T_RUNE:_ETHEREAL_6",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_ETHEREAL_6"
+      ]
+    },
+    {
+      "description": "<p>Activate the rune to fire a bolt of ice, doing 0.00 cold damage with a chance to freeze the target.</p><p>The deep cold also crystalizes your mind, removing one random detrimental mental effect from you.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_FROZEN_SPEAR_1",
+      "image": "rune__frozen_spear.png",
+      "mastery": 1.0,
+      "name": "Rune: Frozen Spear",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_FROZEN_SPEAR_2",
+      "mastery": 1.0,
+      "name": "T_RUNE:_FROZEN_SPEAR_2",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_FROZEN_SPEAR_2"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_FROZEN_SPEAR_3",
+      "mastery": 1.0,
+      "name": "T_RUNE:_FROZEN_SPEAR_3",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_FROZEN_SPEAR_3"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_FROZEN_SPEAR_4",
+      "mastery": 1.0,
+      "name": "T_RUNE:_FROZEN_SPEAR_4",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_FROZEN_SPEAR_4"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_FROZEN_SPEAR_5",
+      "mastery": 1.0,
+      "name": "T_RUNE:_FROZEN_SPEAR_5",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_FROZEN_SPEAR_5"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_FROZEN_SPEAR_6",
+      "mastery": 1.0,
+      "name": "T_RUNE:_FROZEN_SPEAR_6",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_FROZEN_SPEAR_6"
+      ]
+    },
+    {
+      "description": "<p>Activate the rune to fire a beam of heat, doing 0.00 fire damage over 5 turns</p><p>The intensity of the heat will also remove one random detrimental physical effect from you.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_HEAT_BEAM_1",
+      "image": "rune__heat_beam.png",
+      "mastery": 1.0,
+      "name": "Rune: Heat Beam",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_HEAT_BEAM_2",
+      "mastery": 1.0,
+      "name": "T_RUNE:_HEAT_BEAM_2",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_HEAT_BEAM_2"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_HEAT_BEAM_3",
+      "mastery": 1.0,
+      "name": "T_RUNE:_HEAT_BEAM_3",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_HEAT_BEAM_3"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_HEAT_BEAM_4",
+      "mastery": 1.0,
+      "name": "T_RUNE:_HEAT_BEAM_4",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_HEAT_BEAM_4"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_HEAT_BEAM_5",
+      "mastery": 1.0,
+      "name": "T_RUNE:_HEAT_BEAM_5",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_HEAT_BEAM_5"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_HEAT_BEAM_6",
+      "mastery": 1.0,
+      "name": "T_RUNE:_HEAT_BEAM_6",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_HEAT_BEAM_6"
+      ]
+    },
+    {
+      "description": "<p>Activate the rune to become invisible (power 0) for 0 turns.</p><p>As you become invisible you fade out of phase with reality, all your damage is reduced by 40%.</p><p></p>",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_INVISIBILITY_1",
+      "image": "rune__invisibility.png",
+      "mastery": 1.0,
+      "name": "Rune: Invisibility",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_INVISIBILITY_2",
+      "mastery": 1.0,
+      "name": "T_RUNE:_INVISIBILITY_2",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_INVISIBILITY_2"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_INVISIBILITY_3",
+      "mastery": 1.0,
+      "name": "T_RUNE:_INVISIBILITY_3",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_INVISIBILITY_3"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_INVISIBILITY_4",
+      "mastery": 1.0,
+      "name": "T_RUNE:_INVISIBILITY_4",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_INVISIBILITY_4"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_INVISIBILITY_5",
+      "mastery": 1.0,
+      "name": "T_RUNE:_INVISIBILITY_5",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_INVISIBILITY_5"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_INVISIBILITY_6",
+      "mastery": 1.0,
+      "name": "T_RUNE:_INVISIBILITY_6",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_INVISIBILITY_6"
+      ]
+    },
+    {
+      "description": "<p>Activate the rune to fire a beam of lightning, doing 0.00 to 0.00 lightning damage.</p><p>Also transform you into pure lightning for 2 turns; any damage will teleport you to an adjacent tile and ignore the damage (can only happen once per turn)</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_LIGHTNING_1",
+      "image": "rune__lightning.png",
+      "mastery": 1.0,
+      "name": "Rune: Lightning",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_LIGHTNING_2",
+      "mastery": 1.0,
+      "name": "T_RUNE:_LIGHTNING_2",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_LIGHTNING_2"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_LIGHTNING_3",
+      "mastery": 1.0,
+      "name": "T_RUNE:_LIGHTNING_3",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_LIGHTNING_3"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_LIGHTNING_4",
+      "mastery": 1.0,
+      "name": "T_RUNE:_LIGHTNING_4",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_LIGHTNING_4"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_LIGHTNING_5",
+      "mastery": 1.0,
+      "name": "T_RUNE:_LIGHTNING_5",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_LIGHTNING_5"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_LIGHTNING_6",
+      "mastery": 1.0,
+      "name": "T_RUNE:_LIGHTNING_6",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_LIGHTNING_6"
+      ]
+    },
+    {
+      "description": "<p>Activate the rune to unleash a manasurge upon yourself, increasing mana regeneration by 0% for 0 turns (0 total) and instantly restoring 0 mana.</p><p>Also when resting your mana will regenerate at 0.5 per turn.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_MANASURGE_1",
+      "image": "rune__manasurge.png",
+      "mastery": 1.0,
+      "name": "Rune: Manasurge",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_MANASURGE_2",
+      "mastery": 1.0,
+      "name": "T_RUNE:_MANASURGE_2",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_MANASURGE_2"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_MANASURGE_3",
+      "mastery": 1.0,
+      "name": "T_RUNE:_MANASURGE_3",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_MANASURGE_3"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_MANASURGE_4",
+      "mastery": 1.0,
+      "name": "T_RUNE:_MANASURGE_4",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_MANASURGE_4"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_MANASURGE_5",
+      "mastery": 1.0,
+      "name": "T_RUNE:_MANASURGE_5",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_MANASURGE_5"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_MANASURGE_6",
+      "mastery": 1.0,
+      "name": "T_RUNE:_MANASURGE_6",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_MANASURGE_6"
+      ]
+    },
+    {
+      "description": "<p>Activate the rune to create up to 3 images of yourself that taunt nearby enemies each turn and immediately after being summoned.</p><p>Only one image can be created per enemy in radius 10 with the first being created near the closest enemy.</p><p>Images inherit all of your life, resistance, armor, defense, and armor hardiness.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_MIRROR_IMAGE_1",
+      "image": "phase_shift.png",
+      "mastery": 1.0,
+      "name": "Rune: Mirror Image",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_MIRROR_IMAGE_2",
+      "mastery": 1.0,
+      "name": "T_RUNE:_MIRROR_IMAGE_2",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_MIRROR_IMAGE_2"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_MIRROR_IMAGE_3",
+      "mastery": 1.0,
+      "name": "T_RUNE:_MIRROR_IMAGE_3",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_MIRROR_IMAGE_3"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_MIRROR_IMAGE_4",
+      "mastery": 1.0,
+      "name": "T_RUNE:_MIRROR_IMAGE_4",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_MIRROR_IMAGE_4"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_MIRROR_IMAGE_5",
+      "mastery": 1.0,
+      "name": "T_RUNE:_MIRROR_IMAGE_5",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_MIRROR_IMAGE_5"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_MIRROR_IMAGE_6",
+      "mastery": 1.0,
+      "name": "T_RUNE:_MIRROR_IMAGE_6",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_MIRROR_IMAGE_6"
+      ]
+    },
+    {
+      "description": "<p>Activate the rune to teleport randomly in a range of 0.</p><p>Afterwards you stay out of phase for 0 turns. In this state all new negative status effects duration is reduced by 0%, your defense is increased by 0 and all your resistances by 0%.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_PHASE_DOOR_1",
+      "image": "rune__phase_door.png",
+      "mastery": 1.0,
+      "name": "Rune: Phase Door",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_PHASE_DOOR_2",
+      "mastery": 1.0,
+      "name": "T_RUNE:_PHASE_DOOR_2",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_PHASE_DOOR_2"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_PHASE_DOOR_3",
+      "mastery": 1.0,
+      "name": "T_RUNE:_PHASE_DOOR_3",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_PHASE_DOOR_3"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_PHASE_DOOR_4",
+      "mastery": 1.0,
+      "name": "T_RUNE:_PHASE_DOOR_4",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_PHASE_DOOR_4"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_PHASE_DOOR_5",
+      "mastery": 1.0,
+      "name": "T_RUNE:_PHASE_DOOR_5",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_PHASE_DOOR_5"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_PHASE_DOOR_6",
+      "mastery": 1.0,
+      "name": "T_RUNE:_PHASE_DOOR_6",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_PHASE_DOOR_6"
+      ]
+    },
+    {
+      "description": "<p>Activate the rune to create a shield for 0 turns blocking several instances of damage of the following types:</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_PRISMATIC_1",
+      "image": "ward.png",
+      "mastery": 1.0,
+      "name": "Rune: Prismatic",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_PRISMATIC_2",
+      "mastery": 1.0,
+      "name": "T_RUNE:_PRISMATIC_2",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_PRISMATIC_2"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_PRISMATIC_3",
+      "mastery": 1.0,
+      "name": "T_RUNE:_PRISMATIC_3",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_PRISMATIC_3"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_PRISMATIC_4",
+      "mastery": 1.0,
+      "name": "T_RUNE:_PRISMATIC_4",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_PRISMATIC_4"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_PRISMATIC_5",
+      "mastery": 1.0,
+      "name": "T_RUNE:_PRISMATIC_5",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_PRISMATIC_5"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_PRISMATIC_6",
+      "mastery": 1.0,
+      "name": "T_RUNE:_PRISMATIC_6",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_PRISMATIC_6"
+      ]
+    },
+    {
+      "description": "<p>Activate the rune to create a protective shield absorbing and reflecting at most 0 damage for 0 turns.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_REFLECTION_SHIELD_1",
+      "image": "rune__reflection_shield.png",
+      "mastery": 1.0,
+      "name": "Rune: Reflection Shield",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_REFLECTION_SHIELD_2",
+      "mastery": 1.0,
+      "name": "T_RUNE:_REFLECTION_SHIELD_2",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_REFLECTION_SHIELD_2"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_REFLECTION_SHIELD_3",
+      "mastery": 1.0,
+      "name": "T_RUNE:_REFLECTION_SHIELD_3",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_REFLECTION_SHIELD_3"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_REFLECTION_SHIELD_4",
+      "mastery": 1.0,
+      "name": "T_RUNE:_REFLECTION_SHIELD_4",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_REFLECTION_SHIELD_4"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_REFLECTION_SHIELD_5",
+      "mastery": 1.0,
+      "name": "T_RUNE:_REFLECTION_SHIELD_5",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_REFLECTION_SHIELD_5"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_REFLECTION_SHIELD_6",
+      "mastery": 1.0,
+      "name": "T_RUNE:_REFLECTION_SHIELD_6",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_REFLECTION_SHIELD_6"
+      ]
+    },
+    {
+      "description": "<p>Activate the rune to instantly dissipate the energy of your ailments, cleansing all cross tier effects and 1 physical, mental, and magical effect.</p><p>You use the dissipated energy to create a shield lasting 3 turns and blocking 0 damage per debuff cleansed (not counting cross-tier ones).</p><p>If there were only cross-tier effects to cleanse, no shield is created and the rune goes on a 75% reduced cooldown.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_SHATTER_AFFLICTIONS_1",
+      "image": "warp_mine_away.png",
+      "mastery": 1.0,
+      "name": "Rune: Shatter Afflictions",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_SHATTER_AFFLICTIONS_2",
+      "mastery": 1.0,
+      "name": "T_RUNE:_SHATTER_AFFLICTIONS_2",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_SHATTER_AFFLICTIONS_2"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_SHATTER_AFFLICTIONS_3",
+      "mastery": 1.0,
+      "name": "T_RUNE:_SHATTER_AFFLICTIONS_3",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_SHATTER_AFFLICTIONS_3"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_SHATTER_AFFLICTIONS_4",
+      "mastery": 1.0,
+      "name": "T_RUNE:_SHATTER_AFFLICTIONS_4",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_SHATTER_AFFLICTIONS_4"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_SHATTER_AFFLICTIONS_5",
+      "mastery": 1.0,
+      "name": "T_RUNE:_SHATTER_AFFLICTIONS_5",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_SHATTER_AFFLICTIONS_5"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_SHATTER_AFFLICTIONS_6",
+      "mastery": 1.0,
+      "name": "T_RUNE:_SHATTER_AFFLICTIONS_6",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_SHATTER_AFFLICTIONS_6"
+      ]
+    },
+    {
+      "description": "<p>Activate the rune to create a protective shield absorbing at most 0 damage for 0 turns.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_SHIELDING_1",
+      "image": "rune__shielding.png",
+      "mastery": 1.0,
+      "name": "Rune: Shielding",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_SHIELDING_2",
+      "mastery": 1.0,
+      "name": "T_RUNE:_SHIELDING_2",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_SHIELDING_2"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_SHIELDING_3",
+      "mastery": 1.0,
+      "name": "T_RUNE:_SHIELDING_3",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_SHIELDING_3"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_SHIELDING_4",
+      "mastery": 1.0,
+      "name": "T_RUNE:_SHIELDING_4",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_SHIELDING_4"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_SHIELDING_5",
+      "mastery": 1.0,
+      "name": "T_RUNE:_SHIELDING_5",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_SHIELDING_5"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_SHIELDING_6",
+      "mastery": 1.0,
+      "name": "T_RUNE:_SHIELDING_6",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_SHIELDING_6"
+      ]
+    },
+    {
+      "description": "<p>Activate the rune to increase your global speed by 0% for 0 turns.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_SPEED_1",
+      "image": "rune__speed.png",
+      "mastery": 1.0,
+      "name": "Rune: Speed",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_SPEED_2",
+      "mastery": 1.0,
+      "name": "T_RUNE:_SPEED_2",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_SPEED_2"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_SPEED_3",
+      "mastery": 1.0,
+      "name": "T_RUNE:_SPEED_3",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_SPEED_3"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_SPEED_4",
+      "mastery": 1.0,
+      "name": "T_RUNE:_SPEED_4",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_SPEED_4"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_SPEED_5",
+      "mastery": 1.0,
+      "name": "T_RUNE:_SPEED_5",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_SPEED_5"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_SPEED_6",
+      "mastery": 1.0,
+      "name": "T_RUNE:_SPEED_6",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_SPEED_6"
+      ]
+    },
+    {
+      "description": "<p>Activate the rune to summon a protective storm around you for 0 turns.</p><p>While active the storm will completely block all damage over 0 up to 0 times.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_STORMSHIELD_1",
+      "image": "rune__lightning.png",
+      "mastery": 1.0,
+      "name": "Rune: Stormshield",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_STORMSHIELD_2",
+      "mastery": 1.0,
+      "name": "T_RUNE:_STORMSHIELD_2",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_STORMSHIELD_2"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_STORMSHIELD_3",
+      "mastery": 1.0,
+      "name": "T_RUNE:_STORMSHIELD_3",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_STORMSHIELD_3"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_STORMSHIELD_4",
+      "mastery": 1.0,
+      "name": "T_RUNE:_STORMSHIELD_4",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_STORMSHIELD_4"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_STORMSHIELD_5",
+      "mastery": 1.0,
+      "name": "T_RUNE:_STORMSHIELD_5",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_STORMSHIELD_5"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_STORMSHIELD_6",
+      "mastery": 1.0,
+      "name": "T_RUNE:_STORMSHIELD_6",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_STORMSHIELD_6"
+      ]
+    },
+    {
+      "description": "<p>Activate the rune to teleport randomly in a range of 0 with a minimum range of 15.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_TELEPORTATION_1",
+      "image": "rune__teleportation.png",
+      "mastery": 1.0,
+      "name": "Rune: Teleportation",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_TELEPORTATION_2",
+      "mastery": 1.0,
+      "name": "T_RUNE:_TELEPORTATION_2",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_TELEPORTATION_2"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_TELEPORTATION_3",
+      "mastery": 1.0,
+      "name": "T_RUNE:_TELEPORTATION_3",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_TELEPORTATION_3"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_TELEPORTATION_4",
+      "mastery": 1.0,
+      "name": "T_RUNE:_TELEPORTATION_4",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_TELEPORTATION_4"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_TELEPORTATION_5",
+      "mastery": 1.0,
+      "name": "T_RUNE:_TELEPORTATION_5",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_TELEPORTATION_5"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_TELEPORTATION_6",
+      "mastery": 1.0,
+      "name": "T_RUNE:_TELEPORTATION_6",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_TELEPORTATION_6"
+      ]
+    },
+    {
+      "description": "<p>Activate the rune to get a vision of the area surrounding you (0 radius) and to allow you to see invisible and stealthed creatures (power 0) for 0 turns.</p><p>Your mind will become more receptive for 0 turns, allowing you to sense any humanoid around.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_VISION_1",
+      "image": "rune__vision.png",
+      "mastery": 1.0,
+      "name": "Rune: Vision",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_VISION_2",
+      "mastery": 1.0,
+      "name": "T_RUNE:_VISION_2",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_VISION_2"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_VISION_3",
+      "mastery": 1.0,
+      "name": "T_RUNE:_VISION_3",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_VISION_3"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_VISION_4",
+      "mastery": 1.0,
+      "name": "T_RUNE:_VISION_4",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_VISION_4"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_VISION_5",
+      "mastery": 1.0,
+      "name": "T_RUNE:_VISION_5",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_VISION_5"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE:_VISION_6",
+      "mastery": 1.0,
+      "name": "T_RUNE:_VISION_6",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE:_VISION_6"
+      ]
+    },
+    {
+      "description": "<p>Inflicts 550.00 temporal damage.  If your target survives, it will be sent 4 turns into the future.</p><p>It will also lower your paradox by 25 (if you have any).</p><p>Note that messing with the spacetime continuum may have unforeseen consequences.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE_OF_THE_RIFT_1",
+      "image": "rune_of_the_rift.png",
+      "mastery": 1.0,
+      "name": "Rune of the Rift",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE_OF_THE_RIFT_2",
+      "mastery": 1.0,
+      "name": "T_RUNE_OF_THE_RIFT_2",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE_OF_THE_RIFT_2"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE_OF_THE_RIFT_3",
+      "mastery": 1.0,
+      "name": "T_RUNE_OF_THE_RIFT_3",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE_OF_THE_RIFT_3"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE_OF_THE_RIFT_4",
+      "mastery": 1.0,
+      "name": "T_RUNE_OF_THE_RIFT_4",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE_OF_THE_RIFT_4"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE_OF_THE_RIFT_5",
+      "mastery": 1.0,
+      "name": "T_RUNE_OF_THE_RIFT_5",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE_OF_THE_RIFT_5"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_RUNE_OF_THE_RIFT_6",
+      "mastery": 1.0,
+      "name": "T_RUNE_OF_THE_RIFT_6",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_RUNE_OF_THE_RIFT_6"
+      ]
+    },
+    {
+      "description": "<p>Activate the taint to purge your body of physical afflictions for 0 turns.</p><p>Each turn the purge will attempt to cleanse 1 physical debuff from you, and if one is removed, increase its duration by 1.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_TAINT:_PURGING_1",
+      "image": "willful_tormenter.png",
+      "mastery": 1.0,
+      "name": "Taint: Purging",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_TAINT:_PURGING_2",
+      "mastery": 1.0,
+      "name": "T_TAINT:_PURGING_2",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_TAINT:_PURGING_2"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_TAINT:_PURGING_3",
+      "mastery": 1.0,
+      "name": "T_TAINT:_PURGING_3",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_TAINT:_PURGING_3"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_TAINT:_PURGING_4",
+      "mastery": 1.0,
+      "name": "T_TAINT:_PURGING_4",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_TAINT:_PURGING_4"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_TAINT:_PURGING_5",
+      "mastery": 1.0,
+      "name": "T_TAINT:_PURGING_5",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_TAINT:_PURGING_5"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_TAINT:_PURGING_6",
+      "mastery": 1.0,
+      "name": "T_TAINT:_PURGING_6",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_TAINT:_PURGING_6"
+      ]
+    }
+  ]
+}

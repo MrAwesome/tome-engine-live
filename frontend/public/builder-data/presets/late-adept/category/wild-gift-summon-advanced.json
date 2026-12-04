@@ -1,0 +1,126 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "The art of improving the quality of your summons.",
+    "generic": false,
+    "id": "wild-gift/summon-advanced",
+    "min_lev": 10,
+    "name": "summoning (advanced)",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_MASTER_SUMMONER",
+      "T_GRAND_ARRIVAL",
+      "T_NATURE_CYCLE",
+      "T_WILD_SUMMON"
+    ],
+    "type": "wild-gift"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Reduces the cooldown of all summons by 30%.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_MASTER_SUMMONER",
+      "image": "master_summoner.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Reduces the cooldown of all summons by 30%.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Reduces the cooldown of all summons by 30%.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Master Summoner",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>While Master Summoner is active, when a creature you summon appears in the world, it will trigger a wild effect:</p><ul><li> Ritch Flamespitter: Reduce fire resistance of all foes in the radius by 39%</li><li> Hydra: Generates a cloud of lingering poison, poisoning all foes caught within for 21.5 nature damage per turn (cumulative)</li><li> Rimebark: Reduce cold resistance of all foes in the radius by 39%</li><li> Fire Drake: Appears with 3 fire drake hatchling(s)</li><li> War Hound: Reduce physical resistance of all foes in the radius by 39%</li><li> Jelly: Reduce nature resistance of all foes in the radius by 39%</li><li> Minotaur: Reduces movement speed of all foes in the radius by 52.2%</li><li> Stone Golem: Dazes all foes in the radius</li><li> Turtle: Heals all friendly targets in the radius 363 HP</li><li> Spider: Pins all foes in the radius</li></ul><p>Radius for effects is 4, and the duration of each lasting effect is 11 turns.</p><p>The effects improve with your mindpower.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_GRAND_ARRIVAL",
+      "image": "grand_arrival.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>While Master Summoner is active, when a creature you summon appears in the world, it will trigger a wild effect:</p><ul><li> Ritch Flamespitter: Reduce fire resistance of all foes in the radius by 34%</li><li> Hydra: Generates a cloud of lingering poison, poisoning all foes caught within for 19.0 nature damage per turn (cumulative)</li><li> Rimebark: Reduce cold resistance of all foes in the radius by 34%</li><li> Fire Drake: Appears with 3 fire drake hatchling(s)</li><li> War Hound: Reduce physical resistance of all foes in the radius by 34%</li><li> Jelly: Reduce nature resistance of all foes in the radius by 34%</li><li> Minotaur: Reduces movement speed of all foes in the radius by 49.4%</li><li> Stone Golem: Dazes all foes in the radius</li><li> Turtle: Heals all friendly targets in the radius 324 HP</li><li> Spider: Pins all foes in the radius</li></ul><p>Radius for effects is 4, and the duration of each lasting effect is 10 turns.</p><p>The effects improve with your mindpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>While Master Summoner is active, when a creature you summon appears in the world, it will trigger a wild effect:</p><ul><li> Ritch Flamespitter: Reduce fire resistance of all foes in the radius by 39%</li><li> Hydra: Generates a cloud of lingering poison, poisoning all foes caught within for 21.5 nature damage per turn (cumulative)</li><li> Rimebark: Reduce cold resistance of all foes in the radius by 39%</li><li> Fire Drake: Appears with 3 fire drake hatchling(s)</li><li> War Hound: Reduce physical resistance of all foes in the radius by 39%</li><li> Jelly: Reduce nature resistance of all foes in the radius by 39%</li><li> Minotaur: Reduces movement speed of all foes in the radius by 52.2%</li><li> Stone Golem: Dazes all foes in the radius</li><li> Turtle: Heals all friendly targets in the radius 363 HP</li><li> Spider: Pins all foes in the radius</li></ul><p>Radius for effects is 4, and the duration of each lasting effect is 11 turns.</p><p>The effects improve with your mindpower.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Grand Arrival",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>While Master Summoner is active, each new summon will reduce the remaining cooldown of Pheromones, Detonate and Wild Summon.</p><p>100% chance to reduce them by 4.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_NATURE_CYCLE",
+      "image": "nature_cycle.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>While Master Summoner is active, each new summon will reduce the remaining cooldown of Pheromones, Detonate and Wild Summon.</p><p>100% chance to reduce them by 4.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>While Master Summoner is active, each new summon will reduce the remaining cooldown of Pheromones, Detonate and Wild Summon.</p><p>100% chance to reduce them by 4.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Nature's Cycle",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>For 7 turn(s), you have 100% chance that your summons appear as a wild version.</p><p>Each turn the chance disminishes.</p><p>Wild creatures have one more talent/power than the base versions:</p><ul><li> Ritch Flamespitter: Can fly in the air, spitting its Flamespit past creatures in the path of its target</li><li> Hydra: Can concentrate its breath into spits when allies would be caught in a breath, instead spitting a bolt</li><li> Rimebark: Can grab foes, pulling them into range of its ice storm</li><li> Fire Drake: Can emit a powerful roar to silence its foes</li><li> War Hound: Can rage, inreasing its critical chance and gaining armour penetration</li><li> Jelly: Can split into an additional jelly upon taking a large hit (jellies formed by splitting do not count against your summon cap)</li><li> Minotaur: Can rush toward its target</li><li> Stone Golem: Can disarm its foes</li><li> Turtle: Can force all foes in a radius into melee range</li><li> Spider: Can project an insidious poison at its foes, reducing their healing</li></ul><p>This talent requires Master Summoner to be active to be used.</p><p>Effects scale with levels in summon talents.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_WILD_SUMMON",
+      "image": "wild_summon.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>For 7 turn(s), you have 100% chance that your summons appear as a wild version.</p><p>Each turn the chance disminishes.</p><p>Wild creatures have one more talent/power than the base versions:</p><ul><li> Ritch Flamespitter: Can fly in the air, spitting its Flamespit past creatures in the path of its target</li><li> Hydra: Can concentrate its breath into spits when allies would be caught in a breath, instead spitting a bolt</li><li> Rimebark: Can grab foes, pulling them into range of its ice storm</li><li> Fire Drake: Can emit a powerful roar to silence its foes</li><li> War Hound: Can rage, inreasing its critical chance and gaining armour penetration</li><li> Jelly: Can split into an additional jelly upon taking a large hit (jellies formed by splitting do not count against your summon cap)</li><li> Minotaur: Can rush toward its target</li><li> Stone Golem: Can disarm its foes</li><li> Turtle: Can force all foes in a radius into melee range</li><li> Spider: Can project an insidious poison at its foes, reducing their healing</li></ul><p>This talent requires Master Summoner to be active to be used.</p><p>Effects scale with levels in summon talents.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>For 7 turn(s), you have 100% chance that your summons appear as a wild version.</p><p>Each turn the chance disminishes.</p><p>Wild creatures have one more talent/power than the base versions:</p><ul><li> Ritch Flamespitter: Can fly in the air, spitting its Flamespit past creatures in the path of its target</li><li> Hydra: Can concentrate its breath into spits when allies would be caught in a breath, instead spitting a bolt</li><li> Rimebark: Can grab foes, pulling them into range of its ice storm</li><li> Fire Drake: Can emit a powerful roar to silence its foes</li><li> War Hound: Can rage, inreasing its critical chance and gaining armour penetration</li><li> Jelly: Can split into an additional jelly upon taking a large hit (jellies formed by splitting do not count against your summon cap)</li><li> Minotaur: Can rush toward its target</li><li> Stone Golem: Can disarm its foes</li><li> Turtle: Can force all foes in a radius into melee range</li><li> Spider: Can project an insidious poison at its foes, reducing their healing</li></ul><p>This talent requires Master Summoner to be active to be used.</p><p>Effects scale with levels in summon talents.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Wild Summon",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

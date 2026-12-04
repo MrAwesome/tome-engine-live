@@ -1,0 +1,148 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.2,
+      1.3
+    ],
+    "description": "The way to combat magic, or even nullify it.",
+    "generic": true,
+    "id": "wild-gift/antimagic",
+    "name": "antimagic",
+    "sourceKinds": [
+      "class",
+      "race",
+      "optional-quest"
+    ],
+    "talentIds": [
+      "T_RESOLVE",
+      "T_AURA_OF_SILENCE",
+      "T_ANTIMAGIC_SHIELD",
+      "T_MANA_CLASH"
+    ],
+    "type": "wild-gift"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>You stand in the way of magical damage. That which does not kill you will make you stronger.</p><p>When you are hit by hostile non-physical, non-mind damage you gain 28% resistance to that element for 7 turns.</p><p>At talent level 3, the bonus resistance may apply to 3 elements, refreshing the duration with each element added.</p><p>Additionally, each time you take non-physical, non-mind damage, your equilibrium will decrease and stamina increase by 1.00.</p><p>The effects will increase with the greater of your Mindpower or Physical power and the bonus resistance can be a mental crit.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_RESOLVE",
+      "image": "resolve.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You stand in the way of magical damage. That which does not kill you will make you stronger.</p><p>When you are hit by hostile non-physical, non-mind damage you gain 25% resistance to that element for 7 turns.</p><p>At talent level 3, the bonus resistance may apply to 3 elements, refreshing the duration with each element added.</p><p>Additionally, each time you take non-physical, non-mind damage, your equilibrium will decrease and stamina increase by 1.00.</p><p>The effects will increase with the greater of your Mindpower or Physical power and the bonus resistance can be a mental crit.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You stand in the way of magical damage. That which does not kill you will make you stronger.</p><p>When you are hit by hostile non-physical, non-mind damage you gain 27% resistance to that element for 7 turns.</p><p>At talent level 3, the bonus resistance may apply to 3 elements, refreshing the duration with each element added.</p><p>Additionally, each time you take non-physical, non-mind damage, your equilibrium will decrease and stamina increase by 1.00.</p><p>The effects will increase with the greater of your Mindpower or Physical power and the bonus resistance can be a mental crit.</p>",
+          "effectiveLevel": 6.0,
+          "mastery": 1.2
+        },
+        {
+          "description": "<p>You stand in the way of magical damage. That which does not kill you will make you stronger.</p><p>When you are hit by hostile non-physical, non-mind damage you gain 28% resistance to that element for 7 turns.</p><p>At talent level 3, the bonus resistance may apply to 3 elements, refreshing the duration with each element added.</p><p>Additionally, each time you take non-physical, non-mind damage, your equilibrium will decrease and stamina increase by 1.00.</p><p>The effects will increase with the greater of your Mindpower or Physical power and the bonus resistance can be a mental crit.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Resolve",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Let out a burst of sound that silences for 3 turns all those affected in a radius of 3.</p><p>Each turn for 6 turns the effected area will cause 82.85 manaburn damage to all creatures inside.</p><p>For each creature silenced your equilibrium is reduced by 23 (up to 5 times).</p><p>The damage and apply power will increase with the greater of your Mindpower or Physical power.</p><p></p><p>Learning this talent will let your Nature damage and penetration bonuses apply to all Manaburn damage regardless of source.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_AURA_OF_SILENCE",
+      "image": "aura_of_silence.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Let out a burst of sound that silences for 3 turns all those affected in a radius of 3.</p><p>Each turn for 6 turns the effected area will cause 73.23 manaburn damage to all creatures inside.</p><p>For each creature silenced your equilibrium is reduced by 20 (up to 5 times).</p><p>The damage and apply power will increase with the greater of your Mindpower or Physical power.</p><p></p><p>Learning this talent will let your Nature damage and penetration bonuses apply to all Manaburn damage regardless of source.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Let out a burst of sound that silences for 3 turns all those affected in a radius of 3.</p><p>Each turn for 6 turns the effected area will cause 79.77 manaburn damage to all creatures inside.</p><p>For each creature silenced your equilibrium is reduced by 22 (up to 5 times).</p><p>The damage and apply power will increase with the greater of your Mindpower or Physical power.</p><p></p><p>Learning this talent will let your Nature damage and penetration bonuses apply to all Manaburn damage regardless of source.</p>",
+          "effectiveLevel": 6.0,
+          "mastery": 1.2
+        },
+        {
+          "description": "<p>Let out a burst of sound that silences for 3 turns all those affected in a radius of 3.</p><p>Each turn for 6 turns the effected area will cause 82.85 manaburn damage to all creatures inside.</p><p>For each creature silenced your equilibrium is reduced by 23 (up to 5 times).</p><p>The damage and apply power will increase with the greater of your Mindpower or Physical power.</p><p></p><p>Learning this talent will let your Nature damage and penetration bonuses apply to all Manaburn damage regardless of source.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Antimagic Zone",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Surround yourself with a shield that will absorb at most 71 non-physical, non-mind element damage per attack.</p><p>Each time damage is absorbed by the shield, your equilibrium increases by 1 for every 30 points of damage and a standard Equilibrium check is made. If the check fails, the shield will crumble and Antimagic Shield will go on cooldown.</p><p>The damage the shield can absorb will increase with your Mindpower or Physical power (whichever is greater).</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_ANTIMAGIC_SHIELD",
+      "image": "antimagic_shield.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Surround yourself with a shield that will absorb at most 63 non-physical, non-mind element damage per attack.</p><p>Each time damage is absorbed by the shield, your equilibrium increases by 1 for every 30 points of damage and a standard Equilibrium check is made. If the check fails, the shield will crumble and Antimagic Shield will go on cooldown.</p><p>The damage the shield can absorb will increase with your Mindpower or Physical power (whichever is greater).</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Surround yourself with a shield that will absorb at most 68 non-physical, non-mind element damage per attack.</p><p>Each time damage is absorbed by the shield, your equilibrium increases by 1 for every 30 points of damage and a standard Equilibrium check is made. If the check fails, the shield will crumble and Antimagic Shield will go on cooldown.</p><p>The damage the shield can absorb will increase with your Mindpower or Physical power (whichever is greater).</p>",
+          "effectiveLevel": 6.0,
+          "mastery": 1.2
+        },
+        {
+          "description": "<p>Surround yourself with a shield that will absorb at most 71 non-physical, non-mind element damage per attack.</p><p>Each time damage is absorbed by the shield, your equilibrium increases by 1 for every 30 points of damage and a standard Equilibrium check is made. If the check fails, the shield will crumble and Antimagic Shield will go on cooldown.</p><p>The damage the shield can absorb will increase with your Mindpower or Physical power (whichever is greater).</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Antimagic Shield",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Drain 391 mana, 195 vim, 97 positive and negative energies from your target, triggering a chain reaction that explodes in a burst of arcane damage.</p><p>The damage done is equal to 100% of the mana drained, 200% of the vim drained, or 400% of the positive or negative energy drained, whichever is higher. This effect is called a manaburn.</p><p>The effect will increase with your Mindpower or Physical power (whichever is greater).</p><p></p>",
+      "effectiveLevel": 6.5,
+      "id": "T_MANA_CLASH",
+      "image": "mana_clash.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Drain 345 mana, 172 vim, 86 positive and negative energies from your target, triggering a chain reaction that explodes in a burst of arcane damage.</p><p>The damage done is equal to 100% of the mana drained, 200% of the vim drained, or 400% of the positive or negative energy drained, whichever is higher. This effect is called a manaburn.</p><p>The effect will increase with your Mindpower or Physical power (whichever is greater).</p><p></p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Drain 376 mana, 188 vim, 94 positive and negative energies from your target, triggering a chain reaction that explodes in a burst of arcane damage.</p><p>The damage done is equal to 100% of the mana drained, 200% of the vim drained, or 400% of the positive or negative energy drained, whichever is higher. This effect is called a manaburn.</p><p>The effect will increase with your Mindpower or Physical power (whichever is greater).</p><p></p>",
+          "effectiveLevel": 6.0,
+          "mastery": 1.2
+        },
+        {
+          "description": "<p>Drain 391 mana, 195 vim, 97 positive and negative energies from your target, triggering a chain reaction that explodes in a burst of arcane damage.</p><p>The damage done is equal to 100% of the mana drained, 200% of the vim drained, or 400% of the positive or negative energy drained, whichever is higher. This effect is called a manaburn.</p><p>The effect will increase with your Mindpower or Physical power (whichever is greater).</p><p></p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Mana Clash",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

@@ -1,0 +1,126 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Tear holes in space and time to unleash devastating forces on your foes.",
+    "generic": false,
+    "id": "demented/rift",
+    "min_lev": 10,
+    "name": "rift",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_REALITY_FRACTURE",
+      "T_QUANTUM_TUNNELLING",
+      "T_PIERCE_THE_VEIL",
+      "T_ZERO_POINT_ENERGY"
+    ],
+    "type": "demented"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>The sheer power of your entropy tears holes through spacetime, opening this world to the void.</p><p>On casting a Demented spell you have a 30% chance of creating a void rift lasting 6 turns in a nearby tile, which will launch void blasts each turn at a random enemy in range 7, dealing 14.69 darkness and 14.69 temporal damage.</p><p></p><p>You may activate this talent to forcibly destabilize spacetime, spawning 3 void rifts around you.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_REALITY_FRACTURE",
+      "image": "reality_fracture.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>The sheer power of your entropy tears holes through spacetime, opening this world to the void.</p><p>On casting a Demented spell you have a 30% chance of creating a void rift lasting 5 turns in a nearby tile, which will launch void blasts each turn at a random enemy in range 7, dealing 12.98 darkness and 12.98 temporal damage.</p><p></p><p>You may activate this talent to forcibly destabilize spacetime, spawning 3 void rifts around you.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>The sheer power of your entropy tears holes through spacetime, opening this world to the void.</p><p>On casting a Demented spell you have a 30% chance of creating a void rift lasting 6 turns in a nearby tile, which will launch void blasts each turn at a random enemy in range 7, dealing 14.69 darkness and 14.69 temporal damage.</p><p></p><p>You may activate this talent to forcibly destabilize spacetime, spawning 3 void rifts around you.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Reality Fracture",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You briefly open a tunnel through spacetime, teleporting to a void rift in range 10. This destroys the rift, granting you a shield for 4 turns absorbing 375 damage.</p><p>The damage absorbed will scale with your Spellpower</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_QUANTUM_TUNNELLING",
+      "image": "quantum_tunnelling.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You briefly open a tunnel through spacetime, teleporting to a void rift in range 10. This destroys the rift, granting you a shield for 4 turns absorbing 332 damage.</p><p>The damage absorbed will scale with your Spellpower</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You briefly open a tunnel through spacetime, teleporting to a void rift in range 10. This destroys the rift, granting you a shield for 4 turns absorbing 375 damage.</p><p>The damage absorbed will scale with your Spellpower</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Quantum Tunnelling",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Pouring more energy into your rifts, you have a 40% chance for each one to instead appear as a more powerful type.</p><p><span style=\"color: #80008b\"><span class=\"tstr-color-PURPLE\">Nether Breach:</span></span> Fires a beam dealing 47.69 darkness damage at a random target in radius 10.</p><p><span style=\"color: #80008b\"><span class=\"tstr-color-PURPLE\">Temporal Vortex:</span></span> Inflicts 38.30 temporal damage each turn to enemies in radius 4 and reduces their global speed by 30%.</p><p><span style=\"color: #80008b\"><span class=\"tstr-color-PURPLE\">Dimensional Gate:</span></span> Has a 50% chance each turn to summon a voidling lasting 5 turns; a fast melee attacker that can teleport.</p><p>The stats of your Void Skitterers will scale with your Magic stat and level.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_PIERCE_THE_VEIL",
+      "image": "pierce_the_veil.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Pouring more energy into your rifts, you have a 35% chance for each one to instead appear as a more powerful type.</p><p><span style=\"color: #80008b\"><span class=\"tstr-color-PURPLE\">Nether Breach:</span></span> Fires a beam dealing 42.15 darkness damage at a random target in radius 10.</p><p><span style=\"color: #80008b\"><span class=\"tstr-color-PURPLE\">Temporal Vortex:</span></span> Inflicts 33.85 temporal damage each turn to enemies in radius 4 and reduces their global speed by 30%.</p><p><span style=\"color: #80008b\"><span class=\"tstr-color-PURPLE\">Dimensional Gate:</span></span> Has a 50% chance each turn to summon a voidling lasting 5 turns; a fast melee attacker that can teleport.</p><p>The stats of your Void Skitterers will scale with your Magic stat and level.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Pouring more energy into your rifts, you have a 40% chance for each one to instead appear as a more powerful type.</p><p><span style=\"color: #80008b\"><span class=\"tstr-color-PURPLE\">Nether Breach:</span></span> Fires a beam dealing 47.69 darkness damage at a random target in radius 10.</p><p><span style=\"color: #80008b\"><span class=\"tstr-color-PURPLE\">Temporal Vortex:</span></span> Inflicts 38.30 temporal damage each turn to enemies in radius 4 and reduces their global speed by 30%.</p><p><span style=\"color: #80008b\"><span class=\"tstr-color-PURPLE\">Dimensional Gate:</span></span> Has a 50% chance each turn to summon a voidling lasting 5 turns; a fast melee attacker that can teleport.</p><p>The stats of your Void Skitterers will scale with your Magic stat and level.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Pierce the Veil",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You draw power from the depths of the void causing your Reality Fracture to enhance any existing rifts.</p><p><span style=\"color: #7f7f7f\"><span class=\"tstr-color-GREY\">Void Rift:</span></span> Deals 120% increased damage and projectiles explode in radius 1.</p><p><span style=\"color: #80008b\"><span class=\"tstr-color-PURPLE\">Nether Breach:</span></span> Deals 120% increased damage and chains to 3 targets.</p><p><span style=\"color: #80008b\"><span class=\"tstr-color-PURPLE\">Temporal Vortex:</span></span> Deals 120% increased damage, radius increased by 1, and slow increased to 50%.</p><p><span style=\"color: #80008b\"><span class=\"tstr-color-PURPLE\">Dimensional Gate:</span></span> Voidling Skitterers will be frenzied, increasing their global speed by 120%.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_ZERO_POINT_ENERGY",
+      "image": "zero_point_energy.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You draw power from the depths of the void causing your Reality Fracture to enhance any existing rifts.</p><p><span style=\"color: #7f7f7f\"><span class=\"tstr-color-GREY\">Void Rift:</span></span> Deals 100% increased damage and projectiles explode in radius 1.</p><p><span style=\"color: #80008b\"><span class=\"tstr-color-PURPLE\">Nether Breach:</span></span> Deals 100% increased damage and chains to 3 targets.</p><p><span style=\"color: #80008b\"><span class=\"tstr-color-PURPLE\">Temporal Vortex:</span></span> Deals 100% increased damage, radius increased by 1, and slow increased to 50%.</p><p><span style=\"color: #80008b\"><span class=\"tstr-color-PURPLE\">Dimensional Gate:</span></span> Voidling Skitterers will be frenzied, increasing their global speed by 100%.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You draw power from the depths of the void causing your Reality Fracture to enhance any existing rifts.</p><p><span style=\"color: #7f7f7f\"><span class=\"tstr-color-GREY\">Void Rift:</span></span> Deals 120% increased damage and projectiles explode in radius 1.</p><p><span style=\"color: #80008b\"><span class=\"tstr-color-PURPLE\">Nether Breach:</span></span> Deals 120% increased damage and chains to 3 targets.</p><p><span style=\"color: #80008b\"><span class=\"tstr-color-PURPLE\">Temporal Vortex:</span></span> Deals 120% increased damage, radius increased by 1, and slow increased to 50%.</p><p><span style=\"color: #80008b\"><span class=\"tstr-color-PURPLE\">Dimensional Gate:</span></span> Voidling Skitterers will be frenzied, increasing their global speed by 120%.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Zero Point Energy",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

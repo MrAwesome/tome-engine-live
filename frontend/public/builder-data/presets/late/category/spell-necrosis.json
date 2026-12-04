@@ -1,0 +1,125 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Gain control over death, by unnaturally expanding your life.",
+    "generic": true,
+    "id": "spell/necrosis",
+    "name": "necrosis",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_BLURRED_MORTALITY",
+      "T_ACROSS_THE_VEIL",
+      "T_RUNESKIN",
+      "T_SPIKES_OF_DECREPITUDE"
+    ],
+    "type": "spell"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>The line between life and death blurs for you.</p><p>You can only die when you reach -586 life but your maximum life is reduced by 294.</p><p>When you are below 1 life you gain 13% to all resistances.</p><p>The life amount is based on your Constitution attribute.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_BLURRED_MORTALITY",
+      "image": "blurred_mortality.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>The line between life and death blurs for you.</p><p>You can only die when you reach -528 life but your maximum life is reduced by 265.</p><p>When you are below 1 life you gain 12% to all resistances.</p><p>The life amount is based on your Constitution attribute.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>The line between life and death blurs for you.</p><p>You can only die when you reach -586 life but your maximum life is reduced by 294.</p><p>When you are below 1 life you gain 13% to all resistances.</p><p>The life amount is based on your Constitution attribute.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Blurred Mortality",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>As you learn to tiptoe across the veil of death you learn to master the dark forces.</p><p>Each time you cross the 1 life threshold you automatically unleash a blast of 230.43 frostdusk damage in radius 5.</p><p>For each creature that takes damage from the blast one of your talent's cooldown is reduced by 8 turns.</p><p>The damage will increase with your Spellpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_ACROSS_THE_VEIL",
+      "image": "across_the_veil.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>As you learn to tiptoe across the veil of death you learn to master the dark forces.</p><p>Each time you cross the 1 life threshold you automatically unleash a blast of 203.66 frostdusk damage in radius 5.</p><p>For each creature that takes damage from the blast one of your talent's cooldown is reduced by 8 turns.</p><p>The damage will increase with your Spellpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>As you learn to tiptoe across the veil of death you learn to master the dark forces.</p><p>Each time you cross the 1 life threshold you automatically unleash a blast of 230.43 frostdusk damage in radius 5.</p><p>For each creature that takes damage from the blast one of your talent's cooldown is reduced by 8 turns.</p><p>The damage will increase with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Across the Veil",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>As you continue to attune your body to undeath you reject nature as a whole.</p><p>As long as you have no natural infusion on your skin, each rune on it increases your minimum negative life by -35 and your spells critical chance by 2.0%.</p><p></p><p>Currently: effects disabled because of no rune</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_RUNESKIN",
+      "image": "runeskin.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>As you continue to attune your body to undeath you reject nature as a whole.</p><p>As long as you have no natural infusion on your skin, each rune on it increases your minimum negative life by -30 and your spells critical chance by 1.8%.</p><p></p><p>Currently: effects disabled because of no rune</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>As you continue to attune your body to undeath you reject nature as a whole.</p><p>As long as you have no natural infusion on your skin, each rune on it increases your minimum negative life by -35 and your spells critical chance by 2.0%.</p><p></p><p>Currently: effects disabled because of no rune</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Runeskin",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Each turn you unleash dark powers through your runeskin.</p><p>For each rune you have a random foe in sight will be hit by a spike of decrepitude, dealing 50.64 frostdusk damage.</p><p>A foe can only be hit by one spike per turn.</p><p>If your life is below 1, the spikes also reduce all damage done by the targets by 25%.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_SPIKES_OF_DECREPITUDE",
+      "image": "spikes_of_decrepitude.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Each turn you unleash dark powers through your runeskin.</p><p>For each rune you have a random foe in sight will be hit by a spike of decrepitude, dealing 44.75 frostdusk damage.</p><p>A foe can only be hit by one spike per turn.</p><p>If your life is below 1, the spikes also reduce all damage done by the targets by 21%.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Each turn you unleash dark powers through your runeskin.</p><p>For each rune you have a random foe in sight will be hit by a spike of decrepitude, dealing 50.64 frostdusk damage.</p><p>A foe can only be hit by one spike per turn.</p><p>If your life is below 1, the spikes also reduce all damage done by the targets by 25%.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Spikes of Decrepitude",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

@@ -1,0 +1,125 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "The blending together of magic and melee prowess.",
+    "generic": false,
+    "id": "technique/magical-combat",
+    "name": "magical combat",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_ARCANE_COMBAT",
+      "T_ARCANE_CUNNING",
+      "T_ARCANE_FEED",
+      "T_ARCANE_DESTRUCTION"
+    ],
+    "type": "technique"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Allows you to use melee weapons to focus your spells, granting a 81% chance per melee attack to cast an offensive spell as a free action on the target.</p><p>Delivering the spell this way will not trigger a spell cooldown.</p><p>You may select an allowed spell to trigger this way, or choose to have one randomly selected for each attack.</p><p>While dual wielding or using a shield the chance is halved.</p><p>The chance increases with your Cunning.</p><p></p><p>Allowed spells: Earthen Missiles, Flame, Lightning </p>",
+      "effectiveLevel": 8.45,
+      "id": "T_ARCANE_COMBAT",
+      "image": "arcane_combat.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Allows you to use melee weapons to focus your spells, granting a 75% chance per melee attack to cast an offensive spell as a free action on the target.</p><p>Delivering the spell this way will not trigger a spell cooldown.</p><p>You may select an allowed spell to trigger this way, or choose to have one randomly selected for each attack.</p><p>While dual wielding or using a shield the chance is halved.</p><p>The chance increases with your Cunning.</p><p></p><p>Allowed spells: Earthen Missiles, Flame, Lightning </p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Allows you to use melee weapons to focus your spells, granting a 81% chance per melee attack to cast an offensive spell as a free action on the target.</p><p>Delivering the spell this way will not trigger a spell cooldown.</p><p>You may select an allowed spell to trigger this way, or choose to have one randomly selected for each attack.</p><p>While dual wielding or using a shield the chance is halved.</p><p>The chance increases with your Cunning.</p><p></p><p>Allowed spells: Earthen Missiles, Flame, Lightning </p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Arcane Combat",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>The user gains a bonus to Spellpower equal to 53% of your Cunning (Current bonus: 53).</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_ARCANE_CUNNING",
+      "image": "arcane_cunning.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>The user gains a bonus to Spellpower equal to 46% of your Cunning (Current bonus: 46).</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>The user gains a bonus to Spellpower equal to 53% of your Cunning (Current bonus: 53).</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Arcane Cunning",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Regenerates 1.11 mana per turn, and increases physical and spell critical chance by 16% while active.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_ARCANE_FEED",
+      "image": "arcane_feed.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Regenerates 0.89 mana per turn, and increases physical and spell critical chance by 13% while active.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Regenerates 1.11 mana per turn, and increases physical and spell critical chance by 16% while active.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Arcane Feed",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Raw magical damage channels through the caster's weapon, increasing raw Physical Power by 102% of your Magic (current bonus: 102).</p><p>Each time you crit with a melee blow, you will unleash a radius 2 ball of arcane damage, doing 80.37.</p><p>The bonus scales with your Spellpower and talent level.</p><p>If you are using a shield this will only occur 50% of the time.</p><p>If you are dual wielding this will only occur 50% of the time.</p><p>At level 5 the ball becomes radius 2.</p><p></p>",
+      "effectiveLevel": 8.45,
+      "id": "T_ARCANE_DESTRUCTION",
+      "image": "arcane_destruction.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Raw magical damage channels through the caster's weapon, increasing raw Physical Power by 85% of your Magic (current bonus: 85).</p><p>Each time you crit with a melee blow, you will unleash a radius 2 ball of arcane damage, doing 70.93.</p><p>The bonus scales with your Spellpower and talent level.</p><p>If you are using a shield this will only occur 50% of the time.</p><p>If you are dual wielding this will only occur 50% of the time.</p><p>At level 5 the ball becomes radius 2.</p><p></p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Raw magical damage channels through the caster's weapon, increasing raw Physical Power by 102% of your Magic (current bonus: 102).</p><p>Each time you crit with a melee blow, you will unleash a radius 2 ball of arcane damage, doing 80.37.</p><p>The bonus scales with your Spellpower and talent level.</p><p>If you are using a shield this will only occur 50% of the time.</p><p>If you are dual wielding this will only occur 50% of the time.</p><p>At level 5 the ball becomes radius 2.</p><p></p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Arcane Destruction",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

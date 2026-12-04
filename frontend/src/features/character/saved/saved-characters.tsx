@@ -25,6 +25,10 @@ import {
   type CharacterRecord,
   type CharacterSummary,
 } from "../../../db/index";
+import {
+  CharacterIdentity,
+  identityForSavedSummary,
+} from "../identity/identity";
 import "./saved-characters.css";
 
 const defaultList = () => listCharacters();
@@ -367,10 +371,11 @@ export function SavedCharacters({
                       ) : null}
                     </form>
                   ) : (
-                    <p className="saved-characters__name">{row.name}</p>
+                    <CharacterIdentity view={identityForSavedSummary(row)} />
                   )}
                   <p className="saved-characters__meta">
-                    Level {row.level} · {originLabel(row.origin)} · updated{" "}
+                    {isRenaming ? `Level ${row.level} · ` : null}
+                    {originLabel(row.origin)} · updated{" "}
                     <time dateTime={row.updatedAt}>
                       {updatedLabel(row.updatedAt)}
                     </time>

@@ -1,0 +1,76 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0
+    ],
+    "description": "All the things in this dark world are contemptible.  Let yourself hate them and find the power therein.",
+    "generic": true,
+    "id": "cursed/hatred",
+    "name": "Hatred",
+    "sourceKinds": [
+      "optional-prodigy"
+    ],
+    "talentIds": [
+      "T_SELF_SACRIFICE",
+      "T_SELF_LOATHING",
+      "T_SELF_DESTRUCTION",
+      "T_SELF_JUDGEMENT"
+    ],
+    "type": "cursed"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>At the start of each turn, if you're bleeding, you gain 2 hate.</p><p></p><p>You can activate this talent to use your own life for power, bleeding yourself for a small portion of your maximum life (52.38 damage) over the next 5 turns. This bleed cannot be resisted or removed, but can be reduced by Bloodstained.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_SELF_SACRIFICE",
+      "image": "self_sacrifice.png",
+      "mastery": 1.0,
+      "name": "Self-Sacrifice",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Increases critical chance by 12% (at all times) and critical strike power by up to 49% (based on hate).</p><p></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">Anger makes you strong. And you're always angry.</span></span></p>",
+      "effectiveLevel": 6.5,
+      "id": "T_SELF_LOATHING",
+      "image": "self_loathing.png",
+      "mastery": 1.0,
+      "name": "Self-Loathing",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Call upon your deepest reserves of strength to win no matter the cost. </p><p>Immediately upon activation and every turn while this talent is active, your detrimental effects expire and your talents cool down as if an extra turn had passed. </p><p>This bonus cooldown occurs even if your talents would not normally cool down.</p><p>This talent deactivates automatically upon rest.</p><p>This strength comes at a cost: you lose 7% of your maximum life every turn.  This can kill you.</p><p></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">If you're lucky, this will take everything you've got.</span></span></p>",
+      "effectiveLevel": 6.5,
+      "id": "T_SELF_DESTRUCTION",
+      "image": "self_destruction.png",
+      "mastery": 1.0,
+      "name": "Self-Destruction",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Any direct damage that exceeds 15% of your maximum life has the excess damage converted to a shallow wound that bleeds over the next 6 turns. This bleed cannot be resisted or removed, but can be reduced by Bloodstained. Extremely powerful hits (more than 40% of your max life) are not fully converted.</p><p></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">You can't just die. That would be too easy.</span></span></p>",
+      "effectiveLevel": 6.5,
+      "id": "T_SELF_JUDGEMENT",
+      "image": "self_judgement.png",
+      "mastery": 1.0,
+      "name": "Self-Judgement",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

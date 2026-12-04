@@ -1,0 +1,43 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0
+    ],
+    "description": "Abilities of the various objects of the world.",
+    "generic": false,
+    "id": "other/objects",
+    "name": "object powers",
+    "sourceKinds": [],
+    "talentIds": [
+      "T_GLOBAL_CD"
+    ],
+    "type": "other"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "",
+      "effectiveLevel": 6.5,
+      "id": "T_GLOBAL_CD",
+      "mastery": 1.0,
+      "name": "T_GLOBAL_CD",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_GLOBAL_CD"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,142 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0
+    ],
+    "description": "Ultimate talents you may only know one.",
+    "generic": false,
+    "id": "uber/willpower",
+    "name": "willpower",
+    "sourceKinds": [
+      "optional-prodigy"
+    ],
+    "talentIds": [
+      "T_DRACONIC_WILL",
+      "T_FALLEN",
+      "T_GARKUL_S_REVENGE",
+      "T_HIDDEN_RESOURCES",
+      "T_LUCKY_DAY",
+      "T_MENTAL_TYRANNY",
+      "T_METEORIC_CRASH",
+      "T_RANGE_AMPLIFICATION_DEVICE",
+      "T_SPELL_FEEDBACK",
+      "T_UNBREAKABLE_WILL"
+    ],
+    "type": "uber"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Your body is like that of a drake, easily resisting detrimental effects.</p><p>For 5 turns, no detrimental effects may target you.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_DRACONIC_WILL",
+      "image": "draconic_will.png",
+      "mastery": 1.0,
+      "name": "Draconic Will",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>The code of the Sun Paladins can be a heavy burden.\t Wouldn't you like to let go?</p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\"><span style=\"color: #7f7f7f\"><span class=\"tstr-color-GREY\">To give in to the darkness?</span></span></span></span></p><p></p><p><span style=\"color: #dc143c\"><span class=\"tstr-color-CRIMSON\">This evolution fundamentally alters your class and character in a huge way. Do not take it lightly.</span></span></p><p></p><p>Any offensive combat techniques or unlockable Celestial talent trees you know will be exchanged for cursed versions, allowing you to cut a bloody trail through enemies, turning your radiance to gloom, and more while also gaining new combat styles and defenses.</p><p></p><p>The following talent trees are swapped:</p><ul><li> <span style=\"color: #ffd700\"><span class=\"tstr-color-GOLD\">Radiance</span></span> turns into <span style=\"color: #dc143c\"><span class=\"tstr-color-CRIMSON\">Gloom</span></span>: Project onto others your own hate, hindering them</li><li> <span style=\"color: #ffd700\"><span class=\"tstr-color-GOLD\">Guardian</span></span> turns into <span style=\"color: #dc143c\"><span class=\"tstr-color-CRIMSON\">Crimson Templar</span></span>: Use the power of blood to control and defeat the fools that oppose you</li><li> <span style=\"color: #ffd700\"><span class=\"tstr-color-GOLD\">Crusader</span></span> turns into <span style=\"color: #dc143c\"><span class=\"tstr-color-CRIMSON\">Dark Sun</span></span>: Call upon the energies of dead suns to crush your foes</li></ul><p></p><p>You will learn the following talents trees:</p><ul><li> <span style=\"color: #dc143c\"><span class=\"tstr-color-CRIMSON\">Bloodstained</span></span>: Make your foes bleed!</li><li> <span style=\"color: #dc143c\"><span class=\"tstr-color-CRIMSON\">Darkside</span></span>: Every light casts a shadow, yours is powerful indeed</li><li> <span style=\"color: #dc143c\"><span class=\"tstr-color-CRIMSON\">Hatred</span></span>: Manifest your hatred through bleeding</li><li> <span style=\"color: #dc143c\"><span class=\"tstr-color-CRIMSON\">Dirge</span></span>: Sing of death and sorrow to strengthen your resolve</li></ul><p></p><p>You will forget the following talent trees, refunding any talent points: Shield Offense, Two-handed Assault.</p><p>Also the cost of any talents of the Combat Techniques tree will be converted to hate instead of stamina.</p><p></p>",
+      "effectiveLevel": 5.0,
+      "id": "T_FALLEN",
+      "image": "fallen.png",
+      "mastery": 1.0,
+      "name": "#LIGHT_STEEL_BLUE#Fallen (Class Evolution)",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Garkul's spirit is with you. You now deal 1000% more damage to constructs and 20% more damage to humanoids and giants.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_GARKUL_S_REVENGE",
+      "image": "garkul_s_revenge.png",
+      "mastery": 1.0,
+      "name": "Garkul's Revenge",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You focus your mind on the task at hand, regardless of how dire the situation is.</p><p>For 5 turns, none of your talents use any resources.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_HIDDEN_RESOURCES",
+      "image": "hidden_resources.png",
+      "mastery": 1.0,
+      "name": "Hidden Resources",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Every day is your lucky day! You gain a permanent +40 luck bonus and 10% to move out of the way of every attack.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_LUCKY_DAY",
+      "image": "lucky_day.png",
+      "mastery": 1.0,
+      "name": "Lucky Day",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Transcend the physical and rule over all with an iron will!</p><p>While this sustain is active, 33% of your damage is converted into mind damage.</p><p>Additionally, you gain +30% mind resistance penetration, and +10% mind damage.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_MENTAL_TYRANNY",
+      "image": "mental_tyranny.png",
+      "mastery": 1.0,
+      "name": "Mental Tyranny",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>When casting damaging spells or mind attacks, the release of your willpower can call forth a meteor to crash down near your foes.</p><p>The meteor deals 165.00 fire and 165.00 physical damage in radius 2 and stuns enemies for 3 turns.</p><p>Lava is created in radius 3 around the impact dealing 86.00 fire damage per turn for 8 turns.  This will overwrite tiles that already have modified terrain.</p><p>You and your allies take no damage from either effect.</p><p></p><p>Additionally, your fire damage bonus and resistance penetration is set to your current highest damage bonus and resistance penetration. This applies to all fire damage you deal.</p><p>The damage scales with your Spellpower or Mindpower.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_METEORIC_CRASH",
+      "image": "meteoric_crash.png",
+      "mastery": 1.0,
+      "name": "Meteoric Crash",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Activate a special focusing device that extends all your ranged spells and psionic powers range by 3 (only works on those with range 2 or more and up to 10 max).</p><p>The use of this device is very strenuous, increasing fatigue by 20% while active.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_RANGE_AMPLIFICATION_DEVICE",
+      "image": "range_amplification_device.png",
+      "mastery": 1.0,
+      "name": "Range Amplification Device",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Your will is a shield against assaults from crazed arcane users.</p><p>Each time that you take damage from a spell, you punish the spellcaster with 220.00 mind damage.</p><p>Also, they will suffer a 35% spell failure chance (with duration equal to the cooldown of the spell they used on you).</p><p>Note: this talent has a cooldown.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_SPELL_FEEDBACK",
+      "image": "spell_feedback.png",
+      "mastery": 1.0,
+      "name": "Spell Feedback",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Your will is so strong that you simply ignore mental effects used against you.</p><p>This effect can only occur once every 5 turns.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_UNBREAKABLE_WILL",
+      "image": "unbreakable_will.png",
+      "mastery": 1.0,
+      "name": "Unbreakable Will",
+      "points": 1,
+      "rawLevel": 5
+    }
+  ]
+}

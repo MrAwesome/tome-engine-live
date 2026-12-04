@@ -1,0 +1,126 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Call temporal hounds to aid you in combat.",
+    "generic": false,
+    "id": "chronomancy/temporal-hounds",
+    "min_lev": 10,
+    "name": "Temporal Hounds",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_TEMPORAL_HOUNDS",
+      "T_COMMAND_BLINK",
+      "T_TEMPORAL_VIGOUR",
+      "T_COMMAND_BREATHE"
+    ],
+    "type": "chronomancy"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Upon activation summon a Temporal Hound.  Every 16 turns another hound will be summoned, up to a maximum of three hounds. If a hound dies you'll summon a new hound in 16 turns.  </p><p>Your hounds inherit your increased damage percent, have 25% physical resistance and 100% temporal resistance, and are immune to teleportation effects.</p><p>Hounds will get, 118 Strength, 118 Dexterity, 118 Constitution, 118 Magic, 118 Willpower, and 118 Cunning, based on your Magic stat.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_TEMPORAL_HOUNDS",
+      "image": "temporal_hounds.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Upon activation summon a Temporal Hound.  Every 18 turns another hound will be summoned, up to a maximum of three hounds. If a hound dies you'll summon a new hound in 18 turns.  </p><p>Your hounds inherit your increased damage percent, have 21% physical resistance and 87% temporal resistance, and are immune to teleportation effects.</p><p>Hounds will get, 107 Strength, 107 Dexterity, 107 Constitution, 107 Magic, 107 Willpower, and 107 Cunning, based on your Magic stat.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Upon activation summon a Temporal Hound.  Every 16 turns another hound will be summoned, up to a maximum of three hounds. If a hound dies you'll summon a new hound in 16 turns.  </p><p>Your hounds inherit your increased damage percent, have 25% physical resistance and 100% temporal resistance, and are immune to teleportation effects.</p><p>Hounds will get, 118 Strength, 118 Dexterity, 118 Constitution, 118 Magic, 118 Willpower, and 118 Cunning, based on your Magic stat.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Temporal Hounds",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Command your Temporal Hounds to teleport to the targeted location.  If you target an enemy your hounds will set that enemy as their target.</p><p>When you learn this talent, your hounds gain 29 defense and 29% resist all after any teleport.</p><p>At talent level five, if you're not at your maximum number of hounds when you cast this spell a new one will be summoned.</p><p>The teleportation bonuses scale with your Spellpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_COMMAND_BLINK",
+      "image": "command_blink.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Command your Temporal Hounds to teleport to the targeted location.  If you target an enemy your hounds will set that enemy as their target.</p><p>When you learn this talent, your hounds gain 25 defense and 25% resist all after any teleport.</p><p>At talent level five, if you're not at your maximum number of hounds when you cast this spell a new one will be summoned.</p><p>The teleportation bonuses scale with your Spellpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Command your Temporal Hounds to teleport to the targeted location.  If you target an enemy your hounds will set that enemy as their target.</p><p>When you learn this talent, your hounds gain 29 defense and 29% resist all after any teleport.</p><p>At talent level five, if you're not at your maximum number of hounds when you cast this spell a new one will be summoned.</p><p>The teleportation bonuses scale with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Command Hounds: Blink",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Your hounds can now survive for up to 3 turns after their hit points are reduced below 1.  While in this state they deal 50% less damage but are immune to additional damage.</p><p>Command Blink will now regenerate your hounds for 37 life per turn and increase their global speed by 50% for five turns.  Hounds below 1 life when this effect occurs will have the bonuses doubled.</p><p>When you learn this talent, your hounds gain 50% stun, blind, confusion, and pin resistance.</p><p>The regeneration scales with your Spellpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_TEMPORAL_VIGOUR",
+      "image": "temporal_vigour.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Your hounds can now survive for up to 3 turns after their hit points are reduced below 1.  While in this state they deal 50% less damage but are immune to additional damage.</p><p>Command Blink will now regenerate your hounds for 32 life per turn and increase their global speed by 44% for five turns.  Hounds below 1 life when this effect occurs will have the bonuses doubled.</p><p>When you learn this talent, your hounds gain 43% stun, blind, confusion, and pin resistance.</p><p>The regeneration scales with your Spellpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Your hounds can now survive for up to 3 turns after their hit points are reduced below 1.  While in this state they deal 50% less damage but are immune to additional damage.</p><p>Command Blink will now regenerate your hounds for 37 life per turn and increase their global speed by 50% for five turns.  Hounds below 1 life when this effect occurs will have the bonuses doubled.</p><p>When you learn this talent, your hounds gain 50% stun, blind, confusion, and pin resistance.</p><p>The regeneration scales with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Temporal Vigour",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Command your Temporal Hounds to breathe time, dealing 166.81 temporal damage and reducing the three highest stats of all targets in a radius 7 cone.</p><p>Affected targets will have their stats reduced by 14 for 3 turns.  You are immune to the breath of your own hounds and your hounds are immune to stat damage from other hounds.</p><p>When you learn this talent, your hounds gain 50% temporal damage affinity.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_COMMAND_BREATHE",
+      "image": "command_breathe.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Command your Temporal Hounds to breathe time, dealing 147.43 temporal damage and reducing the three highest stats of all targets in a radius 6 cone.</p><p>Affected targets will have their stats reduced by 12 for 3 turns.  You are immune to the breath of your own hounds and your hounds are immune to stat damage from other hounds.</p><p>When you learn this talent, your hounds gain 43% temporal damage affinity.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Command your Temporal Hounds to breathe time, dealing 166.81 temporal damage and reducing the three highest stats of all targets in a radius 7 cone.</p><p>Affected targets will have their stats reduced by 14 for 3 turns.  You are immune to the breath of your own hounds and your hounds are immune to stat damage from other hounds.</p><p>When you learn this talent, your hounds gain 50% temporal damage affinity.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Command Hounds: Breathe",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

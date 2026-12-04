@@ -108,6 +108,7 @@ function catalogWithNoUnlearnLast(talentId: string): Catalog {
 describe("TalentsTab", () => {
   beforeEach(() => {
     postTalentMock.mockReset();
+    postTalentMock.mockReturnValue(new Promise<never>(() => {}));
   });
 
   it("adds and removes a talent point with the matching character ops", () => {
@@ -164,7 +165,7 @@ describe("TalentsTab", () => {
     expect(remove).toBeDisabled();
     expect(
       screen.getByTestId(`talent-protected-${TALENT_ID}`),
-    ).toHaveTextContent(/last point is protected/i);
+    ).toHaveTextContent(/protected/i);
 
     fireEvent.click(remove);
     expect(onOp).not.toHaveBeenCalled();
@@ -234,7 +235,74 @@ describe("TalentsTab", () => {
     }
   });
 
-  it("trains or resets known categories", () => {
+  it("keeps advanced category controls hidden until the overflow menu opens", () => {
+    render(
+      <TalentsTab
+        catalog={catalog}
+        snapshot={withTalentLevels({})}
+        doc={doc}
+        onOp={vi.fn()}
+      />,
+    );
+
+    expect(screen.queryByText("Mastery +0.2")).not.toBeInTheDocument();
+    expect(screen.queryByText("Reset category")).not.toBeInTheDocument();
+    expect(
+      screen.queryByLabelText("Set exact mastery"),
+    ).not.toBeInTheDocument();
+
+    expect(
+      screen.getByTestId(`talents-category-${CATEGORY_ID}`),
+    ).toHaveTextContent(/Mastery ×1\.0/);
+  });
+
+  it("supports keyboard navigation, escape, and click-outside in the category menu", () => {
+    render(
+      <TalentsTab
+        catalog={catalog}
+        snapshot={withTalentLevels({})}
+        doc={doc}
+        onOp={vi.fn()}
+      />,
+    );
+
+    const trigger = screen.getByTestId(`talents-overflow-${CATEGORY_ID}`);
+
+    fireEvent.keyDown(trigger, { key: "Enter" });
+    const menu = screen.getByRole("menu");
+    const train = screen.getByTestId(`talents-mastery-${CATEGORY_ID}`);
+    const exactItem = screen.getByTestId(`talents-exact-${CATEGORY_ID}`);
+    const reset = screen.getByTestId(`talents-reset-${CATEGORY_ID}`);
+
+    expect(train).toHaveFocus();
+    fireEvent.keyDown(menu, { key: "ArrowDown" });
+    expect(exactItem).toHaveFocus();
+    fireEvent.keyDown(menu, { key: "ArrowDown" });
+    expect(reset).toHaveFocus();
+    fireEvent.keyDown(menu, { key: "ArrowUp" });
+    expect(exactItem).toHaveFocus();
+
+    fireEvent.keyDown(menu, { key: "Escape" });
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    expect(trigger).toHaveFocus();
+
+    fireEvent.keyDown(trigger, { key: "Enter" });
+    fireEvent.keyDown(screen.getByRole("menu"), { key: "Tab" });
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    expect(trigger).toHaveFocus();
+
+    fireEvent.keyDown(trigger, { key: " " });
+    expect(screen.getByRole("menu")).toBeInTheDocument();
+    fireEvent.pointerDown(document.body);
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+
+    fireEvent.click(trigger);
+    expect(screen.getByRole("menu")).toBeInTheDocument();
+    fireEvent.pointerDown(document.body);
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+  });
+
+  it("trains, sets exact mastery, or resets known categories from the menu", () => {
     const onOp = vi.fn();
     render(
       <TalentsTab
@@ -249,6 +317,9 @@ describe("TalentsTab", () => {
       screen.queryByTestId("talents-learn-celestial/chants"),
     ).not.toBeInTheDocument();
 
+    const trigger = screen.getByTestId(`talents-overflow-${CATEGORY_ID}`);
+
+    fireEvent.click(trigger);
     fireEvent.click(screen.getByTestId(`talents-mastery-${CATEGORY_ID}`));
     expect(onOp).toHaveBeenLastCalledWith({
       op: "set_mastery",
@@ -256,11 +327,52 @@ describe("TalentsTab", () => {
       mastery: 1.2,
     });
 
+    fireEvent.click(trigger);
+    fireEvent.click(screen.getByTestId(`talents-exact-${CATEGORY_ID}`));
+    fireEvent.change(screen.getByLabelText("Set exact mastery"), {
+      target: { value: "1.35" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+    expect(onOp).toHaveBeenLastCalledWith({
+      op: "set_mastery",
+      id: CATEGORY_ID,
+      mastery: 1.35,
+    });
+
+    fireEvent.click(trigger);
     fireEvent.click(screen.getByTestId(`talents-reset-${CATEGORY_ID}`));
     expect(onOp).toHaveBeenLastCalledWith({
       op: "reset_category",
       id: CATEGORY_ID,
     });
+  });
+
+  it("loads the initially selected talent without a list click", async () => {
+    postTalentMock.mockResolvedValue({
+      id: "T_ADEPT",
+      name: "Adept",
+      description: "<p>Initial talent description</p>",
+    });
+
+    render(
+      <TalentsTab
+        catalog={catalog}
+        snapshot={withTalentLevels({})}
+        doc={doc}
+        onOp={vi.fn()}
+      />,
+    );
+
+    expect(
+      screen.queryByText("No description available."),
+    ).not.toBeInTheDocument();
+    expect(
+      await screen.findByText("Initial talent description"),
+    ).toBeInTheDocument();
+    expect(postTalentMock).toHaveBeenCalledWith(
+      Object.keys(snapshot.known.talents)[0],
+      expect.any(Object),
+    );
   });
 
   it("renders the shared detail panel with the talent description", async () => {

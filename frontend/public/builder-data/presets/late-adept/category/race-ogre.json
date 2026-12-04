@@ -1,0 +1,76 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0
+    ],
+    "description": "The various racial bonuses a character can have.",
+    "generic": true,
+    "id": "race/ogre",
+    "name": "ogre",
+    "sourceKinds": [
+      "race"
+    ],
+    "talentIds": [
+      "T_OGRE_WRATH",
+      "T_GRISLY_CONSTITUTION",
+      "T_SCAR_SCRIPTED_FLESH",
+      "T_WRIT_LARGE"
+    ],
+    "type": "race"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>You enter an ogric wrath for 12 turns, increasing your stun and pinning resistances by 20% and all damage done by 10%.</p><p>In addition, whenever you use an infusion or rune, miss a melee attack, or any damage you deal is reduced by a damage shield (or similar effect) you gain a charge of Ogre Fury (up to 5 charges total, each lasting 7 turns).</p><p>Each charge grants 20% critical damage power and 5% critical strike chance.</p><p>You lose a charge each time you deal a critical strike.</p><p>The duration will increase with your Strength.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_OGRE_WRATH",
+      "image": "ogre_wrath.png",
+      "mastery": 1.0,
+      "name": "Ogric Wrath",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>An ogre's body is acclimated to spells and inscriptions.</p><p>Increases spell save by 24 and improves the contribution of primary stats on infusions and runes by 33%.</p><p>At level 5 your body is so strong you can use a two handed weapon in your main hand while still using an offhand item.</p><p>When using a two handed weapon this way you suffer a 20% accuracy, physical power, spellpower and mindpower penalty, decreasing by 5% per size category above <span style=\"font-style: italic\"><span class=\"tstr-font-italic\">big</span></span>; further, all damage procs from your weapons are reduced by 50%.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_GRISLY_CONSTITUTION",
+      "image": "grisly_constitution.png",
+      "mastery": 1.0,
+      "name": "Grisly Constitution",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>When you crit you have a 54% chance to reduce by 1 the remaining cooldown of one of your inscriptions and of any saturations effects.</p><p>This effect can only happen once per turn.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_SCAR_SCRIPTED_FLESH",
+      "image": "scar_scripted_flesh.png",
+      "mastery": 1.0,
+      "name": "Scar-Scripted Flesh",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Instantly removes runic and infusion saturations.</p><p>For 10 turns your inscriptions cool down twice as fast.</p><p>At level 5 your command over inscriptions is so good that you can use one more (you still need a category point to unlock it; you need to exit the levelup screen to validate it).</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_WRIT_LARGE",
+      "image": "writ_large.png",
+      "mastery": 1.0,
+      "name": "Writ Large",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

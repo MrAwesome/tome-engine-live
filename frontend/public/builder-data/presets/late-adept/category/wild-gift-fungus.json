@@ -1,0 +1,126 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "By covering yourself in fungus, you better your healing.",
+    "generic": true,
+    "id": "wild-gift/fungus",
+    "name": "fungus",
+    "sourceKinds": [
+      "class",
+      "optional-trainer"
+    ],
+    "talentIds": [
+      "T_WILD_GROWTH",
+      "T_FUNGAL_GROWTH",
+      "T_ANCESTRAL_LIFE",
+      "T_SUDDEN_GROWTH"
+    ],
+    "type": "wild-gift"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Surround yourself with a myriad of tiny, nearly invisible, reinforcing fungi.</p><p>You gain 415 maximum life and 19 life regeneration.</p><p>The effects will increase with your Willpower.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_WILD_GROWTH",
+      "image": "wild_growth.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Surround yourself with a myriad of tiny, nearly invisible, reinforcing fungi.</p><p>You gain 373 maximum life and 17 life regeneration.</p><p>The effects will increase with your Willpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Surround yourself with a myriad of tiny, nearly invisible, reinforcing fungi.</p><p>You gain 415 maximum life and 19 life regeneration.</p><p>The effects will increase with your Willpower.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Wild Growth",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>The fungus on your body allows regeneration effects to last longer.</p><p>Each time you gain a beneficial effect with the regeneration subtype you increase its duration by 85% + 1 rounded up.</p><p>The effect will increase with your Mindpower.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_FUNGAL_GROWTH",
+      "image": "fungal_growth.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>The fungus on your body allows regeneration effects to last longer.</p><p>Each time you gain a beneficial effect with the regeneration subtype you increase its duration by 75% + 1 rounded up.</p><p>The effect will increase with your Mindpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>The fungus on your body allows regeneration effects to last longer.</p><p>Each time you gain a beneficial effect with the regeneration subtype you increase its duration by 85% + 1 rounded up.</p><p>The effect will increase with your Mindpower.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Fungal Growth",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Your fungus reaches into the primordial ages of the world, granting you ancient instincts.</p><p>Each time you receive non-regeneration healing you gain 6.1% of a turn per 100 life healed.  This effect can't add energy past 2 stored turns and overhealing is not counted.</p><p>Also, regeneration effects on you will decrease your equilibrium by 4.1 each turn.</p><p>The turn gain increases with your Mindpower.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_ANCESTRAL_LIFE",
+      "image": "ancestral_life.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Your fungus reaches into the primordial ages of the world, granting you ancient instincts.</p><p>Each time you receive non-regeneration healing you gain 5.4% of a turn per 100 life healed.  This effect can't add energy past 2 stored turns and overhealing is not counted.</p><p>Also, regeneration effects on you will decrease your equilibrium by 3.5 each turn.</p><p>The turn gain increases with your Mindpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Your fungus reaches into the primordial ages of the world, granting you ancient instincts.</p><p>Each time you receive non-regeneration healing you gain 6.1% of a turn per 100 life healed.  This effect can't add energy past 2 stored turns and overhealing is not counted.</p><p>Also, regeneration effects on you will decrease your equilibrium by 4.1 each turn.</p><p>The turn gain increases with your Mindpower.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Ancestral Life",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>A wave of energy passes through your fungus, making it release immediate healing energies on you, healing you for 662% of your current life regeneration rate (<span style=\"color: #008645\"><span class=\"tstr-color-GREEN\">1</span></span>).</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_SUDDEN_GROWTH",
+      "image": "sudden_growth.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>A wave of energy passes through your fungus, making it release immediate healing energies on you, healing you for 576% of your current life regeneration rate (<span style=\"color: #008645\"><span class=\"tstr-color-GREEN\">1</span></span>).</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>A wave of energy passes through your fungus, making it release immediate healing energies on you, healing you for 662% of your current life regeneration rate (<span style=\"color: #008645\"><span class=\"tstr-color-GREEN\">1</span></span>).</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Sudden Growth",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

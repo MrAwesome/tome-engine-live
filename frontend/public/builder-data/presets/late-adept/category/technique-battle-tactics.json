@@ -1,0 +1,126 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Advanced combat tactics.",
+    "generic": false,
+    "id": "technique/battle-tactics",
+    "min_lev": 10,
+    "name": "battle tactics",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_GREATER_WEAPON_FOCUS",
+      "T_STEP_UP",
+      "T_BLEEDING_EDGE",
+      "T_TRUE_GRIT"
+    ],
+    "type": "technique"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Concentrate on your blows; for 8 turns, each strike you land on your target in melee range has a 67% chance to trigger another, similar strike.</p><p>This works for all blows, even those from other talents and from shield bashes, but you can gain no more than one extra blow with each weapon during a turn.</p><p>The chance increases with your Dexterity.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_GREATER_WEAPON_FOCUS",
+      "image": "greater_weapon_focus.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Concentrate on your blows; for 8 turns, each strike you land on your target in melee range has a 64% chance to trigger another, similar strike.</p><p>This works for all blows, even those from other talents and from shield bashes, but you can gain no more than one extra blow with each weapon during a turn.</p><p>The chance increases with your Dexterity.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Concentrate on your blows; for 8 turns, each strike you land on your target in melee range has a 67% chance to trigger another, similar strike.</p><p>This works for all blows, even those from other talents and from shield bashes, but you can gain no more than one extra blow with each weapon during a turn.</p><p>The chance increases with your Dexterity.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Greater Weapon Focus",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>After killing a foe, you have a 100% chance to gain a 1000% movement speed bonus for 1 game turn.</p><p>The bonus disappears as soon as any action other than moving is done.</p><p>Note: since you will be moving very fast, game turns will pass very slowly.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_STEP_UP",
+      "image": "step_up.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>After killing a foe, you have a 100% chance to gain a 1000% movement speed bonus for 1 game turn.</p><p>The bonus disappears as soon as any action other than moving is done.</p><p>Note: since you will be moving very fast, game turns will pass very slowly.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>After killing a foe, you have a 100% chance to gain a 1000% movement speed bonus for 1 game turn.</p><p>The bonus disappears as soon as any action other than moving is done.</p><p>Note: since you will be moving very fast, game turns will pass very slowly.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Step Up",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Lashes at the target, doing 191% weapon damage.</p><p>If the attack hits, the target will bleed for 356% weapon damage over 7 turns, and all healing will be reduced by 81%.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_BLEEDING_EDGE",
+      "image": "bleeding_edge.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Lashes at the target, doing 179% weapon damage.</p><p>If the attack hits, the target will bleed for 336% weapon damage over 7 turns, and all healing will be reduced by 75%.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Lashes at the target, doing 191% weapon damage.</p><p>If the attack hits, the target will bleed for 356% weapon damage over 7 turns, and all healing will be reduced by 81%.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Bleeding Edge",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Take a defensive stance to resist the onslaught of your foes.</p><p>While wounded, you gain all damage resistance equal to 55% of your missing health.</p><p>(So if you have lost 70% of your life, you gain 39% all resistance.)</p><p>In addition, your all damage resistance cap increases 54.9% closer to 100%.</p><p>This consumes stamina rapidly the longer it is sustained (1.0 stamina/turn, increasing by 0.3/turn).</p><p>The resist is recalculated each time you take damage.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_TRUE_GRIT",
+      "image": "true_grit.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Take a defensive stance to resist the onslaught of your foes.</p><p>While wounded, you gain all damage resistance equal to 50% of your missing health.</p><p>(So if you have lost 70% of your life, you gain 35% all resistance.)</p><p>In addition, your all damage resistance cap increases 50.0% closer to 100%.</p><p>This consumes stamina rapidly the longer it is sustained (1.0 stamina/turn, increasing by 0.3/turn).</p><p>The resist is recalculated each time you take damage.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Take a defensive stance to resist the onslaught of your foes.</p><p>While wounded, you gain all damage resistance equal to 55% of your missing health.</p><p>(So if you have lost 70% of your life, you gain 39% all resistance.)</p><p>In addition, your all damage resistance cap increases 54.9% closer to 100%.</p><p>This consumes stamina rapidly the longer it is sustained (1.0 stamina/turn, increasing by 0.3/turn).</p><p>The resist is recalculated each time you take damage.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "True Grit",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

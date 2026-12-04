@@ -1,0 +1,125 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Grow horrific tentacles to assail your foes.",
+    "generic": false,
+    "id": "demented/tentacles",
+    "name": "tentacles",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_MUTATED_HAND",
+      "T_LASH_OUT",
+      "T_TENDRILS_ERUPTION",
+      "T_TENTACLE_CONSTRICT"
+    ],
+    "type": "demented"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Your left hand mutates into a disgusting mass of tentacles.</p><p>When you have your offhand empty you automatically hit your target and those on the side whenever you hit with a basic attack.</p><p>Also increases Physical Power by 30, and increases weapon damage by 86% for your tentacles attacks.</p><p>Each time you make an attack with your tentacle you gain 10 insanity.</p><p>You generate a low power psionic field around you when around <span style=\"font-style: italic\"><span class=\"tstr-font-italic\">'civilized people'</span></span> that prevents them from seeing you for the horror you are.</p><p></p><p>Your tentacle hand currently has these stats:</p><p>Base power: 56.3 - 78.8</p><p>Uses stat: 100% Mag</p><p>Damage type: <span style=\"color: #7f7f7f\"><span class=\"tstr-color-GREY\">Darkness</span></span></p><p>Mastery: <span style=\"color: #ffd700\"><span class=\"tstr-color-GOLD\">Mutated Hand</span></span></p><p>Crit. chance: <span style=\"color: #00ff00\"><span class=\"tstr-color-LIGHT_GREEN\">+13.8%</span></span></p><p>Attack speed: <span style=\"color: #00ff00\"><span class=\"tstr-color-LIGHT_GREEN\">100%</span></span></p><p></p>",
+      "effectiveLevel": 8.45,
+      "id": "T_MUTATED_HAND",
+      "image": "mutated_hand.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Your left hand mutates into a disgusting mass of tentacles.</p><p>When you have your offhand empty you automatically hit your target and those on the side whenever you hit with a basic attack.</p><p>Also increases Physical Power by 30, and increases weapon damage by 76% for your tentacles attacks.</p><p>Each time you make an attack with your tentacle you gain 10 insanity.</p><p>You generate a low power psionic field around you when around <span style=\"font-style: italic\"><span class=\"tstr-font-italic\">'civilized people'</span></span> that prevents them from seeing you for the horror you are.</p><p></p><p>Your tentacle hand currently has these stats:</p><p>Base power: 47.6 - 66.7</p><p>Uses stat: 100% Mag</p><p>Damage type: <span style=\"color: #7f7f7f\"><span class=\"tstr-color-GREY\">Darkness</span></span></p><p>Mastery: <span style=\"color: #ffd700\"><span class=\"tstr-color-GOLD\">Mutated Hand</span></span></p><p>Crit. chance: <span style=\"color: #00ff00\"><span class=\"tstr-color-LIGHT_GREEN\">+12.0%</span></span></p><p>Attack speed: <span style=\"color: #00ff00\"><span class=\"tstr-color-LIGHT_GREEN\">100%</span></span></p><p></p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Your left hand mutates into a disgusting mass of tentacles.</p><p>When you have your offhand empty you automatically hit your target and those on the side whenever you hit with a basic attack.</p><p>Also increases Physical Power by 30, and increases weapon damage by 86% for your tentacles attacks.</p><p>Each time you make an attack with your tentacle you gain 10 insanity.</p><p>You generate a low power psionic field around you when around <span style=\"font-style: italic\"><span class=\"tstr-font-italic\">'civilized people'</span></span> that prevents them from seeing you for the horror you are.</p><p></p><p>Your tentacle hand currently has these stats:</p><p>Base power: 56.3 - 78.8</p><p>Uses stat: 100% Mag</p><p>Damage type: <span style=\"color: #7f7f7f\"><span class=\"tstr-color-GREY\">Darkness</span></span></p><p>Mastery: <span style=\"color: #ffd700\"><span class=\"tstr-color-GOLD\">Mutated Hand</span></span></p><p>Crit. chance: <span style=\"color: #00ff00\"><span class=\"tstr-color-LIGHT_GREEN\">+13.8%</span></span></p><p>Attack speed: <span style=\"color: #00ff00\"><span class=\"tstr-color-LIGHT_GREEN\">100%</span></span></p><p></p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Mutated Hand",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Spin around, extending your weapon and damaging all targets around you for 231% weapon damage while your tentacle hand extends and hits all targets in radius 3 for 211% tentacle damage.</p><p></p><p>If the mainhand attack hits at least one enemy you gain 15 insanity.</p><p>If the tentacle attack hits at least one enemy you gain 5 insanity.</p><p></p><p><span style=\"color: #9acd32\"><span class=\"tstr-color-YELLOW_GREEN\">When constricting:<span style=\"color: #ffffff\"><span class=\"tstr-color-WHITE\"> Your tentacle attack is centered around your constricted target (but not your weapon attack) and only in radius 1 but it also dazes anything hit for 5 turns.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_LASH_OUT",
+      "image": "lash_out.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Spin around, extending your weapon and damaging all targets around you for 219% weapon damage while your tentacle hand extends and hits all targets in radius 3 for 199% tentacle damage.</p><p></p><p>If the mainhand attack hits at least one enemy you gain 15 insanity.</p><p>If the tentacle attack hits at least one enemy you gain 5 insanity.</p><p></p><p><span style=\"color: #9acd32\"><span class=\"tstr-color-YELLOW_GREEN\">When constricting:<span style=\"color: #ffffff\"><span class=\"tstr-color-WHITE\"> Your tentacle attack is centered around your constricted target (but not your weapon attack) and only in radius 1 but it also dazes anything hit for 5 turns.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Spin around, extending your weapon and damaging all targets around you for 231% weapon damage while your tentacle hand extends and hits all targets in radius 3 for 211% tentacle damage.</p><p></p><p>If the mainhand attack hits at least one enemy you gain 15 insanity.</p><p>If the tentacle attack hits at least one enemy you gain 5 insanity.</p><p></p><p><span style=\"color: #9acd32\"><span class=\"tstr-color-YELLOW_GREEN\">When constricting:<span style=\"color: #ffffff\"><span class=\"tstr-color-WHITE\"> Your tentacle attack is centered around your constricted target (but not your weapon attack) and only in radius 1 but it also dazes anything hit for 5 turns.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Lash Out",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You plant your tentacle hand in the ground where it splits up and extends to a target zone of radius 3.</p><p>The zone will erupt with many black tendrils to hit all foes caught inside dealing 336% tentacle damage.</p><p>Any creature hit by the tentacle must save against spell or be numbed by the attack, reducing its damage by 42% for 5 turns.</p><p></p><p>If at least one enemy is hit you gain 20 insanity.</p><p></p><p><span style=\"color: #9acd32\"><span class=\"tstr-color-YELLOW_GREEN\">When constricting:<span style=\"color: #ffffff\"><span class=\"tstr-color-WHITE\">The tendrils pummel your constricted target for 504% tentacle damage and if adjacent you make an additional mainhand weapon attack.  Talent cooldown reduced to 10.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_TENDRILS_ERUPTION",
+      "image": "tendrils_eruption.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You plant your tentacle hand in the ground where it splits up and extends to a target zone of radius 3.</p><p>The zone will erupt with many black tendrils to hit all foes caught inside dealing 316% tentacle damage.</p><p>Any creature hit by the tentacle must save against spell or be numbed by the attack, reducing its damage by 40% for 5 turns.</p><p></p><p>If at least one enemy is hit you gain 20 insanity.</p><p></p><p><span style=\"color: #9acd32\"><span class=\"tstr-color-YELLOW_GREEN\">When constricting:<span style=\"color: #ffffff\"><span class=\"tstr-color-WHITE\">The tendrils pummel your constricted target for 475% tentacle damage and if adjacent you make an additional mainhand weapon attack.  Talent cooldown reduced to 10.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You plant your tentacle hand in the ground where it splits up and extends to a target zone of radius 3.</p><p>The zone will erupt with many black tendrils to hit all foes caught inside dealing 336% tentacle damage.</p><p>Any creature hit by the tentacle must save against spell or be numbed by the attack, reducing its damage by 42% for 5 turns.</p><p></p><p>If at least one enemy is hit you gain 20 insanity.</p><p></p><p><span style=\"color: #9acd32\"><span class=\"tstr-color-YELLOW_GREEN\">When constricting:<span style=\"color: #ffffff\"><span class=\"tstr-color-WHITE\">The tendrils pummel your constricted target for 504% tentacle damage and if adjacent you make an additional mainhand weapon attack.  Talent cooldown reduced to 10.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Tendrils Eruption",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You extend your tentacle to grab a distant target, pulling it to you.</p><p>As long as Constrict stays active the target is bound by your tentacle, it can try to move away but each turn you pull it back in 1 tile.</p><p>While constricting you cannot use your tentacle to enhance your normal attacks but you deal 178% tentacle damage each turn to your target.</p><p>Enemies can resist the attempt to pull them but Constrict will always work for purposes of modifying your talents.</p><p>Your other tentacle talents may act differently when used while constricting (check their descriptions).</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_TENTACLE_CONSTRICT",
+      "image": "tentacle_constrict.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You extend your tentacle to grab a distant target, pulling it to you.</p><p>As long as Constrict stays active the target is bound by your tentacle, it can try to move away but each turn you pull it back in 1 tile.</p><p>While constricting you cannot use your tentacle to enhance your normal attacks but you deal 168% tentacle damage each turn to your target.</p><p>Enemies can resist the attempt to pull them but Constrict will always work for purposes of modifying your talents.</p><p>Your other tentacle talents may act differently when used while constricting (check their descriptions).</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You extend your tentacle to grab a distant target, pulling it to you.</p><p>As long as Constrict stays active the target is bound by your tentacle, it can try to move away but each turn you pull it back in 1 tile.</p><p>While constricting you cannot use your tentacle to enhance your normal attacks but you deal 178% tentacle damage each turn to your target.</p><p>Enemies can resist the attempt to pull them but Constrict will always work for purposes of modifying your talents.</p><p>Your other tentacle talents may act differently when used while constricting (check their descriptions).</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Constrict",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

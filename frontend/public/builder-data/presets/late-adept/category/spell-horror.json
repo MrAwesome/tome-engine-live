@@ -1,0 +1,52 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0
+    ],
+    "description": "Spell talents of the various horrors of the world.",
+    "generic": false,
+    "id": "spell/horror",
+    "name": "horror spells",
+    "sourceKinds": [],
+    "talentIds": [
+      "T_ABYSSAL_SHROUD",
+      "T_ANIMATE_BLADE"
+    ],
+    "type": "spell"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Creates a shroud of darkness over a radius 3 area that lasts 10 turns.  The shroud causes 30.37 darkness damage each turn, reduces light radius by 6, and darkness resistance by 30% of those within.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_ABYSSAL_SHROUD",
+      "image": "abyssal_shroud.png",
+      "mastery": 1.0,
+      "name": "Abyssal Shroud",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Open a hole in space, summoning an animated blade for 15 turns.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_ANIMATE_BLADE",
+      "image": "animate_blade.png",
+      "mastery": 1.0,
+      "name": "Animate Blade",
+      "points": 1,
+      "rawLevel": 5
+    }
+  ]
+}
