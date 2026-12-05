@@ -133,7 +133,7 @@ test("Late and Late-Adept search boots, browses, filters, and resolves results f
   await mockHealth(page);
 
   await page.goto("/#/search");
-  await expect(page.getByRole("heading", { name: "Search", level: 1 })).toBeVisible();
+  await expect(page.getByRole("searchbox")).toBeVisible();
 
   // The manifest is the single static entry point; both Late indexes boot.
   await expectRequest(calls, "GET", "/builder-data/manifest.json");
@@ -246,7 +246,7 @@ test("a down backend offers switch-to-Late for Early and fetches no backend pres
   expectNoRequests(calls, "/builder/presets");
 });
 
-test("a down backend disables guarded screens and talent detail without backend requests", async ({
+test("a down backend keeps guarded screens mounted and shows one outage banner without backend requests", async ({
   page,
 }) => {
   const calls = trackApiCalls(page);
@@ -261,13 +261,24 @@ test("a down backend disables guarded screens and talent detail without backend 
   for (const [hash, label] of guardedRoutes) {
     await page.goto(`/${hash}`);
     await expect(page.getByRole("heading", { name: label, level: 1 })).toBeVisible();
-    await expect(
-      page.getByText("Character tools are unavailable while the backend is offline."),
-    ).toBeVisible();
-    await expect(
-      page.getByRole("tablist", { name: "Character sections" }),
-    ).toHaveCount(0);
+    await expect(page.locator(".shell__banner")).toHaveCount(1);
+    await expect(page.locator(".shell__banner")).toContainText(
+      "Backend offline — some descriptions and snapshots may be out of date.",
+    );
   }
+
+  // Routes stay mounted: Character still renders its sections and Import tab.
+  await page.goto("/#/character");
+  await expect(
+    page.getByRole("tablist", { name: "Character sections" }),
+  ).toBeVisible();
+  await expect(page.getByRole("tab", { name: "Import" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  await expect(
+    page.getByText("Character tools are unavailable while the backend is offline."),
+  ).toHaveCount(0);
 
   await page.goto("/#/talent/T_FIREFLASH");
   await expect(
@@ -409,7 +420,9 @@ test("an engine mismatch keeps search usable and disables character screens", as
   expectNoRequests(calls, "/builder/snapshot");
 });
 
-test("a successful /health probe re-enables guarded features", async ({ page }) => {
+test("a successful /health probe re-enables guarded features without a reload", async ({
+  page,
+}) => {
   const calls = trackApiCalls(page);
   let healthy = false;
   await page.route("**/health", (route) =>
@@ -425,25 +438,21 @@ test("a successful /health probe re-enables guarded features", async ({ page }) 
   );
 
   await page.goto("/#/character");
+  await expect(page.locator(".shell__banner")).toHaveCount(1);
+  await expect(page.locator(".shell__banner")).toContainText(
+    "Backend offline — some descriptions and snapshots may be out of date.",
+  );
   await expect(
-    page.getByText("Character tools are unavailable while the backend is offline."),
+    page.getByRole("tablist", { name: "Character sections" }),
   ).toBeVisible();
   expectNoRequests(calls, "/builder/snapshot");
 
   healthy = true;
   await page.evaluate(() => window.dispatchEvent(new Event("online")));
-  await expect
-    .poll(() => page.locator(".shell__banner").count())
-    .toBe(0);
-
-  // Reload so the guarded screen mounts fresh rather than reusing the
-  // detached create-form nodes from the down state.
-  await page.reload();
+  await expect(page.locator(".shell__banner")).toHaveCount(0);
   await expect(
     page.getByRole("tablist", { name: "Character sections" }),
   ).toBeVisible();
-
   await expect(page.getByRole("tab", { name: "Create" })).toBeVisible();
-  await expect(page.locator(".shell__banner")).toHaveCount(0);
   expectNoRequests(calls, "/vault");
 });

@@ -92,6 +92,7 @@ async function choose(page: Page, value: string): Promise<void> {
 }
 
 async function createDeterministicCharacter(page: Page): Promise<void> {
+  await page.getByRole("tab", { name: "Create" }).click();
   // The combined pickers group subraces/subclasses: the option values are the
   // subrace/subclass names, not the "Human"/"Warrior" group labels.
   await choose(page, "Cornac");
@@ -248,7 +249,7 @@ test("renaming a saved character updates the saved row and the chip", async ({
   await page.goto("/#/character");
   await createDeterministicCharacter(page);
   await page.getByRole("button", { name: "Save character" }).click();
-  // Create is the default subtab; the saved list lives behind the Saved subtab.
+  // Create is still the active subtab after creating; Saved lives behind it.
   await page.getByRole("tab", { name: "Saved" }).click();
   await expect(page.locator(".saved-characters__entry .character-identity__name")).toBeVisible();
 

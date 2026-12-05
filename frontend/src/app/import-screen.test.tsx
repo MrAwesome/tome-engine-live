@@ -1,125 +1,108 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import type { CharacterDoc } from "../lib/types";
-
 const mocks = vi.hoisted(() => ({
-  state: null as unknown,
-  importProps: null as
-    | null
-    | {
-        onImport?: (doc: CharacterDoc, source?: unknown) => unknown;
-      },
-  importDoc: vi.fn(),
-  markSaved: vi.fn(),
-  saveCharacter: vi.fn(),
-  showToast: vi.fn(),
+  state: null as Record<string, unknown> | null,
 }));
 
 vi.mock("./builder-state", () => ({
   useBuilderState: () => mocks.state,
 }));
 
-vi.mock("../features/character/import", () => ({
-  CharacterImport: (props: {
-    onImport?: (doc: CharacterDoc, source?: unknown) => unknown;
-  }) => {
-    mocks.importProps = props;
-    return null;
-  },
-}));
-
 vi.mock("../db", () => ({
-  saveCharacter: mocks.saveCharacter,
+  saveCharacter: vi.fn(),
 }));
 
 vi.mock("../components/toast/toast", () => ({
-  showToast: mocks.showToast,
+  showToast: vi.fn(),
 }));
 
-import { ImportScreen } from "./router";
-
-function makeDoc(id: string, name: string): CharacterDoc {
+vi.mock("../features/character/create", async (importOriginal) => {
+  const actual =
+    await importOriginal<typeof import("../features/character/create")>();
   return {
-    id,
-    name,
-    level: 1,
-    origin: "new",
-    identity: { subrace: "Cornac", subclass: "Bulwark" },
-  } as unknown as CharacterDoc;
-}
+    ...actual,
+    CharacterCreate: () => null,
+  };
+});
 
-function setLoadedCharacter(): void {
+vi.mock("../features/character/import", () => ({
+  CharacterImport: () => null,
+}));
+
+vi.mock("../features/character/saved", () => ({
+  SavedCharacters: () => null,
+  endgamifySaved: vi.fn(),
+  resetSavedToVault: vi.fn(),
+}));
+
+import { CHARACTER_TAB_STORAGE_KEY } from "./screens/character-tabs";
+import { DEFAULT_ROUTE, parseHash, routeFromHash, Router } from "./router";
+
+function setBuilderState(): void {
   mocks.state = {
     catalog: null,
+    catalogState: { loading: false, error: null },
     character: {
-      mode: "character",
+      mode: "preset",
       preset: "early",
       presetAdept: false,
-      doc: makeDoc("hero", "Aeryn"),
-      dirty: true,
+      doc: null,
+      dirty: false,
     },
     characterStore: {
-      importDoc: mocks.importDoc,
-      markSaved: mocks.markSaved,
+      importDoc: vi.fn(),
+      markSaved: vi.fn(),
+      load: vi.fn(),
     },
+    preset: "early",
+    startPreset: vi.fn(),
+    snapshot: null,
+    snapshotState: { loading: false, error: null },
+    snapshotStale: false,
+    backendStatus: "up",
+    engineMismatch: false,
   };
-}
-
-function landingImport() {
-  const onImport = mocks.importProps?.onImport;
-  if (!onImport) throw new Error("ImportScreen did not render CharacterImport");
-  return onImport;
 }
 
 beforeEach(() => {
   window.localStorage.clear();
-  mocks.state = null;
-  mocks.importProps = null;
-  mocks.saveCharacter.mockResolvedValue(undefined);
-  vi.clearAllMocks();
+  window.history.replaceState(null, "", "#/import");
+  setBuilderState();
 });
 
 afterEach(() => {
-  vi.restoreAllMocks();
+  vi.clearAllMocks();
 });
 
-describe("ImportScreen landing route", () => {
-  it("uses the replace confirmation before loading a document", async () => {
-    setLoadedCharacter();
-    render(<ImportScreen />);
+describe("legacy import entry point", () => {
+  it("resolves to Character without leaving a top-level import route", () => {
+    const location = parseHash("#/import");
 
-    const doc = makeDoc("imported", "Imported");
-    let decision: Promise<boolean> | undefined;
-    act(() => {
-      decision = Promise.resolve(landingImport()(doc)) as Promise<boolean>;
+    expect(DEFAULT_ROUTE).toBe("/search");
+    expect(location.route.id).toBe("character");
+    expect(location.path).toBe("/character");
+    expect(location.segments).toEqual(["character"]);
+    expect(routeFromHash("#/import").id).toBe("character");
+  });
+
+  it("redirects to Character and selects Import even when another tab was remembered", async () => {
+    window.localStorage.setItem(CHARACTER_TAB_STORAGE_KEY, "saved");
+
+    render(<Router />);
+
+    await waitFor(() => {
+      expect(window.location.hash).toBe("#/character");
     });
 
-    expect(
-      screen.getByRole("dialog", { name: "Replace current character?" }),
-    ).toBeInTheDocument();
-    expect(mocks.importDoc).not.toHaveBeenCalled();
-
-    await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
-    });
-
-    await expect(decision).resolves.toBe(false);
-    expect(mocks.importDoc).not.toHaveBeenCalled();
-
-    let confirmed: Promise<boolean> | undefined;
-    act(() => {
-      confirmed = Promise.resolve(landingImport()(doc)) as Promise<boolean>;
-    });
-
-    await act(async () => {
-      fireEvent.click(
-        screen.getByRole("button", { name: "Replace without saving" }),
-      );
-    });
-
-    await expect(confirmed).resolves.toBe(true);
-    expect(mocks.importDoc).toHaveBeenCalledTimes(1);
-    expect(window.location.hash).toBe("#/character");
+    expect(window.localStorage.getItem(CHARACTER_TAB_STORAGE_KEY)).toBe("import");
+    expect(screen.getByRole("tab", { name: "Import" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    expect(screen.getByRole("tab", { name: "Saved" })).toHaveAttribute(
+      "aria-selected",
+      "false",
+    );
   });
 });

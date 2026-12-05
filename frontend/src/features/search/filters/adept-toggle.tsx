@@ -25,8 +25,6 @@ export interface AdeptControlState {
   disabled: boolean;
   /** Short plain text such as “Not enough prodigy points.” */
   disabledReason: string | null;
-  /** One plain sentence describing what the control does right now. */
-  helpText: string;
 }
 
 const AdeptControlContext = createContext<AdeptControlState | null>(null);
@@ -64,10 +62,6 @@ function joinClassNames(...values: Array<string | undefined>): string {
   return values.filter(Boolean).join(" ");
 }
 
-const PRESET_HELP = "Shows preset descriptions with Adept's bonus talent levels.";
-const LEARNED_HELP = "Adept is learned for this character.";
-const LEARN_HELP = "Learn Adept to add its bonus talent levels to this character.";
-
 export function AdeptToggle({
   adept,
   onChange,
@@ -76,7 +70,6 @@ export function AdeptToggle({
 }: AdeptToggleProps) {
   const inputId = useId();
   const labelId = useId();
-  const hintId = useId();
   const reasonId = useId();
 
   const context = useContext(AdeptControlContext);
@@ -84,12 +77,6 @@ export function AdeptToggle({
   const learned = provided ? provided.learned : adept;
   const disabled = provided?.disabled ?? false;
   const disabledReason = provided?.disabledReason ?? null;
-  const helpText =
-    provided?.helpText ?? (learned ? LEARNED_HELP : PRESET_HELP);
-
-  const describedBy = disabledReason
-    ? `${hintId} ${reasonId}`
-    : hintId;
 
   return (
     <section
@@ -104,15 +91,12 @@ export function AdeptToggle({
         checked={learned}
         disabled={disabled}
         aria-labelledby={labelId}
-        aria-describedby={describedBy}
+        aria-describedby={disabledReason ? reasonId : undefined}
         onChange={(event) => onChange(event.currentTarget.checked)}
       />
       <span className="search-adept__text">
         <label id={labelId} className="search-adept__label" htmlFor={inputId}>
           Adept
-        </label>
-        <label id={hintId} className="search-adept__hint" htmlFor={inputId}>
-          {helpText}
         </label>
         {disabledReason ? (
           <span id={reasonId} className="search-adept__reason" role="status">
@@ -123,10 +107,3 @@ export function AdeptToggle({
     </section>
   );
 }
-
-/** Default help strings, exported for the provider and copy tests. */
-export {
-  PRESET_HELP as ADEPT_PRESET_HELP,
-  LEARN_HELP as ADEPT_LEARN_HELP,
-  LEARNED_HELP as ADEPT_LEARNED_HELP,
-};

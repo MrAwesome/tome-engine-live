@@ -80,7 +80,7 @@ searching.
 | Area | Decision |
 | --- | --- |
 | Framework | React + Vite + TypeScript. |
-| Old UI | Replaced: `frontend/` is the builder; the PoC moved to `frontend-legacy/` (`ea2e5a5`) and stays as the served fallback until parity. |
+| Old UI | Replaced: `frontend/` is the builder. The PoC fallback (`frontend-legacy/`) was removed during cleanup. |
 | Top-level destinations | Search, Character, Sheet, Talents, Prodigies. Options behind a gear. |
 | Default mode | Import landing route; Search one click away, presets usable without a character. |
 | Presets | Early level 10 / 10 stats; Mid level 25 / 50 stats; Late level 50 / 100 stats. Luck 50. |
@@ -212,8 +212,11 @@ There are six preset contexts: `early|mid|late` × `adept: false|true`.
   over backend endpoints in every environment. Early/Mid use backend endpoints
   while healthy; their static bundles are deferred to a later wave.
 - With the backend down, Late/Late-Adept search/browse works from static data.
-  Early/Mid are unavailable with an explicit switch to Late, and
-  character/talent features are disabled. This is not a full offline promise.
+  Early/Mid are unavailable with an explicit switch to Late. Routes stay
+  mounted; existing documents, preset selection, saved rows, and import state
+  are preserved and marked possibly stale, and one shell banner reports the
+  outage. Recovery on a `/health` success clears the banner without a reload.
+  This is not a full offline promise.
 - No service worker.
 
 Bundle size must be measured in the spike. If a full category bundle is too
@@ -285,9 +288,13 @@ warnings, not 500s.
 ### 6.1 Shell
 
 - Product name / home.
-- Global search entry.
+- Global search entry. Search is the landing route (`#/search`); top-level
+  navigation is Search, Character, Sheet, Talents, Prodigies. Import is not a
+  destination; it is Character's default tab.
 - Preset selector (Early/Mid/Late + Adept).
-- Character chip with autosave/dirty state and “back to preset”.
+- Character chip with autosave/dirty state and “back to preset”. With no
+  document it shows the active preset (`Presets: Late preset`), never a fake
+  empty character line.
 - Campaign selector in Character.
 - Gear → Options.
 - Toasts now; game-log drawer later.
@@ -297,7 +304,8 @@ Do not hide the character chip behind a menu.
 
 With no character, Search/preset mode is fully usable; Character, Sheet,
 Talents, and Prodigies show a start-or-import prompt. The preset selector and
-“Start from this preset” are available as preset controls.
+“Start from this preset” are available as preset controls. Starting a preset is
+tier-faithful: Early 10/10, Mid 25/50, Late 50/100 (level / each core stat).
 
 ### 6.2 Search
 
@@ -330,11 +338,15 @@ Subtabs: Browse (default until results) and Results.
 
 ### 6.3 Character
 
-Three paths:
+Three tabs, opening on Import by default (`DEFAULT_CHARACTER_TAB = import`).
+An explicit tab choice may be remembered; the legacy `#/import` URL redirects
+to Character → Import.
 
 1. **New character**: random valid race/class (never Adventurer/Wanderer),
    random name, reroll combo and name.
-2. **Preset**: pick early/mid/late, then race/class.
+2. **Preset**: pick early/mid/late, then race/class. “Start from this preset”
+   and the Create → Preset path seed level and core stats from the tier
+   (Early 10/10, Mid 25/50, Late 50/100).
 3. **Import**: te4 username listing with load-more and dead/winner colours, or
    vault link.
 
@@ -342,7 +354,8 @@ Campaign (Maj'Eyal/Orcs), difficulty, permadeath, race/subrace, class/subclass,
 sex, name.
 
 Saving: autosaved draft, explicit save, UUID-keyed list, duplicate/rename/
-delete, reset-to-vault with confirmation. “Endgamify” lives here.
+delete, reset-to-vault with confirmation. “Endgamify” lives here. Imported
+characters show “Go to vault” in the chip kebab and the current-character block.
 
 ### 6.4 Sheet
 

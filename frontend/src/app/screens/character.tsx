@@ -18,6 +18,7 @@ import {
 } from "../../features/character/create";
 import {
   CharacterImport,
+  isVaultUrl,
   type ImportHandler,
 } from "../../features/character/import";
 import {
@@ -59,6 +60,7 @@ export function CharacterScreen() {
     snapshot,
     snapshotState,
     snapshotStale,
+    backendStatus,
   } = useBuilderState();
   const [savedRevision, setSavedRevision] = useState(0);
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -73,6 +75,16 @@ export function CharacterScreen() {
   const identityView = character.doc
     ? identityForDocument(character.doc)
     : identityForPreset(preset ?? character.preset ?? "early");
+  const vaultUrl =
+    character.doc?.origin === "vault" &&
+    character.doc.vault &&
+    isVaultUrl(character.doc.vault.url)
+      ? character.doc.vault.url
+      : null;
+  const vaultCharacterName =
+    character.doc?.name ||
+    character.doc?.vault?.raw_label ||
+    "this character";
   const refreshSaved = () => setSavedRevision((value) => value + 1);
 
   const selectTab = (tab: CharacterTabId): void => {
@@ -217,6 +229,17 @@ export function CharacterScreen() {
             </p>
           ) : null}
         </div>
+        {vaultUrl ? (
+          <a
+            className="character-screen__vault-link"
+            href={vaultUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Go to vault for ${vaultCharacterName}`}
+          >
+            Go to vault
+          </a>
+        ) : null}
       </section>
 
       <div
@@ -276,6 +299,7 @@ export function CharacterScreen() {
             <CharacterImport
               categoryIdFor={categoryIdFor}
               onImport={importHandler}
+              backendDown={backendStatus === "down"}
             />
           ) : null}
 

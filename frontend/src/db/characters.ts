@@ -60,6 +60,7 @@ export function characterSummaryFromRecord(
     schema: record.schema,
     createdAt: record.createdAt,
     updatedAt: record.updatedAt,
+    ...(record.doc.vault?.url ? { vaultUrl: record.doc.vault.url } : {}),
   };
 }
 

@@ -13,6 +13,7 @@ import type {
   PresetId,
   RandomCharacter,
 } from "../../../lib/types";
+import { PRESET_SEEDS, presetSeedStats } from "../../../data/presets";
 import type {
   CreateCharacterInput,
   CharacterStore,
@@ -493,6 +494,7 @@ export function buildCreateRequest(
   };
 
   if (form.mode === "preset") {
+    const seed = PRESET_SEEDS[form.preset];
     return {
       kind: "preset",
       input: {
@@ -501,7 +503,13 @@ export function buildCreateRequest(
         name,
         identity: { ...form.identity },
         campaign: { ...form.campaign },
-        base,
+        level: seed.level,
+        // Keep descriptor talents and birth bonuses, but replace the core stats
+        // with the selected preset tier so Create → Preset is tier-faithful.
+        base: {
+          ...base,
+          stats: { ...base.stats, ...presetSeedStats(form.preset) },
+        },
         engine,
       },
     };

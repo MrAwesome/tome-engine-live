@@ -44,7 +44,11 @@ export interface CharacterImportProps {
   idFactory?: () => string;
   /** Maps vault display labels to engine category IDs. */
   categoryIdFor?: (name: string) => string | undefined;
+  /** Confirmed backend outage: keep local state, but do not start requests. */
+  backendDown?: boolean;
 }
+
+const OFFLINE_IMPORT = "Backend offline — try again when it is back.";
 
 function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : "Import failed.";
@@ -174,6 +178,7 @@ export function CharacterImport({
   now = () => new Date().toISOString(),
   idFactory,
   categoryIdFor,
+  backendDown = false,
 }: CharacterImportProps) {
   const headingId = useId();
   const inputId = useId();
@@ -224,18 +229,23 @@ export function CharacterImport({
   }
 
   async function handleVaultImport(url: string): Promise<void> {
+    if (backendDown) {
+      setFormError(OFFLINE_IMPORT);
+      return;
+    }
     setBusy("vault");
     try {
       const vault = await loadVault(url);
-      setPlayers([]);
-      setLoadedUsername(null);
       const doc = await commit(vault);
       if (doc) {
+        setPlayers([]);
+        setLoadedUsername(null);
         setStatus(`Imported ${doc.name}.`);
       }
     } catch (error) {
-      setPlayers([]);
-      setLoadedUsername(null);
+      // Keep the typed field and any listing already on screen. The next
+      // successful request replaces them; a failed one only adds local error
+      // copy.
       setFormError(messageOf(error));
     } finally {
       setBusy(null);
@@ -243,13 +253,16 @@ export function CharacterImport({
   }
 
   async function handleListing(name: string): Promise<void> {
+    if (backendDown) {
+      setFormError(OFFLINE_IMPORT);
+      return;
+    }
     setBusy("listing");
     try {
       await loadListing(name, pageSize);
       setStatus(`Loaded characters for ${name}. Select a row to import.`);
     } catch (error) {
-      setPlayers([]);
-      setLoadedUsername(null);
+      // Do not clear an existing listing when a refresh fails.
       setFormError(messageOf(error));
     } finally {
       setBusy(null);
@@ -282,6 +295,10 @@ export function CharacterImport({
 
   async function handleLoadMore() {
     if (!loadedUsername) return;
+    if (backendDown) {
+      setFormError(OFFLINE_IMPORT);
+      return;
+    }
     setFormError(null);
     setBusy("more");
     try {
@@ -294,6 +311,10 @@ export function CharacterImport({
   }
 
   async function handlePlayerImport(character: PlayerCharacter) {
+    if (backendDown) {
+      setActionError(OFFLINE_IMPORT);
+      return;
+    }
     setActionError(null);
     setStatus(null);
     setBusy(`row:${character.character_vault_link}`);

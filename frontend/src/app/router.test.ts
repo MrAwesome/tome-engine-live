@@ -18,9 +18,10 @@ import {
   categoryHref,
   categoryPathFromHash,
   DEFAULT_ROUTE,
-  IMPORT_ROUTE,
   navigate,
+  NAV_ROUTES,
   parseHash,
+  ROUTES,
   routeFromHash,
   Router,
   searchHref,
@@ -131,32 +132,84 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("import landing route", () => {
-  it("defaults empty hashes to Import without redirecting direct links", () => {
-    expect(DEFAULT_ROUTE).toBe("/import");
-    expect(IMPORT_ROUTE.label).toBe("Import");
+describe("search landing route", () => {
+  it("defaults empty hashes and unknown top-level paths to Search", () => {
+    expect(DEFAULT_ROUTE).toBe("/search");
+    expect(NAV_ROUTES.map((route) => route.label)).toEqual([
+      "Search",
+      "Character",
+      "Sheet",
+      "Talents",
+      "Prodigies",
+    ]);
 
-    for (const hash of ["", "#", "#/", "#/import"]) {
-      expect(routeFromHash(hash).id).toBe("import");
+    for (const hash of ["", "#", "#/"]) {
+      expect(routeFromHash(hash).id).toBe("search");
     }
 
+    expect(routeFromHash("#/nope").id).toBe("search");
     expect(routeFromHash("#/talent/T_FLAME").id).toBe("search");
     expect(routeFromHash("#/search?q=fire").id).toBe("search");
     expect(routeFromHash("#/character/8a4f").id).toBe("character");
   });
 
-  it("renders the import flow at the landing route", () => {
+  it("resolves the legacy import URL to Character without a stale route", () => {
+    const location = parseHash("#/import");
+
+    expect(location.route.id).toBe("character");
+    expect(location.path).toBe("/character");
+    expect(location.segments).toEqual(["character"]);
+    expect(routeFromHash("#/import").id).toBe("character");
+    expect(ROUTES.some((route) => route.id === "import")).toBe(false);
+  });
+
+  it("renders Search at the landing route", () => {
     window.location.hash = "";
 
     render(createElement(Router));
 
-    expect(screen.getByRole("heading", { name: "Import" })).toBeInTheDocument();
+    expect(screen.getByRole("searchbox")).toBeInTheDocument();
+  });
+});
+
+describe("backend outage routing", () => {
+  it("keeps Character mounted while the backend is down", () => {
+    window.history.replaceState(null, "", "#/character");
+    useBuilderStateMock.mockReturnValue({
+      ...builderValue(),
+      backendStatus: "down",
+      backendAvailable: false,
+    });
+
+    render(createElement(Router));
+
     expect(
-      screen.getByRole("heading", { name: "Import a character" }),
+      screen.getByRole("heading", { name: "Character", level: 1 }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Import" }),
+      screen.getByRole("tablist", { name: "Character sections" }),
     ).toBeInTheDocument();
+    expect(
+      screen.queryByText(/Character tools are unavailable/),
+    ).not.toBeInTheDocument();
+  });
+
+  it("keeps a guarded route mounted while the first probe is unknown", () => {
+    window.history.replaceState(null, "", "#/talents");
+    useBuilderStateMock.mockReturnValue({
+      ...builderValue(),
+      backendStatus: "unknown",
+      backendAvailable: false,
+    });
+
+    render(createElement(Router));
+
+    expect(
+      screen.getByRole("heading", { name: "Talents", level: 1 }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText("Checking backend availability…"),
+    ).not.toBeInTheDocument();
   });
 });
 

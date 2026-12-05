@@ -19,7 +19,7 @@ export const CHARACTER_TABS: ReadonlyArray<CharacterTab> = [
   { id: "saved", label: "Saved" },
 ];
 
-export const DEFAULT_CHARACTER_TAB: CharacterTabId = "create";
+export const DEFAULT_CHARACTER_TAB: CharacterTabId = "import";
 export const CHARACTER_TAB_STORAGE_KEY = "tome-builder.character-tab";
 
 export interface CharacterTabStorage {

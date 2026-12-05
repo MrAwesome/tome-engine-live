@@ -40,6 +40,18 @@ function clean(value: string | null | undefined): string {
   return trimmed && trimmed !== "None" ? trimmed : "";
 }
 
+function identityWords(
+  values: Array<string | null | undefined>,
+): string[] {
+  const words = values.flatMap((value) =>
+    clean(value).split(/\s+/).filter(Boolean),
+  );
+  return words.filter(
+    (word, index) =>
+      index === 0 || words[index - 1].toLowerCase() !== word.toLowerCase(),
+  );
+}
+
 /** `Level 50 · Cornac Adventurer`, omitting empty or `None` name parts. */
 export function formatIdentityLine(
   level: number,
@@ -48,9 +60,12 @@ export function formatIdentityLine(
   characterClass: string | null | undefined,
   subclass: string | null | undefined,
 ): string {
-  const identity = [clean(race), clean(subrace), clean(characterClass), clean(subclass)]
-    .filter(Boolean)
-    .join(" ");
+  const identity = identityWords([
+    race,
+    subrace,
+    characterClass,
+    subclass,
+  ]).join(" ");
   return identity ? `Level ${level} · ${identity}` : `Level ${level}`;
 }
 

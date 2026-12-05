@@ -36,36 +36,28 @@ describe("SearchScopeControls", () => {
     expect(screen.getByRole("radio", { name: /Available/ })).toBeDisabled();
     expect(screen.getByRole("radio", { name: /Known/ })).toBeDisabled();
     expect(screen.getByText("Preset mode")).toBeInTheDocument();
-    expect(screen.getByText(/always uses All/)).toBeInTheDocument();
-    expect(
-      screen.queryByRole("button", { name: "Reset to Available" }),
-    ).not.toBeInTheDocument();
   });
 
-  it("shows the character-mode indicator and resets through the hook", () => {
+  it("shows the character-mode indicator", () => {
     const onChange = vi.fn();
-    const onReset = vi.fn();
 
     render(
       <SearchScopeControls
         character={character}
         scope="known"
         onChange={onChange}
-        onReset={onReset}
       />,
     );
 
     expect(screen.getByRole("radio", { name: /Known/ })).toBeChecked();
     expect(screen.getByText("Character mode")).toBeInTheDocument();
     expect(screen.getByText("Aeryn")).toBeInTheDocument();
-    expect(screen.queryByText(/always uses All/)).not.toBeInTheDocument();
-
-    fireEvent.click(screen.getByRole("button", { name: "Reset to Available" }));
-
-    expect(onReset).toHaveBeenCalledTimes(1);
+    expect(
+      screen.queryByRole("button", { name: "Reset to Available" }),
+    ).not.toBeInTheDocument();
   });
 
-  it("resets to Available without an explicit reset handler", () => {
+  it("reports a scope change", () => {
     const onChange = vi.fn();
 
     render(
@@ -76,7 +68,7 @@ describe("SearchScopeControls", () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "Reset to Available" }));
+    fireEvent.click(screen.getByRole("radio", { name: /Available/ }));
 
     expect(onChange).toHaveBeenCalledWith("available");
   });

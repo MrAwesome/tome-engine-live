@@ -41,7 +41,6 @@ RUNTIME_DIR = BACKEND_DIR / ".runtime"
 FRONTEND_DIST_DIR = Path(
     os.environ.get("FRONTEND_DIR", str(BACKEND_DIR.parent / "frontend" / "dist"))
 ).expanduser().resolve()
-FRONTEND_LEGACY_DIR = (BACKEND_DIR.parent / "frontend-legacy").resolve()
 # Backwards-compatible name for the configured primary static root.
 FRONTEND_DIR = FRONTEND_DIST_DIR
 # Doll layers live on the backend; the frontend build never copies `gfx-*`.
@@ -77,11 +76,9 @@ MAX_WORKER_LINE_BYTES = 16 * 1024 * 1024
 
 
 def static_root() -> Path | None:
-    """Serve the built builder UI, else the legacy UI, else nothing."""
+    """Serve the built builder UI, else nothing."""
     if FRONTEND_DIR.is_dir():
         return FRONTEND_DIR
-    if FRONTEND_LEGACY_DIR.is_dir():
-        return FRONTEND_LEGACY_DIR
     return None
 
 
@@ -801,7 +798,7 @@ class ApiHandler(BaseHTTPRequestHandler):
         return _as_mapping(payload, "request body")
 
     def serve_static(self, path: str, *, spa_fallback: bool = False) -> bool:
-        """Serve a file from the built UI, falling back to ``frontend-legacy/``.
+        """Serve a file from the built UI.
 
         ``spa_fallback`` serves ``index.html`` for extensionless paths so hash
         routes and future path routes still boot the app.

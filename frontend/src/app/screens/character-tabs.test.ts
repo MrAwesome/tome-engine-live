@@ -49,14 +49,21 @@ vi.mock("../../features/character/create", async (importOriginal) => {
   };
 });
 
-vi.mock("../../features/character/import", () => ({
-  CharacterImport: (props: {
-    onImport?: (doc: unknown, source: unknown) => unknown;
-  }) => {
-    screenMocks.importProps = props;
-    return null;
-  },
-}));
+vi.mock("../../features/character/import", async (importOriginal) => {
+  const actual =
+    await importOriginal<
+      typeof import("../../features/character/import")
+    >();
+  return {
+    ...actual,
+    CharacterImport: (props: {
+      onImport?: (doc: unknown, source: unknown) => unknown;
+    }) => {
+      screenMocks.importProps = props;
+      return null;
+    },
+  };
+});
 
 vi.mock("../../features/character/saved", () => ({
   SavedCharacters: () => null,
@@ -127,12 +134,18 @@ describe("character tabs", () => {
     expect(CHARACTER_TAB_STORAGE_KEY).toBe("tome-builder.character-tab");
   });
 
-  it("defaults to Create without storage or a stored value", () => {
+  it("defaults to Import without storage or a stored value", () => {
+    expect(DEFAULT_CHARACTER_TAB).toBe("import");
     expect(readRememberedCharacterTab(null)).toBe(DEFAULT_CHARACTER_TAB);
-    expect(readRememberedCharacterTab(memoryStorage())).toBe("create");
+    expect(readRememberedCharacterTab(memoryStorage())).toBe("import");
   });
 
   it("reads every valid tab", () => {
+    expect(
+      readRememberedCharacterTab(
+        memoryStorage({ [CHARACTER_TAB_STORAGE_KEY]: "create" }),
+      ),
+    ).toBe("create");
     expect(
       readRememberedCharacterTab(
         memoryStorage({ [CHARACTER_TAB_STORAGE_KEY]: "import" }),
@@ -147,7 +160,7 @@ describe("character tabs", () => {
 
   it("falls back for unknown or malformed values", () => {
     const storage = memoryStorage({ [CHARACTER_TAB_STORAGE_KEY]: "advanced" });
-    expect(readRememberedCharacterTab(storage)).toBe("create");
+    expect(readRememberedCharacterTab(storage)).toBe("import");
     expect(readRememberedCharacterTab(storage, "saved")).toBe("saved");
   });
 
@@ -165,7 +178,7 @@ describe("character tabs", () => {
       }),
       setItem: vi.fn(),
     };
-    expect(readRememberedCharacterTab(readFailure)).toBe("create");
+    expect(readRememberedCharacterTab(readFailure)).toBe("import");
 
     const writeFailure: CharacterTabStorage = {
       getItem: vi.fn(() => null),
@@ -206,6 +219,33 @@ describe("CharacterScreen tabs", () => {
       expect(panel).toBeTruthy();
       expect(document.getElementById(panel ?? "")).not.toBeNull();
     }
+  });
+
+  it("opens Import on a first visit", () => {
+    render(createElement(CharacterScreen));
+
+    expect(screen.getByRole("tab", { name: "Import" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    expect(screen.getByRole("tab", { name: "Create" })).toHaveAttribute(
+      "aria-selected",
+      "false",
+    );
+  });
+
+  it("keeps an explicit remembered tab on a normal visit", () => {
+    window.localStorage.setItem(CHARACTER_TAB_STORAGE_KEY, "saved");
+    render(createElement(CharacterScreen));
+
+    expect(screen.getByRole("tab", { name: "Saved" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    expect(screen.getByRole("tab", { name: "Import" })).toHaveAttribute(
+      "aria-selected",
+      "false",
+    );
   });
 
   it("shows an un-started preset through the shared identity header", () => {
@@ -289,6 +329,97 @@ describe("CharacterScreen tabs", () => {
     expect(icon.getAttribute("src")).toMatch(/\/rogue_128_bg\.png$/);
     expect(
       screen.queryByRole("button", { name: "Start from this preset" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("links a loaded imported document to its vault in a new tab", () => {
+    const vaultUrl = "https://te4.org/characters/369201/tome/example";
+    const doc = {
+      ...makeDoc("vault-hero", "Vault Hero"),
+      origin: "vault",
+      vault: {
+        url: vaultUrl,
+        raw_label: "Vault Hero",
+        game_version: "1.7.6",
+        addons: [],
+        imported_at: "2026-01-01T00:00:00.000Z",
+      },
+    } as CharacterDoc;
+    makeBuilderState({
+      preset: "late",
+      character: {
+        mode: "character",
+        preset: "late",
+        presetAdept: false,
+        doc,
+        dirty: false,
+      },
+    });
+
+    render(createElement(CharacterScreen));
+
+    const link = screen.getByRole("link", {
+      name: "Go to vault for Vault Hero",
+    });
+    expect(link).toHaveAttribute("href", vaultUrl);
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(link).toHaveAttribute("rel", "noopener noreferrer");
+  });
+
+  it("omits the vault link for created documents that carry a vault URL", () => {
+    const doc = {
+      ...makeDoc("created-hero", "Created Hero"),
+      vault: {
+        url: "https://te4.org/characters/369201/tome/example",
+        raw_label: "Created Hero",
+        game_version: "1.7.6",
+        addons: [],
+        imported_at: "2026-01-01T00:00:00.000Z",
+      },
+    } as CharacterDoc;
+    makeBuilderState({
+      character: {
+        mode: "character",
+        preset: "early",
+        presetAdept: false,
+        doc,
+        dirty: false,
+      },
+    });
+
+    render(createElement(CharacterScreen));
+
+    expect(
+      screen.queryByRole("link", { name: /Go to vault/ }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("omits the vault link for invalid imported URLs", () => {
+    const doc = {
+      ...makeDoc("invalid-vault", "Untrusted Vault"),
+      origin: "vault",
+      vault: {
+        url: "https://example.com/characters/369201/tome/example",
+        raw_label: "Untrusted Vault",
+        game_version: "1.7.6",
+        addons: [],
+        imported_at: "2026-01-01T00:00:00.000Z",
+      },
+    } as CharacterDoc;
+    makeBuilderState({
+      character: {
+        mode: "character",
+        preset: "early",
+        presetAdept: false,
+        doc,
+        dirty: false,
+      },
+    });
+
+    render(createElement(CharacterScreen));
+
+    expect(
+      screen.queryByRole("link", { name: /Go to vault/ }),
     ).not.toBeInTheDocument();
   });
 

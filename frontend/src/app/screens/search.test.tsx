@@ -1,0 +1,278 @@
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { presetBundles } from "../../data/presets";
+import { staticData, staticPresetBundles } from "../../data/static";
+import type {
+  Catalog,
+  EngineIdentity,
+  PresetCategory,
+  PresetIndex,
+} from "../../lib/types";
+import { BuilderProvider } from "../builder-state";
+import { SearchScreen } from "./search";
+
+const engine: EngineIdentity = {
+  version: "1.7.6",
+  dlcs: ["ashes-urhrok-1.1.4"],
+  dlcHash: "56056ea6",
+};
+
+const catalog = {
+  schema: 1,
+  engine,
+  generatedAt: "2026-12-03T00:00:00Z",
+  campaigns: [],
+  races: [],
+  classes: [],
+  categories: [
+    {
+      id: "spell/fire",
+      name: "Fire",
+      type: "spell",
+      generic: false,
+      description: "Fire magic",
+      talentIds: ["T_FLAME"],
+      commonMasteries: [1, 1.3],
+      sourceKinds: ["class"],
+    },
+  ],
+  talents: [
+    {
+      id: "T_FLAME",
+      name: "Flame",
+      categoryId: "spell/fire",
+      tier: 1,
+      points: 1,
+      generic: false,
+      hidden: false,
+      sourceKinds: ["class"],
+    },
+  ],
+  prodigies: [],
+  optionalCategories: [],
+  permanentItems: [],
+  permanentActions: [],
+} as unknown as Catalog;
+
+function index(context: "late" | "late-adept"): PresetIndex {
+  return {
+    schema: 1,
+    engine,
+    preset: "late",
+    adept: context === "late-adept",
+    categories: [
+      {
+        id: "spell/fire",
+        name: "Fire",
+        type: "spell",
+        generic: false,
+        talentCount: 1,
+        bundle: "category/spell-fire.json",
+      },
+    ],
+  };
+}
+
+function category(
+  context: "late" | "late-adept",
+  description: string,
+): PresetCategory {
+  return {
+    schema: 1,
+    engine,
+    preset: "late",
+    adept: context === "late-adept",
+    category: catalog.categories[0],
+    talents: [
+      {
+        id: "T_FLAME",
+        name: "Flame",
+        points: 1,
+        mastery: 1.3,
+        rawLevel: 5,
+        effectiveLevel: 6.5,
+        description: `<p>${description}</p>`,
+      },
+    ],
+  } as PresetCategory;
+}
+
+const manifest = {
+  schema: 1,
+  engine,
+  dataVersion: "test-data-version",
+  catalog: { path: "catalog.json", bytes: 1 },
+  presetContexts: ["late", "late-adept"],
+  presets: {
+    late: {
+      index: { path: "presets/late/index.json", bytes: 1 },
+      categories: {
+        "spell/fire": {
+          path: "presets/late/category/spell-fire.json",
+          bytes: 1,
+        },
+      },
+    },
+    "late-adept": {
+      index: { path: "presets/late-adept/index.json", bytes: 1 },
+      categories: {
+        "spell/fire": {
+          path: "presets/late-adept/category/spell-fire.json",
+          bytes: 1,
+        },
+      },
+    },
+  },
+};
+
+function jsonResponse(body: unknown, status = 200): Response {
+  return {
+    ok: status >= 200 && status < 300,
+    status,
+    statusText: status === 200 ? "OK" : "error",
+    text: async () => JSON.stringify(body),
+  } as unknown as Response;
+}
+
+function pathOf(input: RequestInfo | URL): string {
+  const url =
+    typeof input === "string"
+      ? input
+      : input instanceof URL
+        ? input.toString()
+        : input.url;
+  return new URL(url, "http://localhost").pathname;
+}
+
+function deferred<T>() {
+  let resolve!: (value: T) => void;
+  let reject!: (reason?: unknown) => void;
+  const promise = new Promise<T>((res, rej) => {
+    resolve = res;
+    reject = rej;
+  });
+  return { promise, resolve, reject };
+}
+
+interface DeferredFetch {
+  calls: string[];
+  late: ReturnType<typeof deferred<Response>>;
+  adept: ReturnType<typeof deferred<Response>>;
+}
+
+function installDeferredFetch(): DeferredFetch {
+  const calls: string[] = [];
+  const late = deferred<Response>();
+  const adept = deferred<Response>();
+  const fetchImpl = vi.fn(async (input: RequestInfo | URL) => {
+    const path = pathOf(input);
+    calls.push(path);
+
+    if (path === "/health") return jsonResponse({ status: "ok", engine });
+    if (path === "/builder-data/manifest.json") return jsonResponse(manifest);
+    if (path === "/builder-data/catalog.json") return jsonResponse(catalog);
+    if (path === "/builder-data/presets/late/index.json") {
+      return jsonResponse(index("late"));
+    }
+    if (path === "/builder-data/presets/late-adept/index.json") {
+      return jsonResponse(index("late-adept"));
+    }
+    if (path === "/builder-data/presets/late/category/spell-fire.json") {
+      return late.promise;
+    }
+    if (path === "/builder-data/presets/late-adept/category/spell-fire.json") {
+      return adept.promise;
+    }
+    return jsonResponse({ error: `unexpected ${path}`, code: "http_404" }, 404);
+  });
+
+  // `staticData` captured the global fetch at import time; point both at the
+  // same stub so the static client and the builder state share the fixture.
+  vi.stubGlobal("fetch", fetchImpl);
+  (staticData as unknown as { fetchImpl: unknown }).fetchImpl = fetchImpl;
+  return { calls, late, adept };
+}
+
+async function flushPromises(): Promise<void> {
+  await new Promise((resolve) => setTimeout(resolve, 0));
+}
+
+beforeEach(() => {
+  staticData.clear();
+  staticPresetBundles.clear();
+  presetBundles.clear();
+  window.location.hash = "#/talent/T_FLAME";
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  window.location.hash = "";
+});
+
+describe("Search detail context keying", () => {
+  it("discards a pending description from the previous Adept context", async () => {
+    const { calls, late, adept } = installDeferredFetch();
+
+    render(
+      <BuilderProvider initialPreset="late">
+        <SearchScreen />
+      </BuilderProvider>,
+    );
+
+    const toggle = await screen.findByRole("checkbox", { name: "Adept" });
+    await waitFor(() => {
+      expect(calls).toContain(
+        "/builder-data/presets/late/category/spell-fire.json",
+      );
+    });
+
+    fireEvent.click(toggle);
+    expect(toggle).toBeChecked();
+    expect(await screen.findByText("Loading description…")).toBeInTheDocument();
+
+    await act(async () => {
+      late.resolve(jsonResponse(category("late", "Normal description")));
+      await flushPromises();
+    });
+
+    // The old request settled after the context changed; it must not be shown
+    // as the new Adept context's description.
+    expect(screen.queryByText("Normal description")).not.toBeInTheDocument();
+    expect(screen.getByText("Loading description…")).toBeInTheDocument();
+
+    await act(async () => {
+      adept.resolve(jsonResponse(category("late-adept", "Adept description")));
+      await flushPromises();
+    });
+
+    expect(await screen.findByText("Adept description")).toBeInTheDocument();
+    expect(screen.queryByText("Normal description")).not.toBeInTheDocument();
+  });
+
+  it("shows the loading placeholder instead of the old description on toggle", async () => {
+    const { late, adept } = installDeferredFetch();
+    late.resolve(jsonResponse(category("late", "Normal description")));
+
+    render(
+      <BuilderProvider initialPreset="late">
+        <SearchScreen />
+      </BuilderProvider>,
+    );
+
+    expect(await screen.findByText("Normal description")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("checkbox", { name: "Adept" }));
+
+    expect(screen.queryByText("Normal description")).not.toBeInTheDocument();
+    expect(screen.getByText("Loading description…")).toBeInTheDocument();
+
+    await act(async () => {
+      adept.resolve(jsonResponse(category("late-adept", "Adept description")));
+      await flushPromises();
+    });
+
+    expect(await screen.findByText("Adept description")).toBeInTheDocument();
+    expect(screen.queryByText("Normal description")).not.toBeInTheDocument();
+  });
+});

@@ -311,6 +311,27 @@
   cursor: not-allowed;
 }
 
+.character-chip__vault-link {
+  display: flex;
+  align-items: center;
+  min-height: var(--tap-target);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  color: var(--color-accent-strong);
+  font-size: var(--text-sm);
+  text-decoration: none;
+}
+
+.character-chip__vault-link:hover {
+  background: var(--color-surface-hover);
+  text-decoration: underline;
+}
+
+.character-chip__vault-link:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}
+
 .character-chip__adept {
   display: inline-flex;
   align-items: center;

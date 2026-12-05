@@ -55,6 +55,8 @@ export interface CharacterSummary {
   schema: number;
   createdAt: string;
   updatedAt: string;
+  /** Canonical vault URL for imported rows; display-only projection. */
+  vaultUrl?: string;
 }
 
 export interface DraftSummary {

@@ -114,7 +114,16 @@ async function mockTalentDescriptions(page: Page): Promise<void> {
   });
 }
 
+async function openCharacterImport(page: Page): Promise<void> {
+  await page.goto("/#/character");
+  await expect(page.getByRole("tab", { name: "Import" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+}
+
 async function importVault(page: Page): Promise<void> {
+  await openCharacterImport(page);
   await page
     .getByPlaceholder("https://te4.org/characters/… or username")
     .fill(VAULT_URL);
@@ -128,25 +137,37 @@ test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
 });
 
-test("Import is the landing route and Search stays one link away", async ({
+test("Search is the landing route and Character opens on Import", async ({
   page,
 }) => {
   await mockBuilderApi(page);
   await page.goto("/");
 
-  await expect(page.getByRole("heading", { name: "Import", level: 1 })).toBeVisible();
-  await expect(
-    page.getByRole("heading", { name: "Import a character" }),
-  ).toBeVisible();
+  await expect(page.getByRole("searchbox")).toBeVisible();
   const nav = page.getByRole("navigation", { name: "Main" });
-  await expect(nav.getByRole("link", { name: "Import" })).toHaveAttribute(
+  await expect(nav.getByRole("link", { name: "Search" })).toHaveAttribute(
     "aria-current",
     "page",
   );
+  await expect(nav.getByRole("link", { name: "Import" })).toHaveCount(0);
 
-  // Direct Search URLs still work.
-  await nav.getByRole("link", { name: "Search" }).click();
-  await expect(page.getByRole("heading", { name: "Search", level: 1 })).toBeVisible();
+  await nav.getByRole("link", { name: "Character" }).click();
+  await expect(page.getByRole("heading", { name: "Character", level: 1 })).toBeVisible();
+  await expect(page.getByRole("tab", { name: "Import" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+  await expect(
+    page.getByRole("heading", { name: "Import a character" }),
+  ).toBeVisible();
+
+  // The legacy top-level Import URL redirects into Character → Import.
+  await page.goto("/#/import");
+  await expect(page).toHaveURL(/#\/character$/);
+  await expect(page.getByRole("tab", { name: "Import" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
 });
 
 test("an import row loads the character while Go to vault opens the vault", async ({
@@ -181,7 +202,11 @@ test("an import row loads the character while Go to vault opens the vault", asyn
     if (url.pathname === "/vault") vaultRequests.push(url.href);
   });
 
-  await page.goto("/");
+  await page.goto("/#/character");
+  await expect(page.getByRole("tab", { name: "Import" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
   await page
     .getByPlaceholder("https://te4.org/characters/… or username")
     .fill("gleesus");
@@ -203,7 +228,7 @@ test("an import row loads the character while Go to vault opens the vault", asyn
   ).toEqual([PLAYER_VAULT_URL]);
   expect(vaultRequests).toHaveLength(0);
   await expect(
-    page.getByRole("button", { name: "Character: No character" }),
+    page.getByRole("button", { name: "Preset: Early Game" }),
   ).toBeVisible();
 
   // The row itself is the load affordance.
@@ -222,7 +247,6 @@ test("selecting a preset with a loaded character asks to replace it and confirm 
   await mockVault(page);
   await mockImages(page);
 
-  await page.goto("/");
   await importVault(page);
 
   await page.locator(".character-chip__trigger").click();
@@ -237,7 +261,7 @@ test("selecting a preset with a loaded character asks to replace it and confirm 
   await expect(dialog).toBeHidden();
 
   await expect(
-    page.getByRole("button", { name: "Character: No character" }),
+    page.getByRole("button", { name: "Preset: Late Game" }),
   ).toBeVisible();
   await expect(
     page.getByRole("heading", { name: "Late preset", level: 2 }),
@@ -262,7 +286,6 @@ test("Adept learns T_ADEPT on a loaded character and the snapshot reflects it", 
     });
   });
 
-  await page.goto("/");
   await importVault(page);
   await expect
     .poll(() => snapshotBodies.length, { timeout: 10_000 })
@@ -302,7 +325,6 @@ test("category advanced controls stay behind the overflow menu and open via keyb
   await mockImages(page);
   await mockTalentDescriptions(page);
 
-  await page.goto("/");
   await importVault(page);
   await page.getByRole("link", { name: "Talents" }).click();
   await expect(page.getByRole("heading", { name: "Talents", level: 1 })).toBeVisible();
@@ -337,7 +359,6 @@ test("the initially selected talent description renders without a list click", a
   await mockImages(page);
   await mockTalentDescriptions(page);
 
-  await page.goto("/");
   await importVault(page);
   await page.getByRole("link", { name: "Talents" }).click();
   await expect(page.getByRole("heading", { name: "Talents", level: 1 })).toBeVisible();

@@ -140,6 +140,23 @@ describe("character identity", () => {
       "Level 10 · Human Adventurer",
     );
     expect(formatIdentityLine(7, "", "None", "None", "")).toBe("Level 7");
+    expect(formatIdentityLine(7, null, undefined, "None", "")).toBe("Level 7");
+    expect(formatIdentityLine(7, "", "  ", "None", null)).toBe("Level 7");
+  });
+
+  it("collapses adjacent duplicate words case-insensitively", () => {
+    expect(
+      formatIdentityLine(13, "Halfling", "Halfling", "Brawler", "Brawler"),
+    ).toBe("Level 13 · Halfling Brawler");
+    expect(
+      formatIdentityLine(13, "Doomelf", "Doomelf", "Wyrmic", "Wyrmic"),
+    ).toBe("Level 13 · Doomelf Wyrmic");
+    expect(
+      formatIdentityLine(13, "Human", "Cornac", "Warrior", "Bulwark"),
+    ).toBe("Level 13 · Human Cornac Warrior Bulwark");
+    expect(
+      formatIdentityLine(13, "halfling", "Halfling", "brawler", "Brawler"),
+    ).toBe("Level 13 · halfling brawler");
   });
 
   it("keeps saved-list identity honest when race and class are unavailable", () => {

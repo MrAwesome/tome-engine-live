@@ -13,6 +13,7 @@ import { listCharacters, loadCharacter } from "../db";
 import type { CharacterSummary } from "../db";
 import type { CharacterDoc, PresetId } from "../lib/types";
 import { CharacterAvatar } from "../features/character/avatar/avatar";
+import { isVaultUrl } from "../features/character/import/vault";
 import { PRESET_OPTIONS } from "./preset-selector";
 
 type RowKind = "preset" | "imported" | "created";
@@ -24,6 +25,7 @@ interface CharacterRow {
   presetId?: PresetId;
   savedId?: string;
   current?: boolean;
+  vaultUrl?: string;
 }
 
 function resetDoc(doc: CharacterDoc, origin: CharacterDoc["origin"]): CharacterDoc {
@@ -112,6 +114,7 @@ export function CharacterChip() {
       label: `${row.name || "Unnamed"} · level ${row.level}`,
       savedId: row.id,
       current: doc?.id === row.id,
+      vaultUrl: row.vaultUrl,
     }));
   if (doc?.origin === "vault" && !savedIds.has(doc.id)) {
     importedRows.unshift({
@@ -119,6 +122,7 @@ export function CharacterChip() {
       kind: "imported",
       label: `${doc.name || "Unnamed"} · level ${doc.level}`,
       current: true,
+      vaultUrl: doc.vault?.url,
     });
   }
 
@@ -144,9 +148,13 @@ export function CharacterChip() {
     });
   }
 
+  const presetOption = PRESET_OPTIONS.find((option) => option.id === preset);
+  const presetName = presetOption?.label ?? preset;
+
   const currentLabel = doc
     ? `${doc.name || "Unnamed"} · level ${doc.level}`
-    : "No character";
+    : presetName;
+  const triggerHeading = doc ? "Character:" : "Preset:";
 
   const selectRow = (row: CharacterRow) => {
     if (row.kind === "preset" && row.presetId) {
@@ -251,6 +259,20 @@ export function CharacterChip() {
                 role="group"
                 aria-label={`Actions for ${row.label}`}
               >
+                {row.kind === "imported" &&
+                row.vaultUrl &&
+                isVaultUrl(row.vaultUrl) ? (
+                  <a
+                    className="character-chip__vault-link"
+                    href={row.vaultUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Go to vault for ${row.label}`}
+                    onClick={close}
+                  >
+                    Go to vault
+                  </a>
+                ) : null}
                 <button
                   type="button"
                   className="character-chip__action"
@@ -297,7 +319,7 @@ export function CharacterChip() {
         aria-haspopup="true"
         aria-expanded={open}
         aria-controls="character-menu"
-        aria-label={`Character: ${currentLabel}`}
+        aria-label={`${triggerHeading} ${currentLabel}`}
         onClick={() => {
           setOpen((current) => !current);
           setActionsFor(null);
@@ -313,7 +335,7 @@ export function CharacterChip() {
             label={currentLabel}
           />
         ) : null}
-        <span className="character-chip__label">Character:</span>
+        <span className="character-chip__label">{triggerHeading}</span>
         <span className="character-chip__value">{currentLabel}</span>
         <span className="character-chip__caret" aria-hidden="true">
           ▾

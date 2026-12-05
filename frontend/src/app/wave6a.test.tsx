@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { staticData, staticPresetBundles } from "../data/static";
 import { presetBundles } from "../data/presets";
+import { CharacterImport } from "../features/character/import/character-import";
 import type {
   Catalog,
   EngineIdentity,
@@ -147,6 +148,8 @@ interface FetchOptions {
   health: "up" | "down";
   healthEngine?: EngineIdentity;
   earlyIndex?: PresetIndex;
+  /** Serve the static catalog; tests that avoid CharacterCreate can turn it off. */
+  staticCatalog?: boolean;
 }
 
 /**
@@ -159,6 +162,39 @@ interface FetchOptions {
 function stubFetch(impl: unknown): void {
   vi.stubGlobal("fetch", impl);
   (staticData as unknown as { fetchImpl: unknown }).fetchImpl = impl;
+}
+
+function snapshotResponse(): unknown {
+  return {
+    schema: 1,
+    engine,
+    contextKey: "test",
+    context: { player: {}, derived: {} },
+    known: { talents: {}, categories: {} },
+    effectiveLevels: {},
+    pools: {
+      stats: 0,
+      class: 0,
+      generic: 0,
+      category: 0,
+      prodigy: 0,
+      manualApplied: false,
+      sources: {},
+    },
+    prodigies: {
+      known: [],
+      ringGranted: null,
+      points: 0,
+      slots: {
+        level25: false,
+        level42: false,
+        christmas: false,
+        ring: false,
+      },
+    },
+    items: { permanent: [] },
+    warnings: [],
+  };
 }
 
 function installFetch(options: FetchOptions): string[] {
@@ -180,8 +216,16 @@ function installFetch(options: FetchOptions): string[] {
             );
       }
 
-      if (path === "/builder-data/manifest.json") return jsonResponse(manifest);
-      if (path === "/builder-data/catalog.json") return jsonResponse(catalog);
+      if (path === "/builder-data/manifest.json") {
+        return options.staticCatalog === false
+          ? jsonResponse({ error: "no static data", code: "http_404" }, 404)
+          : jsonResponse(manifest);
+      }
+      if (path === "/builder-data/catalog.json") {
+        return options.staticCatalog === false
+          ? jsonResponse({ error: "no static data", code: "http_404" }, 404)
+          : jsonResponse(catalog);
+      }
       if (path === "/builder-data/presets/late/index.json") {
         return jsonResponse(index("late"));
       }
@@ -196,6 +240,7 @@ function installFetch(options: FetchOptions): string[] {
       }
 
       if (path === "/builder/catalog") return jsonResponse(catalog);
+      if (path === "/builder/snapshot") return jsonResponse(snapshotResponse());
       if (path === "/builder/presets/early/index.json" && options.earlyIndex) {
         return jsonResponse(options.earlyIndex);
       }
@@ -229,9 +274,25 @@ function StateProbe() {
       <span data-testid="backend">{state.backendStatus}</span>
       <span data-testid="contexts">{state.staticContexts.join(",")}</span>
       <span data-testid="catalog-count">{state.catalog?.talents.length ?? -1}</span>
+      <span data-testid="catalog-stale">
+        {String(state.catalogState.stale ?? false)}
+      </span>
       <span data-testid="preset-name">{state.presetIndex?.preset ?? ""}</span>
       <span data-testid="preset-error">{state.presetState.error ?? ""}</span>
+      <span data-testid="preset-stale">
+        {String(state.presetState.stale ?? false)}
+      </span>
+      <span data-testid="has-doc">{String(Boolean(state.character.doc))}</span>
+      <span data-testid="snapshot-stale">{String(state.snapshotStale)}</span>
       <span data-testid="mismatch">{String(state.engineMismatch)}</span>
+      <button
+        type="button"
+        onClick={() => {
+          state.startPreset?.();
+        }}
+      >
+        Start preset
+      </button>
     </div>
   );
 }
@@ -269,7 +330,7 @@ describe("Wave 6A boot", () => {
     expect(calls).not.toContain("/builder/catalog");
   });
 
-  it("waits for /health before mounting a guarded deep link", async () => {
+  it("mounts Character before /health resolves without backend requests", async () => {
     window.location.hash = "#/character";
     const calls: string[] = [];
     stubFetch(
@@ -277,14 +338,6 @@ describe("Wave 6A boot", () => {
         const path = pathOf(input);
         calls.push(path);
         if (path === "/health") return new Promise<Response>(() => undefined);
-        if (path === "/builder-data/manifest.json") return jsonResponse(manifest);
-        if (path === "/builder-data/catalog.json") return jsonResponse(catalog);
-        if (path === "/builder-data/presets/late/index.json") {
-          return jsonResponse(index("late"));
-        }
-        if (path === "/builder-data/presets/late-adept/index.json") {
-          return jsonResponse(index("late-adept"));
-        }
         return jsonResponse({ error: "not found", code: "http_404" }, 404);
       }),
     );
@@ -292,18 +345,24 @@ describe("Wave 6A boot", () => {
     render(<Shell />);
 
     expect(
-      await screen.findByText("Checking backend availability…"),
+      screen.getByRole("heading", { name: "Character", level: 1 }),
     ).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
-      "Character",
-    );
     expect(
-      screen.queryByRole("tablist", { name: "Character sections" }),
+      screen.getByRole("tablist", { name: "Character sections" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByLabelText("te4.org username or vault URL:"),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText("Checking backend availability…"),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(
+        "Backend offline — some descriptions and snapshots may be out of date.",
+      ),
     ).not.toBeInTheDocument();
 
-    await waitFor(() => {
-      expect(calls).toContain("/builder-data/catalog.json");
-    });
+    expect(calls).toContain("/health");
     expect(calls).not.toContain("/builder/snapshot");
     expect(calls.some((path) => path.startsWith("/vault"))).toBe(false);
     expect(calls.some((path) => path.startsWith("/players"))).toBe(false);
@@ -386,20 +445,36 @@ describe("Wave 6A backend-down policy", () => {
     ).toBe(false);
   });
 
-  it("renders an unavailable panel for direct character routes", async () => {
-    window.location.hash = "#/talents";
-    installFetch({ health: "down" });
+  it("keeps Character and Import mounted while the backend is down", async () => {
+    window.location.hash = "#/character";
+    installFetch({ health: "down", staticCatalog: false });
 
     render(<Shell />);
 
     expect(
       await screen.findByText(
-        "Character tools are unavailable while the backend is offline.",
+        "Backend offline — some descriptions and snapshots may be out of date.",
       ),
     ).toBeInTheDocument();
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
-      "Talents",
-    );
+    expect(
+      screen.getAllByText(
+        "Backend offline — some descriptions and snapshots may be out of date.",
+      ),
+    ).toHaveLength(1);
+    expect(
+      screen.getByRole("heading", { name: "Character", level: 1 }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("tablist", { name: "Character sections" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByLabelText("te4.org username or vault URL:"),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText(
+        "Character tools are unavailable while the backend is offline.",
+      ),
+    ).not.toBeInTheDocument();
   });
 
   it("recovers when /health succeeds on focus", async () => {
@@ -449,6 +524,153 @@ describe("Wave 6A backend-down policy", () => {
       expect(screen.getByTestId("backend")).toHaveTextContent("up");
     });
   });
+
+  it("keeps an in-progress import field and listing across down→up", async () => {
+    window.location.hash = "#/character";
+    let healthy = true;
+    stubFetch(
+      vi.fn(async (input: RequestInfo | URL) => {
+        const path = pathOf(input);
+        if (path === "/health") {
+          return healthy
+            ? jsonResponse({ status: "ok", engine })
+            : jsonResponse(
+                { error: "engine unavailable", code: "worker_unavailable" },
+                503,
+              );
+        }
+        if (path === "/builder-data/manifest.json") return jsonResponse(manifest);
+        if (path === "/builder-data/catalog.json") return jsonResponse(catalog);
+        if (path === "/builder-data/presets/late/index.json") {
+          return jsonResponse(index("late"));
+        }
+        if (path === "/builder-data/presets/late-adept/index.json") {
+          return jsonResponse(index("late-adept"));
+        }
+        if (path.startsWith("/players/")) {
+          return jsonResponse({
+            username: "gleesus",
+            user_id: "1",
+            count: 1,
+            characters: [
+              {
+                character_name: "Debuffy the level 13 Doomelf Wyrmic",
+                game: "tome",
+                last_updated: "1 hour ago",
+                character_vault_link: "https://te4.org/characters/1/tome/dead",
+                is_dead: false,
+                is_winner: false,
+              },
+            ],
+          });
+        }
+        return jsonResponse({ error: "not found", code: "http_404" }, 404);
+      }),
+    );
+
+    render(
+      <BuilderProvider initialPreset="late">
+        <StateProbe />
+        <CharacterImport onImport={vi.fn()} />
+      </BuilderProvider>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByTestId("backend")).toHaveTextContent("up");
+    });
+
+    const input = screen.getByLabelText("te4.org username or vault URL:");
+    fireEvent.change(input, { target: { value: "gleesus" } });
+    fireEvent.click(screen.getByRole("button", { name: "Import" }));
+
+    expect(
+      await screen.findByText("Characters for gleesus"),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Debuffy the level 13 Doomelf Wyrmic"),
+    ).toBeInTheDocument();
+
+    healthy = false;
+    window.dispatchEvent(new Event("focus"));
+    await waitFor(() => {
+      expect(screen.getByTestId("backend")).toHaveTextContent("down");
+    });
+
+    expect(input).toHaveValue("gleesus");
+    expect(screen.getByText("Characters for gleesus")).toBeInTheDocument();
+    expect(
+      screen.getByText("Debuffy the level 13 Doomelf Wyrmic"),
+    ).toBeInTheDocument();
+
+    healthy = true;
+    window.dispatchEvent(new Event("focus"));
+    await waitFor(() => {
+      expect(screen.getByTestId("backend")).toHaveTextContent("up");
+    });
+
+    expect(input).toHaveValue("gleesus");
+    expect(screen.getByText("Characters for gleesus")).toBeInTheDocument();
+    expect(
+      screen.getByText("Debuffy the level 13 Doomelf Wyrmic"),
+    ).toBeInTheDocument();
+  });
+
+  it("keeps a loaded document and Early index when health goes down", async () => {
+    let healthy = true;
+    stubFetch(
+      vi.fn(async (input: RequestInfo | URL) => {
+        const path = pathOf(input);
+        if (path === "/health") {
+          return healthy
+            ? jsonResponse({ status: "ok", engine })
+            : jsonResponse(
+                { error: "engine unavailable", code: "worker_unavailable" },
+                503,
+              );
+        }
+        if (path === "/builder-data/manifest.json") return jsonResponse(manifest);
+        if (path === "/builder-data/catalog.json") return jsonResponse(catalog);
+        if (path === "/builder-data/presets/late/index.json") {
+          return jsonResponse(index("late"));
+        }
+        if (path === "/builder-data/presets/late-adept/index.json") {
+          return jsonResponse(index("late-adept"));
+        }
+        if (path === "/builder/presets/early/index.json") {
+          return jsonResponse(earlyIndex());
+        }
+        if (path === "/builder/snapshot") return jsonResponse(snapshotResponse());
+        return jsonResponse({ error: "not found", code: "http_404" }, 404);
+      }),
+    );
+
+    render(
+      <BuilderProvider initialPreset="early">
+        <StateProbe />
+      </BuilderProvider>,
+    );
+
+    await waitFor(() => {
+      expect(screen.getByTestId("backend")).toHaveTextContent("up");
+      expect(screen.getByTestId("preset-name")).toHaveTextContent("early");
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "Start preset" }));
+    await waitFor(() => {
+      expect(screen.getByTestId("has-doc")).toHaveTextContent("true");
+    });
+
+    healthy = false;
+    window.dispatchEvent(new Event("focus"));
+    await waitFor(() => {
+      expect(screen.getByTestId("backend")).toHaveTextContent("down");
+    });
+
+    expect(screen.getByTestId("has-doc")).toHaveTextContent("true");
+    expect(screen.getByTestId("preset-name")).toHaveTextContent("early");
+    expect(screen.getByTestId("preset-stale")).toHaveTextContent("true");
+    expect(screen.getByTestId("snapshot-stale")).toHaveTextContent("true");
+  });
 });
 
 describe("Wave 6A engine mismatch", () => {
@@ -477,8 +699,6 @@ describe("Wave 6A engine mismatch", () => {
     window.history.replaceState(null, "", "#/search");
     fireEvent(window, new Event("hashchange"));
 
-    expect(await screen.findByRole("heading", { level: 1 })).toHaveTextContent(
-      "Search",
-    );
+    expect(await screen.findByRole("searchbox")).toBeInTheDocument();
   });
 });

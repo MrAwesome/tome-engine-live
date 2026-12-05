@@ -184,6 +184,10 @@ interface CharacterIdentityView {
   or name.
 - `identityLine` is `Level <level> · <race words> <class words>`; words are
   `race` + `subrace` and `class` + `subclass`, omitting empty or `None` values.
+  Collapse an adjacent word that repeats the previous word case-insensitively
+  (`Halfling Halfling` → `Halfling`); distinct words survive (`Human Cornac`,
+  `Halfling Bulwark`). The formatter is the safety boundary for every source;
+  parsers may still alias `subrace = race` or `subclass = class`.
   Use the middle dot and single spaces as shown.
 - Icon: the existing class icon for the identity class for every character
   document; a tier monogram tile for `source = "preset"` (see above). Vault
@@ -475,18 +479,45 @@ sanitizes before insertion. Static responses carry immutable cache headers.
 
 ## Interface behavior
 
-Stable rules for the Wave 6B interaction work. Copy follows §Interface copy.
+Stable rules for the Wave 6B interaction work, revised by Wave 6C. Copy follows
+§Interface copy.
 
-### Import default route
+### Navigation and landing route
 
-- The landing route is Import. Search stays one click away in top-level
-  navigation, and every direct hash URL, including talent deep links
-  (`#/talent/<id>`), still loads its target. Do not redirect a direct URL to the
-  landing route.
+- Search (`#/search`) is the landing route. `/`, an empty hash, and unknown
+  top-level entry points resolve to Search.
+- Top-level navigation is Search, Character, Sheet, Talents, Prodigies. Import
+  is not a navigation item.
+- Import is the default tab inside Character (`DEFAULT_CHARACTER_TAB = import`).
+  An explicit tab choice may be remembered; the first visit, a cleared
+  preference, and the legacy `#/import` entry point all land on Character →
+  Import.
+- The legacy `#/import` URL redirects to `#/character` and selects the Import
+  tab; it must not 404 or leave a stale top-level route.
+- Every direct hash URL, including talent deep links (`#/talent/<id>`), still
+  loads its target. Do not redirect a direct URL to the landing route.
 - Saved characters and presets stay reachable from the character area.
-- When the backend is unreachable, the landing route keeps the Import
-  unavailable state from §Backend-down route policy and offers a “Browse presets”
-  link to Search. It does not silently redirect.
+- When the backend is unreachable, routes stay mounted under
+  §Backend-down route policy; navigation does not redirect or replace the
+  screen.
+
+### Character chip and current character
+
+- With no document, the chip trigger shows `Presets: <Early|Mid|Late> preset`
+  (accessible name matches) and its menu still contains presets, imported
+  characters, created characters, and the Adept toggle. The string
+  “No character” does not render anywhere in the header.
+- With a document, the trigger keeps `Character: <name> · level <n>`.
+- An imported document exposes “Go to vault” in two places: the chip kebab for
+  its imported row (including the current unsaved imported document), and the
+  `.character-screen__current` block for the loaded document.
+- Both vault links open a new tab with `target="_blank"` and
+  `rel="noopener noreferrer"`, have an accessible name that includes the
+  character, and are omitted for created/preset documents or URLs that fail the
+  canonical `isVaultUrl` check.
+- The saved-row `CharacterSummary` carries an optional `vaultUrl?: string`
+  derived from `record.doc.vault?.url`. This is a display projection, not a
+  schema migration or database version bump.
 
 ### Import row actions
 
@@ -506,6 +537,13 @@ Stable rules for the Wave 6B interaction work. Copy follows §Interface copy.
 - “Start from this preset” creates a `CharacterDoc` seeded from the preset
   values (`origin = "preset"`) and switches to a normal character header
   (`source = "created"`).
+- Preset values are tier-faithful: Early is level 10 with 10 in each core stat,
+  Mid is level 25 with 50, Late is level 50 with 100. The backend constants in
+  `backend/preset_service.py` (`PRESET_LEVELS`, `PRESET_STATS`) are authoritative.
+- A shared frontend helper, `frontend/src/data/presets/seed.ts`, carries the
+  three tiers for `builder-state.startPreset` and `buildCreateRequest`. It cites
+  the backend symbols and has a unit test pinning all three tiers so drift is
+  visible. The Create → Preset path uses the same seed table.
 - Preset browsing without starting creates no document and shows no fake
   character name.
 
@@ -530,6 +568,12 @@ Stable rules for the Wave 6B interaction work. Copy follows §Interface copy.
 - If the character cannot take or drop Adept (unknown, invalid, or unaffordable),
   disable the control and show a short reason such as “Not enough prodigy
   points”. Never simulate a bonus level on a loaded character.
+- A context change must never show stale description values. The open detail is
+  keyed by talent ID plus the active preset/document context; when Adept
+  changes the context, the previous detail is not rendered as if it belonged to
+  the new context. A loading placeholder may appear; an old value followed by a
+  new value is not acceptable. Requests for the same key are deduplicated and
+  stale async results are discarded by key.
 
 ### Category advanced controls
 
@@ -598,19 +642,39 @@ Rules:
 
 ### Backend-down route policy
 
-When the backend is unreachable:
+When the backend is unreachable, the interface preserves work and marks data
+stale instead of replacing the screen.
 
+- Routes stay mounted. A failed health probe or request may mark data stale,
+  disable an engine-only action, and show a local error, but it must not unmount
+  the route, clear a loaded document, clear the import field or listing, clear
+  saved rows, or reset the selected preset. Engine-dependent effects continue to
+  gate requests on `backendStatus === "up"`.
+- Preserve the last good catalog, preset index, detail, saved rows, loaded
+  document, and import form/list state across failures. Do not clear an existing
+  listing when a refresh fails.
+- The shell renders one banner while `backendStatus === "down"`:
+  “Backend offline — some descriptions and snapshots may be out of date.”
+  There is no full-screen route guard for backend-down or backend-unknown.
+  Screen-local copy is limited to the specific missing content (for example a
+  talent description that cannot be rendered), not another global outage panel.
+- `unknown` at boot is a quiet checking state, not an outage. Do not flash the
+  down banner before the first probe resolves.
 - Late and Late-Adept Search, Browse, Results, category expansion, and filters
   stay usable from static data.
 - Early and Mid contexts are **not** statically cached in Wave 6A. The UI must
   not silently switch presets; it offers an explicit "switch to Late" action.
-- Character, Import, Sheet, Talents, and Prodigies are disabled with a clear
-  unavailable state. Talent detail is disabled; a result click shows
-  "descriptions unavailable" without making a backend request.
-- Import is the landing route (§Import default route); when it is unavailable,
-  the landing screen offers “Browse presets” instead of redirecting.
-- No `/vault` or `/players*` requests are attempted.
-- Recovery on a successful `/health` probe re-enables backend features.
+- Character, Import, Sheet, Talents, and Prodigies keep their mounted state, but
+  engine-only actions are disabled with a local reason until recovery. Talent
+  detail is disabled; a result click shows "descriptions unavailable" without
+  making a backend request.
+- Import keeps its field and listing; no new `/vault` or `/players*` requests are
+  attempted while the backend is confirmed down. The next user action after
+  recovery continues from the same state.
+- The banner clears on a successful `/health` probe. Recovery on focus/online
+  and the next user action re-enables backend features without a reload.
+- Engine mismatch keeps its separate blocking message (§Images and engine
+  mismatch).
 
 ### Images and engine mismatch
 
@@ -754,6 +818,15 @@ that introduces a new fixture name.
 
 ## Change log
 
+- **2026-12-04 (W6C.1)** — Wave 6C revision: Search is the landing route and
+  Import is Character's default tab (legacy `#/import` redirects); no empty
+  “No character” chip (active preset label instead); tier-faithful preset seeds
+  (10/25/50 level, 10/50/100 core stats) via a shared frontend helper; identity
+  words collapse adjacent duplicates; “Go to vault” on chip/current surfaces for
+  imported characters plus optional `CharacterSummary.vaultUrl`; backend-down
+  policy preserves mounted routes/state with one shell banner; Adept context
+  changes never show stale descriptions. No endpoint, JSON fixture, or
+  `CharacterDoc` shape changed.
 - **2026-12-03 (W6B.5b)** — added optional `CharacterDoc.vaultDerived`
   (imported display anchor plus import-time snapshot baseline) and the
   `anchor + (current - baseline)` display rule. No endpoint or fixture change.

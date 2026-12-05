@@ -36,7 +36,7 @@ const mocks = vi.hoisted(() => {
     engine,
     dataVersion: "test-data",
     catalog: { path: "catalog.json", bytes: 1 },
-    presetContexts: ["late", "late-adept"],
+    presetContexts: ["early", "mid", "late", "late-adept"],
     presets: {},
   };
   const snapshotFor = (doc: CharacterDoc): Snapshot => {
@@ -186,6 +186,9 @@ function Probe() {
       <span data-testid="doc">
         {doc ? `${doc.id}:${doc.origin}:${doc.level}` : "none"}
       </span>
+      <span data-testid="doc-stats">
+        {doc ? JSON.stringify(doc.base.stats) : ""}
+      </span>
       <span data-testid="preset">{state.preset}</span>
       <span data-testid="context">{state.presetContext}</span>
       <span data-testid="adept">{String(state.adept)}</span>
@@ -273,10 +276,40 @@ describe("preset selection", () => {
     fireEvent.click(screen.getByRole("button", { name: "start preset" }));
 
     await waitFor(() => {
-      expect(screen.getByTestId("doc")).toHaveTextContent(":preset:1");
+      expect(screen.getByTestId("doc")).toHaveTextContent(":preset:50");
       expect(screen.getByTestId("preset")).toHaveTextContent("late");
     });
   });
+
+  it.each([
+    ["early", 10, 10],
+    ["mid", 25, 50],
+    ["late", 50, 100],
+  ] as const)(
+    "starts the %s preset with its tier level and core stats",
+    async (preset, level, stat) => {
+      renderBuilder(preset);
+
+      fireEvent.click(screen.getByRole("button", { name: "start preset" }));
+
+      await waitFor(() => {
+        expect(screen.getByTestId("doc")).toHaveTextContent(
+          `:preset:${level}`,
+        );
+      });
+      expect(
+        JSON.parse(screen.getByTestId("doc-stats").textContent ?? "{}"),
+      ).toEqual({
+        str: stat,
+        dex: stat,
+        mag: stat,
+        wil: stat,
+        cun: stat,
+        con: stat,
+      });
+      expect(screen.getByTestId("doc-stats")).not.toHaveTextContent("lck");
+    },
+  );
 });
 
 describe("Adept", () => {

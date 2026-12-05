@@ -5,7 +5,7 @@ import { CharacterChip } from "../components/character-chip";
 import { OptionsModal } from "../components/options-modal";
 import { showToast, ToastHost } from "../components/toast/toast";
 import { BuilderProvider, useBuilderState } from "./builder-state";
-import { Router, NAV_ROUTES, useHashRoute } from "./router";
+import { DEFAULT_ROUTE, Router, NAV_ROUTES, useHashRoute } from "./router";
 
 function ShellContent() {
   const active = useHashRoute();
@@ -33,7 +33,7 @@ function ShellContent() {
         Skip to content
       </a>
       <header className="shell__header">
-        <a className="shell__brand" href="#/import">
+        <a className="shell__brand" href={`#${DEFAULT_ROUTE}`}>
           ToME Builder
         </a>
         <nav className="shell__nav" aria-label="Main">
@@ -64,7 +64,7 @@ function ShellContent() {
       </header>
       {backendStatus === "down" ? (
         <p className="shell__banner screen__error" role="alert">
-          Backend unavailable — browsing Late Game presets only.
+          Backend offline — some descriptions and snapshots may be out of date.
         </p>
       ) : engineMismatch ? (
         <p className="shell__banner screen__error" role="alert">
@@ -74,7 +74,7 @@ function ShellContent() {
       <main id="main" className="shell__main" tabIndex={-1}>
         <Router />
       </main>
-      <BottomTabs activeId={active.id === "import" ? "character" : active.id} />
+      <BottomTabs activeId={active.id} />
       <OptionsModal
         open={optionsOpen}
         onClose={closeOptions}

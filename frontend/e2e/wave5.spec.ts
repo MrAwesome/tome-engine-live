@@ -91,6 +91,7 @@ async function choose(page: Page, value: string): Promise<void> {
 }
 
 async function createDeterministicCharacter(page: Page): Promise<void> {
+  await page.getByRole("tab", { name: "Create" }).click();
   await page.waitForTimeout(500);
   await choose(page, "Cornac");
   await choose(page, "Arcane Blade");
@@ -126,6 +127,7 @@ test("combined race and class pickers group subraces and subclasses", async ({
   await page.setViewportSize({ width: 1280, height: 900 });
   const calls = trackApiCalls(page);
   await page.goto("/#/character");
+  await page.getByRole("tab", { name: "Create" }).click();
 
   const race = page.getByLabel("Race");
   const klass = page.getByLabel("Class");
@@ -157,7 +159,7 @@ test("header character menu lists the three preset game tiers", async ({ page })
   await page.setViewportSize({ width: 1280, height: 900 });
   const calls = trackApiCalls(page);
   await page.goto("/#/search");
-  await expect(chip(page)).toHaveAttribute("aria-label", "Character: No character");
+  await expect(chip(page)).toHaveAttribute("aria-label", "Preset: Early Game");
 
   await chip(page).click();
 
@@ -272,7 +274,7 @@ test("a bad vault URL keeps the typed text and shows the inline error", async ({
   await expect(error).toHaveAttribute("role", "alert");
   await expect(error).toContainText("Vault character not found");
   await expect(page.getByPlaceholder(IMPORT_PLACEHOLDER)).toHaveValue(badUrl);
-  await expect(chip(page)).toHaveAttribute("aria-label", "Character: No character");
+  await expect(chip(page)).toHaveAttribute("aria-label", "Preset: Early Game");
 
   await expectRequests(calls, "GET", "/vault", 1);
   expect(count(calls, "POST", "/builder/snapshot")).toBe(0);

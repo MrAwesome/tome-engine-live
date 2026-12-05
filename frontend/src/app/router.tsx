@@ -1,12 +1,13 @@
 /**
- * Hash router: six destinations behind `#/...` links.
+ * Hash router: five destinations behind `#/...` links.
  *
- * Import is the landing route. The app is served under `/` (and later possibly
+ * Search is the landing route. The app is served under `/` (and later possibly
  * `/builder/`) without a server-side route table, so `#/search` style hashes
  * keep deep links working.
  * Nested paths are owned by their destination screen: `#/talent/T_FLAME` opens
  * Search, `#/search/category/spell/fire` opens that category, `#/character/<uuid>`
- * opens Character, and so on. The gear is a modal, not a route.
+ * opens Character, and so on. The gear is a modal, not a route. The legacy
+ * `#/import` URL redirects to Character with the Import tab selected.
  *
  * Selections write the hash through `navigate()`: a `pushState` plus a synthetic
  * `hashchange`, so the browser Back button returns to the previous result list
@@ -14,17 +15,12 @@
  */
 
 import {
-  useMemo,
-  useState,
+  useEffect,
   useSyncExternalStore,
   type ComponentType,
 } from "react";
 
-import { showToast } from "../components/toast/toast";
-import { saveCharacter } from "../db";
-import { CharacterImport, type ImportHandler } from "../features/character/import";
 import { useBuilderState } from "./builder-state";
-import { makeCategoryIdResolver } from "./category-lookup";
 import {
   CharacterScreen,
   NotFoundScreen,
@@ -34,10 +30,8 @@ import {
   TalentsScreen,
 } from "./screens";
 import { rememberCharacterTab } from "./screens/character-tabs";
-import { ReplaceCharacterDialog } from "./screens/replace-character-dialog";
-import { useReplaceCharacterPrompt } from "./screens/replace-character";
 
-export const DEFAULT_ROUTE = "/import";
+export const DEFAULT_ROUTE = "/search";
 
 export interface AppRoute {
   id: string;
@@ -54,90 +48,8 @@ export const ROUTES: readonly AppRoute[] = [
   { id: "prodigies", label: "Prodigies", path: "/prodigies", Screen: ProdigiesScreen },
 ];
 
-/**
- * Landing screen: the vault import flow is the default destination. It shares
- * the same replace guard, import store, and toast as the Character tab.
- */
-export function ImportScreen() {
-  const { catalog, character, characterStore } = useBuilderState();
-  const replace = useReplaceCharacterPrompt();
-  const [saving, setSaving] = useState(false);
-  const [saveError, setSaveError] = useState<string | null>(null);
-  const categoryIdFor = useMemo(() => makeCategoryIdResolver(catalog), [catalog]);
-
-  const saveCurrent = async (): Promise<boolean> => {
-    if (!character.doc) return true;
-    setSaving(true);
-    setSaveError(null);
-    try {
-      await saveCharacter(character.doc);
-      characterStore.markSaved();
-      showToast("Character saved.", { tone: "success" });
-      return true;
-    } catch (error) {
-      setSaveError(
-        error instanceof Error ? error.message : "Could not save this character.",
-      );
-      return false;
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  const saveAndContinue = async (): Promise<void> => {
-    if (await saveCurrent()) replace.confirm();
-  };
-
-  const importCharacter: ImportHandler = async (doc) => {
-    const allowed = await replace.requestReplace({
-      doc: character.doc,
-      dirty: character.dirty,
-      mode: character.mode,
-      targetId: doc.id,
-    });
-    if (!allowed) return false;
-
-    characterStore.importDoc(doc, { dirty: true });
-    rememberCharacterTab("create");
-    showToast("Vault character imported.", { tone: "success" });
-    navigate("#/character");
-    return true;
-  };
-
-  return (
-    <section className="screen" aria-labelledby="import-screen-title">
-      <header className="screen__header">
-        <h1 id="import-screen-title" className="screen__title">
-          Import
-        </h1>
-      </header>
-      {saveError ? (
-        <p className="screen__error" role="alert">
-          {saveError}
-        </p>
-      ) : null}
-      <CharacterImport categoryIdFor={categoryIdFor} onImport={importCharacter} />
-      <ReplaceCharacterDialog
-        open={replace.open}
-        characterName={replace.characterName}
-        saving={saving}
-        onCancel={replace.cancel}
-        onSaveAndContinue={saveAndContinue}
-        onReplaceWithoutSaving={replace.confirm}
-      />
-    </section>
-  );
-}
-
-export const IMPORT_ROUTE: AppRoute = {
-  id: "import",
-  label: "Import",
-  path: "/import",
-  Screen: ImportScreen,
-};
-
-/** Header navigation includes the Import landing destination. */
-export const NAV_ROUTES: readonly AppRoute[] = [IMPORT_ROUTE, ...ROUTES];
+/** Header and bottom navigation share the same five top-level destinations. */
+export const NAV_ROUTES: readonly AppRoute[] = ROUTES;
 
 export const NOT_FOUND_ROUTE: AppRoute = {
   id: "not-found",
@@ -155,29 +67,52 @@ export interface HashLocation {
   query: URLSearchParams;
 }
 
-/** Map a `location.hash` value to a route plus its nested path and query. */
+/**
+ * True for the legacy `#/import` entry point (with or without a query).
+ * `parseHash` resolves it to Character; the router also rewrites the URL.
+ */
+function isLegacyImportHash(hash: string): boolean {
+  const raw = hash.startsWith("#") ? hash.slice(1) : hash;
+  const [rawPath = ""] = raw.split("?");
+  return rawPath.split("/").filter(Boolean)[0] === "import";
+}
+
+/**
+ * Map a `location.hash` value to a route plus its nested path and query.
+ *
+ * Empty hashes and unknown top-level entry points resolve to Search. The
+ * legacy `#/import` URL resolves to Character with a canonical `/character`
+ * path so no stale Import route survives.
+ */
 export function parseHash(hash: string): HashLocation {
   const raw = hash.startsWith("#") ? hash.slice(1) : hash;
   const [rawPath = "", rawQuery = ""] = raw.split("?");
-  const segments = rawPath.split("/").filter(Boolean);
-  const base = segments[0] ?? "";
+  const rawSegments = rawPath.split("/").filter(Boolean);
+  const base = rawSegments[0] ?? "";
 
+  if (isLegacyImportHash(hash)) {
+    return {
+      route: ROUTES[1],
+      path: "/character",
+      segments: ["character", ...rawSegments.slice(1)],
+      query: new URLSearchParams(rawQuery),
+    };
+  }
+
+  const matched = ROUTES.find((candidate) => candidate.path === `/${base}`);
+  const unknown = base !== "" && base !== "talent" && matched === undefined;
   const route: AppRoute =
-    base === "" || base === "import"
-      ? IMPORT_ROUTE
-      : base === "talent"
-        ? ROUTES[0]
-        : (ROUTES.find((candidate) => candidate.path === `/${base}`) ?? NOT_FOUND_ROUTE);
+    base === "" || base === "talent" ? ROUTES[0] : (matched ?? ROUTES[0]);
 
   return {
     route,
-    path: rawPath || DEFAULT_ROUTE,
-    segments,
+    path: base === "" || unknown ? DEFAULT_ROUTE : (rawPath || DEFAULT_ROUTE),
+    segments: unknown ? ["search"] : rawSegments,
     query: new URLSearchParams(rawQuery),
   };
 }
 
-/** Map a `location.hash` value to a route. Unknown paths fall back to 404. */
+/** Map a `location.hash` value to a route. Unknown paths resolve to Search. */
 export function routeFromHash(hash: string): AppRoute {
   return parseHash(hash).route;
 }
@@ -279,7 +214,18 @@ function getServerSnapshot(): string {
 }
 
 export function useHashLocation(): HashLocation {
-  return parseHash(useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot));
+  const hash = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  const legacyImport = isLegacyImportHash(hash);
+
+  // Select the Import tab before Character mounts, then replace the stale
+  // top-level URL so Back does not loop through the legacy entry point.
+  if (legacyImport) rememberCharacterTab("import");
+
+  useEffect(() => {
+    if (legacyImport) navigate("#/character", { replace: true });
+  }, [legacyImport]);
+
+  return parseHash(hash);
 }
 
 export function useHashRoute(): AppRoute {
@@ -288,28 +234,22 @@ export function useHashRoute(): AppRoute {
 
 export function Router() {
   const location = useHashLocation();
-  const { backendStatus, engineMismatch } = useBuilderState();
+  const { engineMismatch } = useBuilderState();
 
   // Search stays available with static data. Character/Import (the Character
-  // route), Sheet, Talents, and Prodigies need a matching, reachable engine.
-  // Wait for the first health probe before mounting a guarded screen so a
-  // direct deep link cannot fire snapshot/vault requests against an unknown
-  // backend.
+  // route), Sheet, Talents, and Prodigies need a matching engine identity.
+  // Backend availability is handled by the shell banner and by the data
+  // effects: routes stay mounted so loaded work survives an outage.
   const guarded = location.route.id !== "search" && location.route.id !== "not-found";
-  const unavailable = guarded && (backendStatus !== "up" || engineMismatch);
 
-  if (unavailable) {
+  if (guarded && engineMismatch) {
     return (
       <section className="screen" aria-labelledby="screen-title">
         <h1 id="screen-title" className="screen__title">
           {location.route.label}
         </h1>
         <p className="screen__error" role="alert">
-          {engineMismatch
-            ? "This character tool needs a matching game version."
-            : backendStatus === "unknown"
-              ? "Checking backend availability…"
-              : "Character tools are unavailable while the backend is offline."}
+          This character tool needs a matching game version.
         </p>
         <p className="screen__prompt">
           <a href="#/search">Browse presets</a>

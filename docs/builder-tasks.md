@@ -4,7 +4,9 @@ Status: active; Wave 0–5 done; broad Wave 6 backlog still unplanned. Wave 6A
 (static frontend data + backend-hosted dolls) is **done 2026-12-03**; see
 [`builder-wave6a-plan.md`](builder-wave6a-plan.md). Wave 6B (interface cleanup
 mini phase) is **done 2026-12-04**; dispatch source was
-[`builder-wave6b-plan.md`](builder-wave6b-plan.md).
+[`builder-wave6b-plan.md`](builder-wave6b-plan.md). Wave 6C (review revision
+mini phase) is **done 2026-12-04**; dispatch source was
+[`builder-wave6c-plan.md`](builder-wave6c-plan.md).
 
 Wave 6A cards (dispatch source is the wave plan; statuses are rolled up here):
 
@@ -60,10 +62,11 @@ contract; W6B.2–W6B.9 implemented and verified them.
 
 Wave 6B close-out (2026-12-04):
 
-- Import is the landing route (`#/import`); Search and all direct hash URLs
-  still resolve. Import rows load the character (through the replace guard when
-  a document is loaded); a separate “Go to vault” button opens the vault in a
-  new tab without loading.
+- Import was the landing route (`#/import`); Search and all direct hash URLs
+  still resolve. **Superseded by Wave 6C:** Search is now the landing route and
+  Import is Character's default tab. Import rows load the character (through the
+  replace guard when a document is loaded); a separate “Go to vault” button
+  opens the vault in a new tab without loading.
 - Create/imported/saved/preset characters share the contract identity view.
   An un-started preset shows `<Tier> preset` and an E/M/L monogram tile (no
   preset art ships yet); a started preset is a normal `created` character with
@@ -1474,6 +1477,57 @@ clickable hint, and the replace dialog cannot double-save.
   only, no network hang path), and the inert close control stays enabled-looking.
 
 ---
+
+# Wave 6C — review revision mini phase
+
+Status: **done 2026-12-04**. Dispatch source is
+[`builder-wave6c-plan.md`](builder-wave6c-plan.md); the cards below are the
+authoritative instructions until the wave closes. This is a correction pass over
+the merged Wave 6B build, not a new feature wave.
+
+| Card | Scope | Status |
+| --- | --- | --- |
+| W6C.1 | Freeze revision rules in the contract | done |
+| W6C.2 | Search landing route and Character/Import tab | done |
+| W6C.3 | Remove the empty “No character” chip state | done |
+| W6C.4 | “Go to vault” on character surfaces | done |
+| W6C.5 | Deduplicate identity line words | done |
+| W6C.6 | Preset start uses the correct tier seed | done |
+| W6C.7 | Adept context switch renders without stale values | done |
+| W6C.8 | Backend continuity and one outage banner | done |
+| W6C.9 | QA and close-out | done |
+
+Order: W6C.1; then W6C.2, W6C.3, W6C.5, W6C.6, W6C.7 in parallel; W6C.4 after
+W6C.3; W6C.8 after W6C.2 and W6C.6; W6C.9 last.
+
+Wave 6C close-out (2026-12-04):
+
+- Search (`#/search`) is the landing route; `/`, empty hashes, and unknown
+  top-level hashes resolve to Search. Top-level nav is Search, Character, Sheet,
+  Talents, Prodigies. Character opens on Import, and legacy `#/import` replaces
+  the hash with `#/character` and selects the Import tab.
+- The empty chip shows `Presets: <tier> preset`; “No character” is gone.
+  Imported documents expose “Go to vault” in the chip kebab and
+  `.character-screen__current`; `CharacterSummary.vaultUrl` is the display-only
+  projection. Identity lines collapse adjacent duplicate words.
+- Preset starts use the tier seed (Early 10/10, Mid 25/50, Late 50/100) through
+  the shared `frontend/src/data/presets/seed.ts` helper, and both the start
+  button and Create → Preset path are pinned by tests.
+- Adept context changes key detail state by talent + preset/document context;
+  stale async results are discarded and same-key requests deduplicated.
+- Backend down/unknown no longer unmounts routes or clears catalog/preset/
+  document/import state. One shell banner reports the outage; engine-mismatch
+  blocking is unchanged. Import refuses new `/vault` or `/players*` requests
+  while down but keeps the typed field and listing.
+- Verification: 446 unit tests in 50 files; 94 mocked e2e (47 per project);
+  backend 199 tests (3 skipped); build 531.05 KB raw / 159.01 KB gzip JS,
+  76.20 KB / 10.23 KB gzip CSS. Request delta: no new API endpoints; the
+  top-level Import route is replaced by Character → Import.
+- E2E repairs outside the nominal W6C.9 Write list (authorized by the
+  integration owner): `wave4.spec.ts`, `wave5.spec.ts`, `wave6a.spec.ts`, and
+  `wave6b.spec.ts` were updated for the Search landing route, Character →
+  Import, the preset chip label, and mounted-route outage behaviour.
+- Deferred: none for Wave 6C.
 
 # Handoff format
 

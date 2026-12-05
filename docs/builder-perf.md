@@ -13,17 +13,33 @@ meant as budgets/regression signals, not guarantees.
 | `GET /builder/presets/*/category/*.json` | 2–4 KB | <1 KB | 7–14 ms cold, ~1 ms cached | worker renders one category; immutable ETag |
 | `POST /builder/snapshot` | ~6 KB | 1.3 KB | 5 ms | empty character; scales with op count |
 
-The current app bundle is 530.65 KB raw / 158.48 KB gzip JavaScript, 75.13 KB
-raw / 10.15 KB gzip CSS, and a 0.61 KB `index.html` (0.35 KB gzip), plus the
-static `builder-data` files. Measured 2026-12-04 on the Wave 6B worktree.
-Wave 6A did not import the data into the JS payload; the static-data client and
-health/route guards account for that earlier growth. Wave 6B adds the import
-landing route, shared character identity header, category overflow menu, and
-the shared talent-icon fallback: +10.44 KB raw / +3.11 KB gzip JS and +2.67 KB
-raw / +0.12 KB gzip CSS over the Wave 6A build. The measured build is the
-regression budget. The preset index is still small enough to fetch on every
+The current app bundle is 531.05 KB raw / 159.01 KB gzip JavaScript,
+76.20 KB raw / 10.23 KB gzip CSS, and a 0.61 KB `index.html` (0.35 KB gzip),
+plus the static `builder-data` files. Measured 2026-12-04 on the Wave 6C
+worktree. Wave 6C adds the Search landing route, Character/Import tab wiring,
+preset-seed metadata, vault links in the chip/current block, the identity
+deduplication, and the Adept detail key: +0.40 KB raw / +0.53 KB gzip JS and
++1.07 KB raw / +0.08 KB gzip CSS over the Wave 6B build. The measured build is
+the regression budget. The preset index is still small enough to fetch on every
 context change; category bundles are fetched only when a bucket expands or a
 talent detail opens.
+
+Wave 6C request-count changes (mocked Playwright flows):
+
+| Flow | Counted requests | Budget effect |
+| --- | --- | --- |
+| Search landing | static catalog/manifest + 1 Early index; 0 `/builder/catalog` | unchanged from Wave 6A/6B static boot |
+| Character → Import (default tab) | no new request from opening the tab | replaces the former top-level Import route |
+| One-step vault URL import | 1 `/vault`, 0 `/players`, 1 snapshot, 5 `/images/gfx-*`, 1 class icon | unchanged API budget; class icon was Wave 6B |
+| Username listing | 1 `/players/{username}/characters` | unchanged listing budget |
+| Late “Start from this preset” | static Late bundle + 1 snapshot; 0 backend preset/catalog | new document path; no extra preset fetch |
+| Search Adept toggle | 1 new preset index + 1 category bundle for the open detail | unchanged Adept context-switch budget |
+| Backend down→up | 1 `/players` listing, 1 `/health` per simulated wake (no polling) | no retry storm; banner clears on the next successful probe |
+
+Viewports: Playwright desktop Chrome (1280×720) and Pixel 5 at 360×640; the
+Wave 4/5/6A/6B specs set 1280×900 explicitly. Full-suite measurements on this
+worktree: Vitest 446 tests in 50 files (4.61 s) and Playwright 94 tests across
+the two projects (17.2 s). No static-data/index build was run for Wave 6C.
 
 ### Mocked e2e flow request counts (pre-Wave 6A backend path)
 
@@ -59,13 +75,14 @@ above: catalog 840,187 B, preset index 77,117 B, category 2,298 B, snapshot
 
 Wave 6B request-count changes: a loaded character's shared identity header adds
 one same-origin class-icon request per rendered identity (for example
-`/images/class-icons/berserker_128_bg.png`). Import is the landing route; a
-username listing adds one `/players/{username}/characters` request, a row import
-then follows the normal `/vault` plus snapshot path, and “Go to vault” opens the
-external URL without an API request. The historical table above predates the
-identity icon, so its `/images` totals are one lower per loaded character; the
-existing Wave 4/5 doll-layer assertions now count `/images/gfx-` specifically to
-keep their original intent.
+`/images/class-icons/berserker_128_bg.png`). Search is the landing route and
+Import is Character's default tab; a username listing adds one
+`/players/{username}/characters` request, a row import then follows the normal
+`/vault` plus snapshot path, and “Go to vault” opens the external URL without an
+API request. The historical table above predates the identity icon, so its
+`/images` totals are one lower per loaded character; the existing Wave 4/5
+doll-layer assertions now count `/images/gfx-` specifically to keep their
+original intent.
 
 ## Preset browsing
 
@@ -88,11 +105,11 @@ keep their original intent.
 
 ## Preset-only path
 
-Import is the landing route and neither Import nor Search posts a snapshot in
-preset-only mode. Adept toggles the context and swaps the preset index/category
-bundle without materialising a character. The first non-preset edit creates a
-character and only then does the shell start `POST /builder/snapshot`
-(180 ms debounce).
+Search is the landing route, and neither Search nor Character → Import posts a
+snapshot in preset-only mode. Adept toggles the context and swaps the preset
+index/category bundle without materialising a character. The first non-preset
+edit creates a character and only then does the shell start
+`POST /builder/snapshot` (180 ms debounce).
 
 ## Static builder data (Wave 6A)
 
@@ -161,16 +178,19 @@ npm run build              # typecheck + production bundle
 ```
 
 The Playwright suite mocks builder responses and static data, so it does not
-need the Python worker. It runs 41 tests per project (82 total across desktop
-and 360x640), including the ten Wave 6A static/offline flows and eight Wave 6B
-flows: Import landing; import row load versus “Go to vault”; preset selection
-replace confirmation; loaded-character Adept `T_ADEPT`; keyboard-opened
-category overflow; initial talent description; and stable result/detail icons
-with a present and a missing image. It also covers preset browsing, Adept
+need the Python worker. It runs 47 tests per project (94 total across desktop
+and 360x640), including the ten Wave 6A static/offline flows, eight Wave 6B
+flows, and six Wave 6C revision flows: Search landing plus Character/Import tab;
+empty-chip preset label plus vault links; identity-word deduplication; Late
+preset tier seed; Adept stale-detail protection; and backend down/up continuity.
+Wave 6B covers: import row load versus “Go to vault”; preset selection replace
+confirmation; loaded-character Adept `T_ADEPT`; keyboard-opened category
+overflow; initial talent description; and stable result/detail icons with a
+present and a missing image. The suite also covers preset browsing, Adept
 switching, talent click-through, preset-switch refresh of the open detail,
 cached-category use during a backend outage, options feedback, the mobile
 layout, the combined race/class pickers, the header preset menu,
 character-subtab persistence, one-step vault URL import, vault-import error
-handling, and the replace-character prompt. The Vitest suite holds 410 tests in
-49 files. A no-ToME `TOME_ROOT=/nonexistent npm run build` produces a 26 MiB
+handling, and the replace-character prompt. The Vitest suite holds 446 tests in
+50 files. A no-ToME `TOME_ROOT=/nonexistent npm run build` produces a 26 MiB
 `dist` (2,676 files) with `builder-data/` and icons and no `gfx-*` tree.

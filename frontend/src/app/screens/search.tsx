@@ -54,6 +54,29 @@ import type {
 
 const COMPACT_QUERY = "(max-width: 900px)";
 
+/** A rendered description belongs to exactly one talent + context key. */
+interface DetailView {
+  key: string;
+  talent: DetailTalent | null;
+  error: string | null;
+}
+
+/**
+ * Context-sensitive detail identity.
+ *
+ * Preset Adept changes `presetContext`; a loaded character's Adept toggle
+ * changes the document, and therefore `docHash`. Both must invalidate the
+ * rendered description so an old value is never shown as the new context's.
+ */
+function detailKeyFor(
+  selected: SearchHit | null,
+  presetContext: ReturnType<typeof useBuilderState>["presetContext"],
+  docHash: string | null,
+): string | null {
+  if (!selected) return null;
+  return `${selected.id}::${presetContext}::${docHash ?? "preset"}`;
+}
+
 const OFFLINE_DETAIL = "Descriptions unavailable while the backend is offline.";
 const MISMATCH_DETAIL = "This character tool needs a matching game version.";
 const EARLY_MID_OFFLINE =
@@ -322,7 +345,7 @@ export function SearchScreen() {
     engineMismatch,
     reportBackendFailure,
   } = useBuilderState();
-  const { scope, setScope, reset } = useSearchScope(character.doc, {
+  const { scope, setScope } = useSearchScope(character.doc, {
     defaultScope: settings.defaultSearchScope,
   });
   const inputId = useId();
@@ -332,9 +355,10 @@ export function SearchScreen() {
   const backButtonRef = useRef<HTMLButtonElement | null>(null);
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<SearchHit | null>(null);
-  const [detail, setDetail] = useState<DetailTalent | null>(null);
+  const [detailView, setDetailView] = useState<DetailView | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
-  const [detailError, setDetailError] = useState<string | null>(null);
+  const detailRequestsRef = useRef(new Map<string, Promise<DetailTalent | null>>());
+  const activeDetailKeyRef = useRef<string | null>(null);
   const [notFound, setNotFound] = useState<NotFoundLink | null>(null);
   const [historyScroll, setHistoryScroll] = useState<SearchScrollSnapshot | null>(
     null,
@@ -347,6 +371,11 @@ export function SearchScreen() {
   const deepTalentId = talentIdFromHash(location);
   const deepCategoryPath = categoryPathFromHash(location);
   const deepQuery = location.query.get("q");
+  const detailKey = detailKeyFor(selected, presetContext, character.docHash);
+
+  useEffect(() => {
+    activeDetailKeyRef.current = detailKey;
+  }, [detailKey]);
 
   useEffect(() => {
     stampCurrentEntry();
@@ -410,8 +439,7 @@ export function SearchScreen() {
       if (!hit) {
         setQuery("");
         setSelected(null);
-        setDetail(null);
-        setDetailError(null);
+        setDetailView(null);
         setBrowseCategoryId(null);
         setBrowseTalentId(null);
         setNotFound({ kind: "talent", id: deepTalentId });
@@ -420,7 +448,6 @@ export function SearchScreen() {
 
       setNotFound(null);
       setQuery(deepQuery ?? "");
-      setDetailError(null);
       // Keep the owning category even for result-list deep links, so clearing
       // the query lands on the talent inside its expanded category.
       setBrowseCategoryId(hit.categoryId);
@@ -435,7 +462,7 @@ export function SearchScreen() {
       if (!categoryId) {
         setQuery("");
         setSelected(null);
-        setDetail(null);
+        setDetailView(null);
         setBrowseCategoryId(null);
         setBrowseTalentId(null);
         setNotFound({ kind: "category", path: deepCategoryPath });
@@ -445,7 +472,7 @@ export function SearchScreen() {
       setNotFound(null);
       setQuery("");
       setSelected(null);
-      setDetail(null);
+      setDetailView(null);
       setBrowseCategoryId(categoryId);
       setBrowseTalentId(null);
       return;
@@ -454,7 +481,7 @@ export function SearchScreen() {
     setNotFound(null);
     setQuery(deepQuery ?? "");
     setSelected(null);
-    setDetail(null);
+    setDetailView(null);
     setBrowseCategoryId(null);
     setBrowseTalentId(null);
   }, [catalog, deepTalentId, deepCategoryPath, deepQuery]);
@@ -462,8 +489,7 @@ export function SearchScreen() {
   const openTalent = (hit: SearchHit) => {
     setNotFound(null);
     setSelected(hit);
-    setDetail(null);
-    setDetailError(null);
+    setDetailView(null);
   };
 
   const browseScroller = () =>
@@ -503,7 +529,7 @@ export function SearchScreen() {
     setNotFound(null);
     setQuery("");
     setSelected(null);
-    setDetail(null);
+    setDetailView(null);
     setBrowseCategoryId(categoryId);
     setBrowseTalentId(null);
     pushEntry(categoryHref(categoryId));
@@ -516,7 +542,7 @@ export function SearchScreen() {
       return;
     }
     setSelected(null);
-    setDetail(null);
+    setDetailView(null);
     setNotFound(null);
     navigate(searchHref(query), {
       replace: true,
@@ -529,7 +555,7 @@ export function SearchScreen() {
     setNotFound(null);
     setQuery(next);
     setSelected(null);
-    setDetail(null);
+    setDetailView(null);
     if (!next.trim()) {
       // Clearing the query returns to Browse, keeping the selected talent's
       // category (and its entry) in view.
@@ -547,42 +573,42 @@ export function SearchScreen() {
   };
 
   useEffect(() => {
-    if (!selected || !catalog) return undefined;
+    if (!selected || !catalog || !detailKey) return undefined;
 
     if (backendStatus === "unknown") {
       setDetailLoading(true);
-      setDetailError(null);
       return undefined;
     }
 
     if (backendStatus === "down") {
-      setDetail(null);
+      setDetailView({ key: detailKey, talent: null, error: OFFLINE_DETAIL });
       setDetailLoading(false);
-      setDetailError(OFFLINE_DETAIL);
       return undefined;
     }
 
     if (engineMismatch) {
-      setDetail(null);
+      setDetailView({ key: detailKey, talent: null, error: MISMATCH_DETAIL });
       setDetailLoading(false);
-      setDetailError(MISMATCH_DETAIL);
       return undefined;
     }
 
     let cancelled = false;
     setDetailLoading(true);
-    setDetailError(null);
+    setDetailView((current) =>
+      current && current.key === detailKey && current.error
+        ? { ...current, error: null }
+        : current,
+    );
 
-    void (async () => {
-      try {
+    let pending = detailRequestsRef.current.get(detailKey);
+    if (!pending) {
+      const created = (async () => {
         const preset = await loadPresetDetail(
           loadPresetCategory,
           presetContext,
           catalog,
           selected,
         );
-        if (cancelled) return;
-        if (preset) setDetail(preset);
         if (character.doc && snapshot) {
           const characterDetail = await loadCharacterDetail(
             catalog,
@@ -590,25 +616,50 @@ export function SearchScreen() {
             snapshot,
             selected,
           );
-          if (cancelled) return;
-          if (characterDetail) setDetail(characterDetail);
+          if (characterDetail) return characterDetail;
         }
-        if (!preset && !character.doc) setDetailError("No description available.");
-      } catch (error: unknown) {
-        if (!cancelled) {
-          setDetailError("Could not load this description.");
-          if (isBackendFailure(error)) reportBackendFailure();
+        return preset;
+      })();
+      detailRequestsRef.current.set(detailKey, created);
+      const clear = () => {
+        if (detailRequestsRef.current.get(detailKey) === created) {
+          detailRequestsRef.current.delete(detailKey);
         }
-      } finally {
-        if (!cancelled) setDetailLoading(false);
-      }
-    })();
+      };
+      void created.then(clear, clear);
+      pending = created;
+    }
+
+    void pending.then(
+      (resolved) => {
+        // The key, not just the effect cleanup, decides whether this result is
+        // still current. An old context resolving late must be discarded.
+        if (cancelled || activeDetailKeyRef.current !== detailKey) return;
+        setDetailView({
+          key: detailKey,
+          talent: resolved,
+          error: resolved || character.doc ? null : "No description available.",
+        });
+        setDetailLoading(false);
+      },
+      (error: unknown) => {
+        if (cancelled || activeDetailKeyRef.current !== detailKey) return;
+        setDetailView({
+          key: detailKey,
+          talent: null,
+          error: "Could not load this description.",
+        });
+        setDetailLoading(false);
+        if (isBackendFailure(error)) reportBackendFailure();
+      },
+    );
 
     return () => {
       cancelled = true;
     };
   }, [
     selected,
+    detailKey,
     presetContext,
     catalog,
     character.doc,
@@ -760,41 +811,36 @@ export function SearchScreen() {
   const showDetailPane = detailVisible || Boolean(query.trim());
   const contextIsStatic = staticContexts.includes(presetContext);
   const contextUnavailable = backendStatus === "down" && !contextIsStatic;
+  const detailMatches = detailView !== null && detailView.key === detailKey;
+  const panelTalent = detailMatches ? detailView.talent : null;
+  const panelError = detailMatches ? detailView.error : null;
+  const panelLoading =
+    detailKey !== null && (detailLoading || !detailMatches);
 
   return (
-    <section className="screen search-screen" aria-labelledby="search-title">
+    <section className="screen search-screen" aria-label="Search">
       <header className="screen__header search-screen__header">
-        <div>
-          <h1 id="search-title" className="screen__title">
-            Search
-          </h1>
-          <p className="screen__summary">
-            {character.doc
-              ? `Filtering talents for ${character.doc.name || "this character"}.`
-              : "Preset mode is usable without a character; Adept only changes the cached bundle."}
-          </p>
+        <div className="search-screen__controls">
+          <div className="search-screen__query">
+            <input
+              id={inputId}
+              ref={inputRef}
+              type="search"
+              aria-label="Find a talent or category"
+              value={query}
+              placeholder="Try fire, T_FLAME, or spell/fire"
+              autoComplete="off"
+              onChange={(event) => updateQuery(event.currentTarget.value)}
+            />
+          </div>
+          <AdeptToggle adept={adept} onChange={setAdept} />
         </div>
-        <label className="search-screen__query" htmlFor={inputId}>
-          <span>Find a talent or category</span>
-          <input
-            id={inputId}
-            ref={inputRef}
-            type="search"
-            value={query}
-            placeholder="Try fire, T_FLAME, or spell/fire"
-            autoComplete="off"
-            onChange={(event) => updateQuery(event.currentTarget.value)}
-          />
-        </label>
       </header>
-
-      <AdeptToggle adept={adept} onChange={setAdept} />
 
       <SearchScopeControls
         character={character.doc}
         scope={scope}
         onChange={setScope}
-        onReset={reset}
       />
 
       {catalogState.loading ? (
@@ -893,11 +939,11 @@ export function SearchScreen() {
                 </p>
               ) : (
                 <TalentDetailPanel
-                  talent={detail}
+                  talent={panelTalent}
                   hoverDelayMs={settings.hoverDelayMs}
                   commonMasteries={commonMasteries}
-                  loading={detailLoading}
-                  error={detailError}
+                  loading={panelLoading}
+                  error={panelError}
                   onNavigateCategory={openCategory}
                   onCopyLink={(talentId) => {
                     pushEntry(talentHref(talentId, query));

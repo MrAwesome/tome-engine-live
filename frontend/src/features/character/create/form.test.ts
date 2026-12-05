@@ -92,6 +92,40 @@ describe("character form helpers", () => {
     expect(request.input.campaign?.world).toBe("Maj'Eyal");
   });
 
+  it.each([
+    ["early", 10, 10],
+    ["mid", 25, 50],
+    ["late", 50, 100],
+  ] as const)(
+    "seeds the %s preset request with tier level and core stats",
+    (preset, level, stat) => {
+      const request = buildCreateRequest(catalog, {
+        ...form(),
+        mode: "preset",
+        preset,
+      });
+
+      expect(request.kind).toBe("preset");
+      if (request.kind !== "preset") {
+        throw new Error("expected a preset request");
+      }
+
+      expect(request.input.level).toBe(level);
+      expect(request.input.base?.stats).toEqual({
+        str: stat,
+        dex: stat,
+        mag: stat,
+        wil: stat,
+        cun: stat,
+        con: stat,
+      });
+      expect(request.input.base?.stats?.lck).toBeUndefined();
+      // The descriptor base is merged, not discarded: birth talents survive
+      // while the tier replaces the core stats.
+      expect(request.input.base?.talents?.T_ARMOUR_TRAINING).toBe(2);
+    },
+  );
+
   it("applies requests through the T2.2 store API", () => {
     const doc = { id: "created-doc" } as CharacterDoc;
     const create = vi.fn((_input: CreateCharacterInput) => doc);

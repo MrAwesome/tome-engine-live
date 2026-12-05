@@ -1,33 +1,52 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { IMPORT_ROUTE, parseHash, ROUTES, routeFromHash } from "./router";
+import { staticData } from "../data/static";
+import { parseHash, ROUTES, routeFromHash } from "./router";
 import { Shell } from "./shell";
 
 const DESTINATIONS = ["Search", "Character", "Sheet", "Talents", "Prodigies"];
-const HEADER_DESTINATIONS = ["Import", ...DESTINATIONS];
+
+function jsonResponse(body: unknown, status = 200): Response {
+  return {
+    ok: status >= 200 && status < 300,
+    status,
+    statusText: status === 200 ? "OK" : "error",
+    text: async () => JSON.stringify(body),
+  } as unknown as Response;
+}
+
+const originalStaticFetch = (staticData as unknown as { fetchImpl: unknown })
+  .fetchImpl;
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  (staticData as unknown as { fetchImpl: unknown }).fetchImpl =
+    originalStaticFetch;
+});
 
 function routeFor(label: string) {
-  const route =
-    label === "Import"
-      ? IMPORT_ROUTE
-      : ROUTES.find((candidate) => candidate.label === label);
+  const route = ROUTES.find((candidate) => candidate.label === label);
   expect(route, label).toBeDefined();
   return route!;
 }
 
 describe("routeFromHash", () => {
   it("maps every destination hash to its route", () => {
-    for (const label of HEADER_DESTINATIONS) {
+    for (const label of DESTINATIONS) {
       const route = routeFor(label);
       expect(routeFromHash(`#${route.path}`).label).toBe(label);
     }
   });
 
-  it("treats an empty hash as the Import landing screen", () => {
-    expect(routeFromHash("").label).toBe("Import");
-    expect(routeFromHash("#").label).toBe("Import");
-    expect(routeFromHash("#/").label).toBe("Import");
+  it("treats root and empty hashes as the Search landing screen", () => {
+    expect(routeFromHash("").label).toBe("Search");
+    expect(routeFromHash("#").label).toBe("Search");
+    expect(routeFromHash("#/").label).toBe("Search");
+  });
+
+  it("resolves the legacy import hash to Character", () => {
+    expect(routeFromHash("#/import").label).toBe("Character");
   });
 
   it("keeps nested paths on their destination screen", () => {
@@ -45,20 +64,27 @@ describe("routeFromHash", () => {
     expect(location.query.get("q")).toBe("flame");
   });
 
-  it("falls back to not-found for unknown hashes", () => {
-    expect(routeFromHash("#/nope").id).toBe("not-found");
-    expect(routeFromHash("#/gear").id).toBe("not-found");
+  it("falls back to Search for unknown top-level hashes", () => {
+    expect(routeFromHash("#/nope").id).toBe("search");
+    expect(routeFromHash("#/gear").id).toBe("search");
   });
 });
 
 describe("Shell", () => {
-  it("lands on Import with Search one link away", () => {
+  it("lands on Search and keeps Import out of the top-level navigation", () => {
+    window.location.hash = "";
+
     render(<Shell />);
 
     const nav = screen.getByRole("navigation", { name: "Main" });
-    for (const label of HEADER_DESTINATIONS) {
+    for (const label of DESTINATIONS) {
       expect(within(nav).getByRole("link", { name: label })).toBeInTheDocument();
     }
+    expect(within(nav).queryByRole("link", { name: "Import" })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "ToME Builder" })).toHaveAttribute(
+      "href",
+      "#/search",
+    );
 
     const bottom = screen.getByRole("navigation", { name: "Sections" });
     expect(within(bottom).getAllByRole("link")).toHaveLength(5);
@@ -66,30 +92,67 @@ describe("Shell", () => {
       expect(within(bottom).getByRole("link", { name: label })).toBeInTheDocument();
     }
 
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Import");
-    expect(within(nav).getByRole("link", { name: "Import" })).toHaveAttribute(
+    expect(screen.getByRole("searchbox")).toBeInTheDocument();
+    expect(within(nav).getByRole("link", { name: "Search" })).toHaveAttribute(
       "aria-current",
       "page",
     );
-    expect(within(nav).getByRole("link", { name: "Search" })).toHaveAttribute(
-      "href",
-      "#/search",
-    );
     expect(
-      within(bottom).getByRole("link", { name: "Character" }),
+      within(bottom).getByRole("link", { name: "Search" }),
     ).toHaveAttribute("aria-current", "page");
   });
 
-  it.each(HEADER_DESTINATIONS)("renders the %s screen selected by the hash", (label) => {
+  it.each(DESTINATIONS)("renders the %s screen selected by the hash", (label) => {
     window.location.hash = `#${routeFor(label).path}`;
     render(<Shell />);
 
     const nav = screen.getByRole("navigation", { name: "Main" });
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(label);
+    const bottom = screen.getByRole("navigation", { name: "Sections" });
+    if (label === "Search") {
+      expect(screen.getByRole("searchbox")).toBeInTheDocument();
+    } else {
+      expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(label);
+    }
     expect(within(nav).getByRole("link", { name: label })).toHaveAttribute(
       "aria-current",
       "page",
     );
+    expect(within(bottom).getByRole("link", { name: label })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+  });
+});
+
+describe("backend outage banner", () => {
+  it("shows exactly one offline banner and keeps the route mounted", async () => {
+    window.location.hash = "#/character";
+    const fetchImpl = vi.fn(async () =>
+      jsonResponse({ error: "engine unavailable", code: "worker_unavailable" }, 503),
+    );
+    vi.stubGlobal("fetch", fetchImpl);
+    (staticData as unknown as { fetchImpl: unknown }).fetchImpl = fetchImpl;
+
+    render(<Shell />);
+
+    const banner = await screen.findByText(
+      "Backend offline — some descriptions and snapshots may be out of date.",
+    );
+    expect(banner).toHaveAttribute("role", "alert");
+    expect(
+      screen.getAllByText(
+        "Backend offline — some descriptions and snapshots may be out of date.",
+      ),
+    ).toHaveLength(1);
+    expect(
+      screen.getByRole("heading", { name: "Character", level: 1 }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("tablist", { name: "Character sections" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText("Character tools are unavailable while the backend is offline."),
+    ).not.toBeInTheDocument();
   });
 });
 
@@ -136,7 +199,7 @@ describe("character dropdown", () => {
     render(<Shell />);
 
     const chip = screen.getByRole("group", { name: "Current character" });
-    const trigger = within(chip).getByRole("button", { name: /^Character:/ });
+    const trigger = within(chip).getByRole("button", { name: /^Preset:/ });
     expect(trigger).toHaveAttribute("aria-expanded", "false");
 
     fireEvent.click(trigger);
@@ -154,11 +217,11 @@ describe("character dropdown", () => {
   it("selects a preset and keeps Adept in the dropdown", () => {
     render(<Shell />);
 
-    fireEvent.click(screen.getByRole("button", { name: /^Character:/ }));
+    fireEvent.click(screen.getByRole("button", { name: /^Preset:/ }));
     const openPresets = screen.getByRole("group", { name: "Presets" });
     fireEvent.click(within(openPresets).getByRole("button", { name: "Late Game" }));
 
-    fireEvent.click(screen.getByRole("button", { name: /^Character:/ }));
+    fireEvent.click(screen.getByRole("button", { name: /^Preset:/ }));
     const presets = screen.getByRole("group", { name: "Presets" });
     expect(within(presets).getByRole("button", { name: "Late Game" })).toHaveAttribute(
       "aria-pressed",
@@ -179,7 +242,7 @@ describe("character dropdown", () => {
   it("keeps reset actions behind the 3-dot menu", () => {
     render(<Shell />);
 
-    fireEvent.click(screen.getByRole("button", { name: /^Character:/ }));
+    fireEvent.click(screen.getByRole("button", { name: /^Preset:/ }));
     expect(
       screen.queryByRole("button", { name: "Reset to preset" }),
     ).not.toBeInTheDocument();
@@ -224,7 +287,7 @@ describe("header tab order", () => {
     expect(focusable[0]).toHaveAttribute("href", "#main");
     expect(focusable).toContain(screen.getByRole("button", { name: "Options" }));
     expect(focusable).toContain(
-      screen.getByRole("button", { name: /^Character:/ }),
+      screen.getByRole("button", { name: /^Preset:/ }),
     );
     expect(focusable.every((element) => element.tabIndex >= 0)).toBe(true);
 

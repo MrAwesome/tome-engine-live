@@ -157,6 +157,31 @@ describe("CharacterImport vault URL", () => {
     expect(screen.queryByRole("link")).not.toBeInTheDocument();
   });
 
+  it("does not start a vault request while the backend is down", async () => {
+    const loadVault = vi.fn<VaultLoader>();
+    const onImport = vi.fn();
+
+    render(
+      <CharacterImport
+        loadPlayerCharacters={vi.fn<PlayerCharactersLoader>()}
+        loadVault={loadVault}
+        onImport={onImport}
+        backendDown
+      />,
+    );
+
+    const input = screen.getByLabelText(fieldLabel);
+    fireEvent.change(input, { target: { value: vault.url } });
+    fireEvent.click(screen.getByRole("button", { name: "Import" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Backend offline — try again when it is back.",
+    );
+    expect(input).toHaveValue(vault.url);
+    expect(loadVault).not.toHaveBeenCalled();
+    expect(onImport).not.toHaveBeenCalled();
+  });
+
   it("shows no success status when the screen declines the import", async () => {
     const loadVault = vi.fn<VaultLoader>().mockResolvedValue(vaultWithDoll);
     const onImport = vi.fn<
@@ -271,6 +296,71 @@ describe("CharacterImport username listing", () => {
 
     expect(await screen.findByText(third.character_name)).toBeInTheDocument();
     expect(loadPlayers).toHaveBeenLastCalledWith("gleesus", 4);
+  });
+
+  it("keeps the previous listing and username when a refresh fails", async () => {
+    const loadPlayers = vi
+      .fn<PlayerCharactersLoader>()
+      .mockResolvedValueOnce(page([dead]))
+      .mockRejectedValueOnce(new Error("Listing service offline."));
+    const loadVault = vi.fn<VaultLoader>();
+
+    render(
+      <CharacterImport
+        loadPlayerCharacters={loadPlayers}
+        loadVault={loadVault}
+        onImport={vi.fn()}
+      />,
+    );
+
+    const input = screen.getByLabelText(fieldLabel);
+    fireEvent.change(input, { target: { value: "gleesus" } });
+    fireEvent.click(screen.getByRole("button", { name: "Import" }));
+    expect(await screen.findByText(dead.character_name)).toBeInTheDocument();
+
+    fireEvent.change(input, { target: { value: "someone-else" } });
+    fireEvent.click(screen.getByRole("button", { name: "Import" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Listing service offline.",
+    );
+    expect(input).toHaveValue("someone-else");
+    expect(screen.getByText("Characters for gleesus")).toBeInTheDocument();
+    expect(screen.getByText(dead.character_name)).toBeInTheDocument();
+    expect(loadPlayers).toHaveBeenLastCalledWith("someone-else", 10);
+  });
+
+  it("keeps the listing and username when a vault import fails", async () => {
+    const loadPlayers = vi
+      .fn<PlayerCharactersLoader>()
+      .mockResolvedValue(page([dead]));
+    const loadVault = vi
+      .fn<VaultLoader>()
+      .mockRejectedValue(new Error("Vault not found (404)."));
+
+    render(
+      <CharacterImport
+        loadPlayerCharacters={loadPlayers}
+        loadVault={loadVault}
+        onImport={vi.fn()}
+      />,
+    );
+
+    const input = screen.getByLabelText(fieldLabel);
+    fireEvent.change(input, { target: { value: "gleesus" } });
+    fireEvent.click(screen.getByRole("button", { name: "Import" }));
+    expect(await screen.findByText(dead.character_name)).toBeInTheDocument();
+
+    fireEvent.change(input, { target: { value: vault.url } });
+    fireEvent.click(screen.getByRole("button", { name: "Import" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Vault not found (404).",
+    );
+    expect(input).toHaveValue(vault.url);
+    expect(screen.getByText("Characters for gleesus")).toBeInTheDocument();
+    expect(screen.getByText(dead.character_name)).toBeInTheDocument();
+    expect(loadVault).toHaveBeenCalledWith(vault.url);
   });
 
   it("opens a row's vault control in a new tab without loading the character", async () => {

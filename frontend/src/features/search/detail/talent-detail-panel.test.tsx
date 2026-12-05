@@ -411,6 +411,12 @@ describe("TalentDetailPanel controls", () => {
 
     rerender(<TalentDetailPanel talent={flame} commonMasteries={[1]} loading />);
     expect(screen.getByRole("status")).toHaveTextContent("Loading description…");
+    expect(
+      screen.queryByRole("region", { name: "Talent description" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("Conjures a bolt of flame."),
+    ).not.toBeInTheDocument();
 
     rerender(
       <TalentDetailPanel

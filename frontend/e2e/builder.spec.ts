@@ -11,7 +11,7 @@ test("preset browsing works without a character and Adept swaps the bundle", asy
 }) => {
   await page.goto("/#/search");
 
-  await expect(page.getByRole("heading", { name: "Search", level: 1 })).toBeVisible();
+  await expect(page.getByRole("searchbox")).toBeVisible();
   await expect(page.getByRole("region", { name: "Category browser" })).toBeVisible();
   await expect(page.locator(".browse__summary")).toContainText("early");
 

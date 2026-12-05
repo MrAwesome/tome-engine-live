@@ -8,21 +8,15 @@ const presetControl: AdeptControlState = {
   learned: false,
   disabled: false,
   disabledReason: null,
-  helpText: "Shows preset descriptions with Adept's bonus talent levels.",
 };
 
 describe("AdeptToggle", () => {
-  it("uses the plain Adept label and one sentence of help", () => {
+  it("uses the plain Adept label", () => {
     render(<AdeptToggle adept={false} onChange={vi.fn()} />);
 
     const toggle = screen.getByRole("checkbox", { name: "Adept" });
     expect(toggle).not.toBeChecked();
-    expect(toggle).toHaveAccessibleDescription(
-      /preset descriptions with Adept's bonus talent levels/i,
-    );
-    expect(
-      screen.getByText(/preset descriptions with Adept's bonus talent levels/i),
-    ).toBeInTheDocument();
+    expect(toggle).not.toHaveAccessibleDescription();
     expect(
       screen.queryByText(/cached preset bundle|materialise|non-canonical/i),
     ).not.toBeInTheDocument();
@@ -47,13 +41,11 @@ describe("AdeptToggle", () => {
     expect(onChange).toHaveBeenCalledWith(false);
   });
 
-  it("toggles when the hint text is clicked", () => {
+  it("toggles when the label is clicked", () => {
     const onChange = vi.fn();
 
     render(<AdeptToggle adept={false} onChange={onChange} />);
-    fireEvent.click(
-      screen.getByText(/preset descriptions with Adept's bonus talent levels/i),
-    );
+    fireEvent.click(screen.getByText("Adept"));
 
     expect(onChange).toHaveBeenCalledTimes(1);
     expect(onChange).toHaveBeenCalledWith(true);
@@ -69,17 +61,16 @@ describe("AdeptToggle", () => {
           learned: false,
           disabled: true,
           disabledReason: "Not enough prodigy points.",
-          helpText: "Learn Adept to add its bonus talent levels to this character.",
         }}
       />,
     );
 
     const toggle = screen.getByRole("checkbox", { name: "Adept" });
     expect(toggle).toBeDisabled();
+    expect(toggle).toHaveAccessibleDescription("Not enough prodigy points.");
     expect(screen.getByRole("status")).toHaveTextContent(
       "Not enough prodigy points.",
     );
-    expect(screen.getByText(/Learn Adept to add/i)).toBeInTheDocument();
   });
 
   it("reflects a learned character and allows unlearning", () => {
@@ -92,7 +83,6 @@ describe("AdeptToggle", () => {
           ...presetControl,
           hasCharacter: true,
           learned: true,
-          helpText: "Adept is learned for this character.",
         }}
       />,
     );

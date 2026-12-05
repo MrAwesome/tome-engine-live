@@ -45,11 +45,6 @@ class ImageServerTest(unittest.TestCase):
         self.frontend_patch = mock.patch.object(server, "FRONTEND_DIR", self.web_dir)
         self.frontend_patch.start()
         self.addCleanup(self.frontend_patch.stop)
-        self.legacy_patch = mock.patch.object(
-            server, "FRONTEND_LEGACY_DIR", tmp_path / "missing-legacy"
-        )
-        self.legacy_patch.start()
-        self.addCleanup(self.legacy_patch.stop)
 
         self.server = server.ApiServer(("127.0.0.1", 0), server.ApiHandler)
         self.server.worker = StubWorker()

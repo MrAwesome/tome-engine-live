@@ -102,33 +102,12 @@ with `npm run sync:talent-icons` and both sets with `npm run sync:images`;
 start. See [`docs/deployment.md`](docs/deployment.md) for Pages/backend
 topologies and the `VITE_API_BASE`/`VITE_IMAGE_BASE`/base-path settings.
 
-`server.py` serves `frontend/dist` when present and keeps
-`frontend-legacy/` as the fallback. Build the builder once before relying on
-`http://localhost:8000/`; the legacy files remain intentionally until the
-builder reaches parity on every old workflow.
-
-The bullets below describe the legacy UI in `frontend-legacy/`:
-
-- Search autocompletes both talent categories and individual talents.
-- Selecting a category renders every talent in it; selecting a talent opens its
-  whole category and highlights the chosen one.
-- Paste a te4.org vault link, or enter a te4.org username to pick from that
-  user's recent characters. The vault parser supplies the character context.
-- Physical, spell, and mind power are visible by default. The advanced panel
-  exposes every accepted `player` and `derived` field.
-- Category mastery and per-talent points/effective levels are editable. Vault
-  talent levels are applied automatically when the vault sheet exposes them.
-- By default the category view shows descriptions for talent levels 1–5 at
-  once, with each point level colour-coded. Toggle **1–5 points** off to edit a
-  single points/effective level instead.
-- The **Adept** checkbox beside the category mastery selector applies the
-  prodigy's `+1.5` talent levels. It is off by default.
+`server.py` serves `frontend/dist` when present. Build the builder once before
+relying on `http://localhost:8000/`.
 
 The username flow works through the main service: `GET /players/...` is proxied
 to the te4.org listing, so no second process is needed. The separate
-player-character service on port `8001` still exists for standalone use; set
-its URL under **Connection** only if you want the UI to call it directly. The
-override is stored in `localStorage`.
+player-character service on port `8001` still exists for standalone use.
 
 Anyone embedding the API elsewhere can override the static directory with
 `FRONTEND_DIR=/path/to/site ./start.sh`.
@@ -139,7 +118,7 @@ Full character request schema: [`API.md`](API.md).
 
 | Method | Path | Description |
 | --- | --- | --- |
-| `GET` | `/` | `frontend/dist` when built, else `frontend-legacy/`, else endpoint index |
+| `GET` | `/` | `frontend/dist` when built, else endpoint index |
 | `GET` | `/health` | Worker status, talent count, cache stats, uptime |
 | `GET` | `/talents` | Talent index; accepts `q`, `type`, `limit`, `offset` |
 | `GET` | `/talents/{id}` | Full rendered description; accepts `mastery` |
@@ -248,8 +227,6 @@ defaults to `1.3`; valid values are `0.8`, `1.0`, `1.1`, `1.2`, `1.3`, and
 - `frontend/` — React + Vite + TypeScript builder; `frontend/dist` is served by
   the API at `/`. Search, Character, Sheet, Talents, and Prodigies share one
   app state provider (`frontend/src/app/builder-state.tsx`).
-- `frontend-legacy/` — previous build-free UI, kept as the served fallback and
-  as a working reference implementation.
 - `backend/server.py` — stdlib Python HTTP server, CORS, request validation.
 - `backend/vault.py` — te4.org character vault fetcher/parser for `/vault`.
 - `backend/player_characters.py` — te4.org player listing fetcher/parser.

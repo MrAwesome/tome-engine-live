@@ -26,7 +26,12 @@ import {
   type ReactNode,
 } from "react";
 
-import { adeptContextKey, presetBundles } from "../data/presets";
+import {
+  adeptContextKey,
+  PRESET_SEEDS,
+  presetBundles,
+  presetSeedStats,
+} from "../data/presets";
 import type {
   PresetCategoryLoadResult,
   PresetIndexLoadResult,
@@ -48,9 +53,6 @@ import {
 } from "../features/prodigies";
 import {
   AdeptControlProvider,
-  ADEPT_LEARN_HELP,
-  ADEPT_LEARNED_HELP,
-  ADEPT_PRESET_HELP,
   type AdeptControlState,
 } from "../features/search/filters/adept-toggle";
 import {
@@ -80,6 +82,8 @@ import { useReplaceCharacterPrompt } from "./screens/replace-character";
 export interface AsyncState {
   loading: boolean;
   error: string | null;
+  /** The last good value is still shown, but a refresh failed. */
+  stale?: boolean;
 }
 
 /** `unknown` until the first `/health` probe resolves. */
@@ -313,10 +317,12 @@ export function BuilderProvider({
       const status = await runProbe();
       if (cancelled) return;
       if (status !== "up") {
-        setCatalog(null);
+        // Keep any catalog a previous boot already loaded. The initial boot has
+        // nothing to preserve, but a re-probe must not blank a working app.
         setCatalogState({
           loading: false,
           error: "Static data and the backend are unavailable.",
+          stale: true,
         });
         return;
       }
@@ -328,10 +334,10 @@ export function BuilderProvider({
         setCatalogState({ loading: false, error: null });
       } catch (error: unknown) {
         if (cancelled) return;
-        setCatalog(null);
         setCatalogState({
           loading: false,
           error: normalizeApiError(error).error,
+          stale: true,
         });
         reportBackendFailure();
       }
@@ -356,15 +362,16 @@ export function BuilderProvider({
 
     if (!isStatic && backendStatus !== "up") {
       // Early/Mid need the backend. Do not fetch while it is down or still
-      // being probed; keep the current preset selection untouched.
-      setPresetIndex(null);
-      setPresetState({
-        loading: false,
+      // being probed; keep the current preset selection and any index that
+      // already loaded, marking it stale instead of blanking the screen.
+      setPresetState((current) => ({
+        loading: backendStatus === "unknown",
         error:
           backendStatus === "down"
             ? "Early Game and Mid Game presets need the backend. Switch to Late Game."
             : null,
-      });
+        stale: backendStatus === "down" ? true : current.stale,
+      }));
       return () => {
         cancelled = true;
       };
@@ -380,17 +387,20 @@ export function BuilderProvider({
           setPresetIndex(result.data);
           setPresetState({ loading: false, error: null });
         } else {
-          setPresetIndex(null);
-          setPresetState({ loading: false, error: result.error.error });
+          setPresetState({
+            loading: false,
+            error: result.error.error,
+            stale: true,
+          });
           if (result.status === "backend-down") reportBackendFailure();
         }
       })
       .catch((error: unknown) => {
         if (cancelled) return;
-        setPresetIndex(null);
         setPresetState({
           loading: false,
           error: normalizeApiError(error).error,
+          stale: true,
         });
       });
     return () => {
@@ -459,11 +469,6 @@ export function BuilderProvider({
       learned: doc ? adeptKnown : presetAdept,
       disabled: adeptDisabledReason !== null,
       disabledReason: adeptDisabledReason,
-      helpText: !doc
-        ? ADEPT_PRESET_HELP
-        : adeptKnown
-          ? ADEPT_LEARNED_HELP
-          : ADEPT_LEARN_HELP,
     }),
     [doc, adeptKnown, presetAdept, adeptDisabledReason],
   );
@@ -552,9 +557,12 @@ export function BuilderProvider({
 
   const startPreset = useCallback((): CharacterDoc | null => {
     if (doc) return null;
+    const seed = PRESET_SEEDS[preset];
     return characterStore.materialisePreset({
       preset,
       adept: presetAdept,
+      level: seed.level,
+      base: { stats: presetSeedStats(preset) },
     });
   }, [doc, characterStore, preset, presetAdept]);
 
@@ -570,7 +578,9 @@ export function BuilderProvider({
 
     if (backendStatus !== "up") {
       setSnapshotState({ loading: false, error: null });
-      setSnapshotStale(false);
+      // Keep the last snapshot for the loaded document, but do not present it
+      // as current while the engine cannot confirm it.
+      setSnapshotStale(true);
       return undefined;
     }
 
