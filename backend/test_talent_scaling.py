@@ -4814,5 +4814,148 @@ class ExpressionTests(unittest.TestCase):
         self.assertFalse(expr._call_explains(series, context_ids, not_matching))
 
 
+class SourceFaithfulFormulaTests(unittest.TestCase):
+    """Known getter source wins over a fit that only matches the grid.
+
+    Expected fragments and values are transcribed from the engine source and
+    hardcoded here; they are not derived from the implementation under test.
+    """
+
+    GRID = (1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0)
+    FORMS = {
+        "T_BECKON:1": {
+            "fragment": "min(55, floor(20 * √(Talent Level) + 5))",
+            "source": "cursed/endless-hunt.lua:184",
+            # 20 * √(TL) + 5 stays below the 55 cap on this grid.
+            "grid": (25, 29, 33, 36, 39, 42, 45, 47, 49),
+            "beyond": {7.0: 55.0, 20.0: 55.0},
+        },
+        "T_DOOMED_FOR_ETERNITY:0": {
+            "fragment": "min(4, max(1, floor(0.55 * Talent Level)))",
+            "source": "undeads/lich.lua:324",
+            # floor(TL / 2) fits this grid; 0.55 * TL is the source.
+            "grid": (1, 1, 1, 1, 1, 1, 2, 2, 2),
+            "beyond": {8.0: 4.0, 10.0: 4.0, 20.0: 4.0},
+        },
+        "T_DREAMFORGE:0": {
+            "fragment": "min(5, ceil(Talent Level / 3 + 1))",
+            "source": "psionic/dream-forge.lua:226",
+            "grid": (2, 2, 2, 2, 2, 3, 3, 3, 3),
+            "beyond": {13.0: 5.0, 15.0: 5.0},
+        },
+        "T_GESTURE_OF_POWER:0": {
+            "fragment": "floor(min(20, 2 * Talent Level))",
+            "source": "cursed/gestures.lua:240",
+            "grid": (2, 3, 4, 5, 6, 7, 8, 9, 10),
+            "beyond": {11.0: 20.0, 12.0: 20.0},
+        },
+        "T_GESTURE_OF_POWER:1": {
+            "fragment": "floor(min(14, 1.2 * Talent Level))",
+            "source": "cursed/gestures.lua:245",
+            "grid": (1, 1, 2, 3, 3, 4, 4, 5, 6),
+            "beyond": {11.0: 13.0, 12.0: 14.0},
+        },
+        "T_PANIC:1": {
+            "fragment": "3 + floor(2.2 * √(Talent Level))",
+            "source": "cursed/fears.lua:269",
+            "grid": (5, 5, 6, 6, 6, 7, 7, 7, 7),
+            "beyond": {6.0: 8.0, 7.0: 8.0, 20.0: 12.0},
+        },
+        "T_WORM_WALK:0": {
+            "fragment": "max(0, 7 - floor(Talent Level))",
+            "source": "corruptions/rot.lua:236",
+            # ceil(7 - TL) fits this grid; the source floors TL instead.
+            "grid": (6, 6, 5, 5, 4, 4, 3, 3, 2),
+            "beyond": {8.0: 0.0, 10.0: 0.0},
+        },
+    }
+
+    def _resolve(self, slot_id, values, allow_no_call=True):
+        contexts = {
+            f"c{index}": {
+                "context_id": f"c{index}",
+                "effective_level": level,
+                "raw_level": 1.0,
+                "mastery": 1.0,
+                "player": {},
+            }
+            for index, level in enumerate(self.GRID)
+        }
+        slot = {
+            "slot_id": slot_id,
+            "kind": "numeric",
+            "status": "sampled",
+            "reason_code": "no_transform_fit",
+            "arg_values": {
+                context_id: float(value)
+                for context_id, value in zip(contexts, values)
+            },
+        }
+        row = {
+            "talent_id": slot_id.split(":", 1)[0],
+            "contexts": list(contexts),
+            "calls": {context_id: [] for context_id in contexts},
+            "slots": [slot],
+        }
+        return expr.resolve(
+            slot,
+            row,
+            contexts,
+            allow_no_call=allow_no_call,
+            source_root=Path("/nonexistent"),
+        )
+
+    @staticmethod
+    def _eval_fragment(fragment, level):
+        text = fragment.replace("√", "sqrt")
+        text = re.sub(
+            r"(?<![A-Za-z])Talent Level(?![A-Za-z])", repr(float(level)), text
+        )
+        return eval(
+            text,
+            {"__builtins__": {}},
+            {"floor": math.floor, "ceil": math.ceil, "min": min, "max": max, "sqrt": math.sqrt},
+        )
+
+    def test_source_fragments_are_emitted_verbatim(self):
+        for slot_id, form in self.FORMS.items():
+            with self.subTest(slot_id=slot_id):
+                resolution = self._resolve(slot_id, form["grid"])
+                self.assertTrue(resolution.verified, resolution.detail)
+                self.assertEqual(resolution.expression, form["fragment"])
+                self.assertEqual(resolution.checked, len(self.GRID))
+                self.assertEqual(resolution.atoms, ["talent_level"])
+
+    def test_source_fragments_keep_the_cap_beyond_the_grid(self):
+        for slot_id, form in self.FORMS.items():
+            with self.subTest(slot_id=slot_id):
+                resolution = self._resolve(slot_id, form["grid"])
+                self.assertTrue(resolution.verified, resolution.detail)
+                for level, expected in form["beyond"].items():
+                    self.assertEqual(
+                        self._eval_fragment(resolution.expression, level),
+                        expected,
+                        f"{slot_id} at talent level {level}",
+                    )
+
+    def test_known_source_mismatch_stays_sampled(self):
+        form = self.FORMS["T_DOOMED_FOR_ETERNITY:0"]
+        resolution = self._resolve(
+            "T_DOOMED_FOR_ETERNITY:0", (2, 2, 2, 2, 2, 2, 2, 2, 2)
+        )
+        self.assertFalse(resolution.verified)
+        self.assertIsNone(resolution.expression)
+        self.assertEqual(resolution.reason, expr.REASON_UNVERIFIED)
+        self.assertIn(form["source"], resolution.detail)
+        self.assertEqual(resolution.candidate, form["fragment"])
+
+    def test_source_form_respects_the_context_only_gate(self):
+        form = self.FORMS["T_BECKON:1"]
+        resolution = self._resolve("T_BECKON:1", form["grid"], allow_no_call=False)
+        self.assertFalse(resolution.verified)
+        self.assertIsNone(resolution.expression)
+        self.assertEqual(resolution.reason, expr.REASON_NO_CALL)
+
+
 if __name__ == "__main__":
     unittest.main()

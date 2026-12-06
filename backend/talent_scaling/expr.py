@@ -884,6 +884,178 @@ def _math_affine(coefficient: Fraction, base: Node, offset: Fraction) -> Node:
     return ("add", [scaled, constant])
 
 
+_TALENT_LEVEL: Node = ("atom", "talent_level", "Talent Level")
+
+# Slots whose full getter expression has been read from the engine source and
+# can be written literally.  The bounded fit below deliberately prefers the
+# *simplest* shape that reproduces the discovery grid, which is not good enough
+# here: ``floor(20 * √(Talent Level) + 5)`` equals the capped source only while
+# the cap is unreached, and ``floor(Talent Level / 2)`` equals
+# ``floor(0.55 * Talent Level)`` only on whole/half levels.  The wiki formula is
+# read at any talent level, so a known source keeps its cap and constant even
+# when the grid cannot show that they matter.  These nodes are still verified
+# against every recorded context before emission; a mismatch fails closed.
+SOURCE_FAITHFUL_FORMS: dict[str, tuple[str, Node]] = {
+    "T_BECKON:1": (
+        "cursed/endless-hunt.lua:184",
+        (
+            "min",
+            [
+                ("num", Fraction(55)),
+                ("floor", _math_affine(Fraction(20), ("sqrt", _TALENT_LEVEL), Fraction(5))),
+            ],
+        ),
+    ),
+    "T_DOOMED_FOR_ETERNITY:0": (
+        "undeads/lich.lua:324",
+        (
+            "min",
+            [
+                ("num", Fraction(4)),
+                (
+                    "max",
+                    [
+                        ("num", Fraction(1)),
+                        ("floor", _math_scaled(Fraction(11, 20), _TALENT_LEVEL)),
+                    ],
+                ),
+            ],
+        ),
+    ),
+    "T_DREAMFORGE:0": (
+        "psionic/dream-forge.lua:226",
+        (
+            "min",
+            [
+                ("num", Fraction(5)),
+                ("ceil", _math_affine(Fraction(1, 3), _TALENT_LEVEL, Fraction(1))),
+            ],
+        ),
+    ),
+    "T_GESTURE_OF_POWER:0": (
+        "cursed/gestures.lua:240",
+        ("floor", ("min", [("num", Fraction(20)), _math_scaled(Fraction(2), _TALENT_LEVEL)])),
+    ),
+    "T_GESTURE_OF_POWER:1": (
+        "cursed/gestures.lua:245",
+        (
+            "floor",
+            ("min", [("num", Fraction(14)), _math_scaled(Fraction(6, 5), _TALENT_LEVEL)]),
+        ),
+    ),
+    "T_PANIC:1": (
+        "cursed/fears.lua:269",
+        (
+            "add",
+            [
+                ("num", Fraction(3)),
+                ("floor", _math_scaled(Fraction(11, 5), ("sqrt", _TALENT_LEVEL))),
+            ],
+        ),
+    ),
+    "T_WORM_WALK:0": (
+        "corruptions/rot.lua:236",
+        (
+            "max",
+            [
+                ("num", Fraction(0)),
+                ("add", [("num", Fraction(7)), ("neg", ("floor", _TALENT_LEVEL))]),
+            ],
+        ),
+    ),
+}
+
+
+def _math_atoms(node: Node) -> list[str]:
+    """Return the sorted context atoms a math node reads."""
+    kind = node[0]
+    if kind == "atom":
+        return [node[1]]
+    if kind in ("num", "call"):
+        return []
+    if kind in ("neg", "floor", "ceil", "sqrt"):
+        return _math_atoms(node[1])
+    if kind == "div":
+        return sorted(set(_math_atoms(node[1])) | set(_math_atoms(node[2])))
+    if kind in ("add", "mul", "min", "max"):
+        found: set[str] = set()
+        for child in node[1]:
+            found.update(_math_atoms(child))
+        return sorted(found)
+    raise Unrepresentable(f"unknown math node {kind}")
+
+
+def _source_faithful_resolution(
+    slot: Mapping[str, Any],
+    contexts: Mapping[str, Mapping[str, Any]],
+    context_ids: Sequence[str],
+    targets: Mapping[str, float],
+) -> Resolution | None:
+    """Verify and return a known source formula, or ``None`` when none applies.
+
+    A known formula that does not reproduce every recorded value still wins the
+    slot: the caller receives an unverified resolution with the source location
+    in the detail, so the simplified fit is never emitted instead.
+    """
+    entry = SOURCE_FAITHFUL_FORMS.get(str(slot.get("slot_id") or ""))
+    if entry is None:
+        return None
+    source, node = entry
+    atoms = _math_atoms(node)
+    try:
+        text = _render(node, lambda _fn, _args: "")
+    except Unrepresentable as exc:
+        return Resolution(
+            False,
+            REASON_UNVERIFIED,
+            detail=f"source formula {source} cannot be written: {exc}",
+            checked=0,
+        )
+    for context_id in context_ids:
+        atoms_by_id = _context_atoms(contexts[context_id])
+        missing = [atom_id for atom_id in atoms if atom_id not in atoms_by_id]
+        if missing:
+            return Resolution(
+                False,
+                REASON_UNVERIFIED,
+                detail=(
+                    f"source formula {source} needs {', '.join(missing)} "
+                    f"in context {context_id}"
+                ),
+                candidate=text,
+            )
+        values = {atom_id: atoms_by_id[atom_id][1] for atom_id in atoms}
+        try:
+            actual = _math_value(node, values)
+        except Unrepresentable as exc:
+            return Resolution(
+                False,
+                REASON_UNVERIFIED,
+                detail=f"source formula {source} cannot be evaluated: {exc}",
+                candidate=text,
+            )
+        if actual != targets[context_id]:
+            return Resolution(
+                False,
+                REASON_UNVERIFIED,
+                detail=(
+                    f"source formula {source} gives {actual:g} in context "
+                    f"{context_id}, recorded {targets[context_id]:g}"
+                ),
+                candidate=text,
+                checked=len(context_ids),
+            )
+    return Resolution(
+        True,
+        None,
+        expression=text,
+        depth=_node_depth(node),
+        checked=len(context_ids),
+        atoms=atoms,
+        candidate=text,
+    )
+
+
 def _math_constant(value: float | None) -> Fraction | None:
     """Return an exact small rational spelling for a clamp bound."""
     if value is None or not math.isfinite(value):
@@ -1402,6 +1574,16 @@ def resolve(
                 checked=len(context_ids),
             )
         targets[context_id] = value
+
+    # A known source expression outranks the fit: the fit may find a simpler
+    # formula that only coincides on the recorded grid.  This path is still
+    # call-free and full-grid, so it keeps the same gate as context-only math.
+    if allow_no_call and not _has_attributed_call(slot):
+        source_resolution = _source_faithful_resolution(
+            slot, contexts, context_ids, targets
+        )
+        if source_resolution is not None:
+            return source_resolution
 
     series = call_series(row, context_ids, accept_call)
     attributed = _has_attributed_call(slot)
