@@ -11,7 +11,9 @@ description that is not a constant.  A slot is:
 - ``sampled`` — the displayed value did not correlate with a recorded call.
 
 ``assumed_static`` slots are excluded from the denominator: they are constant
-text such as "5 turns" and need no template.
+text such as "5 turns" and need no template.  ``conditional`` slots are also
+excluded: their numeric span only appears outside the canonical baseline
+description, so the page has no clause to annotate.
 
 The page-match column is a sanity check, not a score: the cached wiki page may
 predate the 1.7.6 source.  It compares the template name and parameters,
@@ -102,6 +104,8 @@ def _slot_bucket(slot: Mapping[str, Any]) -> str:
     if status == "no_annotation":
         if slot.get("reason") == "assumed_static":
             return "static"
+        if slot.get("reason") == "conditional_fragment":
+            return "conditional"
         return "sampled"
     return "sampled"
 
@@ -176,12 +180,13 @@ def build_report(
             "needs_manual": talent_totals["needs_manual"],
             "unsupported": talent_totals["unsupported"],
             "sampled": talent_totals["sampled"],
+            "conditional": talent_totals["conditional"],
             "page_ok": page_ok,
             "page_match": page_match,
             "complete": clean,
         }
         rows.append(row)
-        for bucket in ("slots", "static", "scaling", "ok", "needs_manual", "unsupported", "sampled"):
+        for bucket in ("slots", "static", "scaling", "ok", "needs_manual", "unsupported", "sampled", "conditional"):
             totals[bucket] += row[bucket]
         by_family[family].update(talent_totals)
         by_version[version].update(talent_totals)
@@ -207,6 +212,7 @@ def build_report(
             "unsupported": counter["unsupported"],
             "sampled": counter["sampled"],
             "static": counter["static"],
+            "conditional": counter["conditional"],
             "percent": round(100.0 * counter["ok"] / scaling, 1) if scaling else 0.0,
         }
 
@@ -221,6 +227,7 @@ def build_report(
             "needs_manual": totals["needs_manual"],
             "unsupported": totals["unsupported"],
             "sampled": totals["sampled"],
+            "conditional": totals["conditional"],
             "percent": round(100.0 * totals["ok"] / totals["scaling"], 1)
             if totals["scaling"]
             else 0.0,
@@ -244,7 +251,8 @@ def render_markdown(report: Mapping[str, Any], manifest: Mapping[str, Any]) -> s
         "# Scaling sample scorecard",
         "",
         f"Sample: {manifest.get('version')} · {totals['talents']} talents · "
-        f"{totals['scaling']} scaling slots ({totals['static']} static excluded)",
+        f"{totals['scaling']} scaling slots ({totals['static']} static, "
+        f"{totals['conditional']} conditional excluded)",
         "",
         "## Totals",
         "",
@@ -255,32 +263,33 @@ def render_markdown(report: Mapping[str, Any], manifest: Mapping[str, Any]) -> s
         f"| Needs manual field | {totals['needs_manual']} |",
         f"| Unsupported | {totals['unsupported']} |",
         f"| Sampled / unidentified | {totals['sampled']} |",
+        f"| Conditional fragments | {totals['conditional']} |",
         f"| Page-exact complete fragments | {totals['page_match']} / {totals['page_ok']} "
         f"({totals['page_percent']}%) |",
         "",
         "## By family",
         "",
-        "| Family | Scaling | Complete | Manual | Unsupported | Sampled | % |",
-        "| --- | ---: | ---: | ---: | ---: | ---: | ---: |",
+        "| Family | Scaling | Complete | Manual | Unsupported | Sampled | Conditional | % |",
+        "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
     for row in report["by_family"]:
         lines.append(
             f"| {row['name']} | {row['scaling']} | {row['ok']} | {row['needs_manual']} | "
-            f"{row['unsupported']} | {row['sampled']} | {row['percent']}% |"
+            f"{row['unsupported']} | {row['sampled']} | {row['conditional']} | {row['percent']}% |"
         )
     lines.extend(
         [
             "",
             "## By page version",
             "",
-            "| Version | Scaling | Complete | Manual | Unsupported | Sampled | % |",
-            "| --- | ---: | ---: | ---: | ---: | ---: | ---: |",
+            "| Version | Scaling | Complete | Manual | Unsupported | Sampled | Conditional | % |",
+            "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
         ]
     )
     for row in report["by_version"]:
         lines.append(
             f"| {row['name']} | {row['scaling']} | {row['ok']} | {row['needs_manual']} | "
-            f"{row['unsupported']} | {row['sampled']} | {row['percent']}% |"
+            f"{row['unsupported']} | {row['sampled']} | {row['conditional']} | {row['percent']}% |"
         )
     lines.extend(
         [

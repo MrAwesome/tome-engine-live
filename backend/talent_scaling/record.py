@@ -1840,6 +1840,25 @@ def classify_slots(talent_id: str, contexts: Sequence[Mapping[str, Any]]) -> lis
                 "depends_on_evidence": depends_on_evidence,
             }
         )
+        if (
+            numeric
+            and format_ordinal == 0
+            and slot.get("status") == "sampled"
+            and slot.get("reason_code") == "context_variant"
+        ):
+            # ``format_ordinal == 0`` means the canonical baseline description
+            # never formats this span.  That happens when a nested ``tformat``
+            # call only runs under an extra condition, e.g. Stealth's optional
+            # " (range %d in an unlit grid)" (cunning/stealth.lua:144) emitted
+            # from the nested format caller in ActorTalents.lua:85.  It is a
+            # conditional fragment, not a scaling gap: the baseline page has no
+            # such clause to annotate.  Keep ``status`` as sampled internally;
+            # wiki.render_slot maps any non-correlated slot to exported
+            # ``no_annotation`` and passes the reason through.
+            slot["reason_code"] = "conditional_fragment"
+            slot["reason_detail"] = (
+                "numeric span only appears outside the baseline description"
+            )
         if display["mismatches"]:
             slot["status"] = "sampled"
             slot["reason_code"] = "token_mismatch"

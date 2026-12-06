@@ -381,7 +381,7 @@ class SlotCorrelationTests(unittest.TestCase):
         self.assertEqual(slots[0]["call"], {"fn": "combatTalentScale", "ordinal": 1, "kind": "primitive"})
         self.assertEqual(slots[0]["transform"], ["floor"])
 
-    def test_shifted_format_ordinal_keeps_slot_identity(self):
+    def test_shifted_format_ordinal_marks_baseline_absent_slot_conditional(self):
         # A targeted ref context can render another talent's info first, moving
         # this talent's format event to the next ordinal.  Slots are identified
         # by their template and argument, so the shifted context still joins the
@@ -423,7 +423,42 @@ class SlotCorrelationTests(unittest.TestCase):
         self.assertEqual(sorted(power[0]["arg_values"]), ["a", "b"])
         range_slot = [slot for slot in slots if slot["format"] == "range %d"][0]
         self.assertEqual(range_slot["status"], "sampled")
-        self.assertEqual(range_slot["reason_code"], "context_variant")
+        self.assertEqual(range_slot["reason_code"], "conditional_fragment")
+
+    def test_baseline_present_slot_missing_from_context_stays_context_variant(self):
+        # The opposite case: the canonical baseline formats the span but a
+        # targeted context does not.  It is a real sampled scaling gap, not a
+        # baseline-absent conditional fragment.
+        def event(ordinal, fmt, args, tokens):
+            return {
+                "ordinal": ordinal,
+                "format": fmt,
+                "argc": len(args),
+                "args": list(args),
+                "spans": [_span(token) for token in tokens],
+                "caller": {"source": "@talent.lua", "line": 1},
+            }
+
+        def context(context_id, events, calls):
+            return {
+                "context_id": context_id,
+                "record": {
+                    "ok": True,
+                    "talent": {"description": context_id},
+                    "events": {"calls": calls, "formats": events, "observations": []},
+                },
+                "plain": {"ok": True, "talent": {"description": context_id}},
+            }
+
+        contexts = [
+            context("a", [event(1, "power %d", [5.0], ["5"])], [_call("combatTalentScale", 1, 5.0)]),
+            context("b", [event(1, "other %d", [8.0], ["8"])], [_call("combatTalentScale", 1, 8.0)]),
+        ]
+        slots = record.classify_slots("T_X", contexts)
+        power = [slot for slot in slots if slot["format"] == "power %d"][0]
+        self.assertNotEqual(power["format_ordinal"], 0)
+        self.assertEqual(power["status"], "sampled")
+        self.assertEqual(power["reason_code"], "context_variant")
 
     def test_surplus_argument_span_mismatch_is_not_ambiguous(self):
         # format_record.probe walks surplus numeric arguments when it rebuilds
@@ -3676,6 +3711,54 @@ class ScorecardTests(unittest.TestCase):
         self.assertEqual(report["totals"]["sampled"], 1)
         self.assertEqual(report["totals"]["page_match"], 1)
         self.assertFalse(report["talents"][0]["complete"])
+
+    def test_conditional_fragment_is_excluded_from_scaling(self):
+        self.assertEqual(
+            scorecard._slot_bucket(
+                {"status": "no_annotation", "reason": "conditional_fragment"}
+            ),
+            "conditional",
+        )
+        with tempfile.TemporaryDirectory(prefix="ts-scorecard-") as tmp:
+            root = Path(tmp)
+            export_dir = root / "export"
+            wiki_root = root / "wiki"
+            export_dir.mkdir()
+            wiki_root.mkdir()
+            slots = {
+                "T_X:0": {
+                    "status": "ok",
+                    "fragment": "{{cts|4|15|0.75}}",
+                    "call": {"fn": "combatTalentScale"},
+                },
+                "T_X:1": {"status": "no_annotation", "reason": "conditional_fragment"},
+            }
+            (export_dir / "slots.json").write_text(json.dumps(slots), encoding="utf-8")
+            (export_dir / "talents.json").write_text(
+                json.dumps(
+                    {"T_X": {"talent_id": "T_X", "slots": list(slots)}}
+                ),
+                encoding="utf-8",
+            )
+            manifest = {
+                "talents": [
+                    {
+                        "talent_id": "T_X",
+                        "family": "scale",
+                        "version_bucket": "1.7.6",
+                        "page_version": "1.7.6",
+                        "wiki_dir": None,
+                    }
+                ]
+            }
+            report = scorecard.build_report(export_dir, manifest, wiki_root)
+
+        self.assertEqual(report["totals"]["conditional"], 1)
+        self.assertEqual(report["totals"]["sampled"], 0)
+        self.assertEqual(report["totals"]["scaling"], 1)
+        self.assertEqual(report["totals"]["ok"], 1)
+        self.assertEqual(report["talents"][0]["conditional"], 1)
+        self.assertTrue(report["talents"][0]["complete"])
 
 
 class ExpressionTests(unittest.TestCase):

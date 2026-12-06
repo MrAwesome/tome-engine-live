@@ -217,6 +217,18 @@ hardcoded false. Do not use it as the composite Phase 0 example.
   line, or an external helper such as `getHateMultiplier`, yields no annotation,
   never a baked constant (`backend/talent_scaling/expr.py:_external_helper`
   and `_helper_guard`, `backend/talent_scaling/xexpr.py:resolve`).
+- 2026-12-06: baseline-absent numeric spans from nested `tformat` calls are
+  `conditional_fragment`, not sampled scaling gaps. Stealth's optional
+  `" (range %d in an unlit grid)"` (`data/talents/cunning/stealth.lua:144`,
+  nested caller `engine/interface/ActorTalents.lua:85`) only renders when
+  Soothing Darkness reduces the radius (`cunning/stealth.lua:41-47,187-190`):
+  `rad_dark = max(0, ceil(combatTalentLimit(T_STEALTH, 0, 8.5, 4)) -
+  floor(combatTalentLimit(T_SOOTHING_DARKNESS, 10, 2, 5)))`, value 4 at the
+  ref context. Deliberately not emitted: the baseline wiki page has no such
+  clause. The discriminator is `format_ordinal == 0` in
+  `record.py:classify_slots`; baseline-present slots missing from a targeted
+  context stay `context_variant` and sampled. Scorecard bucket `conditional`
+  is excluded from the scaling denominator.
 
 ### Probe coverage
 
