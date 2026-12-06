@@ -513,9 +513,10 @@ Stable rules for the Wave 6B interaction work, revised by Wave 6C. Copy follows
 - Top-level navigation is Search, Character, Sheet, Talents, Prodigies. Import
   is not a navigation item.
 - Import is the default tab inside Character (`DEFAULT_CHARACTER_TAB = import`).
-  An explicit tab choice may be remembered; the first visit, a cleared
-  preference, and the legacy `#/import` entry point all land on Character →
-  Import.
+  Character always opens on Import; the legacy `#/import` entry point also
+  lands on Character → Import.
+- While only a preset is browsed (no character document), the Sheet, Talents,
+  and Prodigies navigation links are greyed out and point at Character.
 - The legacy `#/import` URL redirects to `#/character` and selects the Import
   tab; it must not 404 or leave a stale top-level route.
 - Every direct hash URL, including talent deep links (`#/talent/<id>`), still
@@ -676,6 +677,9 @@ Rules:
   `/builder-data/...`.
 - Category bundles load lazily; the search index stays client-built from the
   catalog.
+- Selecting a talent opens its whole category in the detail pane, sorted by
+  tier (1→4) with every description expanded; the selected talent is
+  highlighted.
 - Static data is validated by the generator's `--verify` mode, not by
   `backend/tools/validate_fixtures.py` fixture names.
 

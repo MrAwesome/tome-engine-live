@@ -345,9 +345,6 @@ describe("Wave 6A boot", () => {
     render(<Shell />);
 
     expect(
-      screen.getByRole("heading", { name: "Character", level: 1 }),
-    ).toBeInTheDocument();
-    expect(
       screen.getByRole("tablist", { name: "Character sections" }),
     ).toBeInTheDocument();
     expect(
@@ -461,9 +458,6 @@ describe("Wave 6A backend-down policy", () => {
         "Backend offline — some descriptions and snapshots may be out of date.",
       ),
     ).toHaveLength(1);
-    expect(
-      screen.getByRole("heading", { name: "Character", level: 1 }),
-    ).toBeInTheDocument();
     expect(
       screen.getByRole("tablist", { name: "Character sections" }),
     ).toBeInTheDocument();
@@ -692,9 +686,6 @@ describe("Wave 6A engine mismatch", () => {
         "This character tool needs a matching game version.",
       )).length,
     ).toBeGreaterThan(0);
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
-      "Character",
-    );
 
     window.history.replaceState(null, "", "#/search");
     fireEvent(window, new Event("hashchange"));

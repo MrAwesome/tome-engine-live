@@ -115,6 +115,11 @@ async function submitImport(page: Page, url: string): Promise<void> {
   await page.getByRole("button", { name: "Import" }).click();
 }
 
+async function choosePreset(page: Page, label: string): Promise<void> {
+  await page.locator(".character-chip__trigger").click();
+  await page.getByRole("button", { name: label, exact: true }).click();
+}
+
 const chip = (page: Page) => page.locator(".character-chip__trigger");
 
 test.beforeEach(async ({ page }) => {
@@ -127,6 +132,7 @@ test("combined race and class pickers group subraces and subclasses", async ({
   await page.setViewportSize({ width: 1280, height: 900 });
   const calls = trackApiCalls(page);
   await page.goto("/#/character");
+  await choosePreset(page, "Early Game");
   await page.getByRole("tab", { name: "Create" }).click();
 
   const race = page.getByLabel("Race");
@@ -159,7 +165,7 @@ test("header character menu lists the three preset game tiers", async ({ page })
   await page.setViewportSize({ width: 1280, height: 900 });
   const calls = trackApiCalls(page);
   await page.goto("/#/search");
-  await expect(chip(page)).toHaveAttribute("aria-label", "Preset: Early Game");
+  await expect(chip(page)).toHaveAttribute("aria-label", "Preset: Late Game");
 
   await chip(page).click();
 
@@ -170,11 +176,11 @@ test("header character menu lists the three preset game tiers", async ({ page })
     presets.getByRole("button", { name: /^(Early|Mid|Late) Game$/ }),
   ).toHaveText([/Early Game$/, /Mid Game$/, /Late Game$/]);
   await expect(
-    presets.getByRole("button", { name: "Early Game", exact: true }),
+    presets.getByRole("button", { name: "Late Game", exact: true }),
   ).toHaveAttribute("aria-pressed", "true");
 
   // Opening the menu is a pure client action: no extra preset or image fetch.
-  await expectPresetBoot(calls);
+  expect(count(calls, "GET", "/builder/catalog")).toBe(0);
   await expectRequests(calls, "POST", "/builder/snapshot", 0);
   expect(count(calls, "GET", "/images/")).toBe(0);
 });
@@ -184,6 +190,7 @@ test("search Adept toggle swaps the preset bundle to early-adept", async ({ page
   const calls = trackApiCalls(page);
 
   await page.goto("/#/search");
+  await choosePreset(page, "Early Game");
   await expectPresetBoot(calls);
 
   const toggle = page.locator(".search-adept input");
@@ -198,7 +205,7 @@ test("search Adept toggle swaps the preset bundle to early-adept", async ({ page
   expect(count(calls, "POST", "/builder/snapshot")).toBe(0);
 });
 
-test("Character subtab survives a reload", async ({ page }) => {
+test("Character reopens on Import after a reload", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   const calls = trackApiCalls(page);
   await page.goto("/#/character");
@@ -211,16 +218,16 @@ test("Character subtab survives a reload", async ({ page }) => {
 
   await page.reload();
 
-  await expect(page.getByRole("tab", { name: "Saved" })).toHaveAttribute(
+  await expect(page.getByRole("tab", { name: "Import" })).toHaveAttribute(
     "aria-selected",
     "true",
   );
-  await expect(page.getByRole("tabpanel", { name: "Saved" })).toBeVisible();
-  await expect(page.getByRole("tabpanel", { name: "Create" })).toBeHidden();
+  await expect(page.getByRole("tabpanel", { name: "Import" })).toBeVisible();
+  await expect(page.getByRole("tabpanel", { name: "Saved" })).toBeHidden();
 
-  // The reload boots the shell again: static catalog, one Early index per boot.
+  // The reload boots the shell again: static catalog and the static Late index.
   expect(count(calls, "GET", "/builder/catalog")).toBe(0);
-  await expectRequests(calls, "GET", "/builder/presets/early/index.json", 2);
+  await expectRequests(calls, "GET", "/builder/presets/early/index.json", 0);
   await expectRequests(calls, "POST", "/builder/snapshot", 0);
   expect(count(calls, "GET", "/images/")).toBe(0);
 });
@@ -245,7 +252,7 @@ test("vault URL import lands on Create in one step with one vault request", asyn
   );
   await expect(page.locator(".character-screen__panel").filter({ hasText: "Create a character" })).toBeVisible();
 
-  await expectPresetBoot(calls);
+  expect(count(calls, "GET", "/builder/catalog")).toBe(0);
   await expectRequests(calls, "GET", "/vault", 1);
   await expectRequests(calls, "POST", "/builder/snapshot", 1);
   await expectRequests(calls, "GET", "/images/gfx-", 5);
@@ -274,7 +281,7 @@ test("a bad vault URL keeps the typed text and shows the inline error", async ({
   await expect(error).toHaveAttribute("role", "alert");
   await expect(error).toContainText("Vault character not found");
   await expect(page.getByPlaceholder(IMPORT_PLACEHOLDER)).toHaveValue(badUrl);
-  await expect(chip(page)).toHaveAttribute("aria-label", "Preset: Early Game");
+  await expect(chip(page)).toHaveAttribute("aria-label", "Preset: Late Game");
 
   await expectRequests(calls, "GET", "/vault", 1);
   expect(count(calls, "POST", "/builder/snapshot")).toBe(0);
@@ -317,7 +324,7 @@ test("replacing an unsaved character prompts, and Cancel keeps it", async ({ pag
   );
   await expect(page.getByRole("heading", { name: "Debuffy", level: 2 })).toBeVisible();
 
-  await expectPresetBoot(calls);
+  expect(count(calls, "GET", "/builder/catalog")).toBe(0);
   await expectRequests(calls, "GET", "/vault", 2);
   await expectRequests(calls, "POST", "/builder/snapshot", 2);
   await expectRequests(calls, "GET", "/images/gfx-", 10);

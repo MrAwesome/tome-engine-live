@@ -1,6 +1,11 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 import { mockBuilderApi } from "./support";
+
+async function choosePreset(page: Page, label: string): Promise<void> {
+  await page.locator(".character-chip__trigger").click();
+  await page.getByRole("button", { name: label, exact: true }).click();
+}
 
 test.beforeEach(async ({ page }) => {
   await mockBuilderApi(page);
@@ -10,6 +15,7 @@ test("preset browsing works without a character and Adept swaps the bundle", asy
   page,
 }) => {
   await page.goto("/#/search");
+  await choosePreset(page, "Early Game");
 
   await expect(page.getByRole("searchbox")).toBeVisible();
   await expect(page.getByRole("region", { name: "Category browser" })).toBeVisible();
@@ -37,6 +43,7 @@ test("preset browsing works without a character and Adept swaps the bundle", asy
 
 test("the Search Adept toggle swaps the preset bundle", async ({ page }) => {
   await page.goto("/#/search");
+  await choosePreset(page, "Early Game");
 
   await expect(page.locator(".browse__summary")).toContainText("early");
 
@@ -70,18 +77,35 @@ test("clicking a search result renders the preset talent description", async ({
 
   await expect(page.getByRole("heading", { name: "Fireflash" })).toBeVisible();
   await expect(
-    page.getByLabel("Talent description").getByText(/Conjures up a bolt of fire/),
+    page.getByLabel("Fireflash description").getByText(/Conjures up a bolt of fire/),
   ).toBeVisible();
+});
+
+test("clicking another talent in the same category keeps the category detail", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/#/search");
+  const search = page.getByLabel("Find a talent or category");
+  await search.fill("fire");
+
+  await page.getByRole("button", { name: /T_FLAME/ }).first().click();
+  await expect(page.getByLabel("Flame description")).toBeVisible();
+
+  await page.getByRole("button", { name: /T_FIREFLASH/ }).first().click();
+  await expect(page.getByLabel("Fireflash description")).toBeVisible();
+  await expect(page.getByText("Loading description…")).toHaveCount(0);
 });
 
 test("switching preset refreshes the open talent description", async ({ page }) => {
   await page.goto("/#/search");
+  await choosePreset(page, "Early Game");
   await page.getByLabel("Find a talent or category").fill("T_FIREFLASH");
   await page.getByRole("button", { name: /T_FIREFLASH/ }).first().click();
-  await expect(page.getByLabel("Talent description")).toContainText("140.45");
+  await expect(page.getByLabel("Fireflash description")).toContainText("140.45");
   await page.locator(".character-chip__trigger").click();
   await page.getByRole("button", { name: "Late Game", exact: true }).click();
-  await expect(page.getByLabel("Talent description")).toContainText("292.56");
+  await expect(page.getByLabel("Fireflash description")).toContainText("292.56");
 });
 
 test("cached preset categories survive a backend outage", async ({ page }) => {
@@ -100,7 +124,7 @@ test("cached preset categories survive a backend outage", async ({ page }) => {
     page.getByRole("heading", { name: "Flame", exact: true }),
   ).toBeVisible();
   await expect(
-    page.getByLabel("Talent description").getByText(/Conjures up a bolt of fire/),
+    page.getByLabel("Flame description").getByText(/Conjures up a bolt of fire/),
   ).toBeVisible();
 });
 
@@ -128,6 +152,6 @@ test("mobile layout keeps navigation reachable without horizontal overflow", asy
   expect(overflow).toBeLessThanOrEqual(1);
   await page.getByRole("link", { name: "Character" }).click();
   await expect(
-    page.getByRole("heading", { name: "Character", level: 1 }),
+    page.getByRole("tablist", { name: "Character sections" }),
   ).toBeVisible();
 });

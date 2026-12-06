@@ -151,7 +151,7 @@ function backendDownResult(
 
 export function BuilderProvider({
   children,
-  initialPreset = "early",
+  initialPreset = "late",
   initialAdept = false,
 }: BuilderProviderProps) {
   const [preset, setPresetId] = useState<PresetId>(initialPreset);

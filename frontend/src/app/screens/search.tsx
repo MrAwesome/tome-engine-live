@@ -34,7 +34,7 @@ import {
   buildBrowseTree,
   type BrowseBodyMap,
 } from "../../features/search/browse";
-import { TalentDetailPanel, type DetailTalent } from "../../features/search/detail";
+import { TalentCategoryPanel, type DetailTalent } from "../../features/search/detail";
 import {
   engineKeyOf,
   loadPresetRenderContext,
@@ -59,10 +59,10 @@ import type {
 
 const COMPACT_QUERY = "(max-width: 900px)";
 
-/** A rendered description belongs to exactly one talent + context key. */
+/** A rendered category belongs to exactly one category + context key. */
 interface DetailView {
   key: string;
-  talent: DetailTalent | null;
+  talents: DetailTalent[];
   error: string | null;
 }
 
@@ -74,12 +74,12 @@ interface DetailView {
  * rendered description so an old value is never shown as the new context's.
  */
 function detailKeyFor(
-  selected: SearchHit | null,
+  categoryId: string | null,
   presetContext: ReturnType<typeof useBuilderState>["presetContext"],
   docHash: string | null,
 ): string | null {
-  if (!selected) return null;
-  return `${selected.id}::${presetContext}::${docHash ?? "preset"}`;
+  if (!categoryId) return null;
+  return `${categoryId}::${presetContext}::${docHash ?? "preset"}`;
 }
 
 const OFFLINE_DETAIL = "Descriptions unavailable while the backend is offline.";
@@ -112,6 +112,18 @@ function categoryName(catalog: Catalog | null, categoryId: string): string {
   );
 }
 
+/** Category label matches Browse's `browse-category__name` (index first). */
+function browseCategoryName(
+  catalog: Catalog | null,
+  index: ReturnType<typeof useBuilderState>["presetIndex"],
+  categoryId: string,
+): string {
+  return (
+    index?.categories.find((category) => category.id === categoryId)?.name ||
+    categoryName(catalog, categoryId)
+  );
+}
+
 function hitFromCatalog(catalog: Catalog, talentId: string): SearchHit | null {
   const talent = catalog.talents.find((entry) => entry.id === talentId);
   if (!talent) return null;
@@ -129,7 +141,7 @@ function hitFromCatalog(catalog: Catalog, talentId: string): SearchHit | null {
 
 function detailFromPreset(
   catalog: Catalog | null,
-  hit: SearchHit,
+  categoryId: string,
   talent: {
     id: string;
     name: string;
@@ -145,8 +157,8 @@ function detailFromPreset(
   return {
     id: talent.id,
     name: talent.name,
-    categoryId: hit.categoryId,
-    categoryName: categoryName(catalog, hit.categoryId),
+    categoryId,
+    categoryName: categoryName(catalog, categoryId),
     description: talent.description,
     tier: catalog?.talents.find((entry) => entry.id === talent.id)?.tier,
     points: talent.points,
@@ -157,16 +169,18 @@ function detailFromPreset(
   };
 }
 
-async function loadPresetDetail(
+/** Load the whole category, then map its preset bundle to detail talents. */
+async function loadPresetCategoryDetail(
   loadCategory: ReturnType<typeof useBuilderState>["loadPresetCategory"],
   context: ReturnType<typeof useBuilderState>["presetContext"],
   catalog: Catalog | null,
-  hit: SearchHit,
-): Promise<DetailTalent | null> {
-  const result = await loadCategory(context, hit.categoryId);
-  if (result.status !== "ready") return null;
-  const talent = result.data.talents.find((entry) => entry.id === hit.id);
-  return talent ? detailFromPreset(catalog, hit, talent) : null;
+  categoryId: string,
+): Promise<DetailTalent[]> {
+  const result = await loadCategory(context, categoryId);
+  if (result.status !== "ready") return [];
+  return result.data.talents.map((talent) =>
+    detailFromPreset(catalog, categoryId, talent),
+  );
 }
 
 /**
@@ -178,10 +192,9 @@ async function loadPresetPointDetail(
   catalog: Catalog | null,
   context: ReturnType<typeof useBuilderState>["presetContext"],
   index: ReturnType<typeof useBuilderState>["presetIndex"],
-  hit: SearchHit,
-  base: DetailTalent | null,
-): Promise<DetailTalent | null> {
-  if (!base || base.mastery === undefined) return base;
+  talents: readonly DetailTalent[],
+): Promise<DetailTalent[]> {
+  if (talents.length === 0) return [];
 
   const renderContext = index?.context
     ? { context: index.context, adept: index.adept }
@@ -189,68 +202,83 @@ async function loadPresetPointDetail(
         context,
         catalog ? engineKeyOf(catalog.engine) : undefined,
       );
-  const result = await postTalent(hit.id, {
-    player: renderContext.context.player,
-    derived: renderContext.context.derived,
-    mastery: base.mastery,
-    raw_level: 0,
-    show_points: true,
-    adept: renderContext.adept,
-  });
-  return {
-    ...base,
-    description: result.description,
-    rawLevel: 0,
-    warnings: result.warnings,
-  };
+  return Promise.all(
+    talents.map(async (base) => {
+      if (base.mastery === undefined) return base;
+      try {
+        const result = await postTalent(base.id, {
+          player: renderContext.context.player,
+          derived: renderContext.context.derived,
+          mastery: base.mastery,
+          raw_level: 0,
+          show_points: true,
+          adept: renderContext.adept,
+        });
+        return {
+          ...base,
+          description: result.description,
+          rawLevel: 0,
+          warnings: result.warnings,
+        };
+      } catch {
+        // The static/preset description is still useful when the point render
+        // is unavailable (old backend, render failure, etc.).
+        return base;
+      }
+    }),
+  );
 }
 
 async function loadCharacterDetail(
   catalog: Catalog | null,
   doc: CharacterDoc,
   snapshot: Snapshot,
-  hit: SearchHit,
+  talents: readonly DetailTalent[],
   adept: boolean,
-): Promise<DetailTalent | null> {
+): Promise<DetailTalent[]> {
+  const categoryId = talents[0]?.categoryId;
+  if (!categoryId) return [];
+
   const category = catalog?.categories.find(
-    (entry) => entry.id === hit.categoryId,
+    (entry) => entry.id === categoryId,
   );
-  const known = snapshot.known.categories[hit.categoryId];
+  const known = snapshot.known.categories[categoryId];
   const mastery =
-    doc.overrides.mastery[hit.categoryId] ??
+    doc.overrides.mastery[categoryId] ??
     known?.mastery ??
     category?.commonMasteries[0] ??
     1;
-  const raw = snapshot.known.talents[hit.id] ?? 0;
-  const effective = snapshot.effectiveLevels[hit.id] ?? raw * mastery;
-  try {
-    const result = await postTalent(hit.id, {
-      player: snapshot.context.player,
-      derived: snapshot.context.derived,
-      mastery,
-      raw_level: raw,
-      effective_level: effective,
-      show_points: true,
-      adept,
-    });
-    return {
-      id: result.id,
-      name: result.name,
-      categoryId: hit.categoryId,
-      categoryName: hit.categoryName,
-      description: result.description,
-      tier: catalog?.talents.find((entry) => entry.id === hit.id)?.tier,
-      points: catalog?.talents.find((entry) => entry.id === hit.id)?.points,
-      rawLevel: raw,
-      mastery,
-      warnings: result.warnings,
-    };
-  } catch (error) {
-    // A connection failure must reach the screen so it can re-probe `/health`;
-    // render-only failures still fall back to the preset description.
-    if (isBackendFailure(error)) throw error;
-    return null;
-  }
+
+  return Promise.all(
+    talents.map(async (base) => {
+      const raw = snapshot.known.talents[base.id] ?? 0;
+      const effective = snapshot.effectiveLevels[base.id] ?? raw * mastery;
+      try {
+        const result = await postTalent(base.id, {
+          player: snapshot.context.player,
+          derived: snapshot.context.derived,
+          mastery,
+          raw_level: raw,
+          effective_level: effective,
+          show_points: true,
+          adept,
+        });
+        return {
+          ...base,
+          name: result.name,
+          description: result.description,
+          rawLevel: raw,
+          mastery,
+          warnings: result.warnings,
+        };
+      } catch (error) {
+        // A connection failure must reach the screen so it can re-probe
+        // `/health`; render-only failures keep the preset description.
+        if (isBackendFailure(error)) throw error;
+        return { ...base, mastery };
+      }
+    }),
+  );
 }
 
 function filterCatalogForScope(
@@ -405,7 +433,9 @@ export function SearchScreen() {
   const [selected, setSelected] = useState<SearchHit | null>(null);
   const [detailView, setDetailView] = useState<DetailView | null>(null);
   const [detailLoading, setDetailLoading] = useState(false);
-  const detailRequestsRef = useRef(new Map<string, Promise<DetailTalent | null>>());
+  const detailRequestsRef = useRef(
+    new Map<string, Promise<DetailTalent[]>>(),
+  );
   const activeDetailKeyRef = useRef<string | null>(null);
   const [notFound, setNotFound] = useState<NotFoundLink | null>(null);
   const [historyScroll, setHistoryScroll] = useState<SearchScrollSnapshot | null>(
@@ -419,7 +449,12 @@ export function SearchScreen() {
   const deepTalentId = talentIdFromHash(location);
   const deepCategoryPath = categoryPathFromHash(location);
   const deepQuery = location.query.get("q");
-  const detailKey = detailKeyFor(selected, presetContext, character.docHash);
+  const detailCategoryId = selected?.categoryId ?? null;
+  const detailKey = detailKeyFor(
+    detailCategoryId,
+    presetContext,
+    character.docHash,
+  );
 
   useEffect(() => {
     activeDetailKeyRef.current = detailKey;
@@ -537,7 +572,6 @@ export function SearchScreen() {
   const openTalent = (hit: SearchHit) => {
     setNotFound(null);
     setSelected(hit);
-    setDetailView(null);
   };
 
   const browseScroller = () =>
@@ -621,7 +655,8 @@ export function SearchScreen() {
   };
 
   useEffect(() => {
-    if (!selected || !catalog || !detailKey) return undefined;
+    if (!detailCategoryId || !catalog || !detailKey) return undefined;
+    const categoryId = detailCategoryId;
 
     if (backendStatus === "unknown") {
       setDetailLoading(true);
@@ -629,13 +664,13 @@ export function SearchScreen() {
     }
 
     if (backendStatus === "down") {
-      setDetailView({ key: detailKey, talent: null, error: OFFLINE_DETAIL });
+      setDetailView({ key: detailKey, talents: [], error: OFFLINE_DETAIL });
       setDetailLoading(false);
       return undefined;
     }
 
     if (engineMismatch) {
-      setDetailView({ key: detailKey, talent: null, error: MISMATCH_DETAIL });
+      setDetailView({ key: detailKey, talents: [], error: MISMATCH_DETAIL });
       setDetailLoading(false);
       return undefined;
     }
@@ -651,35 +686,32 @@ export function SearchScreen() {
     let pending = detailRequestsRef.current.get(detailKey);
     if (!pending) {
       const created = (async () => {
-        const preset = await loadPresetDetail(
+        const preset = await loadPresetCategoryDetail(
           loadPresetCategory,
           presetContext,
           catalog,
-          selected,
+          categoryId,
         );
         if (character.doc && snapshot) {
           const characterDetail = await loadCharacterDetail(
             catalog,
             character.doc,
             snapshot,
-            selected,
+            preset,
             adept,
           );
-          if (characterDetail) return characterDetail;
+          if (characterDetail.length > 0) return characterDetail;
         }
-        if (!character.doc && backendStatus === "up" && preset) {
+        if (!character.doc && backendStatus === "up" && preset.length > 0) {
           try {
-            return (
-              (await loadPresetPointDetail(
-                catalog,
-                presetContext,
-                presetIndex,
-                selected,
-                preset,
-              )) ?? preset
+            return await loadPresetPointDetail(
+              catalog,
+              presetContext,
+              presetIndex,
+              preset,
             );
           } catch {
-            // The static/preset description is still useful when the point
+            // The static/preset descriptions are still useful when the point
             // render is unavailable (old backend, render failure, etc.).
             return preset;
           }
@@ -703,8 +735,8 @@ export function SearchScreen() {
         if (cancelled || activeDetailKeyRef.current !== detailKey) return;
         setDetailView({
           key: detailKey,
-          talent: resolved,
-          error: resolved || character.doc ? null : "No description available.",
+          talents: resolved,
+          error: resolved.length > 0 ? null : "No description available.",
         });
         setDetailLoading(false);
       },
@@ -712,7 +744,7 @@ export function SearchScreen() {
         if (cancelled || activeDetailKeyRef.current !== detailKey) return;
         setDetailView({
           key: detailKey,
-          talent: null,
+          talents: [],
           error: "Could not load this description.",
         });
         setDetailLoading(false);
@@ -724,7 +756,7 @@ export function SearchScreen() {
       cancelled = true;
     };
   }, [
-    selected,
+    detailCategoryId,
     detailKey,
     presetContext,
     presetIndex,
@@ -866,21 +898,13 @@ export function SearchScreen() {
       );
   }, [fuzzyIndex, query, availability, catalog]);
 
-  const commonMasteries = useMemo(() => {
-    if (!selected || !catalog) return [1];
-    return (
-      catalog.categories.find((category) => category.id === selected.categoryId)
-        ?.commonMasteries ?? [1]
-    );
-  }, [catalog, selected]);
-
   const detailOpen = Boolean(selected);
   const detailVisible = detailOpen || notFound !== null;
   const showDetailPane = detailVisible || Boolean(query.trim());
   const contextIsStatic = staticContexts.includes(presetContext);
   const contextUnavailable = backendStatus === "down" && !contextIsStatic;
   const detailMatches = detailView !== null && detailView.key === detailKey;
-  const panelTalent = detailMatches ? detailView.talent : null;
+  const panelTalents = detailMatches ? detailView.talents : [];
   const panelError = detailMatches ? detailView.error : null;
   const panelLoading =
     detailKey !== null && (detailLoading || !detailMatches);
@@ -1014,11 +1038,16 @@ export function SearchScreen() {
                     ? `Talent “${notFound.id}” was not found.`
                     : `Category “${notFound.path}” was not found.`}
                 </p>
-              ) : (
-                <TalentDetailPanel
-                  talent={panelTalent}
-                  hoverDelayMs={settings.hoverDelayMs}
-                  commonMasteries={commonMasteries}
+              ) : selected ? (
+                <TalentCategoryPanel
+                  categoryId={selected.categoryId}
+                  categoryName={browseCategoryName(
+                    catalog,
+                    visibleIndex ?? presetIndex,
+                    selected.categoryId,
+                  )}
+                  talents={panelTalents}
+                  activeTalentId={selected.id}
                   loading={panelLoading}
                   error={panelError}
                   onNavigateCategory={openCategory}
@@ -1026,6 +1055,10 @@ export function SearchScreen() {
                     pushEntry(talentHref(talentId, query));
                   }}
                 />
+              ) : (
+                <p className="talent-detail__placeholder">
+                  Select a talent to view its category.
+                </p>
               )}
             </div>
           ) : null}

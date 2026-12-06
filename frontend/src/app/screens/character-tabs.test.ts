@@ -3,14 +3,7 @@ import { createElement } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { CharacterDoc } from "../../lib/types";
-import {
-  CHARACTER_TAB_STORAGE_KEY,
-  DEFAULT_CHARACTER_TAB,
-  isCharacterTabId,
-  readRememberedCharacterTab,
-  rememberCharacterTab,
-  type CharacterTabStorage,
-} from "./character-tabs";
+import { CHARACTER_TABS, DEFAULT_CHARACTER_TAB, isCharacterTabId } from "./character-tabs";
 
 const screenMocks = vi.hoisted(() => ({
   state: null as Record<string, unknown> | null,
@@ -73,19 +66,6 @@ vi.mock("../../features/character/saved", () => ({
 
 import { CharacterScreen } from "./character";
 
-function memoryStorage(
-  initial: Record<string, string> = {},
-): CharacterTabStorage & { data: Map<string, string> } {
-  const data = new Map(Object.entries(initial));
-  return {
-    data,
-    getItem: (key) => data.get(key) ?? null,
-    setItem: (key, value) => {
-      data.set(key, value);
-    },
-  };
-}
-
 function makeBuilderState(overrides: Record<string, unknown> = {}) {
   const state = {
     catalog: null,
@@ -130,63 +110,13 @@ function makeDoc(id: string, name: string): CharacterDoc {
 }
 
 describe("character tabs", () => {
-  it("uses the card's storage key", () => {
-    expect(CHARACTER_TAB_STORAGE_KEY).toBe("tome-builder.character-tab");
-  });
-
-  it("defaults to Import without storage or a stored value", () => {
+  it("defaults to Import", () => {
     expect(DEFAULT_CHARACTER_TAB).toBe("import");
-    expect(readRememberedCharacterTab(null)).toBe(DEFAULT_CHARACTER_TAB);
-    expect(readRememberedCharacterTab(memoryStorage())).toBe("import");
-  });
-
-  it("reads every valid tab", () => {
-    expect(
-      readRememberedCharacterTab(
-        memoryStorage({ [CHARACTER_TAB_STORAGE_KEY]: "create" }),
-      ),
-    ).toBe("create");
-    expect(
-      readRememberedCharacterTab(
-        memoryStorage({ [CHARACTER_TAB_STORAGE_KEY]: "import" }),
-      ),
-    ).toBe("import");
-    expect(
-      readRememberedCharacterTab(
-        memoryStorage({ [CHARACTER_TAB_STORAGE_KEY]: "saved" }),
-      ),
-    ).toBe("saved");
-  });
-
-  it("falls back for unknown or malformed values", () => {
-    const storage = memoryStorage({ [CHARACTER_TAB_STORAGE_KEY]: "advanced" });
-    expect(readRememberedCharacterTab(storage)).toBe("import");
-    expect(readRememberedCharacterTab(storage, "saved")).toBe("saved");
-  });
-
-  it("remembers the selected tab", () => {
-    const storage = memoryStorage();
-    rememberCharacterTab("saved", storage);
-    expect(storage.data.get(CHARACTER_TAB_STORAGE_KEY)).toBe("saved");
-    expect(readRememberedCharacterTab(storage)).toBe("saved");
-  });
-
-  it("ignores storage failures", () => {
-    const readFailure: CharacterTabStorage = {
-      getItem: vi.fn(() => {
-        throw new Error("private mode");
-      }),
-      setItem: vi.fn(),
-    };
-    expect(readRememberedCharacterTab(readFailure)).toBe("import");
-
-    const writeFailure: CharacterTabStorage = {
-      getItem: vi.fn(() => null),
-      setItem: vi.fn(() => {
-        throw new Error("quota");
-      }),
-    };
-    expect(() => rememberCharacterTab("import", writeFailure)).not.toThrow();
+    expect(CHARACTER_TABS.map((tab) => tab.id)).toEqual([
+      "create",
+      "import",
+      "saved",
+    ]);
   });
 
   it("guards tab ids", () => {
@@ -234,15 +164,15 @@ describe("CharacterScreen tabs", () => {
     );
   });
 
-  it("keeps an explicit remembered tab on a normal visit", () => {
-    window.localStorage.setItem(CHARACTER_TAB_STORAGE_KEY, "saved");
+  it("ignores a stored tab and always opens Import", () => {
+    window.localStorage.setItem("tome-builder.character-tab", "saved");
     render(createElement(CharacterScreen));
 
-    expect(screen.getByRole("tab", { name: "Saved" })).toHaveAttribute(
+    expect(screen.getByRole("tab", { name: "Import" })).toHaveAttribute(
       "aria-selected",
       "true",
     );
-    expect(screen.getByRole("tab", { name: "Import" })).toHaveAttribute(
+    expect(screen.getByRole("tab", { name: "Saved" })).toHaveAttribute(
       "aria-selected",
       "false",
     );
@@ -424,7 +354,6 @@ describe("CharacterScreen tabs", () => {
   });
 
   it("switches to Create after a successful import", async () => {
-    window.localStorage.setItem(CHARACTER_TAB_STORAGE_KEY, "import");
     render(createElement(CharacterScreen));
 
     expect(
@@ -444,9 +373,6 @@ describe("CharacterScreen tabs", () => {
     expect(
       screen.getByRole("tab", { name: "Create" }),
     ).toHaveAttribute("aria-selected", "true");
-    expect(window.localStorage.getItem(CHARACTER_TAB_STORAGE_KEY)).toBe(
-      "create",
-    );
     expect(screenMocks.showToast).toHaveBeenCalledWith(
       "Vault character imported.",
       { tone: "success" },
@@ -485,9 +411,6 @@ describe("CharacterScreen tabs", () => {
 
     await expect(decision).resolves.toBe(true);
     expect(screenMocks.importDoc).toHaveBeenCalledTimes(1);
-    expect(window.localStorage.getItem(CHARACTER_TAB_STORAGE_KEY)).toBe(
-      "create",
-    );
   });
 
   it("aborts the replacement when saving from the prompt fails", async () => {

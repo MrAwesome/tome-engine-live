@@ -7,27 +7,9 @@
   min-width: 0;
 }
 
-.talents__header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-3);
-  flex-wrap: wrap;
-}
-
-.talents__title,
 .talents-panel__title {
   color: var(--color-accent-strong);
-  font-size: var(--text-lg);
-}
-
-.talents-panel__title {
   font-size: var(--text-md);
-}
-
-.talents__summary {
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
 }
 
 .talents-category__actions,

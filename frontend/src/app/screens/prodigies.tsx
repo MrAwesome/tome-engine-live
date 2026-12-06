@@ -19,11 +19,10 @@ export function ProdigiesScreen() {
   } = useBuilderState();
   const [actionsOpen, setActionsOpen] = useState(false);
 
-  if (!character.doc) return <CharacterPrompt tab="Prodigies" />;
+  if (!character.doc) return <CharacterPrompt />;
   if (!catalog) {
     return (
       <section className="screen">
-        <h1 className="screen__title">Prodigies</h1>
         <p className={catalogState.error ? "screen__error" : "screen__status"}>
           {catalogState.error
             ? `Catalog unavailable: ${catalogState.error}`
@@ -36,12 +35,6 @@ export function ProdigiesScreen() {
   return (
     <section className="screen screen--wide">
       <header className="screen__header">
-        <div>
-          <h1 className="screen__title">Prodigies</h1>
-          <p className="screen__summary">
-            Prodigy slots, granted talents, and permanent one-way actions.
-          </p>
-        </div>
         <button
           type="button"
           className="button button--secondary"

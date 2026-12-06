@@ -123,7 +123,6 @@ test("Search is the landing route and Import is a Character tab, not top-level n
 
   // Character opens on the Import tab, not a separate top-level destination.
   await page.goto("/#/character");
-  await expect(page.getByRole("heading", { name: "Character", level: 1 })).toBeVisible();
   await expect(page.getByRole("tab", { name: "Import" })).toHaveAttribute(
     "aria-selected",
     "true",
@@ -135,7 +134,6 @@ test("Search is the landing route and Import is a Character tab, not top-level n
   // The legacy URL redirects onto Character and keeps the Import tab selected.
   await page.goto("/#/import");
   await expect(page).toHaveURL(/#\/character$/);
-  await expect(page.getByRole("heading", { name: "Character", level: 1 })).toBeVisible();
   await expect(page.getByRole("tab", { name: "Import" })).toHaveAttribute(
     "aria-selected",
     "true",
@@ -151,7 +149,7 @@ test("the empty header shows the active preset and imported characters expose va
   await mockImages(page);
 
   await page.goto("/#/search");
-  await expect(chip(page)).toHaveAttribute("aria-label", "Preset: Early Game");
+  await expect(chip(page)).toHaveAttribute("aria-label", "Preset: Late Game");
   await expect(page.getByText("No character")).toHaveCount(0);
 
   await openCharacterImport(page);
@@ -259,7 +257,6 @@ test("Late Start from this preset creates level 50 with 100 in each core stat", 
   }
 
   await goToHash(page, "#/sheet");
-  await expect(page.getByRole("heading", { name: "Sheet", level: 1 })).toBeVisible();
   const labels = [
     "Strength",
     "Dexterity",
@@ -288,10 +285,10 @@ test("toggling Adept from Search never shows the previous description as the new
   });
   let adeptRequestStarted = false;
 
-  await page.route("**/builder/presets/*/category/*.json*", async (route) => {
+  await page.route("**/presets/*/category/*.json*", async (route) => {
     const context =
-      route.request().url().match(/presets\/([^/]+)\//)?.[1] ?? "early";
-    if (context === "early-adept") {
+      route.request().url().match(/presets\/([^/]+)\//)?.[1] ?? "late";
+    if (context === "late-adept") {
       adeptRequestStarted = true;
       await adeptGate;
     }
@@ -301,7 +298,7 @@ test("toggling Adept from Search never shows the previous description as the new
     const talent = document.talents.find((entry) => entry.id === "T_FIREFLASH");
     if (talent) {
       talent.description =
-        context === "early-adept"
+        context === "late-adept"
           ? "<p>Updated description doing 222.22 fire damage.</p>"
           : "<p>Initial description doing 111.11 fire damage.</p>";
     }
@@ -311,7 +308,7 @@ test("toggling Adept from Search never shows the previous description as the new
   await page.goto("/#/search");
   await page.getByLabel("Find a talent or category").fill("fireflash");
   await page.getByRole("button", { name: /Fireflash/ }).first().click();
-  await expect(page.getByLabel("Talent description")).toContainText("111.11");
+  await expect(page.getByLabel("Fireflash description")).toContainText("111.11");
 
   const toggle = page.locator(".search-adept input");
   await toggle.check();
@@ -320,11 +317,11 @@ test("toggling Adept from Search never shows the previous description as the new
 
   // The new context is pending: the old value must not be shown as its answer.
   await expect(page.locator(".talent-detail")).not.toContainText("111.11");
-  await expect(page.getByLabel("Talent description")).toHaveCount(0);
+  await expect(page.getByLabel("Fireflash description")).toHaveCount(0);
 
   releaseAdept();
-  await expect(page.getByLabel("Talent description")).toContainText("222.22");
-  await expect(page.getByLabel("Talent description")).not.toContainText("111.11");
+  await expect(page.getByLabel("Fireflash description")).toContainText("222.22");
+  await expect(page.getByLabel("Fireflash description")).not.toContainText("111.11");
 });
 
 test("backend down then up keeps the import field and listing with one banner", async ({

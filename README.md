@@ -38,7 +38,10 @@ defaults with `CODESPACE`, `MACHINE`, `TARBALL`, or `REPO`.
 Then inside the Codespace:
 
 ```sh
-cd /workspaces/tome-engine-live/backend
+cd /workspaces/tome-engine-live
+# Character avatars 404 without the backend-served doll layers.
+python3 scripts/sync-images.py --player-only --dest backend/.runtime/images
+cd backend
 ./start.sh
 ```
 

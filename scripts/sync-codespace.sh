@@ -153,7 +153,12 @@ fi
 if [[ "$DO_RESTART" -eq 1 ]]; then
     echo "Restarting backend in $CODESPACE ..."
     gh codespace ssh -c "$CODESPACE" -- bash -eu <<EOF
-cd "$REMOTE_DIR/backend"
+cd "$REMOTE_DIR"
+if [ ! -f backend/.runtime/images/gfx-tome/shockbolt/player/human_male/base_01.png ]; then
+    echo "Generating backend doll images (avatars would 404 without them) ..."
+    python3 scripts/sync-images.py --player-only --dest backend/.runtime/images
+fi
+cd backend
 pkill -f '[p]ython3 server.py' || true
 sleep 1
 setsid nohup ./start.sh >/tmp/tome-engine.log 2>&1 </dev/null &

@@ -17,6 +17,48 @@
   gap: var(--space-1);
 }
 
+/* Category view used by Search: every talent in tier order. */
+.talent-category__header {
+  padding-bottom: var(--space-1);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.talent-category__name {
+  color: var(--color-accent-strong);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.talent-category__header .talent-detail__category {
+  font-size: var(--text-lg);
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.talent-category__talent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid transparent;
+  border-top-color: var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.talent-category__talent:first-of-type {
+  border-top-color: transparent;
+}
+
+.talent-category__talent[data-active="true"] {
+  background: color-mix(in srgb, var(--color-accent) 8%, transparent);
+  border-color: var(--color-accent);
+}
+
+.talent-category__talent .talent-detail__title {
+  font-size: var(--text-lg);
+}
+
 .talent-detail__heading {
   display: flex;
   align-items: flex-start;

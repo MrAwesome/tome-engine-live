@@ -152,7 +152,6 @@ test("Search is the landing route and Character opens on Import", async ({
   await expect(nav.getByRole("link", { name: "Import" })).toHaveCount(0);
 
   await nav.getByRole("link", { name: "Character" }).click();
-  await expect(page.getByRole("heading", { name: "Character", level: 1 })).toBeVisible();
   await expect(page.getByRole("tab", { name: "Import" })).toHaveAttribute(
     "aria-selected",
     "true",
@@ -163,6 +162,31 @@ test("Search is the landing route and Character opens on Import", async ({
 
   // The legacy top-level Import URL redirects into Character → Import.
   await page.goto("/#/import");
+  await expect(page).toHaveURL(/#\/character$/);
+  await expect(page.getByRole("tab", { name: "Import" })).toHaveAttribute(
+    "aria-selected",
+    "true",
+  );
+});
+
+test("preset-only browsing greys out character screens and routes them to Character", async ({
+  page,
+}) => {
+  await mockBuilderApi(page);
+  await page.goto("/#/search");
+
+  const nav = page.getByRole("navigation", { name: "Main" });
+  for (const label of ["Sheet", "Talents", "Prodigies"]) {
+    const link = nav.getByRole("link", { name: label });
+    await expect(link).toHaveAttribute("href", "#/character");
+    await expect(link).toHaveAttribute("data-preset-locked", "true");
+  }
+  await expect(nav.getByRole("link", { name: "Character" })).not.toHaveAttribute(
+    "data-preset-locked",
+    "true",
+  );
+
+  await nav.getByRole("link", { name: "Talents" }).click();
   await expect(page).toHaveURL(/#\/character$/);
   await expect(page.getByRole("tab", { name: "Import" })).toHaveAttribute(
     "aria-selected",
@@ -228,7 +252,7 @@ test("an import row loads the character while Go to vault opens the vault", asyn
   ).toEqual([PLAYER_VAULT_URL]);
   expect(vaultRequests).toHaveLength(0);
   await expect(
-    page.getByRole("button", { name: "Preset: Early Game" }),
+    page.getByRole("button", { name: "Preset: Late Game" }),
   ).toBeVisible();
 
   // The row itself is the load affordance.
@@ -327,7 +351,7 @@ test("category advanced controls stay behind the overflow menu and open via keyb
 
   await importVault(page);
   await page.getByRole("link", { name: "Talents" }).click();
-  await expect(page.getByRole("heading", { name: "Talents", level: 1 })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Talents" })).toBeVisible();
 
   // At rest only the summary is visible; advanced actions are not mounted.
   await expect(
@@ -361,7 +385,7 @@ test("the initially selected talent description renders without a list click", a
 
   await importVault(page);
   await page.getByRole("link", { name: "Talents" }).click();
-  await expect(page.getByRole("heading", { name: "Talents", level: 1 })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Talents" })).toBeVisible();
 
   // T_WING_BUFFET is the first key in the snapshot, so the tab selects and
   // renders it on mount without any list interaction.
@@ -392,7 +416,10 @@ test("result and detail talent icons use the same image and stay stable", async 
   );
 
   await row.locator("button").first().click();
-  const detailIcon = page.locator(".talent-detail__icon img");
+  const activeSection = page.locator(
+    '.talent-category__talent[data-active="true"]',
+  );
+  const detailIcon = activeSection.locator(".talent-detail__icon img");
   await expect(detailIcon).toHaveAttribute(
     "src",
     "/images/talents/fireflash.png",
@@ -423,7 +450,10 @@ test("missing talent images fall back once on both result and detail icons", asy
   await expect(resultIcon.locator("img")).toHaveCount(0);
 
   await row.locator("button").first().click();
-  const detailIcon = page.locator(".talent-detail__icon");
+  const activeSection = page.locator(
+    '.talent-category__talent[data-active="true"]',
+  );
+  const detailIcon = activeSection.locator(".talent-detail__icon");
   await expect(detailIcon).toHaveText("F");
   await expect(detailIcon.locator("img")).toHaveCount(0);
 

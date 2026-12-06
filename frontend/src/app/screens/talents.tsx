@@ -15,11 +15,10 @@ export function TalentsScreen() {
     adept,
   } = useBuilderState();
 
-  if (!character.doc) return <CharacterPrompt tab="Talents" />;
+  if (!character.doc) return <CharacterPrompt />;
   if (!catalog) {
     return (
       <section className="screen">
-        <h1 className="screen__title">Talents</h1>
         <p className={catalogState.error ? "screen__error" : "screen__status"}>
           {catalogState.error
             ? `Catalog unavailable: ${catalogState.error}`
@@ -31,7 +30,6 @@ export function TalentsScreen() {
   if (!snapshot) {
     return (
       <section className="screen">
-        <h1 className="screen__title">Talents</h1>
         <p className={snapshotState.error ? "screen__error" : "screen__status"}>
           {snapshotState.error
             ? `Snapshot unavailable: ${snapshotState.error}`
@@ -43,7 +41,6 @@ export function TalentsScreen() {
 
   return (
     <section className="screen screen--wide">
-      <h1 className="screen__title">Talents</h1>
       <TalentsTab
         catalog={catalog}
         snapshot={snapshot}

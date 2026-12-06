@@ -91,6 +91,15 @@ async function choose(page: Page, value: string): Promise<void> {
   await select.selectOption(value);
 }
 
+async function chooseEarlyPreset(page: Page): Promise<void> {
+  await page.locator(".character-chip__trigger").click();
+  await page.getByRole("button", { name: "Early Game", exact: true }).click();
+  await expect(page.locator(".character-chip__trigger")).toHaveAttribute(
+    "aria-label",
+    "Preset: Early Game",
+  );
+}
+
 async function createDeterministicCharacter(page: Page): Promise<void> {
   await page.getByRole("tab", { name: "Create" }).click();
   // The combined pickers group subraces/subclasses: the option values are the
@@ -129,9 +138,10 @@ test("deep-linked talent opens the split view and requests its icon once", async
   const calls = trackApiCalls(page);
 
   await page.goto("/#/talent/T_FIREFLASH");
+  await chooseEarlyPreset(page);
 
   await expect(page.getByRole("heading", { name: "Fireflash" })).toBeVisible();
-  await expect(page.getByLabel("Talent description")).toContainText("140.45");
+  await expect(page.getByLabel("Fireflash description")).toContainText("140.45");
   await expect(page.locator(".search-screen__results")).toBeVisible();
   await expect(page.locator(".search-screen__detail")).toBeVisible();
 
@@ -150,6 +160,7 @@ test("category deep link expands the category and loads its bundle once", async 
   const calls = trackApiCalls(page);
 
   await page.goto("/#/search/category/spell%2Ffire");
+  await chooseEarlyPreset(page);
 
   // The category list virtualises off-screen groups; scroll to the deep-linked
   // category and confirm the route already marked it expanded.
@@ -194,6 +205,7 @@ test("mobile viewport shows one pane with a back-to-results action", async ({
   const calls = trackApiCalls(page);
 
   await page.goto("/#/talent/T_FIREFLASH");
+  await chooseEarlyPreset(page);
 
   await expect(page.locator(".search-screen__results")).toBeHidden();
   await expect(page.locator(".search-screen__detail")).toBeVisible();
@@ -214,6 +226,7 @@ test("internal talent families stay out of default search results", async ({
   await page.setViewportSize({ width: 1280, height: 900 });
   const calls = trackApiCalls(page);
   await page.goto("/#/search");
+  await chooseEarlyPreset(page);
 
   const query = page.getByLabel("Find a talent or category");
   const results = page.locator(".search-screen__results");
@@ -247,6 +260,7 @@ test("renaming a saved character updates the saved row and the chip", async ({
   const calls = trackApiCalls(page);
 
   await page.goto("/#/character");
+  await chooseEarlyPreset(page);
   await createDeterministicCharacter(page);
   await page.getByRole("button", { name: "Save character" }).click();
   // Create is still the active subtab after creating; Saved lives behind it.
@@ -278,6 +292,7 @@ test("vault URL import renders the five doll layers in order", async ({ page }) 
   const calls = trackApiCalls(page);
 
   await page.goto("/#/character");
+  await chooseEarlyPreset(page);
   // One-step import: the Import subtab takes the URL straight to a character.
   await page.getByRole("tab", { name: "Import" }).click();
   await page
@@ -308,6 +323,7 @@ test("created character avatar uses the deterministic five birth-doll layers", a
   const calls = trackApiCalls(page);
 
   await page.goto("/#/character");
+  await chooseEarlyPreset(page);
   await createDeterministicCharacter(page);
 
   await expect(page.locator(".character-avatar__layer")).toHaveCount(5);

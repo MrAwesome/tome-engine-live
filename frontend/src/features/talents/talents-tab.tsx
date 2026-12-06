@@ -787,13 +787,6 @@ export function TalentsTab({
 
   return (
     <section className="talents" aria-label="Talents">
-      <header className="talents__header">
-        <div>
-          <h2 className="talents__title">Talents</h2>
-          <p className="talents__summary">{board.known.length} categories</p>
-        </div>
-      </header>
-
       <nav className="talents__stepper" aria-label="Talents sections">
         <ol className="talents__steps">
           {STEPS.map((entry, index) => (

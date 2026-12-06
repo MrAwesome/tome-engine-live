@@ -36,7 +36,6 @@ vi.mock("../features/character/saved", () => ({
   resetSavedToVault: vi.fn(),
 }));
 
-import { CHARACTER_TAB_STORAGE_KEY } from "./screens/character-tabs";
 import { DEFAULT_ROUTE, parseHash, routeFromHash, Router } from "./router";
 
 function setBuilderState(): void {
@@ -86,8 +85,8 @@ describe("legacy import entry point", () => {
     expect(routeFromHash("#/import").id).toBe("character");
   });
 
-  it("redirects to Character and selects Import even when another tab was remembered", async () => {
-    window.localStorage.setItem(CHARACTER_TAB_STORAGE_KEY, "saved");
+  it("redirects to Character and selects Import", async () => {
+    window.localStorage.setItem("tome-builder.character-tab", "saved");
 
     render(<Router />);
 
@@ -95,7 +94,6 @@ describe("legacy import entry point", () => {
       expect(window.location.hash).toBe("#/character");
     });
 
-    expect(window.localStorage.getItem(CHARACTER_TAB_STORAGE_KEY)).toBe("import");
     expect(screen.getByRole("tab", { name: "Import" })).toHaveAttribute(
       "aria-selected",
       "true",

@@ -7,16 +7,6 @@
   max-width: 48rem;
 }
 
-.screen__title {
-  font-size: var(--text-2xl);
-  color: var(--color-accent-strong);
-}
-
-.screen__summary {
-  color: var(--color-text-muted);
-  line-height: var(--leading-loose);
-}
-
 .screen__next {
   color: var(--color-text-faint);
   font-size: var(--text-sm);

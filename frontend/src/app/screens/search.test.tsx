@@ -401,7 +401,7 @@ describe("Search detail context keying", () => {
       }),
     );
     expect(
-      screen.getByRole("region", { name: "Talent description" }),
+      screen.getByRole("region", { name: "Flame description" }),
     ).toHaveTextContent("Advanced 42");
   });
 

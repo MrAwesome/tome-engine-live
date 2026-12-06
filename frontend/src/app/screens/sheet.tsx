@@ -10,19 +10,12 @@ export function SheetScreen() {
     characterStore,
     snapshot,
     snapshotState,
-    snapshotStale,
   } = useBuilderState();
 
-  if (!character.doc) return <CharacterPrompt tab="Sheet" />;
+  if (!character.doc) return <CharacterPrompt />;
 
   return (
     <section className="screen screen--wide">
-      <h1 className="screen__title">Sheet</h1>
-      <p className="screen__summary">
-        {snapshotStale
-          ? "Showing the last snapshot while the engine replays the latest edits."
-          : "Derived values, resources, and builder-owned pools."}
-      </p>
       <SheetTab
         doc={character.doc}
         snapshot={snapshot}

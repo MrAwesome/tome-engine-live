@@ -93,6 +93,17 @@ describe("Shell", () => {
     }
 
     expect(screen.getByRole("searchbox")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Preset: Late Game" }),
+    ).toBeInTheDocument();
+    for (const label of ["Sheet", "Talents", "Prodigies"]) {
+      const link = within(nav).getByRole("link", { name: label });
+      expect(link).toHaveAttribute("href", "#/character");
+      expect(link).toHaveAttribute("data-preset-locked", "true");
+    }
+    expect(
+      within(nav).getByRole("link", { name: "Character" }),
+    ).not.toHaveAttribute("data-preset-locked");
     expect(within(nav).getByRole("link", { name: "Search" })).toHaveAttribute(
       "aria-current",
       "page",
@@ -110,8 +121,6 @@ describe("Shell", () => {
     const bottom = screen.getByRole("navigation", { name: "Sections" });
     if (label === "Search") {
       expect(screen.getByRole("searchbox")).toBeInTheDocument();
-    } else {
-      expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(label);
     }
     expect(within(nav).getByRole("link", { name: label })).toHaveAttribute(
       "aria-current",
@@ -144,9 +153,6 @@ describe("backend outage banner", () => {
         "Backend offline — some descriptions and snapshots may be out of date.",
       ),
     ).toHaveLength(1);
-    expect(
-      screen.getByRole("heading", { name: "Character", level: 1 }),
-    ).toBeInTheDocument();
     expect(
       screen.getByRole("tablist", { name: "Character sections" }),
     ).toBeInTheDocument();

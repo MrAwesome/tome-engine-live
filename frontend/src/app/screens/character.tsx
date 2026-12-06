@@ -34,8 +34,7 @@ import {
 import type { CharacterDoc } from "../../lib/types";
 import {
   CHARACTER_TABS,
-  readRememberedCharacterTab,
-  rememberCharacterTab,
+  DEFAULT_CHARACTER_TAB,
   type CharacterTabId,
 } from "./character-tabs";
 import { ReplaceCharacterDialog } from "./replace-character-dialog";
@@ -65,8 +64,8 @@ export function CharacterScreen() {
   const [savedRevision, setSavedRevision] = useState(0);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
-  const [activeTab, setActiveTab] = useState<CharacterTabId>(() =>
-    readRememberedCharacterTab(),
+  const [activeTab, setActiveTab] = useState<CharacterTabId>(
+    DEFAULT_CHARACTER_TAB,
   );
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const replace = useReplaceCharacterPrompt();
@@ -89,7 +88,6 @@ export function CharacterScreen() {
 
   const selectTab = (tab: CharacterTabId): void => {
     setActiveTab(tab);
-    rememberCharacterTab(tab);
   };
 
   const moveTab = (
@@ -175,12 +173,9 @@ export function CharacterScreen() {
           : "No snapshot yet.";
 
   return (
-    <section className="screen screen--wide character-screen" aria-labelledby="character-title">
-      <header className="screen__header">
-        <h1 id="character-title" className="screen__title">
-          Character
-        </h1>
-        {character.doc ? (
+    <section className="screen screen--wide character-screen">
+      {character.doc ? (
+        <header className="screen__header">
           <button
             type="button"
             className="button button--secondary"
@@ -189,8 +184,8 @@ export function CharacterScreen() {
           >
             {saving ? "Saving…" : character.dirty ? "Save character" : "Saved"}
           </button>
-        ) : null}
-      </header>
+        </header>
+      ) : null}
 
       {saveError ? (
         <p className="screen__error" role="alert">
@@ -216,12 +211,6 @@ export function CharacterScreen() {
             >
               Start from this preset
             </button>
-          ) : null}
-          {character.doc ? (
-            <p className="screen__summary">
-              {character.doc.origin}
-              {character.dirty ? " · unsaved changes" : " · saved"}
-            </p>
           ) : null}
           {character.doc ? (
             <p className="screen__status" role="status">

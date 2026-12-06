@@ -167,7 +167,7 @@ test("Late and Late-Adept search boots, browses, filters, and resolves results f
   ).toBeVisible();
   await page.getByRole("button", { name: /Fireflash/ }).first().click();
   await expect(page.getByRole("heading", { name: "Fireflash" })).toBeVisible();
-  await expect(page.getByLabel("Talent description")).not.toBeEmpty();
+  await expect(page.getByLabel("Fireflash description")).not.toBeEmpty();
 
   // No catalog or preset request may leave the static-data tree.
   expectNoRequests(calls, "/builder/catalog");
@@ -213,6 +213,8 @@ test("Early and Mid use backend presets while healthy; down shows switch-to-Late
   await mockBuilderApi(page);
 
   await page.goto("/#/search");
+  await page.locator(".character-chip__trigger").click();
+  await page.getByRole("button", { name: "Early Game", exact: true }).click();
   await expectRequest(calls, "GET", "/builder/presets/early/index.json");
 
   await page.locator(".character-chip__trigger").click();
@@ -232,6 +234,8 @@ test("a down backend offers switch-to-Late for Early and fetches no backend pres
   await mockHealthDown(page);
 
   await page.goto("/#/search");
+  await page.locator(".character-chip__trigger").click();
+  await page.getByRole("button", { name: "Early Game", exact: true }).click();
   await expect(page.getByTestId("preset-unavailable")).toBeVisible();
   await expect(
     page.getByText(
@@ -258,9 +262,9 @@ test("a down backend keeps guarded screens mounted and shows one outage banner w
     ["#/talents", "Talents"],
     ["#/prodigies", "Prodigies"],
   ];
-  for (const [hash, label] of guardedRoutes) {
+  for (const [hash] of guardedRoutes) {
     await page.goto(`/${hash}`);
-    await expect(page.getByRole("heading", { name: label, level: 1 })).toBeVisible();
+    await expect(page.locator(".screen")).toBeVisible();
     await expect(page.locator(".shell__banner")).toHaveCount(1);
     await expect(page.locator(".shell__banner")).toContainText(
       "Backend offline — some descriptions and snapshots may be out of date.",
@@ -298,7 +302,6 @@ test("a down backend keeps talent icons on the frontend origin and never request
   await mockHealthDown(page);
 
   await page.goto("/#/search");
-  await page.getByRole("button", { name: "Switch to Late Game" }).click();
   await page.getByLabel("Find a talent or category").fill("fireflash");
   await expect(page.getByRole("button", { name: /Fireflash/ }).first()).toBeVisible();
 
@@ -410,7 +413,6 @@ test("an engine mismatch keeps search usable and disables character screens", as
   await expect(page.locator(".browse__summary")).toContainText("late");
 
   await page.goto("/#/character");
-  await expect(page.getByRole("heading", { name: "Character", level: 1 })).toBeVisible();
   await expect(
     page.getByText("This character tool needs a matching game version.").first(),
   ).toBeVisible();

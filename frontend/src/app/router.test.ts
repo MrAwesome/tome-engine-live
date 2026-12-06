@@ -18,6 +18,8 @@ import {
   categoryHref,
   categoryPathFromHash,
   DEFAULT_ROUTE,
+  isRouteLockedByPreset,
+  navHref,
   navigate,
   NAV_ROUTES,
   parseHash,
@@ -172,6 +174,27 @@ describe("search landing route", () => {
   });
 });
 
+describe("preset-locked navigation", () => {
+  const route = (id: string) => ROUTES.find((entry) => entry.id === id)!;
+
+  it("locks Sheet, Talents, and Prodigies while only a preset is active", () => {
+    for (const id of ["sheet", "talents", "prodigies"]) {
+      expect(isRouteLockedByPreset(id, true)).toBe(true);
+      expect(navHref(route(id), true)).toBe("#/character");
+    }
+    expect(isRouteLockedByPreset("character", true)).toBe(false);
+    expect(isRouteLockedByPreset("search", true)).toBe(false);
+    expect(navHref(route("character"), true)).toBe("#/character");
+  });
+
+  it("unlocks the routes once a character document exists", () => {
+    for (const id of ["sheet", "talents", "prodigies"]) {
+      expect(isRouteLockedByPreset(id, false)).toBe(false);
+      expect(navHref(route(id), false)).toBe(`#${route(id).path}`);
+    }
+  });
+});
+
 describe("backend outage routing", () => {
   it("keeps Character mounted while the backend is down", () => {
     window.history.replaceState(null, "", "#/character");
@@ -183,9 +206,6 @@ describe("backend outage routing", () => {
 
     render(createElement(Router));
 
-    expect(
-      screen.getByRole("heading", { name: "Character", level: 1 }),
-    ).toBeInTheDocument();
     expect(
       screen.getByRole("tablist", { name: "Character sections" }),
     ).toBeInTheDocument();
@@ -205,7 +225,7 @@ describe("backend outage routing", () => {
     render(createElement(Router));
 
     expect(
-      screen.getByRole("heading", { name: "Talents", level: 1 }),
+      screen.getByRole("link", { name: "Start or import a character" }),
     ).toBeInTheDocument();
     expect(
       screen.queryByText("Checking backend availability…"),

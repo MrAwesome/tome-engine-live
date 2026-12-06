@@ -78,6 +78,13 @@
   font-weight: 600;
 }
 
+.shell__nav-link--locked,
+.shell__nav-link--locked:hover {
+  background: none;
+  color: var(--color-text-faint);
+  cursor: default;
+}
+
 .shell__controls {
   display: flex;
   flex: none;
@@ -420,6 +427,10 @@
     color: var(--color-accent-strong);
     font-weight: 600;
     box-shadow: inset 0 2px 0 var(--color-accent);
+  }
+
+  .bottom-tabs__link--locked {
+    color: var(--color-text-faint);
   }
 }
 

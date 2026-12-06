@@ -29,7 +29,6 @@ import {
   SheetScreen,
   TalentsScreen,
 } from "./screens";
-import { rememberCharacterTab } from "./screens/character-tabs";
 
 export const DEFAULT_ROUTE = "/search";
 
@@ -57,6 +56,31 @@ export const NOT_FOUND_ROUTE: AppRoute = {
   path: "/not-found",
   Screen: NotFoundScreen,
 };
+
+/** Routes that need a character document, not just a browsed preset. */
+const PRESET_LOCKED_ROUTE_IDS: ReadonlySet<string> = new Set([
+  "sheet",
+  "talents",
+  "prodigies",
+]);
+
+/**
+ * True when the route is greyed out because only a preset is active (no
+ * character document is loaded yet). Those links point at Character instead.
+ */
+export function isRouteLockedByPreset(
+  routeId: string,
+  presetActive: boolean,
+): boolean {
+  return presetActive && PRESET_LOCKED_ROUTE_IDS.has(routeId);
+}
+
+/** Nav href for a route, redirecting preset-locked routes to Character. */
+export function navHref(route: AppRoute, presetActive: boolean): string {
+  return isRouteLockedByPreset(route.id, presetActive)
+    ? "#/character"
+    : `#${route.path}`;
+}
 
 export interface HashLocation {
   route: AppRoute;
@@ -217,10 +241,8 @@ export function useHashLocation(): HashLocation {
   const hash = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   const legacyImport = isLegacyImportHash(hash);
 
-  // Select the Import tab before Character mounts, then replace the stale
-  // top-level URL so Back does not loop through the legacy entry point.
-  if (legacyImport) rememberCharacterTab("import");
-
+  // Character always opens on Import, so the legacy entry point only needs the
+  // URL replaced to stop Back from looping through it.
   useEffect(() => {
     if (legacyImport) navigate("#/character", { replace: true });
   }, [legacyImport]);
@@ -244,10 +266,7 @@ export function Router() {
 
   if (guarded && engineMismatch) {
     return (
-      <section className="screen" aria-labelledby="screen-title">
-        <h1 id="screen-title" className="screen__title">
-          {location.route.label}
-        </h1>
+      <section className="screen">
         <p className="screen__error" role="alert">
           This character tool needs a matching game version.
         </p>

@@ -325,7 +325,9 @@ Subtabs: Browse (default until results) and Results.
 - Results group by category only when the category has ≤ 8 matching members;
   otherwise flat list.
 - Detail panel updates on hover with a configurable delay; hover updates freeze
-  while the pointer is over the detail panel. Touch is tap-only.
+  while the pointer is over the detail panel. Touch is tap-only. Selecting a
+  talent shows its entire category in tier order with every description
+  expanded, highlighting the selected talent.
 - Descriptions use the advanced-display style: differing values for raw levels
   1–5 are visible at once, with the character's current raw level bolded. The
   point-group tooltip is the renderer title; richer scaling text is deferred.
@@ -341,9 +343,8 @@ Subtabs: Browse (default until results) and Results.
 
 ### 6.3 Character
 
-Three tabs, opening on Import by default (`DEFAULT_CHARACTER_TAB = import`).
-An explicit tab choice may be remembered; the legacy `#/import` URL redirects
-to Character → Import.
+Three tabs, opening on Import every time (`DEFAULT_CHARACTER_TAB = import`).
+The legacy `#/import` URL redirects to Character → Import.
 
 1. **New character**: random valid race/class (never Adventurer/Wanderer),
    random name, reroll combo and name.
