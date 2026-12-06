@@ -138,6 +138,45 @@ ordinary arithmetic, e.g. `100 + 30 * {{ctid|Str|0.3|1.5|0.4}}` and
 invented; the extractor derives the endpoint from the fitted coefficient and
 the helper's literal `min`/`max` arguments and fails closed on a mismatch.
 
+## Extended call shapes (2026-12-06)
+
+The bounded compound fit now reaches four shapes beyond one call plus an affine
+wrapper.  Each is still verified on every discovery context; nothing is emitted
+from a plausible-looking fit alone.
+
+- **Three additive terms.**  Bone Armour's shield is
+  `3.5 * Dex + {{cts|120|400}} + Max Life * {{ctl|0.1|0.01|0.05}}`
+  (`undeads/skeleton.lua:44`).  The fit accepts at most three terms and prefers
+  the named `Max Life` atom over its baked coefficient: a constant-life grid
+  cannot tell `400 * {{ctl|…}}` from `Max Life * {{ctl|…}}`, so the ranking
+  chooses the named input.
+- **Max Life as a multiplier.**  Mitosis uses
+  `{{ctmd|30|250}} + Max Life * {{ctl|0.25|0.035|0.125}} + 50`
+  (`gifts/ooze.lua:33`).  A context that does not record `max_life` fails
+  closed rather than assuming a life total.
+- **Division inside rounding.**  Command Breathe's radius is
+  `2 + ceil({{ctspd|20|200|PM}} / 15)` (`chronomancy/temporal-hounds.lua:401`).
+  The `ctspd` third argument is an engine spellpower override; the wiki cannot
+  encode it numerically, so the `PM` label is used and the recorded call result
+  still supplies the verification.
+- **Rounding after a rounded scale.**  Venomous Strike's cooldown is
+  `floor(1.5 * floor({{cts|1|4|log}}))` (`cunning/poisons.lua:302,337`).
+- **Clamps.**  A generic clamp is written only when the unclamped body actually
+  crosses the bound in a recorded context.  Where the grid cannot decide the
+  wrapper order or the source keeps a bound the grid never reaches, a cited
+  source form is used instead: Living Lightning's
+  `min(160, max(50, 50 + {{ctspd|5|500}} / 10))`
+  (`spells/energy-alchemy.lua:151`), Living Mucus's
+  `floor(max(1, {{css|Cun|0.5|5}}))` (`gifts/mucus.lua:185`) and Mitosis's
+  `max(1, floor({{ctl|6|1.1|4.1}}))` (`gifts/ooze.lua:36`, dropping the
+  non-binding summon cap because the cap value is not recorded).
+
+`|PM` is a label, not a template parameter contract change: `Template:Ctspd`
+already renders it as a superscript.  The extractor appends it only for a
+damage call whose recorded override arguments move between contexts and whose
+slot records a paradox dependency; stable-argument call sites keep the ordinary
+`{{ctspd|base|max}}` spelling.
+
 ## Transforming a slot into a fragment
 
 The recorded transform decides how the fragment is wrapped. Four classes:

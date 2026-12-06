@@ -659,6 +659,8 @@ def verify_expression(
         fragment = _call_fragment(str(primary["fn"]), primary["args"])
         if fragment is not None:
             _text, template, params = fragment
+            if "|PM}}" in resolution.expression and list(params)[-1:] != ["PM"]:
+                params = list(params) + ["PM"]
             evidence["expression"] = resolution.expression
             evidence["expression_depth"] = resolution.depth
             evidence["expression_calls"] = resolution.calls
