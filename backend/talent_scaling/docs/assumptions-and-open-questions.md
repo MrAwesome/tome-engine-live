@@ -1,7 +1,7 @@
 # Assumptions, caveats, and open questions
 
 Status: living document
-Last updated: 2026-12-02
+Last updated: 2026-12-04
 
 This is the working memory for the talent scaling extraction subproject. Update
 it when a scope decision, engine fact, or unresolved question would otherwise
@@ -240,6 +240,12 @@ hardcoded false. Do not use it as the composite Phase 0 example.
   the 92-talent `backend/talent_scaling/fixtures/sample-v1.json`; the phase-1
   cards are done, so do not redo them
   (`/tmp/opencode/next-phase-handover.md`, `/tmp/opencode/next-phase-2/ledger.md`).
+- 2026-12-03: phase 2 closed at 305/333 complete (91.6%) across 70/92 talents,
+  27 sampled, 1 manual, 0 unsupported, 202/305 page-exact. The P bundle added
+  10 slots and the C context-only gate added 11; 21 of 50 phase-1 unresolved
+  slots were recovered. Remaining work, phase-3 sequencing, and decisions live
+  in `docs/phase2-report.md`; frozen artifacts are under
+  `/tmp/opencode/next-phase-2/`.
 - 2026-12-02: unresolved reason codes are not a fixed list; `wiki.py` hardcodes
   the old unsupported message, so a new precise reason surfaces as
   `sampled`/`no_annotation` rather than its own bucket
