@@ -12,6 +12,7 @@ export function TalentsScreen() {
     characterStore,
     snapshot,
     snapshotState,
+    adept,
   } = useBuilderState();
 
   if (!character.doc) return <CharacterPrompt tab="Talents" />;
@@ -47,6 +48,7 @@ export function TalentsScreen() {
         catalog={catalog}
         snapshot={snapshot}
         doc={character.doc}
+        adept={adept}
         onOp={(op) => characterStore.append(op)}
       />
     </section>

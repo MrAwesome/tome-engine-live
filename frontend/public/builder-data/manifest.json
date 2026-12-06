@@ -4,7 +4,7 @@
     "path": "catalog.json",
     "sha256": "a8d9b163686f52f2efef7222583e74ffc87dd3d1a30fb751ad634cdaaa1ec82f"
   },
-  "dataVersion": "6759f5df5ab0450f46a12a7513e6ef9727c1a1311a023815142299bee625ec53",
+  "dataVersion": "a21bfc272ead5177c537031a1f21fea60ff4f3dafd2eb697042fefbb5861049f",
   "engine": {
     "dlcHash": "56056ea6",
     "dlcs": [
@@ -1969,9 +1969,9 @@
         }
       },
       "index": {
-        "bytes": 78477,
+        "bytes": 83624,
         "path": "presets/late/index.json",
-        "sha256": "30d159edeb5aa972f123737293041dff2acdaa4562a0eb07c9181d4cff758aa8"
+        "sha256": "b7c409cb68548c4b6cc5cb80bc764835565a0f1788f989f52ec7796607f6534e"
       }
     },
     "late-adept": {
@@ -3923,9 +3923,9 @@
         }
       },
       "index": {
-        "bytes": 78476,
+        "bytes": 83623,
         "path": "presets/late-adept/index.json",
-        "sha256": "322cddf8d87a38287a9744ef439675ed5cb5f5ddca803830aaf8caa0a84f6ccd"
+        "sha256": "d1625cf33bd4a2f2a7a084a4d7539941fc5b33c0ea2e2682c1b30e49065cd8b4"
       }
     }
   },

@@ -2,8 +2,9 @@
  * Search screen: preset browsing, fuzzy results, and the shared detail panel.
  *
  * Preset mode loads category bundles and never posts a character snapshot.
- * Character mode adds scope filtering and renders descriptions with the latest
- * snapshot context.
+ * Advanced display may post `/talents` with the preset's synthetic render
+ * context. Character mode adds scope filtering and renders descriptions with
+ * the latest snapshot context.
  *
  * Routing (T4.13): `#/talent/<id>` opens a talent inside its category and
  * `#/search/category/<path>` opens a category. Every committed selection pushes
@@ -34,6 +35,10 @@ import {
   type BrowseBodyMap,
 } from "../../features/search/browse";
 import { TalentDetailPanel, type DetailTalent } from "../../features/search/detail";
+import {
+  engineKeyOf,
+  loadPresetRenderContext,
+} from "../../data/presets";
 import {
   AdeptToggle,
   SearchScopeControls,
@@ -145,6 +150,8 @@ function detailFromPreset(
     description: talent.description,
     tier: catalog?.talents.find((entry) => entry.id === talent.id)?.tier,
     points: talent.points,
+    rawLevel: 0,
+    mastery: talent.mastery,
     image: talent.image,
     warnings: talent.warnings,
   };
@@ -162,11 +169,48 @@ async function loadPresetDetail(
   return talent ? detailFromPreset(catalog, hit, talent) : null;
 }
 
+/**
+ * Preset browsing shows the five-value advanced display against the preset's
+ * synthetic context. It needs the backend; offline static bundles keep the
+ * single fixed-level description.
+ */
+async function loadPresetPointDetail(
+  catalog: Catalog | null,
+  context: ReturnType<typeof useBuilderState>["presetContext"],
+  index: ReturnType<typeof useBuilderState>["presetIndex"],
+  hit: SearchHit,
+  base: DetailTalent | null,
+): Promise<DetailTalent | null> {
+  if (!base || base.mastery === undefined) return base;
+
+  const renderContext = index?.context
+    ? { context: index.context, adept: index.adept }
+    : await loadPresetRenderContext(
+        context,
+        catalog ? engineKeyOf(catalog.engine) : undefined,
+      );
+  const result = await postTalent(hit.id, {
+    player: renderContext.context.player,
+    derived: renderContext.context.derived,
+    mastery: base.mastery,
+    raw_level: 0,
+    show_points: true,
+    adept: renderContext.adept,
+  });
+  return {
+    ...base,
+    description: result.description,
+    rawLevel: 0,
+    warnings: result.warnings,
+  };
+}
+
 async function loadCharacterDetail(
   catalog: Catalog | null,
   doc: CharacterDoc,
   snapshot: Snapshot,
   hit: SearchHit,
+  adept: boolean,
 ): Promise<DetailTalent | null> {
   const category = catalog?.categories.find(
     (entry) => entry.id === hit.categoryId,
@@ -186,6 +230,8 @@ async function loadCharacterDetail(
       mastery,
       raw_level: raw,
       effective_level: effective,
+      show_points: true,
+      adept,
     });
     return {
       id: result.id,
@@ -195,6 +241,8 @@ async function loadCharacterDetail(
       description: result.description,
       tier: catalog?.talents.find((entry) => entry.id === hit.id)?.tier,
       points: catalog?.talents.find((entry) => entry.id === hit.id)?.points,
+      rawLevel: raw,
+      mastery,
       warnings: result.warnings,
     };
   } catch (error) {
@@ -615,8 +663,26 @@ export function SearchScreen() {
             character.doc,
             snapshot,
             selected,
+            adept,
           );
           if (characterDetail) return characterDetail;
+        }
+        if (!character.doc && backendStatus === "up" && preset) {
+          try {
+            return (
+              (await loadPresetPointDetail(
+                catalog,
+                presetContext,
+                presetIndex,
+                selected,
+                preset,
+              )) ?? preset
+            );
+          } catch {
+            // The static/preset description is still useful when the point
+            // render is unavailable (old backend, render failure, etc.).
+            return preset;
+          }
         }
         return preset;
       })();
@@ -661,9 +727,11 @@ export function SearchScreen() {
     selected,
     detailKey,
     presetContext,
+    presetIndex,
     catalog,
     character.doc,
     snapshot,
+    adept,
     loadPresetCategory,
     backendStatus,
     engineMismatch,

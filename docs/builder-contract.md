@@ -419,6 +419,12 @@ interface PresetIndex {
   engine: EngineIdentity;
   preset: PresetId;
   adept: boolean;
+  // Synthetic context used by advanced-display descriptions. Added in Wave 7;
+  // clients must tolerate its absence and fall back to single-level bundles.
+  context?: {
+    player: Record<string, unknown>;
+    derived: Record<string, unknown>;
+  };
   categories: Array<{
     id: string;
     name: string;
@@ -427,6 +433,24 @@ interface PresetIndex {
     talentCount: number;
     bundle: string; // relative URL
   }>;
+}
+```
+
+`GET /builder/presets/{context}/context.json?v=<engineKey>` returns the
+synthetic render context for that preset. It is not a character document and
+exists so `/talents` can render the five-value advanced display against the
+selected preset without creating a character in the client.
+
+```ts
+interface PresetRenderContext {
+  schema: 1;
+  engine: EngineIdentity;
+  preset: PresetId;
+  adept: boolean;
+  context: {
+    player: Record<string, unknown>;
+    derived: Record<string, unknown>;
+  };
 }
 ```
 
@@ -574,6 +598,20 @@ Stable rules for the Wave 6B interaction work, revised by Wave 6C. Copy follows
   the new context. A loading placeholder may appear; an old value followed by a
   new value is not acceptable. Requests for the same key are deduplicated and
   stale async results are discarded by key.
+
+### Advanced display descriptions
+
+- Talent detail descriptions render in the game's advanced-display style:
+  every differing value for raw talent levels 1–5 is visible at once.
+- The value matching the character's current raw talent level is bold. A talent
+  at raw level 0, or a context with no character context, has no bold value.
+- Character mode renders through `/talents` with `show_points: true` and the
+  snapshot context. Preset browsing uses the preset's synthetic render context
+  endpoint when the backend is up; the committed static category bundle remains
+  the single-level fallback when it is not.
+- The renderer's `acronym.talent-points` title is the tooltip. Preserve it
+  through sanitization. The scaling extractor will supply richer tooltip data
+  later; do not invent formula text in the frontend.
 
 ### Category advanced controls
 
@@ -818,6 +856,12 @@ that introduces a new fixture name.
 
 ## Change log
 
+- **2026-12-06 (W7.1)** — advanced-display descriptions: optional
+  `PresetIndex.context` (`player` + `derived`) for five-value rendering;
+  `GET /builder/presets/{context}/context.json` fallback for indexes without
+  inline context; detail descriptions use `show_points: true`, preserve the
+  `acronym.talent-points` tooltip, and bold the current raw level 1–5. Static
+  Late/Late-Adept indexes include the context.
 - **2026-12-04 (W6C.1)** — Wave 6C revision: Search is the landing route and
   Import is Character's default tab (legacy `#/import` redirects); no empty
   “No character” chip (active preset label instead); tier-faithful preset seeds

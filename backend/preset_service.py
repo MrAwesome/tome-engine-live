@@ -97,12 +97,18 @@ class PresetService:
         *,
         if_none_match: str | None = None,
     ) -> PresetResult:
-        """Serve an index or category path relative to ``/builder/presets/``."""
+        """Serve an index, context, or category path relative to ``/builder/presets/``."""
         parts = [part for part in relative_path.split("/") if part]
         if len(parts) == 2 and parts[1] == "index.json":
             context = parts[0]
             key = (context, None)
             return self._cached(key, lambda: self._index_document(context), if_none_match)
+        if len(parts) == 2 and parts[1] == "context.json":
+            context = parts[0]
+            key = (context, "__context__")
+            return self._cached(
+                key, lambda: self._context_document(context), if_none_match
+            )
         if len(parts) == 3 and parts[1] == "category" and parts[2].endswith(".json"):
             context = parts[0]
             slug = parts[2][: -len(".json")]
@@ -158,7 +164,22 @@ class PresetService:
             preset=preset,
             adept=adept,
             categories=categories,
+            context=self._preset_context(preset),
         )
+
+    def _context_document(self, context: str) -> dict[str, Any]:
+        try:
+            preset, adept = builder_presets.parse_context(context)
+        except ValueError as exc:
+            raise PresetNotFound(str(exc)) from None
+        catalog = self._catalog_document()
+        return {
+            "schema": builder_presets.SCHEMA,
+            "engine": catalog["engine"],
+            "preset": preset,
+            "adept": adept,
+            "context": dict(self._preset_context(preset)),
+        }
 
     def _category_document(self, context: str, slug: str) -> dict[str, Any]:
         try:

@@ -9,13 +9,13 @@ meant as budgets/regression signals, not guarantees.
 | Request | Body | gzip reference | Warm wall time | Notes |
 | --- | ---: | ---: | ---: | --- |
 | `GET /builder/catalog` | 840,698 B | 105,043 B | 106 ms | server-side catalog cache after first worker call |
-| `GET /builder/presets/early/index.json` | 78,478 B | ~6.9 KB | 60 ms | first call; later calls are memory-cached |
+| `GET /builder/presets/early/index.json` | 83,624 B | ~7.3 KB | 60 ms | first call; later calls are memory-cached; includes the synthetic render context |
 | `GET /builder/presets/*/category/*.json` | 2–4 KB | <1 KB | 7–14 ms cold, ~1 ms cached | worker renders one category; immutable ETag |
 | `POST /builder/snapshot` | ~6 KB | 1.3 KB | 5 ms | empty character; scales with op count |
 
-The current app bundle is 531.05 KB raw / 159.01 KB gzip JavaScript,
-76.20 KB raw / 10.23 KB gzip CSS, and a 0.61 KB `index.html` (0.35 KB gzip),
-plus the static `builder-data` files. Measured 2026-12-04 on the Wave 6C
+The current app bundle is 530.91 KB raw / 158.99 KB gzip JavaScript,
+76.15 KB raw / 10.27 KB gzip CSS, and a 0.61 KB `index.html` (0.35 KB gzip),
+plus the static `builder-data` files. Measured 2026-12-06 on the Wave 7
 worktree. Wave 6C adds the Search landing route, Character/Import tab wiring,
 preset-seed metadata, vault links in the chip/current block, the identity
 deduplication, and the Adept detail key: +0.40 KB raw / +0.53 KB gzip JS and
@@ -73,6 +73,15 @@ The mock fixture bodies used by these flows remain within the request budgets
 above: catalog 840,187 B, preset index 77,117 B, category 2,298 B, snapshot
 6,357 B, and vault 4,887 B.
 
+Wave 7 request-count change: the preset index now carries the synthetic
+`player`/`derived` context inline, so static Late/Late-Adept keeps the “no
+backend preset GET” guarantee. Opening a talent detail in preset mode adds one
+`POST /talents/{id}` with `show_points: true`; when the backend is unavailable
+the static single-level description is used with no extra request. The
+`GET /builder/presets/{context}/context.json` endpoint remains the fallback for
+clients or indexes without inline context. Character-mode details keep the
+existing single `POST /talents/{id}` and add `show_points: true` to it.
+
 Wave 6B request-count changes: a loaded character's shared identity header adds
 one same-origin class-icon request per rendered identity (for example
 `/images/class-icons/berserker_128_bg.png`). Search is the landing route and
@@ -118,9 +127,9 @@ Late-only static data measured 2026-12-03 by
 
 | Artifact | Raw | gzip | Notes |
 | --- | ---: | ---: | --- |
-| Total `frontend/public/builder-data/` | 6,196,662 B (5.91 MiB) | 1,179,086 B (1.12 MiB) | 782 files; within 8 MiB / 2 MiB budget |
+| Total `frontend/public/builder-data/` | 6,206,956 B (5.92 MiB) | 1,180,851 B (1.13 MiB) | 782 files; within 8 MiB / 2 MiB budget |
 | `catalog.json` | 840,863 B | 104,609 B | matches the backend catalog reference |
-| `presets/late/index.json` | 78,477 B | 6,968 B | 389 categories |
+| `presets/late/index.json` | 83,624 B | 7,325 B | 389 categories plus the synthetic render context |
 | `presets/late-adept/index.json` | 78,476 B | 6,971 B | 389 categories |
 | Category bundle | 2–47 KB | 904 B gzip for `spell-fire`; 6,099 B worst case | 778 bundles; 0 exceed the 15 KiB gzip fail line |
 | Manifest | 176,978 B | 45,690 B | catalogue of per-file bytes + sha256 |

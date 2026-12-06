@@ -611,6 +611,11 @@ def check_preset_index(check: Checker, value, path: str = "$") -> None:
     check_engine_identity(check, doc, path)
     check.enum(doc, "preset", path, PRESETS)
     check.boolean(doc, "adept", path)
+    if "context" in doc:
+        context = check.obj(doc["context"], f"{path}.context")
+        if context is not None:
+            check.obj(context.get("player"), f"{path}.context.player")
+            check.obj(context.get("derived"), f"{path}.context.derived")
     categories = check.arr(doc.get("categories"), f"{path}.categories")
     if categories is not None:
         for index, value_item in enumerate(categories):

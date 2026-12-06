@@ -94,6 +94,20 @@ export function TalentDetailPanel({
     : "";
   const pointVariants = talentPointVariants(safeDescription);
   const activeMastery = mastery ?? commonMasteries[0] ?? 1.0;
+  const displayRawLevel = displayed?.rawLevel;
+  const activeRawLevel =
+    typeof displayRawLevel === "number" &&
+    Number.isInteger(displayRawLevel) &&
+    displayRawLevel >= 1 &&
+    displayRawLevel <= 5
+      ? displayRawLevel
+      : null;
+  const descriptionClassName = [
+    "talent-detail__description",
+    activeRawLevel ? `talent-detail__description--raw-${activeRawLevel}` : null,
+  ]
+    .filter(Boolean)
+    .join(" ");
 
   const statusNode = loading ? (
     <p className="talent-detail__status" role="status">
@@ -199,7 +213,7 @@ export function TalentDetailPanel({
           {!loading && !error ? (
             safeDescription ? (
               <div
-                className="talent-detail__description"
+                className={descriptionClassName}
                 role="region"
                 aria-label="Talent description"
                 dangerouslySetInnerHTML={{ __html: safeDescription }}

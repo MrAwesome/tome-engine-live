@@ -106,6 +106,17 @@ function parseIndex(value: unknown): PresetIndex {
   if (typeof value.adept !== "boolean") {
     throw malformed("preset index", "adept must be a boolean");
   }
+  if (value.context !== undefined) {
+    if (!isRecord(value.context)) {
+      throw malformed("preset index", "context must be an object");
+    }
+    if (!isRecord(value.context.player) || !isRecord(value.context.derived)) {
+      throw malformed(
+        "preset index",
+        "context must contain player and derived objects",
+      );
+    }
+  }
   if (!Array.isArray(value.categories)) {
     throw malformed("preset index", "categories must be an array");
   }

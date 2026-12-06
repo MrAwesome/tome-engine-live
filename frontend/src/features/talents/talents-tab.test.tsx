@@ -400,7 +400,12 @@ describe("TalentsTab", () => {
     ).toBeInTheDocument();
     expect(postTalentMock).toHaveBeenCalledWith(
       TALENT_ID,
-      expect.objectContaining({ mastery: 1, raw_level: 0 }),
+      expect.objectContaining({
+        mastery: 1,
+        raw_level: 0,
+        show_points: true,
+        adept: false,
+      }),
     );
   });
 });

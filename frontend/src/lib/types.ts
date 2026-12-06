@@ -254,6 +254,8 @@ export interface PresetIndex {
   engine: EngineIdentity;
   preset: PresetId;
   adept: boolean;
+  /** Synthetic render context for advanced-display descriptions. */
+  context?: PresetRenderContext["context"];
   categories: Array<{
     id: string;
     name: string;
@@ -262,6 +264,17 @@ export interface PresetIndex {
     talentCount: number;
     bundle: string; // relative URL
   }>;
+}
+
+export interface PresetRenderContext {
+  schema: 1;
+  engine: EngineIdentity;
+  preset: PresetId;
+  adept: boolean;
+  context: {
+    player: Record<string, unknown>;
+    derived: Record<string, unknown>;
+  };
 }
 
 export interface PresetTalentVariant {
