@@ -664,11 +664,11 @@ describe("Wave 6A backend-down policy", () => {
     window.dispatchEvent(new Event("focus"));
     await waitFor(() => {
       expect(screen.getByTestId("backend")).toHaveTextContent("down");
+      expect(screen.getByTestId("preset-stale")).toHaveTextContent("true");
     });
 
     expect(screen.getByTestId("has-doc")).toHaveTextContent("true");
     expect(screen.getByTestId("preset-name")).toHaveTextContent("early");
-    expect(screen.getByTestId("preset-stale")).toHaveTextContent("true");
     expect(screen.getByTestId("snapshot-stale")).toHaveTextContent("true");
   });
 });
