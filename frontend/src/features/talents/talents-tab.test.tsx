@@ -205,7 +205,7 @@ describe("TalentsTab", () => {
     expect(screen.getByTestId(`talents-category-${CATEGORY_ID}`)).toBeInTheDocument();
   });
 
-  it("labels the parasite category and hides advanced families", () => {
+  it("keeps the parasite category name and relabels only its trainer badge", () => {
     render(
       <TalentsTab
         catalog={catalog}
@@ -220,9 +220,17 @@ describe("TalentsTab", () => {
       />,
     );
 
-    expect(
-      screen.getByTestId("talents-category-race/parasite"),
-    ).toHaveTextContent("omnomnom");
+    const parasite = screen.getByTestId("talents-category-race/parasite");
+    expect(parasite.querySelector(".talents-category__name")).toHaveTextContent(
+      "parasite",
+    );
+    expect(parasite).toHaveTextContent("Optional · omnomnom");
+    expect(parasite.querySelector(".talents-category__optional")).toHaveTextContent(
+      "Optional · omnomnom",
+    );
+    expect(parasite.querySelector(".talents-category__optional")).not.toHaveTextContent(
+      "trainer",
+    );
 
     for (const categoryId of [
       "misc/objects",

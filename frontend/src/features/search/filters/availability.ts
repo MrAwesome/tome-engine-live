@@ -339,18 +339,6 @@ export function isSearchTalentVisible(
   return options.includeAdvanced === true || !isAdvancedTalent(talent);
 }
 
-/** Display-only names that should not become new source kinds. */
-const CATEGORY_NAME_OVERRIDES: Readonly<Record<string, string>> = {
-  "race/parasite": "omnomnom",
-};
-
-export function displayCategoryName(
-  categoryId: string,
-  fallback: string,
-): string {
-  return CATEGORY_NAME_OVERRIDES[categoryId] ?? fallback;
-}
-
 function eligibilityMatches(
   identity: CharacterDoc["identity"],
   eligibility: string,

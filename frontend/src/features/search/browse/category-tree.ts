@@ -15,7 +15,6 @@ import type {
   SourceKind,
 } from "../../../lib/types";
 import {
-  displayCategoryName,
   isSearchCategoryVisible,
   isSearchTalentVisible,
   type VisibilityOptions,
@@ -107,8 +106,27 @@ const SOURCE_LABELS: Record<SourceKind, string> = {
   "optional-campaign": "Optional · campaign",
 };
 
+/**
+ * Display-only trainer name for one category. Do not use this as a category
+ * name; it replaces only the trainer word in that category's optional badge.
+ */
+const TRAINER_LABEL_OVERRIDES: Readonly<Record<string, string>> = {
+  "race/parasite": "omnomnom",
+};
+
+function badgeLabel(kind: SourceKind, categoryId?: string): string {
+  const fallback = SOURCE_LABELS[kind] ?? kind;
+  if (kind !== "optional-trainer" || !categoryId) return fallback;
+
+  const override = TRAINER_LABEL_OVERRIDES[categoryId];
+  return override ? `Optional · ${override}` : fallback;
+}
+
 /** Human-readable badge list for a category's source kinds. */
-export function sourceBadges(kinds: SourceKind[]): BrowseBadge[] {
+export function sourceBadges(
+  kinds: SourceKind[],
+  categoryId?: string,
+): BrowseBadge[] {
   const seen = new Set<SourceKind>();
   const badges: BrowseBadge[] = [];
 
@@ -117,7 +135,7 @@ export function sourceBadges(kinds: SourceKind[]): BrowseBadge[] {
     seen.add(kind);
     badges.push({
       kind,
-      label: SOURCE_LABELS[kind] ?? kind,
+      label: badgeLabel(kind, categoryId),
       optional: kind.startsWith("optional-"),
     });
   }
@@ -196,7 +214,7 @@ export function buildBrowseTree(
     ).length;
     const category: BrowseCategory = {
       id: entry.id,
-      name: displayCategoryName(entry.id, entry.name || meta?.name || entry.id),
+      name: entry.name || meta?.name || entry.id,
       type,
       generic: entry.generic || meta?.generic || false,
       description: meta?.description ?? "",
