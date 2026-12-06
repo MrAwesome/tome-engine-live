@@ -76,6 +76,11 @@ export interface CategoryBrowserProps {
   onCategoryToggle?: (categoryId: string, expanded: boolean) => void;
   /** Optional click-through from an expanded preset talent to the detail panel. */
   onSelectTalent?: (talentId: string, categoryId: string) => void;
+  /**
+   * Raw character talent levels keyed by talent id. When supplied, Browse shows
+   * the character's levels instead of the preset bundle's maxed placeholders.
+   */
+  talentLevels?: Readonly<Record<string, number>>;
 }
 
 const DEFAULT_VIEWPORT_HEIGHT = 640;
@@ -148,6 +153,7 @@ export function CategoryBrowser({
   iconUrl,
   onCategoryToggle,
   onSelectTalent,
+  talentLevels,
 }: CategoryBrowserProps) {
   const tree = useMemo(() => buildBrowseTree(catalog, index), [catalog, index]);
   const categoryOrder = useMemo(() => flattenCategories(tree), [tree]);
@@ -518,14 +524,17 @@ export function CategoryBrowser({
                   ) : (
                     <ul role="list" className="browse-talents">
                       {row.body.talents.map((talent) => {
+                        const rawLevel = talentLevels
+                          ? talentLevels[talent.id] ?? 0
+                          : talent.rawLevel;
                         const content = (
                           <>
                             <span className="browse-talent__name">{talent.name}</span>
                             <span
                               className="browse-talent__level"
-                              aria-label={`talent level ${talent.rawLevel} of ${talent.points}`}
+                              aria-label={`talent level ${rawLevel} of ${talent.points}`}
                             >
-                              {talent.rawLevel > 0 ? talent.rawLevel : "_"}/{talent.points}
+                              {rawLevel > 0 ? rawLevel : "_"}/{talent.points}
                             </span>
                             <span
                               className="browse-talent__mastery"

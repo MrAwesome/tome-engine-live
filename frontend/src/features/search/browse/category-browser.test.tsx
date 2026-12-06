@@ -191,6 +191,34 @@ describe("CategoryBrowser", () => {
     );
   });
 
+  it("shows character raw talent levels instead of the preset bundle levels", async () => {
+    const loadCategory = vi.fn<BrowseCategoryLoader>(async () => ({
+      status: "ready",
+      data: lateFire,
+    }));
+
+    renderBrowser({
+      viewportHeight: 100_000,
+      loadCategory,
+      talentLevels: { T_FLAME: 3 },
+    });
+
+    fireEvent.click(screen.getByTestId("browse-category-spell/fire"));
+    const flame = await screen.findByTestId("browse-talent-T_FLAME");
+    const unlearned = screen.getByTestId("browse-talent-T_FIREFLASH");
+
+    expect(flame.querySelector(".browse-talent__level")).toHaveTextContent(
+      "3/5",
+    );
+    expect(flame.querySelector(".browse-talent__level")).toHaveAttribute(
+      "aria-label",
+      "talent level 3 of 5",
+    );
+    expect(unlearned.querySelector(".browse-talent__level")).toHaveTextContent(
+      "_/5",
+    );
+  });
+
   it("renders optional and class source badges", () => {
     const optionalCategory = flattenCategories(
       buildBrowseTree(catalog, lateIndex),

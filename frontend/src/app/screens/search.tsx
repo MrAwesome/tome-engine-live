@@ -896,6 +896,11 @@ export function SearchScreen() {
                   index={visibleIndex}
                   context={presetContext}
                   loadCategory={loadPresetCategory}
+                  talentLevels={
+                    character.doc && snapshot
+                      ? snapshot.known.talents
+                      : undefined
+                  }
                   initialExpanded={browseCategoryId ? [browseCategoryId] : undefined}
                   viewportHeight={640}
                   onSelectTalent={(talentId) => {
