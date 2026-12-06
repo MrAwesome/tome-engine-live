@@ -621,11 +621,16 @@ def verify_expression(
         prior_reason == "no_transform_fit"
         and not resolution.verified
         and not resolution.calls
-        and resolution.reason == expr_module.REASON_NO_CALL
+        and resolution.reason in (
+            expr_module.REASON_NO_CALL,
+            expr_module.REASON_UNVERIFIED,
+        )
     ):
-        # ``no_transform_fit`` is the pre-resolution spelling of a slot that
-        # recorded no usable call; once the conservative pass reports
-        # ``no_recorded_call`` it belongs to the same card scope.
+        # ``no_transform_fit`` is the pre-resolution spelling of a slot whose
+        # own argument has no recorded call.  The conservative pass may still
+        # see unrelated calls aligned elsewhere in the talent (or a call that
+        # its exactness guard rejects); either way the slot-level absence is
+        # what the context-only card allows, so retry once with that path.
         resolution = resolve(True)
     evidence["expression_checked"] = resolution.checked
     if resolution.verified and resolution.expression is not None:
