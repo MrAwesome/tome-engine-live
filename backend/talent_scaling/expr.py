@@ -104,13 +104,35 @@ REASON_EXTERNAL_HELPER = "expression_external_helper"
 REASON_SOURCE_UNAVAILABLE = "expression_source_unavailable"
 REASON_UNVERIFIED = "expression_unverified"
 
-# Engine helpers that multiply a recorded result by a character input which is
-# not part of the discovery grid.  ``getHateMultiplier`` reads the cursed hate
-# pool (``cursed/slaughter.lua:36``) and ``getExtensionModifier`` reads paradox
-# (``chronomancy/chronomancer.lua:188``).  Baking their output into a constant
-# would make the wiki text wrong for every other input value, so an expression
-# that uses such a call is rejected rather than emitted.
+# Engine helpers that wrap a recorded result in a character input which is not
+# part of the discovery grid.  ``getHateMultiplier`` reads the cursed hate pool
+# (``cursed/cursed.lua:193``) and ``getExtensionModifier`` reads paradox
+# (``chronomancy/chronomancer.lua:188``).  Both are expanded below when their
+# input can be named faithfully; an unknown helper, a missing context input, or
+# an unrecorded arbitrary input still fails closed.
 EXTERNAL_INPUT_HELPERS = ("getHateMultiplier", "getExtensionModifier")
+
+# The wiki exposes the paradox modifier as the ``PM`` symbol.  The engine reads
+# the current paradox through ``getParadoxModifier``
+# (``chronomancy/chronomancer.lua:154``): ``sqrt(paradox / 300)`` at or above
+# the 300 optimum, ``paradox / 300`` below it, bounded to 0.5..1.5.  The
+# divisor is the literal optimum, not ``max_paradox``; the recorded
+# ``max_paradox`` is still required so a context that lacks the resource pair
+# fails closed instead of silently assuming a paradox value.
+PARADOX_OPTIMUM = 300.0
+PARADOX_MODIFIER_MIN = 0.5
+PARADOX_MODIFIER_MAX = 1.5
+
+# ``getExtensionModifier`` multiplies by ``Extension``, which is 1 when the
+# Extension talent is not active.  No discovery context activates it, so the
+# formula keeps the symbol and verifies it at 1; a context that records any
+# other value fails closed.
+EXTENSION_INACTIVE = 1.0
+
+# Context atoms supplied only to helper expansions.  They are deliberately
+# hidden from the generic fit: adding a new atom to that search could change a
+# slot that did not use a helper.
+HELPER_ATOM_IDS = frozenset({"paradox_modifier", "extension_modifier"})
 
 
 class Unrepresentable(Exception):
@@ -161,6 +183,25 @@ def _number(value: Any) -> float | None:
     return float(value)
 
 
+def paradox_modifier(context: Mapping[str, Any]) -> float | None:
+    """Return ``getParadoxModifier`` for a context, or ``None`` when unrecorded.
+
+    Source: ``game/modules/tome/data/talents/chronomancy/chronomancer.lua:154``.
+    Both ``paradox`` and ``max_paradox`` must be present: a context missing the
+    resource pair fails closed rather than assuming a paradox value.
+    """
+    derived = context.get("derived") or {}
+    paradox = _number(derived.get("paradox"))
+    maximum = _number(derived.get("max_paradox"))
+    if paradox is None or maximum is None:
+        return None
+    if paradox >= PARADOX_OPTIMUM:
+        modifier = math.sqrt(paradox / PARADOX_OPTIMUM)
+    else:
+        modifier = paradox / PARADOX_OPTIMUM
+    return min(max(modifier, PARADOX_MODIFIER_MIN), PARADOX_MODIFIER_MAX)
+
+
 def _context_atoms(context: Mapping[str, Any]) -> dict[str, tuple[str, float]]:
     """Return ``id -> (wiki label, value)`` for the numeric context inputs."""
     player = context.get("player") or {}
@@ -183,6 +224,9 @@ def _context_atoms(context: Mapping[str, Any]) -> dict[str, tuple[str, float]]:
         value = derived.get(field)
         if isinstance(value, (int, float)):
             atoms[field] = (label, float(value))
+    modifier = paradox_modifier(context)
+    if modifier is not None:
+        atoms["paradox_modifier"] = ("PM", modifier)
     return atoms
 
 
@@ -1517,6 +1561,403 @@ def _has_attributed_call(slot: Mapping[str, Any]) -> bool:
 
 
 # ---------------------------------------------------------------------------
+# External-input helper expansion
+#
+# Two helper families can still be written exactly:
+#
+# * ``getHateMultiplier(self, min, max, bonus, hate)`` is a linear interpolation
+#   from ``min`` at hate 0 to ``max`` at hate 100
+#   (``cursed/cursed.lua:193``).  When a format slot shows one endpoint, the
+#   fitted coefficient divided by the fitted intercept is that endpoint's
+#   multiplier; the endpoint is named (0/100) and the formula is written with
+#   the coefficient the endpoint produces.  No hate axis is invented.
+# * ``getExtensionModifier(self, t, value)`` is
+#   ``ceil(floor(value * PM) * Extension)`` (``chronomancy/chronomancer.lua:188``),
+#   with ``value`` either a literal in the getter or a recorded call wrapped in
+#   ``math.floor``.  ``PM`` is the recorded paradox modifier; ``Extension`` is
+#   the named symbol, fixed at 1 because no discovery context activates it.
+#
+# A failed expansion returns ``None`` so the caller keeps the earlier reason
+# byte-for-byte; only a full-grid verified formula replaces it.
+
+
+def _helper_arguments(text: str, helper: str) -> list[list[str]]:
+    """Return the top-level arguments of every ``helper(...)`` in ``text``."""
+    pattern = re.compile(r"(?<![\w.])" + re.escape(helper) + r"\s*\(")
+    found: list[list[str]] = []
+    for match in pattern.finditer(text):
+        open_index = text.find("(", match.start())
+        close_index = source_module._matching_paren(text, open_index)
+        if close_index is None:
+            continue
+        found.append(source_module._split_top_level(text[open_index + 1 : close_index]))
+    return found
+
+
+def _literal_fraction(text: str) -> Fraction | None:
+    stripped = text.strip()
+    if not re.fullmatch(r"-?\d+(?:\.\d+)?", stripped):
+        return None
+    try:
+        return Fraction(stripped)
+    except (ValueError, ZeroDivisionError):
+        return None
+
+
+def _helper_eval(
+    node: Node,
+    atoms: Mapping[str, float],
+    call_values: Mapping[tuple, float],
+) -> float:
+    """Evaluate one helper formula node, including recorded call leaves."""
+    kind = node[0]
+    if kind == "num":
+        return float(node[1])
+    if kind == "atom":
+        return float(atoms[node[1]])
+    if kind == "call":
+        if node[1] not in call_values:
+            raise Unrepresentable("helper formula reads an unrecorded call")
+        return float(call_values[node[1]])
+    if kind == "neg":
+        return -_helper_eval(node[1], atoms, call_values)
+    if kind == "floor":
+        return float(math.floor(_helper_eval(node[1], atoms, call_values)))
+    if kind == "ceil":
+        return float(math.ceil(_helper_eval(node[1], atoms, call_values)))
+    if kind in ("add", "mul"):
+        arguments = [_helper_eval(child, atoms, call_values) for child in node[1]]
+        if kind == "add":
+            return sum(arguments)
+        result = 1.0
+        for argument in arguments:
+            result *= argument
+        return result
+    raise Unrepresentable(f"unknown helper node {kind}")
+
+
+def _association_close(expected: float, actual: float) -> bool:
+    """Compare formula against record, allowing only IEEE association drift.
+
+    ``100 + 30 * c`` and the engine's ``100 * (1 + 0.3 * c)`` are algebraically
+    identical and differ only in the last bit.  Any real value difference (a
+    changed endpoint, coefficient or context) is far above this bound.
+    """
+    return expected == actual or abs(expected - actual) <= 1e-12 * max(
+        1.0, abs(expected), abs(actual)
+    )
+
+
+def _row_sources(row: Mapping[str, Any], context_ids: Sequence[str]) -> list[str]:
+    """Return the distinct talent source files named by the recorded calls."""
+    sources: set[str] = set()
+    for context_id in context_ids:
+        for call in (row.get("calls") or {}).get(context_id) or []:
+            source = (call.get("caller") or {}).get("source")
+            if isinstance(source, str) and source.startswith("@"):
+                sources.add(source)
+    return sorted(sources)
+
+
+def _helper_sites(
+    row: Mapping[str, Any],
+    context_ids: Sequence[str],
+    helper: str,
+    root: Path | None,
+) -> list[tuple[str, int, list[str], str]]:
+    """Return ``(source, line, args, path_text)`` for each helper call site."""
+    found: list[tuple[str, int, list[str], str]] = []
+    for source in _row_sources(row, context_ids):
+        path = source_module.source_path(source, source_module.source_root(root))
+        if path is None:
+            continue
+        try:
+            text = path.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        pattern = re.compile(r"(?<![\w.])" + re.escape(helper) + r"\s*\(")
+        for match in pattern.finditer(text):
+            line_start = text.rfind("\n", 0, match.start()) + 1
+            prefix = text[line_start : match.start()]
+            if "--" in prefix:
+                continue
+            open_index = text.find("(", match.start())
+            close_index = source_module._matching_paren(text, open_index)
+            if close_index is None:
+                continue
+            line = text.count("\n", 0, match.start()) + 1
+            arguments = source_module._split_top_level(
+                text[open_index + 1 : close_index]
+            )
+            found.append((source, line, arguments, text))
+    return found
+
+
+def _series_at_line(
+    series: Sequence[CallSeries],
+    source: str,
+    fn: str,
+    first_line: int,
+    last_line: int,
+) -> CallSeries | None:
+    matches = [
+        item
+        for item in series
+        if item.fn == fn
+        and item.source == source
+        and item.line is not None
+        and first_line <= int(item.line) <= last_line
+        and item.stable_args
+    ]
+    if len(matches) != 1:
+        return None
+    return matches[0]
+
+
+def _extension_value(
+    argument: str,
+    source: str,
+    line: int,
+    series: Sequence[CallSeries],
+) -> tuple[Node, CallSeries | None] | None:
+    """Parse the ``value`` argument of ``getExtensionModifier``.
+
+    Accepted forms are a numeric literal and a recorded engine call, with or
+    without an enclosing ``math.floor``.  Anything else is unrecorded and
+    fails closed.
+    """
+    text = " ".join(argument.split())
+    literal = _literal_fraction(text)
+    if literal is not None:
+        return ("num", literal), None
+    rounding: str | None = None
+    body = text
+    floor_match = re.fullmatch(r"math\.floor\s*\((.*)\)", text)
+    if floor_match is not None:
+        rounding = "floor"
+        body = floor_match.group(1).strip()
+    call_match = re.fullmatch(
+        r"(?:self\s*:\s*)?([A-Za-z_]\w*)\s*\(.*\)", body
+    )
+    if call_match is None:
+        return None
+    fn = call_match.group(1)
+    match = _series_at_line(series, source, fn, line, line)
+    if match is None:
+        return None
+    node = _call_node(match, rounding)
+    return node, match
+
+
+def _extension_candidates(
+    row: Mapping[str, Any],
+    contexts: Mapping[str, Mapping[str, Any]],
+    context_ids: Sequence[str],
+    targets: Mapping[str, float],
+    series: Sequence[CallSeries],
+    render_call: Callable[[str, tuple], str],
+    root: Path | None,
+) -> tuple[list[tuple[str, list[dict[str, Any]], int]], str | None]:
+    """Return verified extension formulas and an optional fail-closed detail."""
+    sites = _helper_sites(row, context_ids, "getExtensionModifier", root)
+    if not sites:
+        return [], None
+    modifiers: dict[str, float] = {}
+    for context_id in context_ids:
+        modifier = paradox_modifier(contexts[context_id])
+        if modifier is None:
+            return [], (
+                "paradox modifier unavailable in context "
+                f"{context_id}; getExtensionModifier cannot be parameterized"
+            )
+        extension = (contexts[context_id].get("derived") or {}).get(
+            "extension_modifier", EXTENSION_INACTIVE
+        )
+        number = _number(extension)
+        if number is None or not _association_close(number, EXTENSION_INACTIVE):
+            return [], (
+                f"Extension is active in context {context_id}; "
+                "no verified formula covers that state"
+            )
+        modifiers[context_id] = modifier
+    pm_atom: Node = ("atom", "paradox_modifier", "PM")
+    extension_atom: Node = ("atom", "extension_modifier", "Extension")
+    verified: list[tuple[str, list[dict[str, Any]], int]] = []
+    for source, line, arguments, _text in sites:
+        if len(arguments) < 3:
+            continue
+        value = _extension_value(arguments[2], source, line, series)
+        if value is None:
+            continue
+        value_node, used = value
+        node: Node = (
+            "ceil",
+            ("mul", [("floor", ("mul", [value_node, pm_atom])), extension_atom]),
+        )
+        matched = True
+        for context_id in context_ids:
+            atoms = {
+                "paradox_modifier": modifiers[context_id],
+                "extension_modifier": EXTENSION_INACTIVE,
+            }
+            call_values = (
+                {} if used is None else {used.key: used.values[context_id]}
+            )
+            try:
+                actual = _helper_eval(node, atoms, call_values)
+            except Unrepresentable:
+                matched = False
+                break
+            if actual != targets[context_id]:
+                matched = False
+                break
+        if not matched:
+            continue
+        try:
+            text = _render(node, render_call)
+        except Unrepresentable:
+            continue
+        calls = (
+            []
+            if used is None
+            else [
+                {
+                    "fn": used.fn,
+                    "args": list(used.args),
+                    "source": used.source,
+                    "line": used.line,
+                }
+            ]
+        )
+        verified.append((text, calls, _node_depth(node)))
+    return verified, None
+
+
+def _extension_resolution(
+    slot: Mapping[str, Any],
+    row: Mapping[str, Any],
+    contexts: Mapping[str, Mapping[str, Any]],
+    context_ids: Sequence[str],
+    targets: Mapping[str, float],
+    series: Sequence[CallSeries],
+    render_call: Callable[[str, tuple], str],
+    root: Path | None,
+) -> Resolution | None:
+    """Try the generic ``getExtensionModifier`` expansion for one slot."""
+    if "paradox" not in set(slot.get("depends_on") or []):
+        return None
+    candidates, detail = _extension_candidates(
+        row, contexts, context_ids, targets, series, render_call, root
+    )
+    if detail is not None:
+        return Resolution(False, REASON_EXTERNAL_HELPER, detail=detail)
+    texts = {text for text, _calls, _depth in candidates}
+    if len(texts) != 1:
+        return None
+    text, calls, depth = candidates[0]
+    atoms = ["paradox_modifier", "extension_modifier"]
+    return Resolution(
+        True,
+        None,
+        expression=text,
+        depth=depth,
+        checked=len(context_ids),
+        calls=calls,
+        atoms=atoms,
+        candidate=text,
+    )
+
+
+def _hate_endpoint_resolution(
+    chosen: Candidate,
+    context_ids: Sequence[str],
+    targets: Mapping[str, float],
+    render_call: Callable[[str, tuple], str],
+    root: Path | None,
+) -> Resolution | None:
+    """Write one ``getHateMultiplier`` endpoint as exact visible arithmetic."""
+    if len(chosen.calls) != 1:
+        return None
+    call = chosen.calls[0]
+    if not call.source or not call.line:
+        return None
+    path = source_module.source_path(call.source, source_module.source_root(root))
+    if path is None:
+        return None
+    try:
+        lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+    except OSError:
+        return None
+    body = _enclosing_function(lines, int(call.line))
+    if body is None:
+        return None
+    occurrences = _helper_arguments(body, "getHateMultiplier")
+    if len(occurrences) != 1 or len(occurrences[0]) < 3:
+        return None
+    arguments = occurrences[0]
+    minimum = _literal_fraction(arguments[1])
+    maximum = _literal_fraction(arguments[2])
+    if minimum is None or maximum is None or minimum == maximum:
+        return None
+    fit = _fit(
+        [call.values],
+        context_ids,
+        targets,
+        True,
+        MAX_COEFF_NUMERATOR,
+        MAX_COEFF_DENOMINATOR,
+    )
+    if fit is None:
+        return None
+    coefficients, intercept = fit
+    coefficient = coefficients[0]
+    if intercept == 0:
+        return None
+    ratio = coefficient / intercept
+    endpoints = (
+        ("0", minimum),
+        ("100", maximum),
+    )
+    matched = [
+        (endpoint, value)
+        for endpoint, value in endpoints
+        if _association_close(float(ratio), float(value))
+    ]
+    if len(matched) != 1:
+        return None
+    endpoint, _value = matched[0]
+    constant: Node = (
+        ("num", intercept) if intercept > 0 else ("neg", ("num", -intercept))
+    )
+    node: Node = ("add", [constant, _scaled(coefficient, _call_node(call, None))])
+    for context_id in context_ids:
+        actual = float(intercept) + float(coefficient) * call.values[context_id]
+        if not _association_close(targets[context_id], actual):
+            return None
+    try:
+        text = _render(node, render_call)
+    except Unrepresentable:
+        return None
+    return Resolution(
+        True,
+        None,
+        expression=text,
+        detail=f"getHateMultiplier at hate {endpoint}",
+        depth=_node_depth(node),
+        checked=len(context_ids),
+        calls=[
+            {
+                "fn": call.fn,
+                "args": list(call.args),
+                "source": call.source,
+                "line": call.line,
+            }
+        ],
+        candidate=text,
+    )
+
+
+# ---------------------------------------------------------------------------
 # Public entry point
 
 
@@ -1635,6 +2076,10 @@ def resolve(
         context_id: _context_atoms(contexts[context_id]) for context_id in context_ids
     }
     atom_ids = sorted(set.intersection(*[set(item) for item in atom_by_context.values()]))
+    # Helper atoms are resolved by their own expansion below.  Keeping them out
+    # of the ordinary search means a talent that happens to read paradox cannot
+    # change a slot that does not use the helper.
+    atom_ids = [atom_id for atom_id in atom_ids if atom_id not in HELPER_ATOM_IDS]
     atom_labels = {
         atom_id: atom_by_context[context_ids[0]][atom_id][0] for atom_id in atom_ids
     }
@@ -1645,6 +2090,8 @@ def resolve(
         for atom_id in atom_ids
     }
 
+    extension_resolution = None
+
     def render(fn: str, args: tuple) -> str:
         if render_call is not None:
             text = render_call(fn, args)
@@ -1652,6 +2099,25 @@ def resolve(
                 raise Unrepresentable(f"{fn} has no wiki template")
             return text
         raise Unrepresentable("no call renderer")
+
+    extension_resolution = _extension_resolution(
+        slot,
+        row,
+        contexts,
+        context_ids,
+        targets,
+        series,
+        render_call=render,
+        root=source_root,
+    )
+    if extension_resolution is not None:
+        if extension_resolution.verified:
+            return extension_resolution
+        # A missing paradox pair or an active Extension is a fail-closed helper
+        # reason: the slot records that it reads paradox, so no other path may
+        # silently substitute a formula.
+        return extension_resolution
+
 
     # Context inputs alone can reproduce the value; never credit a call in that
     # case, because the call is then not identifiable from the observed grid.
@@ -1751,6 +2217,12 @@ def resolve(
         if guarded is not None:
             state, fn, detail = guarded
             if state == "helper":
+                if detail == "getHateMultiplier":
+                    expanded = _hate_endpoint_resolution(
+                        chosen, context_ids, targets, render, source_root
+                    )
+                    if expanded is not None and expanded.verified:
+                        return expanded
                 reason = REASON_EXTERNAL_HELPER
                 message = f"{fn} is scaled by {detail}, whose input is not recorded"
             else:

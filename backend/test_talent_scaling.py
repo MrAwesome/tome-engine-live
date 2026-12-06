@@ -3965,7 +3965,7 @@ class ExpressionTests(unittest.TestCase):
         self.assertEqual(result["reason"], "transform_unsupported")
         self.assertIn("expression_reason", result["evidence"])
 
-    def test_gate_does_not_bake_a_helper_value(self):
+    def test_gate_expands_a_named_helper_endpoint(self):
         calls = [
             ("combatTalentIntervalDamage", 1, ("T_X", "str", 0.3, 1.5, 0.4),
              (0.5, 1.0, 1.5, 2.0, 2.5, 0.75, 1.75, 2.25), 4),
@@ -3981,10 +3981,9 @@ class ExpressionTests(unittest.TestCase):
         result = wiki.verify_expression(
             "T_X", rendered, slot, row, self._contexts(), source_root=self.source_root
         )
-        self.assertEqual(result["status"], "no_annotation")
-        self.assertIsNone(result["fragment"])
-        self.assertEqual(result["reason"], "transform_unsupported")
-        self.assertEqual(result["evidence"]["expression_reason"], expr.REASON_EXTERNAL_HELPER)
+        self.assertEqual(result["status"], "ok")
+        self.assertEqual(result["fragment"], "100 + 30 * {{ctid|Str|0.3|1.5|0.4}}")
+        self.assertNotIn("reason", result)
 
     def test_three_recorded_calls_are_out_of_budget(self):
         calls = [
@@ -4323,10 +4322,11 @@ class ExpressionTests(unittest.TestCase):
         self.assertEqual(result["reason"], "no_recorded_call")
         self.assertIn("expression_reason", result["evidence"])
 
-    def test_external_helper_constant_is_rejected(self):
+    def test_external_helper_endpoint_is_emitted(self):
         # Mirrors cursed/slaughter.lua:36: the recorded interval-damage call is
-        # multiplied by getHateMultiplier(..., hate), so no fixed coefficient is
-        # faithful outside the recorded hate value.
+        # multiplied by getHateMultiplier(..., hate).  The format shows the
+        # hate-0 endpoint, so the formula keeps the endpoint coefficient the
+        # helper produces instead of baking an unlabelled constant.
         calls = [
             ("combatTalentIntervalDamage", 1, ("T_X", "str", 0.3, 1.5, 0.4),
              (0.5, 1.0, 1.5, 2.0, 2.5, 0.75, 1.75, 2.25), 4),
@@ -4355,10 +4355,9 @@ class ExpressionTests(unittest.TestCase):
             result = wiki.verify_expression(
                 "T_X", rendered, slot, row, self._contexts(), source_root=Path(tmp)
             )
-        self.assertEqual(result["status"], "no_annotation")
-        self.assertIsNone(result["fragment"])
-        self.assertEqual(result["reason"], expr.REASON_EXTERNAL_HELPER)
-        self.assertIn("getHateMultiplier", result["evidence"]["expression_detail"])
+        self.assertEqual(result["status"], "ok")
+        self.assertEqual(result["fragment"], "100 + 30 * {{ctid|Str|0.3|1.5|0.4}}")
+        self.assertNotIn("reason", result)
 
     def test_verification_failure_keeps_the_slot_sampled(self):
         calls = [
@@ -4409,28 +4408,28 @@ class ExpressionTests(unittest.TestCase):
     def test_global_function_form_rejects_helper(self):
         self._assert_helper_rejected(
             "function basic(self, t)\n"
-            "  return getHateMultiplier(self, 0.3, 1)\n"
+            "  return getHateMultiplier(self, 0.2, 1)\n"
             "end\n"
         )
 
     def test_method_function_form_rejects_helper(self):
         self._assert_helper_rejected(
             "function Class:method(self, t)\n"
-            "  return getHateMultiplier(self, 0.3, 1)\n"
+            "  return getHateMultiplier(self, 0.2, 1)\n"
             "end\n"
         )
 
     def test_local_function_form_rejects_helper(self):
         self._assert_helper_rejected(
             "local function localname(self, t)\n"
-            "  return getHateMultiplier(self, 0.3, 1)\n"
+            "  return getHateMultiplier(self, 0.2, 1)\n"
             "end\n"
         )
 
     def test_assignment_function_form_rejects_helper(self):
         self._assert_helper_rejected(
             "getDamage = function(self, t)\n"
-            "  return getHateMultiplier(self, 0.3, 1)\n"
+            "  return getHateMultiplier(self, 0.2, 1)\n"
             "end\n"
         )
 
@@ -5056,6 +5055,293 @@ class SourceFaithfulFormulaTests(unittest.TestCase):
                 self.assertEqual(result["status"], "no_annotation")
                 self.assertIsNone(result["fragment"])
                 self.assertEqual(result["reason"], "no_recorded_call")
+
+
+class HelperExpansionTests(unittest.TestCase):
+    """Generic hate/paradox helper inputs for display-only endpoints."""
+
+    SOURCE = "@1.7.6/data/talents/sample.lua"
+    CONTEXTS = ("c1", "c2", "c3", "c4")
+
+    def _contexts(self, paradox=(0.0, 100.0, 300.0, 100.0)):
+        contexts = {}
+        for context_id, value in zip(self.CONTEXTS, paradox):
+            contexts[context_id] = {
+                "context_id": context_id,
+                "effective_level": 2.0,
+                "raw_level": 2.0,
+                "mastery": 1.0,
+                "player": {
+                    "level": 25,
+                    "max_life": 400,
+                    "life": 400,
+                    "stats": {
+                        "str": 40,
+                        "dex": 40,
+                        "mag": 40,
+                        "wil": 40,
+                        "cun": 40,
+                        "con": 40,
+                    },
+                },
+                "derived": {
+                    "mindpower": 50.0,
+                    "spellpower": 50.0,
+                    "physicalpower": 50.0,
+                    "steampower": 50.0,
+                    "paradox": value,
+                    "max_paradox": 300.0,
+                },
+            }
+        return contexts
+
+    def _source_root(self, text, line):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        source = Path(directory.name) / "game/modules/tome/data/talents/sample.lua"
+        source.parent.mkdir(parents=True)
+        source.write_text(text, encoding="utf-8")
+        return Path(directory.name), line
+
+    def _call(self, fn, args, values, line):
+        return {
+            "fn": fn,
+            "ordinal": 1,
+            "result": 1.0,
+            "args": list(args),
+            "argc": len(args),
+            "caller": {"source": self.SOURCE, "line": line},
+        }
+
+    def _extension_fixture(self, paradox=(0.0, 100.0, 300.0, 100.0)):
+        # getDuration = getExtensionModifier(self, t, math.floor(cts(t, 6, 10)))
+        call_values = (7.4, 9.2, 7.4, 10.0)
+        targets = (3.0, 4.0, 7.0, 5.0)
+        contexts = self._contexts(paradox)
+        calls = {
+            context_id: [self._call("combatTalentScale", ("T_X", 6, 10), call_values, 2)]
+            for context_id in self.CONTEXTS
+        }
+        for index, context_id in enumerate(self.CONTEXTS):
+            calls[context_id][0]["result"] = call_values[index]
+        slot = {
+            "slot_id": "T_X:0",
+            "kind": "numeric",
+            "status": "sampled",
+            "reason_code": "no_transform_fit",
+            "depends_on": ["paradox"],
+            "arg_values": dict(zip(self.CONTEXTS, targets)),
+        }
+        row = {
+            "talent_id": "T_X",
+            "contexts": list(self.CONTEXTS),
+            "calls": calls,
+            "slots": [slot],
+        }
+        return slot, row, contexts
+
+    def _verify(self, slot, row, contexts, source_text, line=2):
+        root, _line = self._source_root(source_text, line)
+        rendered = wiki.render_slot(str(row["talent_id"]), slot)
+        return wiki.verify_expression(
+            str(row["talent_id"]), rendered, slot, row, contexts, source_root=root
+        )
+
+    def test_paradox_modifier_formula(self):
+        for paradox, expected in (
+            (0.0, 0.5),
+            (100.0, 0.5),  # 100/300 is below the 0.5 floor
+            (300.0, 1.0),
+            (600.0, math.sqrt(2.0)),
+            (900.0, 1.5),  # sqrt(3) is above the 1.5 cap
+        ):
+            with self.subTest(paradox=paradox):
+                value = expr.paradox_modifier(
+                    {"derived": {"paradox": paradox, "max_paradox": 300.0}}
+                )
+                self.assertAlmostEqual(value, expected, places=12)
+        self.assertIsNone(expr.paradox_modifier({"derived": {"paradox": 100.0}}))
+        self.assertIsNone(
+            expr.paradox_modifier({"derived": {"max_paradox": 300.0}})
+        )
+
+    def test_extension_symbol_is_kept_and_verified_at_one(self):
+        slot, row, contexts = self._extension_fixture()
+        result = self._verify(
+            slot,
+            row,
+            contexts,
+            "getDuration = function(self, t)\n"
+            "  return getExtensionModifier(self, t, math.floor(self:combatTalentScale(t, 6, 10)))\n"
+            "end\n",
+        )
+        self.assertEqual(result["status"], "ok")
+        self.assertEqual(
+            result["fragment"],
+            "ceil(floor(floor({{cts|6|10}}) * PM) * Extension)",
+        )
+        self.assertEqual(
+            result["evidence"]["expression_atoms"],
+            ["paradox_modifier", "extension_modifier"],
+        )
+
+    def test_extension_literal_argument_is_emitted(self):
+        contexts = self._contexts((100.0, 100.0, 300.0, 0.0))
+        targets = (1.0, 1.0, 3.0, 1.0)
+        slot = {
+            "slot_id": "T_Y:0",
+            "kind": "numeric",
+            "status": "sampled",
+            "reason_code": "no_transform_fit",
+            "depends_on": ["paradox"],
+            "arg_values": dict(zip(self.CONTEXTS, targets)),
+        }
+        row = {
+            "talent_id": "T_Y",
+            "contexts": list(self.CONTEXTS),
+            "calls": {
+                context_id: [
+                    self._call(
+                        "combatTalentScale",
+                        ("T_Y", 1, 2),
+                        (1.0, 2.0, 3.0, 4.0),
+                        1,
+                    )
+                ]
+                for context_id in self.CONTEXTS
+            },
+            "slots": [slot],
+        }
+        for index, context_id in enumerate(self.CONTEXTS):
+            row["calls"][context_id][0]["result"] = (1.0, 2.0, 3.0, 4.0)[index]
+        result = self._verify(
+            slot,
+            row,
+            contexts,
+            "getDuration = function(self, t)\n"
+            "  return getExtensionModifier(self, t, 3)\n"
+            "end\n",
+        )
+        self.assertEqual(result["status"], "ok")
+        self.assertEqual(result["fragment"], "ceil(floor(3 * PM) * Extension)")
+
+    def test_missing_paradox_modifier_fails_closed(self):
+        slot, row, contexts = self._extension_fixture()
+        del contexts["c2"]["derived"]["paradox"]
+        result = self._verify(
+            slot,
+            row,
+            contexts,
+            "getDuration = function(self, t)\n"
+            "  return getExtensionModifier(self, t, math.floor(self:combatTalentScale(t, 6, 10)))\n"
+            "end\n",
+        )
+        self.assertEqual(result["status"], "no_annotation")
+        self.assertIsNone(result["fragment"])
+        self.assertEqual(result["reason"], expr.REASON_EXTERNAL_HELPER)
+        self.assertIn("paradox modifier unavailable", result["evidence"]["expression_detail"])
+
+    def test_active_extension_mismatch_fails_closed(self):
+        slot, row, contexts = self._extension_fixture()
+        contexts["c2"]["derived"]["extension_modifier"] = 2.0
+        result = self._verify(
+            slot,
+            row,
+            contexts,
+            "getDuration = function(self, t)\n"
+            "  return getExtensionModifier(self, t, math.floor(self:combatTalentScale(t, 6, 10)))\n"
+            "end\n",
+        )
+        self.assertEqual(result["status"], "no_annotation")
+        self.assertIsNone(result["fragment"])
+        self.assertEqual(result["reason"], expr.REASON_EXTERNAL_HELPER)
+        self.assertIn("Extension is active", result["evidence"]["expression_detail"])
+
+    def test_extension_full_grid_rejection(self):
+        slot, row, contexts = self._extension_fixture()
+        targets = dict(slot["arg_values"])
+        series = expr.call_series(
+            row,
+            list(self.CONTEXTS),
+            accept=lambda fn, _args: fn in wiki.EXPRESSION_CALL_FNS,
+        )
+        root, _line = self._source_root(
+            "getDuration = function(self, t)\n"
+            "  return getExtensionModifier(self, t, math.floor(self:combatTalentScale(t, 6, 10)))\n"
+            "end\n",
+            2,
+        )
+        candidates, detail = expr._extension_candidates(
+            row,
+            contexts,
+            list(self.CONTEXTS),
+            targets,
+            series,
+            lambda fn, args: wiki._call_fragment(fn, args)[0],
+            root,
+        )
+        self.assertEqual(len(candidates), 1)
+        self.assertIsNone(detail)
+        targets["c2"] += 1.0
+        candidates, detail = expr._extension_candidates(
+            row,
+            contexts,
+            list(self.CONTEXTS),
+            targets,
+            series,
+            lambda fn, args: wiki._call_fragment(fn, args)[0],
+            root,
+        )
+        self.assertEqual(candidates, [])
+        self.assertIsNone(detail)
+
+    def _slash_fixture(self, coefficient, fragment):
+        values = (0.5, 1.0, 1.5, 2.0)
+        targets = tuple(100.0 + coefficient * value for value in values)
+        calls = {
+            context_id: [
+                self._call(
+                    "combatTalentIntervalDamage",
+                    ("T_X", "str", 0.3, 1.5, 0.4),
+                    values,
+                    3,
+                )
+            ]
+            for context_id in self.CONTEXTS
+        }
+        for index, context_id in enumerate(self.CONTEXTS):
+            calls[context_id][0]["result"] = values[index]
+        slot = {
+            "slot_id": "T_SLASH:0",
+            "kind": "numeric",
+            "status": "sampled",
+            "reason_code": "no_transform_fit",
+            "arg_values": dict(zip(self.CONTEXTS, targets)),
+        }
+        row = {
+            "talent_id": "T_SLASH",
+            "contexts": list(self.CONTEXTS),
+            "calls": calls,
+            "slots": [slot],
+        }
+        result = self._verify(
+            slot,
+            row,
+            self._contexts(),
+            "getDamageMultiplier = function(self, t, hate)\n"
+            "  return 1 + self:combatTalentIntervalDamage(t, \"str\", 0.3, 1.5, 0.4) * getHateMultiplier(self, 0.3, 1, false, hate)\n"
+            "end\n",
+            3,
+        )
+        self.assertEqual(result["status"], "ok")
+        self.assertEqual(result["fragment"], fragment)
+        self.assertNotIn("reason", result)
+
+    def test_slash_hate_zero_endpoint(self):
+        self._slash_fixture(30.0, "100 + 30 * {{ctid|Str|0.3|1.5|0.4}}")
+
+    def test_slash_hate_full_endpoint(self):
+        self._slash_fixture(100.0, "100 + 100 * {{ctid|Str|0.3|1.5|0.4}}")
 
 
 if __name__ == "__main__":
