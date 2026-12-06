@@ -6128,6 +6128,51 @@ class G2CallShapeTests(unittest.TestCase):
         )
         self.assertEqual(rendered["fragment"], "{{cts|1|4||4A}}")
 
+    def test_add_and_raw_keep_the_blank_shift_parameter(self):
+        rendered = wiki.render_slot(
+            "T_X",
+            {
+                "slot_id": "T_X:0",
+                "kind": "numeric",
+                "status": "correlated",
+                "call": {"fn": "combatTalentScale", "kind": "primitive"},
+                "call_args": ["T_X", 1, 4, 0.5, 4, 0, True],
+                "call_args_stable": True,
+                "transform": ["identity"],
+            },
+        )
+        self.assertEqual(rendered["fragment"], "{{cts|1|4||4A||raw}}")
+
+    def test_shift_and_raw_keep_the_blank_add_parameter(self):
+        rendered = wiki.render_slot(
+            "T_X",
+            {
+                "slot_id": "T_X:0",
+                "kind": "numeric",
+                "status": "correlated",
+                "call": {"fn": "combatTalentScale", "kind": "primitive"},
+                "call_args": ["T_X", 1, 4, 0.5, 0, 2, True],
+                "call_args_stable": True,
+                "transform": ["identity"],
+            },
+        )
+        self.assertEqual(rendered["fragment"], "{{cts|1|4|||2S|raw}}")
+
+    def test_power_and_raw_keep_both_blank_optionals(self):
+        rendered = wiki.render_slot(
+            "T_X",
+            {
+                "slot_id": "T_X:0",
+                "kind": "numeric",
+                "status": "correlated",
+                "call": {"fn": "combatTalentScale", "kind": "primitive"},
+                "call_args": ["T_X", 1, 4, 0.75, 0, 0, True],
+                "call_args_stable": True,
+                "transform": ["identity"],
+            },
+        )
+        self.assertEqual(rendered["fragment"], "{{cts|1|4|0.75|||raw}}")
+
 
 if __name__ == "__main__":
     unittest.main()

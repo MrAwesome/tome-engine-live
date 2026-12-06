@@ -160,22 +160,26 @@ def _cts(params: Sequence[Any]) -> tuple[list[str], list[str]]:
     shift_text = f"{_num(shift)}S" if shift not in (None, 0, 0.0) else ""
     if not extra and not has_power and not raw:
         return [low, high], []
+    if not extra and not has_power and raw:
+        # Documented short form: ``{{cts|4|15|raw}}``.
+        return [low, high, "raw"], []
+    # ``raw`` is parameter 6.  Every unused optional before it stays as an
+    # empty positional parameter, otherwise ``add``-only plus ``raw`` would
+    # put ``raw`` in the shift slot.
     out = [low, high]
     if has_power:
         out.append(_num(power))
-    if add_text or shift_text:
-        if not has_power:
-            out.append("")
-        if add_text:
-            out.append(add_text)
-        if shift_text:
-            if not add_text:
-                out.append("")
-            out.append(shift_text)
-        if raw:
-            out.append("raw")
+    else:
+        out.append("")
+    if add_text:
+        out.append(add_text)
+    elif shift_text or raw:
+        out.append("")
+    if shift_text:
+        out.append(shift_text)
     elif raw:
-        # Documented short form: ``{{cts|4|15|raw}}``.
+        out.append("")
+    if raw:
         out.append("raw")
     return out, []
 
