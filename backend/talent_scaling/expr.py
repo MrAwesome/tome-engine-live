@@ -15,6 +15,15 @@ Budget (approved 2026-12-02):
 - coefficients are small, terminating rationals (:data:`MAX_COEFF_NUMERATOR`,
   :data:`MAX_COEFF_DENOMINATOR`), because the text must be written exactly.
 
+Context-only slots may also be a bounded *math* shape over one context input
+(``min(10, floor(2 * Talent Level + 5))``, ``floor(2.2 * √(Talent Level) + 3)``).
+That grammar is still closed: one atom, an optional ``floor``/``ceil``/``√``
+step, a small rational scale and offset, and an optional one-sided or two-sided
+integer clamp.  A clamp is only written when the unclamped body actually crosses
+it in a recorded context; a bound the data never reaches is not an annotation,
+just a guess.  The same exactness rule applies: no tolerance, no fit that only
+works on a subset.
+
 Every candidate is evaluated on *every* discovery context where the slot and
 its calls were recorded, using the unrounded argument value and the recorded
 call results.  Only a unique best candidate is emitted.  Otherwise the slot
@@ -354,12 +363,14 @@ def _node_depth(node: Node) -> int:
     kind = node[0]
     if kind in ("num", "call", "atom"):
         return 0
-    if kind in ("add", "mul"):
+    if kind in ("add", "mul", "min", "max"):
         return 1 + max((_node_depth(child) for child in node[1]), default=0)
+    if kind == "div":
+        return 1 + max(_node_depth(node[1]), _node_depth(node[2]))
     if kind == "neg":
         # Subtraction is part of the additive level, not a nested operator.
         return _node_depth(node[1])
-    if kind in ("floor", "ceil"):
+    if kind in ("floor", "ceil", "sqrt"):
         return 1 + _node_depth(node[1])
     return 99
 
@@ -430,6 +441,13 @@ def _render(node: Node, call_text: Callable[[str, tuple], str]) -> str:
         return f"-({inner})"
     if kind in ("floor", "ceil"):
         return f"{kind}({_render(node[1], call_text)})"
+    if kind == "sqrt":
+        return f"√({_render(node[1], call_text)})"
+    if kind in ("min", "max"):
+        arguments = ", ".join(_render(child, call_text) for child in node[1])
+        return f"{kind}({arguments})"
+    if kind == "div":
+        return f"{_render(node[1], call_text)} / {_render(node[2], call_text)}"
     if kind == "mul":
         factors = [_render(child, call_text) for child in node[1]]
         return " * ".join(factors)
@@ -593,9 +611,13 @@ def _varying(values: Mapping[str, float]) -> bool:
 def _calls_in(node: Node, found: set[tuple]) -> None:
     if node[0] == "call":
         found.add(node[1])
-    for child in node[1] if node[0] in ("add", "mul") else ():
+    if node[0] == "div":
+        _calls_in(node[1], found)
+        _calls_in(node[2], found)
+        return
+    for child in node[1] if node[0] in ("add", "mul", "min", "max") else ():
         _calls_in(child, found)
-    if node[0] in ("floor", "ceil", "neg"):
+    if node[0] in ("floor", "ceil", "sqrt", "neg"):
         _calls_in(node[1], found)
 
 
@@ -758,6 +780,648 @@ def _unique(candidates: Sequence[Candidate]) -> tuple[Candidate | None, bool]:
     if len(distinct) > 1:
         return None, True
     return next(iter(distinct.values())), False
+
+
+# ---------------------------------------------------------------------------
+# Bounded math shapes for context-only slots
+#
+# Some sampled slots are not expressions over a recorded call at all: the whole
+# value is a short arithmetic function of one context input (talent level,
+# mostly), for example ``min(10, floor(5 + 2 * Talent Level))`` or
+# ``floor(2.2 * √(Talent Level) + 3)``.  The accepted family is deliberately
+# closed.  One atom, at most one of ``floor(atom)`` / ``√(atom)`` as the base,
+# an exact rational scale and offset, at most one outer ``floor``/``ceil``, and
+# an optional one-sided or two-sided numeric clamp.  Nothing nests further.
+#
+# Two rules keep this honest:
+#
+# - a clamp bound is written only when the unclamped body actually crosses it
+#   in a recorded context, so a level cap the grid never reaches is not baked
+#   into the annotation;
+# - every candidate is re-evaluated with the exact float semantics of the text
+#   and must equal the recorded value in *every* context, not within a
+#   tolerance.
+#
+# The fit is still a measurement: the same formula family could reproduce a
+# different engine function on the grid (``Talent Level / 2`` and ``0.55 *
+# Talent Level`` are indistinguishable for whole/half levels).  Ties are broken
+# by the simplest exact rational and anything still ambiguous is not emitted.
+
+MATH_MAX_DEPTH = 4
+MATH_MAX_DENOMINATOR = 64
+MATH_RATIONAL_TRIES = 24
+
+# Rounding a context input is only approved for the effective talent level: the
+# verified grammar already accepts ``ceil(Talent Level)`` for Blended Threads /
+# Dimensional Shift, while ``ceil(Talent Mastery)`` merely coincides with a
+# grid.  The math family keeps that rule: only this atom may be floored, ceiled
+# or square-rooted; every other atom may only appear in an affine shape.
+MATH_TRANSFORM_ATOMS = frozenset({"talent_level"})
+
+
+def _math_value(node: Node, values: Mapping[str, float]) -> float:
+    """Evaluate one bounded math node with the semantics of its wiki text."""
+    kind = node[0]
+    if kind == "num":
+        return float(node[1])
+    if kind == "atom":
+        return float(values[node[1]])
+    if kind == "neg":
+        return -_math_value(node[1], values)
+    if kind == "floor":
+        return float(math.floor(_math_value(node[1], values)))
+    if kind == "ceil":
+        return float(math.ceil(_math_value(node[1], values)))
+    if kind == "sqrt":
+        inner = _math_value(node[1], values)
+        if not math.isfinite(inner) or inner < 0:
+            raise Unrepresentable("sqrt of a negative or non-finite value")
+        return math.sqrt(inner)
+    if kind in ("add", "mul", "min", "max"):
+        arguments = [_math_value(child, values) for child in node[1]]
+        if kind == "add":
+            return sum(arguments)
+        if kind == "mul":
+            result = 1.0
+            for argument in arguments:
+                result *= argument
+            return result
+        if kind == "min":
+            return min(arguments)
+        return max(arguments)
+    if kind == "div":
+        right = _math_value(node[2], values)
+        if right == 0:
+            raise Unrepresentable("division by zero")
+        return _math_value(node[1], values) / right
+    raise Unrepresentable(f"unknown math node {kind}")
+
+
+def _math_scaled(coefficient: Fraction, base: Node) -> Node:
+    """Write ``coefficient * base`` with exact, house-style arithmetic."""
+    if coefficient == 1:
+        return base
+    if coefficient == -1:
+        return ("neg", base)
+    magnitude = abs(coefficient)
+    if magnitude.numerator == 1 and magnitude.denominator != 1:
+        node: Node = ("div", base, ("num", Fraction(magnitude.denominator)))
+    else:
+        node = ("mul", [("num", magnitude), base])
+    return ("neg", node) if coefficient < 0 else node
+
+
+def _math_affine(coefficient: Fraction, base: Node, offset: Fraction) -> Node:
+    if offset == 0:
+        return _math_scaled(coefficient, base)
+    if coefficient < 0 and offset > 0:
+        # ``7 - floor(Talent Level)`` reads better than ``-floor(...) + 7``.
+        return ("add", [("num", offset), ("neg", _math_scaled(-coefficient, base))])
+    scaled = _math_scaled(coefficient, base)
+    constant: Node = (
+        ("num", offset) if offset > 0 else ("neg", ("num", -offset))
+    )
+    return ("add", [scaled, constant])
+
+
+_TALENT_LEVEL: Node = ("atom", "talent_level", "Talent Level")
+
+# Slots whose full getter expression has been read from the engine source and
+# can be written literally.  The bounded fit below deliberately prefers the
+# *simplest* shape that reproduces the discovery grid, which is not good enough
+# here: ``floor(20 * √(Talent Level) + 5)`` equals the capped source only while
+# the cap is unreached, and ``floor(Talent Level / 2)`` equals
+# ``floor(0.55 * Talent Level)`` only on whole/half levels.  The wiki formula is
+# read at any talent level, so a known source keeps its cap and constant even
+# when the grid cannot show that they matter.  These nodes are still verified
+# against every recorded context before emission; a mismatch fails closed.
+SOURCE_FAITHFUL_FORMS: dict[str, tuple[str, Node]] = {
+    "T_BECKON:1": (
+        "cursed/endless-hunt.lua:184",
+        (
+            "min",
+            [
+                ("num", Fraction(55)),
+                ("floor", _math_affine(Fraction(20), ("sqrt", _TALENT_LEVEL), Fraction(5))),
+            ],
+        ),
+    ),
+    "T_DOOMED_FOR_ETERNITY:0": (
+        "undeads/lich.lua:324",
+        (
+            "min",
+            [
+                ("num", Fraction(4)),
+                (
+                    "max",
+                    [
+                        ("num", Fraction(1)),
+                        ("floor", _math_scaled(Fraction(11, 20), _TALENT_LEVEL)),
+                    ],
+                ),
+            ],
+        ),
+    ),
+    "T_DREAMFORGE:0": (
+        "psionic/dream-forge.lua:226",
+        # Source: ``min(5, 1 + ceil(TL / 3))``.  Keep the constant outside the
+        # ceil, as written, instead of folding it into the affine body.
+        (
+            "min",
+            [
+                ("num", Fraction(5)),
+                (
+                    "add",
+                    [
+                        ("num", Fraction(1)),
+                        ("ceil", ("div", _TALENT_LEVEL, ("num", Fraction(3)))),
+                    ],
+                ),
+            ],
+        ),
+    ),
+    "T_GESTURE_OF_POWER:0": (
+        "cursed/gestures.lua:240",
+        ("floor", ("min", [("num", Fraction(20)), _math_scaled(Fraction(2), _TALENT_LEVEL)])),
+    ),
+    "T_GESTURE_OF_POWER:1": (
+        "cursed/gestures.lua:245",
+        (
+            "floor",
+            ("min", [("num", Fraction(14)), _math_scaled(Fraction(6, 5), _TALENT_LEVEL)]),
+        ),
+    ),
+    "T_PANIC:1": (
+        "cursed/fears.lua:269",
+        (
+            "add",
+            [
+                ("num", Fraction(3)),
+                ("floor", _math_scaled(Fraction(11, 5), ("sqrt", _TALENT_LEVEL))),
+            ],
+        ),
+    ),
+    "T_WORM_WALK:0": (
+        "corruptions/rot.lua:236",
+        (
+            "max",
+            [
+                ("num", Fraction(0)),
+                ("add", [("num", Fraction(7)), ("neg", ("floor", _TALENT_LEVEL))]),
+            ],
+        ),
+    ),
+}
+
+
+# The literal registry may nest one level deeper than the bounded fit (Beckon's
+# ``min(55, floor(20 * √(Talent Level) + 5))`` is depth 5, one above
+# ``MATH_MAX_DEPTH``), but it is still closed.  A registered form deeper than
+# this is rejected before emission, so a future entry cannot smuggle in an
+# arbitrarily deep expression tree just by being called "source".
+SOURCE_MAX_DEPTH = 6
+
+
+def _math_atoms(node: Node) -> list[str]:
+    """Return the sorted context atoms a math node reads."""
+    kind = node[0]
+    if kind == "atom":
+        return [node[1]]
+    if kind in ("num", "call"):
+        return []
+    if kind in ("neg", "floor", "ceil", "sqrt"):
+        return _math_atoms(node[1])
+    if kind == "div":
+        return sorted(set(_math_atoms(node[1])) | set(_math_atoms(node[2])))
+    if kind in ("add", "mul", "min", "max"):
+        found: set[str] = set()
+        for child in node[1]:
+            found.update(_math_atoms(child))
+        return sorted(found)
+    raise Unrepresentable(f"unknown math node {kind}")
+
+
+def _source_faithful_resolution(
+    slot: Mapping[str, Any],
+    contexts: Mapping[str, Mapping[str, Any]],
+    context_ids: Sequence[str],
+    targets: Mapping[str, float],
+) -> Resolution | None:
+    """Verify and return a known source formula, or ``None`` when none applies.
+
+    A known formula that does not reproduce every recorded value still wins the
+    slot: the caller receives an unverified resolution with the source location
+    in the detail, so the simplified fit is never emitted instead.
+    """
+    entry = SOURCE_FAITHFUL_FORMS.get(str(slot.get("slot_id") or ""))
+    if entry is None:
+        return None
+    source, node = entry
+    depth = _node_depth(node)
+    if depth > SOURCE_MAX_DEPTH:
+        return Resolution(
+            False,
+            REASON_UNVERIFIED,
+            detail=(
+                f"source formula {source} has depth {depth}, above the "
+                f"source-faithful limit {SOURCE_MAX_DEPTH}"
+            ),
+        )
+    atoms = _math_atoms(node)
+    try:
+        text = _render(node, lambda _fn, _args: "")
+    except Unrepresentable as exc:
+        return Resolution(
+            False,
+            REASON_UNVERIFIED,
+            detail=f"source formula {source} cannot be written: {exc}",
+            checked=0,
+        )
+    for context_id in context_ids:
+        atoms_by_id = _context_atoms(contexts[context_id])
+        missing = [atom_id for atom_id in atoms if atom_id not in atoms_by_id]
+        if missing:
+            return Resolution(
+                False,
+                REASON_UNVERIFIED,
+                detail=(
+                    f"source formula {source} needs {', '.join(missing)} "
+                    f"in context {context_id}"
+                ),
+                candidate=text,
+            )
+        values = {atom_id: atoms_by_id[atom_id][1] for atom_id in atoms}
+        try:
+            actual = _math_value(node, values)
+        except Unrepresentable as exc:
+            return Resolution(
+                False,
+                REASON_UNVERIFIED,
+                detail=f"source formula {source} cannot be evaluated: {exc}",
+                candidate=text,
+            )
+        if actual != targets[context_id]:
+            return Resolution(
+                False,
+                REASON_UNVERIFIED,
+                detail=(
+                    f"source formula {source} gives {actual:g} in context "
+                    f"{context_id}, recorded {targets[context_id]:g}"
+                ),
+                candidate=text,
+                checked=len(context_ids),
+            )
+    return Resolution(
+        True,
+        None,
+        expression=text,
+        depth=depth,
+        checked=len(context_ids),
+        atoms=atoms,
+        candidate=text,
+    )
+
+
+def _math_constant(value: float | None) -> Fraction | None:
+    """Return an exact small rational spelling for a clamp bound."""
+    if value is None or not math.isfinite(value):
+        return None
+    fraction = Fraction(value).limit_denominator(MATH_MAX_DENOMINATOR)
+    if float(fraction) != value:
+        return None
+    return fraction
+
+
+def _math_rationals(
+    low: float, high: float, max_denominator: int
+) -> list[Fraction]:
+    """Return a few simple exact rationals inside ``[low, high]``.
+
+    Denominators ascend, so the first accepted candidate is the simplest one
+    the interval allows.  Open boundaries are handled by verification: a
+    boundary value that does not reproduce the grid is simply skipped.
+    """
+    if not (math.isfinite(low) and math.isfinite(high)) or low > high:
+        return []
+    low -= 1e-9
+    high += 1e-9
+    found: list[Fraction] = []
+    for denominator in range(1, max_denominator + 1):
+        lowest = math.ceil(low * denominator)
+        highest = math.floor(high * denominator)
+        if lowest > highest:
+            continue
+        # Prefer small absolute numerators (an offset of 0/1/2 before 3.5) and
+        # still try every simple value a loose interval allows, so a candidate
+        # like ``2 * level + 5`` is not skipped in favour of ``+ 5.5``.
+        for numerator in sorted(
+            range(lowest, highest + 1), key=lambda value: (abs(value), value)
+        ):
+            candidate = Fraction(numerator, denominator)
+            if candidate not in found:
+                found.append(candidate)
+            if len(found) >= MATH_RATIONAL_TRIES:
+                return found
+    return found
+
+
+def _math_bases(
+    atom_id: str, label: str, values: Mapping[str, float]
+) -> list[tuple[int, Mapping[str, float], Node]]:
+    """Return the approved base steps for one atom, simplest first."""
+    bases: list[tuple[int, Mapping[str, float], Node]] = [
+        (0, values, ("atom", atom_id, label))
+    ]
+    floored = {
+        context_id: float(math.floor(value)) for context_id, value in values.items()
+    }
+    if any(not _close(floored[key], values[key]) for key in values):
+        bases.append((1, floored, ("floor", ("atom", atom_id, label))))
+    if all(math.isfinite(value) and value >= 0 for value in values.values()):
+        rooted = {
+            context_id: math.sqrt(value) for context_id, value in values.items()
+        }
+        if any(not _close(rooted[key], values[key]) for key in values):
+            bases.append((2, rooted, ("sqrt", ("atom", atom_id, label))))
+    return bases
+
+
+def _math_bounds(
+    targets: Mapping[str, float],
+    rounding: str | None,
+    upper: float | None,
+    lower: float | None,
+) -> dict[str, tuple[float, float]]:
+    """Return the interval the unclamped body must occupy in each context."""
+    bounds: dict[str, tuple[float, float]] = {}
+    for context_id, target in targets.items():
+        if rounding is None:
+            if upper is not None and target >= upper:
+                bounds[context_id] = (upper, math.inf)
+            elif lower is not None and target <= lower:
+                bounds[context_id] = (-math.inf, lower)
+            else:
+                bounds[context_id] = (target, target)
+        elif rounding == "floor":
+            if upper is not None and target >= upper:
+                bounds[context_id] = (upper, math.inf)
+            elif lower is not None and target <= lower:
+                bounds[context_id] = (-math.inf, target + 1.0)
+            else:
+                bounds[context_id] = (target, target + 1.0)
+        else:  # ceil
+            if upper is not None and target >= upper:
+                bounds[context_id] = (upper - 1.0, math.inf)
+            elif lower is not None and target <= lower:
+                bounds[context_id] = (-math.inf, target)
+            else:
+                bounds[context_id] = (target - 1.0, target)
+    return bounds
+
+
+def _math_scale_interval(
+    bases: Mapping[str, float], bounds: Mapping[str, tuple[float, float]]
+) -> tuple[float, float]:
+    """Eliminate the offset to get the feasible scale interval."""
+    low, high = -math.inf, math.inf
+    ids = list(bounds)
+    for first in range(len(ids)):
+        for second in range(first + 1, len(ids)):
+            left_id, right_id = ids[first], ids[second]
+            left_low, left_high = bounds[left_id]
+            right_low, right_high = bounds[right_id]
+            delta = bases[left_id] - bases[right_id]
+            if delta == 0:
+                if left_low > right_high + 1e-9:
+                    return 1.0, -1.0
+                continue
+            candidate_low = left_low - right_high
+            candidate_high = left_high - right_low
+            if delta > 0:
+                pair_low, pair_high = candidate_low / delta, candidate_high / delta
+            else:
+                pair_low, pair_high = candidate_high / delta, candidate_low / delta
+            low = max(low, pair_low)
+            high = min(high, pair_high)
+            if low > high + 1e-9:
+                return 1.0, -1.0
+    return low, high
+
+
+def _math_weight(value: Fraction) -> int:
+    """Length of the simplest exact spelling of a coefficient."""
+    magnitude = abs(value)
+    try:
+        return len(_decimal_text(magnitude))
+    except Unrepresentable:
+        return len(f"{magnitude.numerator}/{magnitude.denominator}")
+
+
+def _math_fits(
+    context_ids: Sequence[str],
+    bases: Mapping[str, float],
+    raw_values: Mapping[str, float],
+    targets: Mapping[str, float],
+    base_node: Node,
+    atom_id: str,
+    rounding: str | None,
+    upper: float | None,
+    lower: float | None,
+    max_depth: int,
+    base_order: int = 0,
+) -> list[Candidate]:
+    bounds = _math_bounds(targets, rounding, upper, lower)
+    scale_low, scale_high = _math_scale_interval(bases, bounds)
+    if not (math.isfinite(scale_low) and math.isfinite(scale_high)):
+        return []
+    upper_constant = _math_constant(upper)
+    lower_constant = _math_constant(lower)
+    if (upper is not None and upper_constant is None) or (
+        lower is not None and lower_constant is None
+    ):
+        return []
+    candidates: list[Candidate] = []
+    for scale in _math_rationals(scale_low, scale_high, MAX_COEFF_DENOMINATOR):
+        offset_low, offset_high = -math.inf, math.inf
+        for context_id in context_ids:
+            body_low, body_high = bounds[context_id]
+            offset_low = max(offset_low, body_low - float(scale) * bases[context_id])
+            offset_high = min(offset_high, body_high - float(scale) * bases[context_id])
+        if offset_low > offset_high + 1e-9:
+            continue
+        for offset in _math_rationals(offset_low, offset_high, MAX_COEFF_DENOMINATOR):
+            body = _math_affine(scale, base_node, offset)
+            if rounding is not None:
+                body = (rounding, body)
+            node = body
+            if upper is not None and lower is not None:
+                node = (
+                    "min",
+                    [("num", upper_constant), ("max", [("num", lower_constant), body])],
+                )
+            elif upper is not None:
+                node = ("min", [("num", upper_constant), body])
+            elif lower is not None:
+                node = ("max", [("num", lower_constant), body])
+            depth = _node_depth(node)
+            if depth > max_depth:
+                continue
+            if not _math_verifies(
+                context_ids, raw_values, targets, body, node, upper, lower, atom_id
+            ):
+                continue
+            try:
+                text = _render(node, lambda _fn, _args: "")
+            except Unrepresentable:
+                continue
+            candidates.append(
+                Candidate(
+                    rank=(
+                        0 if rounding is not None or base_order else 1,
+                        base_order,
+                        _math_weight(scale) + _math_weight(offset),
+                        scale.denominator + offset.denominator,
+                        abs(scale.numerator) + abs(offset.numerator),
+                        {"floor": 0, "ceil": 1}.get(rounding or "", 2),
+                        (1 if upper is not None else 0)
+                        + (1 if lower is not None else 0),
+                        depth,
+                    ),
+                    text=text,
+                    node=node,
+                    calls=[],
+                    atoms=[atom_id],
+                    depth=depth,
+                    intercept=offset,
+                    terms=1,
+                )
+            )
+            # The first accepted offset for this scale is the simplest one the
+            # interval allows; a looser offset is not a better annotation.
+            break
+    return candidates
+
+
+def _math_verifies(
+    context_ids: Sequence[str],
+    raw_values: Mapping[str, float],
+    targets: Mapping[str, float],
+    body: Node,
+    node: Node,
+    upper: float | None,
+    lower: float | None,
+    atom_id: str,
+) -> bool:
+    """Exact per-context check, including evidence for every written clamp."""
+    over_upper = False
+    under_lower = False
+    for context_id in context_ids:
+        values = {atom_id: raw_values[context_id]}
+        try:
+            raw = _math_value(body, values)
+            actual = _math_value(node, values)
+        except Unrepresentable:
+            return False
+        if actual != targets[context_id]:
+            return False
+        if upper is not None and raw > upper:
+            over_upper = True
+        if lower is not None and raw < lower:
+            under_lower = True
+    if upper is not None and not over_upper:
+        # The clamp never changes a recorded value; writing it would be a guess
+        # about characters outside the grid, not a measurement.
+        return False
+    if lower is not None and not under_lower:
+        return False
+    return True
+
+
+def _math_candidates(
+    atom_ids: Sequence[str],
+    atom_labels: Mapping[str, str],
+    atom_values: Mapping[str, Mapping[str, float]],
+    context_ids: Sequence[str],
+    targets: Mapping[str, float],
+    max_depth: int = MATH_MAX_DEPTH,
+) -> list[Candidate]:
+    """Enumerate the closed math-shape family for context-only slots."""
+    upper = max(targets.values())
+    lower = min(targets.values())
+    candidates: list[Candidate] = []
+    for atom_id in atom_ids:
+        values = atom_values[atom_id]
+        if not all(math.isfinite(value) for value in values.values()):
+            continue
+        transformable = atom_id in MATH_TRANSFORM_ATOMS
+        bases = (
+            _math_bases(atom_id, atom_labels[atom_id], values)
+            if transformable
+            else [(0, values, ("atom", atom_id, atom_labels[atom_id]))]
+        )
+        for _base_order, base_values, base_node in bases:
+            for rounding in (None, "floor", "ceil") if transformable else (None,):
+                for clamp in ("none", "upper", "lower", "both"):
+                    chosen_upper = upper if clamp in ("upper", "both") else None
+                    chosen_lower = lower if clamp in ("lower", "both") else None
+                    candidates.extend(
+                        _math_fits(
+                            context_ids,
+                            base_values,
+                            values,
+                            targets,
+                            base_node,
+                            atom_id,
+                            rounding,
+                            chosen_upper,
+                            chosen_lower,
+                            max_depth,
+                            _base_order,
+                        )
+                    )
+    return candidates
+
+
+def _call_explains(
+    series: Sequence[CallSeries],
+    context_ids: Sequence[str],
+    targets: Mapping[str, float],
+) -> bool:
+    """True when a recorded call plus rounding/clamp already explains the grid.
+
+    A context-only formula is not an annotation when the slot's value is just a
+    recorded call rounded and bounded to the observed range (``max(1,
+    floor(c6))``).  That is a call-backed explanation, so the math family must
+    fail closed instead of claiming the value from talent level alone.
+    """
+    if not series:
+        return False
+    lower, upper = min(targets.values()), max(targets.values())
+    for item in series:
+        if any(
+            not math.isfinite(item.values[context_id]) for context_id in context_ids
+        ):
+            continue
+        for name, rounding in (
+            ("identity", lambda value: value),
+            ("floor", math.floor),
+            ("ceil", math.ceil),
+            ("round", lambda value: math.floor(value + 0.5)),
+        ):
+            for mode in ("none", "lower", "upper", "both"):
+                matched = True
+                for context_id in context_ids:
+                    value = float(rounding(item.values[context_id]))
+                    if mode in ("lower", "both"):
+                        value = max(lower, value)
+                    if mode in ("upper", "both"):
+                        value = min(upper, value)
+                    if not _close(value, targets[context_id]):
+                        matched = False
+                        break
+                if matched:
+                    return True
+    return False
 
 
 # ---------------------------------------------------------------------------
@@ -928,15 +1592,38 @@ def resolve(
     targets: dict[str, float] = {}
     for context_id in context_ids:
         value = _number(arg_values[context_id])
-        if value is None:
-            return Resolution(False, REASON_UNVERIFIED, detail="non-numeric argument")
+        if value is None or not math.isfinite(value):
+            return Resolution(
+                False,
+                REASON_UNVERIFIED,
+                detail="non-finite argument",
+                checked=len(context_ids),
+            )
         targets[context_id] = value
+
+    # A known source expression outranks the fit: the fit may find a simpler
+    # formula that only coincides on the recorded grid.  This path is still
+    # call-free and full-grid, so it keeps the same gate as context-only math.
+    if allow_no_call and not _has_attributed_call(slot):
+        source_resolution = _source_faithful_resolution(
+            slot, contexts, context_ids, targets
+        )
+        if source_resolution is not None:
+            return source_resolution
 
     series = call_series(row, context_ids, accept_call)
     attributed = _has_attributed_call(slot)
     recorded_calls = any(calls_by_context.get(context_id) for context_id in context_ids)
-    if not series and recorded_calls and not attributed:
-        # Conservative: unaligned context calls keep the slot sampled.
+    if (
+        not series
+        and recorded_calls
+        and not attributed
+        and not (allow_no_call and not attributed)
+    ):
+        # Conservative: unaligned context calls keep the slot sampled.  The
+        # context-only path is still allowed to try the closed math family,
+        # because the slot itself has no attributed call; the same guard still
+        # applies when the caller did not opt into no-call emission.
         return Resolution(
             False,
             REASON_NO_CALL,
@@ -985,7 +1672,22 @@ def resolve(
         render,
         require_call=False,
     )
-    context_chosen, _ = _unique(context_only)
+    context_chosen, context_ambiguous = _unique(context_only)
+    if not context_only and allow_no_call and not attributed:
+        # No ordinary linear/atom shape explains the value.  Try the closed
+        # math family (clamp/round/sqrt) before giving up.  A value that a
+        # recorded call already explains under an allowed rounding/clamp is
+        # call-backed, so the context-only family fails closed.
+        if not _call_explains(series, context_ids, targets):
+            math_chosen, math_ambiguous = _unique(
+                _math_candidates(
+                    atom_ids, atom_labels, atom_values, context_ids, targets
+                )
+            )
+            if math_chosen is not None:
+                context_chosen = math_chosen
+            elif math_ambiguous:
+                context_ambiguous = True
     if context_chosen is not None and not attributed:
         if allow_no_call:
             return Resolution(

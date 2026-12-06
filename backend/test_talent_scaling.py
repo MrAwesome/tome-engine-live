@@ -10,7 +10,9 @@ from __future__ import annotations
 import contextlib
 import io
 import json
+import math
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -4122,15 +4124,16 @@ class ExpressionTests(unittest.TestCase):
         self.assertEqual(result["fragment"], "2 * Str")
         self.assertNotIn("reason", result)
 
-    def test_conservative_unaligned_context_calls_keep_the_slot_sampled(self):
+    def test_unaligned_context_calls_do_not_block_a_context_only_fit(self):
         calls = [
             ("rescaleCombatStats", 1, ("T_X", 40, 45, 0.33),
              (40.0,) * 8, 2),
         ]
-        # Conservative: unaligned context calls keep the slot sampled.  The
-        # talent/context records calls, but none can be aligned into a stable
-        # expression series and the slot itself has no attributed call, so
-        # absence of a call for this argument cannot be proven.
+        # The talent records calls, but none can be aligned into an expression
+        # series and the slot itself has no attributed call.  Slot-level absence
+        # is the criterion the context-only card uses, so the unrelated call
+        # does not block the verified arithmetic (this is the T_GESTURE_OF_POWER
+        # shape: unrelated rescaleDamage calls, talent-level-only display).
         targets = tuple(2.0 * design["tl"] for design in self.DESIGN)
         slot, row = self._row(calls, targets)
         slot["reason_code"] = "no_transform_fit"
@@ -4138,9 +4141,9 @@ class ExpressionTests(unittest.TestCase):
         result = wiki.verify_expression(
             "T_X", rendered, slot, row, self._contexts(), source_root=self.source_root
         )
-        self.assertEqual(result["status"], "no_annotation")
-        self.assertIsNone(result["fragment"])
-        self.assertEqual(result["reason"], "no_recorded_call")
+        self.assertEqual(result["status"], "ok")
+        self.assertEqual(result["fragment"], "2 * Talent Level")
+        self.assertNotIn("reason", result)
 
     def test_call_backed_slot_with_grid_mimicking_atoms_stays_sampled(self):
         calls = [
@@ -4475,6 +4478,584 @@ class ExpressionTests(unittest.TestCase):
                 target,
                 places=9,
             )
+
+    # ------------------------------------------------------------------
+    # Bounded math shapes (context-only formulas)
+
+    MATH_TL = (1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0)
+
+    def _math_grid(self):
+        contexts = {}
+        for index, talent_level in enumerate(self.MATH_TL):
+            context_id = f"m{index + 1}"
+            design = {
+                "tl": talent_level,
+                "str": 10.0 + 4 * index,
+                "dex": 15.0 + 4 * index,
+                "mag": 12.0 + 4 * index,
+                "wil": 18.0 + 4 * index,
+                "cun": 20.0 + 4 * index,
+                "con": 22.0 + 4 * index,
+            }
+            contexts[context_id] = self._context(context_id, design)
+        return contexts
+
+    def _math_fit(self, formula, max_depth=expr.MATH_MAX_DEPTH):
+        contexts = self._math_grid()
+        targets = {
+            context_id: float(formula(context["effective_level"]))
+            for context_id, context in contexts.items()
+        }
+        values = {
+            context_id: float(context["effective_level"])
+            for context_id, context in contexts.items()
+        }
+        candidates = expr._math_candidates(
+            ["talent_level"],
+            {"talent_level": "Talent Level"},
+            {"talent_level": values},
+            list(contexts),
+            targets,
+            max_depth=max_depth,
+        )
+        return contexts, targets, candidates
+
+    def _math_emit(self, formula):
+        contexts, targets, _candidates = self._math_fit(formula)
+        return self._math_emit_targets(contexts, targets)
+
+    def _math_emit_targets(self, contexts, targets):
+        slot = {
+            "slot_id": "T_MATH:0",
+            "kind": "numeric",
+            "status": "sampled",
+            "reason_code": "no_transform_fit",
+            "arg_values": dict(targets),
+        }
+        row = {
+            "talent_id": "T_MATH",
+            "contexts": list(contexts),
+            "calls": {context_id: [] for context_id in contexts},
+            "slots": [slot],
+        }
+        rendered = wiki.render_slot("T_MATH", slot)
+        result = wiki.verify_expression(
+            "T_MATH", rendered, slot, row, contexts, source_root=self.source_root
+        )
+        return contexts, targets, row, slot, result
+
+    @staticmethod
+    def _eval_math_fragment(fragment, context):
+        text = fragment.replace("√", "sqrt")
+        atoms = expr._context_atoms(context)
+        for atom_id in sorted(atoms, key=lambda item: len(atoms[item][0]), reverse=True):
+            label, value = atoms[atom_id]
+            text = re.sub(
+                r"(?<![A-Za-z])" + re.escape(label) + r"(?![A-Za-z])",
+                repr(value),
+                text,
+            )
+        namespace = {
+            "floor": math.floor,
+            "ceil": math.ceil,
+            "min": min,
+            "max": max,
+            "sqrt": math.sqrt,
+        }
+        return eval(text, {"__builtins__": {}}, namespace)
+
+    def _assert_math_fragment_covers_grid(self, contexts, targets, fragment):
+        for context_id, target in targets.items():
+            self.assertEqual(
+                self._eval_math_fragment(fragment, contexts[context_id]),
+                target,
+                context_id,
+            )
+
+    def test_math_min_shape_emits_and_reverifies(self):
+        contexts, targets, _row, _slot, result = self._math_emit(
+            lambda talent_level: min(10, math.floor(2 * talent_level + 5))
+        )
+        self.assertEqual(result["status"], "ok", result)
+        self.assertEqual(result["fragment"], "min(10, floor(2 * Talent Level + 5))")
+        self.assertEqual(result["evidence"]["expression_checked"], len(contexts))
+        self.assertIsNone(result["template"])
+        self.assertIsNone(result["call"])
+        self._assert_math_fragment_covers_grid(contexts, targets, result["fragment"])
+
+    def test_math_max_shape_emits_and_reverifies(self):
+        contexts, targets, _row, _slot, result = self._math_emit(
+            lambda talent_level: max(3, math.floor(2 * talent_level - 4))
+        )
+        self.assertEqual(result["status"], "ok", result)
+        self.assertEqual(result["fragment"], "max(3, floor(2 * Talent Level - 4))")
+        self._assert_math_fragment_covers_grid(contexts, targets, result["fragment"])
+
+    def test_math_nested_clamp_shape_emits_and_reverifies(self):
+        contexts, targets, _row, _slot, result = self._math_emit(
+            lambda talent_level: min(3, max(1, math.floor(0.8 * talent_level)))
+        )
+        self.assertEqual(result["status"], "ok", result)
+        self.assertEqual(
+            result["fragment"], "min(3, max(1, floor(0.8 * Talent Level)))"
+        )
+        self._assert_math_fragment_covers_grid(contexts, targets, result["fragment"])
+
+    def test_math_floor_shape_emits_and_reverifies(self):
+        contexts, targets, _row, _slot, result = self._math_emit(
+            lambda talent_level: math.floor(1.5 * talent_level)
+        )
+        self.assertEqual(result["status"], "ok", result)
+        self.assertEqual(result["fragment"], "floor(1.5 * Talent Level)")
+        self._assert_math_fragment_covers_grid(contexts, targets, result["fragment"])
+
+    def test_math_ceil_shape_emits_and_reverifies(self):
+        contexts, targets, _row, _slot, result = self._math_emit(
+            lambda talent_level: math.ceil(talent_level / 3 + 1)
+        )
+        self.assertEqual(result["status"], "ok", result)
+        self.assertEqual(result["fragment"], "ceil(Talent Level / 3 + 1)")
+        self._assert_math_fragment_covers_grid(contexts, targets, result["fragment"])
+
+    def test_math_division_shape_emits_and_reverifies(self):
+        contexts, targets, _row, _slot, result = self._math_emit(
+            lambda talent_level: math.floor(talent_level / 2 + 1)
+        )
+        self.assertEqual(result["status"], "ok", result)
+        self.assertEqual(result["fragment"], "floor(Talent Level / 2 + 1)")
+        self._assert_math_fragment_covers_grid(contexts, targets, result["fragment"])
+
+    def test_math_sqrt_shape_emits_and_reverifies(self):
+        contexts, targets, _row, _slot, result = self._math_emit(
+            lambda talent_level: min(
+                55, math.floor(25 + 20 * (math.sqrt(talent_level) - 1))
+            )
+        )
+        self.assertEqual(result["status"], "ok", result)
+        self.assertIn("√(", result["fragment"])
+        self._assert_math_fragment_covers_grid(contexts, targets, result["fragment"])
+
+    def test_math_shapes_reverify_on_the_full_grid(self):
+        formulas = (
+            lambda talent_level: min(10, math.floor(2 * talent_level + 5)),
+            lambda talent_level: max(3, math.floor(2 * talent_level - 4)),
+            lambda talent_level: min(3, max(1, math.floor(0.8 * talent_level))),
+            lambda talent_level: math.floor(1.5 * talent_level),
+            lambda talent_level: math.ceil(talent_level / 3 + 1),
+            lambda talent_level: math.floor(talent_level / 2 + 1),
+            lambda talent_level: math.floor(1.2 * talent_level),
+            lambda talent_level: 3 + math.floor(2.2 * math.sqrt(talent_level)),
+            lambda talent_level: max(0, 7 - math.floor(talent_level)),
+        )
+        for formula in formulas:
+            contexts, targets, _row, _slot, result = self._math_emit(formula)
+            self.assertEqual(result["status"], "ok", result)
+            self.assertEqual(
+                result["evidence"]["expression_checked"], len(contexts)
+            )
+            self._assert_math_fragment_covers_grid(
+                contexts, targets, result["fragment"]
+            )
+
+    def test_math_inexact_fit_is_not_emitted(self):
+        contexts, targets, _candidates = self._math_fit(
+            lambda talent_level: min(10, math.floor(2 * talent_level + 5))
+        )
+        broken = dict(targets)
+        # A dip in the middle of an otherwise monotone staircase cannot be an
+        # affine, rounded, clamped or square-rooted function of the level.
+        broken["m4"] = 1.0
+        _contexts, _targets, _row, _slot, result = self._math_emit_targets(
+            contexts, broken
+        )
+        self.assertEqual(result["status"], "no_annotation")
+        self.assertIsNone(result["fragment"])
+        # The no-fit probe reclassifies a call-free slot to its precise
+        # ``no_recorded_call`` spelling; what matters is that no expression is
+        # emitted for a grid that does not fit exactly.
+        self.assertEqual(result["reason"], "no_recorded_call")
+
+    def test_math_sqrt_of_a_negative_input_is_rejected(self):
+        contexts = self._math_grid()
+        contexts[next(iter(contexts))]["effective_level"] = -1.0
+        values = {
+            context_id: float(context["effective_level"])
+            for context_id, context in contexts.items()
+        }
+        targets = {context_id: 1.0 for context_id in contexts}
+        candidates = expr._math_candidates(
+            ["talent_level"],
+            {"talent_level": "Talent Level"},
+            {"talent_level": values},
+            list(contexts),
+            targets,
+        )
+        self.assertFalse(any("√" in candidate.text for candidate in candidates))
+        with self.assertRaises(expr.Unrepresentable):
+            expr._math_value(("sqrt", ("num", expr.Fraction(-1))), {})
+
+    def test_math_missing_context_fails_closed(self):
+        contexts, targets, _candidates = self._math_fit(
+            lambda talent_level: min(10, math.floor(2 * talent_level + 5))
+        )
+        slot = {
+            "slot_id": "T_MATH:0",
+            "kind": "numeric",
+            "status": "sampled",
+            "reason_code": "no_transform_fit",
+            "arg_values": dict(targets),
+        }
+        missing = next(iter(slot["arg_values"]))
+        del slot["arg_values"][missing]
+        row = {
+            "talent_id": "T_MATH",
+            "contexts": list(contexts),
+            "calls": {context_id: [] for context_id in contexts},
+            "slots": [slot],
+        }
+        resolution = expr.resolve(slot, row, contexts, allow_no_call=True)
+        self.assertFalse(resolution.verified)
+        self.assertEqual(resolution.reason, expr.REASON_UNVERIFIED)
+        self.assertIn(f"no argument value for {missing}", resolution.detail)
+
+    def test_math_over_depth_shape_is_rejected(self):
+        _contexts, _targets, candidates = self._math_fit(
+            lambda talent_level: min(10, math.floor(2 * talent_level + 5)),
+            max_depth=expr.MATH_MAX_DEPTH - 2,
+        )
+        self.assertFalse(any("min(" in candidate.text for candidate in candidates))
+        nested = (
+            "min",
+            [
+                ("num", expr.Fraction(1)),
+                (
+                    "max",
+                    [
+                        ("num", expr.Fraction(0)),
+                        (
+                            "floor",
+                            (
+                                "add",
+                                [
+                                    (
+                                        "mul",
+                                        [
+                                            ("num", expr.Fraction(2)),
+                                            (
+                                                "sqrt",
+                                                ("atom", "talent_level", "Talent Level"),
+                                            ),
+                                        ],
+                                    ),
+                                    ("num", expr.Fraction(1)),
+                                ],
+                            ),
+                        ),
+                    ],
+                ),
+            ],
+        )
+        self.assertGreater(expr._node_depth(nested), expr.MATH_MAX_DEPTH)
+
+    def test_math_attributed_call_slot_stays_sampled(self):
+        contexts, targets, _candidates = self._math_fit(
+            lambda talent_level: min(10, math.floor(2 * talent_level + 5))
+        )
+        slot = {
+            "slot_id": "T_MATH:0",
+            "kind": "numeric",
+            "status": "sampled",
+            "reason_code": "no_transform_fit",
+            "arg_values": dict(targets),
+            "call": {"fn": "combatTalentScale", "ordinal": 1, "kind": "primitive"},
+        }
+        row = {
+            "talent_id": "T_MATH",
+            "contexts": list(contexts),
+            "calls": {context_id: [] for context_id in contexts},
+            "slots": [slot],
+        }
+        self.assertFalse(
+            expr.resolve(slot, row, contexts, allow_no_call=True).verified
+        )
+        rendered = wiki.render_slot("T_MATH", slot)
+        result = wiki.verify_expression(
+            "T_MATH", rendered, slot, row, contexts, source_root=self.source_root
+        )
+        self.assertEqual(result["status"], "no_annotation")
+        self.assertIsNone(result["fragment"])
+
+    def test_math_call_explained_value_is_vetoed(self):
+        contexts = self._math_grid()
+        context_ids = list(contexts)
+        values = {
+            context_id: 0.4 + 0.6 * index
+            for index, context_id in enumerate(context_ids)
+        }
+        targets = {
+            context_id: float(max(1, math.floor(value)))
+            for context_id, value in values.items()
+        }
+        series = [
+            expr.CallSeries(
+                fn="combatTalentLimit",
+                source=None,
+                line=1,
+                position=0,
+                args=(),
+                values=values,
+                stable_args=True,
+            )
+        ]
+        self.assertTrue(expr._call_explains(series, context_ids, targets))
+        not_matching = {
+            context_id: float(value + 0.5) for context_id, value in values.items()
+        }
+        self.assertFalse(expr._call_explains(series, context_ids, not_matching))
+
+
+class SourceFaithfulFormulaTests(unittest.TestCase):
+    """Known getter source wins over a fit that only matches the grid.
+
+    Expected fragments and values are transcribed from the engine source and
+    hardcoded here; they are not derived from the implementation under test.
+    """
+
+    GRID = (1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0)
+    FORMS = {
+        "T_BECKON:1": {
+            "fragment": "min(55, floor(20 * √(Talent Level) + 5))",
+            "source": "cursed/endless-hunt.lua:184",
+            # 20 * √(TL) + 5 stays below the 55 cap on this grid.
+            "grid": (25, 29, 33, 36, 39, 42, 45, 47, 49),
+            "beyond": {7.0: 55.0, 20.0: 55.0},
+        },
+        "T_DOOMED_FOR_ETERNITY:0": {
+            "fragment": "min(4, max(1, floor(0.55 * Talent Level)))",
+            "source": "undeads/lich.lua:324",
+            # floor(TL / 2) fits this grid; 0.55 * TL is the source.
+            "grid": (1, 1, 1, 1, 1, 1, 2, 2, 2),
+            "beyond": {8.0: 4.0, 10.0: 4.0, 20.0: 4.0},
+        },
+        "T_DREAMFORGE:0": {
+            "fragment": "min(5, 1 + ceil(Talent Level / 3))",
+            "source": "psionic/dream-forge.lua:226",
+            "grid": (2, 2, 2, 2, 2, 3, 3, 3, 3),
+            "beyond": {13.0: 5.0, 15.0: 5.0},
+        },
+        "T_GESTURE_OF_POWER:0": {
+            "fragment": "floor(min(20, 2 * Talent Level))",
+            "source": "cursed/gestures.lua:240",
+            "grid": (2, 3, 4, 5, 6, 7, 8, 9, 10),
+            "beyond": {11.0: 20.0, 12.0: 20.0},
+        },
+        "T_GESTURE_OF_POWER:1": {
+            "fragment": "floor(min(14, 1.2 * Talent Level))",
+            "source": "cursed/gestures.lua:245",
+            "grid": (1, 1, 2, 3, 3, 4, 4, 5, 6),
+            "beyond": {11.0: 13.0, 12.0: 14.0},
+        },
+        "T_PANIC:1": {
+            "fragment": "3 + floor(2.2 * √(Talent Level))",
+            "source": "cursed/fears.lua:269",
+            "grid": (5, 5, 6, 6, 6, 7, 7, 7, 7),
+            "beyond": {6.0: 8.0, 7.0: 8.0, 20.0: 12.0},
+        },
+        "T_WORM_WALK:0": {
+            "fragment": "max(0, 7 - floor(Talent Level))",
+            "source": "corruptions/rot.lua:236",
+            # ceil(7 - TL) fits this grid; the source floors TL instead.
+            "grid": (6, 6, 5, 5, 4, 4, 3, 3, 2),
+            "beyond": {8.0: 0.0, 10.0: 0.0},
+        },
+    }
+
+    def _fixture(
+        self,
+        slot_id,
+        values,
+        *,
+        slot_extra=None,
+        reason_code="no_transform_fit",
+    ):
+        contexts = {
+            f"c{index}": {
+                "context_id": f"c{index}",
+                "effective_level": level,
+                "raw_level": 1.0,
+                "mastery": 1.0,
+                "player": {},
+            }
+            for index, level in enumerate(self.GRID)
+        }
+        slot = {
+            "slot_id": slot_id,
+            "kind": "numeric",
+            "status": "sampled",
+            "reason_code": reason_code,
+            "arg_values": {
+                context_id: float(value)
+                for context_id, value in zip(contexts, values)
+            },
+        }
+        if slot_extra:
+            slot.update(slot_extra)
+        row = {
+            "talent_id": slot_id.split(":", 1)[0],
+            "contexts": list(contexts),
+            "calls": {context_id: [] for context_id in contexts},
+            "slots": [slot],
+        }
+        return slot, row, contexts
+
+    def _resolve(self, slot_id, values, allow_no_call=True, **kwargs):
+        slot, row, contexts = self._fixture(slot_id, values, **kwargs)
+        return expr.resolve(
+            slot,
+            row,
+            contexts,
+            allow_no_call=allow_no_call,
+            source_root=Path("/nonexistent"),
+        )
+
+    @staticmethod
+    def _eval_fragment(fragment, level):
+        text = fragment.replace("√", "sqrt")
+        text = re.sub(
+            r"(?<![A-Za-z])Talent Level(?![A-Za-z])", repr(float(level)), text
+        )
+        return eval(
+            text,
+            {"__builtins__": {}},
+            {"floor": math.floor, "ceil": math.ceil, "min": min, "max": max, "sqrt": math.sqrt},
+        )
+
+    def test_source_fragments_are_emitted_verbatim(self):
+        for slot_id, form in self.FORMS.items():
+            with self.subTest(slot_id=slot_id):
+                resolution = self._resolve(slot_id, form["grid"])
+                self.assertTrue(resolution.verified, resolution.detail)
+                self.assertEqual(resolution.expression, form["fragment"])
+                self.assertEqual(resolution.checked, len(self.GRID))
+                self.assertEqual(resolution.atoms, ["talent_level"])
+
+    def test_source_fragments_keep_the_cap_beyond_the_grid(self):
+        for slot_id, form in self.FORMS.items():
+            with self.subTest(slot_id=slot_id):
+                resolution = self._resolve(slot_id, form["grid"])
+                self.assertTrue(resolution.verified, resolution.detail)
+                for level, expected in form["beyond"].items():
+                    self.assertEqual(
+                        self._eval_fragment(resolution.expression, level),
+                        expected,
+                        f"{slot_id} at talent level {level}",
+                    )
+
+    def test_known_source_mismatch_stays_sampled(self):
+        form = self.FORMS["T_DOOMED_FOR_ETERNITY:0"]
+        resolution = self._resolve(
+            "T_DOOMED_FOR_ETERNITY:0", (2, 2, 2, 2, 2, 2, 2, 2, 2)
+        )
+        self.assertFalse(resolution.verified)
+        self.assertIsNone(resolution.expression)
+        self.assertEqual(resolution.reason, expr.REASON_UNVERIFIED)
+        self.assertIn(form["source"], resolution.detail)
+        self.assertEqual(resolution.candidate, form["fragment"])
+
+    def test_source_form_respects_the_context_only_gate(self):
+        form = self.FORMS["T_BECKON:1"]
+        resolution = self._resolve("T_BECKON:1", form["grid"], allow_no_call=False)
+        self.assertFalse(resolution.verified)
+        self.assertIsNone(resolution.expression)
+        self.assertEqual(resolution.reason, expr.REASON_NO_CALL)
+
+    def test_registry_forms_stay_within_the_source_depth_limit(self):
+        self.assertEqual(expr.SOURCE_MAX_DEPTH, 6)
+        self.assertGreater(expr.SOURCE_MAX_DEPTH, expr.MATH_MAX_DEPTH)
+        for slot_id, (_source, node) in expr.SOURCE_FAITHFUL_FORMS.items():
+            self.assertLessEqual(
+                expr._node_depth(node),
+                expr.SOURCE_MAX_DEPTH,
+                f"{slot_id} is deeper than the registry limit",
+            )
+
+    def test_source_form_deeper_than_the_registry_limit_fails_closed(self):
+        # A future entry must not become an unbounded expression tree just
+        # because it is called "source".  The nested zero terms keep the value
+        # identical to Dreamforge's grid while pushing the node to depth 7.
+        body = ("div", ("atom", "talent_level", "Talent Level"), ("num", 3))
+        for _ in range(3):
+            body = ("add", [("num", 0), body])
+        deep = ("min", [("num", 5), ("add", [("num", 1), ("ceil", body)])])
+        self.assertGreater(expr._node_depth(deep), expr.SOURCE_MAX_DEPTH)
+        original = expr.SOURCE_FAITHFUL_FORMS["T_DREAMFORGE:0"]
+        expr.SOURCE_FAITHFUL_FORMS["T_DREAMFORGE:0"] = (original[0], deep)
+        try:
+            resolution = self._resolve(
+                "T_DREAMFORGE:0", self.FORMS["T_DREAMFORGE:0"]["grid"]
+            )
+        finally:
+            expr.SOURCE_FAITHFUL_FORMS["T_DREAMFORGE:0"] = original
+        self.assertFalse(resolution.verified)
+        self.assertIsNone(resolution.expression)
+        self.assertEqual(resolution.reason, expr.REASON_UNVERIFIED)
+        self.assertIn("depth 7", resolution.detail)
+        self.assertIn(f"limit {expr.SOURCE_MAX_DEPTH}", resolution.detail)
+        self.assertIn(original[0], resolution.detail)
+
+    def test_source_form_with_an_attributed_call_stays_sampled(self):
+        # The source registry only applies to slots with no call of their own.
+        # Both attribution spellings must keep the slot sampled with its
+        # original reason, even under the context-only gate and a grid the
+        # Dreamforge source reproduces exactly.
+        grid = self.FORMS["T_DREAMFORGE:0"]["grid"]
+        attributions = {
+            "call": {
+                "call": {
+                    "fn": "combatTalentScale",
+                    "ordinal": 1,
+                    "kind": "primitive",
+                }
+            },
+            "transform_candidates": {
+                "transform_candidates": [
+                    {
+                        "fn": "combatTalentScale",
+                        "ordinal": 1,
+                        "transform": "identity",
+                    }
+                ]
+            },
+        }
+        for name, extra in attributions.items():
+            with self.subTest(attribution=name):
+                slot, row, contexts = self._fixture(
+                    "T_DREAMFORGE:0",
+                    grid,
+                    slot_extra=extra,
+                    reason_code="no_recorded_call",
+                )
+                resolution = expr.resolve(
+                    slot,
+                    row,
+                    contexts,
+                    allow_no_call=True,
+                    source_root=Path("/nonexistent"),
+                )
+                self.assertFalse(resolution.verified)
+                self.assertIsNone(resolution.expression)
+                self.assertEqual(resolution.reason, expr.REASON_UNVERIFIED)
+                result = wiki.verify_expression(
+                    "T_DREAMFORGE",
+                    wiki.render_slot("T_DREAMFORGE", slot),
+                    slot,
+                    row,
+                    contexts,
+                    source_root=Path("/nonexistent"),
+                )
+                self.assertEqual(result["status"], "no_annotation")
+                self.assertIsNone(result["fragment"])
+                self.assertEqual(result["reason"], "no_recorded_call")
 
 
 if __name__ == "__main__":
