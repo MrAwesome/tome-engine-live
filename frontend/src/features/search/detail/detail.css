@@ -113,8 +113,14 @@
   margin: 0;
 }
 
+.talent-detail__description acronym.talent-points {
+  border-bottom: 1px dotted var(--color-border-strong);
+  cursor: help;
+  text-decoration: none;
+}
+
 .talent-detail__description .talent-point {
-  font-weight: 600;
+  font-weight: 400;
 }
 
 .talent-detail__description .talent-point-1 {
@@ -135,6 +141,14 @@
 
 .talent-detail__description .talent-point-5 {
   color: var(--color-point-5);
+}
+
+.talent-detail__description--raw-1 .talent-point-1,
+.talent-detail__description--raw-2 .talent-point-2,
+.talent-detail__description--raw-3 .talent-point-3,
+.talent-detail__description--raw-4 .talent-point-4,
+.talent-detail__description--raw-5 .talent-point-5 {
+  font-weight: 700;
 }
 
 .talent-detail__empty-description,

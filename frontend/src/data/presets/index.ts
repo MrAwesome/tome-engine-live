@@ -18,6 +18,10 @@ export {
   networkPresetTransport,
   presetBundles,
 } from "./client";
+export {
+  clearPresetRenderContextCache,
+  loadPresetRenderContext,
+} from "./render-context";
 export type {
   PresetBackendDown,
   PresetBundleClientConfig,

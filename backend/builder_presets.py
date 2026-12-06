@@ -93,6 +93,7 @@ def url_layout() -> dict[str, str]:
     """URL templates the integration owner should serve."""
     return {
         "index": "/builder/presets/{context}/index.json?v={engineKey}",
+        "context": "/builder/presets/{context}/context.json?v={engineKey}",
         "category": "/builder/presets/{context}/{bundle}?v={engineKey}",
         "bundle": "category/{slug}.json",
     }
@@ -129,6 +130,7 @@ def make_index(
     preset: str,
     adept: bool,
     categories: Iterable[Mapping[str, Any]],
+    context: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Build a contract ``PresetIndex`` from catalog-shaped categories."""
     if preset not in PRESETS:
@@ -150,13 +152,16 @@ def make_index(
             }
         )
     entries.sort(key=lambda entry: entry["id"])
-    return {
+    document = {
         "schema": SCHEMA,
         "engine": dict(engine),
         "preset": preset,
         "adept": bool(adept),
         "categories": entries,
     }
+    if context is not None:
+        document["context"] = dict(context)
+    return document
 
 
 def make_category(

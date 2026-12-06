@@ -326,6 +326,9 @@ Subtabs: Browse (default until results) and Results.
   otherwise flat list.
 - Detail panel updates on hover with a configurable delay; hover updates freeze
   while the pointer is over the detail panel. Touch is tap-only.
+- Descriptions use the advanced-display style: differing values for raw levels
+  1–5 are visible at once, with the character's current raw level bolded. The
+  point-group tooltip is the renderer title; richer scaling text is deferred.
 - Per-category common-mastery buttons (`1.0`, `1.3`, …).
 - Talent menu: Learn / Forget / set raw level / set exact effective TL / copy
   deep link. Category menu: Learn / Forget / set exact mastery / reset

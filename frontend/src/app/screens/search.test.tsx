@@ -1,7 +1,10 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { presetBundles } from "../../data/presets";
+import {
+  clearPresetRenderContextCache,
+  presetBundles,
+} from "../../data/presets";
 import { staticData, staticPresetBundles } from "../../data/static";
 import type {
   Catalog,
@@ -194,6 +197,61 @@ function installDeferredFetch(): DeferredFetch {
   return { calls, late, adept };
 }
 
+interface AdvancedFetch {
+  calls: string[];
+  posts: Array<{ path: string; body: Record<string, unknown> }>;
+}
+
+function installAdvancedFetch(): AdvancedFetch {
+  const calls: string[] = [];
+  const posts: Array<{ path: string; body: Record<string, unknown> }> = [];
+  const fetchImpl = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+    const path = pathOf(input);
+    const method = init?.method ?? "GET";
+    calls.push(`${method} ${path}`);
+
+    if (path === "/health") return jsonResponse({ status: "ok", engine });
+    if (path === "/builder-data/manifest.json") return jsonResponse(manifest);
+    if (path === "/builder-data/catalog.json") return jsonResponse(catalog);
+    if (path === "/builder-data/presets/late/index.json") {
+      return jsonResponse(index("late"));
+    }
+    if (path === "/builder-data/presets/late-adept/index.json") {
+      return jsonResponse(index("late-adept"));
+    }
+    if (path === "/builder-data/presets/late/category/spell-fire.json") {
+      return jsonResponse(category("late", "Preset description"));
+    }
+    if (path === "/builder/presets/late/context.json") {
+      return jsonResponse({
+        schema: 1,
+        engine,
+        preset: "late",
+        adept: false,
+        context: {
+          player: { level: 50 },
+          derived: { spellpower: 100 },
+        },
+      });
+    }
+    if (path === "/talents/T_FLAME" && method === "POST") {
+      const body = JSON.parse(String(init?.body ?? "{}")) as Record<string, unknown>;
+      posts.push({ path, body });
+      return jsonResponse({
+        id: "T_FLAME",
+        name: "Flame",
+        description:
+          '<p>Advanced <acronym class="talent-points" title="Values for talent levels 1-5"><span class="talent-point talent-point-3">42</span></acronym></p>',
+      });
+    }
+    return jsonResponse({ error: `unexpected ${method} ${path}`, code: "http_404" }, 404);
+  });
+
+  vi.stubGlobal("fetch", fetchImpl);
+  (staticData as unknown as { fetchImpl: unknown }).fetchImpl = fetchImpl;
+  return { calls, posts };
+}
+
 async function flushPromises(): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve, 0));
 }
@@ -202,6 +260,7 @@ beforeEach(() => {
   staticData.clear();
   staticPresetBundles.clear();
   presetBundles.clear();
+  clearPresetRenderContextCache();
   window.location.hash = "#/talent/T_FLAME";
 });
 
@@ -248,6 +307,32 @@ describe("Search detail context keying", () => {
 
     expect(await screen.findByText("Adept description")).toBeInTheDocument();
     expect(screen.queryByText("Normal description")).not.toBeInTheDocument();
+  });
+
+  it("renders the five-value preset display from the synthetic context", async () => {
+    const { posts } = installAdvancedFetch();
+
+    render(
+      <BuilderProvider initialPreset="late">
+        <SearchScreen />
+      </BuilderProvider>,
+    );
+
+    expect(await screen.findByText("42")).toBeInTheDocument();
+    expect(posts).toHaveLength(1);
+    expect(posts[0].body).toEqual(
+      expect.objectContaining({
+        mastery: 1.3,
+        raw_level: 0,
+        show_points: true,
+        adept: false,
+        player: { level: 50 },
+        derived: { spellpower: 100 },
+      }),
+    );
+    expect(
+      screen.getByRole("region", { name: "Talent description" }),
+    ).not.toHaveClass(/talent-detail__description--raw-/);
   });
 
   it("shows the loading placeholder instead of the old description on toggle", async () => {

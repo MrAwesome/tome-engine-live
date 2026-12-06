@@ -403,6 +403,39 @@ describe("TalentDetailPanel controls", () => {
     expect(screen.getByText("Effective level 6.5")).toBeInTheDocument();
   });
 
+  it("marks the current raw level for the advanced-display bold state", () => {
+    const { rerender } = render(
+      <TalentDetailPanel
+        talent={{
+          ...flame,
+          rawLevel: 3,
+          description:
+            '<p>Does <acronym class="talent-points" title="Values for talent levels 1-5"><span class="talent-point talent-point-2">42</span>, <span class="talent-point talent-point-3">51</span></acronym> damage.</p>',
+        }}
+        commonMasteries={[1]}
+      />,
+    );
+
+    const description = screen.getByRole("region", {
+      name: "Talent description",
+    });
+    expect(description).toHaveClass("talent-detail__description--raw-3");
+    expect(description.querySelector("acronym.talent-points")).toHaveAttribute(
+      "title",
+      "Values for talent levels 1-5",
+    );
+
+    rerender(
+      <TalentDetailPanel
+        talent={{ ...flame, rawLevel: 0 }}
+        commonMasteries={[1]}
+      />,
+    );
+    expect(
+      screen.getByRole("region", { name: "Talent description" }),
+    ).not.toHaveClass(/talent-detail__description--raw-/);
+  });
+
   it("shows loading, error, and placeholder states", () => {
     const { rerender } = render(
       <TalentDetailPanel talent={null} commonMasteries={[1]} />,

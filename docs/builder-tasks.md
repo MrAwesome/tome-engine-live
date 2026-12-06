@@ -6,7 +6,8 @@ Status: active; Wave 0–5 done; broad Wave 6 backlog still unplanned. Wave 6A
 mini phase) is **done 2026-12-04**; dispatch source was
 [`builder-wave6b-plan.md`](builder-wave6b-plan.md). Wave 6C (review revision
 mini phase) is **done 2026-12-04**; dispatch source was
-[`builder-wave6c-plan.md`](builder-wave6c-plan.md).
+[`builder-wave6c-plan.md`](builder-wave6c-plan.md). Wave 7 (advanced display
+descriptions, P2) is **done 2026-12-06**; see §Wave 7 at the end of this board.
 
 Wave 6A cards (dispatch source is the wave plan; statuses are rolled up here):
 
@@ -1528,6 +1529,41 @@ Wave 6C close-out (2026-12-04):
   `wave6b.spec.ts` were updated for the Search landing route, Character →
   Import, the preset chip label, and mounted-route outage behaviour.
 - Deferred: none for Wave 6C.
+
+# Wave 7 — advanced display descriptions
+
+Status: done 2026-12-06. Source: **P2** in the Wave 4 feedback list. This closes
+the P2 backlog item without using `talent_scaling` data yet.
+
+## W7.1 — Five-value descriptions and current-level bold
+
+- Size: M
+- Depends: —
+- Parallel: yes
+- Write: `frontend/src/app/screens/search.tsx`,
+  `frontend/src/features/search/detail/*`,
+  `frontend/src/features/talents/talents-tab.tsx`,
+  `frontend/src/app/screens/talents.tsx`,
+  `frontend/src/data/presets/render-context.ts`,
+  `frontend/src/lib/api.ts`, `frontend/src/lib/types.ts`,
+  `backend/preset_service.py`, `backend/builder_presets.py`,
+  `backend/test_preset_service.py`, `backend/tools/validate_fixtures.py`,
+  `frontend/public/builder-data/` (index context + manifest),
+  `frontend/src/data/static/client.ts`, contract/plan/task docs
+- Read: `docs/builder-contract.md` §Advanced display descriptions,
+  §Preset bundles; `API.md` §`show_points`
+- Output: character and preset detail render `show_points: true`; current raw
+  level gets `talent-detail__description--raw-<n>`; raw 0 and no-character
+  contexts have no bold value; `acronym.talent-points` and its `title` survive
+  sanitization. Preset mode uses the synthetic context carried by the preset
+  index and keeps the static single-level description when the backend is down.
+- Accept: `npm test -- --run`; `python3 -m unittest discover -s backend -p
+  'test_*.py'`; `npm run test:e2e`; `npm run build`
+- Status: done 2026-12-06. 450 unit tests, 94 mocked e2e, backend 202 tests.
+  Static indexes gained the inline synthetic context (+5.1 KB each; total
+  builder-data 6,206,956 B raw / 1,180,851 B gzip; dataVersion
+  `a21bfc27…`). Tooltip is the renderer title; `talent_scaling` can replace it
+  with richer scaling text later.
 
 # Handoff format
 

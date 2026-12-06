@@ -60,6 +60,8 @@ export interface TalentsTabProps {
   snapshot: Snapshot;
   doc: CharacterDoc;
   onOp: (op: CharacterOp) => void;
+  /** True when the Adept prodigy is active for this character. */
+  adept?: boolean;
   /** Maps a catalog `image` file name to a URL. Falls back to an initial tile. */
   iconUrl?: (image: string) => string;
   initialStep?: TalentStep;
@@ -614,6 +616,7 @@ export function TalentsTab({
   snapshot,
   doc,
   onOp,
+  adept = false,
   iconUrl,
   initialStep = "class",
 }: TalentsTabProps) {
@@ -661,6 +664,8 @@ export function TalentsTab({
       mastery: selectedCategory?.mastery,
       raw_level: selectedTalent.raw,
       effective_level: selectedTalent.effective,
+      show_points: true,
+      adept,
     })
       .then((response) => {
         if (cancelled) return;
@@ -689,7 +694,7 @@ export function TalentsTab({
     return () => {
       cancelled = true;
     };
-  }, [selectedTalent, selectedCategory?.mastery, snapshot.context]);
+  }, [selectedTalent, selectedCategory?.mastery, snapshot.context, adept]);
 
   const descriptionMatches =
     selectedTalent !== undefined &&
@@ -759,6 +764,8 @@ export function TalentsTab({
         description,
         tier: selectedTalent.tier,
         points: selectedTalent.points,
+        rawLevel: selectedTalent.raw,
+        mastery: selectedCategory?.mastery,
         image: selectedTalent.image,
         warnings: descriptionWarnings,
       }

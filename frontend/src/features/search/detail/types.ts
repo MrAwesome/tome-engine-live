@@ -15,6 +15,10 @@ export interface DetailTalent {
   description?: string | null;
   tier?: number;
   points?: number;
+  /** Raw talent level for advanced-display bolding; 0 means no points spent. */
+  rawLevel?: number;
+  /** Category mastery used for advanced-display values. */
+  mastery?: number;
   image?: string;
   warnings?: string[];
 }

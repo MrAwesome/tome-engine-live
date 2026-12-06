@@ -13,6 +13,7 @@ import type {
   PresetCategory,
   PresetContext,
   PresetIndex,
+  PresetRenderContext,
   RandomCharacter,
   Snapshot,
 } from "./types";
@@ -171,6 +172,23 @@ export function getPresetIndex(
 ): Promise<PresetIndex> {
   return request<PresetIndex>(
     withQuery(`/builder/presets/${encodeURIComponent(context)}/index.json`, {
+      v: engineKey,
+    }),
+  );
+}
+
+/**
+ * Fetch the synthetic render context for one preset.
+ *
+ * Advanced-display descriptions need `player`/`derived` values so `/talents`
+ * can render all five raw levels against the selected preset.
+ */
+export function getPresetRenderContext(
+  context: PresetContext,
+  engineKey?: string,
+): Promise<PresetRenderContext> {
+  return request<PresetRenderContext>(
+    withQuery(`/builder/presets/${encodeURIComponent(context)}/context.json`, {
       v: engineKey,
     }),
   );

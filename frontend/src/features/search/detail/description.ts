@@ -13,6 +13,7 @@
 const ALLOWED_TAGS = new Set([
   "p",
   "span",
+  "acronym",
   "br",
   "strong",
   "b",
@@ -47,7 +48,7 @@ const DROP_TAGS = new Set([
   "audio",
 ]);
 
-const POINT_CLASS = /^(?:talent-point|talent-point-[1-5])$/;
+const POINT_CLASS = /^(?:talent-points|talent-point|talent-point-[1-5])$/;
 
 const COLOR_VALUE =
   /^(?:#[0-9a-f]{3,8}|(?:rgb|rgba|hsl|hsla)\([0-9.,%\s/+-]+\)|[a-zA-Z]{3,24})$/;
@@ -81,19 +82,20 @@ function unwrap(element: Element): void {
 }
 
 function sanitizeAttributes(element: Element): void {
-  for (const attribute of Array.from(element.attributes)) {
-    if (attribute.name === "class") {
-      const tokens = attribute.value
-        .split(/\s+/)
-        .filter((token) => POINT_CLASS.test(token));
+  const tag = element.tagName.toLowerCase();
+  const classes = (element.getAttribute("class") ?? "")
+    .split(/\s+/)
+    .filter((token) => POINT_CLASS.test(token));
+  const pointGroup = tag === "acronym" && classes.includes("talent-points");
 
-      if (tokens.length > 0) {
-        element.setAttribute("class", tokens.join(" "));
-      } else {
-        element.removeAttribute("class");
-      }
-      continue;
-    }
+  if (classes.length > 0) {
+    element.setAttribute("class", classes.join(" "));
+  } else {
+    element.removeAttribute("class");
+  }
+
+  for (const attribute of Array.from(element.attributes)) {
+    if (attribute.name === "class") continue;
 
     if (attribute.name === "style") {
       const color = safeColor(attribute.value);
@@ -104,6 +106,10 @@ function sanitizeAttributes(element: Element): void {
       }
       continue;
     }
+
+    // The renderer puts the advanced-display tooltip on the point group.
+    // Keep it as plain text; every other attribute is dropped.
+    if (attribute.name === "title" && pointGroup) continue;
 
     element.removeAttribute(attribute.name);
   }

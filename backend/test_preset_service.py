@@ -154,6 +154,20 @@ class PresetServiceTest(unittest.TestCase):
         self.assertEqual(
             index["categories"][0]["bundle"], "category/spell-fire.json"
         )
+        self.assertEqual(index["context"]["player"]["level"], 10)
+        self.assertEqual(index["context"]["player"]["stats"]["str"], 10)
+
+    def test_context_document_exposes_the_preset_render_context(self) -> None:
+        result = self.service.get("mid/context.json")
+        document = json.loads(result.body)
+        self.assertEqual(result.status, 200)
+        self.assertEqual(document["schema"], 1)
+        self.assertEqual(document["preset"], "mid")
+        self.assertFalse(document["adept"])
+        self.assertEqual(document["engine"]["version"], "1.7.6")
+        self.assertEqual(document["context"]["player"]["level"], 25)
+        self.assertEqual(document["context"]["player"]["stats"]["str"], 50)
+        self.assertEqual(document["context"]["derived"]["spellpower"], 25)
 
     def test_adept_context_renders_with_adept_flag(self) -> None:
         result = self.service.get("late-adept/category/spell-fire.json")
