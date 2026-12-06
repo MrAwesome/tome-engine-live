@@ -154,8 +154,8 @@ board panel scrolls internally (existing `max-height: 72vh` behaviour).
 - `--color-text-faint`: labels, IDs, disabled detail.
 - `--color-danger`, `--color-success`, `--color-warning`: state only, normally as
   a left border, badge, or short text; never as a full-panel background.
-- Talent point colours (`--color-point-1` … `--color-point-5`) remain owned by
-  the renderer output; frame CSS must not recolor description spans.
+- Talent point values (`--color-talent-point`) remain owned by the renderer
+  output; frame CSS must not recolor description spans.
 
 Contrast: body text at least 4.5:1 against its panel; large text and icons at
 least 3:1. Gold on dark is an accent, not a guarantee; verify with the checklist.

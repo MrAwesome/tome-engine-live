@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  sanitizeTalentDescription,
-  talentPointVariants,
-} from "./description";
+import { sanitizeTalentDescription } from "./description";
 
 describe("sanitizeTalentDescription", () => {
   it("keeps paragraph markup, talent-point classes, and a safe colour", () => {
@@ -57,16 +54,5 @@ describe("sanitizeTalentDescription", () => {
 
   it("returns an empty string for empty input", () => {
     expect(sanitizeTalentDescription("")).toBe("");
-  });
-});
-
-describe("talentPointVariants", () => {
-  it("lists the point variants present in rendered HTML in order", () => {
-    expect(
-      talentPointVariants(
-        '<span class="talent-point talent-point-5">a</span><span class="talent-point talent-point-2">b</span>',
-      ),
-    ).toEqual([2, 5]);
-    expect(talentPointVariants("<p>plain</p>")).toEqual([]);
   });
 });

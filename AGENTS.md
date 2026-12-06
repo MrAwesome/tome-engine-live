@@ -44,6 +44,17 @@ tasks.
   of reading whole files. End with the ≤10-line handoff format from the task
   board.
 
+## Codespace sync
+
+When a task changes `frontend/` or `backend/` in a way that would change the
+behavior of the live site, the final action is to run
+`scripts/sync-codespace.sh`. If it succeeds, print the last two lines of its
+output. This rule does not apply to the talent scaling extraction subproject,
+which is not part of the runtime service.
+
+Running a sync rebuilds the frontend and restarts the backend in the Codespace,
+so do not run it for documentation-only, test-only, or fixture-only changes.
+
 ## Run
 
 Inside the Codespace, after `scripts/init-codespace.sh` has extracted ToME into
@@ -206,7 +217,8 @@ request (or one batch), then render a single fixed variant:
 - `getByTalentLevel()` returns one value instead of the 9-variant range.
 - `show_points: true` renders five variants for talent levels 1–5 while keeping
   the character context fixed. Differing values become `span.talent-point`
-  elements (`talent-point-1` … `talent-point-5`); fixed values stay plain.
+  elements (`talent-point-1` … `talent-point-5`); fixed values stay plain. The
+  detail panel bolds the span matching the current raw level.
 - `adept: true` simulates the Adept prodigy by setting
   `player.all_talents_bonus_level = 1.5`. The UI includes the resulting
   `1.5 * mastery` bonus in `effective_level`; the backend adds it only when

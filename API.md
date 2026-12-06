@@ -269,9 +269,10 @@ level are defaults for entries that omit them. Each `talents[]` entry overrides
 its own value.
 
 With `show_points: true`, the character stats and powers stay fixed while the
-talent level varies from 1 to 5. Differing values are returned as coloured
+talent level varies from 1 to 5. Differing values are returned as
 `span.talent-point` elements inside an `acronym.talent-points`, one class per
-point level (`talent-point-1` … `talent-point-5`).
+point level (`talent-point-1` … `talent-point-5`); its `title` describes the
+talent levels and mastery used.
 
 `adept: true` adds `1.5 * mastery` to the resolved effective level and sets
 `player.all_talents_bonus_level` for referenced talents. When `effective_level`

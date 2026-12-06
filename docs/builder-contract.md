@@ -609,9 +609,10 @@ Stable rules for the Wave 6B interaction work, revised by Wave 6C. Copy follows
   snapshot context. Preset browsing uses the preset's synthetic render context
   endpoint when the backend is up; the committed static category bundle remains
   the single-level fallback when it is not.
-- The renderer's `acronym.talent-points` title is the tooltip. Preserve it
-  through sanitization. The scaling extractor will supply richer tooltip data
-  later; do not invent formula text in the frontend.
+- The renderer's `acronym.talent-points` title is the tooltip and its
+  `span.talent-point` children mark the five levels. Preserve both through
+  sanitization. The scaling extractor will supply richer tooltip data later; do
+  not invent formula text in the frontend.
 
 ### Category advanced controls
 

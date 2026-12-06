@@ -972,7 +972,11 @@ export function SearchScreen() {
                   initialExpanded={browseCategoryId ? [browseCategoryId] : undefined}
                   viewportHeight={640}
                   onSelectTalent={(talentId) => {
-                    const hit = hitFromCatalog(visibleCatalog, talentId);
+                    // Browse shows every talent in a visible category, including
+                    // zero-point talents that Known scope filters out of the
+                    // catalog projection. Resolve against the full catalog so
+                    // those rows still open their detail.
+                    const hit = hitFromCatalog(catalog, talentId);
                     if (hit) commitTalent(hit, "browse");
                   }}
                 />

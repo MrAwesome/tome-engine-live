@@ -114,82 +114,25 @@
 }
 
 .talent-detail__description acronym.talent-points {
-  border-bottom: 1px dotted var(--color-border-strong);
+  color: var(--color-talent-point);
+  border-bottom: 1px dotted color-mix(in srgb, currentColor 55%, transparent);
   cursor: help;
-  text-decoration: none;
+  text-decoration: underline dotted;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.16em;
 }
 
-.talent-detail__description .talent-point {
-  font-weight: 400;
-}
-
-.talent-detail__description .talent-point-1 {
-  color: var(--color-point-1);
-}
-
-.talent-detail__description .talent-point-2 {
-  color: var(--color-point-2);
-}
-
-.talent-detail__description .talent-point-3 {
-  color: var(--color-point-3);
-}
-
-.talent-detail__description .talent-point-4 {
-  color: var(--color-point-4);
-}
-
-.talent-detail__description .talent-point-5 {
-  color: var(--color-point-5);
-}
-
-.talent-detail__description--raw-1 .talent-point-1,
-.talent-detail__description--raw-2 .talent-point-2,
-.talent-detail__description--raw-3 .talent-point-3,
-.talent-detail__description--raw-4 .talent-point-4,
-.talent-detail__description--raw-5 .talent-point-5 {
+.talent-detail__description--raw-1 acronym.talent-points .talent-point-1,
+.talent-detail__description--raw-2 acronym.talent-points .talent-point-2,
+.talent-detail__description--raw-3 acronym.talent-points .talent-point-3,
+.talent-detail__description--raw-4 acronym.talent-points .talent-point-4,
+.talent-detail__description--raw-5 acronym.talent-points .talent-point-5 {
   font-weight: 700;
 }
 
 .talent-detail__empty-description,
 .talent-detail__placeholder {
   color: var(--color-text-muted);
-}
-
-.talent-detail__point-legend {
-  display: flex;
-  gap: var(--space-1);
-}
-
-.talent-detail__point {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 1.5rem;
-  min-height: 1.5rem;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-pill);
-  font-size: var(--text-xs);
-}
-
-.talent-detail__point--1 {
-  color: var(--color-point-1);
-}
-
-.talent-detail__point--2 {
-  color: var(--color-point-2);
-}
-
-.talent-detail__point--3 {
-  color: var(--color-point-3);
-}
-
-.talent-detail__point--4 {
-  color: var(--color-point-4);
-}
-
-.talent-detail__point--5 {
-  color: var(--color-point-5);
 }
 
 .talent-detail__warnings {

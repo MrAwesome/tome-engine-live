@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { useEffect } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
@@ -12,7 +13,7 @@ import type {
   PresetCategory,
   PresetIndex,
 } from "../../lib/types";
-import { BuilderProvider } from "../builder-state";
+import { BuilderProvider, useBuilderState } from "../builder-state";
 import { SearchScreen } from "./search";
 
 const engine: EngineIdentity = {
@@ -234,6 +235,44 @@ function installAdvancedFetch(): AdvancedFetch {
         },
       });
     }
+    if (path === "/builder/snapshot" && method === "POST") {
+      return jsonResponse({
+        schema: 1,
+        engine,
+        contextKey: "known-zero-points",
+        context: {
+          player: { level: 10 },
+          derived: { spellpower: 10 },
+        },
+        known: {
+          talents: {},
+          categories: { "spell/fire": { known: true, mastery: 1.3 } },
+        },
+        effectiveLevels: {},
+        pools: {
+          stats: 0,
+          class: 0,
+          generic: 0,
+          category: 0,
+          prodigy: 0,
+          manualApplied: false,
+          sources: {},
+        },
+        prodigies: {
+          known: [],
+          ringGranted: null,
+          points: 0,
+          slots: {
+            level25: false,
+            level42: false,
+            christmas: false,
+            ring: false,
+          },
+        },
+        items: { permanent: [] },
+        warnings: [],
+      });
+    }
     if (path === "/talents/T_FLAME" && method === "POST") {
       const body = JSON.parse(String(init?.body ?? "{}")) as Record<string, unknown>;
       posts.push({ path, body });
@@ -250,6 +289,37 @@ function installAdvancedFetch(): AdvancedFetch {
   vi.stubGlobal("fetch", fetchImpl);
   (staticData as unknown as { fetchImpl: unknown }).fetchImpl = fetchImpl;
   return { calls, posts };
+}
+
+function StartKnownCharacter() {
+  const { character, characterStore } = useBuilderState();
+
+  useEffect(() => {
+    if (character.doc) return;
+    characterStore.create({
+      name: "Known Zero",
+      identity: {
+        race: "Cornac",
+        subrace: "Cornac",
+        class: "Adventurer",
+        subclass: "Adventurer",
+        sex: "Female",
+      },
+      campaign: {
+        world: "Maj'Eyal",
+        difficulty: "Insane",
+        permadeath: "Roguelike",
+      },
+      level: 10,
+      base: {
+        talents_types: {
+          "spell/fire": { known: true, mastery: 1.3 },
+        },
+      },
+    });
+  }, [character.doc, characterStore]);
+
+  return null;
 }
 
 async function flushPromises(): Promise<void> {
@@ -332,7 +402,32 @@ describe("Search detail context keying", () => {
     );
     expect(
       screen.getByRole("region", { name: "Talent description" }),
-    ).not.toHaveClass(/talent-detail__description--raw-/);
+    ).toHaveTextContent("Advanced 42");
+  });
+
+  it("opens a zero-point talent in a known category while Known scope is active", async () => {
+    installAdvancedFetch();
+    window.location.hash = "#/search/category/spell%2Ffire";
+
+    render(
+      <BuilderProvider initialPreset="late">
+        <StartKnownCharacter />
+        <SearchScreen />
+      </BuilderProvider>,
+    );
+
+    const known = await screen.findByRole("radio", { name: /Known/ });
+    await waitFor(() => expect(known).toBeEnabled());
+    fireEvent.click(known);
+
+    // Known scope filters T_FLAME out of the catalog projection because the
+    // character has no points in it. Browse still lists it inside the known
+    // category, and clicking it must open the detail panel.
+    fireEvent.click(await screen.findByRole("button", { name: "Open Flame" }));
+
+    expect(
+      await screen.findByRole("heading", { name: "Flame" }),
+    ).toBeInTheDocument();
   });
 
   it("shows the loading placeholder instead of the old description on toggle", async () => {

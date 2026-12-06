@@ -169,8 +169,8 @@ spoilers = {
                 v = base
                 if i == #results and suffix:find('[%.;:]') then trailing = suffix end
             end
-            parts[#parts+1] = ('<span class="talent-point talent-point-%d" data-points="%d">%s</span>')
-                :format(i, i, v)
+            parts[#parts+1] = ('<span class="talent-point talent-point-%d">%s</span>')
+                :format(i, v)
         end
         return '<acronym class="talent-points" title="' .. self:pointMessage() .. '">'
             .. table.concat(parts, ', ') .. trailing .. '</acronym>'

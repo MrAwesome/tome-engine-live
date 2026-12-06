@@ -14,7 +14,7 @@ import { useEffect, useState } from "react";
 
 import { TalentIcon } from "../results/results-list";
 import { ContextMenu, type ContextMenuAction } from "./context-menu";
-import { sanitizeTalentDescription, talentPointVariants } from "./description";
+import { sanitizeTalentDescription } from "./description";
 import {
   TALENT_POINT_LEVELS,
   type DetailTalent,
@@ -92,7 +92,6 @@ export function TalentDetailPanel({
   const safeDescription = displayed?.description
     ? sanitizeTalentDescription(displayed.description)
     : "";
-  const pointVariants = talentPointVariants(safeDescription);
   const activeMastery = mastery ?? commonMasteries[0] ?? 1.0;
   const displayRawLevel = displayed?.rawLevel;
   const activeRawLevel =
@@ -223,22 +222,6 @@ export function TalentDetailPanel({
                 No description available.
               </p>
             )
-          ) : null}
-
-          {pointVariants.length > 0 ? (
-            <ul
-              className="talent-detail__point-legend"
-              aria-label="Rendered talent levels"
-            >
-              {pointVariants.map((level) => (
-                <li
-                  key={level}
-                  className={`talent-detail__point talent-detail__point--${level}`}
-                >
-                  {level}
-                </li>
-              ))}
-            </ul>
           ) : null}
 
           {displayed.warnings && displayed.warnings.length > 0 ? (

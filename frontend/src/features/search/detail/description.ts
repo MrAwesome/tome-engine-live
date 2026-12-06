@@ -4,10 +4,9 @@
  * Descriptions arrive as HTML from either a preset bundle or the talent API.
  * The API promises sanitized HTML, but the builder still sanitizes before
  * `dangerouslySetInnerHTML`. Only paragraph/list/table text markup survives;
- * `class` tokens used by the renderer's talent-point spans are kept, and a
- * `style` attribute is reduced to a safe `color` so engine colour markup still
- * shows. Links, images, scripts, event handlers, and every other attribute are
- * dropped.
+ * the renderer's talent-point classes are kept, and a `style` attribute is
+ * reduced to a safe `color` so engine colour markup still shows. Links, images,
+ * scripts, event handlers, and every other attribute are dropped.
  */
 
 const ALLOWED_TAGS = new Set([
@@ -140,15 +139,4 @@ export function sanitizeTalentDescription(html: string): string {
   }
 
   return body.innerHTML;
-}
-
-/** Point variants present in rendered description HTML, in numeric order. */
-export function talentPointVariants(html: string): number[] {
-  const found = new Set<number>();
-
-  for (const match of html.matchAll(/talent-point-([1-5])\b/g)) {
-    found.add(Number(match[1]));
-  }
-
-  return Array.from(found).sort((a, b) => a - b);
 }

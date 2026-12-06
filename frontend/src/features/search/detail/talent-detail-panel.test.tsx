@@ -377,7 +377,7 @@ describe("TalentDetailPanel controls", () => {
     expect(onNavigateCategory).toHaveBeenCalledWith("spell/fire");
   });
 
-  it("renders point-variant spans from the description and prunes unsafe HTML", () => {
+  it("renders point-variant spans and prunes unsafe HTML", () => {
     render(
       <TalentDetailPanel
         talent={{
@@ -396,10 +396,11 @@ describe("TalentDetailPanel controls", () => {
     const point = description.querySelector(".talent-point-3");
 
     expect(point?.textContent).toBe("42");
+    expect(description).toHaveTextContent("Does 42 damage.");
     expect(description.innerHTML).not.toContain("<script");
-    expect(screen.getByRole("list", { name: "Rendered talent levels" })).toHaveTextContent(
-      "3",
-    );
+    expect(
+      screen.queryByRole("list", { name: "Rendered talent levels" }),
+    ).not.toBeInTheDocument();
     expect(screen.getByText("Effective level 6.5")).toBeInTheDocument();
   });
 

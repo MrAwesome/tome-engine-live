@@ -1,7 +1,4 @@
-export {
-  sanitizeTalentDescription,
-  talentPointVariants,
-} from "./description";
+export { sanitizeTalentDescription } from "./description";
 export {
   DEFAULT_HOVER_DELAY_MS,
   TalentDetailPanel,
