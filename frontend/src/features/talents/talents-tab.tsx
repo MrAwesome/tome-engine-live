@@ -106,9 +106,11 @@ function uniqueKinds(kinds: SourceKind[]): SourceKind[] {
 function SourceBadges({
   kinds,
   optionalSource,
+  categoryId,
 }: {
   kinds: SourceKind[];
   optionalSource?: SourceKind;
+  categoryId: string;
 }) {
   const all = uniqueKinds(
     optionalSource ? [...kinds, optionalSource] : kinds,
@@ -124,7 +126,7 @@ function SourceBadges({
             kind.startsWith("optional-") ? " talents-badge--optional" : ""
           }`}
         >
-          {sourceLabel(kind)}
+          {sourceLabel(kind, categoryId)}
         </span>
       ))}
     </span>
@@ -416,6 +418,7 @@ function CategoryCard({
           <SourceBadges
             kinds={category.sourceKinds}
             optionalSource={optional?.source}
+            categoryId={category.id}
           />
           <span
             className="talents-category__mastery-value"
@@ -429,7 +432,7 @@ function CategoryCard({
         ) : null}
         {optional ? (
           <p className="talents-category__optional">
-            {sourceLabel(optional.source)}
+            {sourceLabel(optional.source, category.id)}
             {optional.campaigns.length > 0
               ? ` · ${optional.campaigns.join(", ")}`
               : ""}

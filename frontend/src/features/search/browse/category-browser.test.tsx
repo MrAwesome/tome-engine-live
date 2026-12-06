@@ -236,20 +236,39 @@ describe("CategoryBrowser", () => {
     );
   });
 
-  it("labels race/parasite without changing the source badge wording", () => {
+  it("keeps the parasite category name and relabels only its trainer badge", () => {
     renderBrowser({ viewportHeight: 100_000 });
 
-    expect(screen.getByTestId("browse-category-race/parasite")).toHaveTextContent(
-      "omnomnom",
+    const parasite = screen.getByTestId("browse-category-race/parasite");
+    expect(parasite.querySelector(".browse-category__name")).toHaveTextContent(
+      "parasite",
     );
     expect(screen.getByTestId("browse-source-race/parasite")).toHaveTextContent(
-      "Optional · trainer",
+      "Optional · omnomnom",
     );
+    expect(
+      screen.getByTestId("browse-source-race/parasite"),
+    ).not.toHaveTextContent("trainer");
     expect(screen.getByTestId("browse-source-corruption/hexes")).toHaveTextContent(
       /quest/i,
     );
     expect(
       screen.queryByTestId("browse-category-row-misc/objects"),
     ).not.toBeInTheDocument();
+  });
+
+  it("omits talent levels when browsing a preset without a character", async () => {
+    const loadCategory = vi.fn<BrowseCategoryLoader>(async () => ({
+      status: "ready",
+      data: lateFire,
+    }));
+
+    renderBrowser({ viewportHeight: 100_000, loadCategory });
+
+    fireEvent.click(screen.getByTestId("browse-category-spell/fire"));
+    const flame = await screen.findByTestId("browse-talent-T_FLAME");
+
+    expect(flame.querySelector(".browse-talent__level")).toBeNull();
+    expect(flame.querySelector(".browse-talent__mastery")).not.toBeNull();
   });
 });

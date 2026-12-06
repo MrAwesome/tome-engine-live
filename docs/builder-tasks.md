@@ -1016,14 +1016,16 @@ after T4.4 + T4.9; T4.16 last.
 - Do not read: app screens, backend generators
 - Output: hide the `misc/objects`, `other/objects`, and `inscriptions/*` families
   and every id in `internal_talents.json` from search and availability; keep them
-  available to a future advanced-search toggle; label `race/parasite` as
-  `omnomnom` via a display override instead of a new source kind; quest gating
-  keeps the plain `quest` wording
+  available to a future advanced-search toggle; for `race/parasite` only the
+  `optional-trainer` badge word `trainer` becomes `omnomnom` (category name
+  stays `parasite`), without a new source kind; quest gating keeps the plain
+  `quest` wording
 - Accept: `npm test -- --run`
 - Context: M
 - Status: done 2026-11-29. Advanced families and 249 internal ids hidden behind
-  `includeAdvanced`; `race/parasite` displays as `omnomnom`; subclass-gated
-  optional categories marked unavailable. Follow-up: the hide list is
+  `includeAdvanced`; `race/parasite` trainer badges display `omnomnom` while the
+  category stays `parasite`; subclass-gated optional categories marked
+  unavailable. Follow-up: the hide list is
   duplicated in `talents/model.ts` instead of importing from
   `search/filters/availability`.
 

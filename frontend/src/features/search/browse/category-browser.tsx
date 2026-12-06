@@ -126,7 +126,7 @@ function IconPreview({
 }
 
 function SourceBadges({ kinds, categoryId }: { kinds: SourceKind[]; categoryId: string }) {
-  const badges = sourceBadges(kinds);
+  const badges = sourceBadges(kinds, categoryId);
   if (badges.length === 0) return null;
 
   return (
@@ -439,7 +439,7 @@ export function CategoryBrowser({
               if (row.kind === "category") {
                 const { category } = row;
                 const isExpanded = expanded.has(category.id);
-                const badges = sourceBadges(category.sourceKinds);
+                const badges = sourceBadges(category.sourceKinds, category.id);
                 const sourceSummary =
                   badges.length > 0
                     ? `, sources: ${badges.map((badge) => badge.label).join(", ")}`
@@ -526,16 +526,18 @@ export function CategoryBrowser({
                       {row.body.talents.map((talent) => {
                         const rawLevel = talentLevels
                           ? talentLevels[talent.id] ?? 0
-                          : talent.rawLevel;
+                          : 0;
                         const content = (
                           <>
                             <span className="browse-talent__name">{talent.name}</span>
-                            <span
-                              className="browse-talent__level"
-                              aria-label={`talent level ${rawLevel} of ${talent.points}`}
-                            >
-                              {rawLevel > 0 ? rawLevel : "_"}/{talent.points}
-                            </span>
+                            {talentLevels ? (
+                              <span
+                                className="browse-talent__level"
+                                aria-label={`talent level ${rawLevel} of ${talent.points}`}
+                              >
+                                {rawLevel > 0 ? rawLevel : "_"}/{talent.points}
+                              </span>
+                            ) : null}
                             <span
                               className="browse-talent__mastery"
                               aria-label={`mastery ${talent.mastery}`}

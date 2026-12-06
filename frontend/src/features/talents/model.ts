@@ -128,20 +128,20 @@ function isAdvancedCategory(categoryId: string): boolean {
   );
 }
 
-/** Display-only names that should not become new source kinds. */
-const CATEGORY_NAME_OVERRIDES: Readonly<Record<string, string>> = {
+/**
+ * Display-only trainer name for one category. Do not use this as a category
+ * name; it replaces only the trainer word in that category's optional badge.
+ */
+const TRAINER_LABEL_OVERRIDES: Readonly<Record<string, string>> = {
   "race/parasite": "omnomnom",
 };
 
-export function displayCategoryName(
-  categoryId: string,
-  fallback: string,
-): string {
-  return CATEGORY_NAME_OVERRIDES[categoryId] ?? fallback;
-}
+export function sourceLabel(kind: SourceKind, categoryId?: string): string {
+  const fallback = SOURCE_LABELS[kind] ?? kind;
+  if (kind !== "optional-trainer" || !categoryId) return fallback;
 
-export function sourceLabel(kind: SourceKind): string {
-  return SOURCE_LABELS[kind] ?? kind;
+  const override = TRAINER_LABEL_OVERRIDES[categoryId];
+  return override ? `Optional · ${override}` : fallback;
 }
 
 export function formatMastery(mastery: number): string {
@@ -289,7 +289,7 @@ function makeCategoryView(
   const baseMastery = defaultMastery(doc, category);
   return {
     id: category.id,
-    name: displayCategoryName(category.id, category.name),
+    name: category.name,
     type: category.type,
     generic: category.generic,
     description: category.description,
