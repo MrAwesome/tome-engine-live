@@ -177,6 +177,60 @@ damage call whose recorded override arguments move between contexts and whose
 slot records a paradox dependency; stable-argument call sites keep the ordinary
 `{{ctspd|base|max}}` spelling.
 
+## Free-text x, call products and stat arguments (2026-12-06)
+
+Four more shapes are verified on the full discovery grid.  None of them invents
+a value the grid cannot see.
+
+- **Free-text x.**  `combatScale`/`combatLimit` take a raw x argument that the
+  template cannot compute.  The extractor fits it from the recorded argument in
+  every context and writes words, never `<x>` or a constant baked from one
+  grid: `{{cl|Talent Level * 2|100|15|4|70|50}}` for the range-2 second-strike
+  chance (`celestial/combat.lua:133`).  Accepted shapes are one context atom,
+  an atom times a small exact rational, or an atom times one *referenced
+  displayed slot*.  A constant x is left alone.
+- **Displayed-slot references.**  The only registered symbol is **`Range`**,
+  the talent's own range slot: Wave of Power prints the range and then uses it
+  as `Talent Level * range` (`celestial/combat.lua:128,133`), so the maximum
+  chance renders `{{cl|Talent Level * Range|100|15|4|70|50}}`.  A slot without
+  a registered symbol is never referenced; the extractor fails closed instead.
+- **Call products.**  Two recorded calls at *the same source line* may be
+  multiplied.  Wave of Power's second strike is
+  `combatTalentWeaponDamage(t, 0.9, 2) * combatTalentLimit(t, 1, 0.4, 0.65)`
+  and the description multiplies by 100 (`celestial/combat.lua:137`).  Because
+  `ctwd` parameters are percentages on the wiki (Shield Pummel's
+  `{{ctwd|100|170%}}`), the 100 folds into that call:
+  `{{ctwd|90|200}} * {{ctl|1|0.4|0.65}}`.  A factor only folds when it is an
+  exact unit factor the grid fitted; `ctl` and every other template keep the
+  factor visible.  Pairing is restricted to one source line, so a product of
+  two calls that never appear in the same expression cannot be credited just
+  because the arithmetic coincides.
+- **Stat-derived arguments.**  Precise Strikes computes
+  `dex = combatStatScale("dex", 10/25, 100/25, 0.75)` and then
+  `combatTalentScale(t, dex, dex*5, 0.5, 4)`
+  (`techniques/combat-techniques.lua:106-107`).  The parameters stay in terms
+  of Dexterity, with nested markup:
+  `{{cts|{{css|Dex|0.4|4|0.75}}|{{css|Dex|2|20|0.75}}||4A}}`.  The verifier
+  recomputes `combatStatScale` from the recorded Dexterity and checks both
+  recorded arguments and the result in every context; baking the grid's
+  `1.8237–9.1185` would describe only one character.
+
+### Named cross-talent input: `Resilience`
+
+Summon durations add another talent's bonus:
+`floor(combatScale(Talent Level, 5, 0, 10, 5)) +
+callTalent(T_RESILIENCE, "incDur")` (`gifts/summon-melee.lua:110,458`), where
+`incDur` is `floor(combatTalentLimit(t, 6, 2, 5))`
+(`gifts/summon-augmentation.lua:135`).  It is `-1` for a character who has not
+learned Resilience, but the discovery grid includes Resilience 0 and 5, so
+writing a bare `- 1` would be false for the five-point context.  The term is
+kept as the documented symbol `Resilience`:
+`floor({{cs|Talent Level|5|0|10|5}}) + Resilience`.  Its value is taken from
+the recorded cross-talent call in each context and the full formula is checked
+there; a context without that call fails closed.  Like `PM`/`Extension`, the
+symbol is formula text, not a template parameter.
+
+
 ## Transforming a slot into a fragment
 
 The recorded transform decides how the fragment is wrapped. Four classes:

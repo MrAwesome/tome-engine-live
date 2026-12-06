@@ -160,17 +160,26 @@ def _cts(params: Sequence[Any]) -> tuple[list[str], list[str]]:
     shift_text = f"{_num(shift)}S" if shift not in (None, 0, 0.0) else ""
     if not extra and not has_power and not raw:
         return [low, high], []
+    if not extra and not has_power and raw:
+        # Documented short form: ``{{cts|4|15|raw}}``.
+        return [low, high, "raw"], []
+    # ``raw`` is parameter 6.  Every unused optional before it stays as an
+    # empty positional parameter, otherwise ``add``-only plus ``raw`` would
+    # put ``raw`` in the shift slot.
     out = [low, high]
     if has_power:
         out.append(_num(power))
-    if add_text or shift_text:
-        if not has_power:
-            out.append("")
-        out.extend([add_text, shift_text])
-        if raw:
-            out.append("raw")
+    else:
+        out.append("")
+    if add_text:
+        out.append(add_text)
+    elif shift_text or raw:
+        out.append("")
+    if shift_text:
+        out.append(shift_text)
     elif raw:
-        # Documented short form: ``{{cts|4|15|raw}}``.
+        out.append("")
+    if raw:
         out.append("raw")
     return out, []
 
@@ -548,6 +557,7 @@ EXPRESSION_REASONS = frozenset(
         "context_variant",
         "no_recorded_call",
         "conditional_value",
+        "stat_derived_arguments",
     }
 )
 
@@ -562,7 +572,7 @@ def _call_fragment(fn: str, args: Sequence[Any]) -> tuple[str, str, list[str]] |
 
     ``combatScale``/``combatLimit`` need a free-text ``x`` input that this
     module cannot recover from a result value, so their ``<x>`` form is
-    rejected here (``xexpr`` owns that path for correlated slots).
+    rejected here (``xexpr`` and ``expr`` own that path).
     """
     template = TEMPLATE_BY_FN.get(fn)
     if template is None:
@@ -574,6 +584,149 @@ def _call_fragment(fn: str, args: Sequence[Any]) -> tuple[str, str, list[str]] |
     if "<x>" in text:
         return None
     return text, template, params
+
+
+def _render_x_call(fn: str, args: Sequence[Any], x_text: str) -> str | None:
+    """Render a ``combatScale``/``combatLimit`` call with a verified x text."""
+    template = TEMPLATE_BY_FN.get(fn)
+    if template is None:
+        return None
+    params, manual, _reason = _render_args(template, {"call_args": list(args)})
+    if params is None or not params or params[0] != "<x>":
+        return None
+    if [field for field in manual if field != "x"]:
+        # ``x`` is exactly the field this function supplies; any other free-text
+        # field still makes the fragment incomplete.
+        return None
+    params = list(params)
+    params[0] = x_text
+    return _template_call(template, params)
+
+
+def _render_template_call(fn: str, params: Sequence[Any]) -> str | None:
+    """Render one template from already-resolved positional parameters.
+
+    ``params`` may mix numbers and free-text fragments (for example a nested
+    ``{{css}}``), which is how a stat-derived call argument is written.
+    """
+    template = TEMPLATE_BY_FN.get(fn)
+    if template is None:
+        return None
+    values, manual, _reason = _render_args(template, {"call_args": list(params)})
+    if values is None or manual:
+        return None
+    return _template_call(template, values)
+
+
+def _render_folded_call(
+    fn: str, args: Sequence[Any], coefficient: Any
+) -> str | None:
+    """Render a call with an exact unit factor folded into its parameters.
+
+    Only ``combatTalentWeaponDamage`` is accepted: its wiki parameters are
+    documented percentages, so the 100 that turns the engine fraction into the
+    displayed percentage belongs in the parameters.  Every other template keeps
+    the factor visible.
+    """
+    if fn != "combatTalentWeaponDamage":
+        return None
+    template = TEMPLATE_BY_FN.get(fn)
+    if template is None:
+        return None
+    factor = None
+    for candidate in UNIT_FACTORS.values():
+        if float(coefficient) == candidate:
+            factor = candidate
+            break
+    if factor is None:
+        return None
+    params, manual, _reason = _render_args(template, {"call_args": list(args)})
+    if params is None or manual:
+        return None
+    return _template_call(template, _fold_unit(template, list(params), factor))
+
+
+def _apply_verified(
+    result: dict[str, Any],
+    evidence: dict[str, Any],
+    resolution: Any,
+) -> dict[str, Any] | None:
+    """Project a verified expression back onto the slot, or return ``None``.
+
+    A call-free arithmetic expression becomes the fragment itself.  A
+    call-backed one keeps the primary call's template for the review object,
+    but reports ``args`` only when the recorded call spelling actually appears
+    in the fragment: a free-text ``x``, a folded percentage or nested
+    stat-scale markup is a different parameterization.
+    """
+    if resolution.expression is None:
+        return None
+    if not resolution.calls:
+        evidence["expression"] = resolution.expression
+        evidence["expression_depth"] = resolution.depth
+        evidence["expression_atoms"] = resolution.atoms
+        result.update(
+            {
+                "status": "ok",
+                "fragment": resolution.expression,
+                "template": None,
+                "args": None,
+                "call": None,
+                "evidence": evidence,
+                "rounding": None,
+            }
+        )
+        result.pop("reason", None)
+        result.pop("manual_fields", None)
+        return result
+    primary = resolution.calls[0]
+    fragment = _call_fragment(str(primary["fn"]), primary["args"])
+    template = None
+    params: list[Any] | None = None
+    include_args = False
+    if fragment is not None:
+        primary_text, template, params = fragment
+        labelled = False
+        if (
+            primary_text.endswith("}}")
+            and primary_text[:-2] + "|PM}}" in resolution.expression
+            and list(params)[-1:] != ["PM"]
+        ):
+            # Only mirror a label that is attached to this exact primary call.
+            # A PM label on a different call in a multi-call expression must
+            # not be moved onto the first template.
+            params = list(params) + ["PM"]
+            labelled = True
+        include_args = labelled or primary_text in resolution.expression
+    else:
+        # A free-text ``x`` has no complete call spelling; the verified
+        # expression already carries the template.
+        template = TEMPLATE_BY_FN.get(str(primary["fn"]))
+    if template is None:
+        return None
+    evidence["expression"] = resolution.expression
+    evidence["expression_depth"] = resolution.depth
+    evidence["expression_calls"] = resolution.calls
+    evidence["expression_atoms"] = resolution.atoms
+    result.update(
+        {
+            "status": "ok",
+            "fragment": resolution.expression,
+            "template": template,
+            "args": params if include_args else None,
+            "call": {
+                "fn": primary["fn"],
+                "kind": "primitive",
+                "source": primary.get("source"),
+                "line": primary.get("line"),
+            },
+            "evidence": evidence,
+            "rounding": None,
+        }
+    )
+    result.pop("reason", None)
+    result.pop("manual_fields", None)
+    return result
 
 
 def verify_expression(
@@ -611,6 +764,9 @@ def verify_expression(
             row,
             contexts,
             render_call=render_call,
+            render_x_call=_render_x_call,
+            render_template_call=_render_template_call,
+            render_folded_call=_render_folded_call,
             accept_call=lambda fn, _args: fn in EXPRESSION_CALL_FNS,
             source_root=source_root,
             allow_no_call=allow_no_call,
@@ -633,64 +789,10 @@ def verify_expression(
         # what the context-only card allows, so retry once with that path.
         resolution = resolve(True)
     evidence["expression_checked"] = resolution.checked
-    if resolution.verified and resolution.expression is not None:
-        if not resolution.calls:
-            # Context inputs alone reproduce every recorded context.  There is
-            # no engine call whose template could carry the annotation, so the
-            # fragment is the verified arithmetic itself.
-            evidence["expression"] = resolution.expression
-            evidence["expression_depth"] = resolution.depth
-            evidence["expression_atoms"] = resolution.atoms
-            result.update(
-                {
-                    "status": "ok",
-                    "fragment": resolution.expression,
-                    "template": None,
-                    "args": None,
-                    "call": None,
-                    "evidence": evidence,
-                    "rounding": None,
-                }
-            )
-            result.pop("reason", None)
-            result.pop("manual_fields", None)
-            return result
-        primary = resolution.calls[0]
-        fragment = _call_fragment(str(primary["fn"]), primary["args"])
-        if fragment is not None:
-            primary_text, template, params = fragment
-            if (
-                primary_text.endswith("}}")
-                and primary_text[:-2] + "|PM}}" in resolution.expression
-                and list(params)[-1:] != ["PM"]
-            ):
-                # Only mirror a label that is attached to this exact primary
-                # call.  A PM label on a different call in a multi-call
-                # expression must not be moved onto the first template.
-                params = list(params) + ["PM"]
-            evidence["expression"] = resolution.expression
-            evidence["expression_depth"] = resolution.depth
-            evidence["expression_calls"] = resolution.calls
-            evidence["expression_atoms"] = resolution.atoms
-            result.update(
-                {
-                    "status": "ok",
-                    "fragment": resolution.expression,
-                    "template": template,
-                    "args": params,
-                    "call": {
-                        "fn": primary["fn"],
-                        "kind": "primitive",
-                        "source": primary.get("source"),
-                        "line": primary.get("line"),
-                    },
-                    "evidence": evidence,
-                    "rounding": None,
-                }
-            )
-            result.pop("reason", None)
-            result.pop("manual_fields", None)
-            return result
+    if resolution.verified:
+        applied = _apply_verified(result, evidence, resolution)
+        if applied is not None:
+            return applied
 
     evidence["expression_reason"] = resolution.reason
     if resolution.detail:
@@ -701,3 +803,54 @@ def verify_expression(
         result["reason"] = resolution.reason
     result["evidence"] = evidence
     return result
+
+
+def verify_x_expression(
+    talent_id: str,
+    rendered: Mapping[str, Any],
+    slot: Mapping[str, Any],
+    row: Mapping[str, Any],
+    contexts: Mapping[str, Mapping[str, Any]] | None,
+    source_root: Path | None = None,
+) -> dict[str, Any]:
+    """Fill a still-missing free-text ``x`` from a verified expression.
+
+    ``xexpr`` reads the getter source first and stays the preferred path.  This
+    runs afterwards only for a ``needs_manual`` slot that still carries
+    ``<x>``, and only accepts a call-backed resolution from ``expr``: a
+    context atom or displayed-slot expression with the recorded x argument
+    verified in every discovery context.  A failed attempt leaves the slot
+    untouched.
+    """
+    result = dict(rendered)
+    fragment = result.get("fragment")
+    if (
+        result.get("status") != "needs_manual"
+        or not isinstance(fragment, str)
+        or "<x>" not in fragment
+        or not contexts
+    ):
+        return result
+
+    def render_call(fn: str, args: Sequence[Any]) -> str | None:
+        call = _call_fragment(fn, args)
+        return None if call is None else call[0]
+
+    resolution = expr_module.resolve(
+        slot,
+        row,
+        contexts,
+        render_call=render_call,
+        render_x_call=_render_x_call,
+        render_template_call=_render_template_call,
+        render_folded_call=_render_folded_call,
+        accept_call=lambda fn, _args: fn in EXPRESSION_CALL_FNS,
+        source_root=source_root,
+        allow_no_call=False,
+    )
+    if not resolution.verified or not resolution.calls:
+        return result
+    evidence = dict(result.get("evidence") or {})
+    evidence["expression_checked"] = resolution.checked
+    applied = _apply_verified(result, evidence, resolution)
+    return applied if applied is not None else result
