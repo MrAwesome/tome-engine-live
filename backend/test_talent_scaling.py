@@ -4004,7 +4004,7 @@ class ExpressionTests(unittest.TestCase):
         self.assertIsNone(result["fragment"])
         self.assertEqual(result["reason"], expr.REASON_OUT_OF_BUDGET)
 
-    def test_depth_above_two_is_rejected(self):
+    def test_rounding_after_scale_is_emitted(self):
         nested = (
             "floor",
             ("mul", [("num", expr.Fraction(2)), ("add", [("call", ("f", None, 1, 0), "f", ()), ("call", ("g", None, 2, 0), "g", ())])]),
@@ -4013,25 +4013,28 @@ class ExpressionTests(unittest.TestCase):
         calls = [
             ("combatTalentScale", 1, ("T_X", 1, 2.5), (0.5, 1.0, 1.5, 2.0, 2.5, 0.75, 1.75, 2.25), 2),
         ]
-        # floor(2.5 * c) needs a floor over a product (depth 3); no bounded
-        # shape fits and no linear widening recovers it either.
-        import math
-
+        # floor(2.5 * c) needs a floor over a product (depth 3).  The extended
+        # search covers that shape and re-verifies it on the whole grid.
         values = (0.5, 1.0, 1.5, 2.0, 2.5, 0.75, 1.75, 2.25)
         targets = tuple(float(math.floor(2.5 * value)) for value in values)
         resolution = self._resolve(calls, targets)
-        self.assertFalse(resolution.verified)
-        self.assertEqual(resolution.reason, expr.REASON_UNVERIFIED)
+        self.assertTrue(resolution.verified, resolution.detail)
+        self.assertEqual(resolution.depth, 3)
+        self.assertTrue(resolution.expression.startswith("floor("))
+        self.assertIn("{{cts|1|2.5}}", resolution.expression)
+        self.assertEqual(resolution.calls_used, 1)
 
-    def test_conditional_is_rejected_precisely(self):
+    def test_crossed_conditional_clamp_is_emitted(self):
         calls = [
             ("combatTalentScale", 1, ("T_X", 2, 10), (0.5, 1.5, 3.0, 6.0, 8.0, 0.25, 4.0, 2.0), 2),
         ]
         values = (0.5, 1.5, 3.0, 6.0, 8.0, 0.25, 4.0, 2.0)
         targets = tuple(min(10.0, 5.0 + 2.0 * value) for value in values)
         resolution = self._resolve(calls, targets)
-        self.assertFalse(resolution.verified)
-        self.assertEqual(resolution.reason, expr.REASON_UNVERIFIED)
+        self.assertTrue(resolution.verified, resolution.detail)
+        self.assertEqual(resolution.expression, "min(10, 2 * {{cts|2|10}} + 5)")
+        # The cap is evidence: at least one recorded context sits above it.
+        self.assertEqual(max(targets), 10.0)
 
     def test_missing_call_is_reported(self):
         slot = {
@@ -5342,6 +5345,423 @@ class HelperExpansionTests(unittest.TestCase):
 
     def test_slash_hate_full_endpoint(self):
         self._slash_fixture(100.0, "100 + 100 * {{ctid|Str|0.3|1.5|0.4}}")
+
+
+class CallScalingShapeTests(unittest.TestCase):
+    """Extended call shapes: Max Life, three terms, division, rounding, clamps."""
+
+    CONTEXTS = ("c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8")
+    DESIGN = (
+        {"tl": 1.0, "dex": 10.0},
+        {"tl": 2.0, "dex": 20.0},
+        {"tl": 3.0, "dex": 30.0},
+        {"tl": 4.0, "dex": 40.0},
+        {"tl": 5.0, "dex": 50.0},
+        {"tl": 2.5, "dex": 25.0},
+        {"tl": 1.5, "dex": 15.0},
+        {"tl": 4.5, "dex": 45.0},
+    )
+
+    def _contexts(self, max_life=400):
+        contexts = {}
+        for context_id, design in zip(self.CONTEXTS, self.DESIGN):
+            contexts[context_id] = {
+                "context_id": context_id,
+                "effective_level": design["tl"],
+                "raw_level": design["tl"],
+                "mastery": 1.0,
+                "player": {
+                    "level": 25,
+                    "max_life": max_life,
+                    "life": max_life,
+                    "stats": {
+                        "str": 20.0,
+                        "dex": design["dex"],
+                        "mag": 20.0,
+                        "wil": 20.0,
+                        "cun": 20.0,
+                        "con": 20.0,
+                    },
+                },
+                "derived": {
+                    "mindpower": 50.0,
+                    "spellpower": 50.0,
+                    "physicalpower": 50.0,
+                    "steampower": 50.0,
+                },
+            }
+        return contexts
+
+    def _atom_maps(self, contexts):
+        by_context = {
+            context_id: expr._context_atoms(contexts[context_id])
+            for context_id in self.CONTEXTS
+        }
+        atom_ids = sorted(
+            set.intersection(*[set(item) for item in by_context.values()])
+        )
+        atom_ids = [
+            atom_id for atom_id in atom_ids if atom_id not in expr.HELPER_ATOM_IDS
+        ]
+        labels = {
+            atom_id: by_context[self.CONTEXTS[0]][atom_id][0] for atom_id in atom_ids
+        }
+        values = {
+            atom_id: {
+                context_id: by_context[context_id][atom_id][1]
+                for context_id in self.CONTEXTS
+            }
+            for atom_id in atom_ids
+        }
+        return atom_ids, labels, values
+
+    @staticmethod
+    def _render(fn, args):
+        return "{{" + fn + "|" + "|".join(str(item) for item in args) + "}}"
+
+    def _series(self, specs):
+        series = []
+        for position, (fn, line, args, values) in enumerate(specs):
+            series.append(
+                expr.CallSeries(
+                    fn=fn,
+                    source="@1.7.6/data/talents/sample.lua",
+                    line=line,
+                    position=position,
+                    args=tuple(args),
+                    values={
+                        context_id: float(value)
+                        for context_id, value in zip(self.CONTEXTS, values)
+                    },
+                    stable_args=True,
+                )
+            )
+        return series
+
+    def _extended(self, specs, targets, contexts=None, include_divisors=False):
+        contexts = contexts or self._contexts()
+        atom_ids, labels, atom_values = self._atom_maps(contexts)
+        values = {
+            context_id: float(value)
+            for context_id, value in zip(self.CONTEXTS, targets)
+        }
+        candidates = expr._extended_candidates(
+            self._series(specs),
+            atom_ids,
+            labels,
+            atom_values,
+            self.CONTEXTS,
+            values,
+            self._render,
+            include_divisors,
+            True,
+        )
+        chosen, ambiguous = expr._unique(candidates)
+        return candidates, chosen, ambiguous, atom_values
+
+    def test_three_term_max_life_expression_is_emitted(self):
+        self.assertIn("max_life", expr.MULTIPLIER_ATOMS)
+        cts = (120.0, 150.0, 190.0, 240.0, 300.0, 170.0, 135.0, 265.0)
+        ctl = (0.004, 0.009, 0.014, 0.020, 0.026, 0.012, 0.007, 0.023)
+        targets = tuple(
+            3.5 * design["dex"] + scale + 400.0 * limit
+            for design, scale, limit in zip(self.DESIGN, cts, ctl)
+        )
+        specs = [
+            ("combatTalentScale", 2, ("T_X", 120, 400), cts),
+            ("combatTalentLimit", 10, ("T_X", 0.1, 0.01, 0.05), ctl),
+        ]
+        _candidates, chosen, _ambiguous, atoms = self._extended(specs, targets)
+        self.assertIsNotNone(chosen)
+        self.assertIn("{{combatTalentScale|T_X|120|400}}", chosen.text)
+        self.assertIn("{{combatTalentLimit|T_X|0.1|0.01|0.05}}", chosen.text)
+        self.assertIn("3.5 * Dex", chosen.text)
+        self.assertIn("Max Life *", chosen.text)
+        self.assertNotIn("400 *", chosen.text)
+        for index, context_id in enumerate(self.CONTEXTS):
+            call_values = {
+                item.key: item.values[context_id] for item in chosen.calls
+            }
+            values = {atom_id: atoms[atom_id][context_id] for atom_id in atoms}
+            self.assertAlmostEqual(
+                expr._helper_eval(chosen.node, values, call_values),
+                targets[index],
+                places=9,
+            )
+
+    def test_missing_max_life_does_not_bake_a_constant(self):
+        cts = (120.0, 150.0, 190.0, 240.0, 300.0, 170.0, 135.0, 265.0)
+        ctl = (0.004, 0.009, 0.014, 0.020, 0.026, 0.012, 0.007, 0.023)
+        targets = tuple(
+            3.5 * design["dex"] + scale + 400.0 * limit
+            for design, scale, limit in zip(self.DESIGN, cts, ctl)
+        )
+        contexts = self._contexts()
+        for context in contexts.values():
+            context["player"].pop("max_life")
+        specs = [
+            ("combatTalentScale", 2, ("T_X", 120, 400), cts),
+            ("combatTalentLimit", 10, ("T_X", 0.1, 0.01, 0.05), ctl),
+        ]
+        _candidates, chosen, _ambiguous, _atoms = self._extended(
+            specs, targets, contexts=contexts
+        )
+        self.assertIsNone(chosen)
+
+    def test_division_inside_rounding_is_emitted(self):
+        values = (15.0, 16.0, 30.0, 31.0, 45.0, 46.0, 60.0, 61.0)
+        targets = tuple(2 + math.ceil(value / 15) for value in values)
+        specs = [("combatTalentSpellDamage", 2, ("T_X", 20, 200), values)]
+        _candidates, chosen, _ambiguous, _atoms = self._extended(
+            specs, targets, include_divisors=True
+        )
+        self.assertIsNotNone(chosen)
+        self.assertEqual(chosen.text, "ceil({{combatTalentSpellDamage|T_X|20|200}} / 15) + 2")
+
+    def test_nested_floor_after_rounded_scale_is_emitted(self):
+        values = (1.2, 2.7, 3.1, 4.9, 5.5, 7.2, 9.8, 11.4)
+        targets = tuple(math.floor(1.5 * math.floor(value)) for value in values)
+        specs = [("combatTalentScale", 2, ("T_X", 1, 4), values)]
+        _candidates, chosen, _ambiguous, _atoms = self._extended(specs, targets)
+        self.assertIsNotNone(chosen)
+        self.assertEqual(chosen.text, "floor(1.5 * floor({{combatTalentScale|T_X|1|4}}))")
+
+    def test_two_sided_clamp_is_emitted_at_exact_boundaries(self):
+        values = (0.5, 1.0, 2.0, 5.0, 9.0, 10.0, 12.0, 3.0)
+        targets = tuple(min(10.0, max(2.0, value)) for value in values)
+        specs = [("combatTalentScale", 2, ("T_X", 1, 4), values)]
+        _candidates, chosen, _ambiguous, _atoms = self._extended(specs, targets)
+        self.assertIsNotNone(chosen)
+        self.assertEqual(chosen.text, "min(10, max(2, {{combatTalentScale|T_X|1|4}}))")
+        self.assertEqual(targets[2], 2.0)
+        self.assertEqual(targets[5], 10.0)
+
+    def test_non_crossed_clamp_is_not_emitted(self):
+        values = (3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0)
+        targets = values
+        specs = [("combatTalentScale", 2, ("T_X", 1, 4), values)]
+        candidates, chosen, _ambiguous, atoms = self._extended(specs, targets)
+        self.assertIsNone(chosen)
+        self.assertFalse(any(candidate.node[0] in ("min", "max") for candidate in candidates))
+        series = self._series(specs)
+        call_values = {
+            context_id: {series[0].key: series[0].values[context_id]}
+            for context_id in self.CONTEXTS
+        }
+        self.assertFalse(
+            expr._extended_clamp_crosses(
+                expr._call_node(series[0], None),
+                self.CONTEXTS,
+                atoms,
+                call_values,
+                3.0,
+                None,
+            )
+        )
+
+    def test_wrong_grid_rejects_the_max_life_shape(self):
+        cts = (120.0, 150.0, 190.0, 240.0, 300.0, 170.0, 135.0, 265.0)
+        ctl = (0.004, 0.009, 0.014, 0.020, 0.026, 0.012, 0.007, 0.023)
+        targets = [
+            3.5 * design["dex"] + scale + 400.0 * limit
+            for design, scale, limit in zip(self.DESIGN, cts, ctl)
+        ]
+        targets[3] += 1.0
+        specs = [
+            ("combatTalentScale", 2, ("T_X", 120, 400), cts),
+            ("combatTalentLimit", 10, ("T_X", 0.1, 0.01, 0.05), ctl),
+        ]
+        _candidates, chosen, _ambiguous, _atoms = self._extended(specs, tuple(targets))
+        self.assertIsNone(chosen)
+
+
+class CallSourceFormTests(unittest.TestCase):
+    """Cited call-backed source forms are exact and fail closed."""
+
+    CONTEXTS = ("c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8")
+
+    @staticmethod
+    def _render_call(fn, args):
+        fragment = wiki._call_fragment(fn, args)
+        return None if fragment is None else fragment[0]
+
+    def _fixture(self, slot_id, fn, line, args, values, targets):
+        contexts = {
+            context_id: {
+                "context_id": context_id,
+                "effective_level": 2.0,
+                "raw_level": 2.0,
+                "mastery": 1.0,
+                "player": {},
+                "derived": {},
+            }
+            for context_id in self.CONTEXTS
+        }
+        calls = {
+            context_id: [
+                {
+                    "fn": fn,
+                    "ordinal": 1,
+                    "result": value,
+                    "args": list(args),
+                    "argc": len(args),
+                    "caller": {"source": "@1.7.6/data/talents/x.lua", "line": line},
+                }
+            ]
+            for context_id, value in zip(self.CONTEXTS, values)
+        }
+        slot = {
+            "slot_id": slot_id,
+            "kind": "numeric",
+            "status": "sampled",
+            "reason_code": "no_transform_fit",
+            "arg_values": {
+                context_id: float(target)
+                for context_id, target in zip(self.CONTEXTS, targets)
+            },
+        }
+        row = {
+            "talent_id": slot_id.split(":", 1)[0],
+            "contexts": list(self.CONTEXTS),
+            "calls": calls,
+            "slots": [slot],
+        }
+        return slot, row, contexts
+
+    def _resolve(self, slot_id, fn, line, args, values, targets):
+        slot, row, contexts = self._fixture(slot_id, fn, line, args, values, targets)
+        return expr.resolve(
+            slot,
+            row,
+            contexts,
+            render_call=self._render_call,
+            source_root=Path("/nonexistent"),
+            allow_no_call=False,
+        )
+
+    def test_registered_call_forms_are_emitted_verbatim(self):
+        lightning = (215.5723, 160.0745, 258.5443, 327.2421, 190.1083, 238.1035, 277.3968, 311.5483)
+        mucus = (0.5, 2.5811, 5.0, 1.0392, 3.2996, 2.5811, 0.75, 4.2)
+        mitosis = (0.6158, 1.9244, 2.7084, 3.6544, 1.3708, 2.3570, 3.0016, 3.4663)
+        command = (43.6030, 58.7202, 70.4254, 89.1382, 51.7840, 64.8575, 75.5607, 84.8633)
+        venom = (1.0, 2.2920, 3.0478, 4.0, 1.7558, 2.7080, 3.3352, 3.8036)
+        cases = (
+            (
+                "T_LIVING_LIGHTNING:4",
+                "combatTalentSpellDamage",
+                151,
+                ("T_LIVING_LIGHTNING", 5, 500),
+                lightning,
+                lambda value: min(160.0, max(50.0, 50.0 + value / 10.0)),
+                "min(160, max(50, 50 + {{ctspd|5|500}} / 10))",
+            ),
+            (
+                "T_LIVING_MUCUS:2",
+                "combatStatScale",
+                185,
+                ("cun", 0.5, 5),
+                mucus,
+                lambda value: math.floor(max(1.0, value)),
+                "floor(max(1, {{css|Cun|0.5|5}}))",
+            ),
+            (
+                "T_MITOSIS:2",
+                "combatTalentLimit",
+                36,
+                ("T_MITOSIS", 6, 1.1, 4.1),
+                mitosis,
+                lambda value: max(1.0, math.floor(value)),
+                "max(1, floor({{ctl|6|1.1|4.1}}))",
+            ),
+            (
+                "T_COMMAND_BREATHE:2",
+                "combatTalentSpellDamage",
+                401,
+                ("T_COMMAND_BREATHE", 20, 200, 25),
+                command,
+                lambda value: 2 + math.ceil(value / 15.0),
+                "2 + ceil({{ctspd|20|200|PM}} / 15)",
+            ),
+            (
+                "T_VENOMOUS_STRIKE:3",
+                "combatTalentScale",
+                302,
+                ("T_VENOMOUS_STRIKE", 1, 4, "log"),
+                venom,
+                lambda value: math.floor(1.5 * math.floor(value)),
+                "floor(1.5 * floor({{cts|1|4|log}}))",
+            ),
+        )
+        for slot_id, fn, line, args, values, formula, fragment in cases:
+            with self.subTest(slot_id=slot_id):
+                targets = [formula(value) for value in values]
+                resolution = self._resolve(slot_id, fn, line, args, values, targets)
+                self.assertTrue(resolution.verified, resolution.detail)
+                self.assertEqual(resolution.expression, fragment)
+                self.assertEqual(resolution.checked, len(self.CONTEXTS))
+
+    def test_wrong_grid_fails_closed_with_the_source_citation(self):
+        values = (1.0, 2.2920, 3.0478, 4.0, 1.7558, 2.7080, 3.3352, 3.8036)
+        targets = [math.floor(1.5 * math.floor(value)) for value in values]
+        targets[2] += 1
+        resolution = self._resolve(
+            "T_VENOMOUS_STRIKE:3",
+            "combatTalentScale",
+            302,
+            ("T_VENOMOUS_STRIKE", 1, 4, "log"),
+            values,
+            targets,
+        )
+        self.assertFalse(resolution.verified)
+        self.assertIsNone(resolution.expression)
+        self.assertEqual(resolution.reason, expr.REASON_UNVERIFIED)
+        self.assertIn("cunning/poisons.lua:302", resolution.detail)
+
+    def test_missing_call_fails_closed(self):
+        slot, row, contexts = self._fixture(
+            "T_LIVING_MUCUS:2",
+            "combatStatScale",
+            185,
+            ("cun", 0.5, 5),
+            (2.5,) * len(self.CONTEXTS),
+            (2,) * len(self.CONTEXTS),
+        )
+        row["calls"] = {context_id: [] for context_id in self.CONTEXTS}
+        resolution = expr.resolve(
+            slot,
+            row,
+            contexts,
+            render_call=self._render_call,
+            source_root=Path("/nonexistent"),
+            allow_no_call=False,
+        )
+        self.assertFalse(resolution.verified)
+        self.assertIsNone(resolution.expression)
+        self.assertIn("gifts/mucus.lua:185", resolution.detail)
+
+    def test_pm_label_reaches_the_export_args(self):
+        values = (43.6030, 58.7202, 70.4254, 89.1382, 51.7840, 64.8575, 75.5607, 84.8633)
+        targets = [2 + math.ceil(value / 15.0) for value in values]
+        slot, row, contexts = self._fixture(
+            "T_COMMAND_BREATHE:2",
+            "combatTalentSpellDamage",
+            401,
+            ("T_COMMAND_BREATHE", 20, 200, 25),
+            values,
+            targets,
+        )
+        rendered = wiki.render_slot("T_COMMAND_BREATHE", slot)
+        result = wiki.verify_expression(
+            "T_COMMAND_BREATHE",
+            rendered,
+            slot,
+            row,
+            contexts,
+            source_root=Path("/nonexistent"),
+        )
+        self.assertEqual(result["status"], "ok")
+        self.assertEqual(result["fragment"], "2 + ceil({{ctspd|20|200|PM}} / 15)")
+        self.assertEqual(result["args"], ["20", "200", "PM"])
 
 
 if __name__ == "__main__":

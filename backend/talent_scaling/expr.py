@@ -558,11 +558,16 @@ class Budget:
     atom_ceiling: bool = False
 
 
-# Atoms that multiply a recorded call in the fitted shapes.  Levels, mastery
-# and life totals are additive/intercept inputs; a product with them is either
-# unidentifiable (frozen) or a known display helper, not a stat multiplier.
+# Atoms that multiply a recorded call in the fitted shapes.  Levels and mastery
+# stay additive/intercept inputs; a product with them is either unidentifiable
+# (frozen) or a known display helper.  Max Life is a genuine multiplier: Bone
+# Armour and Mitosis scale a limit by ``self.max_life``.  A grid where max life
+# is constant cannot tell that product from a baked coefficient, so the ranking
+# below prefers the named atom over the equivalent literal.
 MULTIPLIER_ATOMS = (
-    frozenset(STAT_LABELS) | frozenset(POWER_LABELS) | {"player_level"}
+    frozenset(STAT_LABELS)
+    | frozenset(POWER_LABELS)
+    | {"player_level", "max_life"}
 )
 
 # The verified grammar only approves ``math.ceil`` for the effective talent
@@ -789,8 +794,17 @@ def _candidates(
                             if part in atom_labels and part not in used_atoms:
                                 used_atoms.append(part)
                 weight = sum(abs(coefficient.numerator) for coefficient in coefficients)
+                # A constant max-life grid cannot distinguish ``Max Life * c``
+                # from the same product's baked coefficient.  The named atom is
+                # the honest spelling (Bone Armour, Mitosis), so prefer it before
+                # the atom-count tie-break.
+                max_life_product = 0 if any(
+                    name[0] == "atom_call" and name[1] == "max_life"
+                    for name in names
+                ) else 1
                 rank = (
                     len(used),
+                    max_life_product,
                     len(used_atoms),
                     size,
                     0 if offset else 1,
@@ -1122,6 +1136,185 @@ def _source_faithful_resolution(
         depth=depth,
         checked=len(context_ids),
         atoms=atoms,
+        candidate=text,
+    )
+
+
+# ---------------------------------------------------------------------------
+# Call-backed source forms
+#
+# A few getters are short enough to transcribe literally but cannot be recovered
+# uniquely from the grid:
+#
+# * ``T_LIVING_LIGHTNING:4`` is ``util.bound(50 + c/10, 50, 160)``.  The upper
+#   bound is reached in the stress-power context, the lower one is not; the
+#   generic clamp rule correctly refuses to write an unobserved bound, but the
+#   source does have one.
+# * ``T_LIVING_MUCUS:2`` is ``floor(max(1, c))`` and ``T_MITOSIS:2`` is
+#   ``max(1, floor(c))``.  Both spellings reproduce the grid, so only the source
+#   decides which wrapper sits inside the other.
+#
+# Each entry is a cited source location, the engine call it wraps, and a builder
+# that receives that call's node.  The formula is still verified on every
+# discovery context before emission; a missing call or any mismatch fails
+# closed, and the slot never falls back to a simplified fit.
+CALL_SOURCE_FORMS: dict[
+    str, tuple[str, str, int, Callable[[Node], Node], str | None]
+] = {
+    "T_LIVING_LIGHTNING:4": (
+        "spells/energy-alchemy.lua:151",
+        "combatTalentSpellDamage",
+        151,
+        lambda call: (
+            "min",
+            [
+                ("num", Fraction(160)),
+                (
+                    "max",
+                    [
+                        ("num", Fraction(50)),
+                        ("add", [("num", Fraction(50)), ("div", call, ("num", Fraction(10)))]),
+                    ],
+                ),
+            ],
+        ),
+        None,
+    ),
+    "T_LIVING_MUCUS:2": (
+        "gifts/mucus.lua:185",
+        "combatStatScale",
+        185,
+        lambda call: ("floor", ("max", [("num", Fraction(1)), call])),
+        None,
+    ),
+    "T_MITOSIS:2": (
+        "gifts/ooze.lua:36",
+        "combatTalentLimit",
+        36,
+        lambda call: ("max", [("num", Fraction(1)), ("floor", call)]),
+        None,
+    ),
+    "T_COMMAND_BREATHE:2": (
+        "chronomancy/temporal-hounds.lua:401",
+        "combatTalentSpellDamage",
+        401,
+        lambda call: (
+            "add",
+            [("num", Fraction(2)), ("ceil", ("div", call, ("num", Fraction(15))))],
+        ),
+        "PM",
+    ),
+    "T_VENOMOUS_STRIKE:3": (
+        "cunning/poisons.lua:302,337",
+        "combatTalentScale",
+        302,
+        lambda call: (
+            "floor",
+            ("mul", [("num", Fraction(3, 2)), ("floor", call)]),
+        ),
+        None,
+    ),
+}
+
+CALL_SOURCE_MAX_DEPTH = 6
+
+
+def _call_source_resolution(
+    slot: Mapping[str, Any],
+    series: Sequence[CallSeries],
+    contexts: Mapping[str, Mapping[str, Any]],
+    context_ids: Sequence[str],
+    targets: Mapping[str, float],
+    render_call: Callable[[str, tuple], str],
+) -> Resolution | None:
+    """Verify a cited call-backed source form, or fail closed.
+
+    Returns ``None`` when the slot has no registered form or already carries a
+    call of its own.  A registered slot whose call is missing, ambiguous or does
+    not reproduce every recorded value returns an unverified resolution, so the
+    caller can never substitute a different formula for the source one.
+    """
+    entry = CALL_SOURCE_FORMS.get(str(slot.get("slot_id") or ""))
+    if entry is None or _has_attributed_call(slot):
+        return None
+    source, fn, line, build, label = entry
+    matches = [item for item in series if item.fn == fn and item.line == line]
+    if len(matches) != 1:
+        return Resolution(
+            False,
+            REASON_UNVERIFIED,
+            detail=(
+                f"source formula {source} needs one recorded {fn} at line {line}"
+            ),
+        )
+    call = matches[0]
+    node = build(_call_node(call, None))
+    depth = _node_depth(node)
+    if depth > CALL_SOURCE_MAX_DEPTH:
+        return Resolution(
+            False,
+            REASON_UNVERIFIED,
+            detail=(
+                f"source formula {source} has depth {depth}, above the "
+                f"call-source limit {CALL_SOURCE_MAX_DEPTH}"
+            ),
+        )
+
+    def entry_text(entry_fn: str, entry_args: tuple) -> str:
+        text = render_call(entry_fn, entry_args)
+        if text is None:
+            raise Unrepresentable(f"{entry_fn} has no wiki template")
+        if label and text.endswith("}}"):
+            return text[:-2] + f"|{label}}}}}"
+        return text
+
+    try:
+        text = _render(node, entry_text)
+    except Unrepresentable as exc:
+        return Resolution(
+            False,
+            REASON_UNVERIFIED,
+            detail=f"source formula {source} cannot be written: {exc}",
+        )
+    for context_id in context_ids:
+        atoms_by_id = _context_atoms(contexts[context_id])
+        values = {atom_id: value for atom_id, (_label, value) in atoms_by_id.items()}
+        call_values = {call.key: call.values[context_id]}
+        try:
+            actual = _helper_eval(node, values, call_values)
+        except Unrepresentable as exc:
+            return Resolution(
+                False,
+                REASON_UNVERIFIED,
+                detail=f"source formula {source} cannot be evaluated: {exc}",
+                candidate=text,
+            )
+        if not _association_close(targets[context_id], actual):
+            return Resolution(
+                False,
+                REASON_UNVERIFIED,
+                detail=(
+                    f"source formula {source} gives {actual:g} in context "
+                    f"{context_id}, recorded {targets[context_id]:g}"
+                ),
+                candidate=text,
+                checked=len(context_ids),
+            )
+    return Resolution(
+        True,
+        None,
+        expression=text,
+        detail=source,
+        depth=depth,
+        checked=len(context_ids),
+        calls=[
+            {
+                "fn": call.fn,
+                "args": list(call.args),
+                "source": call.source,
+                "line": call.line,
+            }
+        ],
         candidate=text,
     )
 
@@ -1469,7 +1662,648 @@ def _call_explains(
 
 
 # ---------------------------------------------------------------------------
-# External-input helpers
+# Extended call-backed shapes
+#
+# The bounded search above stops at two terms, plain affine coefficients and a
+# single ``floor``/``ceil`` around one call.  Four verified getters need a little
+# more: three additive terms (Bone Armour), ``Max Life`` as a multiplier
+# (Bone Armour, Mitosis), division inside a rounding step (Command Breathe) and
+# a rounded call inside another rounding step (Venomous Strike).
+#
+# The extended search is deliberately closed and only runs after the bounded
+# search found nothing:
+#
+# * at most three terms, each a call, a rounded call, a divided call, a context
+#   atom or an atom * call product;
+# * at most one outer ``floor``/``ceil`` and one optional clamp;
+# * a clamp is written only when the unclamped body actually crosses it in a
+#   recorded context;
+# * a candidate is emitted only if it uses one of the new shapes.  Widening the
+#   budget must not turn an unrelated slot into a plausible-looking three-term
+#   fit.
+#
+# Every candidate is re-evaluated with IEEE arithmetic on every context and
+# must match the recorded value; ``_association_close`` allows only the last-bit
+# difference between the source's association and the text's.
+EXTENDED_MAX_TERMS = 3
+EXTENDED_MAX_DEPTH = 4
+EXTENDED_MAX_CALLS = 2
+EXTENDED_TERM_POOL_LIMIT = 80
+EXTENDED_COMBINATION_LIMIT = 5000
+EXTENDED_DIVISORS = (2, 3, 4, 5, 6, 8, 10, 12, 15, 16, 20)
+
+
+def _usable_call_series(
+    series: Sequence[CallSeries],
+    context_ids: Sequence[str],
+    call_text: Callable[[str, tuple], str],
+) -> tuple[list[CallSeries], Callable[[str, tuple], str]]:
+    """Return series whose template spelling is unique, and its text lookup.
+
+    The bounded search keeps the extra ``stable_args`` requirement because it
+    cannot explain an argument the template ignores.  Here a call whose recorded
+    arguments move can still be usable when every parameter the template reads
+    is fixed: the rendered text then agrees in every context, which is what the
+    annotation claims.  A text shared by two sites with different values stays
+    rejected.
+    """
+    text_by_args: dict[tuple, str] = {}
+    owner: dict[str, CallSeries] = {}
+    conflicts: set[str] = set()
+    usable: list[CallSeries] = []
+    for item in series:
+        if not _varying(item.values):
+            continue
+        try:
+            text = call_text(item.fn, item.args)
+        except Unrepresentable:
+            continue
+        text_by_args[(item.fn, item.args)] = text
+        previous = owner.get(text)
+        if previous is not None and any(
+            not _close(item.values[context_id], previous.values[context_id])
+            for context_id in context_ids
+        ):
+            conflicts.add(text)
+        else:
+            owner.setdefault(text, item)
+        usable.append(item)
+    usable = [item for item in usable if text_by_args[(item.fn, item.args)] not in conflicts]
+
+    def checked_text(fn: str, args: tuple) -> str:
+        text = text_by_args.get((fn, args))
+        if text is None or text in conflicts:
+            raise Unrepresentable(f"{fn} has no faithful wiki spelling")
+        return text
+
+    return usable, checked_text
+
+
+def _extended_terms(
+    series: Sequence[CallSeries],
+    atom_ids: Sequence[str],
+    atom_labels: Mapping[str, str],
+    atom_values: Mapping[str, Mapping[str, float]],
+    include_divisors: bool,
+) -> list[tuple[tuple, Mapping[str, float], Node]]:
+    """Build the closed term family for the extended fit."""
+    terms: list[tuple[tuple, Mapping[str, float], Node]] = []
+    for index, item in enumerate(series):
+        call = _call_node(item, None)
+        terms.append((("call", index, None), item.values, call))
+        for rounding in ("floor", "ceil"):
+            rounded = {
+                context_id: float(
+                    math.floor(value) if rounding == "floor" else math.ceil(value)
+                )
+                for context_id, value in item.values.items()
+            }
+            if _varying(rounded):
+                terms.append(
+                    (("call", index, rounding), rounded, (rounding, call))
+                )
+        if not include_divisors:
+            continue
+        for divisor in EXTENDED_DIVISORS:
+            divided = {
+                context_id: value / divisor
+                for context_id, value in item.values.items()
+            }
+            if not _varying(divided):
+                continue
+            node: Node = ("div", call, ("num", Fraction(divisor)))
+            terms.append((("call_div", index, divisor, None), divided, node))
+            for rounding in ("floor", "ceil"):
+                rounded = {
+                    context_id: float(
+                        math.floor(value) if rounding == "floor" else math.ceil(value)
+                    )
+                    for context_id, value in divided.items()
+                }
+                terms.append(
+                    (
+                        ("call_div", index, divisor, rounding),
+                        rounded,
+                        (rounding, node),
+                    )
+                )
+    for atom_id in atom_ids:
+        values = atom_values[atom_id]
+        if not _varying(values):
+            continue
+        terms.append(
+            (
+                ("atom", atom_id),
+                values,
+                ("atom", atom_id, atom_labels[atom_id]),
+            )
+        )
+    for atom_id in atom_ids:
+        if atom_id != "max_life":
+            # The bounded search already covers stat and power products up to two
+            # terms.  The extended pass adds the Max Life multiplier only; using
+            # every multiplier here would multiply the term pool for no gain.
+            continue
+        atom_node: Node = ("atom", atom_id, atom_labels[atom_id])
+        for index, item in enumerate(series):
+            values = {
+                context_id: atom_values[atom_id][context_id] * item.values[context_id]
+                for context_id in item.values
+            }
+            if not _varying(values):
+                continue
+            terms.append(
+                (
+                    ("atom_call", atom_id, index),
+                    values,
+                    ("mul", [atom_node, _call_node(item, None)]),
+                )
+            )
+    return terms
+
+
+def _extended_candidates(
+    series: Sequence[CallSeries],
+    atom_ids: Sequence[str],
+    atom_labels: Mapping[str, str],
+    atom_values: Mapping[str, Mapping[str, float]],
+    context_ids: Sequence[str],
+    targets: Mapping[str, float],
+    call_text: Callable[[str, tuple], str],
+    include_divisors: bool,
+    require_call: bool,
+) -> list[Candidate]:
+    """Search the extended family, returning the simplest verified size only."""
+    usable, checked_text = _usable_call_series(series, context_ids, call_text)
+    if not usable:
+        return []
+    terms = _extended_terms(
+        usable, atom_ids, atom_labels, atom_values, include_divisors
+    )
+    seen: set[tuple] = set()
+    unique_terms: list[tuple[tuple, Mapping[str, float], Node]] = []
+    for name, values, node in terms:
+        signature = (name, tuple(round(value, 9) for value in values.values()))
+        if signature in seen:
+            continue
+        seen.add(signature)
+        unique_terms.append((name, values, node))
+
+    # The extended pass is a bonus, not a promise: a talent with many recorded
+    # calls would make the three-term search intractable.  Fail closed rather
+    # than spend unbounded time proving that no shape exists.  The per-size check
+    # below keeps the cheaper sizes available for slots that need them.
+    if len(unique_terms) > EXTENDED_TERM_POOL_LIMIT:
+        return []
+
+    all_atoms = {
+        atom_id: {
+            context_id: atom_values[atom_id][context_id] for context_id in context_ids
+        }
+        for atom_id in atom_ids
+    }
+    lower = min(targets.values())
+    upper = max(targets.values())
+
+    for size in range(1, min(EXTENDED_MAX_TERMS, len(unique_terms)) + 1):
+        if math.comb(len(unique_terms), size) > EXTENDED_COMBINATION_LIMIT:
+            break
+        candidates: list[Candidate] = []
+        for combination in itertools.combinations(range(len(unique_terms)), size):
+            names = [unique_terms[index][0] for index in combination]
+            if len({name for name in names}) != len(names):
+                continue
+            values = [unique_terms[index][1] for index in combination]
+            nodes = [unique_terms[index][2] for index in combination]
+            for offset in (False, True):
+                fit = _fit(
+                    values,
+                    context_ids,
+                    targets,
+                    offset,
+                    MAX_COEFF_NUMERATOR,
+                    MAX_COEFF_DENOMINATOR,
+                )
+                if fit is None:
+                    continue
+                coefficients, intercept = fit
+                body = _add(
+                    [
+                        _signed(coefficient, node)
+                        for coefficient, node in zip(coefficients, nodes)
+                    ],
+                    intercept,
+                )
+                found_calls: set[tuple] = set()
+                _calls_in(body, found_calls)
+                if require_call and not found_calls:
+                    continue
+                if len(found_calls) > EXTENDED_MAX_CALLS:
+                    continue
+                used_series = [item for item in usable if item.key in found_calls]
+                call_values_by_context = {
+                    context_id: {
+                        item.key: item.values[context_id] for item in used_series
+                    }
+                    for context_id in context_ids
+                }
+                for outer in (None, "floor", "ceil"):
+                    rounded = body if outer is None else (outer, body)
+                    for clamp in ("none", "lower", "upper", "both"):
+                        chosen_lower = lower if clamp in ("lower", "both") else None
+                        chosen_upper = upper if clamp in ("upper", "both") else None
+                        if not _extended_clamp_crosses(
+                            rounded,
+                            context_ids,
+                            all_atoms,
+                            call_values_by_context,
+                            chosen_lower,
+                            chosen_upper,
+                        ):
+                            continue
+                        node = rounded
+                        if chosen_upper is not None and chosen_lower is not None:
+                            node = (
+                                "min",
+                                [
+                                    ("num", _math_constant(chosen_upper)),
+                                    (
+                                        "max",
+                                        [
+                                            ("num", _math_constant(chosen_lower)),
+                                            node,
+                                        ],
+                                    ),
+                                ],
+                            )
+                        elif chosen_upper is not None:
+                            node = ("min", [("num", _math_constant(chosen_upper)), node])
+                        elif chosen_lower is not None:
+                            node = ("max", [("num", _math_constant(chosen_lower)), node])
+                        depth = _node_depth(node)
+                        if depth > EXTENDED_MAX_DEPTH:
+                            continue
+                        if not _extended_verifies(
+                            node,
+                            context_ids,
+                            targets,
+                            all_atoms,
+                            call_values_by_context,
+                        ):
+                            continue
+                        uses_max_life = any(
+                            name[0] == "atom_call" and name[1] == "max_life"
+                            for name in names
+                        )
+                        uses_division = any(name[0] == "call_div" for name in names)
+                        if not (
+                            uses_max_life
+                            or uses_division
+                            or outer is not None
+                            or clamp != "none"
+                        ):
+                            # A plain three-term fit is the wide pass's job, not
+                            # a new shape this search may emit.
+                            continue
+                        try:
+                            text = _render(node, checked_text)
+                        except Unrepresentable:
+                            continue
+                        used_atoms: list[str] = []
+                        for name in names:
+                            if name[0] in ("atom", "atom_call"):
+                                atom_id = name[1]
+                                if atom_id not in used_atoms:
+                                    used_atoms.append(atom_id)
+                        weight = sum(
+                            abs(coefficient.numerator) for coefficient in coefficients
+                        )
+                        max_life_product = 0 if uses_max_life else 1
+                        transform_cost = sum(
+                            (1 if name[0] == "call_div" else 0)
+                            + (1 if name[0] == "call" and name[2] else 0)
+                            for name in names
+                        )
+                        candidates.append(
+                            Candidate(
+                                rank=(
+                                    len(used_series),
+                                    max_life_product,
+                                    len(used_atoms),
+                                    size,
+                                    0 if offset else 1,
+                                    0 if outer is None else 1,
+                                    0 if clamp == "none" else 1,
+                                    transform_cost,
+                                    weight,
+                                    depth,
+                                ),
+                                text=text,
+                                node=node,
+                                calls=used_series,
+                                atoms=used_atoms,
+                                depth=depth,
+                                intercept=intercept,
+                                terms=size,
+                            )
+                        )
+        if candidates:
+            return candidates
+        if size == 1:
+            # A rounded scale cannot be fitted against the rounded target: the
+            # body lies in ``[target, target + 1)``.  The interval solver used by
+            # the context-only math family handles exactly that shape, so run it
+            # for a single term as well (Venomous Strike's
+            # ``floor(1.5 * floor(c))``).
+            for name, values, base_node in unique_terms:
+                for outer in ("floor", "ceil"):
+                    candidates.extend(
+                        _extended_interval_fits(
+                            name,
+                            values,
+                            base_node,
+                            outer,
+                            context_ids,
+                            targets,
+                            all_atoms,
+                            usable,
+                            checked_text,
+                        )
+                    )
+                candidates.extend(
+                    _extended_clamped_fits(
+                        name,
+                        values,
+                        base_node,
+                        context_ids,
+                        targets,
+                        all_atoms,
+                        usable,
+                        checked_text,
+                    )
+                )
+            if candidates:
+                return candidates
+    return []
+
+
+def _extended_interval_fits(
+    name: tuple,
+    values: Mapping[str, float],
+    base_node: Node,
+    outer: str,
+    context_ids: Sequence[str],
+    targets: Mapping[str, float],
+    atoms: Mapping[str, Mapping[str, float]],
+    usable: Sequence[CallSeries],
+    checked_text: Callable[[str, tuple], str],
+) -> list[Candidate]:
+    """Fit ``outer(scale * term + offset)`` with target intervals.
+
+    The ordinary fit compares against the already-rounded target, which cannot
+    recover the scale.  Here each target contributes its rounding interval, the
+    feasible scale interval is solved pairwise, and the first exact offset for
+    each simple rational scale is kept.
+    """
+    bounds = _math_bounds(targets, outer, None, None)
+    scale_low, scale_high = _math_scale_interval(values, bounds)
+    if not (math.isfinite(scale_low) and math.isfinite(scale_high)):
+        return []
+    candidates: list[Candidate] = []
+    for scale in _math_rationals(scale_low, scale_high, MAX_COEFF_DENOMINATOR):
+        offset_low, offset_high = -math.inf, math.inf
+        for context_id in context_ids:
+            body_low, body_high = bounds[context_id]
+            offset_low = max(
+                offset_low, body_low - float(scale) * values[context_id]
+            )
+            offset_high = min(
+                offset_high, body_high - float(scale) * values[context_id]
+            )
+        if offset_low > offset_high + 1e-9:
+            continue
+        for offset in _math_rationals(offset_low, offset_high, MAX_COEFF_DENOMINATOR):
+            body = _math_affine(scale, base_node, offset)
+            node: Node = (outer, body)
+            depth = _node_depth(node)
+            if depth > EXTENDED_MAX_DEPTH:
+                continue
+            found_calls: set[tuple] = set()
+            _calls_in(node, found_calls)
+            if not found_calls or len(found_calls) > EXTENDED_MAX_CALLS:
+                continue
+            used_series = [item for item in usable if item.key in found_calls]
+            call_values_by_context = {
+                context_id: {
+                    item.key: item.values[context_id] for item in used_series
+                }
+                for context_id in context_ids
+            }
+            if not _extended_verifies(
+                node, context_ids, targets, atoms, call_values_by_context
+            ):
+                continue
+            try:
+                text = _render(node, checked_text)
+            except Unrepresentable:
+                continue
+            used_atoms = [atom_id for atom_id in _math_atoms(base_node)]
+            candidates.append(
+                Candidate(
+                    rank=(
+                        len(used_series),
+                        0 if "max_life" in used_atoms else 1,
+                        len(used_atoms),
+                        1,
+                        0 if offset == 0 else 1,
+                        1,
+                        1,
+                        0,
+                        _math_weight(scale) + _math_weight(offset),
+                        depth,
+                    ),
+                    text=text,
+                    node=node,
+                    calls=used_series,
+                    atoms=used_atoms,
+                    depth=depth,
+                    intercept=offset,
+                    terms=1,
+                )
+            )
+            break
+    return candidates
+
+
+def _extended_clamped_fits(
+    name: tuple,
+    values: Mapping[str, float],
+    base_node: Node,
+    context_ids: Sequence[str],
+    targets: Mapping[str, float],
+    atoms: Mapping[str, Mapping[str, float]],
+    usable: Sequence[CallSeries],
+    checked_text: Callable[[str, tuple], str],
+) -> list[Candidate]:
+    """Fit ``clamp(scale * term + offset)`` on the unclamped contexts.
+
+    A clamped target equals the bound, so it cannot be used as an equality.
+    The contexts strictly inside the clamp determine the affine body; every
+    context is then re-checked with the clamp applied, and at least one must
+    actually cross the bound.
+    """
+    lower = min(targets.values())
+    upper = max(targets.values())
+    candidates: list[Candidate] = []
+    for clamp, chosen_lower, chosen_upper in (
+        ("lower", lower, None),
+        ("upper", None, upper),
+        ("both", lower, upper),
+    ):
+        free_ids = [
+            context_id
+            for context_id in context_ids
+            if (chosen_lower is None or targets[context_id] > chosen_lower)
+            and (chosen_upper is None or targets[context_id] < chosen_upper)
+        ]
+        if len(free_ids) < 2:
+            continue
+        if (chosen_lower is not None and _math_constant(chosen_lower) is None) or (
+            chosen_upper is not None and _math_constant(chosen_upper) is None
+        ):
+            continue
+        for offset in (False, True):
+            fit = _fit(
+                [values],
+                free_ids,
+                targets,
+                offset,
+                MAX_COEFF_NUMERATOR,
+                MAX_COEFF_DENOMINATOR,
+            )
+            if fit is None:
+                continue
+            coefficients, intercept = fit
+            body = _add([_signed(coefficients[0], base_node)], intercept)
+            if chosen_upper is not None and chosen_lower is not None:
+                node: Node = (
+                    "min",
+                    [
+                        ("num", _math_constant(chosen_upper)),
+                        ("max", [("num", _math_constant(chosen_lower)), body]),
+                    ],
+                )
+            elif chosen_upper is not None:
+                node = ("min", [("num", _math_constant(chosen_upper)), body])
+            else:
+                node = ("max", [("num", _math_constant(chosen_lower)), body])
+            depth = _node_depth(node)
+            if depth > EXTENDED_MAX_DEPTH:
+                continue
+            found_calls: set[tuple] = set()
+            _calls_in(node, found_calls)
+            if not found_calls or len(found_calls) > EXTENDED_MAX_CALLS:
+                continue
+            used_series = [item for item in usable if item.key in found_calls]
+            call_values_by_context = {
+                context_id: {
+                    item.key: item.values[context_id] for item in used_series
+                }
+                for context_id in context_ids
+            }
+            if not _extended_clamp_crosses(
+                body,
+                context_ids,
+                atoms,
+                call_values_by_context,
+                chosen_lower,
+                chosen_upper,
+            ):
+                continue
+            if not _extended_verifies(
+                node, context_ids, targets, atoms, call_values_by_context
+            ):
+                continue
+            try:
+                text = _render(node, checked_text)
+            except Unrepresentable:
+                continue
+            used_atoms = [atom_id for atom_id in _math_atoms(base_node)]
+            candidates.append(
+                Candidate(
+                    rank=(
+                        len(used_series),
+                        0 if "max_life" in used_atoms else 1,
+                        len(used_atoms),
+                        1,
+                        0 if offset else 1,
+                        0,
+                        1,
+                        _math_weight(coefficients[0]) + _math_weight(intercept),
+                        depth,
+                    ),
+                    text=text,
+                    node=node,
+                    calls=used_series,
+                    atoms=used_atoms,
+                    depth=depth,
+                    intercept=intercept,
+                    terms=1,
+                )
+            )
+    return candidates
+
+
+def _extended_clamp_crosses(
+    body: Node,
+    context_ids: Sequence[str],
+    atoms: Mapping[str, Mapping[str, float]],
+    call_values_by_context: Mapping[str, Mapping[tuple, float]],
+    lower: float | None,
+    upper: float | None,
+) -> bool:
+    """True when a requested clamp actually changes a recorded value."""
+    if lower is None and upper is None:
+        return True
+    if (lower is not None and _math_constant(lower) is None) or (
+        upper is not None and _math_constant(upper) is None
+    ):
+        return False
+    over_upper = False
+    under_lower = False
+    for context_id in context_ids:
+        values = {atom_id: atoms[atom_id][context_id] for atom_id in atoms}
+        try:
+            actual = _helper_eval(body, values, call_values_by_context[context_id])
+        except Unrepresentable:
+            return False
+        if upper is not None and actual > upper:
+            over_upper = True
+        if lower is not None and actual < lower:
+            under_lower = True
+    return (upper is None or over_upper) and (lower is None or under_lower)
+
+
+def _extended_verifies(
+    node: Node,
+    context_ids: Sequence[str],
+    targets: Mapping[str, float],
+    atoms: Mapping[str, Mapping[str, float]],
+    call_values_by_context: Mapping[str, Mapping[tuple, float]],
+) -> bool:
+    """Exact per-context check for an extended call expression."""
+    for context_id in context_ids:
+        values = {atom_id: atoms[atom_id][context_id] for atom_id in atoms}
+        try:
+            actual = _helper_eval(node, values, call_values_by_context[context_id])
+        except Unrepresentable:
+            return False
+        if not _association_close(targets[context_id], actual):
+            return False
+    return True
+
+
+
 
 
 _FUNCTION_START = re.compile(
@@ -1633,6 +2467,19 @@ def _helper_eval(
         for argument in arguments:
             result *= argument
         return result
+    if kind in ("min", "max"):
+        arguments = [_helper_eval(child, atoms, call_values) for child in node[1]]
+        return min(arguments) if kind == "min" else max(arguments)
+    if kind == "div":
+        right = _helper_eval(node[2], atoms, call_values)
+        if right == 0:
+            raise Unrepresentable("division by zero")
+        return _helper_eval(node[1], atoms, call_values) / right
+    if kind == "sqrt":
+        inner = _helper_eval(node[1], atoms, call_values)
+        if not math.isfinite(inner) or inner < 0:
+            raise Unrepresentable("sqrt of a negative or non-finite value")
+        return math.sqrt(inner)
     raise Unrepresentable(f"unknown helper node {kind}")
 
 
@@ -2042,6 +2889,23 @@ def resolve(
             )
         targets[context_id] = value
 
+    # A known context-only source form is deliberately gated behind
+    # ``allow_no_call``.  Return that verdict before the generic searches: the
+    # fit cannot beat a cited source, and running it first only repeats the
+    # retry path that verify_expression already performs.
+    slot_id = str(slot.get("slot_id") or "")
+    if (
+        not allow_no_call
+        and slot_id in SOURCE_FAITHFUL_FORMS
+        and not _has_attributed_call(slot)
+    ):
+        return Resolution(
+            False,
+            REASON_NO_CALL,
+            detail=f"known source form {SOURCE_FAITHFUL_FORMS[slot_id][0]} needs the context-only gate",
+            checked=len(context_ids),
+        )
+
     # A known source expression outranks the fit: the fit may find a simpler
     # formula that only coincides on the recorded grid.  This path is still
     # call-free and full-grid, so it keeps the same gate as context-only math.
@@ -2092,13 +2956,43 @@ def resolve(
 
     extension_resolution = None
 
+    # A damage template that carries a paradox spellpower override cannot encode
+    # the override numerically; the wiki convention is the ``PM`` superscript.
+    # Only calls whose arguments actually move between contexts need the label
+    # here: the stable-argument path still uses the ordinary template spelling.
+    paradox_label_args = set()
+    if "paradox" in set(slot.get("depends_on") or []):
+        for item in series:
+            if (
+                item.fn == "combatTalentSpellDamage"
+                and len(item.args) >= 3
+                and not (
+                    isinstance(item.args[2], Mapping) and item.args[2].get("__nil")
+                )
+                and not item.stable_args
+            ):
+                paradox_label_args.add((item.fn, item.args))
+
     def render(fn: str, args: tuple) -> str:
         if render_call is not None:
             text = render_call(fn, args)
             if text is None:
                 raise Unrepresentable(f"{fn} has no wiki template")
+            if (fn, args) in paradox_label_args and text.endswith("}}"):
+                text = text[:-2] + "|PM}}"
             return text
         raise Unrepresentable("no call renderer")
+
+    call_source_resolution = _call_source_resolution(
+        slot,
+        series,
+        contexts,
+        context_ids,
+        targets,
+        render_call=render_call or render,
+    )
+    if call_source_resolution is not None:
+        return call_source_resolution
 
     extension_resolution = _extension_resolution(
         slot,
@@ -2257,6 +3151,94 @@ def resolve(
             atoms=list(chosen.atoms),
             candidate=chosen.text,
         )
+
+    if chosen is None:
+        # The bounded grammar had nothing.  Try the extended call shapes, first
+        # without divisions (Bone Armour/Mitosis/Venomous Strike), then with them
+        # (Command Breathe) only if the cheaper pass found no unique fit.
+        extended_chosen = None
+        for include_divisors in (False, True):
+            extended = _extended_candidates(
+                series,
+                atom_ids,
+                atom_labels,
+                atom_values,
+                context_ids,
+                targets,
+                render,
+                include_divisors,
+                True,
+            )
+            extended_chosen, _extended_ambiguous = _unique(extended)
+            if extended_chosen is not None:
+                break
+        if extended_chosen is not None:
+            # A call-backed extension must not pre-empt the context-only retry
+            # that verify_expression performs for an unattributed slot.  If the
+            # closed math family already explains the grid uniquely, keep that
+            # path (it is the one the baseline emits) and report no call.
+            if not allow_no_call and not attributed and not _call_explains(
+                series, context_ids, targets
+            ):
+                math_chosen, _math_ambiguous = _unique(
+                    _math_candidates(
+                        atom_ids, atom_labels, atom_values, context_ids, targets
+                    )
+                )
+                if math_chosen is not None:
+                    return Resolution(
+                        False,
+                        REASON_NO_CALL,
+                        detail=f"context inputs alone verify: {math_chosen.text}",
+                        checked=len(context_ids),
+                        atoms=list(math_chosen.atoms),
+                        candidate=math_chosen.text,
+                    )
+            guarded = _helper_guard(extended_chosen.calls, source_root)
+            if guarded is not None:
+                state, fn, detail = guarded
+                if state == "helper":
+                    if detail == "getHateMultiplier":
+                        expanded = _hate_endpoint_resolution(
+                            extended_chosen, context_ids, targets, render, source_root
+                        )
+                        if expanded is not None and expanded.verified:
+                            return expanded
+                    reason = REASON_EXTERNAL_HELPER
+                    message = f"{fn} is scaled by {detail}, whose input is not recorded"
+                else:
+                    reason = REASON_SOURCE_UNAVAILABLE
+                    message = f"{fn}: {detail}"
+                return Resolution(
+                    False,
+                    reason,
+                    detail=message,
+                    checked=len(context_ids),
+                    calls=[
+                        {"fn": item.fn, "args": list(item.args)}
+                        for item in extended_chosen.calls
+                    ],
+                    atoms=list(extended_chosen.atoms),
+                    candidate=extended_chosen.text,
+                )
+            return Resolution(
+                True,
+                None,
+                expression=extended_chosen.text,
+                depth=extended_chosen.depth,
+                checked=len(context_ids),
+                calls=[
+                    {
+                        "fn": item.fn,
+                        "args": list(item.args),
+                        "source": item.source,
+                        "line": item.line,
+                    }
+                    for item in extended_chosen.calls
+                ],
+                atoms=list(extended_chosen.atoms),
+                candidate=extended_chosen.text,
+            )
 
     if not ambiguous:
         # A wider linear fit can show that the value is reproducible with a

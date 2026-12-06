@@ -658,7 +658,16 @@ def verify_expression(
         primary = resolution.calls[0]
         fragment = _call_fragment(str(primary["fn"]), primary["args"])
         if fragment is not None:
-            _text, template, params = fragment
+            primary_text, template, params = fragment
+            if (
+                primary_text.endswith("}}")
+                and primary_text[:-2] + "|PM}}" in resolution.expression
+                and list(params)[-1:] != ["PM"]
+            ):
+                # Only mirror a label that is attached to this exact primary
+                # call.  A PM label on a different call in a multi-call
+                # expression must not be moved onto the first template.
+                params = list(params) + ["PM"]
             evidence["expression"] = resolution.expression
             evidence["expression_depth"] = resolution.depth
             evidence["expression_calls"] = resolution.calls
