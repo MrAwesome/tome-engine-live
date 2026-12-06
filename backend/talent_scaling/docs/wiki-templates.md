@@ -1,7 +1,7 @@
 # Wiki scaling templates
 
 Status: reference, verified 2026-12-02 against the live wiki.
-Last updated: 2026-12-02
+Last updated: 2026-12-06
 
 Source pages: <https://te4.org/wiki/Scaling> (oldid 19032) plus each
 `Template:` page fetched with `?action=raw` on 2026-12-02. The raw fetch is the
@@ -105,6 +105,38 @@ parameter in subscripts: `[base]max`.
    `min(4, max(1, …))` value, and `{{gtl|1|5|raw}}` for a plain raw level.
 5. **Composite arithmetic outside the template is normal**, e.g. Bone Armour's
    `({{cts|120|400}} + 3.5 * Dexterity + Max Life * {{ctl|10%|1|5%}})`.
+
+## Helper formula symbols
+
+Two engine helpers wrap a displayed value in an input the discovery grid does
+not vary. Instead of baking their output into a constant, the fragment keeps a
+named symbol and the extractor verifies the formula on every recorded context.
+
+- **`PM` — Paradox Modifier.** `getParadoxModifier`
+  (`game/modules/tome/data/talents/chronomancy/chronomancer.lua:154`) is
+  `sqrt(paradox / 300)` at or above the 300 optimum, `paradox / 300` below it,
+  bounded to `0.5..1.5`. `PM` is computed per character context from the
+  recorded paradox and max paradox; a missing pair fails closed.
+- **`Extension` — Extension Spellbinding.** `getExtensionModifier`
+  (`chronomancy/chronomancer.lua:188`) is
+  `ceil(floor(value * PM) * Extension)`. `Extension` is `1` unless the
+  Extension talent is active. No discovery context activates it, so the
+  symbol is verified at 1 and kept in the fragment; a context that records any
+  other value fails closed.
+
+These symbols are formula text, not template parameters: they live in the
+fragment around or inside the usual template call, for example
+`ceil(floor(3 * PM) * Extension)` and
+`ceil(floor(floor({{cts|6|10}}) * PM) * Extension)`. The wiki templates stay
+display-only; no engine arithmetic is duplicated in a template.
+
+`getHateMultiplier` (`cursed/cursed.lua:193`) is a separate case. It
+interpolates between two endpoints (hate 0 and hate 100), and a talent page
+shows both ends. The fragment therefore keeps the endpoint's coefficient as
+ordinary arithmetic, e.g. `100 + 30 * {{ctid|Str|0.3|1.5|0.4}}` and
+`100 + 100 * {{ctid|Str|0.3|1.5|0.4}}`. No hate axis or context atom is
+invented; the extractor derives the endpoint from the fitted coefficient and
+the helper's literal `min`/`max` arguments and fails closed on a mismatch.
 
 ## Transforming a slot into a fragment
 
