@@ -15,6 +15,25 @@ Budget (approved 2026-12-02):
 - coefficients are small, terminating rationals (:data:`MAX_COEFF_NUMERATOR`,
   :data:`MAX_COEFF_DENOMINATOR`), because the text must be written exactly.
 
+Four further closed shapes are accepted when the source form cannot be
+recovered from a single call:
+
+- a product of two calls recorded at *the same source line* (``100 *
+  combatTalentWeaponDamage * combatTalentLimit``); a pure unit factor folds into
+  a documented percentage template only, and the fold is checked against the
+  exact coefficient the grid fitted;
+- a free-text ``x`` for ``combatScale``/``combatLimit``, built from one context
+  atom or an atom times either a small rational or one *referenced displayed
+  slot* (``Talent Level``, ``Talent Level * 2``, ``Talent Level * Range``); the
+  recorded x argument is verified in every context and the referenced slot must
+  be registered as a named symbol;
+- a ``combatTalentScale`` whose low/high parameters are themselves
+  ``combatStatScale`` calls (``T_PRECISE_STRIKES:2``), parameterized from the
+  recorded stat rather than baked from the grid;
+- a sum with a cross-talent input kept as a named symbol (``Resilience`` =
+  ``floor(combatTalentLimit(T_RESILIENCE, 6, 2, 5))``), whose value comes from
+  the recorded call in every context rather than a baked ``-1``.
+
 Context-only slots may also be a bounded *math* shape over one context input
 (``min(10, floor(2 * Talent Level + 5))``, ``floor(2.2 * √(Talent Level) + 3)``).
 That grammar is still closed: one atom, an optional ``floor``/``ceil``/``√``
@@ -433,6 +452,15 @@ def _base_term(term: tuple, series: list[CallSeries], atom_labels: Mapping[str, 
     if kind == "atom_call":
         atom_id, index = term[1], term[2]
         return ("mul", [("atom", atom_id, atom_labels[atom_id]), _call_node(series[index], None)])
+    if kind == "call_call":
+        first, second = term[1], term[2]
+        return (
+            "mul",
+            [
+                _call_node(series[first], None),
+                _call_node(series[second], None),
+            ],
+        )
     if kind == "atom_atom":
         first, second = term[1], term[2]
         return (
@@ -638,6 +666,21 @@ def _base_terms(
                         },
                     )
                 )
+        # A getter may multiply two calls recorded at the same source line
+        # (Wave of Power's ``combatTalentWeaponDamage * combatTalentLimit``).
+        # Pairing only same-site calls avoids crediting a product of two calls
+        # that never appear in one expression; the arithmetic can coincide.
+        for first, second in itertools.combinations(range(len(series)), 2):
+            left, right = series[first], series[second]
+            if left.source != right.source or left.line != right.line:
+                continue
+            values = {
+                context_id: left.values[context_id] * right.values[context_id]
+                for context_id in left.values
+            }
+            if not _varying(values):
+                continue
+            terms.append((("call_call", first, second), values))
     if budget.atom_pairs:
         for first, second in itertools.combinations(atom_ids, 2):
             terms.append(
@@ -682,6 +725,58 @@ class Candidate:
     terms: int
 
 
+# A product of calls can be written in the wiki's display units when a pure
+# unit factor sits outside it.  ``combatTalentWeaponDamage`` is documented as
+# taking percentage parameters (``{{ctwd|100|170}}`` for engine ``1, 1.7`` and
+# ``{{ctwd|100|170%}}`` on the Shield Pummel page), so the 100 that turns the
+# weapon-damage fraction into the displayed percentage folds into that call and
+# nowhere else.  Every other template keeps the factor visible: ``ctl``'s
+# parameters are raw fractions despite also being a "limit".
+PRODUCT_UNIT_FACTORS = frozenset({Fraction(10), Fraction(100), Fraction(1000)})
+PERCENT_CALL_FNS = frozenset({"combatTalentWeaponDamage"})
+
+
+def _folded_product_text(
+    node: Node,
+    names: Sequence[tuple],
+    render_folded_call: Callable[[str, tuple, Fraction], str | None] | None,
+    checked_text: Callable[[str, tuple], str],
+) -> str | None:
+    """Write ``factor * call * call`` with the factor folded into ``ctwd``.
+
+    Only a one- or two-call product from a ``call_call`` term is eligible, the
+    factor must be an exact unit factor the grid fitted, and exactly one call
+    must be a documented percentage template.  The numeric node is unchanged,
+    so full-grid verification still evaluates the fitted coefficient; this
+    helper only decides the spelling.
+    """
+    if render_folded_call is None:
+        return None
+    if not any(name[0] == "call_call" for name in names):
+        return None
+    if node[0] != "mul":
+        return None
+    factors = list(node[1])
+    numbers = [item for item in factors if item[0] == "num"]
+    calls = [item for item in factors if item[0] == "call"]
+    if len(numbers) != 1 or len(calls) != 2:
+        return None
+    coefficient = numbers[0][1]
+    if coefficient not in PRODUCT_UNIT_FACTORS:
+        return None
+    percent = [item for item in calls if item[2] in PERCENT_CALL_FNS]
+    if len(percent) != 1:
+        # Folding into one of two percentage calls, or into none, would be a
+        # spelling choice the grid cannot justify.
+        return None
+    folded = render_folded_call(percent[0][2], percent[0][3], coefficient)
+    if folded is None:
+        return None
+    others = [item for item in calls if item is not percent[0]]
+    pieces = [folded] + [checked_text(item[2], item[3]) for item in others]
+    return " * ".join(pieces)
+
+
 def _candidates(
     series: Sequence[CallSeries],
     atom_ids: Sequence[str],
@@ -692,6 +787,7 @@ def _candidates(
     budget: Budget,
     call_text: Callable[[str, tuple], str],
     require_call: bool,
+    render_folded_call: Callable[[str, tuple, Fraction], str | None] | None = None,
 ) -> list[Candidate]:
     # The wiki text is the annotation, so two different call series may not
     # share one template spelling unless they agree in every context.
@@ -782,6 +878,15 @@ def _candidates(
                     text = _render(node, checked_text)
                 except Unrepresentable:
                     continue
+                folded = None
+                try:
+                    folded = _folded_product_text(
+                        node, names, render_folded_call, checked_text
+                    )
+                except Unrepresentable:
+                    folded = None
+                if folded is not None:
+                    text = folded
                 used = [item for item in usable if item.key in found_calls]
                 used_atoms: list[str] = []
                 for name in names:
@@ -2495,6 +2600,589 @@ def _association_close(expected: float, actual: float) -> bool:
     )
 
 
+# ---------------------------------------------------------------------------
+# Free-text x expressions and displayed-slot references
+#
+# ``combatScale``/``combatLimit`` take a raw x expression that no template
+# parameter can carry.  The x argument is recorded in every discovery context,
+# so it can be fitted like any other value: one context atom (``Talent Level``),
+# an atom times a small exact rational (``Talent Level * 2``), or an atom times
+# one *referenced displayed slot* (``Talent Level * Range``).  A displayed slot
+# is only nameable through this registry: the same page already prints it, and
+# a symbol is a promise to the reader about which number is meant.  Every
+# candidate is checked against the recorded x in every context; an x that is
+# constant on the grid, several surviving spellings, or a slot without a
+# registered symbol all fail closed.
+DISPLAY_SLOT_SYMBOLS: dict[str, str] = {
+    # Wave of Power's range is its own displayed slot; "at the maximum range of
+    # %d" prints the same value, and SecondStrikeChance multiplies the talent
+    # level by it (celestial/combat.lua:128,133).
+    "T_WAVE_OF_POWER:4": "Range",
+}
+
+
+def _series_arguments(
+    series: CallSeries,
+    row: Mapping[str, Any],
+    context_ids: Sequence[str],
+) -> dict[str, tuple] | None:
+    """Return the recorded argument tuple at one call site, per context.
+
+    ``CallSeries.args`` is the first context's tuple; an x argument moves across
+    contexts, so the raw records are re-read in the same site/ordinal order that
+    :func:`call_series` used.
+    """
+    calls_by_context = row.get("calls") or {}
+    arguments: dict[str, tuple] = {}
+    for context_id in context_ids:
+        matches = [
+            call
+            for call in calls_by_context.get(context_id) or []
+            if str(call.get("fn") or "") == series.fn
+            and (call.get("caller") or {}).get("source") == series.source
+            and (call.get("caller") or {}).get("line") == series.line
+        ]
+        matches.sort(key=lambda call: int(call.get("ordinal") or 0))
+        if len(matches) <= series.position:
+            return None
+        arguments[context_id] = tuple(matches[series.position].get("args") or [])
+    return arguments
+
+
+def _display_slot_values(
+    row: Mapping[str, Any], slot_id: str, context_ids: Sequence[str]
+) -> dict[str, float] | None:
+    """Return one other displayed numeric slot's recorded values, or ``None``."""
+    for slot in row.get("slots") or []:
+        if str(slot.get("slot_id") or "") != slot_id:
+            continue
+        if slot.get("kind") != "numeric":
+            return None
+        raw = slot.get("arg_values") or {}
+        values: dict[str, float] = {}
+        for context_id in context_ids:
+            value = _number(raw.get(context_id))
+            if value is None:
+                return None
+            values[context_id] = value
+        return values
+    return None
+
+
+def _x_text_candidates(
+    atom_values: Mapping[str, Mapping[str, float]],
+    atom_labels: Mapping[str, str],
+    x_values: Mapping[str, float],
+    context_ids: Sequence[str],
+    row: Mapping[str, Any],
+    slot_id: str,
+) -> list[tuple[tuple, str, list[str]]]:
+    """Return ``(rank, text, atoms)`` for each x spelling that fits exactly."""
+    found: list[tuple[tuple, str, list[str]]] = []
+    for atom_id, values in atom_values.items():
+        if not _varying(values):
+            continue
+        label = atom_labels[atom_id]
+        if all(
+            _association_close(x_values[context_id], values[context_id])
+            for context_id in context_ids
+        ):
+            found.append(((0, 0), label, [atom_id]))
+            continue
+        ratios: list[float] = []
+        usable = True
+        for context_id in context_ids:
+            atom = values[context_id]
+            if atom == 0:
+                usable = False
+                break
+            ratios.append(x_values[context_id] / atom)
+        if not usable:
+            continue
+        if max(ratios) - min(ratios) > 1e-12 * max(1.0, max(abs(item) for item in ratios)):
+            continue
+        ratio = _simple(ratios[0], MAX_COEFF_NUMERATOR, MAX_COEFF_DENOMINATOR)
+        if ratio is None or ratio <= 0 or ratio == 1:
+            continue
+        if not all(
+            _association_close(x_values[context_id], values[context_id] * float(ratio))
+            for context_id in context_ids
+        ):
+            continue
+        found.append(
+            ((1, _math_weight(ratio)), f"{label} * {_decimal_text(ratio)}", [atom_id])
+        )
+    for referenced_id, symbol in DISPLAY_SLOT_SYMBOLS.items():
+        if referenced_id == slot_id:
+            continue
+        slot_values = _display_slot_values(row, referenced_id, context_ids)
+        if slot_values is None:
+            continue
+        for atom_id, values in atom_values.items():
+            if not _varying(values):
+                continue
+            if not all(
+                _association_close(
+                    x_values[context_id],
+                    values[context_id] * slot_values[context_id],
+                )
+                for context_id in context_ids
+            ):
+                continue
+            found.append(
+                ((2, 0), f"{atom_labels[atom_id]} * {symbol}", [atom_id, referenced_id])
+            )
+    return found
+
+
+def _x_call_resolution(
+    slot: Mapping[str, Any],
+    series: Sequence[CallSeries],
+    row: Mapping[str, Any],
+    contexts: Mapping[str, Mapping[str, Any]],
+    context_ids: Sequence[str],
+    targets: Mapping[str, float],
+    render_x_call: Callable[[str, tuple, str], str | None] | None,
+) -> Resolution | None:
+    """Recover a free-text x for a combatScale/combatLimit slot, or fail closed."""
+    if render_x_call is None:
+        return None
+    matches = [
+        item
+        for item in series
+        if item.fn in ("combatScale", "combatLimit")
+        and all(
+            _association_close(item.values[context_id], targets[context_id])
+            for context_id in context_ids
+        )
+    ]
+    if not matches:
+        return None
+    if len(matches) > 1:
+        return Resolution(
+            False,
+            REASON_UNVERIFIED,
+            detail="more than one combatScale/combatLimit call reproduces the slot",
+        )
+    call = matches[0]
+    arguments = _series_arguments(call, row, context_ids)
+    if arguments is None:
+        return Resolution(
+            False,
+            REASON_UNVERIFIED,
+            detail=f"no recorded argument tuple at {call.source}:{call.line}",
+        )
+    first = arguments[context_ids[0]]
+    tail = first[1:]
+    if not all(_args_equal(tail, arguments[context_id][1:]) for context_id in context_ids):
+        return Resolution(
+            False,
+            REASON_UNVERIFIED,
+            detail="a template parameter other than x moves between contexts",
+            calls=[{"fn": call.fn, "args": list(call.args)}],
+        )
+    x_values: dict[str, float] = {}
+    for context_id in context_ids:
+        value = _number(arguments[context_id][0]) if arguments[context_id] else None
+        if value is None:
+            return Resolution(
+                False,
+                REASON_UNVERIFIED,
+                detail="x argument is not numeric",
+                calls=[{"fn": call.fn, "args": list(call.args)}],
+            )
+        x_values[context_id] = value
+    if not _varying(x_values):
+        # A constant x is a source literal, not an annotation the grid can
+        # attribute; do not invent one.
+        return None
+
+    atoms_by_context = {
+        context_id: _context_atoms(contexts[context_id]) for context_id in context_ids
+    }
+    atom_ids = sorted(
+        set.intersection(*[set(item) for item in atoms_by_context.values()])
+    )
+    atom_ids = [atom_id for atom_id in atom_ids if atom_id not in HELPER_ATOM_IDS]
+    atom_labels = {
+        atom_id: atoms_by_context[context_ids[0]][atom_id][0] for atom_id in atom_ids
+    }
+    atom_values = {
+        atom_id: {
+            context_id: atoms_by_context[context_id][atom_id][1]
+            for context_id in context_ids
+        }
+        for atom_id in atom_ids
+    }
+    found = _x_text_candidates(
+        atom_values,
+        atom_labels,
+        x_values,
+        context_ids,
+        row,
+        str(slot.get("slot_id") or ""),
+    )
+    if not found:
+        return Resolution(
+            False,
+            REASON_UNVERIFIED,
+            detail=f"no faithful x expression for {call.fn}",
+            calls=[{"fn": call.fn, "args": list(call.args)}],
+        )
+    best = min(item[0] for item in found)
+    texts = {item[1] for item in found if item[0] == best}
+    if len(texts) != 1:
+        return Resolution(
+            False,
+            REASON_UNVERIFIED,
+            detail="ambiguous x expression",
+            candidate=" / ".join(sorted(texts)),
+            calls=[{"fn": call.fn, "args": list(call.args)}],
+        )
+    chosen = next(item for item in found if item[1] in texts)
+    x_text = chosen[1]
+    text = render_x_call(call.fn, call.args, x_text)
+    if text is None:
+        return Resolution(
+            False,
+            REASON_UNVERIFIED,
+            detail=f"no wiki template for {call.fn} x",
+            calls=[{"fn": call.fn, "args": list(call.args)}],
+        )
+    return Resolution(
+        True,
+        None,
+        expression=text,
+        detail=f"x = {x_text}",
+        depth=1,
+        checked=len(context_ids),
+        calls=[
+            {
+                "fn": call.fn,
+                "args": list(call.args),
+                "source": call.source,
+                "line": call.line,
+            }
+        ],
+        atoms=list(chosen[2]),
+        candidate=text,
+    )
+
+
+# ---------------------------------------------------------------------------
+# Named cross-talent inputs
+#
+# Summon durations add ``callTalent(T_RESILIENCE, "incDur")`` to a
+# ``combatScale`` (gifts/summon-melee.lua:110,458).  ``incDur`` is
+# ``floor(combatTalentLimit(t, 6, 2, 5))`` on another talent
+# (gifts/summon-augmentation.lua:135); the discovery grid records that call in
+# every context, including contexts that set Resilience to 0 and 5.  Writing a
+# bare ``- 1`` would only describe the unlearned state, so the term is kept as
+# the documented symbol ``Resilience`` and verified from the recorded call.
+NAMED_INPUT_FORMS: dict[str, tuple[str, int]] = {
+    "T_STONE_GOLEM:0": ("gifts/summon-melee.lua:458", 458),
+    "T_WAR_HOUND:0": ("gifts/summon-melee.lua:110", 110),
+}
+RESILIENCE_SOURCE = "gifts/summon-augmentation.lua:135"
+RESILIENCE_SYMBOL = "Resilience"
+RESILIENCE_ARGS = ("T_RESILIENCE", 6, 2, 5)
+RESILIENCE_LINE = 135
+
+
+def _named_input_resolution(
+    slot: Mapping[str, Any],
+    series: Sequence[CallSeries],
+    row: Mapping[str, Any],
+    contexts: Mapping[str, Mapping[str, Any]],
+    context_ids: Sequence[str],
+    targets: Mapping[str, float],
+    render_x_call: Callable[[str, tuple, str], str | None] | None,
+) -> Resolution | None:
+    """Verify a summon duration as ``floor(combatScale) + Resilience``."""
+    entry = NAMED_INPUT_FORMS.get(str(slot.get("slot_id") or ""))
+    if entry is None or render_x_call is None:
+        return None
+    source, line = entry
+    scales = [
+        item for item in series if item.fn == "combatScale" and item.line == line
+    ]
+    resilience = [
+        item
+        for item in series
+        if item.fn == "combatTalentLimit"
+        and item.line == RESILIENCE_LINE
+        and tuple(item.args) == RESILIENCE_ARGS
+    ]
+    if len(scales) != 1 or len(resilience) != 1:
+        return Resolution(
+            False,
+            REASON_UNVERIFIED,
+            detail=(
+                f"source formula {source} needs one combatScale at line {line} "
+                f"and one Resilience combatTalentLimit at line {RESILIENCE_LINE}"
+            ),
+        )
+    scale = scales[0]
+    duration = resilience[0]
+    arguments = _series_arguments(scale, row, context_ids)
+    if arguments is None:
+        return Resolution(
+            False,
+            REASON_UNVERIFIED,
+            detail=f"no recorded arguments for {source}",
+        )
+    if not all(
+        _args_equal(arguments[context_ids[0]][1:], arguments[context_id][1:])
+        for context_id in context_ids
+    ):
+        return Resolution(
+            False,
+            REASON_UNVERIFIED,
+            detail=f"combatScale parameters move between contexts at {source}",
+        )
+    checked = 0
+    for context_id in context_ids:
+        atoms = _context_atoms(contexts[context_id])
+        level = atoms.get("talent_level")
+        if level is None:
+            return Resolution(
+                False,
+                REASON_UNVERIFIED,
+                detail=f"no talent level in context {context_id}",
+            )
+        x_value = _number(arguments[context_id][0]) if arguments[context_id] else None
+        if x_value is None or not _association_close(x_value, level[1]):
+            return Resolution(
+                False,
+                REASON_UNVERIFIED,
+                detail=f"combatScale x is not Talent Level in context {context_id}",
+            )
+        predicted = math.floor(scale.values[context_id]) + math.floor(
+            duration.values[context_id]
+        )
+        if not _association_close(targets[context_id], predicted):
+            return Resolution(
+                False,
+                REASON_UNVERIFIED,
+                detail=(
+                    f"source formula {source} gives {predicted:g} in context "
+                    f"{context_id}, recorded {targets[context_id]:g}"
+                ),
+                checked=checked,
+            )
+        checked += 1
+    text = render_x_call("combatScale", scale.args, "Talent Level")
+    if text is None:
+        return Resolution(
+            False,
+            REASON_UNVERIFIED,
+            detail=f"no wiki template for combatScale at {source}",
+        )
+    expression = f"floor({text}) + {RESILIENCE_SYMBOL}"
+    return Resolution(
+        True,
+        None,
+        expression=expression,
+        detail=(
+            f"{source}; {RESILIENCE_SYMBOL} = "
+            f"floor(combatTalentLimit(T_RESILIENCE, 6, 2, 5)) ({RESILIENCE_SOURCE})"
+        ),
+        depth=1,
+        checked=checked,
+        calls=[
+            {
+                "fn": item.fn,
+                "args": list(item.args),
+                "source": item.source,
+                "line": item.line,
+            }
+            for item in (scale, duration)
+        ],
+        atoms=["talent_level"],
+        candidate=expression,
+    )
+
+
+# ---------------------------------------------------------------------------
+# Stat-derived call arguments
+#
+# Precise Strikes computes the crit range from Dexterity:
+# ``dex = combatStatScale("dex", 10/25, 100/25, 0.75)`` and then
+# ``combatTalentScale(t, dex, dex*5, 0.5, 4)``
+# (techniques/combat-techniques.lua:106-107).  The low and high parameters are
+# themselves stat scales, so baking the grid values would be wrong for every
+# other Dexterity.  The template parameters keep nested ``{{css}}`` markup and
+# the verifier recomputes ``combatStatScale`` from the recorded Dexterity in
+# every context.
+@dataclass(frozen=True)
+class StatArgumentForm:
+    source: str
+    fn: str
+    line: int
+    stat: str
+    low: tuple[Fraction, Fraction, Fraction]
+    high_scale: Fraction
+    tail: tuple[Fraction, Fraction]
+
+
+STAT_ARGUMENT_FORMS: dict[str, StatArgumentForm] = {
+    "T_PRECISE_STRIKES:2": StatArgumentForm(
+        source="techniques/combat-techniques.lua:106-107",
+        fn="combatTalentScale",
+        line=107,
+        stat="dex",
+        low=(Fraction(2, 5), Fraction(4), Fraction(3, 4)),
+        high_scale=Fraction(5),
+        tail=(Fraction(1, 2), Fraction(4)),
+    ),
+}
+
+
+def _combat_stat_scale(
+    stat_value: float, low: float, high: float, power: float
+) -> float:
+    """The engine's ``combatStatScale`` for an already-clamped stat value."""
+    low_adj = 10.0**power
+    high_adj = 100.0**power
+    slope = (high - low) / (high_adj - low_adj)
+    base = low - slope * low_adj
+    return slope * (stat_value**power) + base
+
+
+def _stat_argument_resolution(
+    slot: Mapping[str, Any],
+    series: Sequence[CallSeries],
+    row: Mapping[str, Any],
+    contexts: Mapping[str, Mapping[str, Any]],
+    context_ids: Sequence[str],
+    targets: Mapping[str, float],
+    render_template_call: Callable[[str, Sequence[Any]], str | None] | None,
+) -> Resolution | None:
+    """Verify a ``combatTalentScale`` whose arguments are stat scales."""
+    form = STAT_ARGUMENT_FORMS.get(str(slot.get("slot_id") or ""))
+    if form is None or render_template_call is None:
+        return None
+    matches = [
+        item
+        for item in series
+        if item.fn == form.fn
+        and item.line == form.line
+        and all(
+            _association_close(item.values[context_id], targets[context_id])
+            for context_id in context_ids
+        )
+    ]
+    if len(matches) != 1:
+        return Resolution(
+            False,
+            REASON_UNVERIFIED,
+            detail=f"source formula {form.source} needs one recorded {form.fn}",
+        )
+    call = matches[0]
+    arguments = _series_arguments(call, row, context_ids)
+    if arguments is None:
+        return Resolution(
+            False,
+            REASON_UNVERIFIED,
+            detail=f"no recorded arguments for {form.source}",
+        )
+    low_wanted, high_wanted, power = (float(value) for value in form.low)
+    checked = 0
+    for context_id in context_ids:
+        atoms = _context_atoms(contexts[context_id])
+        stat = atoms.get(form.stat)
+        if stat is None:
+            return Resolution(
+                False,
+                REASON_UNVERIFIED,
+                detail=f"no {form.stat} value in context {context_id}",
+            )
+        low = _combat_stat_scale(stat[1], low_wanted, high_wanted, power)
+        high = low * float(form.high_scale)
+        args = arguments[context_id]
+        if len(args) < 5:
+            return Resolution(
+                False,
+                REASON_UNVERIFIED,
+                detail=f"recorded arguments are too short at {form.source}",
+            )
+        if not _association_close(_number(args[1]) or 0.0, low):
+            return Resolution(
+                False,
+                REASON_UNVERIFIED,
+                detail=(
+                    f"low argument in context {context_id} is not "
+                    f"combatStatScale({form.stat}, ...)"
+                ),
+                checked=checked,
+            )
+        if not _association_close(_number(args[2]) or 0.0, high):
+            return Resolution(
+                False,
+                REASON_UNVERIFIED,
+                detail=(
+                    f"high argument in context {context_id} is not "
+                    f"{float(form.high_scale):g} * low"
+                ),
+                checked=checked,
+            )
+        tail = tuple(_number(value) for value in args[3:5])
+        if tail != (float(form.tail[0]), float(form.tail[1])):
+            return Resolution(
+                False,
+                REASON_UNVERIFIED,
+                detail=f"power/add differ from {form.source} in context {context_id}",
+                checked=checked,
+            )
+        checked += 1
+    low_text = render_template_call(
+        "combatStatScale", ["dex", low_wanted, high_wanted, power]
+    )
+    high_text = render_template_call(
+        "combatStatScale",
+        [
+            "dex",
+            low_wanted * float(form.high_scale),
+            high_wanted * float(form.high_scale),
+            power,
+        ],
+    )
+    if low_text is None or high_text is None:
+        return Resolution(
+            False,
+            REASON_UNVERIFIED,
+            detail=f"no wiki template for the stat scale at {form.source}",
+        )
+    text = render_template_call(
+        form.fn,
+        [low_text, high_text, float(form.tail[0]), float(form.tail[1])],
+    )
+    if text is None:
+        return Resolution(
+            False,
+            REASON_UNVERIFIED,
+            detail=f"no wiki template for {form.fn} at {form.source}",
+        )
+    return Resolution(
+        True,
+        None,
+        expression=text,
+        detail=form.source,
+        depth=2,
+        checked=checked,
+        calls=[
+            {
+                "fn": call.fn,
+                "args": list(call.args),
+                "source": call.source,
+                "line": call.line,
+            }
+        ],
+        atoms=[form.stat],
+        candidate=text,
+    )
+
+
 def _row_sources(row: Mapping[str, Any], context_ids: Sequence[str]) -> list[str]:
     """Return the distinct talent source files named by the recorded calls."""
     sources: set[str] = set()
@@ -2814,6 +3502,9 @@ def resolve(
     contexts: Mapping[str, Mapping[str, Any]] | None,
     *,
     render_call: Callable[[str, tuple], str | None] | None = None,
+    render_x_call: Callable[[str, tuple, str], str | None] | None = None,
+    render_template_call: Callable[[str, Sequence[Any]], str | None] | None = None,
+    render_folded_call: Callable[[str, tuple, Fraction], str | None] | None = None,
     accept_call: Callable[[str, Sequence[Any]], bool] | None = None,
     source_root: Path | None = None,
     allow_no_call: bool = False,
@@ -2935,6 +3626,44 @@ def resolve(
             detail="no recorded call in the slot's contexts",
             checked=len(context_ids),
         )
+
+    # Closed, cited forms that the generic fit cannot represent.  Each returns
+    # ``None`` when the slot is not its business and an unverified resolution
+    # when it is but the grid does not verify, so a failed form never falls
+    # through to a simpler expression.
+    named_input = _named_input_resolution(
+        slot,
+        series,
+        row,
+        contexts,
+        context_ids,
+        targets,
+        render_x_call,
+    )
+    if named_input is not None:
+        return named_input
+    stat_arguments = _stat_argument_resolution(
+        slot,
+        series,
+        row,
+        contexts,
+        context_ids,
+        targets,
+        render_template_call,
+    )
+    if stat_arguments is not None:
+        return stat_arguments
+    x_expression = _x_call_resolution(
+        slot,
+        series,
+        row,
+        contexts,
+        context_ids,
+        targets,
+        render_x_call,
+    )
+    if x_expression is not None:
+        return x_expression
 
     atom_by_context = {
         context_id: _context_atoms(contexts[context_id]) for context_id in context_ids
@@ -3104,6 +3833,7 @@ def resolve(
         Budget(),
         render,
         require_call=True,
+        render_folded_call=render_folded_call,
     )
     chosen, ambiguous = _unique(bounded)
     if chosen is not None:

@@ -208,6 +208,10 @@ def build_export(
                 rendered = xexpr.verify_slot(
                     talent_id, rendered, row, contexts, root=source_root
                 )
+            if "<x>" in str(rendered.get("fragment") or ""):
+                rendered = wiki.verify_x_expression(
+                    talent_id, rendered, slot, row, contexts, source_root=source_root
+                )
             slots[rendered["slot_id"]] = rendered
             slot_ids.append(rendered["slot_id"])
         talents[talent_id] = {

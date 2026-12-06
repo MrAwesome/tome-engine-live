@@ -5764,5 +5764,370 @@ class CallSourceFormTests(unittest.TestCase):
         self.assertEqual(result["args"], ["20", "200", "PM"])
 
 
+class G2CallShapeTests(unittest.TestCase):
+    """Call products, x expressions, stat arguments and named inputs (G2)."""
+
+    CONTEXTS = ("c1", "c2", "c3", "c4")
+    LEVELS = (1.0, 2.0, 3.0, 4.0)
+    DEX = (15.0, 40.0, 70.0, 100.0)
+    SOURCE = "@1.7.6/data/talents/sample.lua"
+
+    @classmethod
+    def setUpClass(cls):
+        cls._source_dir = tempfile.TemporaryDirectory()
+        source = Path(cls._source_dir.name) / "game/modules/tome/data/talents/sample.lua"
+        source.parent.mkdir(parents=True)
+        source.write_text(
+            "function getter(self, t)\n"
+            + "  local value = 1\n" * 30
+            + "end\n",
+            encoding="utf-8",
+        )
+        cls.source_root = Path(cls._source_dir.name)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls._source_dir.cleanup()
+
+    def _context(self, context_id: str, level: float, dex: float) -> dict:
+        return {
+            "context_id": context_id,
+            "effective_level": level,
+            "raw_level": 2.0,
+            "mastery": 1.0,
+            "player": {
+                "level": 20,
+                "max_life": 300,
+                "life": 300,
+                "stats": {
+                    "str": 40.0,
+                    "dex": dex,
+                    "mag": 40.0,
+                    "wil": 40.0,
+                    "cun": 40.0,
+                    "con": 40.0,
+                },
+            },
+            "derived": {},
+        }
+
+    def _contexts(self):
+        return {
+            context_id: self._context(context_id, level, dex)
+            for context_id, level, dex in zip(
+                self.CONTEXTS, self.LEVELS, self.DEX
+            )
+        }
+
+    def _calls(self, spec, results):
+        calls: dict[str, list[dict]] = {}
+        for index, context_id in enumerate(self.CONTEXTS):
+            calls[context_id] = [
+                {
+                    "fn": fn,
+                    "ordinal": ordinal,
+                    "result": results[index][position],
+                    "args": list(args),
+                    "argc": len(args),
+                    "caller": {"source": self.SOURCE, "line": line},
+                }
+                for position, (fn, ordinal, args, line) in enumerate(spec)
+            ]
+        return calls
+
+    def _slot(self, slot_id: str, targets) -> dict:
+        return {
+            "slot_id": slot_id,
+            "kind": "numeric",
+            "status": "sampled",
+            "reason_code": "no_transform_fit",
+            "arg_values": dict(zip(self.CONTEXTS, targets)),
+        }
+
+    def _row(self, calls, slots) -> dict:
+        return {
+            "talent_id": "T_X",
+            "contexts": list(self.CONTEXTS),
+            "calls": calls,
+            "slots": slots,
+        }
+
+    def _resolve(self, slot, row, **kwargs):
+        return expr.resolve(
+            slot,
+            row,
+            self._contexts(),
+            render_call=lambda fn, args: (
+                None
+                if wiki._call_fragment(fn, args) is None
+                else wiki._call_fragment(fn, args)[0]
+            ),
+            render_x_call=wiki._render_x_call,
+            render_template_call=wiki._render_template_call,
+            render_folded_call=wiki._render_folded_call,
+            source_root=self.source_root,
+            **kwargs,
+        )
+
+    # -- two-call product -------------------------------------------------
+
+    def test_call_product_folds_the_unit_factor_into_weapon_damage(self):
+        weapon = (1.0, 1.5, 2.0, 2.5)
+        limit = (0.4, 0.5, 0.6, 0.65)
+        spec = (
+            ("combatTalentWeaponDamage", 1, ("T_X", 0.9, 2), 10),
+            ("combatTalentLimit", 2, ("T_X", 1, 0.4, 0.65), 10),
+        )
+        results = [(weapon[i], limit[i]) for i in range(4)]
+        targets = tuple(100.0 * weapon[i] * limit[i] for i in range(4))
+        slot = self._slot("T_X:0", targets)
+        resolution = self._resolve(slot, self._row(self._calls(spec, results), [slot]))
+        self.assertTrue(resolution.verified, resolution)
+        self.assertEqual(resolution.calls_used, 2)
+        self.assertEqual(
+            resolution.expression, "{{ctwd|90|200}} * {{ctl|1|0.4|0.65}}"
+        )
+
+    def test_call_product_from_different_sites_is_not_credited(self):
+        weapon = (1.0, 1.5, 2.0, 2.5)
+        limit = (0.4, 0.5, 0.6, 0.65)
+        spec = (
+            ("combatTalentWeaponDamage", 1, ("T_X", 0.9, 2), 10),
+            ("combatTalentLimit", 2, ("T_X", 1, 0.4, 0.65), 11),
+        )
+        results = [(weapon[i], limit[i]) for i in range(4)]
+        targets = tuple(100.0 * weapon[i] * limit[i] for i in range(4))
+        slot = self._slot("T_X:0", targets)
+        resolution = self._resolve(slot, self._row(self._calls(spec, results), [slot]))
+        self.assertFalse(resolution.verified)
+        self.assertIsNone(resolution.expression)
+
+    # -- free-text x ------------------------------------------------------
+
+    def test_x_is_an_atom_times_a_literal(self):
+        # Rebuild the calls with the x argument moving with Talent Level.
+        calls: dict[str, list[dict]] = {}
+        for index, context_id in enumerate(self.CONTEXTS):
+            x = 2.0 * self.LEVELS[index]
+            calls[context_id] = [
+                {
+                    "fn": "combatLimit",
+                    "ordinal": 1,
+                    "result": 10.0 + index,
+                    "args": [x, 100, 15, 4, 70, 50],
+                    "argc": 6,
+                    "caller": {"source": self.SOURCE, "line": 20},
+                }
+            ]
+        targets = tuple(10.0 + index for index in range(4))
+        slot = self._slot("T_X:0", targets)
+        resolution = self._resolve(slot, self._row(calls, [slot]))
+        self.assertTrue(resolution.verified, resolution)
+        self.assertEqual(
+            resolution.expression, "{{cl|Talent Level * 2|100|15|4|70|50}}"
+        )
+
+    def test_x_may_reference_one_registered_displayed_slot(self):
+        ranges = (2.0, 3.0, 4.0, 5.0)
+        calls: dict[str, list[dict]] = {}
+        for index, context_id in enumerate(self.CONTEXTS):
+            x = self.LEVELS[index] * ranges[index]
+            calls[context_id] = [
+                {
+                    "fn": "combatLimit",
+                    "ordinal": 1,
+                    "result": 10.0 + index,
+                    "args": [x, 100, 15, 4, 70, 50],
+                    "argc": 6,
+                    "caller": {"source": self.SOURCE, "line": 20},
+                }
+            ]
+        targets = tuple(10.0 + index for index in range(4))
+        slot = self._slot("T_X:0", targets)
+        display = {
+            "slot_id": "T_WAVE_OF_POWER:4",
+            "kind": "numeric",
+            "status": "correlated",
+            "arg_values": dict(zip(self.CONTEXTS, ranges)),
+        }
+        resolution = self._resolve(slot, self._row(calls, [slot, display]))
+        self.assertTrue(resolution.verified, resolution)
+        self.assertEqual(
+            resolution.expression, "{{cl|Talent Level * Range|100|15|4|70|50}}"
+        )
+
+    def test_missing_range_slot_fails_closed(self):
+        calls: dict[str, list[dict]] = {}
+        for index, context_id in enumerate(self.CONTEXTS):
+            x = self.LEVELS[index] * (2.0 + index)
+            calls[context_id] = [
+                {
+                    "fn": "combatLimit",
+                    "ordinal": 1,
+                    "result": 10.0 + index,
+                    "args": [x, 100, 15, 4, 70, 50],
+                    "argc": 6,
+                    "caller": {"source": self.SOURCE, "line": 20},
+                }
+            ]
+        targets = tuple(10.0 + index for index in range(4))
+        slot = self._slot("T_X:0", targets)
+        resolution = self._resolve(slot, self._row(calls, [slot]))
+        self.assertFalse(resolution.verified)
+        self.assertIsNone(resolution.expression)
+        self.assertIn("no faithful x expression", resolution.detail)
+
+    def test_wrong_grid_x_is_rejected(self):
+        calls: dict[str, list[dict]] = {}
+        for index, context_id in enumerate(self.CONTEXTS):
+            x = 2.0 * self.LEVELS[index] + (1.0 if index == 3 else 0.0)
+            calls[context_id] = [
+                {
+                    "fn": "combatLimit",
+                    "ordinal": 1,
+                    "result": 10.0 + index,
+                    "args": [x, 100, 15, 4, 70, 50],
+                    "argc": 6,
+                    "caller": {"source": self.SOURCE, "line": 20},
+                }
+            ]
+        targets = tuple(10.0 + index for index in range(4))
+        slot = self._slot("T_X:0", targets)
+        resolution = self._resolve(slot, self._row(calls, [slot]))
+        self.assertFalse(resolution.verified)
+        self.assertIsNone(resolution.expression)
+
+    # -- stat-derived arguments ------------------------------------------
+
+    def test_stat_derived_low_and_high_keep_nested_markup(self):
+        lows = [
+            expr._combat_stat_scale(dex, 0.4, 4.0, 0.75) for dex in self.DEX
+        ]
+        calls: dict[str, list[dict]] = {}
+        for index, context_id in enumerate(self.CONTEXTS):
+            low = lows[index]
+            calls[context_id] = [
+                {
+                    "fn": "combatTalentScale",
+                    "ordinal": 1,
+                    "result": 5.0 + index,
+                    "args": ["T_X", low, low * 5.0, 0.5, 4],
+                    "argc": 5,
+                    "caller": {"source": self.SOURCE, "line": 107},
+                }
+            ]
+        targets = tuple(5.0 + index for index in range(4))
+        slot = self._slot("T_PRECISE_STRIKES:2", targets)
+        resolution = self._resolve(slot, self._row(calls, [slot]))
+        self.assertTrue(resolution.verified, resolution)
+        self.assertEqual(
+            resolution.expression,
+            "{{cts|{{css|Dex|0.4|4|0.75}}|{{css|Dex|2|20|0.75}}||4A}}",
+        )
+
+    def test_wrong_stat_argument_is_rejected(self):
+        calls: dict[str, list[dict]] = {}
+        for index, context_id in enumerate(self.CONTEXTS):
+            low = expr._combat_stat_scale(self.DEX[index], 0.4, 4.0, 0.75)
+            if index == 2:
+                low += 0.01
+            calls[context_id] = [
+                {
+                    "fn": "combatTalentScale",
+                    "ordinal": 1,
+                    "result": 5.0 + index,
+                    "args": ["T_X", low, low * 5.0, 0.5, 4],
+                    "argc": 5,
+                    "caller": {"source": self.SOURCE, "line": 107},
+                }
+            ]
+        targets = tuple(5.0 + index for index in range(4))
+        slot = self._slot("T_PRECISE_STRIKES:2", targets)
+        resolution = self._resolve(slot, self._row(calls, [slot]))
+        self.assertFalse(resolution.verified)
+        self.assertIsNone(resolution.expression)
+
+    # -- named cross-talent input ----------------------------------------
+
+    def _summon_calls(self, resilience_results):
+        calls: dict[str, list[dict]] = {}
+        for index, context_id in enumerate(self.CONTEXTS):
+            calls[context_id] = [
+                {
+                    "fn": "combatScale",
+                    "ordinal": 1,
+                    "result": (7.236, 8.162, 8.873, 10.0)[index],
+                    "args": [self.LEVELS[index], 5, 0, 10, 5],
+                    "argc": 5,
+                    "caller": {"source": self.SOURCE, "line": 458},
+                },
+                {
+                    "fn": "combatTalentLimit",
+                    "ordinal": 2,
+                    "result": resilience_results[index],
+                    "args": ["T_RESILIENCE", 6, 2, 5],
+                    "argc": 4,
+                    "caller": {"source": self.SOURCE, "line": 135},
+                },
+            ]
+        return calls
+
+    def test_resilience_term_is_a_named_input_not_a_baked_minus_one(self):
+        resilience = (-0.12441441229956, -0.12441441229956, -0.12441441229956, 4.6388667911041)
+        calls = self._summon_calls(resilience)
+        targets = (
+            math.floor(7.236) - 1,
+            math.floor(8.162) - 1,
+            math.floor(8.873) - 1,
+            math.floor(10.0) + 4,
+        )
+        slot = self._slot("T_STONE_GOLEM:0", targets)
+        resolution = self._resolve(slot, self._row(calls, [slot]))
+        self.assertTrue(resolution.verified, resolution)
+        self.assertEqual(
+            resolution.expression,
+            "floor({{cs|Talent Level|5|0|10|5}}) + Resilience",
+        )
+
+    def test_missing_resilience_call_fails_closed(self):
+        calls = self._summon_calls((-0.12, -0.12, -0.12, -0.12))
+        for context_id in calls:
+            calls[context_id] = [calls[context_id][0]]
+        targets = (6.0, 7.0, 7.0, 9.0)
+        slot = self._slot("T_STONE_GOLEM:0", targets)
+        resolution = self._resolve(slot, self._row(calls, [slot]))
+        self.assertFalse(resolution.verified)
+        self.assertIsNone(resolution.expression)
+
+    def test_baked_minus_one_fails_on_the_resilience_grid(self):
+        resilience = (-0.12441441229956, -0.12441441229956, -0.12441441229956, 4.6388667911041)
+        calls = self._summon_calls(resilience)
+        targets = (
+            math.floor(7.236) - 1,
+            math.floor(8.162) - 1,
+            math.floor(8.873) - 1,
+            math.floor(10.0) - 1,
+        )
+        slot = self._slot("T_STONE_GOLEM:0", targets)
+        resolution = self._resolve(slot, self._row(calls, [slot]))
+        self.assertFalse(resolution.verified)
+        self.assertIsNone(resolution.expression)
+
+    def test_add_only_scale_has_no_trailing_empty_parameter(self):
+        rendered = wiki.render_slot(
+            "T_X",
+            {
+                "slot_id": "T_X:0",
+                "kind": "numeric",
+                "status": "correlated",
+                "call": {"fn": "combatTalentScale", "kind": "primitive"},
+                "call_args": ["T_X", 1, 4, 0.5, 4],
+                "call_args_stable": True,
+                "transform": ["identity"],
+            },
+        )
+        self.assertEqual(rendered["fragment"], "{{cts|1|4||4A}}")
+
+
 if __name__ == "__main__":
     unittest.main()
