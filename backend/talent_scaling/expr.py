@@ -924,11 +924,19 @@ SOURCE_FAITHFUL_FORMS: dict[str, tuple[str, Node]] = {
     ),
     "T_DREAMFORGE:0": (
         "psionic/dream-forge.lua:226",
+        # Source: ``min(5, 1 + ceil(TL / 3))``.  Keep the constant outside the
+        # ceil, as written, instead of folding it into the affine body.
         (
             "min",
             [
                 ("num", Fraction(5)),
-                ("ceil", _math_affine(Fraction(1, 3), _TALENT_LEVEL, Fraction(1))),
+                (
+                    "add",
+                    [
+                        ("num", Fraction(1)),
+                        ("ceil", ("div", _TALENT_LEVEL, ("num", Fraction(3)))),
+                    ],
+                ),
             ],
         ),
     ),
@@ -966,6 +974,14 @@ SOURCE_FAITHFUL_FORMS: dict[str, tuple[str, Node]] = {
 }
 
 
+# The literal registry may nest one level deeper than the bounded fit (Beckon's
+# ``min(55, floor(20 * √(Talent Level) + 5))`` is depth 5, one above
+# ``MATH_MAX_DEPTH``), but it is still closed.  A registered form deeper than
+# this is rejected before emission, so a future entry cannot smuggle in an
+# arbitrarily deep expression tree just by being called "source".
+SOURCE_MAX_DEPTH = 6
+
+
 def _math_atoms(node: Node) -> list[str]:
     """Return the sorted context atoms a math node reads."""
     kind = node[0]
@@ -1001,6 +1017,16 @@ def _source_faithful_resolution(
     if entry is None:
         return None
     source, node = entry
+    depth = _node_depth(node)
+    if depth > SOURCE_MAX_DEPTH:
+        return Resolution(
+            False,
+            REASON_UNVERIFIED,
+            detail=(
+                f"source formula {source} has depth {depth}, above the "
+                f"source-faithful limit {SOURCE_MAX_DEPTH}"
+            ),
+        )
     atoms = _math_atoms(node)
     try:
         text = _render(node, lambda _fn, _args: "")
@@ -1049,7 +1075,7 @@ def _source_faithful_resolution(
         True,
         None,
         expression=text,
-        depth=_node_depth(node),
+        depth=depth,
         checked=len(context_ids),
         atoms=atoms,
         candidate=text,

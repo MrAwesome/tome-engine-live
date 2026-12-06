@@ -4838,7 +4838,7 @@ class SourceFaithfulFormulaTests(unittest.TestCase):
             "beyond": {8.0: 4.0, 10.0: 4.0, 20.0: 4.0},
         },
         "T_DREAMFORGE:0": {
-            "fragment": "min(5, ceil(Talent Level / 3 + 1))",
+            "fragment": "min(5, 1 + ceil(Talent Level / 3))",
             "source": "psionic/dream-forge.lua:226",
             "grid": (2, 2, 2, 2, 2, 3, 3, 3, 3),
             "beyond": {13.0: 5.0, 15.0: 5.0},
@@ -4870,7 +4870,14 @@ class SourceFaithfulFormulaTests(unittest.TestCase):
         },
     }
 
-    def _resolve(self, slot_id, values, allow_no_call=True):
+    def _fixture(
+        self,
+        slot_id,
+        values,
+        *,
+        slot_extra=None,
+        reason_code="no_transform_fit",
+    ):
         contexts = {
             f"c{index}": {
                 "context_id": f"c{index}",
@@ -4885,18 +4892,24 @@ class SourceFaithfulFormulaTests(unittest.TestCase):
             "slot_id": slot_id,
             "kind": "numeric",
             "status": "sampled",
-            "reason_code": "no_transform_fit",
+            "reason_code": reason_code,
             "arg_values": {
                 context_id: float(value)
                 for context_id, value in zip(contexts, values)
             },
         }
+        if slot_extra:
+            slot.update(slot_extra)
         row = {
             "talent_id": slot_id.split(":", 1)[0],
             "contexts": list(contexts),
             "calls": {context_id: [] for context_id in contexts},
             "slots": [slot],
         }
+        return slot, row, contexts
+
+    def _resolve(self, slot_id, values, allow_no_call=True, **kwargs):
+        slot, row, contexts = self._fixture(slot_id, values, **kwargs)
         return expr.resolve(
             slot,
             row,
@@ -4955,6 +4968,94 @@ class SourceFaithfulFormulaTests(unittest.TestCase):
         self.assertFalse(resolution.verified)
         self.assertIsNone(resolution.expression)
         self.assertEqual(resolution.reason, expr.REASON_NO_CALL)
+
+    def test_registry_forms_stay_within_the_source_depth_limit(self):
+        self.assertEqual(expr.SOURCE_MAX_DEPTH, 6)
+        self.assertGreater(expr.SOURCE_MAX_DEPTH, expr.MATH_MAX_DEPTH)
+        for slot_id, (_source, node) in expr.SOURCE_FAITHFUL_FORMS.items():
+            self.assertLessEqual(
+                expr._node_depth(node),
+                expr.SOURCE_MAX_DEPTH,
+                f"{slot_id} is deeper than the registry limit",
+            )
+
+    def test_source_form_deeper_than_the_registry_limit_fails_closed(self):
+        # A future entry must not become an unbounded expression tree just
+        # because it is called "source".  The nested zero terms keep the value
+        # identical to Dreamforge's grid while pushing the node to depth 7.
+        body = ("div", ("atom", "talent_level", "Talent Level"), ("num", 3))
+        for _ in range(3):
+            body = ("add", [("num", 0), body])
+        deep = ("min", [("num", 5), ("add", [("num", 1), ("ceil", body)])])
+        self.assertGreater(expr._node_depth(deep), expr.SOURCE_MAX_DEPTH)
+        original = expr.SOURCE_FAITHFUL_FORMS["T_DREAMFORGE:0"]
+        expr.SOURCE_FAITHFUL_FORMS["T_DREAMFORGE:0"] = (original[0], deep)
+        try:
+            resolution = self._resolve(
+                "T_DREAMFORGE:0", self.FORMS["T_DREAMFORGE:0"]["grid"]
+            )
+        finally:
+            expr.SOURCE_FAITHFUL_FORMS["T_DREAMFORGE:0"] = original
+        self.assertFalse(resolution.verified)
+        self.assertIsNone(resolution.expression)
+        self.assertEqual(resolution.reason, expr.REASON_UNVERIFIED)
+        self.assertIn("depth 7", resolution.detail)
+        self.assertIn(f"limit {expr.SOURCE_MAX_DEPTH}", resolution.detail)
+        self.assertIn(original[0], resolution.detail)
+
+    def test_source_form_with_an_attributed_call_stays_sampled(self):
+        # The source registry only applies to slots with no call of their own.
+        # Both attribution spellings must keep the slot sampled with its
+        # original reason, even under the context-only gate and a grid the
+        # Dreamforge source reproduces exactly.
+        grid = self.FORMS["T_DREAMFORGE:0"]["grid"]
+        attributions = {
+            "call": {
+                "call": {
+                    "fn": "combatTalentScale",
+                    "ordinal": 1,
+                    "kind": "primitive",
+                }
+            },
+            "transform_candidates": {
+                "transform_candidates": [
+                    {
+                        "fn": "combatTalentScale",
+                        "ordinal": 1,
+                        "transform": "identity",
+                    }
+                ]
+            },
+        }
+        for name, extra in attributions.items():
+            with self.subTest(attribution=name):
+                slot, row, contexts = self._fixture(
+                    "T_DREAMFORGE:0",
+                    grid,
+                    slot_extra=extra,
+                    reason_code="no_recorded_call",
+                )
+                resolution = expr.resolve(
+                    slot,
+                    row,
+                    contexts,
+                    allow_no_call=True,
+                    source_root=Path("/nonexistent"),
+                )
+                self.assertFalse(resolution.verified)
+                self.assertIsNone(resolution.expression)
+                self.assertEqual(resolution.reason, expr.REASON_UNVERIFIED)
+                result = wiki.verify_expression(
+                    "T_DREAMFORGE",
+                    wiki.render_slot("T_DREAMFORGE", slot),
+                    slot,
+                    row,
+                    contexts,
+                    source_root=Path("/nonexistent"),
+                )
+                self.assertEqual(result["status"], "no_annotation")
+                self.assertIsNone(result["fragment"])
+                self.assertEqual(result["reason"], "no_recorded_call")
 
 
 if __name__ == "__main__":
