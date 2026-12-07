@@ -1516,6 +1516,50 @@ class ObservationAttributionTests(unittest.TestCase):
         self.assertEqual(rendered["status"], "no_annotation")
         self.assertIsNone(rendered["fragment"])
 
+    def test_wrapped_talent_level_raw_accessor_stays_sampled(self):
+        # The displayed argument is a wrapper around the accessor, not the bare
+        # return: here ``math.min(raw, 3)``.  It reproduces raw-1/baseline by
+        # coincidence but diverges at raw-5, so an endpoint-only or approximate
+        # check must not fold it into ``{{gtl}}``.  ``getTalentLevelRaw`` is
+        # ``self.talents[id] or 0``
+        # (game/engines/default/engine/interface/ActorTalents.lua:906).
+        contexts = [
+            _context(
+                "raw-1",
+                [],
+                [1],
+                ["1"],
+                observations=[_observation("getTalentLevelRaw", 1, 1)],
+            ),
+            _context(
+                "baseline",
+                [],
+                [2],
+                ["2"],
+                observations=[_observation("getTalentLevelRaw", 1, 2)],
+            ),
+            _context(
+                "raw-5",
+                [],
+                [3],
+                ["3"],
+                observations=[_observation("getTalentLevelRaw", 1, 5)],
+            ),
+        ]
+        slot = record.classify_slots("T_X", contexts)[0]
+        self.assertEqual(slot["status"], "sampled")
+        self.assertEqual(slot["reason_code"], "conditional_value")
+        self.assertEqual(
+            slot["reason_detail"],
+            "no single recorded call plus allowed transform reproduced the value",
+        )
+        self.assertIsNone(slot["call"])
+        rendered = wiki.render_slot("T_X", slot)
+        self.assertEqual(rendered["status"], "no_annotation")
+        self.assertIsNone(rendered["template"])
+        self.assertIsNone(rendered["fragment"])
+        self.assertEqual(rendered["reason"], "conditional_value")
+
     def test_non_talent_level_accessor_keeps_its_sampled_reason(self):
         # getTalentRadius has no wiki template and must not borrow gtl.
         contexts = [
