@@ -11,5 +11,9 @@ not part of the runtime service or the character builder.
   living assumptions, engine caveats, open questions, and decision log.
 - [`phase3-plan.md`](phase3-plan.md) — phase-3 orchestration plan: DLC support,
   full-index gap triage, and publication readiness.
+- [`orchestrator.md`](orchestrator.md) — talent-scaling orchestrator playbook;
+  use it instead of the builder playbook.
+- [`phase3-tasks.md`](phase3-tasks.md) — phase-3 task board: cards, write sets,
+  dependencies, acceptance commands, and handoff format.
 
 Project instructions: [`../AGENTS.md`](../AGENTS.md).

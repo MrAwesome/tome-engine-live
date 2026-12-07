@@ -13,6 +13,10 @@ engine-validated scaling annotations for the official ToME wiki. It is not part
 of the runtime service and is not governed by the builder task board.
 
 - Read `backend/talent_scaling/AGENTS.md` before working there.
+- Talent-scaling orchestration uses
+  `.opencode/agents/talent-scaling-orchestrator.md` with
+  `backend/talent_scaling/docs/orchestrator.md` and the current phase board;
+  the builder orchestrator and builder task board do not apply.
 - Its design, render scope, assumptions, caveats, and open questions live in
   `backend/talent_scaling/docs/`.
 - Default source is the read-only `tome-1.7.6` worktree at

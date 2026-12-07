@@ -9,7 +9,10 @@ curated wiki edits are published.
 
 - Do not modify `backend/server.py`, `backend/lua/worker.lua`,
   `backend/lua/tome_descriptions.lua`, the frontend, or shared API types.
-- Do not apply the builder task-board or builder-orchestrator rules here.
+- Do not apply the builder task-board or builder-orchestrator rules here. Use
+  the talent-scaling playbook and phase board instead
+  ([`docs/orchestrator.md`](docs/orchestrator.md),
+  [`docs/phase3-tasks.md`](docs/phase3-tasks.md)).
 - Do not fork `t-engine4`. The source tree is a read-only dependency.
 - Do not commit generated artifacts or rendered wiki data. Keep them under
   `backend/talent_scaling/.artifacts/` or an explicit `--out` path.
@@ -50,6 +53,11 @@ Read these before changing the design or implementation:
   exclusion policy, coverage tracking, and `T_ATTACK` handling.
 - [`docs/assumptions-and-open-questions.md`](docs/assumptions-and-open-questions.md)
   — current assumptions, caveats, open questions, and decision log.
+- [`docs/orchestrator.md`](docs/orchestrator.md) — playbook for the
+  talent-scaling orchestrator: roster, dispatch, engine-run discipline, review,
+  merge, and phase closeout.
+- [`docs/phase3-tasks.md`](docs/phase3-tasks.md) — phase-3 task board: cards,
+  write sets, dependencies, acceptance commands, and handoff format.
 - [`docs/phase3-plan.md`](docs/phase3-plan.md) — phase-3 orchestration plan:
   DLC support, full-index gap triage, and publication readiness.
 - [`docs/wiki-templates.md`](docs/wiki-templates.md) — the fourteen wiki

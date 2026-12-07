@@ -287,15 +287,30 @@ answers are recorded in the decision log. What remains:
 
 ### Phase 2 open questions (2026-12-02)
 
-- Whether to widen the expression grammar (depth, an extra call, or
-  context-only formulas) is a grammar/annotation-policy decision awaiting
-  explicit user go-ahead after the completed recon; do not start it without an
-  answer (`/tmp/opencode/next-phase-2/sampled.md`,
-  `/tmp/opencode/next-phase-2/ledger.md`).
-- Page parity, specifically the `|PM` label and `--fold-scale`, needs explicit
-  go-ahead before work starts.
+- Grammar widening: B2 is approved as the next coverage step after B1, but the
+  specific shape must come from B1 and every new transform still cites source.
+  Do not assume the target is grammar widening.
+- Page parity, specifically the `|PM` label and `--fold-scale`, remains deferred:
+  C1 starts only after B2 and a wiki-batch go-ahead.
 
 ## Decision log
+
+### 2026-12-07
+
+Phase-3 decisions from the user (plan: `docs/phase3-plan.md`, board:
+`docs/phase3-tasks.md`):
+
+- DLC runs use a generated overlay root under `/tmp/opencode/` that symlinks the
+  pinned `engine`/`mod`/`data`/`thirdparty` entries and exposes the four DLC
+  directories under `game/addons`. Do not copy addons into, or otherwise
+  modify, the pinned `tome-1.7.6` worktree. This supersedes the 2026-12-02 copy
+  decision below.
+- Allowlist all four official DLCs (`ashes-urhrok`, `cults`, `orcs`,
+  `possessors`); `possessors` records `addon_version: null`.
+- Per-talent origin metadata is `source_kind` plus `addon_id`; do not build a
+  per-talent source file/line index in phase 3.
+- B2 coverage is the next priority after B1; C1 waits for B2 and a wiki-batch
+  go-ahead.
 
 ### 2026-12-02
 
@@ -319,7 +334,8 @@ Scope and sources:
   (`tome-ashes-urhrok`, `tome-cults`, `tome-orcs`, `tome-possessors`) into the
   1.7.6 worktree. Hardcoding that path is acceptable because development
   happens on this machine. Add a sync tool when a run needs one, and confirm
-  each addon's version before relying on it.
+  each addon's version before relying on it. **Superseded 2026-12-07:** use the
+  generated overlay root instead; do not modify the pinned worktree.
 - Wiki templates: the fourteen templates on
   <https://te4.org/wiki/Scaling> are the phrasebook. Parameter order was
   verified from each `Template:` page's `?action=raw` source on 2026-12-02 and

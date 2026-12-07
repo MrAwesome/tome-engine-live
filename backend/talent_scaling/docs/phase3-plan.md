@@ -2,7 +2,9 @@
 
 Status: planned; no implementation started
 Last updated: 2026-12-07
-Base: `talent-scaling-extraction` at `696fd31` (Stealth conditional merge)
+Base code: `talent-scaling-extraction` at `696fd31` (Stealth conditional merge).
+Start phase-3 worktrees from the commit that contains this plan; the board names
+the exact base.
 
 This is the orchestration plan for the next phase. It turns the provisional DLC
 survey into supported, reproducible DLC extraction, then decides which remaining
@@ -84,16 +86,30 @@ Remaining sampled reasons combined:
 - Base-game extraction is stable enough to freeze as the regression baseline.
 - Page parity and `Template:Ctl` remain queued, not started.
 
+### 2026-12-07 decisions (user)
+
+- DLC sources run from an overlay root under `/tmp/opencode/`, not from a copy
+  inside the pinned `tome-1.7.6` worktree. This supersedes the older
+  assumptions-log instruction to copy the addon directories into the worktree.
+- The four-DLC allowlist is final for phase 3: `ashes-urhrok`, `cults`, `orcs`,
+  and `possessors`. `possessors` records `addon_version: null`.
+- Per-talent origin metadata is `source_kind` plus `addon_id` only. Do not build
+  a per-talent source file/line index in phase 3.
+- After B1, coverage (B2) is the priority. C1 starts only after B2 and an
+  explicit wiki-batch go-ahead.
+
 ## Orchestrator rules
 
 Use one card = one worktree = one child = one merge. Do not use the builder task
 board; this is the talent-scaling subproject.
 
-- Base worktrees on `696fd31` unless the user says otherwise.
+- Base worktrees on `b550691` (this plan commit) unless the user says otherwise.
 - Engine runs are resource-heavy: one extraction per host at a time, unique
   `--out` directories, no shared runtime directories.
-- The extractor must not edit the pinned `tome-1.7.6` worktree. Use an overlay
-  root or a symlink tree under `/tmp/opencode/`.
+- The extractor must not edit the pinned `tome-1.7.6` worktree. Every DLC run
+  uses a generated overlay root under `/tmp/opencode/` that symlinks
+  `engine`/`mod`/`data` and exposes the four DLC directories under
+  `game/addons`.
 - QA and review are separate children. The orchestrator does not run the full
   acceptance suite or read full diffs.
 - Merge in dependency order, immediately after review. Remove the worktree
@@ -133,10 +149,16 @@ Do:
 - Add an explicit opt-in for official addons, e.g. `--addons` with the default
   still base-only. Do not silently load `game/addons`.
 - Discover addons under `<tome-root>/game/addons`, accepting both
-  `addons/<dir>/init.lua` and `addons/<dir>/<dir>/init.lua`.
-- Allowlist only `ashes-urhrok`, `cults`, `orcs`, and `possessors`. Ignore
-  `for_module != "tome"` and unknown short names unless a future flag explicitly
-  allows them.
+  `addons/<dir>/init.lua` and `addons/<dir>/<dir>/init.lua`. For a DLC run,
+  `<tome-root>` is the overlay root under `/tmp/opencode/`; the pinned
+  `tome-1.7.6` tree stays untouched.
+- Provide the overlay creation path in the extractor or CLI: symlink the pinned
+  `engine`, `mod`, `data`, and `thirdparty` entries into the overlay root and
+  expose the four DLC directories under `game/addons`. Tests use a fake source
+  tree instead of a real overlay.
+- Allowlist all four addons: `ashes-urhrok`, `cults`, `orcs`, and `possessors`.
+  Ignore `for_module != "tome"` and unknown short names unless a future flag
+  explicitly allows them.
 - Version gate: use the addon's module `version` (for example `{1,7,4}`) and
   require it to be compatible with the engine version. Record both module
   `version` and `addon_version` when present. `possessors` has no
@@ -152,7 +174,8 @@ Do:
   the field is additive.
 - Add per-talent origin metadata: `source_kind` (`base`/`dlc`) and `addon_id`
   (`null` for base). Use `tip.dlc` / `t._dlc` from the engine; do not infer from
-  the talent id. The probe enumerate response may carry the addon id.
+  the talent id. The probe enumerate response may carry the addon id. Do not add
+  a per-talent source file/line index in phase 3.
 - Add unit tests using a temporary fake source tree and fake addon init files:
   discovery, allowlist, version gate, sorted load order, symlinks, manifest
   fields, and base-only default. Do not require a real engine for these.
@@ -187,6 +210,8 @@ Do not change extractor code in this card.
 Do:
 
 - Run base-only and base + DLC full extraction from the committed interface.
+  DLC runs use the generated overlay root; record the exact overlay layout and
+  commands.
 - Freeze the artifacts outside git (for example
   `/tmp/opencode/next-phase-2/final-dlc-*`) and record the exact commands.
 - Compare the base subset to the pre-DLC baseline; it must be identical in
@@ -251,7 +276,8 @@ bucket that could not be classified.
 ### Card B2 — recovery spike (gated)
 
 Do not start until B1 is reviewed and the user picks a target. The orchestrator
-must not assume the target is "widen the grammar."
+must not assume the target is "widen the grammar." B2 is the chosen priority
+after B1 (2026-12-07); B1 still selects the shape.
 
 The card must:
 
@@ -300,8 +326,8 @@ This remains a wiki-side task, not a repo task:
    label them provisional.
 2. **Wave 2:** A2 after A1 merges; B1 refreshes its numbers against the frozen
    A2 artifacts; B2 only after B1 review and user target.
-3. **Wave 3:** C1 only with explicit user go-ahead; C2 when the wiki batch is
-   scheduled.
+3. **Wave 3:** C1 only after B2 merges and with an explicit wiki-batch
+   go-ahead; C2 when the wiki batch is scheduled.
 
 Do not start A2 before A1 is merged. Do not start B2 while A1 or A2 is changing
 the extractor. Do not run two full engine extractions concurrently.
@@ -317,12 +343,15 @@ Phase 3 is complete when:
 - the gap report reconciles every slot and gives an evidence-based next target;
 - page parity and `Template:Ctl` remain explicitly gated, not silently started.
 
-## Open questions for the user
+## Resolved decisions
 
-1. Is the four-DLC allowlist final for this phase, or should `possessors` be
-   treated as optional because it has no `addon_version`?
-2. After the gap report, is the priority coverage (B2) or publication readiness
-   (C1)?
-3. Should the DLC manifest record per-talent `addon_id` only, or also the
-   addon's source file/line for every talent? The former is cheap; the latter
-   needs a source index.
+All four questions below were answered by the user on 2026-12-07; see
+[`phase3-tasks.md`](phase3-tasks.md#decisions-2026-12-07) for the short form.
+
+1. DLC sources live in a generated overlay root under `/tmp/opencode/`. The
+   pinned worktree is not modified.
+2. The four-DLC allowlist is final; `possessors` is allowed with
+   `addon_version: null`.
+3. Per-talent origin metadata is `addon_id` only; no source file/line index.
+4. B2 coverage is the next priority after B1; C1 waits for B2 and a wiki-batch
+   go-ahead.
