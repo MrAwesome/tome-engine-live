@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import catalogJson from "../../../fixtures/catalog.json";
@@ -415,5 +415,96 @@ describe("TalentsTab", () => {
         adept: false,
       }),
     );
+  });
+
+  it("does not re-render the description when only the doc identity changes", async () => {
+    postTalentMock.mockResolvedValue({
+      id: Object.keys(snapshot.known.talents)[0],
+      name: "Adept",
+      description: "<p>Stable description</p>",
+    });
+
+    const view = render(
+      <TalentsTab
+        catalog={catalog}
+        snapshot={withTalentLevels({})}
+        doc={doc}
+        onOp={vi.fn()}
+      />,
+    );
+
+    expect(await screen.findByText("Stable description")).toBeInTheDocument();
+    expect(postTalentMock).toHaveBeenCalledTimes(1);
+
+    // Appending an op replaces `doc` (and therefore the talent board) before
+    // the new snapshot arrives. That must not schedule a second render.
+    view.rerender(
+      <TalentsTab
+        catalog={catalog}
+        snapshot={withTalentLevels({})}
+        doc={{ ...doc, name: "Renamed" }}
+        onOp={vi.fn()}
+      />,
+    );
+
+    expect(postTalentMock).toHaveBeenCalledTimes(1);
+    expect(screen.getByText("Stable description")).toBeInTheDocument();
+  });
+
+  it("keeps the current description visible while a recalculation loads", async () => {
+    const talentId = Object.keys(snapshot.known.talents)[0];
+    let resolveFirst!: (value: {
+      id: string;
+      name: string;
+      description: string;
+    }) => void;
+    let resolveSecond!: (value: {
+      id: string;
+      name: string;
+      description: string;
+    }) => void;
+    postTalentMock
+      .mockReturnValueOnce(
+        new Promise((resolve) => {
+          resolveFirst = resolve;
+        }),
+      )
+      .mockReturnValueOnce(
+        new Promise((resolve) => {
+          resolveSecond = resolve;
+        }),
+      );
+
+    const view = render(
+      <TalentsTab
+        catalog={catalog}
+        snapshot={withTalentLevels({})}
+        doc={doc}
+        onOp={vi.fn()}
+      />,
+    );
+
+    await act(async () => {
+      resolveFirst({ id: talentId, name: "Adept", description: "<p>Old</p>" });
+    });
+    expect(await screen.findByText("Old")).toBeInTheDocument();
+
+    view.rerender(
+      <TalentsTab
+        catalog={catalog}
+        snapshot={withTalentLevels({ [talentId]: 2 })}
+        doc={doc}
+        onOp={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByText("Old")).toBeInTheDocument();
+    expect(screen.queryByText("Loading description…")).not.toBeInTheDocument();
+
+    await act(async () => {
+      resolveSecond({ id: talentId, name: "Adept", description: "<p>New</p>" });
+    });
+    expect(await screen.findByText("New")).toBeInTheDocument();
+    expect(screen.queryByText("Old")).not.toBeInTheDocument();
   });
 });

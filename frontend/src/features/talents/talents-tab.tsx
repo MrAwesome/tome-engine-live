@@ -648,18 +648,40 @@ export function TalentsTab({
     ? board.categoryById[selectedTalent.categoryId]
     : undefined;
 
+  // Only the render inputs decide when to recalculate. The board rebuilds when
+  // `doc` changes (a point click appends an op before the new snapshot lands),
+  // so keying on the talent object identity would fire one throwaway render,
+  // then a second once the snapshot arrives: two "Loading description…" blinks
+  // for one edit.
+  const descriptionRequestKey = selectedTalent
+    ? [
+        selectedTalent.id,
+        snapshot.contextKey,
+        selectedCategory?.mastery ?? "",
+        selectedTalent.raw,
+        selectedTalent.effective ?? "",
+        adept ? "1" : "0",
+      ].join("|")
+    : null;
+
   useEffect(() => {
     if (!selectedTalent) return undefined;
 
     let cancelled = false;
     const talentId = selectedTalent.id;
-    setDescriptionState({
-      talentId,
-      description: null,
-      warnings: [],
-      error: null,
-      loading: true,
-    });
+    // A recalculation for the same talent keeps the old description on screen
+    // until the new one is fully rendered; only a first load shows the status.
+    setDescriptionState((current) =>
+      current.talentId === talentId && current.description !== null
+        ? { ...current, error: null, loading: false }
+        : {
+            talentId,
+            description: null,
+            warnings: [],
+            error: null,
+            loading: true,
+          },
+    );
 
     postTalent(talentId, {
       player: snapshot.context.player,
@@ -697,7 +719,9 @@ export function TalentsTab({
     return () => {
       cancelled = true;
     };
-  }, [selectedTalent, selectedCategory?.mastery, snapshot.context, adept]);
+    // The request key carries every value the render actually depends on.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [descriptionRequestKey]);
 
   const descriptionMatches =
     selectedTalent !== undefined &&
@@ -707,9 +731,10 @@ export function TalentsTab({
     ? descriptionState.warnings
     : [];
   const descriptionError = descriptionMatches ? descriptionState.error : null;
-  const descriptionLoading = selectedTalent
-    ? !descriptionMatches || descriptionState.loading
-    : false;
+  const descriptionLoading =
+    selectedTalent !== undefined &&
+    description === null &&
+    (!descriptionMatches || descriptionState.loading);
 
   const selectTalent = (talentId: string) => {
     setSelectedTalentId(talentId);

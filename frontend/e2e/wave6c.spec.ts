@@ -273,7 +273,7 @@ test("Late Start from this preset creates level 50 with 100 in each core stat", 
   ).toHaveValue("50");
 });
 
-test("toggling Adept from Search never shows the previous description as the new value", async ({
+test("toggling Adept from Search keeps the old description until the new one is ready", async ({
   page,
 }) => {
   await mockBuilderApi(page);
@@ -315,9 +315,10 @@ test("toggling Adept from Search never shows the previous description as the new
   await expect(toggle).toBeChecked();
   await expect.poll(() => adeptRequestStarted, { timeout: 5_000 }).toBe(true);
 
-  // The new context is pending: the old value must not be shown as its answer.
-  await expect(page.locator(".talent-detail")).not.toContainText("111.11");
-  await expect(page.getByLabel("Fireflash description")).toHaveCount(0);
+  // The new context is pending: keep showing the previous description until
+  // the replacement is fully rendered.
+  await expect(page.getByLabel("Fireflash description")).toContainText("111.11");
+  await expect(page.getByText("Loading description…")).toHaveCount(0);
 
   releaseAdept();
   await expect(page.getByLabel("Fireflash description")).toContainText("222.22");

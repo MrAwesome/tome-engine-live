@@ -63,6 +63,7 @@ const COMPACT_QUERY = "(max-width: 900px)";
 /** A rendered category belongs to exactly one category + context key. */
 interface DetailView {
   key: string;
+  categoryId: string;
   talents: DetailTalent[];
   error: string | null;
 }
@@ -444,7 +445,6 @@ export function SearchScreen() {
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<SearchHit | null>(null);
   const [detailView, setDetailView] = useState<DetailView | null>(null);
-  const [detailLoading, setDetailLoading] = useState(false);
   const detailRequestsRef = useRef(
     new Map<string, Promise<DetailTalent[]>>(),
   );
@@ -466,6 +466,18 @@ export function SearchScreen() {
     detailCategoryId,
     presetContext,
     character.docHash,
+  );
+  // Snapshot identity changes after every refetch (including the one a point or
+  // Adept edit schedules). Key the detail effect on the render inputs instead,
+  // so an unchanged snapshot cannot trigger a second render for the same edit.
+  const snapshotSignature = useMemo(
+    () =>
+      snapshot
+        ? `${snapshot.contextKey}:${JSON.stringify(snapshot.known)}:${JSON.stringify(
+            snapshot.effectiveLevels,
+          )}`
+        : "preset",
+    [snapshot],
   );
 
   useEffect(() => {
@@ -671,24 +683,30 @@ export function SearchScreen() {
     const categoryId = detailCategoryId;
 
     if (backendStatus === "unknown") {
-      setDetailLoading(true);
       return undefined;
     }
 
     if (backendStatus === "down") {
-      setDetailView({ key: detailKey, talents: [], error: OFFLINE_DETAIL });
-      setDetailLoading(false);
+      setDetailView({
+        key: detailKey,
+        categoryId,
+        talents: [],
+        error: OFFLINE_DETAIL,
+      });
       return undefined;
     }
 
     if (engineMismatch) {
-      setDetailView({ key: detailKey, talents: [], error: MISMATCH_DETAIL });
-      setDetailLoading(false);
+      setDetailView({
+        key: detailKey,
+        categoryId,
+        talents: [],
+        error: MISMATCH_DETAIL,
+      });
       return undefined;
     }
 
     let cancelled = false;
-    setDetailLoading(true);
     setDetailView((current) =>
       current && current.key === detailKey && current.error
         ? { ...current, error: null }
@@ -747,19 +765,19 @@ export function SearchScreen() {
         if (cancelled || activeDetailKeyRef.current !== detailKey) return;
         setDetailView({
           key: detailKey,
+          categoryId,
           talents: resolved,
           error: resolved.length > 0 ? null : "No description available.",
         });
-        setDetailLoading(false);
       },
       (error: unknown) => {
         if (cancelled || activeDetailKeyRef.current !== detailKey) return;
         setDetailView({
           key: detailKey,
+          categoryId,
           talents: [],
           error: "Could not load this description.",
         });
-        setDetailLoading(false);
         if (isBackendFailure(error)) reportBackendFailure();
       },
     );
@@ -773,8 +791,7 @@ export function SearchScreen() {
     presetContext,
     presetIndex,
     catalog,
-    character.doc,
-    snapshot,
+    snapshotSignature,
     adept,
     loadPresetCategory,
     backendStatus,
@@ -916,10 +933,22 @@ export function SearchScreen() {
   const contextIsStatic = staticContexts.includes(presetContext);
   const contextUnavailable = backendStatus === "down" && !contextIsStatic;
   const detailMatches = detailView !== null && detailView.key === detailKey;
-  const panelTalents = detailMatches ? detailView.talents : [];
+  const retainedDetail =
+    detailView !== null &&
+    detailCategoryId !== null &&
+    detailView.categoryId === detailCategoryId &&
+    detailView.talents.length > 0;
+  // While a recalculation is in flight, keep the previous descriptions of the
+  // same category visible; only an empty pane shows the loading status.
+  const panelTalents =
+    detailView !== null && (detailMatches || retainedDetail)
+      ? detailView.talents
+      : [];
   const panelError = detailMatches ? detailView.error : null;
   const panelLoading =
-    detailKey !== null && (detailLoading || !detailMatches);
+    detailKey !== null &&
+    !detailMatches &&
+    panelTalents.length === 0;
 
   return (
     <section className="screen search-screen" aria-label="Search">

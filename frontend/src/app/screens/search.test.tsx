@@ -430,7 +430,7 @@ describe("Search detail context keying", () => {
     ).toBeInTheDocument();
   });
 
-  it("shows the loading placeholder instead of the old description on toggle", async () => {
+  it("keeps the old description visible until the new context is rendered", async () => {
     const { late, adept } = installDeferredFetch();
     late.resolve(jsonResponse(category("late", "Normal description")));
 
@@ -444,8 +444,10 @@ describe("Search detail context keying", () => {
 
     fireEvent.click(screen.getByRole("checkbox", { name: "Adept" }));
 
-    expect(screen.queryByText("Normal description")).not.toBeInTheDocument();
-    expect(screen.getByText("Loading description…")).toBeInTheDocument();
+    // Recalculation must not blank the pane: the previous description stays
+    // until the Adept render is fully available.
+    expect(screen.getByText("Normal description")).toBeInTheDocument();
+    expect(screen.queryByText("Loading description…")).not.toBeInTheDocument();
 
     await act(async () => {
       adept.resolve(jsonResponse(category("late-adept", "Adept description")));
