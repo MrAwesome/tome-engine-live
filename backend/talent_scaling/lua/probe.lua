@@ -120,10 +120,15 @@ local function talent_visibility(t, category, blacklist)
     return true, nil
 end
 
+-- The engine stamps each talent category with its source tag while loading
+-- module data: game/modules/tome/data/talents.lua:43-53 sets
+-- t.source = <addon short name> for /data-<short name>/ files and
+-- '@vanilla@' for /data/talents/ files.  Return both the legacy kind and the
+-- engine-provided addon id so the Python side never infers origin from ids.
 local function talent_source(t, category)
     local tag = category and category.source or nil
-    if not tag or tag == '@vanilla@' then return 'base' end
-    return 'addon'
+    if not tag or tag == '@vanilla@' then return 'base', nil end
+    return 'addon', tag
 end
 
 -- Enumerate every talents_def id exactly once in sorted order.  The caller is
@@ -138,12 +143,18 @@ local function enumerate_candidates(talents_def, types_def, blacklist)
         local type_name = t.type and t.type[1] or nil
         local category = type_name and (types_def or {})[type_name] or nil
         local visible, reason = talent_visibility(t, category, blacklist)
+        local source_kind, addon_id = talent_source(t, category)
         out[#out + 1] = {
             id = id,
             name = t.name,
             hide = t.hide,
             type = type_name,
-            source = talent_source(t, category),
+            source = source_kind,
+            -- Engine provenance from the category tag (talents.lua:43-53).
+            addon_id = addon_id,
+            -- Secondary hint only: tip.engine's hookNew sets t._dlc while the
+            -- addon's data file is on the stack (backend/lua/tip/engine.lua:255).
+            dlc = t._dlc,
             visible = visible,
             reason = reason,
         }
@@ -345,13 +356,18 @@ local function handle_meta(req)
     local talents = {}
     for _, id in ipairs(req.ids or {}) do
         local t = Actor.talents_def[id]
+        local type_name = t and t.type and t.type[1] or nil
+        local category = type_name and (Actor.talents_types_def or {})[type_name] or nil
+        local source_kind, addon_id = talent_source(t, category)
         talents[#talents + 1] = {
             id = id,
             exists = t ~= nil,
             name = t and t.name or nil,
             hide = t and t.hide or nil,
-            type = t and t.type and t.type[1] or nil,
-            source = t and t.source or nil,
+            type = type_name,
+            source = t ~= nil and source_kind or nil,
+            addon_id = addon_id,
+            dlc = t and t._dlc or nil,
         }
     end
     reply({ ok = true, protocol_version = PROTOCOL_VERSION, talents = talents })
