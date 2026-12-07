@@ -1372,6 +1372,53 @@ def _candidate_rows(
     return rows
 
 
+GTL_OBSERVATIONS = ("getTalentLevel", "getTalentLevelRaw")
+
+
+def _exact_gtl_observation(
+    entries: Sequence[Mapping[str, Any]],
+) -> tuple[str, int] | None:
+    """Return the unique talent-level accessor whose return is the whole argument.
+
+    ``getTalentLevelRaw`` is ``self.talents[id] or 0`` and ``getTalentLevel``
+    multiplies that by mastery (``game/engines/default/engine/interface/
+    ActorTalents.lua:906`` and ``:913``).  A slot whose ``tformat`` argument is
+    exactly one of those calls can therefore be folded into ``{{gtl}}``; the raw
+    flag selects the accessor and excludes mastery (``docs/wiki-templates.md``
+    lines 73-75).
+
+    Require numeric identity in every recorded context, not just the effective
+    endpoints.  A wrapped or arithmetic value (``math.floor``, ``* 2``, a helper)
+    fails this check and keeps the slot sampled.  A missing observation, two
+    accessor ordinals, or any non-``getTalentLevel``/``getTalentLevelRaw``
+    candidate also fails closed.
+    """
+    keys: set[tuple[str, int]] = set()
+    for entry in entries:
+        arg_value = entry["arg_value"]
+        if not _is_number(arg_value):
+            return None
+        matches: set[tuple[str, int]] = set()
+        for observation in entry.get("observations") or []:
+            fn = str(observation.get("fn"))
+            if fn not in GTL_OBSERVATIONS:
+                continue
+            result = _call_result(observation)
+            if not _is_number(result):
+                continue
+            # Identity only.  ``close`` would tolerate a rounded value and let a
+            # wrapper through; the exact engine value is the evidence.
+            if float(result) != float(arg_value):
+                continue
+            matches.add((fn, int(observation.get("ordinal", 0))))
+        if len(matches) != 1:
+            return None
+        keys.add(next(iter(matches)))
+    if len(keys) != 1:
+        return None
+    return next(iter(keys))
+
+
 def _observation_candidates(entry: Mapping[str, Any]) -> set[tuple[str, int, str]]:
     arg_value = entry["arg_value"]
     candidates: set[tuple[str, int, str]] = set()
@@ -1736,6 +1783,17 @@ def _numeric_slot(
             "reason_detail": detail,
             "call": call,
         }
+
+    # An exact integer-valued talent-level accessor produces cosmetic
+    # identity/floor/ceil/round ties, so ``len(observation_common)`` is not one.
+    # Collapse that tie only for the two accessors that have a wiki template, and
+    # only when the accessor key is the sole explanation in every context.
+    exact_gtl = _exact_gtl_observation(entries)
+    if exact_gtl is not None:
+        observation_keys = {(fn, ordinal) for fn, ordinal, _transform in observation_common}
+        if observation_keys == {exact_gtl}:
+            fn, ordinal = exact_gtl
+            return correlated({"fn": fn, "ordinal": ordinal, "kind": "observation"}, "identity")
 
     if len(observation_common) == 1:
         fn, ordinal, transform = next(iter(observation_common))

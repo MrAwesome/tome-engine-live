@@ -359,6 +359,11 @@ Phase-3 decisions from the user (plan: `docs/phase3-plan.md`, board:
   per-talent source file/line index in phase 3.
 - B2 coverage is the next priority after B1; C1 waits for B2 and a wiki-batch
   go-ahead.
+- For raw ``getTalentLevelRaw`` observation slots (``ActorTalents.lua:906``),
+  the ``gtl`` template takes talent-level endpoints 1 and 5, not the
+  post-transform ``raw-1``/``raw-5`` arg values. ``raw-0`` is excluded because
+  0 means untrained and is outside the documented 1-5 range; the slot transform
+  must reproduce the recorded raw values from 1 and 5 or the slot fails closed.
 
 ### 2026-12-02
 
