@@ -23,14 +23,8 @@
   border-bottom: 1px solid var(--color-border);
 }
 
-.talent-category__name {
+.talent-category__count {
   color: var(--color-accent-strong);
-  font-size: var(--text-lg);
-  font-weight: 600;
-  text-transform: capitalize;
-}
-
-.talent-category__header .talent-detail__category {
   font-size: var(--text-lg);
   font-weight: 600;
   text-transform: capitalize;

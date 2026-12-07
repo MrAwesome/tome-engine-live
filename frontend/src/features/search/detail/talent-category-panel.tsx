@@ -17,13 +17,14 @@ import "./detail.css";
 export interface TalentCategoryPanelProps {
   categoryId: string;
   categoryName: string;
+  /** Category type, e.g. "Demented"; shown before the name. */
+  categoryType?: string;
   /** Talents already loaded for the category; order does not matter. */
   talents: readonly DetailTalent[];
   /** Currently clicked or deep-linked talent. */
   activeTalentId?: string | null;
   loading?: boolean;
   error?: string | null;
-  onNavigateCategory?: (categoryId: string) => void;
   onCopyLink?: (talentId: string) => void;
 }
 
@@ -37,17 +38,19 @@ export function sortCategoryTalents(
 }
 
 export function TalentCategoryPanel({
-  categoryId,
   categoryName,
+  categoryType,
   talents,
   activeTalentId = null,
   loading = false,
   error = null,
-  onNavigateCategory,
   onCopyLink,
 }: TalentCategoryPanelProps) {
   const activeRef = useRef<HTMLElement | null>(null);
   const sorted = sortCategoryTalents(talents);
+  const heading = categoryType
+    ? `${categoryType} / ${categoryName}`
+    : categoryName;
 
   useEffect(() => {
     activeRef.current?.scrollIntoView?.({ block: "nearest" });
@@ -56,17 +59,7 @@ export function TalentCategoryPanel({
   return (
     <aside className="talent-detail talent-category" aria-label="Talent category">
       <header className="talent-category__header">
-        {onNavigateCategory ? (
-          <button
-            type="button"
-            className="talent-detail__category"
-            onClick={() => onNavigateCategory(categoryId)}
-          >
-            {categoryName}
-          </button>
-        ) : (
-          <span className="talent-category__name">{categoryName}</span>
-        )}
+        <p className="talent-category__count">{heading}</p>
       </header>
 
       {loading ? (

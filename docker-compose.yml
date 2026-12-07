@@ -1,0 +1,57 @@
+services:
+  backend:
+    build:
+      context: ./backend
+    image: tome-live-backend:local
+    container_name: tome-live-backend
+    restart: unless-stopped
+    init: true
+    environment:
+      HOST: 0.0.0.0
+      PORT: "8000"
+      TOME_ROOT: /opt/t-engine4
+      TOME_VERSION: ${TOME_VERSION:-1.7.6}
+      TOME_WORKERS: ${TOME_WORKERS:-1}
+      STARTUP_TIMEOUT: "180"
+      DOLL_IMAGES_DIR: /app/backend/.runtime/images
+    volumes:
+      - ./t-engine4:/opt/t-engine4:ro
+      - ./backend/.runtime/images:/app/backend/.runtime/images:ro
+    ports:
+      - target: 8000
+        published: ${BACKEND_PORT:-6970}
+        host_ip: ${BIND_ADDR:-10.9.0.1}
+        protocol: tcp
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      args:
+        VITE_BASE_PATH: ${VITE_BASE_PATH:-/}
+        VITE_API_BASE: ${VITE_API_BASE:-http://10.9.0.1:6970}
+        VITE_IMAGE_BASE: ${VITE_IMAGE_BASE:-http://10.9.0.1:6970}
+    image: tome-live-frontend:local
+    container_name: tome-live-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - target: 80
+        published: ${FRONTEND_PORT:-6969}
+        host_ip: ${BIND_ADDR:-10.9.0.1}
+        protocol: tcp
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

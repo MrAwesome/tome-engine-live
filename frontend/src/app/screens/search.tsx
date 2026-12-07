@@ -32,6 +32,7 @@ import {
   TALENT_ROW_HEIGHT,
   buildBrowseRows,
   buildBrowseTree,
+  typeLabel,
   type BrowseBodyMap,
 } from "../../features/search/browse";
 import { TalentCategoryPanel, type DetailTalent } from "../../features/search/detail";
@@ -122,6 +123,17 @@ function browseCategoryName(
     index?.categories.find((category) => category.id === categoryId)?.name ||
     categoryName(catalog, categoryId)
   );
+}
+
+/** Category group label ("Demented"), matching Browse's type grouping. */
+function browseCategoryType(
+  catalog: Catalog | null,
+  index: ReturnType<typeof useBuilderState>["presetIndex"],
+  categoryId: string,
+): string {
+  const entry = index?.categories.find((category) => category.id === categoryId);
+  const meta = catalog?.categories.find((category) => category.id === categoryId);
+  return typeLabel(entry?.type || meta?.type || "");
 }
 
 function hitFromCatalog(catalog: Catalog, talentId: string): SearchHit | null {
@@ -1046,11 +1058,15 @@ export function SearchScreen() {
                     visibleIndex ?? presetIndex,
                     selected.categoryId,
                   )}
+                  categoryType={browseCategoryType(
+                    catalog,
+                    visibleIndex ?? presetIndex,
+                    selected.categoryId,
+                  )}
                   talents={panelTalents}
                   activeTalentId={selected.id}
                   loading={panelLoading}
                   error={panelError}
-                  onNavigateCategory={openCategory}
                   onCopyLink={(talentId) => {
                     pushEntry(talentHref(talentId, query));
                   }}

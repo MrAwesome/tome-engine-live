@@ -22,54 +22,64 @@ renders talent descriptions on demand.
 - [`docs/interesting-statistics.md`](docs/interesting-statistics.md) —
   generated ToME content/mastery statistics.
 
-## Codespace setup
+## VPS deployment
 
-From this checkout on the host:
+The live site runs on `vpn2.gleesus.net` under `/srv/tome-live`. Constants live
+in the gitignored `.env` (copy `.env.example` if setting up a new checkout):
+
+| Setting | Default | Purpose |
+| --- | --- | --- |
+| `VPS_HOST` / `VPS_SSH_USER` | `vpn2.gleesus.net` / `glenn` | SSH target |
+| `VPS_DIR` | `/srv/tome-live` | Remote checkout, compose project, and ToME tree |
+| `BIND_ADDR` | `10.9.0.1` | WireGuard address Docker publishes on |
+| `ALLOW_CIDR` | `10.9.0.0/24` | UFW source range allowed to reach the ports |
+| `FRONTEND_PORT` | `6969` | Static frontend (nginx container) |
+| `BACKEND_PORT` | `6970` | API and doll images (Python container) |
+| `TOME_TARBALL` | `~/te4-plus-dlc.tar.zstd` | Source uploaded by the one-time setup |
+
+Provision the VPS once:
 
 ```sh
-scripts/init-codespace.sh
+scripts/setup-vps.sh
 ```
 
-The script finds or creates a Codespace for this repository, uploads
-`~/te4-plus-dlc.tar.zstd`, and extracts it into `~/t-engine4` in the Codespace.
-The default machine is `standardLinux32gb` (4 cores, 16 GB); override the
-defaults with `CODESPACE`, `MACHINE`, `TARBALL`, or `REPO`.
+The script copies the checkout, uploads and extracts the ToME tarball into
+`/srv/tome-live/t-engine4` if it is missing, generates the backend doll images,
+installs Docker Compose v2 when absent, adds UFW rules for the two ports, builds
+both images, and waits for `/health` and `/healthz`. Use `--skip-tome`,
+`--skip-images`, `--skip-firewall`, `--no-start`, or `--dry-run` as needed.
+The uploaded tarball is removed after extraction unless `KEEP_TARBALL=1`.
 
-Then inside the Codespace:
+Mirror the working tree (including uncommitted and untracked source), rebuild
+both images, and restart the stack:
 
 ```sh
-cd /workspaces/tome-engine-live
-# Character avatars 404 without the backend-served doll layers.
-python3 scripts/sync-images.py --player-only --dest backend/.runtime/images
+scripts/sync-vps.sh
+```
+
+`sync-vps.sh` preserves the remote ToME tree, doll images, and `.env`; it uses
+`rsync --delete` for the source checkout. Use `--no-build`, `--no-restart`, or
+`--dry-run` to change what it does. The site is then:
+
+- frontend: <http://10.9.0.1:6969/>
+- backend: <http://10.9.0.1:6970/health>
+
+Both ports are published only on `BIND_ADDR`; clients outside the WireGuard
+subnet cannot reach them. Character avatars use the backend origin, and the API
+allows cross-origin requests from the frontend origin.
+
+Local development still uses the direct runner:
+
+```sh
 cd backend
 ./start.sh
 ```
 
 `start.sh` installs LuaJIT and LPeg if needed, then runs the API on
-`0.0.0.0:8000`. Codespaces does not put a port in its tunnel until something
-forwards it, and `gh codespace ports visibility` only changes an existing
-forwarded port. If `gh codespace ports -c <codespace-name>` is empty, forward
-the port first and leave the command running (or open the Codespace in the
-browser or VS Code, which forwards it automatically):
-
-```sh
-gh codespace ports forward 8000:8000 -c <codespace-name>
-gh codespace ports visibility 8000:public -c <codespace-name>
-```
-
-The site is then at `https://<codespace-name>-8000.app.github.dev/`.
-
-To mirror the local working tree (including uncommitted and untracked source)
-into an existing Codespace, then rebuild the frontend and restart the backend:
-
-```sh
-scripts/sync-codespace.sh
-```
-
-The script uses `rsync --delete` for tracked and untracked source files but
-leaves generated paths alone (`frontend/node_modules`, `frontend/dist`,
-`backend/.runtime`, test output, and the legacy `frontend/public/images/gfx-*`
-dump). Use `--no-build`, `--no-restart`, or `--dry-run` to change what it does.
+`0.0.0.0:8000`. Build the frontend with `cd frontend && npm run build` to have
+`server.py` serve it at `/`. The legacy Codespace scripts remain at
+`scripts/init-codespace.sh` and `scripts/sync-codespace.sh` but are no longer
+the deployment path.
 
 ## Builder frontend
 
@@ -102,8 +112,9 @@ files / 167.8 MiB and is not part of the frontend build. Refresh tracked icons
 with `npm run sync:talent-icons` and both sets with `npm run sync:images`;
 `--check` stays strict when the engine is absent. There is deliberately no
 `predev` hook: the doll sync hashes about 20k files and would slow every dev
-start. See [`docs/deployment.md`](docs/deployment.md) for Pages/backend
-topologies and the `VITE_API_BASE`/`VITE_IMAGE_BASE`/base-path settings.
+start. See [`docs/deployment.md`](docs/deployment.md) for the VPS Compose
+topology, the optional Pages build, and the
+`VITE_API_BASE`/`VITE_IMAGE_BASE`/base-path settings.
 
 `server.py` serves `frontend/dist` when present. Build the builder once before
 relying on `http://localhost:8000/`.

@@ -12,6 +12,72 @@ The frontend prefers its static catalog/preset data in every environment, so
 Search/Browse stays usable when the backend is unreachable. This is not an
 offline/PWA promise: the static frontend must still be served.
 
+## Current deployment: VPS + Docker Compose
+
+The live deployment is `vpn2.gleesus.net:/srv/tome-live`, with both services
+published only on the WireGuard address `10.9.0.1`:
+
+| Service | URL | Container |
+| --- | --- | --- |
+| Frontend | <http://10.9.0.1:6969/> | nginx serving `frontend/dist` |
+| Backend | <http://10.9.0.1:6970/> | `python3 server.py` + LuaJIT worker |
+
+`docker-compose.yml` builds `backend/Dockerfile` and `frontend/Dockerfile`.
+The backend container mounts:
+
+- `./t-engine4:/opt/t-engine4:ro` — extracted ToME 1.7.6 + DLC sources
+- `./backend/.runtime/images:/app/backend/.runtime/images:ro` — doll layers
+
+It writes the generated `.runtime` symlink tree inside the container, so the
+source tree stays read-only. The frontend image is a multi-stage Node build;
+`VITE_API_BASE` and `VITE_IMAGE_BASE` point at `http://10.9.0.1:6970`, and
+`VITE_BASE_PATH=/`.
+
+Constants are in the gitignored `.env` at the repository root; `.env.example`
+documents every key. Do not commit `.env`.
+
+### Provision and sync
+
+```sh
+# One-time: Docker Compose v2, ToME tree, doll images, UFW, images, start
+scripts/setup-vps.sh
+
+# Everyday: mirror the working tree, rebuild images, restart, health-check
+scripts/sync-vps.sh
+```
+
+`setup-vps.sh` uploads `TOME_TARBALL` (default `~/te4-plus-dlc.tar.zstd`) only
+when the remote tree is missing or `--force-tome` is passed, extracts it, then
+removes the uploaded tarball unless `KEEP_TARBALL=1`. It generates the doll set
+on the VPS with `scripts/sync-images.py --player-only`, installs
+`docker-compose-v2`/`zstd`/`curl` if absent, and adds UFW rules for
+`ALLOW_CIDR` (`10.9.0.0/24`). Binding to `BIND_ADDR` is the primary access
+control; the UFW rules are defense in depth.
+
+`sync-vps.sh` rsyncs source with `--delete`, but excludes the ToME tree,
+doll images, `.env`, build outputs, and caches. It then runs
+`docker compose up -d --build --remove-orphans` and waits for
+`/health` (backend, up to 240 s) and `/healthz` (frontend). Use `--no-build`,
+`--no-restart`, or `--dry-run` when appropriate.
+
+Useful remote commands:
+
+```sh
+ssh glenn@vpn2.gleesus.net 'cd /srv/tome-live && docker compose -p tome-live ps'
+ssh glenn@vpn2.gleesus.net 'docker logs --tail=100 tome-live-backend'
+ssh glenn@vpn2.gleesus.net 'docker logs --tail=100 tome-live-frontend'
+```
+
+The backend image runs as UID 10001 with `no-new-privileges` and relies on
+Compose `init: true` for reaping. `TOME_WORKERS` defaults to `1`; each worker is
+a full engine VM, so raise it only with memory headroom. The container
+healthcheck reports the worker pool state.
+
+The VPS serves plain HTTP on the private interface. Clients must be connected
+to WireGuard; no public TLS terminator is required for this topology. If the
+hostname is used instead of the IP, keep `VITE_API_BASE`/`VITE_IMAGE_BASE` in
+sync with the name clients type, and rebuild the frontend image.
+
 ## Same-origin (local and all-in-one)
 
 ```sh
@@ -38,7 +104,10 @@ python3 scripts/sync-images.py --player-only --dest "$DOLL_IMAGES_DIR"
 The full set is about 20,505 files / 167.8 MiB. It is not part of the frontend
 build and is not committed.
 
-## GitHub Pages frontend + hosted backend
+## Optional: GitHub Pages frontend + hosted backend
+
+This topology is not the current deployment. It remains available if a public,
+static frontend is wanted later.
 
 `.github/workflows/pages.yml` builds `frontend/dist` with `npm ci && npm run
 build` and deploys it with `actions/deploy-pages`. It needs no ToME tree.
@@ -86,11 +155,17 @@ Initial coverage is `late,late-adept`. Add contexts with `--contexts` only after
 the size budget is re-measured; Early/Mid currently fall back to the backend
 while it is healthy.
 
-## Container option
+## Container details
 
-There is no Dockerfile yet because the current deployment target is a static
-Pages frontend plus a directly hosted Python service. If the backend is
-containerized later, the image build must run
-`sync-images.py --player-only --dest <DOLL_IMAGES_DIR>` against a ToME source
-tree and set `DOLL_IMAGES_DIR`; do not copy `frontend/public/images/gfx-*` into
-the frontend build.
+The backend image is `python:3.12-slim-bookworm` plus `luajit` and `lua-lpeg`.
+The Python service is stdlib-only. The image does not bundle ToME sources or
+doll layers; Compose bind-mounts both. This keeps the image small and makes the
+source tree replaceable without rebuilding.
+
+The frontend image is `node:22-bookworm-slim` for `npm ci && tsc && vite build`,
+then `nginx:1.27-alpine` for serving. The build intentionally skips the
+`prebuild` Python guard because the Docker context excludes
+`frontend/public/images/gfx-*`; the host build still runs it.
+
+Do not copy `frontend/public/images/gfx-*` into the frontend build. Doll layers
+are backend-served from `DOLL_IMAGES_DIR`.

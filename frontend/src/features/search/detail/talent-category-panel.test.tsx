@@ -47,6 +47,7 @@ describe("TalentCategoryPanel", () => {
       <TalentCategoryPanel
         categoryId="spell/fire"
         categoryName="Fire"
+        categoryType="Spell"
         activeTalentId="T_TIER3"
         talents={[
           talent("T_TIER3", 3),
@@ -56,7 +57,7 @@ describe("TalentCategoryPanel", () => {
       />,
     );
 
-    expect(screen.getByText("Fire")).toBeInTheDocument();
+    expect(screen.getByText("Spell / Fire")).toBeInTheDocument();
     const sections = screen.getAllByRole("region", { name: /description$/ });
     expect(sections.map((section) => section.getAttribute("aria-label"))).toEqual([
       "T_TIER1 description",

@@ -319,23 +319,14 @@ describe("SearchScreen deep links", () => {
     );
   });
 
-  it("updates the category hash when a category is selected", async () => {
+  it("labels the detail pane with the category type and name", async () => {
     window.history.replaceState(null, "", "#/talent/T_FLAME");
     render(createElement(SearchScreen));
 
     await screen.findByRole("heading", { name: "Flame" });
-    fireEvent.click(
-      within(screen.getByTestId("search-detail")).getByRole("button", {
-        name: "fire",
-      }),
-    );
-
-    await waitFor(() => {
-      expect(window.location.hash).toBe("#/search/category/spell/fire");
-    });
-    expect(
-      await screen.findByTestId("browse-category-spell/fire"),
-    ).toHaveAttribute("aria-expanded", "true");
+    const detail = screen.getByTestId("search-detail");
+    expect(within(detail).getByText("Spell / fire")).toBeInTheDocument();
+    expect(within(detail).queryByRole("button", { name: "Fire" })).toBeNull();
   });
 
   it("shows a not-found state for an unknown talent and clears the old view", async () => {
