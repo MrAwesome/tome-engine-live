@@ -27,6 +27,14 @@
   line-height: 1;
 }
 
+.character-identity__icon--avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 0;
+}
+
 .character-identity__text {
   display: flex;
   flex-direction: column;

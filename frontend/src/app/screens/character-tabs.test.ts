@@ -224,7 +224,7 @@ describe("CharacterScreen tabs", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("shows a loaded document with its class icon and identity line", () => {
+  it("shows a loaded document with its doll avatar and identity line", () => {
     const doc = {
       ...makeDoc("hero", "Aeryn"),
       level: 13,
@@ -255,8 +255,10 @@ describe("CharacterScreen tabs", () => {
     expect(screen.getByText("Level 13 · Human Cornac Rogue")).toBeInTheDocument();
 
     const icon = screen.getByRole("img", { name: "Rogue" });
-    expect(icon.tagName).toBe("IMG");
-    expect(icon.getAttribute("src")).toMatch(/\/rogue_128_bg\.png$/);
+    expect(icon).toHaveClass("character-avatar");
+    expect(
+      icon.querySelector(".character-avatar__layer")?.getAttribute("src"),
+    ).toMatch(/\/player\/human_male\/base_shadow_01\.png$/);
     expect(
       screen.queryByRole("button", { name: "Start from this preset" }),
     ).not.toBeInTheDocument();

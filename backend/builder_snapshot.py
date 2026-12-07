@@ -416,6 +416,10 @@ def validate_character_doc(value: Any) -> dict[str, Any]:
     for talent_id, raw in base["talents"].items():
         if raw < 0:
             _fail(f"character.base.talents.{talent_id}", "must be >= 0")
+    if "healing_factor" in base_in:
+        base["healing_factor"] = _require_number(
+            base_in["healing_factor"], "character.base.healing_factor"
+        )
     permanent_in = _require_list(
         base_in.get("permanent_items", []), "character.base.permanent_items"
     )

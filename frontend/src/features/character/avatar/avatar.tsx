@@ -418,6 +418,11 @@ export interface CharacterAvatarProps {
   subrace?: string | null;
   characterClass?: string | null;
   sex?: AvatarSex;
+  /**
+   * Ordered local doll layers from a vault import (`doc.vault.icon_layers`).
+   * When present these exact layers win over the race/class projection.
+   */
+  layers?: readonly string[];
   /** Override the compact projection with a full `birth_dolls.json` slice. */
   data?: AvatarDollData;
   /** Pixel size; defaults to the CSS token size. */
@@ -480,6 +485,28 @@ function imageCandidates(
     candidates.push(`${PACK_ROOTS[pack]}/player/${dir}/${file}`);
   }
   return candidates;
+}
+
+/**
+ * Turn stored vault layer paths into ordered avatar layers.
+ *
+ * Paths are already translated by the vault parser to the local
+ * `/images/gfx-*` layout. Only local, traversal-free paths are accepted.
+ */
+export function buildImportedAvatarLayers(
+  layers: readonly string[] | null | undefined,
+): AvatarLayer[] {
+  if (!layers) return [];
+  return layers.flatMap((path, index) => {
+    if (
+      typeof path !== "string" ||
+      !path.startsWith("/images/") ||
+      path.includes("..")
+    ) {
+      return [];
+    }
+    return [{ role: `vault:${index}:${path}`, candidates: [path] as const }];
+  });
 }
 
 /**
@@ -546,7 +573,20 @@ export function classIconCandidates(
   ];
 }
 
-function LayerImage({ candidates }: { candidates: readonly string[] }) {
+/**
+ * Share of doll layers that may fail before the avatar falls back to the class
+ * icon. Doll layers are backend-served, so an unreachable backend exhausts every
+ * layer; a single missing sprite stays a harmless hole in the doll.
+ */
+const LAYER_FAILURE_LIMIT = 0.2;
+
+function LayerImage({
+  candidates,
+  onExhausted,
+}: {
+  candidates: readonly string[];
+  onExhausted: () => void;
+}) {
   const [index, setIndex] = useState(0);
   if (index >= candidates.length) return null;
   return (
@@ -556,7 +596,11 @@ function LayerImage({ candidates }: { candidates: readonly string[] }) {
       alt=""
       aria-hidden="true"
       draggable={false}
-      onError={() => setIndex((current) => current + 1)}
+      onError={() => {
+        const next = index + 1;
+        setIndex(next);
+        if (next >= candidates.length) onExhausted();
+      }}
     />
   );
 }
@@ -576,17 +620,60 @@ function FallbackIcon({ candidates }: { candidates: readonly string[] }) {
   );
 }
 
+function AvatarLayers({
+  layers,
+  characterClass,
+  data,
+}: {
+  layers: readonly AvatarLayer[];
+  characterClass: string | null | undefined;
+  data: AvatarDollData;
+}) {
+  const [failed, setFailed] = useState<readonly string[]>([]);
+  const failureLimit = Math.floor(layers.length * LAYER_FAILURE_LIMIT);
+
+  if (failed.length > failureLimit) {
+    return <FallbackIcon candidates={classIconCandidates(characterClass, data)} />;
+  }
+
+  return (
+    <>
+      {layers.map((layer) => (
+        <LayerImage
+          key={layer.role}
+          candidates={layer.candidates}
+          onExhausted={() =>
+            setFailed((current) =>
+              current.includes(layer.role) ? current : [...current, layer.role],
+            )
+          }
+        />
+      ))}
+    </>
+  );
+}
+
 export function CharacterAvatar({
   race,
   subrace,
   characterClass,
   sex = "Male",
+  layers,
   data,
   size,
   label,
 }: CharacterAvatarProps) {
   const resolvedData = data ?? DEFAULT_AVATAR_DOLLS;
-  const layers = buildAvatarLayers({ race, subrace, characterClass, sex, data: resolvedData });
+  const importedLayers = buildImportedAvatarLayers(layers);
+  const generatedLayers = buildAvatarLayers({
+    race,
+    subrace,
+    characterClass,
+    sex,
+    data: resolvedData,
+  });
+  const avatarLayers =
+    importedLayers.length > 0 ? importedLayers : generatedLayers;
   const derivedLabel = [subrace || race, characterClass]
     .filter(Boolean)
     .join(" ")
@@ -598,17 +685,18 @@ export function CharacterAvatar({
       : undefined;
   // Remount the stateful layers when the identity changes so an exhausted
   // 404 fallback chain cannot hide a layer for the next race/class.
-  const identityKey = [race, subrace, characterClass, sex].join("|");
+  const identityKey = [race, subrace, characterClass, sex, layers?.join("|")]
+    .join("|");
 
   return (
     <span className="character-avatar" role="img" aria-label={description} style={style}>
-      {layers.length > 0 ? (
-        layers.map((layer) => (
-          <LayerImage
-            key={`${identityKey}:${layer.role}`}
-            candidates={layer.candidates}
-          />
-        ))
+      {avatarLayers.length > 0 ? (
+        <AvatarLayers
+          key={identityKey}
+          layers={avatarLayers}
+          characterClass={characterClass}
+          data={resolvedData}
+        />
       ) : (
         <FallbackIcon
           key={identityKey}

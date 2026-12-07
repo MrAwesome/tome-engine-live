@@ -3,6 +3,7 @@
     "Test Addon 1.2.3"
   ],
   "base": {
+    "healing_factor": 1.0191526171258,
     "inc_stats": {},
     "permanent_items": [],
     "stats": {

@@ -313,6 +313,7 @@ def check_character_doc(check: Checker, value, path: str = "$") -> None:
         check.number_map(base.get("stats"), f"{path}.base.stats")
         check.number_map(base.get("inc_stats"), f"{path}.base.inc_stats")
         check.number_map(base.get("talents"), f"{path}.base.talents")
+        check.number(base, "healing_factor", f"{path}.base", optional=True)
         _check_talents_types(check, base.get("talents_types"), f"{path}.base.talents_types")
         check.string_array(base, "permanent_items", f"{path}.base")
 

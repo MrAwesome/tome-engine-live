@@ -91,6 +91,7 @@ interface CharacterDoc {
     talents: Record<string, number>;  // raw levels
     talents_types: Record<string, { known: boolean; mastery: number }>;
     permanent_items: string[];        // e.g. ORB_UNDEATH
+    healing_factor?: number;          // raw imported healing multiplier
   };
   ops: CharacterOp[];
   overrides: {
@@ -121,6 +122,8 @@ interface CharacterDoc {
     game_version: string;
     addons: string[];
     imported_at: string;
+    /** Ordered back-to-front local doll layers from the vault charsheet. */
+    icon_layers?: string[];
   };
   /** W6B.5b: imported vault display values plus the import-time snapshot. */
   vaultDerived?: {
@@ -151,6 +154,12 @@ Rules:
   import. Display uses `anchor + (current snapshot - baseline)`; the field is
   persisted local metadata, not sent as an op, and clearing an anchor field
   reveals the computed value.
+- `base.healing_factor` is the vault's raw healing multiplier, applied to the
+  replay actor so talent descriptions and regeneration math see it. It is not
+  a derived display value.
+- `vault.icon_layers` stores the vault charsheet doll images already translated
+  to local `/images/gfx-*` paths; the character avatar uses them verbatim when
+  present and falls back to the race/class projection otherwise.
 - Names may duplicate; `id` is the key.
 
 ## Character identity view
@@ -161,13 +170,22 @@ This is a derived display shape, not a new stored field. It does not change
 ```ts
 type CharacterSource = "created" | "imported" | "saved" | "preset";
 
+interface CharacterIdentityAvatar {
+  race: string;
+  subrace: string;
+  characterClass: string;     // subclass, falling back to class
+  sex: "Male" | "Female";
+  layers?: readonly string[]; // vault layers
+}
+
 interface CharacterIdentityView {
   source: CharacterSource;
   id: string | null;          // null only for an un-started preset
   name: string;               // fallback applied
   level: number;
   identityLine: string;       // "Level 50 · Cornac Adventurer"
-  icon: { src: string; alt: string };
+  icon: { src: string; alt: string };  // class-icon fallback tile
+  avatar?: CharacterIdentityAvatar;    // doll rendered instead of `icon`
 }
 ```
 
@@ -189,10 +207,14 @@ interface CharacterIdentityView {
   `Halfling Bulwark`). The formatter is the safety boundary for every source;
   parsers may still alias `subrace = race` or `subclass = class`.
   Use the middle dot and single spaces as shown.
-- Icon: the existing class icon for the identity class for every character
-  document; a tier monogram tile for `source = "preset"` (see above). Vault
-  doll/avatar art stays out of the identity slot. `alt` names the class or
-  preset, not the file.
+- Icon: render the shared `CharacterAvatar` from the same doll inputs as the
+  header chip for character documents and saved rows that carry a projected
+  identity; the `icon` class tile is the fallback, not the primary avatar. Fall
+  back to `icon` when there is no avatar input, or when more than 20% of the
+  ordered doll layers exhaust every candidate (which includes an unreachable
+  backend). A smaller number of missing layers stays a hole in the doll. A tier
+  monogram tile is still used for `source = "preset"` (see above). `alt` names
+  the class or preset, not the file.
 - Create, import, saved, and preset-started headers all render this view; only
   the source-specific actions differ.
 
@@ -541,8 +563,10 @@ Stable rules for the Wave 6B interaction work, revised by Wave 6C. Copy follows
   character, and are omitted for created/preset documents or URLs that fail the
   canonical `isVaultUrl` check.
 - The saved-row `CharacterSummary` carries an optional `vaultUrl?: string`
-  derived from `record.doc.vault?.url`. This is a display projection, not a
-  schema migration or database version bump.
+  derived from `record.doc.vault?.url`, plus optional `identity` and
+  `iconLayers` projections from `record.doc.identity` and
+  `record.doc.vault?.icon_layers` for the shared avatar. These are display
+  projections, not a schema migration or database version bump.
 
 ### Import row actions
 

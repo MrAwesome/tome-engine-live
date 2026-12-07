@@ -331,6 +331,7 @@ export function CharacterChip() {
             subrace={doc.identity.subrace}
             characterClass={doc.identity.subclass || doc.identity.class}
             sex={doc.identity.sex}
+            layers={doc.vault?.icon_layers}
             size={24}
             label={currentLabel}
           />

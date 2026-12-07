@@ -3,6 +3,7 @@
     "Test Addon 1.2.3"
   ],
   "base": {
+    "healing_factor": 1.0191526171258,
     "inc_stats": {},
     "permanent_items": [],
     "stats": {
@@ -75,6 +76,22 @@
     "spell_save": 23,
     "spellpower": 22
   },
+  "icon_layers": [
+    "/images/gfx-tome/shockbolt/player/elf_female/base_shadow_01.png",
+    "/images/gfx-tome/shockbolt/player/elf_female/cloak_behind_07.png",
+    "/images/gfx-ashes/shockbolt/player/elf_female/demonic_01.png",
+    "/images/gfx-tome/shockbolt/player/elf_female/feet_06.png",
+    "/images/gfx-tome/shockbolt/player/elf_female/lower_body_16.png",
+    "/images/gfx-tome/shockbolt/player/elf_female/upper_body_25.png",
+    "/images/gfx-tome/shockbolt/player/elf_female/cloak_shoulder_07.png",
+    "/images/gfx-tome/shockbolt/player/elf_female/hair_shalore_03.png",
+    "/images/gfx-tome/shockbolt/player/elf_female/head_03.png",
+    "/images/gfx-ashes/shockbolt/player/elf_female/horns_01.png",
+    "/images/gfx-tome/shockbolt/player/elf_female/hands_02.png",
+    "/images/gfx-tome/shockbolt/player/elf_female/shotbag_02.png",
+    "/images/gfx-tome/shockbolt/player/elf_female/right_hand_02_02.png",
+    "/images/gfx-tome/shockbolt/player/elf_female/left_hand_10_01.png"
+  ],
   "player": {
     "combat_apr": 10,
     "combat_dam": 9,

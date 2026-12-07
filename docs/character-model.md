@@ -405,6 +405,10 @@ one cited line here rather than leaving it in a chat or a commit message.
 - Live actor layer order (shadow, base, lower body, upper body, then hands/quiver
   /weapon fronts) comes from `Actor:updateModdableTile`; equipment tiles resolve
   through `resolvers.moddable_tile`, so starter kits decide the doll's gear.
+- Healing factor is a raw actor field (`Actor.lua` defaults it to `1`; Con adds
+  a temporary `healing_factor` bonus in `onStatChange`). A vault sheet shows the
+  final multiplier, so imports keep it in `CharacterDoc.base.healing_factor`
+  instead of `derived`.
 - Talent catalog display names come from `backend/talent_names.json`; ids in
   `categories[].talentIds` without a `talents[]` entry have no resolved name
   (249 of 2,094 in ToME 1.7.6) and are the "internal talents" the builder hides.

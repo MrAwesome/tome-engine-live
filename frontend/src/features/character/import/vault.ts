@@ -42,6 +42,7 @@ interface VaultBaseSource {
   talents?: Record<string, unknown>;
   talents_types?: Record<string, unknown>;
   permanent_items?: unknown;
+  healing_factor?: unknown;
 }
 
 interface RawVaultResponse extends VaultResponse {
@@ -102,6 +103,13 @@ function stringArray(value: unknown): string[] {
   return Array.isArray(value)
     ? value.filter((item): item is string => typeof item === "string")
     : [];
+}
+
+/** Keep only local, traversal-free doll layer paths the backend serves. */
+function iconLayers(value: unknown): string[] {
+  return stringArray(value).filter(
+    (layer) => layer.startsWith("/images/") && !layer.includes(".."),
+  );
 }
 
 function talentLevels(value: unknown): Record<string, number> {
@@ -174,6 +182,9 @@ export function vaultToCharacterDoc(
       ? baseStats
       : statRecord(player.stats);
   const incStats = statRecord(baseSource.inc_stats);
+  const healingFactor =
+    numberValue(baseSource, "healing_factor") ??
+    numberValue(player, "healing_factor");
 
   const levels = talentLevels(baseSource.talents);
   const types = talentTypes(baseSource.talents_types, categoryIdFor);
@@ -246,6 +257,7 @@ export function vaultToCharacterDoc(
       talents: levels,
       talents_types: types,
       permanent_items: stringArray(baseSource.permanent_items),
+      ...(healingFactor !== undefined ? { healing_factor: healingFactor } : {}),
     },
     ops,
     overrides: emptyOverrides(),
@@ -257,6 +269,7 @@ export function vaultToCharacterDoc(
       game_version: engineVersion,
       addons: stringArray(vault.addons),
       imported_at: now,
+      icon_layers: iconLayers(vault.icon_layers),
     },
     vaultDerived,
     meta: {

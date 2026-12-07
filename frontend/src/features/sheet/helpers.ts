@@ -210,6 +210,14 @@ export function playerNumber(
   return readNumber(snapshot?.context.player, id, fallback);
 }
 
+/** Read an optional raw player field without inventing a zero. */
+export function optionalPlayerNumber(
+  snapshot: Snapshot | null,
+  id: string,
+): number | null {
+  return readOptionalNumber(snapshot?.context.player, id);
+}
+
 export function derivedOverride(
   doc: CharacterDoc,
   id: string,

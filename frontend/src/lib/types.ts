@@ -42,6 +42,8 @@ export interface CharacterDoc {
     talents: Record<string, number>;  // raw levels
     talents_types: Record<string, { known: boolean; mastery: number }>;
     permanent_items: string[];        // e.g. ORB_UNDEATH
+    /** Imported final healing factor; raw actor input. */
+    healing_factor?: number;
   };
   ops: CharacterOp[];
   overrides: {
@@ -72,6 +74,8 @@ export interface CharacterDoc {
     game_version: string;
     addons: string[];
     imported_at: string;
+    /** Ordered back-to-front local doll layers captured from the vault. */
+    icon_layers?: string[];
   };
   /** Imported vault display values and their import-time engine baseline. */
   vaultDerived?: {
@@ -338,6 +342,17 @@ export type PresetContext = PresetId | `${PresetId}-adept`;
 /** Where the character header's identity comes from. */
 export type CharacterSource = "created" | "imported" | "saved" | "preset";
 
+/** Doll inputs for the shared identity avatar, derived from a document. */
+export interface CharacterIdentityAvatar {
+  race: string;
+  subrace: string;
+  /** Subclass when present, otherwise the class. */
+  characterClass: string;
+  sex: "Male" | "Female";
+  /** Ordered vault layers; omitted when the character has none. */
+  layers?: readonly string[];
+}
+
 /** Derived display shape for the shared character header (never stored). */
 export interface CharacterIdentityView {
   source: CharacterSource;
@@ -346,4 +361,6 @@ export interface CharacterIdentityView {
   level: number;
   identityLine: string;
   icon: { src: string; alt: string };
+  /** When present, the generated doll replaces `icon` as the identity tile. */
+  avatar?: CharacterIdentityAvatar;
 }

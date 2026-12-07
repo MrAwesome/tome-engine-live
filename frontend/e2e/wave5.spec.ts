@@ -255,7 +255,7 @@ test("vault URL import lands on Create in one step with one vault request", asyn
   expect(count(calls, "GET", "/builder/catalog")).toBe(0);
   await expectRequests(calls, "GET", "/vault", 1);
   await expectRequests(calls, "POST", "/builder/snapshot", 1);
-  await expectRequests(calls, "GET", "/images/gfx-", 5);
+  await expectRequests(calls, "GET", "/images/gfx-", 14);
   // The one-step import never issues a listing request.
   expect(calls.filter((call) => call.path.startsWith("/players/"))).toEqual([]);
 });
@@ -327,5 +327,5 @@ test("replacing an unsaved character prompts, and Cancel keeps it", async ({ pag
   expect(count(calls, "GET", "/builder/catalog")).toBe(0);
   await expectRequests(calls, "GET", "/vault", 2);
   await expectRequests(calls, "POST", "/builder/snapshot", 2);
-  await expectRequests(calls, "GET", "/images/gfx-", 10);
+  await expectRequests(calls, "GET", "/images/gfx-", 19);
 });

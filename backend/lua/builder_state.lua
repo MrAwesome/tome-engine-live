@@ -248,6 +248,13 @@ local function initialise_base(player, character, warnings)
     player.talents_types = {}
     player.talents_types_mastery = player.talents_types_mastery or {}
 
+    -- The vault sheet exposes the final healing factor, while the engine would
+    -- otherwise start every fresh actor at 1. Keep it as a raw actor field so
+    -- the snapshot context and talent descriptions use the imported value.
+    if is_number(base.healing_factor) then
+        player.healing_factor = base.healing_factor
+    end
+
     local con = call_number(player, 'getCon', DEFAULT_STATS.con)
     player.max_life = 100 + player.level * 10 + con * 5
     player.life = player.max_life

@@ -33,6 +33,7 @@ describe("vaultToCharacterDoc", () => {
     });
     expect(doc.level).toBe(13);
     expect(doc.base.stats).toEqual(vault.player.stats);
+    expect(doc.base.healing_factor).toBeCloseTo(1.0191526171258);
     expect(doc.base.talents).toMatchObject({
       T_FIRE_BREATH: 2,
       T_THICK_SKIN: 3,
@@ -47,6 +48,7 @@ describe("vaultToCharacterDoc", () => {
       game_version: "1.7.6",
       addons: ["Test Addon 1.2.3"],
       imported_at: NOW,
+      icon_layers: vault.icon_layers,
     });
     expect(doc.ops).toEqual([]);
     expect(doc.vaultDerived?.anchor).toEqual(vault.derived);

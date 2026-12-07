@@ -120,11 +120,20 @@ const createdLayers = [
 ];
 
 const vaultLayers = [
-  "/images/gfx-ashes/shockbolt/player/elf_female/base_shadow_01.png",
+  "/images/gfx-tome/shockbolt/player/elf_female/base_shadow_01.png",
+  "/images/gfx-tome/shockbolt/player/elf_female/cloak_behind_07.png",
   "/images/gfx-ashes/shockbolt/player/elf_female/demonic_01.png",
-  "/images/gfx-ashes/shockbolt/player/elf_female/lower_body_16.png",
-  "/images/gfx-ashes/shockbolt/player/elf_female/upper_body_25.png",
-  "/images/gfx-ashes/shockbolt/player/elf_female/right_2haxe_01.png",
+  "/images/gfx-tome/shockbolt/player/elf_female/feet_06.png",
+  "/images/gfx-tome/shockbolt/player/elf_female/lower_body_16.png",
+  "/images/gfx-tome/shockbolt/player/elf_female/upper_body_25.png",
+  "/images/gfx-tome/shockbolt/player/elf_female/cloak_shoulder_07.png",
+  "/images/gfx-tome/shockbolt/player/elf_female/hair_shalore_03.png",
+  "/images/gfx-tome/shockbolt/player/elf_female/head_03.png",
+  "/images/gfx-ashes/shockbolt/player/elf_female/horns_01.png",
+  "/images/gfx-tome/shockbolt/player/elf_female/hands_02.png",
+  "/images/gfx-tome/shockbolt/player/elf_female/shotbag_02.png",
+  "/images/gfx-tome/shockbolt/player/elf_female/right_hand_02_02.png",
+  "/images/gfx-tome/shockbolt/player/elf_female/left_hand_10_01.png",
 ];
 
 test.beforeEach(async ({ page }) => {
@@ -287,7 +296,7 @@ test("renaming a saved character updates the saved row and the chip", async ({
   await expectRequests(calls, "GET", "/images/gfx-", 5);
 });
 
-test("vault URL import renders the five doll layers in order", async ({ page }) => {
+test("vault URL import renders the stored doll layers in order", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   const calls = trackApiCalls(page);
 
@@ -303,17 +312,18 @@ test("vault URL import renders the five doll layers in order", async ({ page }) 
   await expect(
     page.getByRole("button", { name: /Character: Debuffy · level 13/ }),
   ).toBeVisible();
-  await expect(page.locator(".character-avatar__layer")).toHaveCount(5);
+  const layers = page.locator(".character-screen__current .character-avatar__layer");
+  await expect(layers).toHaveCount(vaultLayers.length);
   expect(
-    await page
-      .locator(".character-avatar__layer")
-      .evaluateAll((images) => images.map((image) => image.getAttribute("src"))),
+    await layers.evaluateAll((images) =>
+      images.map((image) => image.getAttribute("src")),
+    ),
   ).toEqual(vaultLayers);
 
   await expectPresetBoot(calls);
   expect(count(calls, "GET", "/vault")).toBe(1);
   await expectRequests(calls, "POST", "/builder/snapshot", 1);
-  await expectRequests(calls, "GET", "/images/gfx-", 5);
+  await expectRequests(calls, "GET", "/images/gfx-", vaultLayers.length);
 });
 
 test("created character avatar uses the deterministic five birth-doll layers", async ({
@@ -326,11 +336,12 @@ test("created character avatar uses the deterministic five birth-doll layers", a
   await chooseEarlyPreset(page);
   await createDeterministicCharacter(page);
 
-  await expect(page.locator(".character-avatar__layer")).toHaveCount(5);
+  const layers = page.locator(".character-screen__current .character-avatar__layer");
+  await expect(layers).toHaveCount(5);
   expect(
-    await page
-      .locator(".character-avatar__layer")
-      .evaluateAll((images) => images.map((image) => image.getAttribute("src"))),
+    await layers.evaluateAll((images) =>
+      images.map((image) => image.getAttribute("src")),
+    ),
   ).toEqual(createdLayers);
 
   await expectPresetBoot(calls);

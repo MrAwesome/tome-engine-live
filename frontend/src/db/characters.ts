@@ -60,7 +60,11 @@ export function characterSummaryFromRecord(
     schema: record.schema,
     createdAt: record.createdAt,
     updatedAt: record.updatedAt,
+    identity: record.doc.identity,
     ...(record.doc.vault?.url ? { vaultUrl: record.doc.vault.url } : {}),
+    ...(record.doc.vault?.icon_layers?.length
+      ? { iconLayers: record.doc.vault.icon_layers }
+      : {}),
   };
 }
 

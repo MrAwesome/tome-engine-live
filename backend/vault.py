@@ -1158,12 +1158,15 @@ def _base_fields(
     talents: Iterable[dict],
     categories: Iterable[dict],
     stats: dict | None = None,
+    healing_factor: int | float | None = None,
 ) -> dict:
     """Build the imported CharacterDoc ``base`` seed from parsed vault rows.
 
     Vault data is lossy: equipment and training are already folded into the
     displayed stats and are not re-imported as separate item state.  Mastery is
-    copied verbatim; the builder must not recompute or correct it.
+    copied verbatim; the builder must not recompute or correct it.  Healing
+    factor is a raw actor field used by regeneration and healing talents, so it
+    belongs in ``base`` rather than the derived display anchor.
     """
     talents_base: dict[str, int | float] = {}
     for talent in talents:
@@ -1185,13 +1188,18 @@ def _base_fields(
             "mastery": category.get("mastery"),
         }
 
-    return {
+    result = {
         "stats": dict(stats or {}),
         "inc_stats": {},
         "talents": talents_base,
         "talents_types": categories_base,
         "permanent_items": [],
     }
+    if isinstance(healing_factor, (int, float)) and not isinstance(
+        healing_factor, bool
+    ):
+        result["healing_factor"] = healing_factor
+    return result
 
 
 def parse_vault_html(html_text: str, *, url: str = "") -> VaultSheet:
@@ -1516,7 +1524,12 @@ def parse_vault_html(html_text: str, *, url: str = "") -> VaultSheet:
         else None
     )
     antimagic_adept = _has_antimagic_adept(talents)
-    base = _base_fields(talents, talent_categories, player.get("stats"))
+    base = _base_fields(
+        talents,
+        talent_categories,
+        player.get("stats"),
+        player.get("healing_factor"),
+    )
 
     # Empty containers are noise in API responses.
     for mapping_name in ("player", "derived"):

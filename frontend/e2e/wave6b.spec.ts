@@ -157,7 +157,7 @@ test("Search is the landing route and Character opens on Import", async ({
     "true",
   );
   await expect(
-    page.getByRole("heading", { name: "Import a character" }),
+    page.getByRole("region", { name: "Import a character", exact: true }),
   ).toBeVisible();
 
   // The legacy top-level Import URL redirects into Character → Import.

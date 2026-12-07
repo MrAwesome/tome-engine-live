@@ -10,10 +10,11 @@
 import { useEffect, useState } from "react";
 
 import type { CharacterSummary } from "../../../db/index";
-import { classIconCandidates } from "../avatar/avatar";
+import { CharacterAvatar, classIconCandidates } from "../avatar/avatar";
 import { staticImageUrl } from "../../../lib/assets";
 import type {
   CharacterDoc,
+  CharacterIdentityAvatar,
   CharacterIdentityView,
   CharacterSource,
   PresetId,
@@ -81,6 +82,19 @@ function classIcon(doc: CharacterDoc): CharacterIdentityView["icon"] {
   };
 }
 
+function avatarFor(
+  identity: CharacterDoc["identity"],
+  layers: readonly string[] | null | undefined,
+): CharacterIdentityAvatar {
+  return {
+    race: identity.race,
+    subrace: identity.subrace,
+    characterClass: clean(identity.subclass) || clean(identity.class),
+    sex: identity.sex,
+    ...(layers && layers.length > 0 ? { layers } : {}),
+  };
+}
+
 function sourceOfOrigin(origin: CharacterDoc["origin"]): CharacterSource {
   switch (origin) {
     case "vault":
@@ -119,6 +133,7 @@ export function identityForDocument(doc: CharacterDoc): CharacterIdentityView {
       doc.identity.subclass,
     ),
     icon: classIcon(doc),
+    avatar: avatarFor(doc.identity, doc.vault?.icon_layers),
   };
 }
 
@@ -146,22 +161,37 @@ export function identityForPreset(preset: PresetId): CharacterIdentityView {
 }
 
 /**
- * Identity for a saved-list row. The summary deliberately carries no race or
- * class, so the line stays `Level <n>` rather than inventing them.
+ * Identity for a saved-list row. The summary is a display projection, so use
+ * its stored identity when present and stay `Level <n>` when it is missing.
  */
 export function identityForSavedSummary(
   summary: CharacterSummary,
 ): CharacterIdentityView {
+  const identity = summary.identity;
+  const characterClass = identity
+    ? clean(identity.subclass) || clean(identity.class)
+    : "";
   return {
     source: sourceOfOrigin(summary.origin),
     id: summary.id,
     name: summary.name.trim() || UNNAMED,
     level: summary.level,
-    identityLine: `Level ${summary.level}`,
+    identityLine: identity
+      ? formatIdentityLine(
+          summary.level,
+          identity.race,
+          identity.subrace,
+          identity.class,
+          identity.subclass,
+        )
+      : `Level ${summary.level}`,
     icon: {
-      src: FALLBACK_ICON,
-      alt: "Unknown class",
+      src: characterClass
+        ? classIconCandidates(characterClass)[0]
+        : FALLBACK_ICON,
+      alt: characterClass || "Unknown class",
     },
+    ...(identity ? { avatar: avatarFor(identity, summary.iconLayers) } : {}),
   };
 }
 
@@ -182,6 +212,17 @@ function IdentityIcon({
         aria-label={view.icon.alt}
       >
         {presetMonogram(view.name)}
+      </span>
+    );
+  }
+  if (view.avatar) {
+    return (
+      <span className="character-identity__icon character-identity__icon--avatar">
+        <CharacterAvatar
+          {...view.avatar}
+          size={48}
+          label={view.icon.alt}
+        />
       </span>
     );
   }

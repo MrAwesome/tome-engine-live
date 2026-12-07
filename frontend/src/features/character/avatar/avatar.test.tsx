@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import birthDolls from "../../../../../backend/data/birth_dolls.json";
 import {
   buildAvatarLayers,
+  buildImportedAvatarLayers,
   CharacterAvatar,
   classIconCandidates,
   DEFAULT_AVATAR_DOLLS,
@@ -148,6 +149,25 @@ describe("CharacterAvatar", () => {
     ]);
   });
 
+  it("falls back to the class icon when more than 20% of the doll layers fail", () => {
+    const { container } = render(
+      <CharacterAvatar race="Human" subrace="Cornac" characterClass="Skirmisher" label="Skirmisher" />,
+    );
+
+    // 7 layers. One exhausted layer (14%) stays a hole; two (29%) replace the
+    // whole doll with the class icon.
+    for (let layer = 0; layer < 2; layer += 1) {
+      for (let attempt = 0; attempt < 5; attempt += 1) {
+        fireEvent.error(container.querySelector(".character-avatar__layer") as HTMLImageElement);
+      }
+    }
+
+    expect(imageSources(container)).toEqual([
+      "/images/class-icons/skirmisher_128_bg.png",
+    ]);
+    expect(container.querySelector(".character-avatar__fallback")).not.toBeNull();
+  });
+
   it("resets a 404-exhausted layer when the character identity changes", () => {
     const { container, rerender } = render(
       <CharacterAvatar race="Human" subrace="Cornac" characterClass="Skirmisher" label="Skirmisher" />,
@@ -206,6 +226,37 @@ describe("CharacterAvatar", () => {
       "https://api.example.com/images/gfx-tome/shockbolt/player/skeleton/base_shadow_01.png",
       "https://api.example.com/images/gfx-tome/shockbolt/player/skeleton/base_lich_01.png",
     ]);
+  });
+
+  it("uses stored vault layers instead of the race/class projection", () => {
+    const layers = [
+      "/images/gfx-tome/shockbolt/player/elf_female/base_shadow_01.png",
+      "/images/gfx-ashes/shockbolt/player/elf_female/demonic_01.png",
+      "/images/gfx-tome/shockbolt/player/elf_female/left_hand_10_01.png",
+    ];
+    const { container } = render(
+      <CharacterAvatar
+        race="Elf"
+        subrace="Doomelf"
+        characterClass="Wyrmic"
+        sex="Female"
+        layers={layers}
+        label="Doomelf Wyrmic"
+      />,
+    );
+
+    expect(imageSources(container)).toEqual(layers);
+    expect(container.querySelectorAll(".character-avatar__layer")).toHaveLength(3);
+  });
+
+  it("rejects unsafe stored vault layers before rendering", () => {
+    expect(
+      buildImportedAvatarLayers([
+        "/images/gfx-tome/shockbolt/player/human_male/base_01.png",
+        "https://example.com/images/gfx-tome/nope.png",
+        "/images/../secret.png",
+      ]).map((layer) => layer.candidates[0]),
+    ).toEqual(["/images/gfx-tome/shockbolt/player/human_male/base_01.png"]);
   });
 
   it("resolves class-icon fallbacks under a project-style BASE_URL", () => {

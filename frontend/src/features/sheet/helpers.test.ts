@@ -7,6 +7,7 @@ import {
   carriedItems,
   currentPoolValues,
   isOrbItem,
+  optionalPlayerNumber,
   parseNumberInput,
   poolValue,
   resolvedDerived,
@@ -49,6 +50,12 @@ describe("sheet numeric helpers", () => {
     expect(caps.levelup).toBe(60);
     expect(caps.scaled).toBeCloseTo(90);
     expect(caps.warningThreshold).toBeCloseTo(90);
+  });
+
+  it("reads optional raw player values without inventing a zero", () => {
+    expect(optionalPlayerNumber(snapshot, "healing_factor")).toBe(1);
+    expect(optionalPlayerNumber(snapshot, "not_a_field")).toBeNull();
+    expect(optionalPlayerNumber(null, "healing_factor")).toBeNull();
   });
 });
 

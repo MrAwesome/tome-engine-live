@@ -364,6 +364,7 @@ class VaultParserTests(unittest.TestCase):
                     "Technique / Combat training": {"known": True, "mastery": 1.1},
                 },
                 "permanent_items": [],
+                "healing_factor": 1.0191526171258,
             },
         )
 
@@ -422,6 +423,8 @@ class VaultParserTests(unittest.TestCase):
         self.assertEqual(self.sheet.player["max_life"], 500)
         self.assertEqual(self.sheet.player["insanity"], 30)
         self.assertEqual(self.sheet.player["max_insanity"], 100)
+        self.assertAlmostEqual(self.sheet.player["healing_factor"], 1.0191526171258)
+        self.assertAlmostEqual(self.sheet.base["healing_factor"], 1.0191526171258)
         self.assertAlmostEqual(self.sheet.player["movement_speed"], 1.226)
         self.assertEqual(self.sheet.player["global_speed"], 1.0)
         self.assertEqual(self.sheet.player["lite"], -997)

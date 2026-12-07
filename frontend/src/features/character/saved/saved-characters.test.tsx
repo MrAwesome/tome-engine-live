@@ -64,6 +64,31 @@ describe("SavedCharacters", () => {
     ).toBeInTheDocument();
   });
 
+  it("renders the saved-row doll avatar when the summary carries identity", async () => {
+    const list = vi.fn<() => Promise<CharacterSummary[]>>().mockResolvedValue([
+      summary({
+        identity: {
+          race: "Human",
+          subrace: "Cornac",
+          class: "Warrior",
+          subclass: "Bulwark",
+          sex: "Male",
+        },
+      }),
+    ]);
+
+    const { container } = render(<SavedCharacters list={list} />);
+
+    await screen.findByText("Vault Hero");
+    const avatar = screen.getByRole("img", { name: "Bulwark" });
+    expect(avatar).toHaveClass("character-avatar");
+    expect(
+      avatar.querySelector(".character-avatar__layer")?.getAttribute("src"),
+    ).toMatch(/\/player\/human_male\/base_shadow_01\.png$/);
+    expect(container.querySelector(".character-identity__icon--avatar")).not.toBeNull();
+    expect(screen.queryByRole("img", { name: "Unknown class" })).not.toBeInTheDocument();
+  });
+
   it("requires confirmation before resetting a vault import", async () => {
     const list = vi
       .fn<() => Promise<CharacterSummary[]>>()

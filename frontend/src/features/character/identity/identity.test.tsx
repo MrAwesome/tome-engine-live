@@ -109,6 +109,35 @@ describe("character identity", () => {
     expect(view.identityLine).toBe("Level 13 · Human Cornac Rogue");
     expect(view.icon.alt).toBe("Rogue");
     expect(view.icon.src).toMatch(/\/images\/class-icons\/rogue_128_bg\.png$/);
+    expect(view.avatar).toMatchObject({
+      race: "Human",
+      subrace: "Cornac",
+      characterClass: "Rogue",
+      sex: "Female",
+    });
+  });
+
+  it("renders the generated doll in the identity icon slot", () => {
+    const view = identityForDocument(
+      character({
+        identity: {
+          race: "Human",
+          subrace: "Cornac",
+          class: "Warrior",
+          subclass: "Bulwark",
+          sex: "Male",
+        },
+      }),
+    );
+
+    const { container } = render(<CharacterIdentity view={view} />);
+
+    const icon = screen.getByRole("img", { name: "Bulwark" });
+    expect(icon).toHaveClass("character-avatar");
+    expect(container.querySelector(".character-identity__icon--avatar")).not.toBeNull();
+    expect(
+      icon.querySelector(".character-avatar__layer")?.getAttribute("src"),
+    ).toMatch(/\/player\/human_male\/base_shadow_01\.png$/);
   });
 
   it("falls back to the vault label and then to Unnamed character", () => {
@@ -174,5 +203,35 @@ describe("character identity", () => {
     expect(view.name).toBe("Vault Hero");
     expect(view.identityLine).toBe("Level 13");
     expect(view.icon.alt).toBe("Unknown class");
+  });
+
+  it("uses the saved summary identity for the doll avatar", () => {
+    const view = identityForSavedSummary({
+      id: "saved-2",
+      name: "Doll Hero",
+      origin: "saved",
+      level: 13,
+      schema: 1,
+      createdAt: "2026-12-03T00:00:00.000Z",
+      updatedAt: "2026-12-03T00:00:00.000Z",
+      identity: {
+        race: "Human",
+        subrace: "Cornac",
+        class: "Warrior",
+        subclass: "Bulwark",
+        sex: "Male",
+      },
+    });
+
+    expect(view.identityLine).toBe(
+      "Level 13 · Human Cornac Warrior Bulwark",
+    );
+    expect(view.icon.alt).toBe("Bulwark");
+    expect(view.avatar?.characterClass).toBe("Bulwark");
+
+    render(<CharacterIdentity view={view} />);
+    expect(screen.getByRole("img", { name: "Bulwark" })).toHaveClass(
+      "character-avatar",
+    );
   });
 });

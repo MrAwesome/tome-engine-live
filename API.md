@@ -207,6 +207,12 @@ talents.
   only as `derived` values (for example armour, saves, crit chance, and
   resistances). Raw `player` fields are populated when the sheet exposes the
   corresponding input, such as stats, life, resources, speeds, and size.
+- `player.healing_factor` is also copied to `base.healing_factor` so the
+  builder replay and later talent descriptions keep the imported healing
+  multiplier. It stays a raw actor field rather than a derived value.
+- `icon_layers` lists the vault `div.chardoll` images in display order,
+  translated to local `/images/gfx-*` paths; absolute te4.org URLs and unsafe
+  paths are dropped.
 - Equipped-item physical power is imported as raw `player.combat_dam`.
   `derived.physicalpower` is then approximated from effective Strength plus
   that gear value using ToME's combat-stat rescaling. Training and talent

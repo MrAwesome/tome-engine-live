@@ -133,6 +133,16 @@ class ValidationTests(unittest.TestCase):
         with self.assertRaises(builder_snapshot.SnapshotValidationError):
             builder_snapshot.validate_character_doc(doc)
 
+    def test_base_keeps_optional_healing_factor(self) -> None:
+        doc = copy.deepcopy(self.doc)
+        doc["base"]["healing_factor"] = 1.25
+        clean = builder_snapshot.validate_character_doc(doc)
+        self.assertEqual(clean["base"]["healing_factor"], 1.25)
+
+        doc["base"]["healing_factor"] = True
+        with self.assertRaises(builder_snapshot.SnapshotValidationError):
+            builder_snapshot.validate_character_doc(doc)
+
     def test_op_shapes_are_checked(self) -> None:
         bad_ops = [
             "not an object",
@@ -380,6 +390,19 @@ class EngineSnapshotTests(unittest.TestCase):
         self.assertEqual([warning["code"] for warning in warnings],
                          ["category_unknown", "talent_unknown"])
         self.assertEqual([warning["opIndex"] for warning in warnings], [0, 1])
+        self.assert_flame_renders()
+
+    def test_base_healing_factor_reaches_the_snapshot_context(self) -> None:
+        doc = character_doc()
+        doc["base"]["healing_factor"] = 1.25
+        service = builder_snapshot.SnapshotService(
+            self.request, permanent_items=builder_snapshot.load_permanent_items()
+        )
+        response = service.handle({"character": doc})
+        self.assertEqual(response.status, 200, response.body)
+        self.assertEqual(
+            response.document["context"]["player"]["healing_factor"], 1.25
+        )
         self.assert_flame_renders()
 
     def test_permanent_actions_update_pools_and_context(self) -> None:

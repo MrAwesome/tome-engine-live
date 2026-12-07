@@ -337,8 +337,10 @@ test("with the backend up, doll images stay same-origin and talent icons use BAS
     page.getByRole("button", { name: /Character: Debuffy · level 13/ }),
   ).toBeVisible();
 
-  const layers = page.locator(".character-avatar__layer");
-  await expect(layers).toHaveCount(5);
+  const layers = page.locator(".character-screen__current .character-avatar__layer");
+  await expect(layers).toHaveCount(
+    (vault.icon_layers as string[]).length,
+  );
   const sources = await layers.evaluateAll((images) =>
     images.map((image) => ({
       attribute: image.getAttribute("src"),
@@ -368,6 +370,7 @@ test("with the backend up, class icons resolve through BASE_URL", async ({ page 
   exotic.player.descriptor.subrace = "Martian";
   exotic.player.descriptor.subclass = "Berserker";
   exotic.player.descriptor.class = "Berserker";
+  delete (exotic as { icon_layers?: string[] }).icon_layers;
 
   await page.route(/\/vault(\?|$)/, (route) =>
     route.fulfill({ json: exotic }),
@@ -386,7 +389,9 @@ test("with the backend up, class icons resolve through BASE_URL", async ({ page 
     .fill("https://te4.org/characters/12345/debuffy");
   await page.getByRole("button", { name: "Import" }).click();
 
-  const fallback = page.locator(".character-avatar__fallback");
+  const fallback = page.locator(
+    ".character-screen__current .character-avatar__fallback",
+  );
   await expect(fallback).toHaveAttribute(
     "src",
     "/images/class-icons/berserker_128_bg.png",

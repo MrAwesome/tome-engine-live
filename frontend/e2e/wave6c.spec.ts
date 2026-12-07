@@ -84,7 +84,7 @@ async function openCharacterImport(page: Page): Promise<void> {
     "true",
   );
   await expect(
-    page.getByRole("heading", { name: "Import a character" }),
+    page.getByRole("region", { name: "Import a character", exact: true }),
   ).toBeVisible();
 }
 
@@ -128,7 +128,7 @@ test("Search is the landing route and Import is a Character tab, not top-level n
     "true",
   );
   await expect(
-    page.getByRole("heading", { name: "Import a character" }),
+    page.getByRole("region", { name: "Import a character", exact: true }),
   ).toBeVisible();
 
   // The legacy URL redirects onto Character and keeps the Import tab selected.

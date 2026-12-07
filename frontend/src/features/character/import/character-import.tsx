@@ -180,7 +180,6 @@ export function CharacterImport({
   categoryIdFor,
   backendDown = false,
 }: CharacterImportProps) {
-  const headingId = useId();
   const inputId = useId();
   const resultsHeadingId = useId();
 
@@ -339,13 +338,9 @@ export function CharacterImport({
   return (
     <section
       className="character-import"
-      aria-labelledby={headingId}
+      aria-label="Import a character"
       aria-busy={disabled}
     >
-      <header className="character-import__header">
-        <h2 id={headingId}>Import a character</h2>
-      </header>
-
       <section
         className="character-import__section"
         aria-label="Import a character form"

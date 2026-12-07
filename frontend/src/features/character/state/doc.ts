@@ -50,6 +50,9 @@ function mergeBase(
     talents: { ...(base?.talents ?? {}) },
     talents_types: { ...(base?.talents_types ?? {}) },
     permanent_items: [...(base?.permanent_items ?? [])],
+    ...(typeof base?.healing_factor === "number"
+      ? { healing_factor: base.healing_factor }
+      : {}),
   };
 }
 
