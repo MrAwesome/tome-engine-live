@@ -67,11 +67,16 @@ Every candidate is accounted for: 1,286 mapped + 156 unmapped = 1,442;
 | stale page | 39 | 328 | 236 |
 | template-choice difference | 26 | 352 | 179 |
 | formula/engine difference (our-side review needed) | 2 | 48 | 39 |
+| parser limitation | 0 | 0 | 0 |
 | **Total** | **67** | **728** | **454** |
 
 `formula/engine difference` is an unresolved numeric disagreement, not a
 verdict that the page or the export is right. It remains "our-side review
 needed" until the source formula and the page are reconciled.
+
+`parser limitation` is zero: no instance was caused by the scanner failing to
+parse a page. Missing pages are not a parser limitation either; they are covered
+by the 156 unmapped talents counted under "Unmapped ids".
 
 ### Per template family (full, instances)
 
@@ -96,13 +101,17 @@ Sample family counts (67 instances): `ctl` 25, `cts` 14, `ctmd` 8, `ctspd` 6,
 
 ### Per page game version (full, compared pages only)
 
-| Version bucket | Pages | Zero mismatch | Stale | Template-choice | Formula/engine | Instances |
+| Version bucket | Pages | Zero-mismatch pages | Stale inst. | Template-choice inst. | Formula/engine inst. | Mismatch instances |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | 1.7.6 | 235 | 181 | 0 | 35 | 32 | 67 |
 | 1.7.4 | 233 | 159 | 36 | 67 | 0 | 103 |
 | older (< 1.7.4) | 293 | 181 | 104 | 60 | 0 | 164 |
 | unknown (no `game_version`) | 392 | 178 | 188 | 190 | 16 | 394 |
 | **Total** | **1,153** | **699** | **328** | **352** | **48** | **728** |
+
+Page counts are `Pages` and `Zero-mismatch pages`; the `Stale`,
+`Template-choice`, `Formula/engine`, and `Mismatch instances` columns are
+instance counts, not page counts.
 
 Sample buckets (instances): 1.7.6 = 3; 1.7.4 = 10; older = 23; unknown = 31;
 total 67. The larger unknown bucket is a page-metadata gap, not evidence that
@@ -124,6 +133,13 @@ Ctl-blocked page: it already uses five-argument `ctl` markup that matches the
 export, but the fifth parameter is inert until `Template:Ctl` supports mastery;
 it is therefore not counted in the 454 mismatches yet remains blocked for
 publication of the mastery fragment.
+
+Overlap footnote: `T_RETCH` appears in both the 699 confirmed row and the 5
+Ctl-blocked row, so the split rows sum to 1,154 = 699 + 412 + 5 + 40 - 2
+(and 46 + 29 + 0 + 2 = 77 sample) while the distinct compared-page total is
+1,153 (77 sample). It is not an orphan page; it is one page counted twice by
+design; the separate 2-page Ctl/formula overlap is the one subtracted in the
+454 reconciliation above.
 
 Ctl-blocked talents: `T_ENDLESS_ENDURANCE`, `T_GHOULISH_LEAP`, `T_GNAW`
 (2 slots), `T_RESILIENT_BONES`, `T_RETCH`. Formula-review pages include
