@@ -385,17 +385,74 @@ def _git(root: Path, *args: str) -> str | None:
     return result.stdout.strip() or None
 
 
-def _engine_identity(root: Path, hello: Mapping[str, Any]) -> dict[str, Any]:
+def _engine_identity(
+    root: Path,
+    hello: Mapping[str, Any],
+    addons: Sequence[probe_module.Addon] = (),
+    skipped_addons: Sequence[Mapping[str, Any]] = (),
+    identity_root: Path | None = None,
+) -> dict[str, Any]:
     engine = hello.get("engine") or {}
-    return {
-        "root": str(root),
+    source = identity_root or root
+    identity: dict[str, Any] = {
+        "root": str(source),
         "version": engine.get("version"),
-        "git_tag": _git(root, "describe", "--tags", "--always", "--dirty"),
-        "commit": _git(root, "rev-parse", "HEAD"),
+        "git_tag": _git(source, "describe", "--tags", "--always", "--dirty"),
+        "commit": _git(source, "rev-parse", "HEAD"),
+
         "lua_version": engine.get("lua_version"),
         "luajit_version": engine.get("luajit_version"),
         "talent_count": engine.get("talent_count"),
+        "addons": [addon.manifest_entry() for addon in addons],
     }
+    if skipped_addons:
+        identity["addons_skipped"] = [dict(item) for item in skipped_addons]
+    return identity
+
+
+def _talent_origin(
+    meta: Mapping[str, Any],
+    addons: Sequence[probe_module.Addon],
+) -> tuple[str, str | None]:
+    """Return ``(source_kind, addon_id)`` from engine metadata.
+
+    Primary source is the engine-provided category origin: the module loader
+    stamps each talent type with its source tag
+    (``game/modules/tome/data/talents.lua:43-53``), which the probe forwards as
+    ``addon_id`` (``backend/talent_scaling/lua/probe.lua:talent_source``).  An
+    allowlisted short name means DLC; ``@vanilla@`` or absence means base.
+
+    ``t._dlc`` (``backend/lua/tip/engine.lua:255``) is kept only as a secondary
+    hint for older records.  It is nil in practice: ``tip.util.getDlc``
+    (``backend/lua/tip/utils.lua:159-169``) matches ``source[2] == 'dlc'``, while
+    addon data mounts at ``/data-<short>/``.  A base talent patched by an addon
+    (``T_STONE_FORTRESS``) keeps the vanilla tag and is reported as base.
+    Nothing here infers origin from the talent id.
+    """
+    by_key = {addon.addon_key: addon.short_name for addon in addons}
+    by_dir = {addon.dir_name: addon.short_name for addon in addons}
+    by_short = {addon.short_name: addon.short_name for addon in addons}
+
+    def resolve(value: Any) -> str | None:
+        if not value:
+            return None
+        text = str(value)
+        candidates = [text]
+        if text.startswith("tome-"):
+            candidates.append(text[len("tome-") :])
+        for candidate in candidates:
+            for mapping in (by_key, by_dir, by_short):
+                if candidate in mapping:
+                    return mapping[candidate]
+        return None
+
+    addon_id = resolve(meta.get("addon_id"))
+    if addon_id:
+        return "dlc", addon_id
+    addon_id = resolve(meta.get("dlc"))
+    if addon_id:
+        return "dlc", addon_id
+    return "base", None
 
 
 def _build_talent_record(
@@ -405,6 +462,8 @@ def _build_talent_record(
     *,
     detail: str = "full",
     source: str = "base",
+    source_kind: str | None = None,
+    addon_id: str | None = None,
     context_hashes: Mapping[str, str] | None = None,
 ) -> dict[str, Any]:
     slots = record_module.classify_slots(talent_id, contexts)
@@ -449,8 +508,9 @@ def _build_talent_record(
         "talent_id": talent_id,
         "name": name,
         "source": source,
+        "source_kind": source_kind or ("base" if source == "base" else "dlc"),
         "dlc_id": None,
-        "addon_id": None,
+        "addon_id": addon_id,
         "rendered_talent_id": talent_id,
         "status": status,
         "contexts": [str(context.get("context_id")) for context in contexts],
@@ -494,10 +554,18 @@ def _coverage_row_for_talent(
         rendered=rendered,
         slots=record.get("slots") or [],
         warnings=record.get("warnings") or [],
+        source_kind=record.get("source_kind"),
+        addon_id=record.get("addon_id"),
     )
 
 
-def _coverage_row_for_excluded(talent_id: str, meta: Mapping[str, Any] | None) -> dict[str, Any]:
+def _coverage_row_for_excluded(
+    talent_id: str,
+    meta: Mapping[str, Any] | None,
+    *,
+    source_kind: str = "base",
+    addon_id: str | None = None,
+) -> dict[str, Any]:
     info = EXCLUDED_TALENTS.get(talent_id, {"reason_code": "unknown", "reason_detail": None})
     return record_module.coverage_row(
         talent_id=talent_id,
@@ -508,6 +576,8 @@ def _coverage_row_for_excluded(talent_id: str, meta: Mapping[str, Any] | None) -
         reason_detail=info["reason_detail"],
         rendered=False,
         slots=[],
+        source_kind=source_kind,
+        addon_id=addon_id,
     )
 
 
@@ -743,6 +813,9 @@ def _extract_all_with_probe(
     luajit: str,
     started: float,
     deterministic_pairs: bool = False,
+    addons: Sequence[probe_module.Addon] = (),
+    skipped_addons: Sequence[Mapping[str, Any]] = (),
+    identity_root: Path | None = None,
     stderr: Any = None,
 ) -> dict[str, Any]:
     """Render the full candidate set while writing append-only artifacts."""
@@ -773,7 +846,9 @@ def _extract_all_with_probe(
     manifest: dict[str, Any] = {
         "complete": False,
         "status": "running",
-        "engine": _engine_identity(tome_root, hello),
+        "engine": _engine_identity(
+            tome_root, hello, addons, skipped_addons, identity_root
+        ),
         "runtime": {
             "python": platform.python_version(),
             "platform": platform.platform(),
@@ -858,8 +933,15 @@ def _extract_all_with_probe(
     try:
         for done, talent_id in enumerate(candidate_ids, start=1):
             meta = entries_by_id.get(talent_id) or {}
+            source = str(meta.get("source") or "base")
+            source_kind, addon_id = _talent_origin(meta, addons)
             if talent_id in EXCLUDED_TALENTS:
-                row = _coverage_row_for_excluded(talent_id, meta)
+                row = _coverage_row_for_excluded(
+                    talent_id,
+                    meta,
+                    source_kind=source_kind,
+                    addon_id=addon_id,
+                )
                 record_coverage(row)
                 contexts_stream.write(
                     {
@@ -915,7 +997,9 @@ def _extract_all_with_probe(
                         meta.get("name"),
                         combined,
                         detail=detail,
-                        source=str(meta.get("source") or "base"),
+                        source=source,
+                        source_kind=source_kind,
+                        addon_id=addon_id,
                         context_hashes=talent_hashes,
                     )
                     row = _coverage_row_for_talent(record, combined)
@@ -924,13 +1008,15 @@ def _extract_all_with_probe(
                         row = record_module.coverage_row(
                             talent_id=talent_id,
                             name=meta.get("name"),
-                            source=str(meta.get("source") or "base"),
+                            source=source,
                             status="failed",
                             reason_code="render_error",
                             reason_detail=str(error_detail),
                             rendered=False,
                             slots=record.get("slots") or [],
                             warnings=record.get("warnings") or [],
+                            source_kind=source_kind,
+                            addon_id=addon_id,
                         )
                     targeted_count += len(targeted)
                     record_talent(record)
@@ -949,9 +1035,10 @@ def _extract_all_with_probe(
                     record = {
                         "talent_id": talent_id,
                         "name": meta.get("name"),
-                        "source": str(meta.get("source") or "base"),
+                        "source": source,
+                        "source_kind": source_kind,
                         "dlc_id": None,
-                        "addon_id": None,
+                        "addon_id": addon_id,
                         "rendered_talent_id": talent_id,
                         "status": "failed",
                         "contexts": [],
@@ -972,12 +1059,14 @@ def _extract_all_with_probe(
                         record_module.coverage_row(
                             talent_id=talent_id,
                             name=meta.get("name"),
-                            source=str(meta.get("source") or "base"),
+                            source=source,
                             status="failed",
                             reason_code="render_error",
                             reason_detail=error,
                             rendered=False,
                             slots=[],
+                            source_kind=source_kind,
+                            addon_id=addon_id,
                         )
                     )
                     contexts_stream.write(
@@ -1102,12 +1191,17 @@ def run_extract_all(
     limit: int | None = None,
     detail: str = "summary",
     deterministic_pairs: bool = False,
+    addons: Sequence[probe_module.Addon] = (),
+    skipped_addons: Sequence[Mapping[str, Any]] = (),
+    identity_root: Path | None = None,
 ) -> dict[str, Any]:
     """Render every visible candidate with streaming output."""
     started = time.perf_counter()
     out_dir = out_dir.expanduser()
     runtime_dir = out_dir / "runtime"
-    version_dir, version = probe_module.prepare_runtime(tome_root, runtime_dir)
+    version_dir, version = probe_module.prepare_runtime(
+        tome_root, runtime_dir, addons=addons
+    )
     contexts = build_contexts(grid)
     run_id = _context_run_id(grid, contexts)
     stderr_path = out_dir / "probe.stderr.log"
@@ -1135,6 +1229,9 @@ def run_extract_all(
                 detail=detail,
                 limit=limit,
                 deterministic_pairs=deterministic_pairs,
+                addons=addons,
+                skipped_addons=skipped_addons,
+                identity_root=identity_root,
                 command=command,
                 luajit=luajit,
                 started=started,
@@ -1155,6 +1252,9 @@ def run_extract(
     command: str,
     grid: str = DEFAULT_GRID,
     deterministic_pairs: bool = False,
+    addons: Sequence[probe_module.Addon] = (),
+    skipped_addons: Sequence[Mapping[str, Any]] = (),
+    identity_root: Path | None = None,
 ) -> dict[str, Any]:
     started = time.perf_counter()
     selected = []
@@ -1165,7 +1265,9 @@ def run_extract(
 
     out_dir = out_dir.expanduser()
     runtime_dir = out_dir / "runtime"
-    version_dir, version = probe_module.prepare_runtime(tome_root, runtime_dir)
+    version_dir, version = probe_module.prepare_runtime(
+        tome_root, runtime_dir, addons=addons
+    )
     contexts = build_contexts(grid)
     run_id = _context_run_id(grid, contexts)
     adjudication = _load_adjudication()
@@ -1194,6 +1296,8 @@ def run_extract(
             }
             for talent_id in selected:
                 meta = meta_by_id.get(talent_id) or {}
+                source = str(meta.get("source") or "base")
+                source_kind, addon_id = _talent_origin(meta, addons)
                 try:
                     response = probe.extract(
                         talent_id,
@@ -1247,6 +1351,9 @@ def run_extract(
                     talent_id,
                     meta.get("name"),
                     combined,
+                    source=source,
+                    source_kind=source_kind,
+                    addon_id=addon_id,
                 )
                 talent_records.append(talent_record)
                 coverage_rows.append(_coverage_row_for_talent(talent_record, combined))
@@ -1264,7 +1371,9 @@ def run_extract(
     except Exception:
         hello = {}
     manifest_base = {
-        "engine": _engine_identity(tome_root, hello),
+        "engine": _engine_identity(
+            tome_root, hello, addons, skipped_addons, identity_root
+        ),
         "runtime": {
             "python": platform.python_version(),
             "platform": platform.platform(),
@@ -1382,6 +1491,21 @@ def build_parser() -> argparse.ArgumentParser:
         dest="deterministic_pairs",
         action="store_false",
         help="keep the engine's native pairs() order (iterated lists may reorder per run)",
+    )
+    extract.add_argument(
+        "--addons",
+        action="store_true",
+        help="opt in to the four official DLCs via a generated overlay (default: base only)",
+    )
+    extract.add_argument(
+        "--addons-source",
+        default=str(probe_module.DEFAULT_ADDONS_SOURCE),
+        help="directory holding the official DLC addon directories",
+    )
+    extract.add_argument(
+        "--overlay-root",
+        default=None,
+        help="generated overlay root for --addons (default: <out>/source-overlay)",
     )
     extract.add_argument("--luajit", default=os.environ.get("LUAJIT", "luajit"))
     extract.add_argument("--startup-timeout", type=float, default=180.0)
@@ -1577,10 +1701,30 @@ def main(argv: Sequence[str] | None = None) -> int:
         parser.error("--limit requires --all")
 
     tome_root = Path(args.tome_root).expanduser().resolve()
+    identity_root = tome_root
     out_dir = Path(args.out).expanduser()
     if not out_dir.is_absolute():
         out_dir = (Path.cwd() / out_dir).resolve()
     command = " ".join([Path(sys.argv[0]).as_posix(), *raw_argv])
+
+    addons: list[probe_module.Addon] = []
+    skipped_addons: list[Mapping[str, Any]] = []
+    if args.addons:
+        addons_source = Path(args.addons_source).expanduser()
+        overlay_root = (
+            Path(args.overlay_root).expanduser()
+            if args.overlay_root
+            else out_dir / "source-overlay"
+        )
+        overlay_root = overlay_root.resolve()
+        tome_root, addons, skipped_addons = probe_module.build_addon_overlay(
+            tome_root, addons_source, overlay_root
+        )
+        if not addons:
+            parser.error(
+                f"--addons found no allowlisted DLCs under {addons_source}; "
+                "refusing to run an empty DLC extraction"
+            )
 
     # Sorted iteration is the default for full-index runs: it makes the
     # artifacts byte-reproducible, and the measured cost is under 4 ms per
@@ -1602,6 +1746,9 @@ def main(argv: Sequence[str] | None = None) -> int:
             limit=args.limit,
             detail=args.detail or "summary",
             deterministic_pairs=deterministic_pairs,
+            addons=addons,
+            skipped_addons=skipped_addons,
+            identity_root=identity_root,
         )
     else:
         talents = args.talent or PROTOTYPE_TALENTS
@@ -1615,12 +1762,35 @@ def main(argv: Sequence[str] | None = None) -> int:
             command=command,
             grid=args.contexts,
             deterministic_pairs=deterministic_pairs,
+            addons=addons,
+            skipped_addons=skipped_addons,
+            identity_root=identity_root,
         )
 
     counts = manifest["counts"]
     slots = manifest["slots"]
     parity = manifest["parity"]
     print(f"engine: {manifest['engine'].get('git_tag')} ({manifest['engine'].get('commit')})")
+    manifest_addons = manifest["engine"].get("addons") or []
+    if manifest_addons:
+        print(
+            f"addons: {len(manifest_addons)} loaded"
+            + (
+                f" ({len(manifest['engine'].get('addons_skipped') or [])} skipped)"
+                if manifest["engine"].get("addons_skipped")
+                else ""
+            )
+        )
+        for addon in manifest_addons:
+            print(
+                "  "
+                f"[{addon['load_index']}] {addon['addon_id']} "
+                f"key={addon['addon_key']} "
+                f"module={addon['module_version']} "
+                f"addon={addon['addon_version']} "
+                f"hash={addon['content_hash']}"
+            )
+
     print(
         "coverage: "
         f"{counts['candidate_count']} candidates = "

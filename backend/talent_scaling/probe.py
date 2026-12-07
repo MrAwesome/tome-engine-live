@@ -12,6 +12,7 @@ the runtime symlink layout is reproduced locally so the extractor does not share
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -21,11 +22,14 @@ import signal
 import subprocess
 import sys
 import time
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
 PROTOCOL_VERSION = 1
 DEFAULT_TOME_ROOT = Path("/home/glenn/code/t-engine4-worktrees/tome-1.7.6")
+DEFAULT_ADDONS_SOURCE = Path.home() / "code/t-engine4/game/addons"
+OFFICIAL_ADDON_ALLOWLIST = ("ashes-urhrok", "cults", "orcs", "possessors")
 MAX_LINE_BYTES = 64 * 1024 * 1024
 
 
@@ -55,12 +59,315 @@ def detect_version(root: Path) -> str:
     return ".".join(parts) if parts else os.environ.get("TOME_VERSION", "1.7.6")
 
 
-def prepare_runtime(root: Path, runtime_dir: Path, version: str | None = None) -> tuple[Path, str]:
+def parse_lua_string(text: str, field: str) -> str | None:
+    """Read a plain string field from an addon ``init.lua``."""
+    match = re.search(rf"^\s*{field}\s*=\s*(['\"])(.*?)\1", text, re.MULTILINE)
+    return match.group(2) if match else None
+
+
+def parse_lua_version(text: str, field: str) -> str | None:
+    """Read a ``{major, minor, patch}`` field as ``"major.minor.patch"``."""
+    match = re.search(rf"^\s*{field}\s*=\s*\{{([^}}]*)\}}", text, re.MULTILINE)
+    if not match:
+        return None
+    parts = [part.strip() for part in match.group(1).split(",") if part.strip()]
+    return ".".join(parts) if parts else None
+
+
+def _version_tuple(value: str) -> tuple[int, ...] | None:
+    try:
+        return tuple(int(part) for part in str(value).split("."))
+    except (TypeError, ValueError):
+        return None
+
+
+def versions_compatible(engine_version: str, module_version: str) -> bool:
+    """Match T-Engine's addon compatibility rule.
+
+    ``engine.version_nearly_same`` (engine/version.lua:90) accepts an addon
+    whose major version equals the engine's when either the minor versions
+    match and the engine patch is at least the addon patch, or the engine minor
+    is newer.  Addons declaring a newer minor or a different major are rejected.
+    """
+    engine = _version_tuple(engine_version)
+    addon = _version_tuple(module_version)
+    if not engine or not addon or len(engine) < 3 or len(addon) < 3:
+        return False
+    if engine[0] != addon[0]:
+        return False
+    if engine[1] == addon[1] and engine[2] >= addon[2]:
+        return True
+    return engine[1] >= addon[1]
+
+
+def addon_content_hash(directory: Path) -> str:
+    """Return a deterministic content hash for one addon directory.
+
+    Algorithm: walk every regular file below ``directory`` (symlinks are
+    followed), sort them by their POSIX relative path, and feed a SHA-256
+    digest the relative path, a NUL delimiter, the file bytes, and another NUL
+    delimiter.  The returned string is ``sha256:<hex>``.  Directory entries
+    themselves are not hashed, so an empty directory does not affect the value.
+    """
+    directory = Path(directory)
+    files = sorted(
+        (path for path in directory.rglob("*") if path.is_file()),
+        key=lambda path: path.relative_to(directory).as_posix(),
+    )
+    digest = hashlib.sha256()
+    for path in files:
+        relative = path.relative_to(directory).as_posix()
+        digest.update(relative.encode("utf-8"))
+        digest.update(b"\0")
+        with path.open("rb") as handle:
+            for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+                digest.update(chunk)
+        digest.update(b"\0")
+    return "sha256:" + digest.hexdigest()
+
+
+@dataclass(frozen=True)
+class Addon:
+    """One allowlisted, version-compatible official addon."""
+
+    short_name: str
+    dir_name: str
+    source_dir: Path
+    addon_version: str | None
+    module_version: str
+    addon_key: str
+    content_hash: str
+    load_index: int
+
+    def manifest_entry(self) -> dict[str, Any]:
+        return {
+            "addon_id": self.short_name,
+            "short_name": self.short_name,
+            "addon_key": self.addon_key,
+            "dir_name": self.dir_name,
+            "addon_version": self.addon_version,
+            "module_version": self.module_version,
+            "content_hash": self.content_hash,
+            "load_index": self.load_index,
+        }
+
+
+def _scan_addons_dir(
+    addons_dir: Path,
+    *,
+    engine_version: str,
+    allowlist: Sequence[str] = OFFICIAL_ADDON_ALLOWLIST,
+) -> tuple[list[Addon], list[dict[str, Any]]]:
+    """Scan one ``game/addons`` directory.
+
+    Both layouts are accepted: ``addons/<dir>/init.lua`` and
+    ``addons/<dir>/<dir>/init.lua``.  ``for_module`` must be ``tome``, the
+    short name must be explicitly allowlisted, and the addon's module
+    ``version`` must pass :func:`versions_compatible`.
+    """
+    addons_dir = Path(addons_dir)
+    if not addons_dir.is_dir():
+        return [], []
+    candidates = set(addons_dir.glob("*/init.lua"))
+    candidates.update(addons_dir.glob("*/*/init.lua"))
+    allowed = set(allowlist)
+    found: dict[str, Addon] = {}
+    skipped: list[dict[str, Any]] = []
+    for init in sorted(candidates):
+        try:
+            text = init.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        module_match = re.search(
+            r"^\s*for_module\s*=\s*(['\"])(.*?)\1", text, re.MULTILINE
+        )
+        module = module_match.group(2) if module_match else None
+        short_name = parse_lua_string(text, "short_name")
+        module_version = parse_lua_version(text, "version")
+        addon_version = parse_lua_version(text, "addon_version")
+        if module != "tome":
+            skipped.append(
+                {
+                    "dir_name": init.parent.name,
+                    "short_name": short_name,
+                    "for_module": module,
+                    "reason": "wrong_module",
+                }
+            )
+            continue
+        if not short_name:
+            skipped.append(
+                {
+                    "dir_name": init.parent.name,
+                    "reason": "missing_short_name",
+                }
+            )
+            continue
+        if short_name not in allowed:
+            skipped.append(
+                {
+                    "short_name": short_name,
+                    "dir_name": init.parent.name,
+                    "module_version": module_version,
+                    "reason": "not_allowlisted",
+                }
+            )
+            continue
+        if not module_version:
+            skipped.append(
+                {
+                    "short_name": short_name,
+                    "dir_name": init.parent.name,
+                    "reason": "missing_module_version",
+                }
+            )
+            continue
+        if not versions_compatible(engine_version, module_version):
+            skipped.append(
+                {
+                    "short_name": short_name,
+                    "dir_name": init.parent.name,
+                    "module_version": module_version,
+                    "engine_version": engine_version,
+                    "reason": "version_incompatible",
+                }
+            )
+            continue
+        key = f"{short_name}-{addon_version or module_version}"
+        if key in found:
+            skipped.append(
+                {
+                    "short_name": short_name,
+                    "dir_name": init.parent.name,
+                    "addon_key": key,
+                    "reason": "duplicate_addon_key",
+                }
+            )
+            continue
+        source_dir = init.parent.resolve()
+        found[key] = Addon(
+            short_name=short_name,
+            dir_name=init.parent.name,
+            source_dir=source_dir,
+            addon_version=addon_version,
+            module_version=module_version,
+            addon_key=key,
+            content_hash=addon_content_hash(source_dir),
+            load_index=0,
+        )
+    ordered = [replace(found[key], load_index=index) for index, key in enumerate(sorted(found))]
+    return ordered, skipped
+
+
+def discover_addons_with_skips(
+    root: Path,
+    *,
+    engine_version: str | None = None,
+    allowlist: Sequence[str] = OFFICIAL_ADDON_ALLOWLIST,
+) -> tuple[list[Addon], list[dict[str, Any]]]:
+    """Discover ``<root>/game/addons`` and return accepted and skipped addons."""
+    root = Path(root).expanduser()
+    engine_version = engine_version or detect_version(root)
+    return _scan_addons_dir(
+        root / "game/addons", engine_version=engine_version, allowlist=allowlist
+    )
+
+
+def discover_addons(
+    root: Path,
+    *,
+    engine_version: str | None = None,
+    allowlist: Sequence[str] = OFFICIAL_ADDON_ALLOWLIST,
+) -> list[Addon]:
+    """Return the allowlisted, version-compatible addons under ``root``."""
+    return discover_addons_with_skips(
+        root, engine_version=engine_version, allowlist=allowlist
+    )[0]
+
+
+def _replace_symlink(path: Path, target: Path) -> None:
+    if path.is_symlink() or path.is_file():
+        path.unlink()
+    elif path.exists():
+        shutil.rmtree(path)
+    os.symlink(target, path)
+
+
+def build_addon_overlay(
+    tome_root: Path,
+    addons_source: Path,
+    overlay_root: Path,
+    *,
+    engine_version: str | None = None,
+) -> tuple[Path, list[Addon], list[dict[str, Any]]]:
+    """Create a generated source root that exposes the four official DLCs.
+
+    The pinned tree is never modified.  The overlay symlinks the pinned
+    ``game/engines``, ``game/modules``, and ``game/thirdparty`` trees (and the
+    corresponding ``engine``/``mod``/``data``/``thirdparty`` convenience links)
+    and symlinks the top-level addon directories under ``game/addons``.
+    """
+    root = Path(tome_root).expanduser().resolve()
+    source = Path(addons_source).expanduser().resolve()
+    overlay = Path(overlay_root).expanduser().resolve()
+    engine_version = engine_version or detect_version(root)
+    accepted, skipped = _scan_addons_dir(
+        source, engine_version=engine_version
+    )
+    if not source.is_dir():
+        raise ProbeError(f"addon source directory does not exist: {source}")
+
+    overlay.mkdir(parents=True, exist_ok=True)
+    game = overlay / "game"
+    game.mkdir(parents=True, exist_ok=True)
+    for name, target in (
+        ("engines", root / "game/engines"),
+        ("modules", root / "game/modules"),
+        ("thirdparty", root / "game/thirdparty"),
+    ):
+        _replace_symlink(game / name, target)
+    for name, target in (
+        ("engine", root / "game/engines/default/engine"),
+        ("mod", root / "game/modules/tome"),
+        ("data", root / "game/modules/tome/data"),
+        ("thirdparty", root / "game/thirdparty"),
+    ):
+        _replace_symlink(overlay / name, target)
+
+    addons_out = game / "addons"
+    if addons_out.is_symlink() or addons_out.is_file():
+        addons_out.unlink()
+    elif addons_out.exists():
+        shutil.rmtree(addons_out)
+    addons_out.mkdir(parents=True)
+    seen: set[str] = set()
+    for addon in accepted:
+        try:
+            relative = addon.source_dir.relative_to(source)
+            top_name = relative.parts[0]
+            target = source / top_name
+        except ValueError:
+            top_name = addon.dir_name
+            target = addon.source_dir
+        if top_name in seen:
+            continue
+        seen.add(top_name)
+        os.symlink(target, addons_out / top_name)
+    return overlay, accepted, skipped
+
+
+def prepare_runtime(
+    root: Path,
+    runtime_dir: Path,
+    version: str | None = None,
+    *,
+    addons: Sequence[Addon] = (),
+) -> tuple[Path, str]:
     """Create the fake version layout expected by ``tip.engine``.
 
-    This mirrors the layout in ``backend/server.py`` but writes under the
-    extractor's own runtime directory.  Base game only: no DLC or addons are
-    linked, which keeps the Phase 0 run scoped to the pinned worktree.
+    The layout mirrors ``backend/server.py`` but writes under the extractor's
+    own runtime directory.  ``addons`` is empty by default; the CLI only fills
+    it after an explicit ``--addons`` opt-in and a generated overlay.
     """
     root = Path(root).expanduser().resolve()
     runtime_dir = Path(runtime_dir).expanduser().resolve()
@@ -101,18 +408,19 @@ def prepare_runtime(root: Path, runtime_dir: Path, version: str | None = None) -
     for name, target in links.items():
         os.symlink(target, version_dir / name)
 
-    (runtime_dir / "versions.lua").write_text(
-        "\n".join(
-            [
-                f"latest_version = {version!r}",
-                "versions = {}",
-                f"versions[{version!r}] = {{",
-                "}",
-                "",
-            ]
-        ),
-        encoding="utf-8",
-    )
+    ordered = sorted(addons, key=lambda addon: addon.addon_key)
+    for addon in ordered:
+        os.symlink(addon.source_dir, dlc_dir / f"tome-{addon.addon_key}")
+
+    lines = [
+        f"latest_version = {version!r}",
+        "versions = {}",
+        f"versions[{version!r}] = {{",
+    ]
+    for addon in ordered:
+        lines.append(f"  {addon.addon_key!r},")
+    lines.extend(["}", ""])
+    (runtime_dir / "versions.lua").write_text("\n".join(lines), encoding="utf-8")
     return version_dir, version
 
 

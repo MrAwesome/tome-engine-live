@@ -1932,6 +1932,8 @@ def coverage_row(
     rendered: bool,
     slots: Sequence[Mapping[str, Any]],
     warnings: Sequence[str] | None = None,
+    source_kind: str | None = None,
+    addon_id: str | None = None,
 ) -> dict[str, Any]:
     resolved = sum(1 for slot in slots if slot.get("status") in ("correlated", "static"))
     unresolved = len(slots) - resolved
@@ -1939,8 +1941,9 @@ def coverage_row(
         "talent_id": talent_id,
         "name": name,
         "source": source,
+        "source_kind": source_kind or ("base" if source == "base" else "dlc"),
         "dlc_id": None,
-        "addon_id": None,
+        "addon_id": addon_id,
         "status": status,
         "reason_code": reason_code,
         "reason_detail": reason_detail,

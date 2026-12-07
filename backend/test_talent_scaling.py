@@ -2772,6 +2772,271 @@ class ProbeProtocolTests(unittest.TestCase):
             self.assertIn("latest_version", (root / "runtime/versions.lua").read_text())
 
 
+class AddonSupportTests(unittest.TestCase):
+    """DLC discovery, overlay, runtime layout, and origin plumbing."""
+
+    def _addon(
+        self,
+        addons_dir: Path,
+        top: str,
+        *,
+        short_name: str,
+        version: str = "1,7,4",
+        addon_version: str | None = None,
+        for_module: str = "tome",
+        nested: bool = True,
+    ) -> Path:
+        parent = addons_dir / top
+        init_dir = parent / top if nested else parent
+        init_dir.mkdir(parents=True, exist_ok=True)
+        lines = [
+            f'short_name = "{short_name}"',
+            f'for_module = "{for_module}"',
+            f"version = {{{version}}}",
+        ]
+        if addon_version is not None:
+            lines.append(f"addon_version = {{{addon_version}}}")
+        (init_dir / "init.lua").write_text("\n".join(lines) + "\n", encoding="utf-8")
+        (init_dir / "data.lua").write_text(f"-- {short_name}\n", encoding="utf-8")
+        return init_dir
+
+    def _fake_root(self, root: Path, version: str = "1, 7, 6") -> None:
+        (root / "game/engines/default/engine").mkdir(parents=True)
+        (root / "game/modules/tome/data").mkdir(parents=True)
+        (root / "game/thirdparty").mkdir(parents=True)
+        (root / "game/modules/tome/init.lua").write_text(
+            f"version = {{{version}}}\n", encoding="utf-8"
+        )
+
+    def test_discovers_both_addon_layouts(self):
+        with tempfile.TemporaryDirectory(prefix="ts-addons-") as tmp:
+            root = Path(tmp)
+            self._fake_root(root)
+            addons_dir = root / "game/addons"
+            self._addon(
+                addons_dir, "tome-cults", short_name="cults",
+                addon_version="1,0,12", nested=True,
+            )
+            self._addon(
+                addons_dir, "tome-possessors", short_name="possessors",
+                nested=False,
+            )
+            found = probe.discover_addons(root)
+            self.assertEqual([addon.short_name for addon in found], ["cults", "possessors"])
+            self.assertEqual(found[0].addon_key, "cults-1.0.12")
+            self.assertEqual(found[0].addon_version, "1.0.12")
+            self.assertEqual(found[0].module_version, "1.7.4")
+            self.assertEqual(found[1].addon_key, "possessors-1.7.4")
+            self.assertIsNone(found[1].addon_version)
+
+    def test_allowlist_and_module_filter(self):
+        with tempfile.TemporaryDirectory(prefix="ts-addons-") as tmp:
+            root = Path(tmp)
+            self._fake_root(root)
+            addons_dir = root / "game/addons"
+            self._addon(addons_dir, "tome-orcs", short_name="orcs", addon_version="1,1,10")
+            self._addon(addons_dir, "tome-unknown", short_name="unknown")
+            self._addon(
+                addons_dir, "tome-other", short_name="other", for_module="othermod"
+            )
+            found, skipped = probe.discover_addons_with_skips(root)
+            self.assertEqual([addon.short_name for addon in found], ["orcs"])
+            reasons = {item["reason"] for item in skipped}
+            self.assertIn("not_allowlisted", reasons)
+            self.assertIn("wrong_module", reasons)
+
+    def test_version_gate_rejects_incompatible_module(self):
+        with tempfile.TemporaryDirectory(prefix="ts-addons-") as tmp:
+            root = Path(tmp)
+            self._fake_root(root)
+            addons_dir = root / "game/addons"
+            self._addon(
+                addons_dir, "tome-cults", short_name="cults",
+                version="1,8,0", addon_version="1,0,12",
+            )
+            found, skipped = probe.discover_addons_with_skips(root)
+            self.assertEqual(found, [])
+            self.assertEqual(skipped[0]["reason"], "version_incompatible")
+            self.assertTrue(
+                probe.versions_compatible("1.7.6", "1.7.4")
+            )
+            self.assertFalse(probe.versions_compatible("1.7.6", "1.8.0"))
+            self.assertFalse(probe.versions_compatible("1.7.6", "2.0.0"))
+
+    def test_sorted_load_order_and_manifest_fields(self):
+        with tempfile.TemporaryDirectory(prefix="ts-addons-") as tmp:
+            root = Path(tmp)
+            self._fake_root(root)
+            addons_dir = root / "game/addons"
+            self._addon(addons_dir, "tome-possessors", short_name="possessors", nested=False)
+            self._addon(addons_dir, "tome-orcs", short_name="orcs", addon_version="1,1,10")
+            self._addon(
+                addons_dir, "tome-ashes-urhrok", short_name="ashes-urhrok",
+                addon_version="1,1,4",
+            )
+            found = probe.discover_addons(root)
+            self.assertEqual(
+                [addon.addon_key for addon in found],
+                ["ashes-urhrok-1.1.4", "orcs-1.1.10", "possessors-1.7.4"],
+            )
+            self.assertEqual([addon.load_index for addon in found], [0, 1, 2])
+            entry = found[0].manifest_entry()
+            for key in (
+                "addon_id",
+                "addon_key",
+                "dir_name",
+                "addon_version",
+                "module_version",
+                "content_hash",
+                "load_index",
+            ):
+                self.assertIn(key, entry)
+            self.assertEqual(entry["addon_id"], "ashes-urhrok")
+            self.assertTrue(entry["content_hash"].startswith("sha256:"))
+            self.assertEqual(len(entry["content_hash"]), len("sha256:") + 64)
+            self.assertEqual(
+                entry["content_hash"], found[0].manifest_entry()["content_hash"]
+            )
+
+    def test_content_hash_is_deterministic_across_roots(self):
+        with tempfile.TemporaryDirectory(prefix="ts-addons-a-") as a, \
+                tempfile.TemporaryDirectory(prefix="ts-addons-b-") as b:
+            roots = []
+            for tmp in (a, b):
+                root = Path(tmp)
+                self._fake_root(root)
+                self._addon(
+                    root / "game/addons", "tome-cults", short_name="cults",
+                    addon_version="1,0,12",
+                )
+                roots.append(probe.discover_addons(root)[0])
+            self.assertEqual(roots[0].content_hash, roots[1].content_hash)
+
+    def test_prepare_runtime_base_only_default(self):
+        with tempfile.TemporaryDirectory(prefix="ts-runtime-") as tmp:
+            root = Path(tmp)
+            self._fake_root(root)
+            version_dir, version = probe.prepare_runtime(root, root / "runtime")
+            self.assertEqual(version, "1.7.6")
+            self.assertEqual(list((root / "runtime/dlc").iterdir()), [])
+            versions = (root / "runtime/versions.lua").read_text()
+            self.assertNotIn("-1.", versions)
+
+    def test_prepare_runtime_links_addons_in_sorted_order(self):
+        with tempfile.TemporaryDirectory(prefix="ts-runtime-") as tmp:
+            root = Path(tmp)
+            self._fake_root(root)
+            addons_dir = root / "game/addons"
+            self._addon(addons_dir, "tome-possessors", short_name="possessors", nested=False)
+            self._addon(addons_dir, "tome-cults", short_name="cults", addon_version="1,0,12")
+            addons = probe.discover_addons(root)
+            probe.prepare_runtime(root, root / "runtime", addons=addons)
+            dlc = root / "runtime/dlc"
+            self.assertEqual(
+                sorted(path.name for path in dlc.iterdir()),
+                ["tome-cults-1.0.12", "tome-possessors-1.7.4"],
+            )
+            self.assertTrue((dlc / "tome-cults-1.0.12").is_symlink())
+            self.assertEqual(
+                (dlc / "tome-cults-1.0.12").resolve(),
+                (addons_dir / "tome-cults/tome-cults").resolve(),
+            )
+            versions = (root / "runtime/versions.lua").read_text()
+            self.assertLess(versions.index("cults-1.0.12"), versions.index("possessors-1.7.4"))
+
+    def test_build_addon_overlay_exposes_official_dlcs(self):
+        with tempfile.TemporaryDirectory(prefix="ts-overlay-") as tmp:
+            base = Path(tmp)
+            root = base / "pinned"
+            self._fake_root(root)
+            source = base / "addons"
+            self._addon(source, "tome-cults", short_name="cults", addon_version="1,0,12")
+            self._addon(source, "tome-possessors", short_name="possessors", nested=False)
+            overlay, accepted, skipped = probe.build_addon_overlay(
+                root, source, base / "overlay"
+            )
+            self.assertEqual(
+                [addon.addon_key for addon in accepted],
+                ["cults-1.0.12", "possessors-1.7.4"],
+            )
+            self.assertEqual(skipped, [])
+            self.assertTrue((overlay / "engine").is_symlink())
+            self.assertTrue((overlay / "mod").is_symlink())
+            self.assertTrue((overlay / "game/addons/tome-cults").is_symlink())
+            self.assertTrue((overlay / "game/addons/tome-possessors").is_symlink())
+            self.assertEqual(
+                (overlay / "game/addons/tome-cults").resolve(),
+                (source / "tome-cults").resolve(),
+            )
+
+    def test_talent_origin_uses_category_source(self):
+        addons = [probe.Addon(
+            short_name="ashes-urhrok",
+            dir_name="tome-ashes-urhrok",
+            source_dir=Path("/nonexistent"),
+            addon_version="1.1.4",
+            module_version="1.7.4",
+            addon_key="ashes-urhrok-1.1.4",
+            content_hash="sha256:" + "0" * 64,
+            load_index=0,
+        )]
+        # Primary: the category source tag from talents.lua:43-53.
+        self.assertEqual(
+            cli._talent_origin({"source": "addon", "addon_id": "ashes-urhrok"}, addons),
+            ("dlc", "ashes-urhrok"),
+        )
+        # Vanilla/absent category source means base, even with a stray hint.
+        self.assertEqual(
+            cli._talent_origin({"source": "base", "addon_id": None}, addons),
+            ("base", None),
+        )
+        # t._dlc remains a secondary hint only.
+        self.assertEqual(
+            cli._talent_origin({"dlc": "tome-ashes-urhrok-1.1.4"}, addons),
+            ("dlc", "ashes-urhrok"),
+        )
+        self.assertEqual(cli._talent_origin({}, addons), ("base", None))
+
+    def test_talent_record_and_coverage_row_carry_origin(self):
+        built = cli._build_talent_record(
+            "T_X",
+            "X",
+            [],
+            detail="summary",
+            source="dlc",
+            source_kind="dlc",
+            addon_id="orcs",
+        )
+        self.assertEqual(built["source_kind"], "dlc")
+        self.assertEqual(built["addon_id"], "orcs")
+        row = record.coverage_row(
+            talent_id="T_X",
+            name="X",
+            source="dlc",
+            status="rendered",
+            reason_code=None,
+            reason_detail=None,
+            rendered=True,
+            slots=[],
+            source_kind="dlc",
+            addon_id="orcs",
+        )
+        self.assertEqual(row["source_kind"], "dlc")
+        self.assertEqual(row["addon_id"], "orcs")
+        base_row = record.coverage_row(
+            talent_id="T_BASE",
+            name="Base",
+            source="base",
+            status="rendered",
+            reason_code=None,
+            reason_detail=None,
+            rendered=True,
+            slots=[],
+        )
+        self.assertEqual(base_row["source_kind"], "base")
+        self.assertIsNone(base_row["addon_id"])
+
+
 def _probe_fixtures(payloads):
     env = os.environ.copy()
     env["TOME_BACKEND"] = str(BACKEND_DIR / "lua")
@@ -2889,6 +3154,29 @@ class EnumerateFixtureTests(unittest.TestCase):
         self.assertEqual(by_id["T_PSI"]["reason"], "mindslayer_variant")
         self.assertEqual(by_id["T_CAT"]["reason"], "category_hidden")
         self.assertTrue(all(entry["source"] == "base" for entry in response["talents"]))
+        self.assertTrue(all(entry.get("addon_id") is None for entry in response["talents"]))
+
+    def test_enumerate_reports_category_origin(self):
+        talents_def = {
+            "T_BASE": {"id": "T_BASE", "name": "Base", "type": ["technique/foo"]},
+            "T_DLC": {"id": "T_DLC", "name": "Dlc", "type": ["technique/dlc"]},
+        }
+        response = _probe_fixtures(
+            [
+                {
+                    "talents_def": talents_def,
+                    "talents_types_def": {
+                        "technique/foo": {"source": "@vanilla@"},
+                        "technique/dlc": {"source": "cults"},
+                    },
+                }
+            ]
+        )[0]
+        by_id = {entry["id"]: entry for entry in response["talents"]}
+        self.assertEqual(by_id["T_BASE"]["source"], "base")
+        self.assertIsNone(by_id["T_BASE"].get("addon_id"))
+        self.assertEqual(by_id["T_DLC"]["source"], "addon")
+        self.assertEqual(by_id["T_DLC"]["addon_id"], "cults")
 
 
 class FullIndexSelectionTests(unittest.TestCase):
