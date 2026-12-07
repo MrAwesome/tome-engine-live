@@ -51,10 +51,17 @@ The orchestrator treats these as settled; do not re-ask them.
 
 ## Status
 
-- [ ] A1 — DLC runtime and manifest support
-- [ ] A2 — freeze the supported DLC baseline
-- [ ] B1 — full-index gap report (read-only)
-- [ ] B2 — recovery spike (gated; needs B1 review + user target)
+- [x] A1 — DLC runtime and manifest support — merge `fe2c952` (`3c12cd3`,
+      `dcfffcb`); 438 tests, base buckets unchanged, DLC 4 addons / 2,094
+      engine / 1,488 visible / 3,769 slots
+- [x] A2 — freeze the supported DLC baseline — merge `e502f0d` (`1550ae3`);
+      frozen at `/tmp/opencode/next-phase-2/final-dlc-{base,combined}`,
+      base subset identical
+- [x] B1 refresh — gap report re-run on the frozen baseline — merge `e3add91`
+      (`1b742fe`); numbers unchanged, provisional wording removed
+- [x] B2 — gtl accessor capture — merge `ad0aa2a` (`790d791`); +5 ok
+      (base +4, DLC +1), 5 sampled recovered, 3 approved OK fragments corrected
+      to `{{gtl|10|50|raw}}`
 - [ ] C1 — page parity audit (gated; needs user go-ahead)
 - [ ] C2 — `Template:Ctl` mastery dependency (queued; wiki-side, no repo card)
 
@@ -150,25 +157,78 @@ Acceptance:
 Return: report path, reconciled counts, top three recommendations, and any
 bucket that could not be classified.
 
-## Card B2 — recovery spike (gated on B1 shape)
+## Card B2 — recovery spike: gtl accessor capture
 
-B2 is the chosen priority after B1. Do not start until B1 is reviewed; the card
-target still comes from B1's recommendation, not from this plan. The
-orchestrator writes the card before dispatch, using B1's recommendation and
-source citations.
+Status: target chosen 2026-12-07 by the user after B1 review. Scope narrowed
+from the report's 302-slot accessor shape to what a wiki template can actually
+encode: explorer measurement (`talent-scaling-explore`, 2026-12-07) showed only
+`getTalentLevel` / `getTalentLevelRaw` map to a template (`{{gtl}}`,
+`docs/wiki-templates.md:36`); radius/duration/power/summon/chance/dam/incStats
+returns have no template and must stay sampled or unsupported, never static.
 
-The card must:
+Depends: A1 merged (baseline extractor) and B1 reviewed; can run after A2's
+frozen artifacts exist.
 
-- implement exactly one high-yield shape from B1;
-- cite the engine source for every new transform or accessor;
-- verify the emitted fragment against the full recorded context grid;
-- preserve all existing OK slots and the conditional/static buckets;
-- fail closed on unknown helpers;
-- add regression tests and run the 92-talent sample plus the full base + DLC
-  index;
-- report added slots, changed slots, and any new sampled reasons.
+Write only:
 
-Return: commit hash, test count, slot deltas, changed statuses, and deviations.
+- `backend/talent_scaling/record.py`
+- `backend/talent_scaling/expr.py`
+- `backend/talent_scaling/wiki.py`
+- `backend/test_talent_scaling.py`
+
+Do not edit `backend/server.py`, `backend/lua/**`, `frontend/**`, shared API
+types, the pinned TOME_ROOT tree, or the phase docs.
+
+Facts already established, do not re-derive:
+
+- `trace.lua:40-64` already records `getTalentLevel` / `getTalentLevelRaw` reads
+  with `fn/args/result/result_exact/caller/depth/parent`.
+- `record.py:1594-1596` and `:1740-1742` correlate a unique observation into
+  `slot.call`; `wiki.py:444-466` already emits
+  `{{gtl|min|max[|raw]}}` for `kind == "observation"` with those two functions,
+  and marks other observations `unsupported` with a precise reason.
+- The remaining gap is correlation/capture, not the template: sampled slots
+  whose `tformat` argument is exactly one of those accessors come out
+  `no_transform_fit` / `call: null`. Explorers measured 15
+  `getTalentLevelRaw` sub-callers and 36 `gtl`-family slots (report:76-77,93).
+- Engine citations for the accessors:
+  `game/engines/default/engine/interface/ActorTalents.lua:906`
+  (`getTalentLevelRaw`), `:880`-region (`getTalentLevel`), and
+  `game/modules/tome/data/talents.lua:43-53` for the origin tag (unchanged).
+
+Do:
+
+- Make the exact accessor call a first-class argument: when a slot's source
+  expression is exactly a `getTalentLevel` / `getTalentLevelRaw` observation
+  (no arithmetic, no discarded value, no other call in that argument), correlate
+  the recorded per-context return values and emit the existing `{{gtl}}`
+  fragment with `min`/`max` from the measured grid and `raw` only for
+  `getTalentLevelRaw`.
+- Keep the emitted fragment verified against every recorded context, not only
+  the endpoints: a fragment that does not reproduce each context's value stays
+  sampled with a precise reason.
+- Fail closed: unknown accessors, wrapped values, arithmetic around the
+  accessor, missing per-context evidence, or a non-integer range outside the
+  documented `gtl` form stay sampled with the original reason code.
+- Preserve every existing OK slot and the static/conditional/unsupported and
+  `needs_manual` counts unless the card explicitly moves a sampled slot to OK.
+- Add regression tests: exact-accessor slot becomes OK `gtl`; wrapped/arithmetic
+  accessor stays sampled; `getTalentRadius` stays sampled/unsupported; unknown
+  accessor fails closed; no proxy return values from the accessor.
+- Run the 92-talent sample, then the full base + DLC index; report added slots,
+  changed slots, new sampled reasons, and base-vs-DLC deltas.
+
+Acceptance:
+
+- `python3 -m unittest discover -s backend -p 'test_*.py'` passes.
+- The sample and full base + DLC runs have 0 failures and full parity.
+- Buckets reconcile: sampled + manual + unsupported + static + conditional + ok
+  equals the export slot total; OK increases only by slots moved from sampled.
+- Every new OK slot is `gtl` with a measured range and cited accessor.
+- Pinned `tome-1.7.6` worktree clean.
+
+Return: commit hash, test count, slot deltas, changed statuses, new sampled
+reasons, and deviations.
 
 ## Card C1 — page parity audit (read-only, gated)
 
@@ -190,6 +250,18 @@ and pages blocked on `Template:Ctl`.
 Wiki-side task, not a repository card. Keep the exporter unchanged unless the
 agreed template syntax changes. Test only under `User:Gleesus`; do not publish
 mastery fragments until the template change lands.
+
+## Wave log
+
+- 2026-12-07 wave 1: A1 and B1 dispatched from `acca12e`; B1 merged at
+  `752616e` after QA reconciliation and reviewer sign-off, using the provisional
+  DLC artifacts. A1 merged at `fe2c952` (`3c12cd3`, `dcfffcb`) after QA and
+  reviewer sign-off.
+- 2026-12-07 wave 2: A2 merged at `e502f0d` (frozen base+DLC baseline under
+  `/tmp/opencode/next-phase-2/final-dlc-{base,combined}`); B1 refreshed on the
+  frozen numbers at `e3add91`; B2 merged at `ad0aa2a` after the user approved
+  the raw-axis gtl rule and the three corrected OK fragments. C1 stays gated on
+  an explicit wiki-batch go-ahead; C2 is wiki-side.
 
 ## Phase acceptance
 
