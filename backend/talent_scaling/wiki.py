@@ -56,6 +56,9 @@ TEMPLATE_BY_FN: dict[str, str] = {
 # their parameters feed a curve (``^1.04`` or ``rescaleDamage``) and scaling the
 # parameters does not scale the result.
 FOLDABLE: dict[str, tuple[int, ...]] = {
+    # gtl: the two level endpoints are the displayed talent levels, so a pure
+    # unit factor scales them (`{{gtl|10|50|raw}}` for a mul10 wrapper).
+    "gtl": (0, 1),
     "cts": (0, 1),
     "ctl": (0, 1, 2),
     "css": (1, 2),
@@ -483,12 +486,19 @@ def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | Non
             params = [measured[0], measured[1]]
             if fn == "getTalentLevelRaw":
                 params.append("raw")
+            # Raw endpoints are pre-transform, so fold the recorded unit
+            # wrapper into them exactly like the primitive templates do.  The
+            # effective axis is already recorded post-transform
+            # (``getTalentLevel`` applies mastery, ActorTalents.lua:913), so it
+            # must not be folded a second time.
+            fold_chain = chain if fn == "getTalentLevelRaw" else ["identity"]
+            folded, fragment = _compose_fragment("gtl", params, fold_chain)
             return {
                 **base,
                 "status": "ok",
                 "template": "gtl",
-                "args": params,
-                "fragment": _template_call("gtl", params),
+                "args": folded,
+                "fragment": fragment,
                 "rounding": rounding,
             }
         return {

@@ -1385,7 +1385,50 @@ class ObservationAttributionTests(unittest.TestCase):
         rendered = wiki.render_slot("T_X", slot)
         self.assertEqual(rendered["status"], "ok")
         self.assertEqual(rendered["template"], "gtl")
+        self.assertEqual(rendered["args"], ["1", "5", "raw"])
         self.assertEqual(rendered["fragment"], "{{gtl|1|5|raw}}")
+
+    def test_identity_raw_gtl_slots_keep_level_endpoints(self):
+        # The five recovered identity slots display the raw level unchanged, so
+        # no unit fold applies and the fragment keeps 1/5.
+        for slot_id in (
+            "T_EXTRACT_GEMS:0",
+            "T_GEM_GOLEM:0",
+            "T_IMBUE_ITEM:1",
+            "T_RUNIC_GOLEM:0",
+            "T_DEMON_SEED_HEXED_SHIELD:0",
+        ):
+            contexts = [
+                _context(
+                    "raw-1",
+                    [],
+                    [1],
+                    ["1"],
+                    observations=[_observation("getTalentLevelRaw", 1, 1)],
+                ),
+                _context(
+                    "baseline",
+                    [],
+                    [2],
+                    ["2"],
+                    observations=[_observation("getTalentLevelRaw", 1, 2)],
+                ),
+                _context(
+                    "raw-5",
+                    [],
+                    [5],
+                    ["5"],
+                    observations=[_observation("getTalentLevelRaw", 1, 5)],
+                ),
+            ]
+            talent_id = slot_id.split(":", 1)[0]
+            slot = record.classify_slots(talent_id, contexts)[0]
+            self.assertEqual(slot["status"], "correlated", slot_id)
+            self.assertEqual(slot["transform"], ["identity"], slot_id)
+            rendered = wiki.render_slot(talent_id, slot)
+            self.assertEqual(rendered["status"], "ok", slot_id)
+            self.assertEqual(rendered["args"], ["1", "5", "raw"], slot_id)
+            self.assertEqual(rendered["fragment"], "{{gtl|1|5|raw}}", slot_id)
 
     def test_raw_gtl_uses_level_endpoints_not_transformed_values(self):
         # Regression for the three double-counted OK slots.  Their raw accessor
@@ -1452,8 +1495,28 @@ class ObservationAttributionTests(unittest.TestCase):
             rendered = wiki.render_slot(talent_id, slot)
             self.assertEqual(rendered["status"], "ok", slot_id)
             self.assertEqual(rendered["template"], "gtl", slot_id)
-            self.assertEqual(rendered["args"], ["1", "5", "raw"], slot_id)
-            self.assertEqual(rendered["fragment"], "{{gtl|1|5|raw}}", slot_id)
+            # The recorded arg values are post-transform, so the template
+            # endpoints must be folded through the same chain: 1/5 become 10/50
+            # and render the levels the game actually displays.
+            self.assertEqual(rendered["args"], ["10", "50", "raw"], slot_id)
+            self.assertEqual(rendered["fragment"], "{{gtl|10|50|raw}}", slot_id)
+            self.assertEqual(rendered["transform"], ["mul10"], slot_id)
+            self.assertEqual(
+                float(rendered["args"][0]), slot["arg_values"]["raw-1"], slot_id
+            )
+            self.assertEqual(
+                float(rendered["args"][1]), slot["arg_values"]["raw-5"], slot_id
+            )
+            self.assertEqual(
+                record.apply_chain(slot["transform"], 1),
+                slot["arg_values"]["raw-1"],
+                slot_id,
+            )
+            self.assertEqual(
+                record.apply_chain(slot["transform"], 5),
+                slot["arg_values"]["raw-5"],
+                slot_id,
+            )
 
     def test_exact_talent_level_accessor_becomes_gtl_without_raw(self):
         contexts = [
@@ -1488,6 +1551,41 @@ class ObservationAttributionTests(unittest.TestCase):
         rendered = wiki.render_slot("T_X", slot)
         self.assertEqual(rendered["status"], "ok")
         self.assertEqual(rendered["fragment"], "{{gtl|1|5}}")
+
+    def test_effective_gtl_endpoints_are_not_folded_twice(self):
+        # ``getTalentLevel`` already applies mastery, so its recorded effective
+        # endpoints are post-transform.  A mul10 chain must not fold them again
+        # (T_BODY_OF_STONE:4 displayed 10/50, not 100/500).
+        contexts = [
+            _context(
+                "effective-1",
+                [],
+                [10],
+                ["10"],
+                observations=[_observation("getTalentLevel", 1, 1)],
+            ),
+            _context(
+                "baseline",
+                [],
+                [20],
+                ["20"],
+                observations=[_observation("getTalentLevel", 1, 2)],
+            ),
+            _context(
+                "effective-5",
+                [],
+                [50],
+                ["50"],
+                observations=[_observation("getTalentLevel", 1, 5)],
+            ),
+        ]
+        slot = record.classify_slots("T_X", contexts)[0]
+        self.assertEqual(slot["status"], "correlated")
+        self.assertEqual(slot["transform"], ["mul10"])
+        rendered = wiki.render_slot("T_X", slot)
+        self.assertEqual(rendered["status"], "ok")
+        self.assertEqual(rendered["args"], ["10", "50"])
+        self.assertEqual(rendered["fragment"], "{{gtl|10|50}}")
 
     def test_arithmetic_around_talent_level_stays_sampled(self):
         # The displayed value is twice the accessor return, not the return
