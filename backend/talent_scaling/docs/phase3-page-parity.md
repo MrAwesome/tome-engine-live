@@ -123,7 +123,7 @@ those pages are current.
 | --- | ---: | ---: |
 | Confirmed matching (zero mismatch, exact or rounding-equal) | 699 | 46 |
 | Updatable now without a template change | 412 | 29 |
-| Blocked on `Template:Ctl` (5-arg `ctl` mastery) | 5 | 0 |
+| Formerly blocked on `Template:Ctl` (5-arg `ctl` mastery) | 5 | 0 |
 | Our-side formula/engine review | 40 | 2 |
 | Overlap: both `Template:Ctl` and formula/engine review | 2 | 0 |
 
@@ -133,6 +133,13 @@ Ctl-blocked page: it already uses five-argument `ctl` markup that matches the
 export, but the fifth parameter is inert until `Template:Ctl` supports mastery;
 it is therefore not counted in the 454 mismatches yet remains blocked for
 publication of the mastery fragment.
+
+Planning note (2026-12-07): the user directed us to proceed as if the
+`Template:Ctl` fifth mastery parameter works and to treat the wiki edit as a
+deferred trivial change. The measured split above is unchanged. For batch
+planning only, the 412 updatable pages plus the 4 Ctl-only mismatch pages may
+be treated as 416 updatable pages; the mastery fragments wait for the wiki edit
+and a C1 re-run.
 
 Overlap footnote: `T_RETCH` appears in both the 699 confirmed row and the 5
 Ctl-blocked row, so the split rows sum to 1,154 = 699 + 412 + 5 + 40 - 2

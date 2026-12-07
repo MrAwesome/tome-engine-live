@@ -22,5 +22,7 @@ not part of the runtime service or the character builder.
   the local wiki cache: mismatch classes and `Template:Ctl`-blocked pages.
 - [`phase3-report.md`](phase3-report.md) — phase-3 closeout: merged cards,
   measured buckets, frozen artifacts, remaining gaps, next starting point.
+- [`phase4-tasks.md`](phase4-tasks.md) — phase-4 task board: arithmetic
+  post-transforms, manual `x` recovery, and the post-`Template:Ctl` re-audit.
 
 Project instructions: [`../AGENTS.md`](../AGENTS.md).

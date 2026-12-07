@@ -72,6 +72,8 @@ Read these before changing the design or implementation:
   merge, and phase closeout.
 - [`docs/phase3-tasks.md`](docs/phase3-tasks.md) — phase-3 task board: cards,
   write sets, dependencies, acceptance commands, and handoff format.
+- [`docs/phase4-tasks.md`](docs/phase4-tasks.md) — phase-4 task board: the
+  current board, starting with arithmetic post-transforms.
 - [`docs/phase3-plan.md`](docs/phase3-plan.md) — phase-3 orchestration plan:
   DLC support, full-index gap triage, and publication readiness.
 - [`docs/wiki-templates.md`](docs/wiki-templates.md) — the fourteen wiki

@@ -345,6 +345,13 @@ answers are recorded in the decision log. What remains:
 
 ### 2026-12-07
 
+`Template:Ctl` mastery parameter: proceed as if the fifth positional mastery
+parameter works. The wiki edit is deferred and treated as trivial; do not block
+mastery-fragment planning, page updates, or the next phase on it. The exporter
+already emits `{{ctl|limit|low|high|raw|mastery}}` and stays unchanged. Re-run
+the page-parity audit after the wiki edit actually lands, and publish mastery
+fragments only once that re-audit is reviewed.
+
 Phase-3 decisions from the user (plan: `docs/phase3-plan.md`, board:
 `docs/phase3-tasks.md`):
 

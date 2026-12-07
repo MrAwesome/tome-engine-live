@@ -1,10 +1,12 @@
 # Phase 3 task board
 
-Status: complete except C2 (wiki-side). Base: `talent-scaling-extraction` at
-`b550691` (the phase-3 plan commit; the plan text's `696fd31` is the pre-plan
-code baseline). Plan: [`phase3-plan.md`](phase3-plan.md). Playbook:
+Status: complete. C2 is assumed working (2026-12-07); its wiki edit is deferred.
+Base: `talent-scaling-extraction` at `b550691` (the phase-3 plan commit; the
+plan text's `696fd31` is the pre-plan code baseline). Plan:
+[`phase3-plan.md`](phase3-plan.md). Playbook:
 [`orchestrator.md`](orchestrator.md). Closeout:
-[`phase3-report.md`](phase3-report.md).
+[`phase3-report.md`](phase3-report.md). Next phase board:
+[`phase4-tasks.md`](phase4-tasks.md).
 
 This board belongs to the talent-scaling subproject. Do not use
 `docs/builder-tasks.md` or dispatch `builder-*` children.
@@ -29,7 +31,7 @@ This board belongs to the talent-scaling subproject. Do not use
    the provisional DLC artifacts as provisional.
 4. Wave 2: A2 after A1 merges. B2 only after B1 review and a user-picked target.
 5. Wave 3: C1 only after B2 merges and with an explicit wiki-batch go-ahead;
-   C2 is wiki-side, not repo work.
+   C2 is wiki-side and assumed working, not repo work.
 
 Do not run two full engine extractions concurrently. Give every run a unique
 `--out` under `/tmp/opencode/` or `backend/talent_scaling/.artifacts/`.
@@ -65,7 +67,8 @@ The orchestrator treats these as settled; do not re-ask them.
       to `{{gtl|10|50|raw}}`
 - [x] C1 — page parity audit (read-only) — merge `73083f6` (`07e49fb`); 1,286
       talents compared, 699 zero-mismatch, 5 Ctl-blocked, 40 formula-review
-- [ ] C2 — `Template:Ctl` mastery dependency (queued; wiki-side, no repo card)
+- [x] C2 — `Template:Ctl` mastery dependency — assumed working (2026-12-07);
+      wiki edit deferred, exporter unchanged, re-audit after it lands
 
 ## Handoff format (10 lines maximum)
 
@@ -247,11 +250,13 @@ Do not edit wiki pages or generated wiki text.
 Return: report path, mismatch classes, pages updatable without a template change,
 and pages blocked on `Template:Ctl`.
 
-## Card C2 — `Template:Ctl` mastery dependency (queued)
+## Card C2 — `Template:Ctl` mastery dependency (assumed working)
 
-Wiki-side task, not a repository card. Keep the exporter unchanged unless the
-agreed template syntax changes. Test only under `User:Gleesus`; do not publish
-mastery fragments until the template change lands.
+Wiki-side task, not a repository card. Per the 2026-12-07 decision, treat the
+fifth positional mastery parameter as working and do not block any repo card on
+it. Keep the exporter unchanged unless the agreed template syntax changes. When
+the wiki edit is scheduled, test only under `User:Gleesus`, then re-run the C1
+audit before publishing mastery fragments.
 
 ## Wave log
 
@@ -265,8 +270,12 @@ mastery fragments until the template change lands.
   the raw-axis gtl rule and the three corrected OK fragments.
 - 2026-12-07 wave 3: C1 merged at `73083f6` (`61b7563`, `07e49fb`) after the
   user's wiki-batch go-ahead; read-only audit against the local wiki cache, no
-  page edits. Phase closeout written in `phase3-report.md`. C2 remains
+  page edits. Phase closeout written in `phase3-report.md`. C2 stayed
   wiki-side.
+- 2026-12-07 phase close: the user directed us to assume the `Template:Ctl`
+  mastery parameter works and to treat the wiki edit as a deferred trivial
+  change. No repo or exporter change; C2 is no longer a blocker. Phase 3 board
+  closed; next phase board is `phase4-tasks.md`.
 
 ## Phase acceptance
 

@@ -1,6 +1,7 @@
 # Phase 3 report: DLC support, gap triage, publication readiness
 
-Status: complete except the wiki-side `Template:Ctl` card (C2).
+Status: complete. C2 (`Template:Ctl` mastery parameter) is assumed working as
+of 2026-12-07; the wiki edit is deferred.
 Date: 2026-12-07
 Engine: `tome-1.7.6` (`624a67329fe2ad440c5b344785a9c73fcf22ae63`), clean before
 and after every engine run.
@@ -144,8 +145,10 @@ page directories, 1,516 with a `talent_id`; no live fetches, no wiki edits.
 Mismatch classes: stale page 328, template-choice difference 352,
 formula/engine difference 48, parser limitation 0.
 
-Blocked on `Template:Ctl`: 5 pages (`T_ENDLESS_ENDURANCE`,
-`T_GHOULISH_LEAP`, `T_GNAW`, `T_RESILIENT_BONES`, `T_RETCH`).
+Formerly blocked on `Template:Ctl`: 5 pages (`T_ENDLESS_ENDURANCE`,
+`T_GHOULISH_LEAP`, `T_GNAW`, `T_RESILIENT_BONES`, `T_RETCH`). Under the
+2026-12-07 decision these are planned as updatable; mastery fragments still
+wait for the wiki edit and a re-audit.
 Our-side formula review: 40 pages overlapping the mismatch set.
 
 No page is declared correct without an exact or rounding-equal match, and no
@@ -157,8 +160,9 @@ batch was published.
    (141 slots; high-yield subset multiply/divide by 100).
 2. Manual `x` recovery for `cl` / `cs` (up to 166 slots), source-derived and
    context-verified or left manual.
-3. C2 `Template:Ctl` fifth positional mastery parameter, wiki-side and tested
-   only under `User:Gleesus`; re-run the C1 audit afterwards.
+3. C2 `Template:Ctl` fifth positional mastery parameter: assumed working as of
+   2026-12-07; the wiki edit is deferred. Re-run the C1 audit after it lands,
+   before publishing mastery fragments.
 4. Review the 156 unmapped pages when the cache is refreshed; do not guess a
    talent-to-page mapping.
 
