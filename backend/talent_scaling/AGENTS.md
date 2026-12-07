@@ -38,6 +38,20 @@ git -C "$TOME_ROOT" rev-parse HEAD
 The worktree is read-only. The extractor may read it and generate runtime
 symlinks, but must not edit tracked source.
 
+### Wiki page cache
+
+Current wiki text for talent pages is cached locally; use it instead of fetching
+`te4.org`:
+
+```text
+/home/glenn/code/tome-wiki-updates/talents/<Page_name>_(talent)/page
+```
+
+Page directories are named after the wiki page (for example
+`Flame_(talent)`, `Abduction_(talent)`) and also contain `metadata.json` and a
+versioned `tometips-*` file. 1,602 talent pages are present. Treat the cache as
+read-only; page-parity work reads `page`, not the network.
+
 `game/addons/` is gitignored in `t-engine4`. The 1.7.6 worktree initially has
 only `game/addons/.keep`. Official DLCs must be added deliberately, after a
 version check, and recorded in the manifest. Use `rg --no-ignore` when
@@ -63,6 +77,9 @@ Read these before changing the design or implementation:
 - [`docs/wiki-templates.md`](docs/wiki-templates.md) — the fourteen wiki
   scaling templates, parameter order, house style, and the call-plus-transform
   mapping.
+- Wiki page text is cached read-only at
+  `/home/glenn/code/tome-wiki-updates/talents/<Page_name>_(talent)/page`;
+  page-parity audits read that cache, not the live site.
 
 Keep the assumptions document current. When a non-obvious engine fact or scope
 decision costs time to discover, add a dated, cited line there. Do not leave it
