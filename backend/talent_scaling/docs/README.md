@@ -15,5 +15,12 @@ not part of the runtime service or the character builder.
   use it instead of the builder playbook.
 - [`phase3-tasks.md`](phase3-tasks.md) — phase-3 task board: cards, write sets,
   dependencies, acceptance commands, and handoff format.
+- [`phase3-gap-report.md`](phase3-gap-report.md) — full-index gap triage on the
+  frozen base + DLC baseline: sampled shapes, families, manual causes, next
+  fixes.
+- [`phase3-page-parity.md`](phase3-page-parity.md) — page parity audit against
+  the local wiki cache: mismatch classes and `Template:Ctl`-blocked pages.
+- [`phase3-report.md`](phase3-report.md) — phase-3 closeout: merged cards,
+  measured buckets, frozen artifacts, remaining gaps, next starting point.
 
 Project instructions: [`../AGENTS.md`](../AGENTS.md).

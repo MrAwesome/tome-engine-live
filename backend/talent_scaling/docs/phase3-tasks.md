@@ -1,9 +1,10 @@
 # Phase 3 task board
 
-Status: not started. Base: `talent-scaling-extraction` at `b550691` (the
-phase-3 plan commit; the plan text's `696fd31` is the pre-plan code baseline).
-Plan: [`phase3-plan.md`](phase3-plan.md). Playbook:
-[`orchestrator.md`](orchestrator.md).
+Status: complete except C2 (wiki-side). Base: `talent-scaling-extraction` at
+`b550691` (the phase-3 plan commit; the plan text's `696fd31` is the pre-plan
+code baseline). Plan: [`phase3-plan.md`](phase3-plan.md). Playbook:
+[`orchestrator.md`](orchestrator.md). Closeout:
+[`phase3-report.md`](phase3-report.md).
 
 This board belongs to the talent-scaling subproject. Do not use
 `docs/builder-tasks.md` or dispatch `builder-*` children.
@@ -62,7 +63,8 @@ The orchestrator treats these as settled; do not re-ask them.
 - [x] B2 — gtl accessor capture — merge `ad0aa2a` (`790d791`); +5 ok
       (base +4, DLC +1), 5 sampled recovered, 3 approved OK fragments corrected
       to `{{gtl|10|50|raw}}`
-- [ ] C1 — page parity audit (gated; needs user go-ahead)
+- [x] C1 — page parity audit (read-only) — merge `73083f6` (`07e49fb`); 1,286
+      talents compared, 699 zero-mismatch, 5 Ctl-blocked, 40 formula-review
 - [ ] C2 — `Template:Ctl` mastery dependency (queued; wiki-side, no repo card)
 
 ## Handoff format (10 lines maximum)
@@ -260,8 +262,11 @@ mastery fragments until the template change lands.
 - 2026-12-07 wave 2: A2 merged at `e502f0d` (frozen base+DLC baseline under
   `/tmp/opencode/next-phase-2/final-dlc-{base,combined}`); B1 refreshed on the
   frozen numbers at `e3add91`; B2 merged at `ad0aa2a` after the user approved
-  the raw-axis gtl rule and the three corrected OK fragments. C1 stays gated on
-  an explicit wiki-batch go-ahead; C2 is wiki-side.
+  the raw-axis gtl rule and the three corrected OK fragments.
+- 2026-12-07 wave 3: C1 merged at `73083f6` (`61b7563`, `07e49fb`) after the
+  user's wiki-batch go-ahead; read-only audit against the local wiki cache, no
+  page edits. Phase closeout written in `phase3-report.md`. C2 remains
+  wiki-side.
 
 ## Phase acceptance
 
