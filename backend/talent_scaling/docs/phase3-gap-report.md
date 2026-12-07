@@ -1,25 +1,43 @@
 # Phase 3 gap report
 
-Status: draft for card B1, produced from the **provisional** full-DLC export.
-Artifacts will be re-frozen by A2; every number here must be refreshed against
-the frozen artifacts before it is treated as a baseline. Per-slot shapes below
-were measured from engine source (`newTalent` blocks) using the phase-1
-recorded slot ids, not guessed from values.
+Status: frozen baseline for card B1, computed from the frozen A2 full-DLC
+artifacts. These artifacts are the supported phase-3 baseline. Shapes below
+were measured from engine source (`newTalent` blocks) using the frozen phase-1
+slot ids, not guessed from values.
+
+Baseline artifacts:
+
+- Combined export: `/tmp/opencode/next-phase-2/final-dlc-combined`
+- Base-only export: `/tmp/opencode/next-phase-2/final-dlc-base`
+- Checksums: `/tmp/opencode/next-phase-2/final-dlc-sha256.json` (14 of 14
+  entries verified with `sha256sum -c`)
 
 Artifact inputs:
 
-- Export slots: `/tmp/opencode/next-phase-2/full-dlc-post-slots.json`
-- Phase-1 records: `/tmp/opencode/full-dlc-post/artifacts/phase1.jsonl`
+- Export slots: `/tmp/opencode/next-phase-2/final-dlc-combined/slots.json`
+- Phase-1 records: `/tmp/opencode/next-phase-2/final-dlc-combined/phase1.jsonl`
 - Base-only talent id set:
-  `/tmp/opencode/next-phase-2/full-index-post-talents.json`
-- Source scanner: `/tmp/opencode/ts3-b1/scan.py` (read-only source scan)
-- Classification output: `/tmp/opencode/ts3-b1/classification.json`,
-  `/tmp/opencode/ts3-b1/sampled-classified.json` (scratch, not git)
+  `/tmp/opencode/next-phase-2/final-dlc-base/talents.json`
+- Source scanner: `/tmp/opencode/ts3-b1-frozen/scan.py` (read-only source scan)
+- Classification output: `/tmp/opencode/ts3-b1-frozen/classification.json`,
+  `/tmp/opencode/ts3-b1-frozen/sampled-classified.json` (scratch, not git)
 
 Source root: `/home/glenn/code/t-engine4-worktrees/tome-1.7.6` at tag
-`tome-1.7.6`, clean before and after the analysis.
+`tome-1.7.6`, `git status --porcelain` empty before and after the analysis.
+
+All reconciliation, reason, shape, family, manual, and talent counts below are
+unchanged from the earlier draft pass: the frozen combined `slots.json` and
+base `talents.json` are byte-identical to the earlier artifacts, and the frozen
+combined phase-1 records classify to the same rows. The only label refinement
+is the single literal slot `T_EARTHEN_MISSILES:0`, now explicitly
+`constant_literal`; its bucket count is unchanged. Arithmetic-tag detail below
+is re-derived from the same 141 composite rows using explicit overlapping
+predicates, so those tags are descriptive rather than a partition of the total.
 
 ## Reconciliation
+
+Frozen export scope: combined 1,489 candidates (1,488 visible), base 1,041
+(1,040 visible), DLC-only 448 (448 visible).
 
 Combined identity:
 
@@ -40,7 +58,7 @@ ok 2730 + sampled 530 + manual 166 + unsupported 14 + static 327 + conditional 2
 
 Each candidate talent with slots is represented in these slot buckets:
 1,442 talents with slots (1,010 base + 432 DLC), and every slot has exactly one
-status. The base subset is the provisional combined run filtered by the
+status. The base subset is the frozen combined run filtered by the frozen
 base-only talent id set; it accounts for all 2,679 base slots. DLC-only
 `unsupported` is zero.
 
@@ -60,32 +78,33 @@ Sampled reasons by side:
 ## Sampled slot shapes
 
 Every sampled slot is assigned exactly one shape from the source expression at
-the recorded `tformat` argument. The scanner mapped 341 of 364 sampled talents
-to `newTalent` blocks and extracted their `info`/`tformat` expressions. Slots
-whose talent could not be mapped are classified as `other` with reason
+the frozen `tformat` argument. The scanner mapped 341 of 364 sampled talents to
+`newTalent` blocks and extracted their `info`/`tformat` expressions. Slots whose
+talent could not be mapped are classified as `other` with reason
 `source_unmapped`; they are not dropped.
 
 | Shape | Base | DLC | Total | Driving recorded reasons |
 | --- | ---: | ---: | ---: | --- |
-| `accessor_return_unrecorded` | 254 | 48 | 302 | `no_transform_fit` 260, `conditional_value` 30, ambiguous 12 |
-| `composite_arithmetic` | 103 | 38 | 141 | `no_transform_fit` 112, `conditional_value` 21, ambiguous 8 |
+| `accessor_return_unrecorded` | 254 | 48 | 302 | `no_transform_fit` 260, `conditional_value` 30, ambiguous variants 11, `stat_derived_arguments` 1 |
+| `composite_arithmetic` | 103 | 38 | 141 | `no_transform_fit` 112, `conditional_value` 21, ambiguous variants 7, `transform_unsupported` 1 |
 | `string_composition` | 40 | 9 | 49 | `no_transform_fit` 49 (`damDesc` 48, `tostring` 1) |
 | `other` | 22 | 16 | 38 | `source_unmapped` 35, `source_expr_unresolved` 2, constant literal 1 |
 | **Total** | **419** | **111** | **530** | |
 
 Accessor/helper sub-callees (top): `getDuration` 52, `incStats.*` 16,
 `getTalentLevelRaw` 15, `getTalentRadius` 13, `getPower` 10, `summonTime` 10,
-`getChance` 7, `getDam` 7. Arithmetic sub-shapes: times-100 (`x * 100`,
-`100 * x`) 65, divide-by-constant 24, other arithmetic 35, clamps
-(`math.min`/`math.max`) 11, `100 - x` 6. String composition is almost entirely
-`damDesc(...)` (48); one `tostring(weapon_stats)`.
+`getChance` 7, `getDam` 7. Arithmetic tags (overlapping): multiply by 100
+(`x * 100`, `100 * x`) 65, divide by a numeric constant 29, clamps
+(`math.min`/`math.max`) 14, `100 - x` 5; 36 composite rows carry none of these
+tags. String composition is almost entirely `damDesc(...)` (48); one
+`tostring(weapon_stats)`.
 
 ## Template families
 
 Family is inferred from the recorded call when present, otherwise from a
-formula primitive visible in the source expression. The provisional phase-1
-records have `call: null` for almost all sampled slots, so most sampled slots
-cannot be assigned a wiki template family from recorded data.
+formula primitive visible in the source expression. The frozen phase-1 records
+have `call: null` for 529 of 530 sampled slots, so most sampled slots cannot be
+assigned a wiki template family from recorded data.
 
 | Family | Base | DLC | Total |
 | --- | ---: | ---: | ---: |
@@ -105,7 +124,7 @@ this table.
 
 All 166 manual slots are missing only the template input `x`; no other manual
 field occurs. Every slot has reason `no_contexts`, and every `x_candidate`
-expression is `null` in the provisional artifact.
+expression is `null` in the frozen artifact.
 
 | Template | Field / cause | Base | DLC | Total |
 | --- | --- | ---: | ---: | ---: |
@@ -171,26 +190,27 @@ At most three, ordered by evidence. No guessed formulas and no broad grammar
 widening are proposed; each fix must fail closed and preserve every existing
 `ok`, `static`, and `conditional` slot.
 
-1. **Record whitelisted accessor/helper return values.**
-   Estimated 302 slots (base 254, DLC 48), driven by `getDuration` 52,
-   `getTalentLevelRaw` 15, `getTalentRadius` 13, and smaller accessor groups.
-   The engine already exposes several of these:
-   `game/engines/default/engine/interface/ActorTalents.lua:1056`
-   (`getTalentRadius`),
+1. **In progress (card B2): capture `gtl`-family accessor returns.**
+   Narrowed scope: 36 slots (base 32, DLC 4), the complete `gtl` template
+   family (16 `accessor_return_unrecorded` + 20 `composite_arithmetic` slots
+   whose source expression uses `getTalentLevel` or `getTalentLevelRaw`). The
+   engine exposes both:
    `game/engines/default/engine/interface/ActorTalents.lua:906`
-   (`getTalentLevelRaw`),
-   `game/modules/tome/class/Actor.lua:8419` (`getShieldAmount`).
-   Talent-local helpers such as `getDuration` are ordinary talent functions
-   (for example `game/modules/tome/data/talents/celestial/dark-sun.lua:34`);
-   they need an explicit capture path, not a formula rewrite.
-   Risk: the helper surface is open-ended and some helpers read state outside
-   the recorded context grid. Use a closed allowlist, keep provenance per slot,
-   and fail closed when the return is not captured.
+   (`getTalentLevelRaw`) and
+   `game/engines/default/engine/interface/ActorTalents.lua:913`
+   (`getTalentLevel`). The other 286 `accessor_return_unrecorded` slots are not
+   publishable through this path: 285 have family `other` and 1 (`T_PRECISE_STRIKES:2`)
+   has family `cts` only because its recorded call is a primitive, while the
+   `tformat` argument is a talent-local `getCrit` return. None exposes a
+   mappable template at the argument, so B2 stays on the family that already
+   maps.
+   Risk: keep a closed allowlist, retain provenance per slot, and fail closed
+   when a return is not captured.
 
 2. **Add allowlisted arithmetic post-transforms around recorded primitives.**
    Estimated 141 slots (base 103, DLC 38); the high-yield subset is
-   multiply/divide by 100 (89 slots: 65 times-100, 24 divide-by-constant).
-   Primitive definitions are
+   multiply/divide scaling (89 slots: 65 multiply-by-100, 24 division by a
+   numeric constant without a multiply-by-100). Primitive definitions are
    `game/modules/tome/class/interface/Combat.lua:1544`
    (`combatTalentScale`), `Combat.lua:1606` (`combatTalentLimit`),
    `Combat.lua:1505` (`combatScale`), and `Combat.lua:1521` (`combatLimit`).
@@ -234,24 +254,25 @@ Total 710 slots.
 
 ## Buckets that could not be fully classified
 
-- `other` shape: 38 sampled slots. Of these, 35 slots come from 23 talents
-  whose `newTalent` block was not mapped by the scanner (`source_unmapped`);
-  2 slots have an out-of-range `tformat` argument index
-  (`T_AMPLIFICATION:2`, `T_VENOMOUS_STRIKE:3`); 1 slot resolves to the constant
-  literal `(2)` (`T_EARTHEN_MISSILES:0`). All 38 still have exactly one shape
-  (`other`) and one precise reason.
-- Template family: 489 sampled slots are `other` because the provisional record
-  has no `call` and the source expression contains no recognizable primitive.
-  This is reported as a classification limitation, not as a content bucket.
+- `other` shape: 38 sampled slots. Of these, 35 slots come from 23 talents whose
+  `newTalent` block was not mapped by the scanner (`source_unmapped`); 2 slots
+  have an out-of-range `tformat` argument index (`T_AMPLIFICATION:2`,
+  `T_VENOMOUS_STRIKE:3`); 1 slot resolves to the constant literal `(2)`
+  (`T_EARTHEN_MISSILES:0`). All 38 still have exactly one shape (`other`) and
+  one precise reason.
+- Template family: 489 sampled slots are `other` because the frozen record has
+  no `call` and the source expression contains no recognizable primitive. This
+  is reported as a classification limitation, not as a content bucket.
 - No sampled slot is missing a shape; the 530 shape rows sum to the sampled
   total.
 
 ## Reproduce
 
 ```sh
-python3 /tmp/opencode/ts3-b1/scan.py
-python3 /tmp/opencode/ts3-b1/classify.py
+python3 -c 'import json; d=json.load(open("/tmp/opencode/next-phase-2/final-dlc-sha256.json")); [print(v + "  " + k) for k, v in d.items()]' | sha256sum -c -
+python3 /tmp/opencode/ts3-b1-frozen/classify_frozen.py
 ```
 
-`scan.py` reads the pinned source tree and the provisional phase-1 records.
-`classify.py` writes the scratch JSON summarized above. Neither writes to git.
+`scan.py` reads the pinned source tree and the frozen phase-1 records.
+`classify_frozen.py` re-derives every count in this report and writes the
+scratch JSON summarized above. Neither writes to git.
