@@ -49,7 +49,6 @@ import { useBuilderSettings } from "../features/options";
 import {
   ADEPT_PRODIGY,
   knownProdigiesFromDoc,
-  prodigyView,
 } from "../features/prodigies";
 import {
   AdeptControlProvider,
@@ -416,15 +415,6 @@ export function BuilderProvider({
 
   const doc = character.doc;
 
-  const prodigyIds = useMemo(
-    () =>
-      new Set<string>([
-        ADEPT_PRODIGY,
-        ...(catalog?.prodigies.map((prodigy) => prodigy.id) ?? []),
-      ]),
-    [catalog],
-  );
-
   /**
    * A loaded character's real `T_ADEPT` state. Base talents and the op log both
    * count; the preset `adept` flag is irrelevant once a document exists.
@@ -439,30 +429,17 @@ export function BuilderProvider({
     [doc],
   );
 
-  const adeptProdigy = useMemo(
-    () =>
-      prodigyView({
-        // While a new snapshot is rendering, the previous one describes the
-        // document before this op. Prefer the local estimate so the control
-        // does not briefly contradict the document.
-        snapshot: snapshotStale ? null : snapshot,
-        doc,
-        prodigyIds,
-      }),
-    [doc, snapshot, snapshotStale, prodigyIds],
-  );
-
   const adeptRingGranted =
     !snapshotStale && snapshot?.prodigies.ringGranted === ADEPT_PRODIGY;
   const adeptKnown = docKnowsAdept || adeptRingGranted;
-  const adeptCanLearn = adeptProdigy?.canLearn ?? false;
+  // Adept is an explicit override of the proxy prodigy budget: users often
+  // want to preview its effect before the character can afford it. Only the
+  // Writhing Ring grant blocks the control (the document cannot spend it).
   const adeptDisabledReason = !doc
     ? null
     : adeptRingGranted
       ? "Adept comes from the Writhing Ring."
-      : !adeptKnown && !adeptCanLearn
-        ? "Not enough prodigy points."
-        : null;
+      : null;
   const adeptControl = useMemo<AdeptControlState>(
     () => ({
       hasCharacter: doc !== null,
@@ -538,7 +515,6 @@ export function BuilderProvider({
         return;
       }
       if (next === adeptKnown) return;
-      if (next && !adeptCanLearn) return;
       if (!next && adeptRingGranted) return;
       characterStore.append(
         next
@@ -546,13 +522,7 @@ export function BuilderProvider({
           : { op: "unlearn_talent", id: ADEPT_PRODIGY },
       );
     },
-    [
-      doc,
-      adeptKnown,
-      adeptCanLearn,
-      adeptRingGranted,
-      characterStore,
-    ],
+    [doc, adeptKnown, adeptRingGranted, characterStore],
   );
 
   const startPreset = useCallback((): CharacterDoc | null => {

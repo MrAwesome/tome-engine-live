@@ -60,16 +60,18 @@ describe("AdeptToggle", () => {
           hasCharacter: true,
           learned: false,
           disabled: true,
-          disabledReason: "Not enough prodigy points.",
+          disabledReason: "Adept comes from the Writhing Ring.",
         }}
       />,
     );
 
     const toggle = screen.getByRole("checkbox", { name: "Adept" });
     expect(toggle).toBeDisabled();
-    expect(toggle).toHaveAccessibleDescription("Not enough prodigy points.");
+    expect(toggle).toHaveAccessibleDescription(
+      "Adept comes from the Writhing Ring.",
+    );
     expect(screen.getByRole("status")).toHaveTextContent(
-      "Not enough prodigy points.",
+      "Adept comes from the Writhing Ring.",
     );
   });
 

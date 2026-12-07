@@ -131,7 +131,7 @@ describe("ProdigiesPanel", () => {
     expect(screen.getByText(/Start this preset to learn or forget/)).toBeInTheDocument();
   });
 
-  it("explains an unaffordable prodigy with a short reason", () => {
+  it("keeps unaffordable non-Adept prodigies disabled without a points hint", () => {
     renderPanel({
       snapshot: withSlots(
         { level25: false, level42: false },
@@ -144,8 +144,32 @@ describe("ProdigiesPanel", () => {
       name: "Learn Fallen (Class Evolution)",
     });
     expect(learn).toBeDisabled();
-    expect(learn).toHaveAttribute("title", "Not enough prodigy points.");
-    expect(screen.getByText("Not enough prodigy points.")).toBeInTheDocument();
+    expect(learn).not.toHaveAttribute("title");
+    expect(
+      screen.queryByText("Not enough prodigy points."),
+    ).not.toBeInTheDocument();
+  });
+
+  it("allows Adept without a prodigy point", () => {
+    const onOperation = vi.fn();
+    renderPanel({
+      snapshot: withSlots(
+        { level25: false, level42: false },
+        { known: [], points: 0 },
+      ),
+      onOperation,
+    });
+
+    const learn = within(prodigyRow("Adept")).getByRole("button", {
+      name: "Learn Adept",
+    });
+    expect(learn).toBeEnabled();
+    fireEvent.click(learn);
+    expect(onOperation).toHaveBeenCalledWith({
+      op: "learn_talent",
+      id: "T_ADEPT",
+      level: 1,
+    });
   });
 
   it("links granted talents and categories", () => {

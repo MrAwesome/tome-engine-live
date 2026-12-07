@@ -23,7 +23,7 @@ export interface AdeptControlState {
   /** Derived from the document / snapshot, not from the preset flag. */
   learned: boolean;
   disabled: boolean;
-  /** Short plain text such as “Not enough prodigy points.” */
+  /** Short plain text such as “Adept comes from the Writhing Ring.” */
   disabledReason: string | null;
 }
 

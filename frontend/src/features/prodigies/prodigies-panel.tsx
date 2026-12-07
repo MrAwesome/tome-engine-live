@@ -116,7 +116,11 @@ function ProdigyRow({
     : isAdeptProdigy(prodigy.id) && mode === "preset"
       ? "Included in preset"
       : prodigyCostLabel(prodigy.id, mode);
-  const canLearn = !known && !ring && view.canLearn;
+  // Adept is an explicit override: users commonly want to preview its effect
+  // on talents before the character has a spare prodigy point. It may push the
+  // proxy point count negative.
+  const canLearn =
+    !known && !ring && (view.canLearn || isAdeptProdigy(prodigy.id));
   const grantedTalents = prodigy.grantedTalents ?? [];
   const grantedCategories = prodigy.grantedCategories ?? [];
 
@@ -202,7 +206,6 @@ function ProdigyRow({
             className="prodigies__action"
             aria-label={`Learn ${name}`}
             disabled={readOnly || !canLearn}
-            title={canLearn ? undefined : "Not enough prodigy points."}
             onClick={() => onOperation?.(learnProdigyOp(prodigy.id))}
           >
             Learn
@@ -296,10 +299,6 @@ export function ProdigiesPanel({
           </p>
         ) : null}
       </header>
-
-      {view && !view.canLearn ? (
-        <p className="prodigies__hint">Not enough prodigy points.</p>
-      ) : null}
 
       <div className="prodigies__groups">
         {groups.map((group) => {

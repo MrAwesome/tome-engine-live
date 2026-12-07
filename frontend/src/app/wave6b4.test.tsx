@@ -402,15 +402,21 @@ describe("Adept", () => {
     );
   });
 
-  it("disables Adept with a plain reason when no prodigy point is available", async () => {
+  it("learns Adept without a prodigy point", async () => {
     renderBuilder("late");
     await createLevel(10);
 
+    const toggle = screen.getByRole("checkbox", { name: "Adept" });
+    expect(toggle).toBeEnabled();
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "learn adept" }));
+
     await waitFor(() => {
-      expect(screen.getByRole("checkbox", { name: "Adept" })).toBeDisabled();
+      expect(screen.getByTestId("last-op")).toHaveTextContent(
+        '"op":"learn_talent","id":"T_ADEPT","level":1',
+      );
+      expect(toggle).toBeChecked();
     });
-    expect(screen.getByRole("status")).toHaveTextContent(
-      "Not enough prodigy points.",
-    );
   });
 });
