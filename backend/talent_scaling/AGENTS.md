@@ -50,8 +50,8 @@ Read these before changing the design or implementation:
   exclusion policy, coverage tracking, and `T_ATTACK` handling.
 - [`docs/assumptions-and-open-questions.md`](docs/assumptions-and-open-questions.md)
   — current assumptions, caveats, open questions, and decision log.
-- [`docs/phase2-report.md`](docs/phase2-report.md) — phase-2 closeout, remaining
-  slot buckets, and phase-3 starting plan.
+- [`docs/phase3-plan.md`](docs/phase3-plan.md) — phase-3 orchestration plan:
+  DLC support, full-index gap triage, and publication readiness.
 - [`docs/wiki-templates.md`](docs/wiki-templates.md) — the fourteen wiki
   scaling templates, parameter order, house style, and the call-plus-transform
   mapping.

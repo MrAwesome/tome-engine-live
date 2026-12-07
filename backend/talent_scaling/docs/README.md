@@ -9,7 +9,7 @@ not part of the runtime service or the character builder.
   coverage file, and `T_ATTACK` handling.
 - [`assumptions-and-open-questions.md`](assumptions-and-open-questions.md) —
   living assumptions, engine caveats, open questions, and decision log.
-- [`phase2-report.md`](phase2-report.md) — phase-2 closeout, remaining slot
-  buckets, and the phase-3 starting plan.
+- [`phase3-plan.md`](phase3-plan.md) — phase-3 orchestration plan: DLC support,
+  full-index gap triage, and publication readiness.
 
 Project instructions: [`../AGENTS.md`](../AGENTS.md).
