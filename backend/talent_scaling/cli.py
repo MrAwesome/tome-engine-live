@@ -423,7 +423,11 @@ def _talent_origin(
     allowlisted short name means DLC; ``@vanilla@`` or absence means base.
 
     ``t._dlc`` (``backend/lua/tip/engine.lua:255``) is kept only as a secondary
-    hint for older records.  Nothing here infers origin from the talent id.
+    hint for older records.  It is nil in practice: ``tip.util.getDlc``
+    (``backend/lua/tip/utils.lua:159-169``) matches ``source[2] == 'dlc'``, while
+    addon data mounts at ``/data-<short>/``.  A base talent patched by an addon
+    (``T_STONE_FORTRESS``) keeps the vanilla tag and is reported as base.
+    Nothing here infers origin from the talent id.
     """
     by_key = {addon.addon_key: addon.short_name for addon in addons}
     by_dir = {addon.dir_name: addon.short_name for addon in addons}

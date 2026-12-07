@@ -125,6 +125,12 @@ end
 -- t.source = <addon short name> for /data-<short name>/ files and
 -- '@vanilla@' for /data/talents/ files.  Return both the legacy kind and the
 -- engine-provided addon id so the Python side never infers origin from ids.
+--
+-- Do not rely on tip.dlc / t._dlc for this: backend/lua/tip/utils.lua:159-169
+-- only matches source[2] == 'dlc', but addon data mounts at /data-<short>/, so
+-- it yields nil for every addon talent.  A base talent whose info an addon
+-- patches (T_STONE_FORTRESS via cults) still keeps the vanilla category tag and
+-- is reported as base; that is deliberate, the talent itself is base content.
 local function talent_source(t, category)
     local tag = category and category.source or nil
     if not tag or tag == '@vanilla@' then return 'base', nil end
