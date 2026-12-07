@@ -1,7 +1,7 @@
 # Assumptions, caveats, and open questions
 
 Status: living document
-Last updated: 2026-12-04
+Last updated: 2026-12-07
 
 This is the working memory for the talent scaling extraction subproject. Update
 it when a scope decision, engine fact, or unresolved question would otherwise
@@ -183,8 +183,56 @@ inscription variants, and psionic mindslayer variants. See
 version check, and manifest hashes. Use `rg --no-ignore` or addon matches are
 silently missed.
 
-DLC load order is not guaranteed to match historical `tometips` order. Record
-the actual load order.
+- 2026-12-07: origin authority is the engine category source tag, not the
+  talent id. `Talents.newTalentType` stamps the module path's
+  `/data-([^/]+)/` segment onto the talent type
+  (`game/modules/tome/data/talents.lua:43-53`); the probe forwards it as
+  `addon_id`, and an allowlisted short name means `source_kind: dlc`, while
+  `@vanilla@` or absence means `base`. `tip.util.getDlc`
+  (`backend/lua/tip/utils.lua:159-169`) is not usable here: it matches
+  `source[2] == 'dlc'`, but addon data mounts at `/data-<short>/`, so it returns
+  nil. Do not infer origin from talent ids. Addon-patched vanilla talents such
+  as `T_STONE_FORTRESS` stay `source_kind: base` (confirmed in the frozen
+  combined run).
+- 2026-12-07: DLC load order is sorted by `addon_key` and written to
+  `runtime/versions.lua`: `ashes-urhrok-1.1.4`, `cults-1.0.12`,
+  `orcs-1.1.10`, `possessors-1.7.4`. It is not guaranteed to match historical
+  `tometips` order; record the actual order in each manifest.
+- 2026-12-07: the provisional DLC wrapper
+  `/tmp/opencode/next-phase-2/run_dlc_extract.py` and its numbers are
+  **superseded** by the committed `--addons` interface. The wrapper
+  monkeypatched `prepare_runtime`; it had no addon allowlist or version gate,
+  no content hashes, no `engine.addons` manifest block, and no per-talent
+  `source_kind`/`addon_id`. The frozen run uses only committed code.
+- 2026-12-07: measured full-index baseline after the committed change:
+  base 1,041 candidates / 1,040 visible / 2,679 slots / 1,867 ok / 419 sampled
+  / 158 needs_manual / 219 static / 2 conditional / 14 unsupported (76.0% of
+  2,458 scaling slots; 615 clean talents); DLC-only 448 candidates / 448
+  visible / 1,090 slots / 863 ok / 111 sampled / 8 needs_manual / 108 static
+  (87.9% of 982; 344 clean); combined 1,489 / 1,488 / 3,769 slots / 2,730 ok
+  / 530 sampled / 166 needs_manual / 327 static / 2 conditional / 14
+  unsupported (79.4% of 3,440; 959 clean). Both runs had 0 failures and full
+  record-only parity (36,287/36,287 base; 51,684/51,684 combined). The base
+  subset inside the combined run matches the base-only run exactly: 0
+  differing coverage rows, slot keys, or slot values across 2,679 slots.
+- 2026-12-07: movement from the provisional run is provenance-only, not
+  numeric. The provisional 1,489 candidates / 1,488 visible / 3,769 slots /
+  2,730 ok / 530 sampled / 166 needs_manual and the 2,679-slot base subset are
+  reproduced exactly; the committed interface adds the allowlist, version
+  gate, content hashes, load order, and per-talent origin metadata. Treat the
+  provisional wrapper as superseded, not as a separate baseline.
+- 2026-12-07: frozen artifacts live outside git at
+  `/tmp/opencode/next-phase-2/final-dlc-base/` and
+  `/tmp/opencode/next-phase-2/final-dlc-combined/` (`manifest.json`,
+  `coverage.jsonl`, `phase1.jsonl`, `contexts.jsonl`, `slots.json`,
+  `talents.json`, `summary.json`). Full sha256 list:
+  `/tmp/opencode/next-phase-2/final-dlc-sha256.json`. Key hashes:
+  base coverage `7f28632022f5c59a13dd01a071fa5c665f4c8ff077fbe6c93ecbad06e70e619c`,
+  base manifest `32d44c2976a32373bf2efe102a6a8e4ef897464aa5baffe7c8ee9c7bb9030311`;
+  combined coverage `54ad841316b8420e6eb7a47dc44be7606d878a47d4471da6766c8113a34f35cc`,
+  combined manifest `43250a64d915bfb319b3feb4eca712d895e38834cd4967a3b0fea5e148588a57`.
+  Reproducible commands and the exact overlay layout are in
+  `docs/render-scope.md#dlc-inclusion`.
 
 ### Nondeterminism
 
