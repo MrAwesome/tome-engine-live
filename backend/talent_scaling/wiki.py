@@ -380,8 +380,35 @@ def _apply_wrapper(fragment: str, kind: str, operand: str) -> str:
     return fragment
 
 
-def _range_from_values(slot: Mapping[str, Any]) -> tuple[str, str] | None:
+def _range_from_values(
+    slot: Mapping[str, Any], fn: str
+) -> tuple[str, str] | None:
     values = slot.get("arg_values") or {}
+    if fn == "getTalentLevelRaw":
+        # ``getTalentLevelRaw`` returns the stored talent level, which only the
+        # ``raw-N`` contexts vary (``game/engines/default/engine/interface/
+        # ActorTalents.lua:906``).  ``raw-0`` is deliberately excluded: 0 means
+        # untrained and is outside the documented 1-5 talent-level range, so the
+        # template endpoints are the recorded level-1 and level-5 contexts.  The
+        # recorded arg values are post-transform, so the slot's transform must
+        # reproduce them from 1 and 5; a mismatch means this is not the plain
+        # accessor shape and the slot must fail closed.
+        low = values.get("raw-1")
+        high = values.get("raw-5")
+        if not isinstance(low, (int, float)) or not isinstance(high, (int, float)):
+            return None
+        try:
+            chain = _transform_chain(slot)
+            if not record_module.close(record_module.apply_chain(chain, 1), low):
+                return None
+            if not record_module.close(record_module.apply_chain(chain, 5), high):
+                return None
+        except (KeyError, TypeError, ValueError):
+            return None
+        return _num(1), _num(5)
+    # ``getTalentLevel`` applies mastery (``ActorTalents.lua:913``), so its
+    # params are the effective-level endpoints already recorded by the
+    # effective-1/effective-5 contexts.
     low = values.get("effective-1")
     high = values.get("effective-5")
     if not isinstance(low, (int, float)) or not isinstance(high, (int, float)):
@@ -443,7 +470,7 @@ def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | Non
 
     if call.get("kind") == "observation":
         if fn in ("getTalentLevel", "getTalentLevelRaw"):
-            measured = _range_from_values(slot)
+            measured = _range_from_values(slot, fn)
             if measured is None:
                 return {
                     **base,
