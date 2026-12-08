@@ -252,10 +252,44 @@ class SlotCorrelationTests(unittest.TestCase):
         self.assertEqual(slots[0]["transform"], ["offset:8"])
         self.assertAlmostEqual(record.apply_transform("offset:8", 8.0), 16.0)
 
+    def test_subfrom_requires_anchored_endpoint(self):
+        # The affine ratio fits, but no context shows the primitive at 0 or the
+        # output at 100, so the subtrahend is not anchored and the slot stays
+        # sampled.
+        contexts = [
+            _context(
+                "a",
+                [_call_with_args("combatTalentScale", 1, 4.0, ["T_X", 1, 7])],
+                [96.0],
+                ["96"],
+            ),
+            _context(
+                "b",
+                [_call_with_args("combatTalentScale", 1, 6.0, ["T_X", 1, 7])],
+                [94.0],
+                ["94"],
+            ),
+            _context(
+                "c",
+                [_call_with_args("combatTalentScale", 1, 8.0, ["T_X", 1, 7])],
+                [92.0],
+                ["92"],
+            ),
+        ]
+        slot = record.classify_slots("T_X", contexts)[0]
+        self.assertEqual(slot["status"], "sampled")
+        self.assertEqual(slot["reason_code"], "no_transform_fit")
+
     def test_100_minus_primitive_emits_subfrom_wrapper(self):
         # ``100 - combatTalentScale(...)`` is the card's ``100 - x`` shape.  The
         # engine primitive is recorded and every context reproduces the value.
         contexts = [
+            _context(
+                "zero",
+                [_call_with_args("combatTalentScale", 1, 0.0, ["T_X", 1, 7])],
+                [100.0],
+                ["100"],
+            ),
             _context(
                 "a",
                 [_call_with_args("combatTalentScale", 1, 4.0, ["T_X", 1, 7])],
@@ -288,6 +322,12 @@ class SlotCorrelationTests(unittest.TestCase):
         # subtraction, so the transform chain is scale then subfrom.
         contexts = [
             _context(
+                "zero",
+                [_call_with_args("combatTalentScale", 1, 0.0, ["T_X", 1, 7])],
+                [100.0],
+                ["100"],
+            ),
+            _context(
                 "a",
                 [_call_with_args("combatTalentScale", 1, 4.0, ["T_X", 1, 7])],
                 [92.0],
@@ -318,6 +358,12 @@ class SlotCorrelationTests(unittest.TestCase):
         # ``2 * (100 - call)`` is not ``100 - 2 * call``.  No allowlisted chain
         # reproduces every context, so the slot stays sampled.
         contexts = [
+            _context(
+                "zero",
+                [_call_with_args("combatTalentScale", 1, 0.0, ["T_X", 1, 7])],
+                [200.0],
+                ["200"],
+            ),
             _context(
                 "a",
                 [_call_with_args("combatTalentScale", 1, 4.0, ["T_X", 1, 7])],
@@ -4119,6 +4165,22 @@ class WikiProjectionTests(unittest.TestCase):
             )["fragment"],
             "({{ctspd|20|200}} / 2)",
         )
+
+    def test_subfrom_with_unit_scale_folds_and_renders(self):
+        rendered = self.render(
+            "combatTalentLimit",
+            ["mul100", "subfrom:100"],
+            ["T_X", 1, 0.6, 0.85],
+        )
+        self.assertEqual(rendered["status"], "ok")
+        self.assertEqual(rendered["fragment"], "100 - {{ctl|100|60|85}}")
+
+    def test_clampmax_renders_observed_bound(self):
+        rendered = self.render(
+            "combatTalentMindDamage", ["clampmax:1"], ["T_X", 10, 30]
+        )
+        self.assertEqual(rendered["status"], "ok")
+        self.assertEqual(rendered["fragment"], "max(1, {{ctmd|10|30}})")
 
     def test_offset_stays_visible(self):
         self.assertEqual(

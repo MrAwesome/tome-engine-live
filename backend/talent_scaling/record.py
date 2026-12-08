@@ -348,8 +348,8 @@ def _simplest_rational(low: float, high: float, max_denominator: int = 64) -> fl
 
 
 def _transform_denominator(name: str) -> int:
-    """Return the denominator of a scale/offset transform's constant."""
-    for prefix in (SCALE_TRANSFORM_PREFIX, OFFSET_TRANSFORM_PREFIX):
+    """Return the denominator of an affine/arithmetic transform's constant."""
+    for prefix in (SCALE_TRANSFORM_PREFIX, OFFSET_TRANSFORM_PREFIX) + ARITHMETIC_TRANSFORM_PREFIXES:
         if not name.startswith(prefix):
             continue
         spelling = name[len(prefix) :]
@@ -488,6 +488,21 @@ def _composition_candidates(
 # arithmetic.
 ARITHMETIC_MAX_DENOMINATOR = 64
 
+# Engine source for the recorded primitives this fit wraps.  Line numbers are
+# the pinned 1.7.6 tree (`game/modules/tome/class/interface/Combat.lua`):
+#   scale/div: :1505 combatScale, :1544 combatTalentScale
+#   limit:     :1521 combatLimit,   :1606 combatTalentLimit
+# The post-transform itself is talent-local.  Accepted clamp slots and their
+# verified expressions:
+#   fungus.lua:73   math.min(15, combatTalentMindDamage(t, 1, 8)) / 100
+#   fungus.lua:51   math.min(150, combatTalentMindDamage(t, 1, 100)) / 100
+#   glyphs.lua:60   math.min(100, combatTalentSpellDamage(t, 40, 80))
+#   fears.lua:38    math.min(50, combatTalentMindDamage(t, 20, 40))
+#   entropy.lua:190 math.min(combatTalentSpellDamage(t, 20, 70), 80)
+# ``subfrom:100`` is also talent-local (e.g. absorption.lua:35
+# ``100 - combatTalentMindDamage(t, 40, 50)``); it is accepted only when a
+# recorded context anchors the subtrahend at 0/100 (see `_arithmetic_chains`).
+
 # Calls whose result can be wrapped by the wiki's template parameters.  The
 # free-text ``x`` calls (``combatScale``/``combatLimit``) are deliberately
 # excluded: their fragment would be ``needs_manual`` and moving a sampled slot
@@ -518,9 +533,12 @@ def _exact_short_rational(value: float) -> float | None:
     return value if close(value, 0.0) else None
 
 
-def _arithmetic_chains(results: Sequence[float], args: Sequence[float]) -> set[tuple[str, ...]]:
+def _arithmetic_chains(
+    results: Sequence[float], args: Sequence[float], subfrom_anchored: bool
+) -> set[tuple[str, ...]]:
     """Fit allowlisted arithmetic around one recorded primitive series.
 
+    Engine citations are on the comment block above ``ARITHMETIC_CALL_FNS``.
     The three accepted shapes are the card's allowlist:
 
     * multiply/divide by a numeric constant (``scale:N``);
@@ -549,65 +567,59 @@ def _arithmetic_chains(results: Sequence[float], args: Sequence[float]) -> set[t
         ratios.append(arg / result)
     if complete and ratios and all(close(ratio, ratios[0]) for ratio in ratios[1:]):
         factor = _exact_short_rational(ratios[0])
-        if factor is not None and not close(factor, 1.0):
+        if factor is not None and not close(factor, 0.0) and not close(factor, 1.0):
             name = affine_transform_name("scale", factor)
             chain = (name,)
             if _chain_reproduces(chain, results, args):
                 chains.add(chain)
 
-    # ``C - k * value``.  ``k`` is measured from ``(C - arg) / result``; the
-    # bound C itself is the card's ``100 - x`` endpoint.
+    # ``C - k * value``.  ``k`` is measured from ``(C - arg) / result``.  The
+    # subtrahend is the integer 100 and must be anchored by a context where the
+    # untransformed primitive is 0 (output 100) or the observed output is 100;
+    # without that anchor this is only a coincidental affine fit.
+    subtrahend = 100.0
     subfrom_ratios: list[float] = []
-    subfrom_ok = True
+    subfrom_ok = subfrom_anchored and float(subtrahend).is_integer()
     for result, arg in zip(results, args):
         if close(result, 0.0):
-            if not close(arg, 100.0):
+            if not close(arg, subtrahend):
                 subfrom_ok = False
             continue
-        subfrom_ratios.append((100.0 - arg) / result)
+        subfrom_ratios.append((subtrahend - arg) / result)
     if subfrom_ok and subfrom_ratios and all(
         close(ratio, subfrom_ratios[0]) for ratio in subfrom_ratios[1:]
     ):
         factor = _exact_short_rational(subfrom_ratios[0])
         if factor is not None and factor > 0:
             chain = (() if close(factor, 1.0) else (affine_transform_name("scale", factor),)) + (
-                subfrom_transform_name(100.0),
+                subfrom_transform_name(subtrahend),
             )
             if _chain_reproduces(chain, results, args):
                 chains.add(chain)
 
     # One-sided clamps.  Try each observed bound; require the body to cross it,
-    # so a clamp that is invisible on the grid is never invented.
+    # so a clamp that is invisible on the grid is never invented.  Only an
+    # unscaled cue is accepted: a scale would let an unrecorded context factor
+    # hide behind the same bound.
     for bound in sorted(set(args)):
         exact_bound = _exact_short_rational(bound)
         if exact_bound is None:
             continue
-        for prefix, name_fn, crosses in (
-            (CLAMPMIN_TRANSFORM_PREFIX, clampmin_transform_name, lambda body: body > exact_bound + EPSILON),
-            (CLAMPMAX_TRANSFORM_PREFIX, clampmax_transform_name, lambda body: body < exact_bound - EPSILON),
+        for name_fn, crosses in (
+            (clampmin_transform_name, lambda body: body > exact_bound + EPSILON),
+            (clampmax_transform_name, lambda body: body < exact_bound - EPSILON),
         ):
-            unclamped: list[float] = []
-            complete = True
+            unscaled = True
             for result, arg in zip(results, args):
                 if close(arg, exact_bound):
                     continue
-                if close(result, 0.0):
-                    complete = False
+                if not close(result, arg):
+                    unscaled = False
                     break
-                unclamped.append(arg / result)
-            if not complete or not unclamped:
+            if not unscaled:
                 continue
-            if not all(close(ratio, unclamped[0]) for ratio in unclamped[1:]):
-                continue
-            factor = _exact_short_rational(unclamped[0])
-            # A clamp with a scale is left sampled: the grid cannot tell
-            # ``min(C, k * call)`` from a source that also multiplies by an
-            # unrecorded context factor before the clamp.
-            if factor is None or not close(factor, 1.0):
-                continue
-            scale_name = None
-            chain = ((scale_name,) if scale_name else ()) + (name_fn(exact_bound),)
-            if any(crosses(result * factor) for result in results) and _chain_reproduces(
+            chain = (name_fn(exact_bound),)
+            if any(crosses(result) for result in results) and _chain_reproduces(
                 chain, results, args
             ):
                 chains.add(chain)
@@ -647,7 +659,12 @@ def _arithmetic_candidates(
             args.append(float(entry["arg_value"]))
         if not complete or not results:
             continue
-        chains = _arithmetic_chains(results, args)
+        # The subfrom endpoint must be observed, not inferred: a primitive at 0
+        # yields the subtrahend 100, and a formatted 100 does the same.
+        anchored = any(close(result, 0.0) for result in results) or any(
+            close(arg, 100.0) for arg in args
+        )
+        chains = _arithmetic_chains(results, args, anchored)
         if not chains:
             continue
         best = min(_chain_cost(chain) for chain in chains)
@@ -2085,17 +2102,8 @@ def _numeric_slot(
                 "transform_candidates": _candidate_rows({(fn, ordinal, chain)}, display)
                 + _observation_rows(observation_common, display, evidence),
             }
-        return {
-            **base,
-            "status": "sampled",
-            "reason_code": "ambiguous_composition",
-            "reason_detail": (
-                "more than one recorded primitive and allowlisted arithmetic chain "
-                "reproduces the formatted argument"
-            ),
-            "transform_candidates": _candidate_rows(set(ranked), display)
-            + _observation_rows(observation_common, display, evidence),
-        }
+        # A tie here is not a new composition finding: keep the slot's prior
+        # reason instead of churning it into ``ambiguous_composition``.
 
     has_calls = all(entry["calls"] for entry in entries)
     return {
