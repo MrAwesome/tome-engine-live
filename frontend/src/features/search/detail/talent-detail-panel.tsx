@@ -15,6 +15,7 @@ import { useEffect, useState } from "react";
 import { TalentIcon } from "../results/results-list";
 import { ContextMenu, type ContextMenuAction } from "./context-menu";
 import { sanitizeTalentDescription } from "./description";
+import { TalentMechanics } from "./talent-mechanics";
 import {
   TALENT_POINT_LEVELS,
   type DetailTalent,
@@ -208,6 +209,10 @@ export function TalentDetailPanel({
           {statusNode}
 
           {errorNode}
+
+          {!loading && !error ? (
+            <TalentMechanics talent={displayed} mastery={mastery} />
+          ) : null}
 
           {!loading && !error ? (
             safeDescription ? (

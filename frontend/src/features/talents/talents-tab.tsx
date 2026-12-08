@@ -26,9 +26,11 @@ import type {
   SourceKind,
 } from "../../lib/types";
 import {
+  mechanicsFromDescription,
   TalentDetailPanel,
   talentImageUrl,
   type DetailTalent,
+  type DetailTalentMechanics,
   type TalentPointLevel,
 } from "../search/detail";
 import {
@@ -83,6 +85,8 @@ interface DescriptionState {
   talentId: string | null;
   description: string | null;
   warnings: string[];
+  mechanics?: DetailTalentMechanics;
+  adept?: boolean;
   error: string | null;
   loading: boolean;
 }
@@ -615,6 +619,8 @@ export function TalentsTab({
           talentId,
           description: response.description,
           warnings: response.warnings ?? [],
+          mechanics: mechanicsFromDescription(response),
+          adept: response.adept ?? adept,
           error: null,
           loading: false,
         });
@@ -647,6 +653,12 @@ export function TalentsTab({
   const descriptionWarnings = descriptionMatches
     ? descriptionState.warnings
     : [];
+  const descriptionMechanics = descriptionMatches
+    ? descriptionState.mechanics
+    : undefined;
+  const descriptionAdept = descriptionMatches
+    ? descriptionState.adept
+    : undefined;
   const descriptionError = descriptionMatches ? descriptionState.error : null;
   const descriptionLoading =
     selectedTalent !== undefined &&
@@ -726,6 +738,8 @@ export function TalentsTab({
         mastery: selectedCategory?.mastery,
         image: selectedTalent.image,
         warnings: descriptionWarnings,
+        mechanics: descriptionMechanics,
+        adept: descriptionAdept,
       }
     : null;
 

@@ -2,6 +2,10 @@
 
 export { sanitizeTalentDescription } from "./description";
 export {
+  effectiveTalentLevel,
+  mechanicsFromDescription,
+} from "./mechanics";
+export {
   TalentCategoryPanel,
   sortCategoryTalents,
   type TalentCategoryPanelProps,
@@ -12,5 +16,10 @@ export {
   talentImageUrl,
 } from "./talent-detail-panel";
 export type { TalentDetailPanelProps } from "./talent-detail-panel";
+export { TalentMechanics } from "./talent-mechanics";
 export { TALENT_POINT_LEVELS } from "./types";
-export type { DetailTalent, TalentPointLevel } from "./types";
+export type {
+  DetailTalent,
+  DetailTalentMechanics,
+  TalentPointLevel,
+} from "./types";

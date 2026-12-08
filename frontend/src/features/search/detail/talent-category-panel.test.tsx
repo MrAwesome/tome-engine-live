@@ -81,6 +81,31 @@ describe("TalentCategoryPanel", () => {
     ).toHaveTextContent("T_TIER3");
   });
 
+  it("does not render single-talent mechanics in the category codex", () => {
+    render(
+      <TalentCategoryPanel
+        categoryId="spell/fire"
+        categoryName="Fire"
+        talents={[
+          {
+            ...talent("T_FLAME", 1),
+            rawLevel: 3,
+            mastery: 1.3,
+            mechanics: {
+              mode: "activated",
+              cost: "12 mana",
+              require: ["Level 1, Magic 10"],
+            },
+          },
+        ]}
+      />,
+    );
+
+    expect(
+      screen.queryByRole("region", { name: "Talent mechanics" }),
+    ).not.toBeInTheDocument();
+  });
+
   it("copies a deep link for the clicked talent", () => {
     const onCopyLink = vi.fn();
     render(

@@ -437,6 +437,153 @@ describe("TalentDetailPanel controls", () => {
     ).not.toHaveClass(/talent-detail__description--raw-/);
   });
 
+  it("renders serialized mechanics and sanitizes pre-rendered values", () => {
+    render(
+      <TalentDetailPanel
+        talent={{
+          ...flame,
+          rawLevel: 3,
+          mastery: 1.3,
+          adept: true,
+          mechanics: {
+            mode: "activated",
+            points: 5,
+            no_unlearn_last: true,
+            require: [
+              "Level 1, Magic 10",
+              "Level 2, Magic 12",
+              "Level 3, Magic 14",
+              "Level 4, Magic 16",
+              "Level 5, Magic 18",
+            ],
+            multi_require: true,
+            range:
+              '<span class="talent-point talent-point-3">10</span><script>alert(1)</script>',
+            cooldown: "<b>3</b>",
+            cost:
+              '<span class="talent-point talent-point-2">12</span> mana',
+            use_speed: "Spell (100% of a turn)",
+          },
+        }}
+        commonMasteries={[1, 1.3]}
+        mastery={1.3}
+      />,
+    );
+
+    const mechanics = screen.getByRole("region", {
+      name: "Talent mechanics",
+    });
+    expect(within(mechanics).getByText("activated")).toBeInTheDocument();
+    expect(within(mechanics).getByText("Spell (100% of a turn)")).toBeInTheDocument();
+    expect(within(mechanics).getByText("Current raw level")).toBeInTheDocument();
+    expect(
+      mechanics.querySelectorAll(".talent-detail__requirements li"),
+    ).toHaveLength(5);
+    expect(mechanics).toHaveTextContent(
+      "Normally can't be unlearned below level 1.",
+    );
+
+    expect(mechanics.innerHTML).not.toContain("<script");
+    expect(mechanics.querySelector(".talent-detail__mechanic dd b")).toHaveTextContent(
+      "3",
+    );
+    expect(
+      mechanics.querySelector(
+        '.talent-detail__mechanic dd .talent-point.talent-point-3',
+      ),
+    ).toHaveTextContent("10");
+    expect(
+      mechanics.querySelector(
+        '.talent-detail__mechanic dd .talent-point.talent-point-2',
+      ),
+    ).toHaveTextContent("12");
+  });
+
+  it("shows the current raw level without serialized mechanics", () => {
+    render(
+      <TalentDetailPanel
+        talent={{ ...flame, rawLevel: 3 }}
+        commonMasteries={[1]}
+      />,
+    );
+
+    const mechanics = screen.getByRole("region", {
+      name: "Talent mechanics",
+    });
+    expect(
+      within(mechanics).getByText("Current raw level"),
+    ).toBeInTheDocument();
+    expect(
+      mechanics.querySelector(".talent-detail__mechanic dd"),
+    ).toHaveTextContent("3");
+    expect(
+      within(mechanics).queryByTestId("talent-effective-level-1"),
+    ).not.toBeInTheDocument();
+  });
+
+  it("shows computed effective levels for raw 1-5 and bolds the current raw level", () => {
+    render(
+      <TalentDetailPanel
+        talent={{ ...flame, rawLevel: 3, mastery: 1.3, adept: true }}
+        commonMasteries={[1, 1.3]}
+      />,
+    );
+
+    const mechanics = screen.getByRole("region", {
+      name: "Talent mechanics",
+    });
+    for (const level of [1, 2, 3, 4, 5] as const) {
+      const row = within(mechanics).getByTestId(
+        `talent-effective-level-${level}`,
+      );
+      const expected = (level + 1.5) * 1.3;
+      const expectedText = Number.isInteger(expected)
+        ? String(expected)
+        : expected.toFixed(1);
+      expect(row).toHaveTextContent(`Level ${level}${expectedText}`);
+    }
+
+    expect(
+      within(mechanics).getByTestId("talent-effective-level-3"),
+    ).toHaveAttribute("data-current", "true");
+    expect(
+      within(mechanics).getByTestId("talent-effective-level-3").querySelector(
+        "strong",
+      ),
+    ).toHaveTextContent(((3 + 1.5) * 1.3).toFixed(1));
+    expect(
+      within(mechanics).getByTestId("talent-effective-level-2"),
+    ).not.toHaveAttribute("data-current");
+  });
+
+  it("shows no bold effective row at raw level 0", () => {
+    render(
+      <TalentDetailPanel
+        talent={{ ...flame, rawLevel: 0, mastery: 1.3 }}
+        commonMasteries={[1, 1.3]}
+      />,
+    );
+
+    const mechanics = screen.getByRole("region", {
+      name: "Talent mechanics",
+    });
+    expect(
+      within(mechanics).getAllByTestId(/^talent-effective-level-/),
+    ).toHaveLength(5);
+    expect(
+      mechanics.querySelectorAll("[data-current='true']"),
+    ).toHaveLength(0);
+    expect(mechanics.querySelector("strong")).toBeNull();
+  });
+
+  it("omits mechanics when the serialized fields and mastery are absent", () => {
+    render(<TalentDetailPanel talent={flame} commonMasteries={[1]} />);
+
+    expect(
+      screen.queryByRole("region", { name: "Talent mechanics" }),
+    ).not.toBeInTheDocument();
+  });
+
   it("shows loading, error, and placeholder states", () => {
     const { rerender } = render(
       <TalentDetailPanel talent={null} commonMasteries={[1]} />,

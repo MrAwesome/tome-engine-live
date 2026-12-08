@@ -300,6 +300,14 @@ function installAdvancedFetch(): AdvancedFetch {
         name: "Flame",
         description:
           '<p>Advanced <acronym class="talent-points" title="Values for talent levels 1-5"><span class="talent-point talent-point-3">42</span></acronym></p>',
+        mode: "activated",
+        points: 5,
+        require: ["Level 1, Magic 10"],
+        range: "<span>10</span>",
+        cooldown: "<b>3</b>",
+        cost:
+          '<span class="talent-point talent-point-2">12</span><script>alert(1)</script>',
+        use_speed: "Spell (100% of a turn)",
       });
     }
     return jsonResponse({ error: `unexpected ${method} ${path}`, code: "http_404" }, 404);
@@ -422,6 +430,21 @@ describe("Search detail context keying", () => {
     expect(
       screen.getByRole("region", { name: "Flame description" }),
     ).toHaveTextContent("Advanced 42");
+  });
+
+  it("keeps serialized mechanics out of the category codex", async () => {
+    installAdvancedFetch();
+
+    render(
+      <BuilderProvider initialPreset="late">
+        <SearchScreen />
+      </BuilderProvider>,
+    );
+
+    expect(await screen.findByText("42")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("region", { name: "Talent mechanics" }),
+    ).not.toBeInTheDocument();
   });
 
   it("applies the Adept preset context on the first toggle", async () => {

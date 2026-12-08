@@ -35,7 +35,11 @@ import {
   typeLabel,
   type BrowseBodyMap,
 } from "../../features/search/browse";
-import { TalentCategoryPanel, type DetailTalent } from "../../features/search/detail";
+import {
+  mechanicsFromDescription,
+  TalentCategoryPanel,
+  type DetailTalent,
+} from "../../features/search/detail";
 import {
   adeptContextKey,
   engineKeyOf,
@@ -245,6 +249,8 @@ async function loadPresetPointDetail(
           description: result.description,
           rawLevel: 0,
           warnings: result.warnings,
+          mechanics: mechanicsFromDescription(result),
+          adept: result.adept ?? adept,
         };
       } catch {
         // The static/preset description is still useful when the point render
@@ -296,6 +302,8 @@ async function loadCharacterDetail(
           rawLevel: raw,
           mastery,
           warnings: result.warnings,
+          mechanics: mechanicsFromDescription(result),
+          adept: result.adept ?? adept,
         };
       } catch (error) {
         // A connection failure must reach the screen so it can re-probe
