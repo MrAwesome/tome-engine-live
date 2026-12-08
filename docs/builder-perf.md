@@ -13,23 +13,22 @@ meant as budgets/regression signals, not guarantees.
 | `GET /builder/presets/*/category/*.json` | 2–4 KB | <1 KB | 7–14 ms cold, ~1 ms cached | worker renders one category; immutable ETag |
 | `POST /builder/snapshot` | ~6 KB | 1.3 KB | 5 ms | empty character; scales with op count |
 
-The current app bundle (Wave 8) is 545.57 KB raw / 162.61 KB gzip JavaScript
-(2,460.21 KB source map), 83.09 KB raw / 11.16 KB gzip CSS, and a 0.61 KB
+The current app bundle (Wave 8) is 545.63 KB raw / 162.62 KB gzip JavaScript
+(2,459.80 KB source map), 83.27 KB raw / 11.14 KB gzip CSS, and a 0.61 KB
 `index.html` (0.34 KB gzip), plus the static `builder-data` files. Measured
-2026-12-09 on the W8.6 worktree; `vite build` transforms 135 modules and
-finishes in 244 ms after `tsc --noEmit`. Wave 8's Talents tab rework (four-column
+2026-12-09 on the final Wave 8 tree; `vite build` transforms 135 modules and
+finishes in 286 ms after `tsc --noEmit`. Wave 8's Talents tab rework (four-column
 tile grid, advanced-display detail, unlearned-category disclosures) accounts for
-+14.66 KB raw / +3.62 KB gzip JS and +6.94 KB raw / +0.89 KB gzip CSS over the
++14.72 KB raw / +3.63 KB gzip JS and +7.12 KB raw / +0.87 KB gzip CSS over the
 Wave 7 measurement (530.91 KB / 158.99 KB JS, 76.15 KB / 10.27 KB CSS). The
 measured Wave 8 build is the regression budget. Vite's `>500 kB` chunk warning is
 unchanged by Wave 8: no code splitting was added. The preset index is still small
 enough to fetch on every context change; category bundles are fetched only when a
 bucket expands or a talent detail opens.
 
-Full suite on the same worktree: Vitest 502 tests in 51 files (6.98 s) and
-Playwright 98 tests across the desktop and 360x640 mobile projects (18.3 s), all
-passing. The e2e suite mocks builder responses and static data and needs no
-Python worker.
+Full suite on the same tree: Vitest 503 tests in 51 files and Playwright 98 tests
+across the desktop and 360x640 mobile projects (18.3 s), all passing. The e2e
+suite mocks builder responses and static data and needs no Python worker.
 
 Wave 6C request-count changes (mocked Playwright flows):
 
@@ -230,6 +229,6 @@ switching, talent click-through, preset-switch refresh of the open detail,
 cached-category use during a backend outage, options feedback, the mobile
 layout, the combined race/class pickers, the header preset menu,
 character-subtab persistence, one-step vault URL import, vault-import error
-handling, and the replace-character prompt. The Vitest suite holds 502 tests in
+handling, and the replace-character prompt. The Vitest suite holds 503 tests in
 51 files. A no-ToME `TOME_ROOT=/nonexistent npm run build` produces a 26 MiB
 `dist` (2,676 files) with `builder-data/` and icons and no `gfx-*` tree.

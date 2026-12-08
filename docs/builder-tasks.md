@@ -1569,9 +1569,9 @@ the P2 backlog item without using `talent_scaling` data yet.
 
 # Wave 8 — compact talent grid (proposal)
 
-Status: **frozen 2026-12-08**. Source: talent-screen parity review against the
-in-game level-up menu. W8.1 has landed: the contract text is authoritative.
-W8.2 and W8.4 are dispatchable; W8.3 follows W8.2; W8.5 follows W8.3.
+Status: **code complete 2026-12-09; deploy pending**. Source: talent-screen
+parity review against the in-game level-up menu. W8.1 froze the contract; all
+cards W8.0–W8.7 are done in main. Only `scripts/sync-vps.sh` remains.
 
 Goal: replace the tall per-talent row list with the game's four-column icon
 grid, make investing/refunding fast on desktop, and keep it safe and obvious on
@@ -1748,10 +1748,10 @@ touch. The backend needs no new endpoints: `serialize_talent` already returns
   counts, bundle size, and the sync result.
 - Accept: `npm test -- --run`; `npm run test:e2e`; `npm run build`;
   `scripts/sync-vps.sh` (behavior change)
-- Status: QA checks done 2026-12-09. 502 unit tests in 51 files; 98 e2e tests
-  (49/project); build 545.57 KB raw / 162.61 KB gzip JS, 83.09 KB / 11.16 KB
+- Status: done 2026-12-09. 503 unit tests in 51 files; 98 e2e tests
+  (49/project); build 545.63 KB raw / 162.62 KB gzip JS, 83.27 KB / 11.14 KB
   gzip CSS. Perf doc records the Wave 8 budget and request counts; hover posts
-  are 0. Visual findings moved to W8.7; sync stays deferred until W8.7 lands.
+  are 0. Visual findings were fixed in W8.7. Deploy still pending.
 
 ## W8.7 — Talents visual polish from QA
 
@@ -1775,13 +1775,34 @@ touch. The backend needs no new endpoints: `serialize_talent` already returns
   icon-center tap opening Details, footer `+` adding a point, and the header
   menu staying in the header. Re-capture 1280x720 and 360x640 screenshots.
 - Accept: `npm test -- --run`; `npm run test:e2e`; `npm run build`
-- Status: proposed
+- Status: done 2026-12-09. 503 unit tests in 51 files; 98 e2e tests; build
+  545.63 KB / 162.62 KB gzip JS, 83.27 KB / 11.14 KB gzip CSS. Category menu
+  stays in the header at 320/360/1280; the touch `+` moved to the tile footer
+  and the icon is fully tappable. Screenshots refreshed at 1280x720 and
+  360x640.
 
 Order: W8.1, W8.2, W8.4, W8.3, W8.5, W8.6, W8.7. W8.2/W8.3/W8.4/W8.5/W8.7
 share `talents-tab.tsx`, so they land serially on one worktree chain. W8.4's
 panel rendering is file-disjoint from the grid, but surfacing mechanics requires
 the parent mapping in `talents-tab.tsx`, so it cannot run parallel with W8.2.
 Deploy (`scripts/sync-vps.sh`) after W8.7 passes.
+
+Wave 8 close-out (2026-12-09, deploy pending):
+
+- Talents is a four-column icon grid with desktop add/refund, touch tap-to-detail
+  plus a footer `+`, a detail `−`/`+` and 1–5 pips, detail mechanics/requirements
+  and computed effective levels, and collapsed unlearned categories with
+  category-point spending.
+- Final checks: 503 unit tests in 51 files; 98 mocked e2e tests (49 desktop, 49
+  mobile); build 545.63 KB raw / 162.62 KB gzip JS, 83.27 KB / 11.14 KB gzip CSS.
+  Request counts: Talents open loads visible icons + one detail description, no
+  catalog/preset/snapshot; selection is one description POST; a point change is
+  one snapshot + one description; hovering 8 tiles issues 0 requests.
+- Known follow-ups, not blockers: serialize the real `is_a_type` flags before
+  showing an `Is:` row; the first `snapshot.known.talents` key can be a hidden
+  prodigy (`T_ADEPT`), costing one invisible description on open; dead CSS from
+  the old row layout can be removed in a later cleanup; long tile names ellipsize
+  in the four-column grid.
 
 # Handoff format
 
