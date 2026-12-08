@@ -1,10 +1,15 @@
 import { act, fireEvent, render, screen } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import catalogJson from "../../../fixtures/catalog.json";
 import snapshotJson from "../../../fixtures/snapshot-late.json";
 import { postTalent } from "../../lib/api";
-import type { CharacterDoc, Catalog, Snapshot } from "../../lib/types";
+import type {
+  CharacterDoc,
+  CharacterOp,
+  Catalog,
+  Snapshot,
+} from "../../lib/types";
 import { TalentsTab } from "./talents-tab";
 
 vi.mock("../../lib/api", () => ({
@@ -20,6 +25,8 @@ const CATEGORY_ID = "technique/combat-training";
 const TALENT_NAME =
   catalog.talents.find((talent) => talent.id === TALENT_ID)?.name ??
   "Heavy Armour Training";
+const TALENT_POINTS =
+  catalog.talents.find((talent) => talent.id === TALENT_ID)?.points ?? 5;
 
 const doc: CharacterDoc = {
   schema: 1,
@@ -76,6 +83,10 @@ function withTalentLevels(levels: Record<string, number>): Snapshot {
   };
 }
 
+function withPools(pools: Partial<Snapshot["pools"]>): Snapshot {
+  return { ...snapshot, pools: { ...snapshot.pools, ...pools } };
+}
+
 function withKnownCategories(ids: string[]): CharacterDoc {
   return {
     ...doc,
@@ -105,22 +116,76 @@ function catalogWithNoUnlearnLast(talentId: string): Catalog {
   };
 }
 
+function catalogWithOptionalOnlyNoUnlearnLast(talentId: string): Catalog {
+  return {
+    ...catalog,
+    categories: catalog.categories.map((category) =>
+      category.talentIds.includes(talentId)
+        ? ({
+            ...category,
+            sourceKinds: ["optional-trainer"],
+          } as Catalog["categories"][number])
+        : category,
+    ),
+    talents: catalog.talents.map((talent) =>
+      talent.id === talentId
+        ? ({
+            ...talent,
+            sourceKinds: ["optional-trainer"],
+            no_unlearn_last: true,
+          } as Catalog["talents"][number])
+        : talent,
+    ),
+  };
+}
+
+function stubHoverPointer(matches: boolean) {
+  vi.stubGlobal(
+    "matchMedia",
+    vi.fn((query: string) => ({
+      matches: query === "(hover: hover)" ? matches : false,
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(() => false),
+    })),
+  );
+}
+
+function renderTab(
+  overrides: {
+    catalog?: Catalog;
+    snapshot?: Snapshot;
+    doc?: CharacterDoc;
+    onOp?: (op: CharacterOp) => void;
+  } = {},
+) {
+  return render(
+    <TalentsTab
+      catalog={overrides.catalog ?? catalog}
+      snapshot={overrides.snapshot ?? withTalentLevels({})}
+      doc={overrides.doc ?? doc}
+      onOp={overrides.onOp ?? vi.fn()}
+    />,
+  );
+}
+
 describe("TalentsTab", () => {
   beforeEach(() => {
     postTalentMock.mockReset();
     postTalentMock.mockReturnValue(new Promise<never>(() => {}));
   });
 
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
   it("adds and removes a talent point with the matching character ops", () => {
     const onOp = vi.fn();
-    const view = render(
-      <TalentsTab
-        catalog={catalog}
-        snapshot={withTalentLevels({})}
-        doc={doc}
-        onOp={onOp}
-      />,
-    );
+    const view = renderTab({ onOp });
 
     expect(view.container.querySelectorAll("[data-panel]")).toHaveLength(4);
     expect(
@@ -150,15 +215,30 @@ describe("TalentsTab", () => {
     });
   });
 
-  it("resolves talent icons from /images/talents by default", () => {
-    const { container } = render(
-      <TalentsTab
-        catalog={catalog}
-        snapshot={withTalentLevels({})}
-        doc={doc}
-        onOp={vi.fn()}
-      />,
+  it("renders a four-column tile grid without category body copy", () => {
+    const { container } = renderTab();
+
+    const grid = screen.getByTestId(`talents-grid-${CATEGORY_ID}`);
+    expect(grid).toHaveClass("talents-grid");
+    expect(grid).toHaveAttribute("data-columns", "4");
+    expect(grid.tagName).toBe("UL");
+    expect(grid.querySelectorAll("li.talents-tile").length).toBeGreaterThan(0);
+
+    const tile = screen.getByTestId(`talents-talent-${TALENT_ID}`);
+    expect(tile).toHaveAttribute("data-state", "zero");
+    expect(tile).toHaveTextContent(`0/${TALENT_POINTS}`);
+    expect(tile.querySelector(".talents-tile__points")).toHaveTextContent(
+      `0/${TALENT_POINTS}`,
     );
+
+    // Description, source prose, and hidden counts moved to the header tooltip.
+    expect(container.querySelector(".talents-category__description")).toBeNull();
+    expect(container.querySelector(".talents-category__hint")).toBeNull();
+    expect(container.querySelector(".talents-talent__effective")).toBeNull();
+  });
+
+  it("resolves talent icons from /images/talents by default", () => {
+    const { container } = renderTab();
 
     const icon = container.querySelector<HTMLImageElement>(
       `[data-testid="talents-talent-${TALENT_ID}"] img`,
@@ -168,23 +248,23 @@ describe("TalentsTab", () => {
 
   it("protects the last point of a class-granted no_unlearn_last talent", () => {
     const onOp = vi.fn();
-    render(
-      <TalentsTab
-        catalog={catalogWithNoUnlearnLast(TALENT_ID)}
-        snapshot={withTalentLevels({ [TALENT_ID]: 1 })}
-        doc={doc}
-        onOp={onOp}
-      />,
-    );
+    renderTab({
+      catalog: catalogWithNoUnlearnLast(TALENT_ID),
+      snapshot: withTalentLevels({ [TALENT_ID]: 1 }),
+      onOp,
+    });
 
     const remove = screen.getByTestId(`talent-remove-${TALENT_ID}`);
-    expect(remove).toBeDisabled();
-    expect(
-      screen.getByTestId(`talent-protected-${TALENT_ID}`),
-    ).toHaveTextContent(/protected/i);
+    expect(remove).toHaveAttribute("aria-disabled", "true");
+    expect(screen.getByTestId(`talent-protected-${TALENT_ID}`)).toHaveTextContent(
+      /protected/i,
+    );
 
     fireEvent.click(remove);
     expect(onOp).not.toHaveBeenCalled();
+    expect(screen.getByTestId("talents-announcement")).toHaveTextContent(
+      /protected/i,
+    );
 
     fireEvent.click(screen.getByTestId(`talent-add-${TALENT_ID}`));
     expect(onOp).toHaveBeenLastCalledWith({
@@ -194,15 +274,31 @@ describe("TalentsTab", () => {
     });
   });
 
+  it("shows the warning-tier note for optional-only last points and still allows removal", () => {
+    const onOp = vi.fn();
+    renderTab({
+      catalog: catalogWithOptionalOnlyNoUnlearnLast(TALENT_ID),
+      snapshot: withTalentLevels({ [TALENT_ID]: 1 }),
+      onOp,
+    });
+
+    const note = screen.getByTestId(`talent-protected-${TALENT_ID}`);
+    expect(note).toHaveTextContent(/can't be unlearned below level 1/i);
+    expect(note).not.toHaveClass("talents-sr-only");
+    expect(note).toHaveClass("talents-tile__note--warning");
+
+    const remove = screen.getByTestId(`talent-remove-${TALENT_ID}`);
+    expect(remove).toHaveAttribute("aria-disabled", "false");
+
+    fireEvent.click(remove);
+    expect(onOp).toHaveBeenLastCalledWith({
+      op: "unlearn_talent",
+      id: TALENT_ID,
+    });
+  });
+
   it("shows only known categories, without hide-unknown or granted controls", () => {
-    render(
-      <TalentsTab
-        catalog={catalog}
-        snapshot={withTalentLevels({})}
-        doc={doc}
-        onOp={vi.fn()}
-      />,
-    );
+    renderTab();
 
     expect(
       screen.queryByRole("button", { name: /hide unknown/i }),
@@ -222,31 +318,25 @@ describe("TalentsTab", () => {
   });
 
   it("keeps the parasite category name and relabels only its trainer badge", () => {
-    render(
-      <TalentsTab
-        catalog={catalog}
-        snapshot={withTalentLevels({})}
-        doc={withKnownCategories([
-          "race/parasite",
-          "misc/objects",
-          "other/objects",
-          "inscriptions/runes",
-        ])}
-        onOp={vi.fn()}
-      />,
-    );
+    renderTab({
+      doc: withKnownCategories([
+        "race/parasite",
+        "misc/objects",
+        "other/objects",
+        "inscriptions/runes",
+      ]),
+    });
 
     const parasite = screen.getByTestId("talents-category-race/parasite");
     expect(parasite.querySelector(".talents-category__name")).toHaveTextContent(
       "parasite",
     );
-    expect(parasite).toHaveTextContent("Optional · omnomnom");
-    expect(parasite.querySelector(".talents-category__optional")).toHaveTextContent(
-      "Optional · omnomnom",
-    );
-    expect(parasite.querySelector(".talents-category__optional")).not.toHaveTextContent(
-      "trainer",
-    );
+    const badge = parasite.querySelector(".talents-category__optional");
+    expect(badge).toHaveTextContent("Optional · omnomnom");
+    expect(badge).not.toHaveTextContent("trainer");
+    expect(
+      parasite.querySelector(".talents-category__header .talents-category__optional"),
+    ).not.toBeNull();
 
     for (const categoryId of [
       "misc/objects",
@@ -260,14 +350,7 @@ describe("TalentsTab", () => {
   });
 
   it("keeps advanced category controls hidden until the overflow menu opens", () => {
-    render(
-      <TalentsTab
-        catalog={catalog}
-        snapshot={withTalentLevels({})}
-        doc={doc}
-        onOp={vi.fn()}
-      />,
-    );
+    renderTab();
 
     expect(screen.queryByText("Mastery +0.2")).not.toBeInTheDocument();
     expect(screen.queryByText("Reset category")).not.toBeInTheDocument();
@@ -281,14 +364,7 @@ describe("TalentsTab", () => {
   });
 
   it("supports keyboard navigation, escape, and click-outside in the category menu", () => {
-    render(
-      <TalentsTab
-        catalog={catalog}
-        snapshot={withTalentLevels({})}
-        doc={doc}
-        onOp={vi.fn()}
-      />,
-    );
+    renderTab();
 
     const trigger = screen.getByTestId(`talents-overflow-${CATEGORY_ID}`);
 
@@ -328,14 +404,7 @@ describe("TalentsTab", () => {
 
   it("trains, sets exact mastery, or resets known categories from the menu", () => {
     const onOp = vi.fn();
-    render(
-      <TalentsTab
-        catalog={catalog}
-        snapshot={withTalentLevels({})}
-        doc={doc}
-        onOp={onOp}
-      />,
-    );
+    renderTab({ onOp });
 
     expect(
       screen.queryByTestId("talents-learn-celestial/chants"),
@@ -371,6 +440,157 @@ describe("TalentsTab", () => {
     });
   });
 
+  it("right-click refunds one point only for hover-capable pointers", () => {
+    const onOp = vi.fn();
+    renderTab({
+      snapshot: withTalentLevels({ [TALENT_ID]: 1 }),
+      onOp,
+    });
+
+    const tile = screen.getByTestId(`talents-talent-${TALENT_ID}`);
+
+    stubHoverPointer(true);
+    fireEvent.contextMenu(tile);
+    expect(onOp).toHaveBeenLastCalledWith({
+      op: "unlearn_talent",
+      id: TALENT_ID,
+    });
+
+    onOp.mockClear();
+    stubHoverPointer(false);
+    fireEvent.contextMenu(tile);
+    expect(onOp).not.toHaveBeenCalled();
+  });
+
+  it("adds a point on left-click of the tile icon button", () => {
+    const onOp = vi.fn();
+    renderTab({ onOp });
+
+    fireEvent.click(screen.getByTestId(`talent-tile-${TALENT_ID}`));
+
+    expect(onOp).toHaveBeenLastCalledWith({
+      op: "learn_talent",
+      id: TALENT_ID,
+      level: 1,
+    });
+  });
+
+  it("adds a point when Space is pressed on the tile", () => {
+    const onOp = vi.fn();
+    renderTab({ onOp });
+
+    const tileButton = screen.getByTestId(`talent-tile-${TALENT_ID}`);
+    fireEvent.focus(tileButton);
+    fireEvent.keyDown(tileButton, { key: " " });
+
+    expect(onOp).toHaveBeenLastCalledWith({
+      op: "learn_talent",
+      id: TALENT_ID,
+      level: 1,
+    });
+  });
+
+  it("supports keyboard selection, add, and remove on the tile", () => {
+    const onOp = vi.fn();
+    const view = renderTab({ onOp });
+
+    const tileButton = screen.getByTestId(`talent-tile-${TALENT_ID}`);
+    fireEvent.focus(tileButton);
+    expect(screen.getByTestId(`talents-talent-${TALENT_ID}`)).toHaveAttribute(
+      "data-selected",
+      "true",
+    );
+
+    fireEvent.keyDown(tileButton, { key: "Enter" });
+    expect(onOp).toHaveBeenLastCalledWith({
+      op: "learn_talent",
+      id: TALENT_ID,
+      level: 1,
+    });
+
+    view.rerender(
+      <TalentsTab
+        catalog={catalog}
+        snapshot={withTalentLevels({ [TALENT_ID]: 1 })}
+        doc={doc}
+        onOp={onOp}
+      />,
+    );
+
+    fireEvent.keyDown(screen.getByTestId(`talents-talent-${TALENT_ID}`), {
+      key: "Delete",
+    });
+    expect(onOp).toHaveBeenLastCalledWith({
+      op: "unlearn_talent",
+      id: TALENT_ID,
+    });
+  });
+
+  it("marks maxed and unaffordable tiles and announces the blocked reason", () => {
+    const onOp = vi.fn();
+    const view = renderTab({
+      snapshot: withTalentLevels({ [TALENT_ID]: TALENT_POINTS }),
+      onOp,
+    });
+
+    expect(screen.getByTestId(`talents-talent-${TALENT_ID}`)).toHaveAttribute(
+      "data-state",
+      "maxed",
+    );
+    expect(screen.getByTestId(`talent-blocked-${TALENT_ID}`)).toHaveTextContent(
+      /maximum/i,
+    );
+
+    fireEvent.click(screen.getByTestId(`talent-add-${TALENT_ID}`));
+    expect(onOp).not.toHaveBeenCalled();
+    expect(screen.getByTestId("talents-announcement")).toHaveTextContent(
+      /maximum/i,
+    );
+
+    view.rerender(
+      <TalentsTab
+        catalog={catalog}
+        snapshot={withPools({ class: 0, generic: 0 })}
+        doc={doc}
+        onOp={onOp}
+      />,
+    );
+
+    expect(screen.getByTestId(`talents-talent-${TALENT_ID}`)).toHaveAttribute(
+      "data-state",
+      "unaffordable",
+    );
+    expect(screen.getByTestId(`talent-blocked-${TALENT_ID}`)).toHaveTextContent(
+      /No generic points left in the pool/i,
+    );
+
+    onOp.mockClear();
+    fireEvent.click(screen.getByTestId(`talent-add-${TALENT_ID}`));
+    expect(onOp).not.toHaveBeenCalled();
+    expect(screen.getByTestId("talents-announcement")).toHaveTextContent(
+      /No generic points left in the pool/i,
+    );
+  });
+
+  it("keeps explicit add and remove controls reachable and state-aware", () => {
+    renderTab({ snapshot: withPools({ class: 0, generic: 0 }) });
+
+    expect(screen.getByTestId(`talent-add-${TALENT_ID}`)).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
+    expect(screen.getByTestId(`talent-remove-${TALENT_ID}`)).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
+    expect(
+      screen.getByRole("button", { name: `Add point to ${TALENT_NAME}` }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: `Remove point from ${TALENT_NAME}` }),
+    ).toBeInTheDocument();
+  });
+
   it("loads the initially selected talent without a list click", async () => {
     postTalentMock.mockResolvedValue({
       id: "T_ADEPT",
@@ -378,14 +598,7 @@ describe("TalentsTab", () => {
       description: "<p>Initial talent description</p>",
     });
 
-    render(
-      <TalentsTab
-        catalog={catalog}
-        snapshot={withTalentLevels({})}
-        doc={doc}
-        onOp={vi.fn()}
-      />,
-    );
+    renderTab();
 
     expect(
       screen.queryByText("No description available."),
@@ -406,14 +619,7 @@ describe("TalentsTab", () => {
       description: "<p>Armour training description</p>",
     });
 
-    render(
-      <TalentsTab
-        catalog={catalog}
-        snapshot={withTalentLevels({})}
-        doc={doc}
-        onOp={vi.fn()}
-      />,
-    );
+    renderTab();
 
     fireEvent.click(
       screen.getByRole("button", { name: `Show ${TALENT_NAME} details` }),
@@ -440,14 +646,7 @@ describe("TalentsTab", () => {
       description: "<p>Stable description</p>",
     });
 
-    const view = render(
-      <TalentsTab
-        catalog={catalog}
-        snapshot={withTalentLevels({})}
-        doc={doc}
-        onOp={vi.fn()}
-      />,
-    );
+    const view = renderTab();
 
     expect(await screen.findByText("Stable description")).toBeInTheDocument();
     expect(postTalentMock).toHaveBeenCalledTimes(1);
@@ -491,14 +690,7 @@ describe("TalentsTab", () => {
         }),
       );
 
-    const view = render(
-      <TalentsTab
-        catalog={catalog}
-        snapshot={withTalentLevels({})}
-        doc={doc}
-        onOp={vi.fn()}
-      />,
-    );
+    const view = renderTab();
 
     await act(async () => {
       resolveFirst({ id: talentId, name: "Adept", description: "<p>Old</p>" });

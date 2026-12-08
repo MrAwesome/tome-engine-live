@@ -36,6 +36,13 @@ type OptionalCategory = Catalog["optionalCategories"][number];
 
 export type TalentProtection = "none" | "protected" | "warning";
 export type PointDirection = "add" | "remove";
+export type TalentPool = "class" | "generic";
+export type TalentTileState =
+  | "zero"
+  | "learned"
+  | "maxed"
+  | "protected"
+  | "unaffordable";
 
 export interface TalentView {
   id: string;
@@ -50,8 +57,13 @@ export interface TalentView {
   generic: boolean;
   hidden: boolean;
   sourceKinds: SourceKind[];
+  /** Pool this talent charges when its raw level rises. */
+  pool: TalentPool;
+  poolRemaining: number;
+  state: TalentTileState;
   canAdd: boolean;
   canRemove: boolean;
+  addBlockedReason: string | null;
   protection: TalentProtection;
   protectionMessage: string | null;
 }
@@ -255,7 +267,8 @@ function buildTalentViews(
   return ordered.map((talent) => {
     const raw = snapshot.known.talents[talent.id] ?? 0;
     const protection = talentProtection(talent, category, raw);
-    return {
+    const pool: TalentPool = category.generic ? "generic" : "class";
+    const view: TalentView = {
       id: talent.id,
       name: talent.name,
       categoryId: category.id,
@@ -268,11 +281,25 @@ function buildTalentViews(
       generic: talent.generic,
       hidden: talent.hidden,
       sourceKinds: talent.sourceKinds,
-      canAdd: categoryKnown && raw < talent.points,
-      canRemove: raw > 0 && protection !== "protected",
+      pool,
+      poolRemaining: snapshot.pools[pool],
+      state: raw === 0 ? "zero" : "learned",
+      canAdd: false,
+      canRemove: false,
+      addBlockedReason: null,
       protection,
       protectionMessage: protectionMessage(protection),
     };
+
+    // Derive both capabilities from the same planner the tab uses, so the tile
+    // state, the disabled controls, and the click handler never disagree.
+    const addPlan = planTalentPoint(view, "add", snapshot.pools);
+    const removePlan = planTalentPoint(view, "remove", snapshot.pools);
+    view.canAdd = addPlan.op !== null;
+    view.addBlockedReason = addPlan.reason;
+    view.canRemove = removePlan.op !== null;
+    view.state = talentTileState(view);
+    return view;
   });
 }
 
@@ -439,9 +466,20 @@ export function visibleTalents(category: CategoryView): TalentView[] {
   return category.talents.filter((talent) => !talent.hidden || talent.raw > 0);
 }
 
+/** Visual state for one grid tile. Blocked removal wins over passive styling. */
+export function talentTileState(talent: TalentView): TalentTileState {
+  if (talent.points > 0 && talent.raw >= talent.points) return "maxed";
+  if (talent.protection === "protected") return "protected";
+  if (talent.categoryKnown && talent.raw < talent.points && !talent.canAdd) {
+    return "unaffordable";
+  }
+  return talent.raw === 0 ? "zero" : "learned";
+}
+
 export function planTalentPoint(
   talent: TalentView,
   direction: PointDirection,
+  pools?: Pick<Snapshot["pools"], TalentPool>,
 ): TalentPointPlan {
   if (direction === "add") {
     if (!talent.categoryKnown) {
@@ -456,6 +494,13 @@ export function planTalentPoint(
         op: null,
         nextRaw: talent.raw,
         reason: `This talent is already at its maximum of ${talent.points} points.`,
+      };
+    }
+    if (pools && pools[talent.pool] < 1) {
+      return {
+        op: null,
+        nextRaw: talent.raw,
+        reason: `No ${talent.pool} points left in the pool.`,
       };
     }
 
