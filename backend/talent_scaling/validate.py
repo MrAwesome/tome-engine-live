@@ -76,6 +76,10 @@ PRIMITIVE_FUNCTIONS = {
     "damDesc",
 }
 TRANSFORM_NAMES = set(record_module.TRANSFORMS)
+# Arithmetic wrappers the recorder can now claim around a primitive call.  They
+# are not fixture vocabulary, so a fixture that expected ``sampled`` must not be
+# scored as a wrong attribution just because the extractor learned the shape.
+ARITHMETIC_TRANSFORM_PREFIXES = record_module.ARITHMETIC_TRANSFORM_PREFIXES
 
 
 def normalize_token(token: Any) -> str | None:
@@ -211,7 +215,10 @@ def _policy_kind(expected: Mapping[str, Any], actual: Mapping[str, Any]) -> str:
     if isinstance(transforms, str):
         transforms = [transforms]
     reason = str(expected.get("reason_code") or "")
-    if any(str(item).startswith(("scale:", "offset:")) for item in transforms):
+    if any(
+        str(item).startswith(("scale:", "offset:") + ARITHMETIC_TRANSFORM_PREFIXES)
+        for item in transforms
+    ):
         if reason in ("transform_unsupported", "no_transform_fit"):
             return "transform_vocabulary"
     if reason in ("ambiguous_call", "ambiguous_transform"):

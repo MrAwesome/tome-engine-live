@@ -252,6 +252,163 @@ class SlotCorrelationTests(unittest.TestCase):
         self.assertEqual(slots[0]["transform"], ["offset:8"])
         self.assertAlmostEqual(record.apply_transform("offset:8", 8.0), 16.0)
 
+    def test_100_minus_primitive_emits_subfrom_wrapper(self):
+        # ``100 - combatTalentScale(...)`` is the card's ``100 - x`` shape.  The
+        # engine primitive is recorded and every context reproduces the value.
+        contexts = [
+            _context(
+                "a",
+                [_call_with_args("combatTalentScale", 1, 4.0, ["T_X", 1, 7])],
+                [96.0],
+                ["96"],
+            ),
+            _context(
+                "b",
+                [_call_with_args("combatTalentScale", 1, 6.0, ["T_X", 1, 7])],
+                [94.0],
+                ["94"],
+            ),
+            _context(
+                "c",
+                [_call_with_args("combatTalentScale", 1, 8.0, ["T_X", 1, 7])],
+                [92.0],
+                ["92"],
+            ),
+        ]
+        slot = record.classify_slots("T_X", contexts)[0]
+        self.assertEqual(slot["status"], "correlated")
+        self.assertEqual(slot["call"]["fn"], "combatTalentScale")
+        self.assertEqual(slot["transform"], ["subfrom:100"])
+        rendered = wiki.render_slot("T_X", slot)
+        self.assertEqual(rendered["status"], "ok")
+        self.assertEqual(rendered["fragment"], "100 - {{cts|1|7}}")
+
+    def test_scaled_100_minus_primitive_keeps_operation_order(self):
+        # ``100 - 2 * combatTalentScale(...)``.  The scale runs inside the
+        # subtraction, so the transform chain is scale then subfrom.
+        contexts = [
+            _context(
+                "a",
+                [_call_with_args("combatTalentScale", 1, 4.0, ["T_X", 1, 7])],
+                [92.0],
+                ["92"],
+            ),
+            _context(
+                "b",
+                [_call_with_args("combatTalentScale", 1, 6.0, ["T_X", 1, 7])],
+                [88.0],
+                ["88"],
+            ),
+            _context(
+                "c",
+                [_call_with_args("combatTalentScale", 1, 8.0, ["T_X", 1, 7])],
+                [84.0],
+                ["84"],
+            ),
+        ]
+        slot = record.classify_slots("T_X", contexts)[0]
+        self.assertEqual(slot["status"], "correlated")
+        self.assertEqual(slot["transform"], ["scale:2", "subfrom:100"])
+        self.assertAlmostEqual(record.apply_chain(slot["transform"], 6.0), 88.0)
+        rendered = wiki.render_slot("T_X", slot)
+        self.assertEqual(rendered["status"], "ok")
+        self.assertEqual(rendered["fragment"], "100 - ({{cts|1|7}} * 2)")
+
+    def test_wrong_operation_order_does_not_fit(self):
+        # ``2 * (100 - call)`` is not ``100 - 2 * call``.  No allowlisted chain
+        # reproduces every context, so the slot stays sampled.
+        contexts = [
+            _context(
+                "a",
+                [_call_with_args("combatTalentScale", 1, 4.0, ["T_X", 1, 7])],
+                [192.0],
+                ["192"],
+            ),
+            _context(
+                "b",
+                [_call_with_args("combatTalentScale", 1, 6.0, ["T_X", 1, 7])],
+                [188.0],
+                ["188"],
+            ),
+            _context(
+                "c",
+                [_call_with_args("combatTalentScale", 1, 8.0, ["T_X", 1, 7])],
+                [184.0],
+                ["184"],
+            ),
+        ]
+        slot = record.classify_slots("T_X", contexts)[0]
+        self.assertEqual(slot["status"], "sampled")
+        self.assertEqual(slot["reason_code"], "no_transform_fit")
+        self.assertIsNone(slot["transform"])
+
+    def test_clamp_without_crossed_endpoint_stays_sampled(self):
+        # ``min(100, 2 * call)`` never reaches 100 on this grid.  The data does
+        # not show the bound crossing, so no ``clampmin`` transform may be
+        # invented; the two-point scale would only fit the sampled values.
+        contexts = [
+            _context(
+                "a",
+                [_call_with_args("combatTalentScale", 1, 4.0, ["T_X", 1, 7])],
+                [9.0],
+                ["9"],
+            ),
+            _context(
+                "b",
+                [_call_with_args("combatTalentScale", 1, 6.0, ["T_X", 1, 7])],
+                [13.0],
+                ["13"],
+            ),
+            _context(
+                "c",
+                [_call_with_args("combatTalentScale", 1, 8.0, ["T_X", 1, 7])],
+                [17.0],
+                ["17"],
+            ),
+        ]
+        slot = record.classify_slots("T_X", contexts)[0]
+        # No observed bound is crossed, and the ratios are not constant, so no
+        # allowlisted chain reproduces the values.
+        self.assertEqual(slot["status"], "sampled")
+        self.assertEqual(slot["reason_code"], "no_transform_fit")
+        self.assertNotIn(
+            record.CLAMPMIN_TRANSFORM_PREFIX,
+            " ".join(slot.get("transform") or []),
+        )
+        self.assertNotIn(
+            record.CLAMPMAX_TRANSFORM_PREFIX,
+            " ".join(slot.get("transform") or []),
+        )
+
+    def test_clamp_with_crossed_endpoint_emits_min(self):
+        # The body crosses 10, so the bound is observed and the clamp is safe.
+        contexts = [
+            _context(
+                "a",
+                [_call_with_args("combatTalentScale", 1, 4.0, ["T_X", 1, 7])],
+                [8.0],
+                ["8"],
+            ),
+            _context(
+                "b",
+                [_call_with_args("combatTalentScale", 1, 6.0, ["T_X", 1, 7])],
+                [10.0],
+                ["10"],
+            ),
+            _context(
+                "c",
+                [_call_with_args("combatTalentScale", 1, 8.0, ["T_X", 1, 7])],
+                [10.0],
+                ["10"],
+            ),
+        ]
+        slot = record.classify_slots("T_X", contexts)[0]
+        self.assertEqual(slot["status"], "correlated")
+        self.assertEqual(slot["transform"], ["scale:2", "clampmin:10"])
+        rendered = wiki.render_slot("T_X", slot)
+        self.assertEqual(rendered["status"], "ok")
+        self.assertEqual(rendered["fragment"], "min(10, ({{cts|1|7}} * 2))")
+
     def test_context_dependent_offset_stays_sampled(self):
         contexts = [
             _context("a", [_call("combatTalentScale", 1, 4.0)], [12.0], ["12"]),

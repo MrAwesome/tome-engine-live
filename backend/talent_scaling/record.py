@@ -55,6 +55,18 @@ TRANSFORMS = {
 SCALE_TRANSFORM_PREFIX = "scale:"
 OFFSET_TRANSFORM_PREFIX = "offset:"
 
+# Arithmetic a talent wraps *around* a recorded scaling call.  ``subfrom:C`` is
+# the house-style ``C - value`` (``docs/wiki-templates.md:545``); the clamp names
+# keep the observed bound so a fragment never invents an endpoint.
+SUBFROM_TRANSFORM_PREFIX = "subfrom:"
+CLAMPMIN_TRANSFORM_PREFIX = "clampmin:"
+CLAMPMAX_TRANSFORM_PREFIX = "clampmax:"
+ARITHMETIC_TRANSFORM_PREFIXES = (
+    SUBFROM_TRANSFORM_PREFIX,
+    CLAMPMIN_TRANSFORM_PREFIX,
+    CLAMPMAX_TRANSFORM_PREFIX,
+)
+
 # Exact sub-unit scalar steps a talent may wrap around a recorded call.  The
 # extractor accepts only halves and quarters because those are the engine steps
 # observed at the call sites (``drain / 2`` and ``drain / 4``); a broad
@@ -118,6 +130,39 @@ def offset_value(name: str) -> float | None:
     return _parse_rational(name[len(OFFSET_TRANSFORM_PREFIX) :])
 
 
+def _prefixed_rational(prefix: str, name: str) -> float | None:
+    if not name.startswith(prefix):
+        return None
+    return _parse_rational(name[len(prefix) :])
+
+
+def subfrom_transform_name(bound: float) -> str:
+    """Name ``bound - value`` exactly, for the ``100 - x`` shape."""
+    return f"{SUBFROM_TRANSFORM_PREFIX}{_rational_spelling(bound)}"
+
+
+def clampmin_transform_name(bound: float) -> str:
+    """Name ``math.min(bound, value)`` with the observed bound."""
+    return f"{CLAMPMIN_TRANSFORM_PREFIX}{_rational_spelling(bound)}"
+
+
+def clampmax_transform_name(bound: float) -> str:
+    """Name ``math.max(bound, value)`` with the observed bound."""
+    return f"{CLAMPMAX_TRANSFORM_PREFIX}{_rational_spelling(bound)}"
+
+
+def subfrom_value(name: str) -> float | None:
+    return _prefixed_rational(SUBFROM_TRANSFORM_PREFIX, name)
+
+
+def clampmin_value(name: str) -> float | None:
+    return _prefixed_rational(CLAMPMIN_TRANSFORM_PREFIX, name)
+
+
+def clampmax_value(name: str) -> float | None:
+    return _prefixed_rational(CLAMPMAX_TRANSFORM_PREFIX, name)
+
+
 def apply_transform(name: str, value: float) -> float:
     factor = scale_factor(name)
     if factor is not None:
@@ -125,6 +170,15 @@ def apply_transform(name: str, value: float) -> float:
     offset = offset_value(name)
     if offset is not None:
         return value + offset
+    bound = _prefixed_rational(SUBFROM_TRANSFORM_PREFIX, name)
+    if bound is not None:
+        return bound - value
+    lower = _prefixed_rational(CLAMPMIN_TRANSFORM_PREFIX, name)
+    if lower is not None:
+        return min(value, lower)
+    upper = _prefixed_rational(CLAMPMAX_TRANSFORM_PREFIX, name)
+    if upper is not None:
+        return max(value, upper)
     return TRANSFORMS[name](value)
 
 
@@ -419,6 +473,156 @@ def _composition_candidates(
         if not complete or not results:
             continue
         chains = _composition_chains(results, args)
+        if not chains:
+            continue
+        best = min(_chain_cost(chain) for chain in chains)
+        candidates[(fn, ordinal)] = sorted(
+            chain for chain in chains if _chain_cost(chain) == best
+        )
+    return candidates
+
+
+# Arithmetic wrappers are only credible when every constant is an exact short
+# rational and the fit reproduces every recorded context.  A sampled grid can
+# always be threaded by a long decimal; that is a curve fit, not the talent's
+# arithmetic.
+ARITHMETIC_MAX_DENOMINATOR = 64
+
+
+def _exact_short_rational(value: float) -> float | None:
+    """Return ``value`` when it is an exact rational with a small denominator."""
+    for denominator in range(1, ARITHMETIC_MAX_DENOMINATOR + 1):
+        numerator = round(value * denominator)
+        if numerator and close(value, numerator / denominator):
+            return numerator / denominator
+    return value if close(value, 0.0) else None
+
+
+def _arithmetic_chains(results: Sequence[float], args: Sequence[float]) -> set[tuple[str, ...]]:
+    """Fit allowlisted arithmetic around one recorded primitive series.
+
+    The three accepted shapes are the card's allowlist:
+
+    * multiply/divide by a numeric constant (``scale:N``);
+    * ``C - value`` (``subfrom:C``), including ``100 - 100 * value``;
+    * ``math.min``/``math.max`` with a bound observed as a formatted argument.
+
+    Every candidate is checked against all contexts.  Rounding is deliberately
+    absent: the source expression's order and any display rounding stay with the
+    existing composition path.  A clamp is emitted only when the unclamped body
+    actually crosses the recorded bound; a bound the grid never reaches is not
+    evidence that the talent wrote ``math.min``/``math.max``.
+    """
+    pairs = sorted(set(zip(results, args)))
+    if len(pairs) < 3:
+        return set()
+    chains: set[tuple[str, ...]] = set()
+
+    # Pure multiply/divide.  Existing constant-ratio precedence normally claims
+    # these first; this branch catches a call that only some contexts recorded.
+    ratios: list[float] = []
+    complete = True
+    for result, arg in zip(results, args):
+        if close(result, 0.0):
+            complete = False
+            break
+        ratios.append(arg / result)
+    if complete and ratios and all(close(ratio, ratios[0]) for ratio in ratios[1:]):
+        factor = _exact_short_rational(ratios[0])
+        if factor is not None and not close(factor, 1.0):
+            name = affine_transform_name("scale", factor)
+            chain = (name,)
+            if _chain_reproduces(chain, results, args):
+                chains.add(chain)
+
+    # ``C - k * value``.  ``k`` is measured from ``(C - arg) / result``; the
+    # bound C itself is the card's ``100 - x`` endpoint.
+    subfrom_ratios: list[float] = []
+    subfrom_ok = True
+    for result, arg in zip(results, args):
+        if close(result, 0.0):
+            if not close(arg, 100.0):
+                subfrom_ok = False
+            continue
+        subfrom_ratios.append((100.0 - arg) / result)
+    if subfrom_ok and subfrom_ratios and all(
+        close(ratio, subfrom_ratios[0]) for ratio in subfrom_ratios[1:]
+    ):
+        factor = _exact_short_rational(subfrom_ratios[0])
+        if factor is not None and factor > 0:
+            chain = (() if close(factor, 1.0) else (affine_transform_name("scale", factor),)) + (
+                subfrom_transform_name(100.0),
+            )
+            if _chain_reproduces(chain, results, args):
+                chains.add(chain)
+
+    # One-sided clamps.  Try each observed bound; require the body to cross it,
+    # so a clamp that is invisible on the grid is never invented.
+    for bound in sorted(set(args)):
+        exact_bound = _exact_short_rational(bound)
+        if exact_bound is None:
+            continue
+        for prefix, name_fn, crosses in (
+            (CLAMPMIN_TRANSFORM_PREFIX, clampmin_transform_name, lambda body: body > exact_bound + EPSILON),
+            (CLAMPMAX_TRANSFORM_PREFIX, clampmax_transform_name, lambda body: body < exact_bound - EPSILON),
+        ):
+            unclamped: list[float] = []
+            complete = True
+            for result, arg in zip(results, args):
+                if close(arg, exact_bound):
+                    continue
+                if close(result, 0.0):
+                    complete = False
+                    break
+                unclamped.append(arg / result)
+            if not complete or not unclamped:
+                continue
+            if not all(close(ratio, unclamped[0]) for ratio in unclamped[1:]):
+                continue
+            factor = _exact_short_rational(unclamped[0])
+            if factor is None or factor <= 0:
+                continue
+            scale_name = None if close(factor, 1.0) else affine_transform_name("scale", factor)
+            chain = ((scale_name,) if scale_name else ()) + (name_fn(exact_bound),)
+            if any(crosses(result * factor) for result in results) and _chain_reproduces(
+                chain, results, args
+            ):
+                chains.add(chain)
+    return chains
+
+
+def _arithmetic_candidates(
+    entries: Sequence[Mapping[str, Any]],
+) -> dict[tuple[str, int], list[tuple[str, ...]]]:
+    """Fit allowlisted arithmetic around primitive calls that appear everywhere."""
+    keys: set[tuple[str, int]] = set()
+    for entry in entries:
+        for call in entry.get("calls") or []:
+            if _is_number(_call_result(call)):
+                keys.add((str(call.get("fn")), int(call.get("ordinal", 0))))
+    candidates: dict[tuple[str, int], list[tuple[str, ...]]] = {}
+    for fn, ordinal in sorted(keys):
+        results: list[float] = []
+        args: list[float] = []
+        complete = True
+        for entry in entries:
+            match = next(
+                (
+                    call
+                    for call in entry.get("calls") or []
+                    if str(call.get("fn")) == fn and int(call.get("ordinal", 0)) == ordinal
+                ),
+                None,
+            )
+            result = _call_result(match) if match is not None else None
+            if not (_is_number(result) and _is_number(entry.get("arg_value"))):
+                complete = False
+                break
+            results.append(float(result))
+            args.append(float(entry["arg_value"]))
+        if not complete or not results:
+            continue
+        chains = _arithmetic_chains(results, args)
         if not chains:
             continue
         best = min(_chain_cost(chain) for chain in chains)
@@ -1826,6 +2030,44 @@ def _numeric_slot(
             "status": "sampled",
             "reason_code": "ambiguous_composition",
             "reason_detail": "more than one call or transform chain reproduces the formatted argument",
+            "transform_candidates": _candidate_rows(set(ranked), display)
+            + _observation_rows(observation_common, display, evidence),
+        }
+
+    # Allowlisted arithmetic around one recorded primitive (``100 - x`` and
+    # one-sided clamps).  This runs only after every existing path failed, so
+    # single calls, constant ratios, plain offsets, and compositions keep their
+    # current precedence and fragments.
+    arithmetic = _arithmetic_candidates(entries)
+    if arithmetic:
+        ranked = [
+            (fn, ordinal, chain)
+            for (fn, ordinal), chains in arithmetic.items()
+            for chain in chains
+        ]
+        best = min((_chain_cost(chain) for _fn, _ordinal, chain in ranked), default=None)
+        simplest = [item for item in ranked if _chain_cost(item[2]) == best]
+        if len(simplest) == 1:
+            fn, ordinal, chain = simplest[0]
+            return {
+                **base,
+                "status": "correlated",
+                "reason_code": None,
+                "reason_detail": None,
+                "call": {"fn": fn, "ordinal": ordinal, "kind": "primitive"},
+                "transform": list(chain),
+                "arg_transform": list(chain),
+                "transform_candidates": _candidate_rows({(fn, ordinal, chain)}, display)
+                + _observation_rows(observation_common, display, evidence),
+            }
+        return {
+            **base,
+            "status": "sampled",
+            "reason_code": "ambiguous_composition",
+            "reason_detail": (
+                "more than one recorded primitive and allowlisted arithmetic chain "
+                "reproduces the formatted argument"
+            ),
             "transform_candidates": _candidate_rows(set(ranked), display)
             + _observation_rows(observation_common, display, evidence),
         }

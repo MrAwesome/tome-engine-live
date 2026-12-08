@@ -366,6 +366,15 @@ def _wrapper(transform: str) -> tuple[str, str] | None:
         return "add", _num(offset)
     if transform == "neg":
         return "neg", ""
+    bound = record_module.subfrom_value(transform)
+    if bound is not None:
+        return "subfrom", _num(bound)
+    bound = record_module.clampmin_value(transform)
+    if bound is not None:
+        return "min", _num(bound)
+    bound = record_module.clampmax_value(transform)
+    if bound is not None:
+        return "max", _num(bound)
     return None
 
 
@@ -380,6 +389,12 @@ def _apply_wrapper(fragment: str, kind: str, operand: str) -> str:
         return f"{operand} + {fragment}"
     if kind == "neg":
         return f"-({fragment})"
+    if kind == "subfrom":
+        return f"{operand} - {fragment}"
+    if kind == "min":
+        return f"min({operand}, {fragment})"
+    if kind == "max":
+        return f"max({operand}, {fragment})"
     return fragment
 
 
