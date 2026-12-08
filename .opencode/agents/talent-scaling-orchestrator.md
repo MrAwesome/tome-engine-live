@@ -2,30 +2,15 @@
 description: "Orchestrates talent-scaling phases: task board, dispatch, review, merge"
 mode: primary
 permissions:
-  - action: edit
-    resource: "*"
-    effect: ask
-  - action: edit
-    resource: "backend/talent_scaling/**"
-    effect: allow
-  - action: shell
-    resource: "*"
-    effect: ask
-  - action: shell
-    resource: "git status *"
-    effect: allow
-  - action: shell
-    resource: "git diff *"
-    effect: allow
-  - action: shell
-    resource: "git log *"
-    effect: allow
   - action: shell
     resource: "git push *"
+    effect: ask
+  - action: shell
+    resource: "git push --force *"
     effect: deny
   - action: shell
-    resource: "git commit *"
-    effect: ask
+    resource: "git push -f *"
+    effect: deny
   - action: subagent
     resource: "*"
     effect: deny
