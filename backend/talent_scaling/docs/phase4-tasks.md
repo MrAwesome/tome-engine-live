@@ -215,14 +215,45 @@ recoveries require full-detail artifacts for export. Decide whether the
 publication corpus uses full detail or whether summary should retain targeted
 `cl`/`cs` x evidence.
 
-## Card C3 — post-`Template:Ctl` page-parity re-audit
+## Card C3 — page-parity re-audit on the B4 export
 
-Depends: the `Template:Ctl` wiki edit landing. Not started. Read-only.
+Depends: B4 merged (`2cc683b`). The `Template:Ctl` wiki edit is **not** a
+dependency for the audit: the audit is read-only against the local cache, and
+the 2026-12-07 decision already assumes the fifth mastery parameter works. The
+edit only gates publishing mastery fragments. Read-only.
 
-Re-run the C1 audit (`/tmp/opencode/ts3-c1/audit.py` and its cache mapping) once
-the fifth mastery parameter is live, then update
-[`phase3-page-parity.md`](phase3-page-parity.md) or a phase-4 successor. Do not
-publish from the audit; publication remains a separate reviewed batch.
+Re-run the C1 audit (`/tmp/opencode/ts3-c1/audit.py`, cache mapping, and its
+0.5% tolerance rule) against the B4 export instead of the frozen phase-2
+export. Inputs:
+
+- `/tmp/opencode/ts4-b4/combined-full-after4/{slots,talents}.json` (3,769
+  slots, 3,127 `ok`)
+- `/tmp/opencode/ts4-b4/base-full-after4/{slots,talents}.json` (2,679 slots,
+  2,212 `ok`)
+- `/home/glenn/code/tome-wiki-updates/talents` (read-only; do not fetch the
+  live wiki)
+- `backend/talent_scaling/fixtures/sample-v1.json`
+
+Write only `backend/talent_scaling/docs/phase4-page-parity.md` and scratch
+under `/tmp/opencode/ts4-c3/`. Do not edit `phase3-page-parity.md`, code,
+fixtures, or wiki pages.
+
+Do:
+
+- Keep the C1 comparison rules and mismatch classes so the two audits are
+  comparable. Report the sample and full combined rows separately.
+- Treat the 5-arg `ctl` mastery as supported: the five formerly blocked pages
+  are `updatable, pending template edit`, not formula mismatches. Keep
+  `T_RETCH` accounted for once.
+- Report new publishable counts after B4, mismatch instances by class, and any
+  formula/engine-review pages. Flag any page whose mismatch is caused by a B4
+  recovery rather than staleness.
+- Reconcile all denominators; no page is called correct on a fitted match.
+
+Acceptance: a committed report with the updated coverage table, mismatch
+classes, Ctl handling, and a publication-planning split; no wiki or code edits;
+counts reconcile with the B4 export; a final cache refresh is still required
+before publication.
 
 ## Wave log
 
