@@ -201,8 +201,11 @@ def build_export(
             rendered = wiki.render_slot(talent_id, slot)
             if rendered is None:
                 continue
+            # B4 is scoped to the free-text ``x`` recovery only.  Context-only
+            # expression fits also change sampled slots when contexts are
+            # present; that is a separate card, so keep the pre-B4 call here.
             rendered = wiki.verify_expression(
-                talent_id, rendered, slot, row, contexts, source_root=source_root
+                talent_id, rendered, slot, row, None, source_root=source_root
             )
             if "<x>" in str(rendered.get("fragment") or ""):
                 rendered = xexpr.verify_slot(
