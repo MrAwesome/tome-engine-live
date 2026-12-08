@@ -1567,6 +1567,208 @@ the P2 backlog item without using `talent_scaling` data yet.
   `a21bfc27…`). Tooltip is the renderer title; `talent_scaling` can replace it
   with richer scaling text later.
 
+# Wave 8 — compact talent grid (proposal)
+
+Status: **proposed 2026-12-08**. Source: talent-screen parity review against the
+in-game level-up menu. Nothing in this wave is dispatchable until W8.1 freezes
+the contract changes below.
+
+Goal: replace the tall per-talent row list with the game's four-column icon
+grid, make investing/refunding fast on desktop, and keep it safe and obvious on
+touch. The backend needs no new endpoints: `serialize_talent` already returns
+`mode`, `points`, `no_unlearn_last`, `require`, `multi_require`, `range`,
+`cooldown`, `cost`, `use_speed`, `image`, and `dlc`.
+
+## Decisions (proposed defaults)
+
+- Desktop pointer: left click a tile adds one raw point; right click removes
+  one. Clicking the talent name opens detail. Hover may preview, but no
+  description request runs on hover alone.
+- Coarse pointer (mobile/tablet): tap opens detail; add/remove happen through a
+  large `−`/`+` level control in the detail panel, with a visible `+` badge on
+  the tile for one-tap invest. No long-press refund.
+- Keyboard: focus selects, Enter/Space adds, Delete/Backspace removes; the
+  `−`/`+` controls remain reachable from the tile context menu.
+- Tiles show icon and `raw/points` only; effective level moves to the detail
+  panel (matches the game and saves horizontal space).
+- Pool affordability becomes a disabled state with a reason: class-point
+  categories spend `pools.class`, generic categories spend `pools.generic`,
+  `learn_category` spends `pools.category`.
+- Category descriptions, optional/source metadata, and hidden-talent counts move
+  out of the card body into a header tooltip or the detail panel.
+- Unlearned categories stay hidden by default behind a collapsed
+  “Unlearned categories” section (W8.5), not mixed into the known grid.
+
+## W8.1 — Contract revision (integration owner)
+
+- Size: S
+- Depends: —
+- Parallel: no
+- Write: `docs/builder-contract.md`, `docs/builder-tasks.md`
+- Read: §Interface behavior → Category advanced controls; §Advanced display
+  descriptions; this section
+- Output: replace §Category advanced controls with the text below; add the
+  detail-mechanics paragraph to §Advanced display descriptions. Freeze before
+  any Wave 8 card is dispatched.
+
+Proposed replacement for §Category advanced controls:
+
+```markdown
+- The default category UI is a four-column talent grid plus the category
+  mastery summary. Each tile shows the talent icon and current/maximum points;
+  category description, optional/campaign source text, and hidden-talent counts
+  live in the category header tooltip or the detail panel, not the grid body.
+- Desktop pointer: left click a tile adds one raw point; right click removes
+  one. A blocked action changes nothing and announces its reason (maximum
+  reached, protected by `no_unlearn_last`, category not learned, or no points
+  left in the class/generic pool). Clicking the talent name opens the detail
+  panel. Hover may preview but must not issue a description request per hover.
+- Coarse pointer: a tile tap opens the detail panel. Add/remove happens through
+  the detail panel's level control and through the tile's add badge; right-click
+  and `contextmenu` removal are disabled unless `matchMedia("(hover: hover)")`
+  matches.
+- Keyboard: focus selects the tile, Enter/Space adds, Delete/Backspace removes,
+  and the explicit `−`/`+` controls stay reachable from the tile context menu.
+  Every blocked action has a visible or announced reason; never fail silently.
+- The concrete add and remove controls keep `data-testid="talent-add-<id>"` and
+  `data-testid="talent-remove-<id>"`; tests may move to the tile container only
+  if the same interaction is still directly exercisable.
+- “Mastery +0.2”, “Set exact mastery”, and “Reset category” stay behind the
+  three-dot overflow menu.
+- The menu opens by click, Enter, or Space; arrow keys move between items;
+  Escape closes it and returns focus to the trigger; click outside closes it.
+  Menu items invoke the same operations as before.
+- Learn/Forget is expressed by the tile add/remove interaction. Do not remove
+  the mastery summary or the overflow menu.
+```
+
+Proposed addition to §Advanced display descriptions:
+
+```markdown
+- The detail panel shows the serialized mechanics when present: use mode,
+  resource cost, range, cooldown, usage speed, the `Is:` tags, one requirement
+  entry per raw level (`require`), the current raw level, and the unlearn rules
+  from `no_unlearn_last`. `range`, `cooldown`, and `cost` are pre-rendered HTML
+  under `show_points`; sanitize them like the description. Effective levels for
+  raw 1–5 are computed from `mastery` and the Adept flag, not fetched.
+```
+
+## W8.0 — Unblock: icon resolver and typed mechanics fields
+
+- Size: S
+- Depends: —
+- Parallel: yes
+- Write: `frontend/src/features/talents/talents-tab.tsx`,
+  `frontend/src/features/talents/talents-tab.test.tsx`,
+  `frontend/src/features/search/detail/index.ts`, `frontend/src/lib/api.ts`
+- Read: `rg -n 'talentImageUrl|TalentDescription' frontend/src`
+- Do not read: app shell, backend
+- Output: `TalentsTab` defaults `iconUrl` to the shared `talentImageUrl` resolver
+  so grid/rows render `/images/talents/<image>` instead of initials; the
+  detail index re-exports the resolver; `TalentDescription` types the
+  `serialize_talent` fields (`type`, `mode`, `points`, `no_unlearn_last`,
+  `require`, `multi_require`, `range`, `cooldown`, `cost`, `use_speed`, `image`,
+  `dlc`, `source_code`) with a note that the display fields are HTML under
+  `show_points`.
+- Accept: `npm test -- --run`; `npm run build`
+- Status: done 2026-12-08. 464 unit tests in 51 files; build 533.35 KB raw /
+  159.74 KB gzip JS, 75.91 KB / 10.27 KB gzip CSS. No e2e or sync run;
+  behavior change is icon rendering only.
+
+## W8.2 — Four-column talent grid
+
+- Size: L
+- Depends: W8.0, W8.1
+- Parallel: no
+- Write: `frontend/src/features/talents/talents-tab.tsx`,
+  `frontend/src/features/talents/model.ts`,
+  `frontend/src/features/talents/talents.css`,
+  `frontend/src/features/talents/talents-tab.test.tsx`, and new files under
+  `frontend/src/features/talents/` for the tile/board components
+- Read: contract §Category advanced controls; `rg -n 'planTalentPoint|canAdd|poolSources' frontend/src/features/talents`
+- Do not read: app shell, backend
+- Output: category card = header row (name, mastery, overflow menu, optional
+  badge) plus a wrapping `repeat(4, …)` tile grid; tile = icon, `raw/points`,
+  state styling for zero/maxed/protected/unaffordable, and selected ring.
+  Left click adds, right click removes, name opens detail. Blocked actions
+  render/announce the `planTalentPoint` reason. Category counts and per-row
+  effective labels leave the grid. Keep the overflow menu behavior and test
+  ids; update `talents-tab.test.tsx` for the new DOM.
+- Accept: `npm test -- --run`; `npm run build`
+- Status: proposed
+
+## W8.3 — Touch interaction model
+
+- Size: M
+- Depends: W8.2
+- Parallel: no
+- Write: `frontend/src/features/talents/*` (tile/grid components,
+  `talents-tab.tsx`, `talents.css`, tests), `frontend/e2e/wave6b.spec.ts` if its
+  Talents assertions change
+- Read: contract §Category advanced controls; `docs/builder-perf.md` viewports
+- Do not read: app shell, backend
+- Output: coarse-pointer branch (`(hover: none)` / `matchMedia`) disables
+  `contextmenu` refund, tile tap selects and switches to detail, tile add badge
+  is ≥44 px and only shown for coarse pointers, detail gets a sticky large
+  `−`/`+` and five-pip level control, and the mobile stepper drops to
+  Class / Generic / Details with pools as a compact summary row. No hover-only
+  information.
+- Accept: `npm test -- --run`; `npm run test:e2e`; `npm run build`
+- Status: proposed
+
+## W8.4 — Detail mechanics and scaling rows
+
+- Size: M
+- Depends: W8.1
+- Parallel: yes (parallel with W8.3; different files)
+- Write: `frontend/src/features/search/detail/*`
+  (`talent-detail-panel.tsx`, `types.ts`, `detail.css`, tests)
+- Read: contract §Advanced display descriptions; `API.md` §`/talents`;
+  `rg -n 'serialize_talent|show_points' backend/lua/tome_descriptions.lua`
+- Do not read: app shell, auth, vault
+- Output: detail renders use mode, cost, range, cooldown, usage speed, `Is:`
+  tags, one requirement row per raw level, current raw level, unlearn prose,
+  and computed effective levels for raw 1–5. Sanitize pre-rendered mechanics
+  values. Omit absent fields; no invented formulas.
+- Accept: `npm test -- --run`; `npm run build`
+- Status: proposed
+
+## W8.5 — Unlearned categories and category-point spending
+
+- Size: M
+- Depends: W8.2
+- Parallel: no (same files as the grid)
+- Write: `frontend/src/features/talents/*` (model/tab/components/css/tests)
+- Read: contract §Category advanced controls; `rg -n 'learnCategoryOp|canLearn|unknown|optional' frontend/src/features/talents`
+- Do not read: app shell, backend
+- Output: collapsed “Unlearned categories” section using `board.unknown` and
+  `board.optional`; dimmed tiles; `Learn category` spends one category point
+  through `learnCategoryOp`, disabled with a reason when
+  `snapshot.pools.category < 1`; no hide/show toggle unless the contract adds
+  one.
+- Accept: `npm test -- --run`; `npm run build`
+- Status: proposed
+
+## W8.6 — Wave 8 QA gate
+
+- Size: S
+- Depends: W8.2, W8.3, W8.4, W8.5
+- Parallel: no
+- Write: `docs/builder-tasks.md` close-out, `docs/builder-perf.md` if budgets
+  move, affected `frontend/e2e/*.spec.ts`
+- Read: contract §Category advanced controls, §Advanced display descriptions;
+  `docs/builder-perf.md`
+- Output: full unit/e2e/build pass; tile and description request counts within
+  budget; screenshots at 1280×720 and Pixel 5 360×640; close-out records test
+  counts, bundle size, and the sync result.
+- Accept: `npm test -- --run`; `npm run test:e2e`; `npm run build`;
+  `scripts/sync-vps.sh` (behavior change)
+- Status: proposed
+
+Order: W8.1, then W8.2; W8.3 and W8.4 in parallel; W8.5 after W8.3; W8.6 last.
+W8.2/W8.3/W8.5 share `talents-tab.tsx`, so they must land in that order on one
+worktree chain, not as parallel branches.
+
 # Handoff format
 
 ```text

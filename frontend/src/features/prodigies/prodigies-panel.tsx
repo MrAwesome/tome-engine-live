@@ -139,9 +139,6 @@ function ProdigyRow({
             </span>
           ) : null}
           {known ? <span className="prodigies__badge">Known</span> : null}
-          {isAdeptProdigy(prodigy.id) ? (
-            <span className="prodigies__badge">Normal prodigy</span>
-          ) : null}
           <span className="prodigies__badge prodigies__badge--cost">{cost}</span>
         </span>
       </div>

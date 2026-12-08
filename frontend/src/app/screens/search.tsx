@@ -37,6 +37,7 @@ import {
 } from "../../features/search/browse";
 import { TalentCategoryPanel, type DetailTalent } from "../../features/search/detail";
 import {
+  adeptContextKey,
   engineKeyOf,
   loadPresetRenderContext,
 } from "../../data/presets";
@@ -204,13 +205,25 @@ async function loadPresetCategoryDetail(
 async function loadPresetPointDetail(
   catalog: Catalog | null,
   context: ReturnType<typeof useBuilderState>["presetContext"],
-  index: ReturnType<typeof useBuilderState>["presetIndex"],
+  presetIndex: ReturnType<typeof useBuilderState>["presetIndex"],
+  adept: boolean,
   talents: readonly DetailTalent[],
 ): Promise<DetailTalent[]> {
   if (talents.length === 0) return [];
 
-  const renderContext = index?.context
-    ? { context: index.context, adept: index.adept }
+  // The index can still describe the previous Adept context while the new
+  // index loads. The synthetic player/derived context is shared between a
+  // preset and its Adept variant, so the previous index is safe to reuse for
+  // the same preset as long as `adept` comes from the current toggle (not the
+  // index). A previous preset must never be reused.
+  const indexContext =
+    presetIndex?.context !== undefined &&
+    (adeptContextKey(presetIndex.preset, false) === context ||
+      adeptContextKey(presetIndex.preset, true) === context)
+      ? presetIndex.context
+      : null;
+  const renderContext = indexContext
+    ? { context: indexContext, adept }
     : await loadPresetRenderContext(
         context,
         catalog ? engineKeyOf(catalog.engine) : undefined,
@@ -225,7 +238,7 @@ async function loadPresetPointDetail(
           mastery: base.mastery,
           raw_level: 0,
           show_points: true,
-          adept: renderContext.adept,
+          adept,
         });
         return {
           ...base,
@@ -427,6 +440,7 @@ export function SearchScreen() {
     loadPresetCategory,
     character,
     snapshot,
+    snapshotStale,
     fuzzyIndex,
     settings,
     backendStatus,
@@ -713,6 +727,13 @@ export function SearchScreen() {
         : current,
     );
 
+    // A changed document makes the previous snapshot stale immediately. Rendering
+    // character detail from it would use effective levels from before the edit
+    // (Adept is folded into `effective_level`, so the `adept` flag alone cannot
+    // correct them). Keep the previous detail visible until the fresh snapshot
+    // lands.
+    if (character.doc && snapshot && snapshotStale) return undefined;
+
     let pending = detailRequestsRef.current.get(detailKey);
     if (!pending) {
       const created = (async () => {
@@ -738,6 +759,7 @@ export function SearchScreen() {
               catalog,
               presetContext,
               presetIndex,
+              adept,
               preset,
             );
           } catch {
@@ -792,6 +814,7 @@ export function SearchScreen() {
     presetIndex,
     catalog,
     snapshotSignature,
+    snapshotStale,
     adept,
     loadPresetCategory,
     backendStatus,

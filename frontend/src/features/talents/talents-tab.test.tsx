@@ -150,6 +150,22 @@ describe("TalentsTab", () => {
     });
   });
 
+  it("resolves talent icons from /images/talents by default", () => {
+    const { container } = render(
+      <TalentsTab
+        catalog={catalog}
+        snapshot={withTalentLevels({})}
+        doc={doc}
+        onOp={vi.fn()}
+      />,
+    );
+
+    const icon = container.querySelector<HTMLImageElement>(
+      `[data-testid="talents-talent-${TALENT_ID}"] img`,
+    );
+    expect(icon?.getAttribute("src")).toBe("/images/talents/armour_training.png");
+  });
+
   it("protects the last point of a class-granted no_unlearn_last talent", () => {
     const onOp = vi.fn();
     render(

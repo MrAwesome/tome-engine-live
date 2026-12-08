@@ -27,6 +27,7 @@ import type {
 } from "../../lib/types";
 import {
   TalentDetailPanel,
+  talentImageUrl,
   type DetailTalent,
   type TalentPointLevel,
 } from "../search/detail";
@@ -62,7 +63,7 @@ export interface TalentsTabProps {
   onOp: (op: CharacterOp) => void;
   /** True when the Adept prodigy is active for this character. */
   adept?: boolean;
-  /** Maps a catalog `image` file name to a URL. Falls back to an initial tile. */
+  /** Maps a catalog `image` file name to a URL. Defaults to `/images/talents`. */
   iconUrl?: (image: string) => string;
   initialStep?: TalentStep;
 }
@@ -620,7 +621,7 @@ export function TalentsTab({
   doc,
   onOp,
   adept = false,
-  iconUrl,
+  iconUrl = talentImageUrl,
   initialStep = "class",
 }: TalentsTabProps) {
   const board = useMemo(

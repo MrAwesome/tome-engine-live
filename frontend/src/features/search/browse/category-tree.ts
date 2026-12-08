@@ -305,8 +305,16 @@ export function buildBrowseRows(
       if (!expanded.has(category.id)) continue;
 
       const entry = bodies[category.id];
+      // During a preset/Adept switch the previous ready body stays visible
+      // until the replacement resolves. `CategoryBrowser` only swaps its body
+      // context after the async load, so this render happens at least once
+      // before that effect runs.
       const body: BrowseBodyState =
-        entry && entry.context === context ? entry.body : { status: "loading" };
+        entry?.context === context
+          ? entry.body
+          : entry?.body.status === "ready"
+            ? entry.body
+            : { status: "loading" };
       const height = bodyHeight(body);
 
       rows.push({

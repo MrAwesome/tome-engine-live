@@ -198,9 +198,16 @@ export function CategoryBrowser({
       if (!force && existing?.context === targetContext) return;
 
       inFlightRef.current.add(key);
+      // Switching preset/Adept context keeps the previous ready rows mounted
+      // until the replacement bundle resolves; blanking them to a loading line
+      // makes an expanded category visibly jump and flicker.
+      const placeholder: BrowseBodyState =
+        existing?.body.status === "ready"
+          ? existing.body
+          : { status: "loading" };
       setBodies((previous) => ({
         ...previous,
-        [categoryId]: { context: targetContext, body: { status: "loading" } },
+        [categoryId]: { context: targetContext, body: placeholder },
       }));
 
       void loaderRef

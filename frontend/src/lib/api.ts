@@ -230,6 +230,9 @@ export interface TalentListResponse {
   talents: TalentSummary[];
 }
 
+/** Engine use mode, serialized from `t.mode` by `serialize_talent`. */
+export type TalentUseMode = "activated" | "sustained" | "passive";
+
 export interface TalentDescription {
   id: string;
   name: string;
@@ -240,6 +243,26 @@ export interface TalentDescription {
   show_points?: boolean;
   adept?: boolean;
   warnings?: string[];
+  /**
+   * Serialized talent fields (`serialize_talent`, backend/lua/tome_descriptions.lua).
+   * `range`, `cooldown`, and `cost` are pre-rendered display HTML when
+   * `show_points` is set, so sanitize before inserting them.
+   */
+  type?: [string, string];
+  mode?: TalentUseMode;
+  points?: number;
+  /** Present when the last learned class talents cannot be unlearned. */
+  no_unlearn_last?: boolean;
+  /** One description per raw level, e.g. `"Level 1, Willpower 12"`. */
+  require?: string[];
+  multi_require?: boolean;
+  range?: string | number;
+  cooldown?: string | number;
+  cost?: string;
+  use_speed?: string;
+  image?: string;
+  dlc?: string;
+  source_code?: string;
   [key: string]: unknown;
 }
 

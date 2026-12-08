@@ -166,6 +166,9 @@ describe("CategoryBrowser", () => {
       "aria-expanded",
       "true",
     );
+    // The previous context's rows stay mounted until the new bundle resolves.
+    expect(screen.getByTestId("browse-talent-T_FLAME")).toBeInTheDocument();
+    expect(screen.queryByText("Loading talents…")).not.toBeInTheDocument();
     await waitFor(() => {
       expect(calls).toContainEqual(["late-adept", "spell/fire"]);
     });

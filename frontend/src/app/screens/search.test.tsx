@@ -65,6 +65,10 @@ function index(context: "late" | "late-adept"): PresetIndex {
     engine,
     preset: "late",
     adept: context === "late-adept",
+    context: {
+      player: { level: 50 },
+      derived: { spellpower: 100 },
+    },
     categories: [
       {
         id: "spell/fire",
@@ -223,6 +227,9 @@ function installAdvancedFetch(): AdvancedFetch {
     if (path === "/builder-data/presets/late/category/spell-fire.json") {
       return jsonResponse(category("late", "Preset description"));
     }
+    if (path === "/builder-data/presets/late-adept/category/spell-fire.json") {
+      return jsonResponse(category("late-adept", "Preset description"));
+    }
     if (path === "/builder/presets/late/context.json") {
       return jsonResponse({
         schema: 1,
@@ -232,6 +239,18 @@ function installAdvancedFetch(): AdvancedFetch {
         context: {
           player: { level: 50 },
           derived: { spellpower: 100 },
+        },
+      });
+    }
+    if (path === "/builder/presets/late-adept/context.json") {
+      return jsonResponse({
+        schema: 1,
+        engine,
+        preset: "late",
+        adept: true,
+        context: {
+          player: { level: 50 },
+          derived: { spellpower: 101 },
         },
       });
     }
@@ -403,6 +422,57 @@ describe("Search detail context keying", () => {
     expect(
       screen.getByRole("region", { name: "Flame description" }),
     ).toHaveTextContent("Advanced 42");
+  });
+
+  it("applies the Adept preset context on the first toggle", async () => {
+    const { posts } = installAdvancedFetch();
+
+    render(
+      <BuilderProvider initialPreset="late">
+        <SearchScreen />
+      </BuilderProvider>,
+    );
+
+    await screen.findByText("42");
+    fireEvent.click(screen.getByRole("checkbox", { name: "Adept" }));
+
+    await waitFor(() => {
+      expect(posts[posts.length - 1]?.body).toEqual(
+        expect.objectContaining({
+          adept: true,
+          player: { level: 50 },
+          derived: { spellpower: 100 },
+        }),
+      );
+    });
+  });
+
+  it("keeps expanded Browse rows while the Adept context loads", async () => {
+    const { late, adept } = installDeferredFetch();
+    late.resolve(jsonResponse(category("late", "Normal description")));
+    window.location.hash = "#/search/category/spell%2Ffire";
+
+    render(
+      <BuilderProvider initialPreset="late">
+        <SearchScreen />
+      </BuilderProvider>,
+    );
+
+    expect(
+      await screen.findByRole("button", { name: "Open Flame" }),
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("checkbox", { name: "Adept" }));
+
+    expect(screen.queryByText("Loading talents…")).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Open Flame" }),
+    ).toBeInTheDocument();
+
+    await act(async () => {
+      adept.resolve(jsonResponse(category("late-adept", "Adept description")));
+      await flushPromises();
+    });
   });
 
   it("opens a zero-point talent in a known category while Known scope is active", async () => {

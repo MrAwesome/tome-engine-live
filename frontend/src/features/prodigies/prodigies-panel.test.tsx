@@ -111,7 +111,7 @@ describe("ProdigiesPanel", () => {
     });
 
     const adept = prodigyRow("Adept");
-    expect(within(adept).getByText("Normal prodigy")).toBeInTheDocument();
+    expect(within(adept).queryByText("Normal prodigy")).not.toBeInTheDocument();
     fireEvent.click(within(adept).getByRole("button", { name: "Forget Adept" }));
     expect(onOperation).toHaveBeenCalledWith({
       op: "unlearn_talent",

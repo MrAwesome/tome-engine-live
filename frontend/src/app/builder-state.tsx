@@ -171,6 +171,8 @@ export function BuilderProvider({
     error: null,
   });
   const [snapshotStale, setSnapshotStale] = useState(false);
+  /** Document hash that produced the current snapshot. */
+  const [snapshotDocHash, setSnapshotDocHash] = useState<string | null>(null);
   const [backendStatus, setBackendStatus] = useState<BackendStatus>("unknown");
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [staticEngine, setStaticEngine] = useState<EngineIdentity | null>(null);
@@ -195,6 +197,14 @@ export function BuilderProvider({
   );
   const [replaceSaving, setReplaceSaving] = useState(false);
   const replace = useReplaceCharacterPrompt();
+
+  // A snapshot describes the document hash it was rendered from. Any edit,
+  // including an Adept toggle, makes it stale immediately rather than only
+  // once the debounced refetch starts.
+  const snapshotMatchesDoc =
+    snapshotDocHash !== null && snapshotDocHash === character.docHash;
+  const snapshotIsStale =
+    character.doc !== null && (snapshotStale || !snapshotMatchesDoc);
 
   const {
     settings,
@@ -430,7 +440,7 @@ export function BuilderProvider({
   );
 
   const adeptRingGranted =
-    !snapshotStale && snapshot?.prodigies.ringGranted === ADEPT_PRODIGY;
+    !snapshotIsStale && snapshot?.prodigies.ringGranted === ADEPT_PRODIGY;
   const adeptKnown = docKnowsAdept || adeptRingGranted;
   // Adept is an explicit override of the proxy prodigy budget: users often
   // want to preview its effect before the character can afford it. Only the
@@ -541,6 +551,7 @@ export function BuilderProvider({
   useEffect(() => {
     if (!doc) {
       setSnapshot(null);
+      setSnapshotDocHash(null);
       setSnapshotState({ loading: false, error: null });
       setSnapshotStale(false);
       return undefined;
@@ -555,6 +566,7 @@ export function BuilderProvider({
     }
 
     let cancelled = false;
+    const requestHash = character.docHash;
     const timer = window.setTimeout(() => {
       setSnapshotState((current) => ({ loading: true, error: current.error }));
       setSnapshotStale(true);
@@ -562,6 +574,7 @@ export function BuilderProvider({
         .then((next) => {
           if (cancelled) return;
           setSnapshot(next);
+          setSnapshotDocHash(requestHash);
           setSnapshotState({ loading: false, error: null });
           setSnapshotStale(false);
         })
@@ -632,7 +645,7 @@ export function BuilderProvider({
       characterStore,
       snapshot,
       snapshotState,
-      snapshotStale,
+      snapshotStale: snapshotIsStale,
       fuzzyIndex,
       settings,
       updateSettings,
@@ -662,7 +675,7 @@ export function BuilderProvider({
       characterStore,
       snapshot,
       snapshotState,
-      snapshotStale,
+      snapshotIsStale,
       fuzzyIndex,
       settings,
       updateSettings,
