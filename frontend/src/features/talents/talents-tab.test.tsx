@@ -139,11 +139,23 @@ function catalogWithOptionalOnlyNoUnlearnLast(talentId: string): Catalog {
   };
 }
 
-function stubHoverPointer(matches: boolean) {
+function stubPointer({
+  hover = false,
+  coarse = false,
+  compact = false,
+}: {
+  hover?: boolean;
+  coarse?: boolean;
+  compact?: boolean;
+} = {}) {
   vi.stubGlobal(
     "matchMedia",
     vi.fn((query: string) => ({
-      matches: query === "(hover: hover)" ? matches : false,
+      matches:
+        (query === "(hover: hover)" && hover) ||
+        (query === "(hover: none)" && coarse) ||
+        (query === "(pointer: coarse)" && coarse) ||
+        (query === "(max-width: 760px)" && compact),
       media: query,
       onchange: null,
       addListener: vi.fn(),
@@ -155,12 +167,17 @@ function stubHoverPointer(matches: boolean) {
   );
 }
 
+function stubHoverPointer(matches: boolean) {
+  stubPointer({ hover: matches });
+}
+
 function renderTab(
   overrides: {
     catalog?: Catalog;
     snapshot?: Snapshot;
     doc?: CharacterDoc;
     onOp?: (op: CharacterOp) => void;
+    initialStep?: "pools" | "class" | "generic" | "detail";
   } = {},
 ) {
   return render(
@@ -169,6 +186,7 @@ function renderTab(
       snapshot={overrides.snapshot ?? withTalentLevels({})}
       doc={overrides.doc ?? doc}
       onOp={overrides.onOp ?? vi.fn()}
+      initialStep={overrides.initialStep}
     />,
   );
 }
@@ -714,5 +732,287 @@ describe("TalentsTab", () => {
     });
     expect(await screen.findByText("New")).toBeInTheDocument();
     expect(screen.queryByText("Old")).not.toBeInTheDocument();
+  });
+
+  it("selects the talent instead of adding when a coarse pointer taps the tile", () => {
+    stubPointer({ coarse: true });
+    const onOp = vi.fn();
+    const view = renderTab({ onOp });
+
+    fireEvent.click(screen.getByTestId(`talent-tile-${TALENT_ID}`));
+
+    expect(onOp).not.toHaveBeenCalled();
+    expect(screen.getByTestId(`talents-talent-${TALENT_ID}`)).toHaveAttribute(
+      "data-selected",
+      "true",
+    );
+    expect(
+      view.container.querySelector('[data-panel="detail"]'),
+    ).toHaveAttribute("data-active", "true");
+
+    // A long-press contextmenu must not refund a point on touch.
+    fireEvent.contextMenu(screen.getByTestId(`talents-talent-${TALENT_ID}`));
+    expect(onOp).not.toHaveBeenCalled();
+  });
+
+  it("shows the touch add badge only for coarse pointers and adds without opening details", () => {
+    stubPointer({ coarse: true });
+    const onOp = vi.fn();
+    const view = renderTab({ onOp });
+
+    const badge = screen.getByTestId(`talent-add-${TALENT_ID}`);
+    expect(badge).toHaveClass("talents-tile__touch-add");
+    expect(
+      screen.getByTestId(`talent-add-stepper-${TALENT_ID}`),
+    ).toBeInTheDocument();
+
+    fireEvent.click(badge);
+
+    expect(onOp).toHaveBeenLastCalledWith({
+      op: "learn_talent",
+      id: TALENT_ID,
+      level: 1,
+    });
+    expect(
+      view.container.querySelector('[data-panel="detail"]'),
+    ).toHaveAttribute("data-active", "false");
+  });
+
+  it("does not render the touch add badge for fine pointers", () => {
+    stubPointer({ hover: true });
+    renderTab();
+
+    expect(
+      screen.queryByTestId(`talent-add-stepper-${TALENT_ID}`),
+    ).not.toBeInTheDocument();
+    expect(screen.getByTestId(`talent-add-${TALENT_ID}`)).toHaveClass(
+      "talents-tile__step",
+    );
+  });
+
+  it("names both coarse tap and keyboard add actions on the tile icon", () => {
+    stubPointer({ coarse: true });
+    const onOp = vi.fn();
+    renderTab({ onOp });
+
+    const icon = screen.getByTestId(`talent-tile-${TALENT_ID}`);
+    expect(icon).toHaveAccessibleName(
+      `Show ${TALENT_NAME} details; press Enter or Space to add a point (0 of ${TALENT_POINTS})`,
+    );
+
+    fireEvent.focus(icon);
+    fireEvent.keyDown(icon, { key: "Enter" });
+    expect(onOp).toHaveBeenLastCalledWith({
+      op: "learn_talent",
+      id: TALENT_ID,
+      level: 1,
+    });
+  });
+
+  it("describes the blocked touch add badge reason", () => {
+    stubPointer({ coarse: true });
+    const onOp = vi.fn();
+    renderTab({
+      snapshot: withTalentLevels({ [TALENT_ID]: TALENT_POINTS }),
+      onOp,
+    });
+
+    const badge = screen.getByTestId(`talent-add-${TALENT_ID}`);
+    expect(badge).toHaveAccessibleDescription(/maximum/i);
+
+    fireEvent.click(badge);
+    expect(onOp).not.toHaveBeenCalled();
+    expect(screen.getByTestId("talents-announcement")).toHaveTextContent(
+      /maximum/i,
+    );
+  });
+
+  it("exposes the touch contract test ids on the badge and detail remove", () => {
+    stubPointer({ coarse: true });
+    const view = renderTab({
+      snapshot: withTalentLevels({ [TALENT_ID]: 1 }),
+      onOp: vi.fn(),
+    });
+
+    fireEvent.click(
+      screen.getByRole("button", { name: `Show ${TALENT_NAME} details` }),
+    );
+
+    expect(screen.getByTestId(`talent-add-${TALENT_ID}`)).toHaveClass(
+      "talents-tile__touch-add",
+    );
+    expect(screen.getByTestId(`talent-remove-${TALENT_ID}`)).toHaveClass(
+      "talents-level__step",
+    );
+    expect(view.container.querySelectorAll(`[data-testid="talent-add-${TALENT_ID}"]`))
+      .toHaveLength(1);
+    expect(
+      view.container.querySelectorAll(`[data-testid="talent-remove-${TALENT_ID}"]`),
+    ).toHaveLength(1);
+  });
+
+  it("adds and removes points with the detail level controls", () => {
+    stubPointer({ hover: true });
+    const onOp = vi.fn();
+    renderTab({
+      snapshot: withTalentLevels({ [TALENT_ID]: 2 }),
+      onOp,
+    });
+
+    fireEvent.click(
+      screen.getByRole("button", { name: `Show ${TALENT_NAME} details` }),
+    );
+
+    fireEvent.click(screen.getByTestId("talents-level-plus"));
+    expect(onOp).toHaveBeenLastCalledWith({
+      op: "set_talent",
+      id: TALENT_ID,
+      raw: 3,
+    });
+
+    fireEvent.click(screen.getByTestId("talents-level-minus"));
+    expect(onOp).toHaveBeenLastCalledWith({
+      op: "set_talent",
+      id: TALENT_ID,
+      raw: 1,
+    });
+  });
+
+  it("disables and labels detail level controls at their boundaries", () => {
+    stubPointer({ hover: true });
+    const view = renderTab({
+      snapshot: withTalentLevels({ [TALENT_ID]: TALENT_POINTS }),
+      onOp: vi.fn(),
+    });
+
+    fireEvent.click(
+      screen.getByRole("button", { name: `Show ${TALENT_NAME} details` }),
+    );
+
+    const plus = screen.getByTestId("talents-level-plus");
+    expect(plus).toBeDisabled();
+    expect(plus).toHaveAccessibleDescription(/maximum/i);
+    expect(screen.getByTestId("talents-level-minus")).toBeEnabled();
+
+    view.rerender(
+      <TalentsTab
+        catalog={catalog}
+        snapshot={withTalentLevels({ [TALENT_ID]: 0 })}
+        doc={doc}
+        onOp={vi.fn()}
+      />,
+    );
+
+    const minus = screen.getByTestId("talents-level-minus");
+    expect(minus).toBeDisabled();
+    expect(minus).toHaveAccessibleDescription(/no points to remove/i);
+    expect(screen.getByTestId("talents-level-plus")).toBeEnabled();
+  });
+
+  it("marks protected last points as disabled in the detail controls", () => {
+    stubPointer({ hover: true });
+    renderTab({
+      catalog: catalogWithNoUnlearnLast(TALENT_ID),
+      snapshot: withTalentLevels({ [TALENT_ID]: 1 }),
+      onOp: vi.fn(),
+    });
+
+    fireEvent.click(
+      screen.getByRole("button", { name: `Show ${TALENT_NAME} details` }),
+    );
+
+    const minus = screen.getByTestId("talents-level-minus");
+    expect(minus).toBeDisabled();
+    expect(minus).toHaveAccessibleDescription(/protected/i);
+  });
+
+  it("sets the raw level from the detail pips and marks the current pip", () => {
+    stubPointer({ hover: true });
+    const onOp = vi.fn();
+    renderTab({
+      snapshot: withTalentLevels({ [TALENT_ID]: 1 }),
+      onOp,
+    });
+
+    fireEvent.click(
+      screen.getByRole("button", { name: `Show ${TALENT_NAME} details` }),
+    );
+
+    expect(screen.getByTestId("talents-level-pip-1")).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+
+    fireEvent.click(screen.getByTestId("talents-level-pip-3"));
+    expect(onOp).toHaveBeenLastCalledWith({
+      op: "set_talent",
+      id: TALENT_ID,
+      raw: 3,
+    });
+  });
+
+  it("limits detail pips to the remaining pool and explains the blocked level", () => {
+    stubPointer({ hover: true });
+    const onOp = vi.fn();
+    renderTab({
+      snapshot: withPools({ generic: 1 }),
+      onOp,
+    });
+
+    fireEvent.click(
+      screen.getByRole("button", { name: `Show ${TALENT_NAME} details` }),
+    );
+
+    const pip4 = screen.getByTestId("talents-level-pip-4");
+    expect(pip4).toBeDisabled();
+    expect(pip4).toHaveAccessibleDescription(/only 1 generic point/i);
+
+    fireEvent.click(pip4);
+    expect(onOp).not.toHaveBeenCalled();
+
+    const pip1 = screen.getByTestId("talents-level-pip-1");
+    expect(pip1).toBeEnabled();
+    fireEvent.click(pip1);
+    expect(onOp).toHaveBeenLastCalledWith({
+      op: "learn_talent",
+      id: TALENT_ID,
+      level: 1,
+    });
+  });
+
+  it("drops to Class / Generic / Details and summarizes pools on compact viewports", () => {
+    stubPointer({ compact: true });
+    const view = renderTab({ initialStep: "pools" });
+
+    expect(view.container.querySelectorAll(".talents__step-button")).toHaveLength(
+      3,
+    );
+    expect(
+      screen.queryByRole("button", { name: "Step 1: Stats & pools" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Step 1: Class" }),
+    ).toHaveAttribute("aria-current", "step");
+
+    const summary = screen.getByTestId("talents-pools-summary");
+    expect(summary).toHaveTextContent("Pools");
+    expect(summary).toHaveTextContent("Class points");
+    expect(summary).toHaveTextContent(String(snapshot.pools.class));
+  });
+
+  it("keeps four steps and no pool summary on desktop", () => {
+    stubPointer({ hover: true });
+    const view = renderTab();
+
+    expect(view.container.querySelectorAll(".talents__step-button")).toHaveLength(
+      4,
+    );
+    expect(screen.queryByTestId("talents-pools-summary")).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Step 1: Stats & pools" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Step 2: Class" }),
+    ).toHaveAttribute("aria-current", "step");
   });
 });

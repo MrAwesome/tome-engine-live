@@ -47,6 +47,10 @@ import {
   type CategoryView,
   type TalentView,
 } from "./model";
+import {
+  useCoarsePointer,
+  useCompactViewport,
+} from "./pointer";
 import { TalentGrid } from "./talent-tile";
 import "./talents.css";
 
@@ -378,11 +382,13 @@ function CategoryCard({
   actions,
   selectedTalentId,
   iconUrl,
+  touch = false,
 }: {
   category: CategoryView;
   actions: CategoryActions;
   selectedTalentId: string | null;
   iconUrl?: (image: string) => string;
+  touch?: boolean;
 }) {
   const talents = visibleTalents(category);
   const hiddenCount = category.talents.length - talents.length;
@@ -445,6 +451,7 @@ function CategoryCard({
           category={category}
           talents={talents}
           selectedTalentId={selectedTalentId}
+          touch={touch}
           iconUrl={iconUrl}
           onAdd={actions.onAdd}
           onRemove={actions.onRemove}
@@ -463,6 +470,7 @@ function CategoryGroup({
   actions,
   selectedTalentId,
   iconUrl,
+  touch = false,
 }: {
   title: string;
   categories: CategoryView[];
@@ -470,6 +478,7 @@ function CategoryGroup({
   actions: CategoryActions;
   selectedTalentId: string | null;
   iconUrl?: (image: string) => string;
+  touch?: boolean;
 }) {
   return (
     <section className="talents-group" aria-label={title}>
@@ -485,6 +494,7 @@ function CategoryGroup({
               actions={actions}
               selectedTalentId={selectedTalentId}
               iconUrl={iconUrl}
+              touch={touch}
             />
           ))}
         </div>
@@ -534,6 +544,127 @@ function PoolPanel({
   );
 }
 
+function TalentLevelControls({
+  talent,
+  touch = false,
+  onChange,
+}: {
+  talent: TalentView;
+  touch?: boolean;
+  onChange: (level: TalentPointLevel) => void;
+}) {
+  const hintId = useId();
+  const addReasonId = `${hintId}-add`;
+  const removeReasonId = `${hintId}-remove`;
+  const poolReasonId = `${hintId}-pool`;
+  const addReason = talent.addBlockedReason;
+  const removeReason =
+    talent.raw <= 0
+      ? "This talent has no points to remove."
+      : talent.protectionMessage;
+  const maxPips = Math.min(talent.points, 5);
+  const pips = Array.from({ length: maxPips }, (_, index) => index + 1);
+  const poolLimited = (level: number) =>
+    level > talent.raw && level - talent.raw > talent.poolRemaining;
+  const hasPoolLimitedPip = pips.some(poolLimited);
+  const poolReason = `Only ${talent.poolRemaining} ${talent.pool} ${
+    talent.poolRemaining === 1 ? "point" : "points"
+  } left in the pool.`;
+  const pipDisabled = (level: number) => {
+    if (level === talent.raw) return false;
+    if (level > talent.raw) return !talent.canAdd || poolLimited(level);
+    return !talent.canRemove;
+  };
+  const pipDescribedBy = (level: number) => {
+    if (!pipDisabled(level)) return undefined;
+    if (level > talent.raw) {
+      return !talent.canAdd ? addReasonId : poolReasonId;
+    }
+    return removeReasonId;
+  };
+
+  return (
+    <div
+      className="talents-level"
+      role="group"
+      aria-label={`${talent.name} level controls`}
+      data-testid="talents-level-controls"
+    >
+      <button
+        type="button"
+        className="talents-level__step"
+        aria-label={`Remove one point from ${talent.name} (currently ${talent.raw} of ${talent.points})`}
+        aria-describedby={!talent.canRemove ? removeReasonId : undefined}
+        data-testid={
+          touch ? `talent-remove-${talent.id}` : "talents-level-minus"
+        }
+        disabled={!talent.canRemove}
+        onClick={() =>
+          onChange(Math.max(0, talent.raw - 1) as TalentPointLevel)
+        }
+      >
+        <span aria-hidden="true">−</span>
+      </button>
+
+      <span className="talents-level__value" aria-live="polite">
+        {talent.raw} / {talent.points}
+      </span>
+
+      <button
+        type="button"
+        className="talents-level__step"
+        aria-label={`Add one point to ${talent.name} (currently ${talent.raw} of ${talent.points})`}
+        aria-describedby={!talent.canAdd ? addReasonId : undefined}
+        data-testid="talents-level-plus"
+        disabled={!talent.canAdd}
+        onClick={() =>
+          onChange(Math.min(talent.points, talent.raw + 1) as TalentPointLevel)
+        }
+      >
+        <span aria-hidden="true">+</span>
+      </button>
+
+      <div
+        className="talents-level__pips"
+        role="group"
+        aria-label={`${talent.name} level`}
+      >
+        {pips.map((level) => (
+          <button
+            key={level}
+            type="button"
+            className="talents-level__pip"
+            aria-label={`Set ${talent.name} to level ${level}`}
+            aria-describedby={pipDescribedBy(level)}
+            aria-pressed={talent.raw === level}
+            data-testid={`talents-level-pip-${level}`}
+            disabled={pipDisabled(level)}
+            onClick={() => onChange(level as TalentPointLevel)}
+          >
+            {level}
+          </button>
+        ))}
+      </div>
+
+      {!talent.canAdd && addReason ? (
+        <p id={addReasonId} className="talents-level__reason">
+          {addReason}
+        </p>
+      ) : null}
+      {!talent.canRemove && removeReason ? (
+        <p id={removeReasonId} className="talents-level__reason">
+          {removeReason}
+        </p>
+      ) : null}
+      {hasPoolLimitedPip && poolReason ? (
+        <p id={poolReasonId} className="talents-level__reason">
+          {poolReason}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
 export function TalentsTab({
   catalog,
   snapshot,
@@ -561,6 +692,16 @@ export function TalentsTab({
     loading: false,
   });
   const [announcement, setAnnouncement] = useState<string | null>(null);
+  const compactViewport = useCompactViewport();
+  const coarsePointer = useCoarsePointer();
+  const compactStepper = compactViewport || coarsePointer;
+  const steps = compactStepper
+    ? STEPS.filter((entry) => entry.id !== "pools")
+    : STEPS;
+
+  useEffect(() => {
+    if (compactStepper && step === "pools") setStep("class");
+  }, [compactStepper, step]);
 
   const selectedTalent = selectedTalentId
     ? board.talentById[selectedTalentId]
@@ -748,14 +889,22 @@ export function TalentsTab({
         ?.commonMasteries ?? [selectedCategory.defaultMastery])
     : [1];
 
-  const stepIndex = STEPS.findIndex((entry) => entry.id === step);
-  const previous = STEPS[Math.max(0, stepIndex - 1)];
-  const nextStep = STEPS[Math.min(STEPS.length - 1, stepIndex + 1)];
+  const effectiveStep: TalentStep =
+    compactStepper && step === "pools" ? "class" : step;
+  const stepIndex = steps.findIndex((entry) => entry.id === effectiveStep);
+  const previous = steps[Math.max(0, stepIndex - 1)];
+  const nextStep = steps[Math.min(steps.length - 1, stepIndex + 1)];
 
-  const active = (panel: TalentStep) => (step === panel ? "true" : "false");
+  const active = (panel: TalentStep) =>
+    effectiveStep === panel ? "true" : "false";
 
   return (
-    <section className="talents" aria-label="Talents">
+    <section
+      className="talents"
+      aria-label="Talents"
+      data-touch={coarsePointer ? "true" : undefined}
+      data-compact={compactStepper ? "true" : undefined}
+    >
       <p
         className="talents-sr-only"
         role="status"
@@ -766,12 +915,12 @@ export function TalentsTab({
       </p>
       <nav className="talents__stepper" aria-label="Talents sections">
         <ol className="talents__steps">
-          {STEPS.map((entry, index) => (
+          {steps.map((entry, index) => (
             <li key={entry.id}>
               <button
                 type="button"
                 className="talents__step-button"
-                aria-current={step === entry.id ? "step" : undefined}
+                aria-current={effectiveStep === entry.id ? "step" : undefined}
                 aria-label={`Step ${index + 1}: ${entry.label}`}
                 onClick={() => setStep(entry.id)}
               >
@@ -781,6 +930,24 @@ export function TalentsTab({
             </li>
           ))}
         </ol>
+        {compactStepper ? (
+          <div
+            className="talents__pool-summary"
+            data-testid="talents-pools-summary"
+            role="group"
+            aria-label="Remaining pools"
+          >
+            <span className="talents__pool-summary-label">Pools</span>
+            <ul className="talents__pool-summary-list">
+              {board.pools.map((pool) => (
+                <li key={pool.key} className="talents__pool-summary-item">
+                  <span>{pool.label}</span>
+                  <strong>{pool.value}</strong>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
         <div className="talents__step-nav">
           <button
             type="button"
@@ -794,7 +961,7 @@ export function TalentsTab({
             type="button"
             className="talents-button"
             onClick={() => setStep(nextStep.id)}
-            disabled={stepIndex >= STEPS.length - 1}
+            disabled={stepIndex >= steps.length - 1}
           >
             Next
           </button>
@@ -824,6 +991,7 @@ export function TalentsTab({
             actions={actions}
             selectedTalentId={selectedTalentId}
             iconUrl={iconUrl}
+            touch={coarsePointer}
           />
         </section>
 
@@ -840,6 +1008,7 @@ export function TalentsTab({
             actions={actions}
             selectedTalentId={selectedTalentId}
             iconUrl={iconUrl}
+            touch={coarsePointer}
           />
         </section>
 
@@ -850,6 +1019,13 @@ export function TalentsTab({
           aria-label="Talent details"
         >
           <h3 className="talents-panel__title">Details</h3>
+          {selectedTalent ? (
+            <TalentLevelControls
+              talent={selectedTalent}
+              touch={coarsePointer}
+              onChange={setTalentLevel}
+            />
+          ) : null}
           {detailTalent ? (
             <TalentDetailPanel
               talent={detailTalent}
