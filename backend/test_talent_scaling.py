@@ -4543,6 +4543,147 @@ class XExpressionTests(unittest.TestCase):
             self.assertIsNone(
                 xexpr.source_path("@1.7.6/../../../../etc/passwd", root)
             )
+            self.assertIsNone(
+                xexpr.source_path("@1.7.6/data/talents/../../../outside.lua", root)
+            )
+            self.assertIsNone(
+                xexpr.source_path("@1.7.6/data-cults/../../../outside.lua", root)
+            )
+
+    def test_base_source_path_is_unchanged(self):
+        with tempfile.TemporaryDirectory(prefix="ts-xexpr-") as tmp:
+            root = self._source_root(Path(tmp))
+            path = xexpr.source_path("@1.7.6/data/talents/test.lua", root)
+        self.assertEqual(path, root / "game/modules/tome/data/talents/test.lua")
+
+    def test_dlc_source_path_resolves_both_addon_layouts(self):
+        with tempfile.TemporaryDirectory(prefix="ts-xexpr-") as tmp:
+            root = Path(tmp)
+            nested = root / "game/addons/tome-cults/tome-cults/data/talents/nested.lua"
+            direct = root / "game/addons/tome-possessors/data/talents/direct.lua"
+            for path in (nested, direct):
+                path.parent.mkdir(parents=True)
+                path.write_text(self.SOURCE, encoding="utf-8")
+            self.assertEqual(
+                xexpr.source_path("@1.7.6/data-cults/talents/nested.lua", root),
+                nested,
+            )
+            self.assertEqual(
+                xexpr.source_path("@1.7.6/data-possessors/talents/direct.lua", root),
+                direct,
+            )
+            self.assertIsNone(
+                xexpr.source_path("@1.7.6/data-cults/talents/missing.lua", root)
+            )
+
+    def test_dlc_source_path_follows_overlay_addon_link(self):
+        with tempfile.TemporaryDirectory(prefix="ts-xexpr-") as tmp:
+            base = Path(tmp)
+            source_root = base / "addons/tome-orcs/tome-orcs/data/talents/test.lua"
+            source_root.parent.mkdir(parents=True)
+            source_root.write_text(self.SOURCE, encoding="utf-8")
+            overlay = base / "overlay"
+            (overlay / "game/addons").mkdir(parents=True)
+            os.symlink(
+                base / "addons/tome-orcs", overlay / "game/addons/tome-orcs"
+            )
+            self.assertEqual(
+                xexpr.source_path("@1.7.6/data-orcs/talents/test.lua", overlay),
+                source_root,
+            )
+
+    def test_dlc_source_is_verified_end_to_end(self):
+        with tempfile.TemporaryDirectory(prefix="ts-xexpr-") as tmp:
+            root = Path(tmp)
+            source = (
+                root
+                / "game/addons/tome-cults/tome-cults/data/talents/test.lua"
+            )
+            source.parent.mkdir(parents=True)
+            source.write_text(self.SOURCE, encoding="utf-8")
+            row, contexts = self._fixture(
+                [("a", 2.0, 40, 4.0), ("b", 2.0, 100, 10.0)]
+            )
+            for calls in row["calls"].values():
+                calls[0]["caller"]["source"] = "@1.7.6/data-cults/talents/test.lua"
+            rendered = xexpr.verify_slot("T_TEST", self.SLOT, row, contexts, root=root)
+        self.assertEqual(rendered["status"], "ok")
+        self.assertEqual(rendered["evidence"]["x_contexts"], 2)
+        self.assertEqual(
+            rendered["evidence"]["x_source"]["file"],
+            "data-cults/talents/test.lua",
+        )
+
+    def test_jsonl_contexts_aggregate_by_id(self):
+        with tempfile.TemporaryDirectory(prefix="ts-xexpr-") as tmp:
+            path = Path(tmp) / "contexts.jsonl"
+            baseline = {
+                "context_id": "baseline",
+                "context_hash": "hash-baseline",
+                "effective_level": 2,
+            }
+            targeted = {
+                "context_id": "T_TEST:interior",
+                "context_hash": "hash-targeted",
+                "effective_level": 3,
+            }
+            lines = [
+                {
+                    "talent_id": "T_A",
+                    "contexts": [baseline],
+                    "targeted": [targeted],
+                },
+                {"talent_id": "T_B", "contexts": [baseline], "targeted": []},
+            ]
+            path.write_text(
+                "\n".join(json.dumps(line) for line in lines) + "\n",
+                encoding="utf-8",
+            )
+            contexts = xexpr.load_contexts(path)
+        self.assertEqual(set(contexts), {"baseline", "T_TEST:interior"})
+        self.assertFalse(contexts.conflicts)
+
+    def test_conflicting_context_hash_fails_closed(self):
+        with tempfile.TemporaryDirectory(prefix="ts-xexpr-") as tmp:
+            path = Path(tmp) / "contexts.jsonl"
+            first = {"context_id": "baseline", "context_hash": "hash-a"}
+            second = {"context_id": "baseline", "context_hash": "hash-b"}
+            path.write_text(
+                json.dumps({"contexts": [first]})
+                + "\n"
+                + json.dumps({"contexts": [second]})
+                + "\n",
+                encoding="utf-8",
+            )
+            contexts = xexpr.load_contexts(path)
+        self.assertIn("baseline", contexts.conflicts)
+        row, fixture = self._fixture([("baseline", 2.0, 40, 4.0)])
+        merged = xexpr.Contexts(fixture)
+        xexpr.merge_contexts(merged, contexts)
+        rendered = xexpr.verify_slot("T_TEST", self.SLOT, row, merged)
+        self.assertEqual(rendered["status"], "needs_manual")
+        self.assertEqual(rendered["reason"], "conflicting_context_hash")
+
+    def test_load_rows_uses_contexts_jsonl(self):
+        with tempfile.TemporaryDirectory(prefix="ts-export-") as tmp:
+            artifacts = Path(tmp)
+            (artifacts / "phase0.jsonl").write_text(
+                json.dumps({"talent_id": "T_A", "slots": []}) + "\n",
+                encoding="utf-8",
+            )
+            (artifacts / "contexts.jsonl").write_text(
+                json.dumps(
+                    {
+                        "contexts": [
+                            {"context_id": "baseline", "context_hash": "hash-a"}
+                        ]
+                    }
+                )
+                + "\n",
+                encoding="utf-8",
+            )
+            rows = export.load_rows(artifacts)
+        self.assertEqual(set(rows.contexts), {"baseline"})
 
     def test_non_x_fragment_is_unchanged(self):
         with tempfile.TemporaryDirectory(prefix="ts-xexpr-") as tmp:

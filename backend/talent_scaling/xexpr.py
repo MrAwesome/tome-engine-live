@@ -87,16 +87,70 @@ class Resolution:
 # Context loading
 
 
-def load_contexts(path: Path) -> dict[str, dict[str, Any]]:
-    """Return ``context_id -> context`` from an extractor ``contexts.json``."""
-    payload = json.loads(path.expanduser().read_text(encoding="utf-8"))
-    contexts: dict[str, dict[str, Any]] = {}
-    for context in payload.get("contexts") or []:
-        contexts[str(context["context_id"])] = context
-    for entries in (payload.get("targeted") or {}).values():
-        for context in entries:
-            contexts[str(context["context_id"])] = context
+class Contexts(dict):
+    """``context_id -> context`` plus the ids that appeared with two hashes.
+
+    A conflicting id is kept (first value) so callers can still see the shape,
+    but every slot whose recorded calls reference it fails closed in
+    :func:`resolve`.
+    """
+
+    def __init__(self, *args: Any, **kwargs: Any):
+        super().__init__(*args, **kwargs)
+        self.conflicts: set[str] = set()
+
+
+def _absorb_payload(contexts: Contexts, payload: Mapping[str, Any]) -> None:
+    entries: list[Mapping[str, Any]] = list(payload.get("contexts") or [])
+    targeted = payload.get("targeted") or {}
+    if isinstance(targeted, Mapping):
+        for group in targeted.values():
+            entries.extend(group or [])
+    else:
+        entries.extend(targeted)
+    for context in entries:
+        context_id = str(context["context_id"])
+        existing = contexts.get(context_id)
+        if existing is None:
+            contexts[context_id] = dict(context)
+            continue
+        old_hash = existing.get("context_hash")
+        new_hash = context.get("context_hash")
+        if old_hash and new_hash and old_hash != new_hash:
+            contexts.conflicts.add(context_id)
+
+
+def load_contexts(path: Path) -> Contexts:
+    """Return ``context_id -> context`` from ``contexts.json`` or ``.jsonl``.
+
+    ``extract --all`` writes one JSON object per talent to ``contexts.jsonl``;
+    ``--talent`` runs write a single ``contexts.json``.  Both repeat the same
+    discovery grid, so entries are aggregated by id.
+    """
+    path = path.expanduser()
+    contexts = Contexts()
+    if path.suffix == ".jsonl":
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                _absorb_payload(contexts, json.loads(line))
+    else:
+        _absorb_payload(contexts, json.loads(path.read_text(encoding="utf-8")))
     return contexts
+
+
+def merge_contexts(target: Contexts, source: Mapping[str, Any]) -> Contexts:
+    """Merge a loaded context map into ``target``, preserving conflicts."""
+    for context_id, context in source.items():
+        existing = target.get(context_id)
+        if existing is None:
+            target[context_id] = context
+            continue
+        old_hash = existing.get("context_hash")
+        new_hash = context.get("context_hash")
+        if old_hash and new_hash and old_hash != new_hash:
+            target.conflicts.add(context_id)
+    target.conflicts.update(getattr(source, "conflicts", set()))
+    return target
 
 
 # ---------------------------------------------------------------------------
@@ -109,26 +163,18 @@ def source_root(explicit: Path | None = None) -> Path:
     return Path(os.environ.get("TOME_ROOT") or DEFAULT_TOME_ROOT).expanduser()
 
 
-def source_path(source: str, root: Path) -> Path | None:
-    """Resolve ``@1.7.6/data/...`` below the real TOME_ROOT, rejecting escapes."""
-    if not source.startswith("@"):
-        return None
-    relative = source[1:]
-    if "/" not in relative:
-        return None
-    _, tail = relative.split("/", 1)
-    root_real = root.expanduser().resolve()
-    candidate = root_real / SOURCE_DIR / tail
-    # Walk the relative parts explicitly: a symlinked component (even one that
-    # resolves back inside the tree) is treated as untrusted.
-    current = root_real
-    for part in (SOURCE_DIR / tail).parts:
+def _checked_source(
+    candidate: Path, boundary: Path, parts: Sequence[str]
+) -> Path | None:
+    """Return ``candidate`` if it is an in-tree, non-symlinked regular file."""
+    current = boundary
+    for part in parts:
         current = current / part
         if current.is_symlink():
             return None
     try:
         resolved = candidate.resolve(strict=True)
-        resolved.relative_to(root_real)
+        resolved.relative_to(boundary)
     except (OSError, ValueError):
         return None
     if not resolved.is_file():
@@ -139,6 +185,84 @@ def source_path(source: str, root: Path) -> Path | None:
     except OSError:
         return None
     return resolved
+
+
+def _relative_parts(tail: str) -> tuple[str, ...] | None:
+    """Split a source tail, rejecting absolute paths and ``..`` escapes."""
+    path = Path(tail)
+    if path.is_absolute():
+        return None
+    parts = path.parts
+    if not parts or any(part in ("", "..") for part in parts):
+        return None
+    return parts
+
+
+def _module_source_path(tail: str, root: Path) -> Path | None:
+    parts = _relative_parts(tail)
+    if parts is None:
+        return None
+    module = root / SOURCE_DIR
+    try:
+        # The generated overlay links game/modules to the pinned tree; resolve
+        # that trusted root before rejecting symlinks below it.
+        module_real = module.resolve(strict=True)
+    except OSError:
+        return None
+    if not module_real.is_dir():
+        return None
+    return _checked_source(module_real / tail, module_real, parts)
+
+
+def _addon_source_path(tail: str, root: Path) -> Path | None:
+    """Resolve ``@1.7.6/data-<addon>/...`` to ``game/addons``.
+
+    Addons live either directly under the container
+    (``game/addons/tome-possessors/data``) or one module directory down
+    (``game/addons/tome-cults/tome-cults/data``).  The overlay links each
+    container to its source directory; that link is trusted, every component
+    below it is not.
+    """
+    if not tail.startswith("data-") or "/" not in tail:
+        return None
+    folder, rest = tail.split("/", 1)
+    suffix = folder[len("data-"):]
+    parts = _relative_parts(rest)
+    if not suffix or not parts:
+        return None
+    addons_root = root / "game" / "addons"
+    for container_name in (f"tome-{suffix}", suffix):
+        try:
+            container = (addons_root / container_name).resolve(strict=True)
+        except OSError:
+            continue
+        if not container.is_dir():
+            continue
+        for inner in (None, f"tome-{suffix}", suffix):
+            base = container if inner is None else container / inner
+            walk = tuple(part for part in (inner, "data") if part) + parts
+            resolved = _checked_source(base / "data" / rest, container, walk)
+            if resolved is not None:
+                return resolved
+    return None
+
+
+def source_path(source: str, root: Path) -> Path | None:
+    """Resolve ``@1.7.6/<tree>/...`` below the TOME_ROOT, rejecting escapes.
+
+    Base records use ``data/...`` below ``game/modules/tome``; DLC records use
+    ``data-<addon>/...`` below ``game/addons``.
+    """
+    if not source.startswith("@"):
+        return None
+    relative = source[1:]
+    if "/" not in relative:
+        return None
+    _, tail = relative.split("/", 1)
+    root_real = root.expanduser().resolve()
+    if tail.startswith("data-"):
+        return _addon_source_path(tail, root_real)
+    return _module_source_path(tail, root_real)
 
 
 def _block_bounds(lines: Sequence[str], line: int) -> tuple[int, int]:
@@ -969,6 +1093,9 @@ def resolve(
     assignments = _assignments(row, fn, int(call.get("ordinal") or 0))
     if not assignments:
         return Resolution(False, "no_recorded_x")
+    conflicts = getattr(contexts, "conflicts", set())
+    if conflicts.intersection(assignments):
+        return Resolution(False, "conflicting_context_hash")
     all_calls = {
         str(context_id): calls for context_id, calls in (row.get("calls") or {}).items()
     }

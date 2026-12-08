@@ -273,6 +273,13 @@ def load_rows(artifacts_dir: Path) -> list[dict[str, Any]]:
     ]
     if rows and "slots" not in rows[0]:
         raise ValueError(f"{path} is not a talent record artifact")
-    contexts_path = artifacts_dir / "contexts.json"
-    contexts = xexpr.load_contexts(contexts_path) if contexts_path.exists() else None
-    return ArtifactRows(rows, contexts)
+    # ``extract --all`` writes ``contexts.jsonl``; one-talent runs write
+    # ``contexts.json``.  Load whichever exist and aggregate by context id.
+    contexts = xexpr.Contexts()
+    found = False
+    for name in ("contexts.jsonl", "contexts.json"):
+        contexts_path = artifacts_dir / name
+        if contexts_path.exists():
+            xexpr.merge_contexts(contexts, xexpr.load_contexts(contexts_path))
+            found = True
+    return ArtifactRows(rows, contexts if found else None)
