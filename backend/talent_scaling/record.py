@@ -501,8 +501,9 @@ ARITHMETIC_MAX_DENOMINATOR = 64
 #   addons/tome-cults/tome-cults/data/talents/demented/entropy.lua:190
 #                   math.min(combatTalentSpellDamage(t, 20, 70), 80)
 # ``subfrom:100`` is also talent-local (e.g. absorption.lua:35
-# ``100 - combatTalentMindDamage(t, 40, 50)``); it is accepted only when a
-# recorded context anchors the subtrahend at 0/100 (see `_arithmetic_chains`).
+# ``100 - combatTalentMindDamage(t, 40, 50)``).  It is accepted only with exact
+# reproduction on every context, an integer subtrahend, and a reviewer-verified
+# talent-local citation.  Clamps keep the separate endpoint-crossing guard.
 # Accepted subfrom:100 slots (exact on every context; talent-local arithmetic):
 #   T_CHARGED_SHIELD:2  absorption.lua:35  (``100 - combatTalentMindDamage``; info :325)
 #   T_CLARITY:1         solipsism.lua:144  (``(1-threshold)*100``)
@@ -514,8 +515,9 @@ ARITHMETIC_MAX_DENOMINATOR = 64
 #   T_SLIME_SPIT:2      slime.lua:46       (``100 - bouncePercent``)
 #   T_THERMAL_SHIELD:2  absorption.lua:35  (``100 - combatTalentMindDamage``; info :260)
 #   T_WARDEN_S_CALL:1   threaded-combat.lua:274 (``100 - combatTalentLimit``)
-#   T_TRICK_SHOT:2      gunslinging.lua:254 (``(1 - ricochetDamage)*100``)
-#   T_TRICK_SHOT:4      gunslinging.lua:254 (``ricoaccy*100``; ricoaccy :249)
+#   T_TRICK_SHOT:2      addons/tome-orcs/tome-orcs/data/talents/steam/gunslinging.lua:254
+#                       (``(1 - ricochetDamage)*100``; ricochetDamage :186)
+#   T_TRICK_SHOT:4      same file:254 (``ricoaccy*100``; ricoaccy = 1 - ricochetAccuracy :249)
 
 # Calls whose result can be wrapped by the wiki's template parameters.  The
 # free-text ``x`` calls (``combatScale``/``combatLimit``) are deliberately
