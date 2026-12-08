@@ -1656,12 +1656,12 @@ touch. The backend needs no new endpoints: `serialize_talent` already returns
   effective labels leave the grid. Keep the overflow menu behavior and test
   ids; update `talents-tab.test.tsx` for the new DOM.
 - Accept: `npm test -- --run`; `npm run build`
-- Status: proposed
+- Status: in progress 2026-12-08 (session W8.2).
 
 ## W8.3 — Touch interaction model
 
 - Size: M
-- Depends: W8.2
+- Depends: W8.2, W8.4
 - Parallel: no
 - Write: `frontend/src/features/talents/*` (tile/grid components,
   `talents-tab.tsx`, `talents.css`, tests), `frontend/e2e/wave6b.spec.ts` if its
@@ -1680,24 +1680,29 @@ touch. The backend needs no new endpoints: `serialize_talent` already returns
 ## W8.4 — Detail mechanics and scaling rows
 
 - Size: M
-- Depends: W8.1
-- Parallel: yes (parallel with W8.3; different files)
+- Depends: W8.2
+- Parallel: no
 - Write: `frontend/src/features/search/detail/*`
-  (`talent-detail-panel.tsx`, `types.ts`, `detail.css`, tests)
+  (`talent-detail-panel.tsx`, `types.ts`, `detail.css`, tests),
+  `frontend/src/features/talents/talents-tab.tsx`,
+  `frontend/src/app/screens/search.tsx` and its test
 - Read: contract §Advanced display descriptions; `API.md` §`/talents`;
-  `rg -n 'serialize_talent|show_points' backend/lua/tome_descriptions.lua`
-- Do not read: app shell, auth, vault
+  `rg -n 'postTalent|DetailTalent|serialize_talent|show_points' frontend/src/features/talents frontend/src/app/screens/search.tsx backend/lua/tome_descriptions.lua`
+- Do not read: auth, vault, unrelated feature folders
 - Output: detail renders use mode, cost, range, cooldown, usage speed, `Is:`
   tags, one requirement row per raw level, current raw level, unlearn prose,
   and computed effective levels for raw 1–5. Sanitize pre-rendered mechanics
-  values. Omit absent fields; no invented formulas.
+  values. Extend `DetailTalent` with the optional mechanics fields and map the
+  `postTalent` response in every character and preset-point path (talents tab
+  and search screen); static preset bundles omit mechanics, so render only when
+  present. Omit absent fields; no invented formulas.
 - Accept: `npm test -- --run`; `npm run build`
 - Status: proposed
 
 ## W8.5 — Unlearned categories and category-point spending
 
 - Size: M
-- Depends: W8.2
+- Depends: W8.3
 - Parallel: no (same files as the grid)
 - Write: `frontend/src/features/talents/*` (model/tab/components/css/tests)
 - Read: contract §Category advanced controls; `rg -n 'learnCategoryOp|canLearn|unknown|optional' frontend/src/features/talents`
@@ -1726,9 +1731,10 @@ touch. The backend needs no new endpoints: `serialize_talent` already returns
   `scripts/sync-vps.sh` (behavior change)
 - Status: proposed
 
-Order: W8.1, then W8.2; W8.3 and W8.4 in parallel; W8.5 after W8.3; W8.6 last.
-W8.2/W8.3/W8.5 share `talents-tab.tsx`, so they must land in that order on one
-worktree chain, not as parallel branches.
+Order: W8.1, W8.2, W8.4, W8.3, W8.5, W8.6. W8.2/W8.3/W8.4/W8.5 share
+`talents-tab.tsx`, so they land serially on one worktree chain. W8.4's panel
+rendering is file-disjoint from the grid, but surfacing mechanics requires the
+parent mapping in `talents-tab.tsx`, so it cannot run parallel with W8.2.
 
 # Handoff format
 
