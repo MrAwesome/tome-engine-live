@@ -1748,12 +1748,40 @@ touch. The backend needs no new endpoints: `serialize_talent` already returns
   counts, bundle size, and the sync result.
 - Accept: `npm test -- --run`; `npm run test:e2e`; `npm run build`;
   `scripts/sync-vps.sh` (behavior change)
+- Status: QA checks done 2026-12-09. 502 unit tests in 51 files; 98 e2e tests
+  (49/project); build 545.57 KB raw / 162.61 KB gzip JS, 83.09 KB / 11.16 KB
+  gzip CSS. Perf doc records the Wave 8 budget and request counts; hover posts
+  are 0. Visual findings moved to W8.7; sync stays deferred until W8.7 lands.
+
+## W8.7 — Talents visual polish from QA
+
+- Size: S
+- Depends: W8.6
+- Parallel: no
+- Write: `frontend/src/features/talents/talents-tab.tsx`,
+  `frontend/src/features/talents/talent-tile.tsx`,
+  `frontend/src/features/talents/talents.css`,
+  `frontend/src/features/talents/talents-tab.test.tsx`
+- Read: contract §Category advanced controls; QA screenshots
+  `/tmp/opencode/w8-talents-desktop.png` and
+  `/tmp/opencode/w8-talents-mobile-grid.png`
+- Do not read: backend, app shell, `frontend/src/features/search/detail/`
+- Output: keep the category overflow trigger on the header's first line at
+  desktop and 360px; the heading shrinks and the name ellipsizes instead of
+  wrapping the menu onto its own row. Move the touch add control out of the
+  icon overlay into a ≥44px tile-footer `+` so the whole icon stays tappable
+  for Details; keep `talent-add-<id>` on the touch add control and
+  `talent-remove-<id>` on the touch detail minus. Add tests for an
+  icon-center tap opening Details, footer `+` adding a point, and the header
+  menu staying in the header. Re-capture 1280x720 and 360x640 screenshots.
+- Accept: `npm test -- --run`; `npm run test:e2e`; `npm run build`
 - Status: proposed
 
-Order: W8.1, W8.2, W8.4, W8.3, W8.5, W8.6. W8.2/W8.3/W8.4/W8.5 share
-`talents-tab.tsx`, so they land serially on one worktree chain. W8.4's panel
-rendering is file-disjoint from the grid, but surfacing mechanics requires the
-parent mapping in `talents-tab.tsx`, so it cannot run parallel with W8.2.
+Order: W8.1, W8.2, W8.4, W8.3, W8.5, W8.6, W8.7. W8.2/W8.3/W8.4/W8.5/W8.7
+share `talents-tab.tsx`, so they land serially on one worktree chain. W8.4's
+panel rendering is file-disjoint from the grid, but surfacing mechanics requires
+the parent mapping in `talents-tab.tsx`, so it cannot run parallel with W8.2.
+Deploy (`scripts/sync-vps.sh`) after W8.7 passes.
 
 # Handoff format
 
