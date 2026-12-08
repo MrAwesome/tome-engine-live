@@ -149,6 +149,13 @@ Do:
 - Load contexts from `contexts.jsonl` as well as `contexts.json`. Aggregate by
   `context_id`; if the same id appears with different hashes, fail closed for
   the affected slots and report it.
+- Contexts also unlock context-dependent expressions that `wiki.verify_expression`
+  could not check in the `--all` pipeline, because that pipeline previously
+  passed `contexts=None`. The 92-talent sample pipeline writes `contexts.json`
+  and was already context-aware. Accept the resulting `sampled` -> `ok` moves as
+  part of this bug fix, report them separately with the prior sampled reason,
+  and require the existing all-context verification. Do not suppress them by
+  gating `wiki.verify_expression`; that would regress the sample export.
 - Resolve DLC source strings to the addon source tree (the `--addons-source`
   directories or the generated overlay), keeping the path-escape rejection and
   base-string behaviour intact.
@@ -160,12 +167,14 @@ Do:
 Acceptance:
 
 - 0 slots with reason `no_contexts` in both base and base+DLC exports.
-- Every moved slot is `needs_manual` -> `ok`; report per-scope counts and the
-  leftover manual reasons (`no_source_candidate`, `ambiguous_x_candidate`,
-  unverifiable codes).
-- Bucket identity in both scopes; all buckets other than `needs_manual`/`ok`
-  unchanged; zero existing `ok` fragment changes; base-subset parity; full runs
-  0 failures; pinned tree clean.
+- Report `needs_manual` -> `ok` and `sampled` -> `ok` counts separately per
+  scope. Every moved slot must pass the existing all-context verification; no
+  bucket moves for any other reason.
+- Leftover manual reasons (`no_source_candidate`, `ambiguous_x_candidate`,
+  unverifiable codes) with counts.
+- Bucket identity in both scopes; zero existing `ok` fragment changes;
+  base-subset parity; full runs 0 failures; pinned tree clean.
+- The sample export must not regress: 332/332 scaling slots, 0 manual.
 - Report the 8 DLC manual slots separately: recovered or precise reason.
 
 Return: commit hash, per-scope manual->ok counts, leftover reasons, bucket
