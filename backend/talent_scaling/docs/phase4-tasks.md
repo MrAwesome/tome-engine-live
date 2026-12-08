@@ -1,6 +1,6 @@
 # Phase 4 task board
 
-Status: in progress. B3 merged at `11c5052`; B4 and C3 queued. Base:
+Status: B3 and B4 merged; C3 waits on the wiki `Template:Ctl` edit. Base:
 `talent-scaling-extraction` after the phase-3 closeout (`4305e31`). Starting
 point: [`phase3-report.md`](phase3-report.md) section 8. Playbook:
 [`orchestrator.md`](orchestrator.md). Previous board:
@@ -40,6 +40,14 @@ This board belongs to the talent-scaling subproject. Do not use
 - Do not move `static`, `conditional`, or `unsupported` slots unless the card is
   about that bucket.
 - Artifacts stay private. No wiki edits and no publication in this phase.
+- Contexts may resolve a slot only when its prior reason is a verification gap
+  (`no_transform_fit`, `stat_derived_arguments`). `conditional_value`,
+  `transform_unsupported`, and `ambiguous_*` keep their sampled status even if an
+  expression happens to fit the grid. The sample benchmark therefore reads
+  326/332, not 332/332.
+- B4 acceptance uses `--detail full` because summary artifacts omit calls; the
+  publication corpus still needs a decision between full detail and targeted x
+  evidence in summary.
 
 ## Card B3 — arithmetic post-transforms around recorded primitives
 
@@ -120,7 +128,7 @@ review; the rest fail closed with the prior sampled reason.
 
 ## Card B4 — recover the missing `x` input for manual `cl`/`cs`
 
-Depends: B3 merged (`11c5052`). Ready.
+Depends: B3 merged (`11c5052`). Merged at `2cc683b`.
 
 Target: up to 166 `needs_manual` slots (base 158, DLC 8; `cl` 86, `cs` 80), all
 `x` with reason `no_contexts`. Root cause confirmed during board refresh:
@@ -180,6 +188,32 @@ Acceptance:
 Return: commit hash, per-scope manual->ok counts, leftover reasons, bucket
 totals, and any source string that still does not resolve.
 
+Outcome (merged `2cc683b`): acceptance used `--detail full` because summary
+artifacts omit per-context calls. Base `1885/219/401/158/2/14` ->
+`2212/219/182/50/2/14`; combined `2752/327/508/166/2/14` ->
+`3127/327/247/52/2/14`. Manual -> `ok` 108 base / 114 combined; sampled ->
+`ok` 219/261, restricted to prior reasons `no_transform_fit` (218/260) and
+`stat_derived_arguments` (1/1). `conditional_value`, `transform_unsupported`,
+and `ambiguous_*` slots do not move. Zero existing `ok` fragments changed; base
+subset parity 2679/2679; 0 `no_contexts`; 0 extraction failures.
+
+Leftover manual: base 50 (`no_source_candidate` 35 from `=[C]` callers,
+`unverified_x` 15); combined 52 (`35` / `17`). The 8 DLC manual slots split
+6 recovered, 2 `unverified_x`: `T_EMERGENCY_STEAM_PURGE:3`
+(`math.min(self:getSteam(), 50)`) and `T_SUPERNOVA:3`
+(`self:getTalentLevel(t) * self:getNegative()`).
+
+The sample scorecard intentionally moves 332 -> 326: six slots previously
+accepted through the sample pipeline (`contexts.json`) carry prior
+`conditional_value` (`T_BLENDED_THREADS:0`, `T_DIMENSIONAL_SHIFT:0`,
+`T_GOLEM_ARMOUR:1/2/3`) or `transform_unsupported` (`T_PREDATOR:3`) and now stay
+sampled. No other sample slot changed.
+
+Follow-up: the full-index `--detail summary` path still drops calls, so these
+recoveries require full-detail artifacts for export. Decide whether the
+publication corpus uses full detail or whether summary should retain targeted
+`cl`/`cs` x evidence.
+
 ## Card C3 — post-`Template:Ctl` page-parity re-audit
 
 Depends: the `Template:Ctl` wiki edit landing. Not started. Read-only.
@@ -193,6 +227,15 @@ publish from the audit; publication remains a separate reviewed batch.
 
 - 2026-12-07: board created. C2 assumed working; no repo change. B3 is the
   first dispatch. B4 and C3 are queued placeholders.
+- 2026-12-08: B4 merged at `2cc683b` (worktree `ts4-b4`) after QA and two
+  reviewer rounds. Root cause: the `--all` pipeline wrote `contexts.jsonl`
+  while `export.load_rows` read only `contexts.json`, so every `cl`/`cs` x slot
+  reported `no_contexts` and no expression was context-verified. DLC source
+  strings also had no resolver. Combined buckets `2752/327/508/166/2/14` ->
+  `3127/327/247/52/2/14`; base `1885/219/401/158/2/14` ->
+  `2212/219/182/50/2/14`. 468 tests (6 skipped in the worktree); sample 326/332
+  with six reason-preserved slots; full-detail runs 0 failures; parity; pinned
+  tree clean.
 - 2026-12-08: B3 merged at `11c5052` (worktree `ts4-b3`) after QA and two
   reviewer rounds. Combined buckets `2735/525/166/327/2/14` ->
   `2752/508/166/327/2/14`; base `1871/415/158/219/2/14` ->

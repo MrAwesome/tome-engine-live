@@ -366,6 +366,24 @@ table, so future accepted `subfrom` slots need the same citation review;
 everything else fails closed with its prior sampled reason. `T_DREAM_CRUSHER:3`
 is a known coincidental affine fit and stays sampled.
 
+Context loading (B4): the 92-talent sample pipeline writes `contexts.json` and
+was context-aware, while `extract --all` writes `contexts.jsonl` and the
+exporter read only `contexts.json`. Every `cl`/`cs` `x` slot therefore carried
+`no_contexts`, and context-dependent expressions were never verified in the
+full index. `export.load_rows` now reads both layouts, and DLC source strings
+(`@1.7.6/data-<addon>/...`) resolve to the addon tree (direct or nested layout)
+with the existing path-escape and symlink checks. B4 moved 108 base / 114
+combined manual slots to `ok` and 219/261 sampled slots to `ok`; the sampled
+moves are limited to prior reasons `no_transform_fit` and
+`stat_derived_arguments`. `conditional_value`, `transform_unsupported`, and
+`ambiguous_*` evidence is never overridden by a grid fit, so the sample drops
+from 332 to 326: six slots that had prior conditional/unsupported reasons
+(`T_BLENDED_THREADS:0`, `T_DIMENSIONAL_SHIFT:0`, `T_GOLEM_ARMOUR:1/2/3`,
+`T_PREDATOR:3`) now stay sampled. Full-index export of these gains requires
+`--detail full`; summary artifacts drop per-context calls. Remaining manual
+slots are `no_source_candidate` from `=[C]` callers or `unverified_x`
+(`T_EMERGENCY_STEAM_PURGE:3`, `T_SUPERNOVA:3` in the DLC).
+
 ### 2026-12-07
 
 `Template:Ctl` mastery parameter: proceed as if the fifth positional mastery
