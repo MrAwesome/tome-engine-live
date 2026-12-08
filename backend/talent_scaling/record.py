@@ -488,6 +488,26 @@ def _composition_candidates(
 # arithmetic.
 ARITHMETIC_MAX_DENOMINATOR = 64
 
+# Calls whose result can be wrapped by the wiki's template parameters.  The
+# free-text ``x`` calls (``combatScale``/``combatLimit``) are deliberately
+# excluded: their fragment would be ``needs_manual`` and moving a sampled slot
+# into that bucket is outside this card.
+ARITHMETIC_CALL_FNS = frozenset(
+    {
+        "combatTalentScale",
+        "combatTalentLimit",
+        "combatTalentIntervalDamage",
+        "combatTalentMindDamage",
+        "combatTalentPhysicalDamage",
+        "combatTalentSpellDamage",
+        "combatTalentSteamDamage",
+        "combatTalentStatDamage",
+        "combatTalentWeaponDamage",
+        "combatStatScale",
+        "combatStatLimit",
+    }
+)
+
 
 def _exact_short_rational(value: float) -> float | None:
     """Return ``value`` when it is an exact rational with a small denominator."""
@@ -580,9 +600,12 @@ def _arithmetic_chains(results: Sequence[float], args: Sequence[float]) -> set[t
             if not all(close(ratio, unclamped[0]) for ratio in unclamped[1:]):
                 continue
             factor = _exact_short_rational(unclamped[0])
-            if factor is None or factor <= 0:
+            # A clamp with a scale is left sampled: the grid cannot tell
+            # ``min(C, k * call)`` from a source that also multiplies by an
+            # unrecorded context factor before the clamp.
+            if factor is None or not close(factor, 1.0):
                 continue
-            scale_name = None if close(factor, 1.0) else affine_transform_name("scale", factor)
+            scale_name = None
             chain = ((scale_name,) if scale_name else ()) + (name_fn(exact_bound),)
             if any(crosses(result * factor) for result in results) and _chain_reproduces(
                 chain, results, args
@@ -598,6 +621,8 @@ def _arithmetic_candidates(
     keys: set[tuple[str, int]] = set()
     for entry in entries:
         for call in entry.get("calls") or []:
+            if str(call.get("fn")) not in ARITHMETIC_CALL_FNS:
+                continue
             if _is_number(_call_result(call)):
                 keys.add((str(call.get("fn")), int(call.get("ordinal", 0))))
     candidates: dict[tuple[str, int], list[tuple[str, ...]]] = {}

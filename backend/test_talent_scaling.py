@@ -386,28 +386,28 @@ class SlotCorrelationTests(unittest.TestCase):
             _context(
                 "a",
                 [_call_with_args("combatTalentScale", 1, 4.0, ["T_X", 1, 7])],
-                [8.0],
-                ["8"],
+                [4.0],
+                ["4"],
             ),
             _context(
                 "b",
                 [_call_with_args("combatTalentScale", 1, 6.0, ["T_X", 1, 7])],
-                [10.0],
-                ["10"],
+                [6.0],
+                ["6"],
             ),
             _context(
                 "c",
-                [_call_with_args("combatTalentScale", 1, 8.0, ["T_X", 1, 7])],
+                [_call_with_args("combatTalentScale", 1, 12.0, ["T_X", 1, 7])],
                 [10.0],
                 ["10"],
             ),
         ]
         slot = record.classify_slots("T_X", contexts)[0]
         self.assertEqual(slot["status"], "correlated")
-        self.assertEqual(slot["transform"], ["scale:2", "clampmin:10"])
+        self.assertEqual(slot["transform"], ["clampmin:10"])
         rendered = wiki.render_slot("T_X", slot)
         self.assertEqual(rendered["status"], "ok")
-        self.assertEqual(rendered["fragment"], "min(10, ({{cts|1|7}} * 2))")
+        self.assertEqual(rendered["fragment"], "min(10, {{cts|1|7}})")
 
     def test_context_dependent_offset_stays_sampled(self):
         contexts = [
