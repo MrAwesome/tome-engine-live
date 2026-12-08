@@ -639,11 +639,12 @@ Stable rules for the Wave 6B interaction work, revised by Wave 6C. Copy follows
   sanitization. The scaling extractor will supply richer tooltip data later; do
   not invent formula text in the frontend.
 - The detail panel shows the serialized mechanics when present: use mode,
-  resource cost, range, cooldown, usage speed, the `Is:` tags, one requirement
-  entry per raw level (`require`), the current raw level, and the unlearn rules
-  from `no_unlearn_last`. `range`, `cooldown`, and `cost` are pre-rendered HTML
-  under `show_points`; sanitize them like the description. Effective levels for
-  raw 1–5 are computed from `mastery` and the Adept flag, not fetched.
+  resource cost, range, cooldown, usage speed, the `Is:` tags (not serialized
+  today; omit the row until a backend field exists), one requirement entry per
+  raw level (`require`), the current raw level, and the unlearn rules from
+  `no_unlearn_last`. `range`, `cooldown`, and `cost` are pre-rendered HTML under
+  `show_points`; sanitize them like the description. Effective levels for raw
+  1–5 are computed from `mastery` and the Adept flag, not fetched.
 
 ### Category advanced controls
 

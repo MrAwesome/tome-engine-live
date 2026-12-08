@@ -1692,15 +1692,21 @@ touch. The backend needs no new endpoints: `serialize_talent` already returns
 - Read: contract §Advanced display descriptions; `API.md` §`/talents`;
   `rg -n 'postTalent|DetailTalent|serialize_talent|show_points' frontend/src/features/talents frontend/src/app/screens/search.tsx backend/lua/tome_descriptions.lua`
 - Do not read: auth, vault, unrelated feature folders
-- Output: detail renders use mode, cost, range, cooldown, usage speed, `Is:`
-  tags, one requirement row per raw level, current raw level, unlearn prose,
-  and computed effective levels for raw 1–5. Sanitize pre-rendered mechanics
-  values. Extend `DetailTalent` with the optional mechanics fields and map the
-  `postTalent` response in every character and preset-point path (talents tab
-  and search screen); static preset bundles omit mechanics, so render only when
-  present. Omit absent fields; no invented formulas.
+- Output: detail renders use mode, cost, range, cooldown, usage speed, the `Is:`
+  tags when a serialized field exists (none is serialized today; omit the row
+  until one does), one requirement row per raw level, current raw level, unlearn
+  prose, and computed effective levels for raw 1–5. Sanitize pre-rendered
+  mechanics values. Extend `DetailTalent` with the optional mechanics fields and
+  map the `postTalent` response in every character and preset-point path (talents
+  tab and search screen); static preset bundles omit mechanics, so render only
+  when present. Keep the category codex free of per-talent mechanics. Omit
+  absent fields; no invented formulas.
 - Accept: `npm test -- --run`; `npm run build`
-- Status: proposed
+- Status: done 2026-12-09. 479 unit tests in 51 files; build 538.31 KB raw /
+  161.07 KB gzip JS, 77.90 KB / 10.55 KB gzip CSS. Mechanics map through
+  `mechanicsFromDescription` in the Talents tab and Search point paths;
+  `TalentCategoryPanel` stays mechanics-free. Follow-up: serialize real
+  `is_a_type` flags before adding an `Is:` row.
 
 ## W8.5 — Unlearned categories and category-point spending
 
