@@ -1678,7 +1678,12 @@ touch. The backend needs no new endpoints: `serialize_talent` already returns
   Class / Generic / Details with pools as a compact summary row. No hover-only
   information.
 - Accept: `npm test -- --run`; `npm run test:e2e`; `npm run build`
-- Status: proposed
+- Status: done 2026-12-09. 492 unit tests in 51 files; 98 e2e tests (desktop +
+  mobile); build 542.31 KB raw / 162.04 KB gzip JS, 81.35 KB / 10.97 KB gzip CSS.
+  Touch taps select, the ≥44px badge adds, detail gets `−`/`+` plus pips, and
+  compact drops the Pools step for a remaining-pool summary. Review fixes:
+  pool-limited pips disabled, touch controls carry the contract test ids, coarse
+  label matches Enter/Space add, sticky overlap mitigated.
 
 ## W8.4 — Detail mechanics and scaling rows
 
