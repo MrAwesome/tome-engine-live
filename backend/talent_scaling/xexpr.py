@@ -116,7 +116,7 @@ def _absorb_payload(contexts: Contexts, payload: Mapping[str, Any]) -> None:
             continue
         old_hash = existing.get("context_hash")
         new_hash = context.get("context_hash")
-        if old_hash and new_hash and old_hash != new_hash:
+        if not old_hash or not new_hash or old_hash != new_hash:
             contexts.conflicts.add(context_id)
 
 
@@ -147,7 +147,7 @@ def merge_contexts(target: Contexts, source: Mapping[str, Any]) -> Contexts:
             continue
         old_hash = existing.get("context_hash")
         new_hash = context.get("context_hash")
-        if old_hash and new_hash and old_hash != new_hash:
+        if not old_hash or not new_hash or old_hash != new_hash:
             target.conflicts.add(context_id)
     target.conflicts.update(getattr(source, "conflicts", set()))
     return target
@@ -228,7 +228,13 @@ def _addon_source_path(tail: str, root: Path) -> Path | None:
     folder, rest = tail.split("/", 1)
     suffix = folder[len("data-"):]
     parts = _relative_parts(rest)
-    if not suffix or not parts:
+    if (
+        not suffix
+        or suffix in (".", "..")
+        or "/" in suffix
+        or "\\" in suffix
+        or not parts
+    ):
         return None
     addons_root = root / "game" / "addons"
     for container_name in (f"tome-{suffix}", suffix):
@@ -1096,6 +1102,11 @@ def resolve(
     conflicts = getattr(contexts, "conflicts", set())
     if conflicts.intersection(assignments):
         return Resolution(False, "conflicting_context_hash")
+    if any(
+        context_id not in contexts or not (entries[0].get("args") or [])
+        for context_id, entries in assignments.items()
+    ):
+        return Resolution(False, "incomplete_contexts")
     all_calls = {
         str(context_id): calls for context_id, calls in (row.get("calls") or {}).items()
     }
@@ -1131,7 +1142,8 @@ def resolve(
             context = contexts.get(context_id)
             expected = entries[0].get("args") or []
             if context is None or not expected:
-                continue
+                matched = False
+                break
             environment = _Env(context, talent_id, all_calls.get(context_id, []))
             try:
                 source_actual = _eval(source_node, environment)

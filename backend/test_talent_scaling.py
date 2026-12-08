@@ -4574,7 +4574,7 @@ class XExpressionTests(unittest.TestCase):
         self.assertEqual(rendered["reason"], "ambiguous_x_candidate")
         self.assertEqual(len(rendered["evidence"]["x_candidates"]), 2)
 
-    def test_missing_context_is_skipped(self):
+    def test_missing_context_fails_closed(self):
         with tempfile.TemporaryDirectory(prefix="ts-xexpr-") as tmp:
             root = self._source_root(Path(tmp))
             row, contexts = self._fixture(
@@ -4582,8 +4582,9 @@ class XExpressionTests(unittest.TestCase):
             )
             del contexts["b"]
             rendered = xexpr.verify_slot("T_TEST", self.SLOT, row, contexts, root=root)
-        self.assertEqual(rendered["status"], "ok")
-        self.assertEqual(rendered["evidence"]["x_contexts"], 2)
+        self.assertEqual(rendered["status"], "needs_manual")
+        self.assertEqual(rendered["reason"], "incomplete_contexts")
+        self.assertEqual(rendered["fragment"], "{{cs|<x>|5|0|40|35}}")
 
     def test_floored_stat_accessor_keeps_the_floor(self):
         with tempfile.TemporaryDirectory(prefix="ts-xexpr-") as tmp:
@@ -4656,6 +4657,15 @@ class XExpressionTests(unittest.TestCase):
             )
             self.assertIsNone(
                 xexpr.source_path("@1.7.6/data-cults/../../../outside.lua", root)
+            )
+            self.assertIsNone(
+                xexpr.source_path("@1.7.6/data-../data/talents/test.lua", root)
+            )
+            self.assertIsNone(
+                xexpr.source_path("@1.7.6/data-../talents/test.lua", root)
+            )
+            self.assertIsNone(
+                xexpr.source_path("@1.7.6/data-cults//etc/passwd", root)
             )
 
     def test_base_source_path_is_unchanged(self):
@@ -4771,6 +4781,25 @@ class XExpressionTests(unittest.TestCase):
         rendered = xexpr.verify_slot("T_TEST", self.SLOT, row, merged)
         self.assertEqual(rendered["status"], "needs_manual")
         self.assertEqual(rendered["reason"], "conflicting_context_hash")
+
+    def test_missing_context_hash_is_a_conflict(self):
+        with tempfile.TemporaryDirectory(prefix="ts-xexpr-") as tmp:
+            path = Path(tmp) / "contexts.jsonl"
+            first = {"context_id": "baseline"}
+            second = {"context_id": "baseline", "context_hash": "hash-b"}
+            path.write_text(
+                json.dumps({"contexts": [first]})
+                + "\n"
+                + json.dumps({"contexts": [second]})
+                + "\n",
+                encoding="utf-8",
+            )
+            contexts = xexpr.load_contexts(path)
+        self.assertIn("baseline", contexts.conflicts)
+        merged = xexpr.Contexts()
+        merged["baseline"] = {"context_id": "baseline", "context_hash": "hash-a"}
+        xexpr.merge_contexts(merged, {"baseline": {"context_id": "baseline"}})
+        self.assertIn("baseline", merged.conflicts)
 
     def test_load_rows_uses_contexts_jsonl(self):
         with tempfile.TemporaryDirectory(prefix="ts-export-") as tmp:
