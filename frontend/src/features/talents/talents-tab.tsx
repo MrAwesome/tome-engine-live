@@ -37,6 +37,7 @@ import {
   buildTalentBoard,
   exactMasteryOp,
   formatMastery,
+  learnCategoryOp,
   nextMastery,
   planTalentPoint,
   resetCategoryOp,
@@ -52,6 +53,7 @@ import {
   useCompactViewport,
 } from "./pointer";
 import { TalentGrid } from "./talent-tile";
+import { UnlearnedCategories } from "./unlearned-categories";
 import "./talents.css";
 
 export type TalentStep = "pools" | "class" | "generic" | "detail";
@@ -847,6 +849,10 @@ export function TalentsTab({
     onFocusSelect: (talent) => setSelectedTalentId(talent.id),
   };
 
+  const learnCategory = (category: CategoryView) => {
+    onOp(learnCategoryOp(category.id));
+  };
+
   const setTalentLevel = (level: TalentPointLevel) => {
     if (!selectedTalent) return;
 
@@ -993,6 +999,20 @@ export function TalentsTab({
             iconUrl={iconUrl}
             touch={coarsePointer}
           />
+          <UnlearnedCategories
+            panel="class"
+            categories={groups.classUnknown}
+            categoryPoints={snapshot.pools.category}
+            resetToken={snapshot}
+            selectedTalentId={selectedTalentId}
+            iconUrl={iconUrl}
+            touch={coarsePointer}
+            onAdd={actions.onAdd}
+            onRemove={actions.onRemove}
+            onSelect={actions.onSelect}
+            onFocusSelect={actions.onFocusSelect}
+            onLearn={learnCategory}
+          />
         </section>
 
         <section
@@ -1009,6 +1029,20 @@ export function TalentsTab({
             selectedTalentId={selectedTalentId}
             iconUrl={iconUrl}
             touch={coarsePointer}
+          />
+          <UnlearnedCategories
+            panel="generic"
+            categories={groups.genericUnknown}
+            categoryPoints={snapshot.pools.category}
+            resetToken={snapshot}
+            selectedTalentId={selectedTalentId}
+            iconUrl={iconUrl}
+            touch={coarsePointer}
+            onAdd={actions.onAdd}
+            onRemove={actions.onRemove}
+            onSelect={actions.onSelect}
+            onFocusSelect={actions.onFocusSelect}
+            onLearn={learnCategory}
           />
         </section>
 

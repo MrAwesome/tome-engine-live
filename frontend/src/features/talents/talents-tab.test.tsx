@@ -28,6 +28,32 @@ const TALENT_NAME =
 const TALENT_POINTS =
   catalog.talents.find((talent) => talent.id === TALENT_ID)?.points ?? 5;
 
+const OPTIONAL_CATEGORY_ID = "cunning/poisons";
+
+const knownCategoryIds = new Set(Object.keys(snapshot.known.categories));
+const optionalCategoryIds = new Set(
+  catalog.optionalCategories.map((category) => category.id),
+);
+const UNKNOWN_CLASS_CATEGORY = catalog.categories.find(
+  (category) =>
+    !category.generic &&
+    category.talentIds.length > 0 &&
+    !knownCategoryIds.has(category.id) &&
+    !optionalCategoryIds.has(category.id) &&
+    !category.id.startsWith("inscriptions/") &&
+    category.id !== "misc/objects" &&
+    category.id !== "other/objects" &&
+    catalog.talents.some(
+      (talent) => talent.categoryId === category.id && !talent.hidden,
+    ),
+)!;
+const UNKNOWN_CLASS_TALENT = catalog.talents.find(
+  (talent) =>
+    talent.categoryId === UNKNOWN_CLASS_CATEGORY.id && !talent.hidden,
+)!;
+const UNKNOWN_CLASS_TALENT_ID = UNKNOWN_CLASS_TALENT.id;
+const UNKNOWN_CLASS_TALENT_NAME = UNKNOWN_CLASS_TALENT.name;
+
 const doc: CharacterDoc = {
   schema: 1,
   id: "talents-test",
@@ -94,6 +120,21 @@ function withKnownCategories(ids: string[]): CharacterDoc {
       ...doc.base,
       talents_types: {
         ...doc.base.talents_types,
+        ...Object.fromEntries(
+          ids.map((id) => [id, { known: true, mastery: 1 }]),
+        ),
+      },
+    },
+  };
+}
+
+function withSnapshotKnownCategories(ids: string[]): Snapshot {
+  return {
+    ...snapshot,
+    known: {
+      ...snapshot.known,
+      categories: {
+        ...snapshot.known.categories,
         ...Object.fromEntries(
           ids.map((id) => [id, { known: true, mastery: 1 }]),
         ),
@@ -333,6 +374,210 @@ describe("TalentsTab", () => {
     ).not.toBeInTheDocument();
 
     expect(screen.getByTestId(`talents-category-${CATEGORY_ID}`)).toBeInTheDocument();
+  });
+
+  it("keeps the unlearned category disclosure collapsed until opened", () => {
+    renderTab();
+
+    const classToggle = screen.getByTestId("talents-unlearned-toggle-class");
+    const genericToggle = screen.getByTestId("talents-unlearned-toggle-generic");
+    expect(classToggle).toHaveAttribute("aria-expanded", "false");
+    expect(genericToggle).toHaveAttribute("aria-expanded", "false");
+    expect(classToggle).toHaveTextContent(/unlearned categories/i);
+    expect(genericToggle).toHaveTextContent(/unlearned categories/i);
+    expect(classToggle).toHaveTextContent(/\d+/);
+    expect(classToggle).toHaveAttribute("aria-controls");
+    expect(genericToggle).toHaveAttribute("aria-controls");
+
+    expect(
+      screen.queryByTestId(`talents-category-${UNKNOWN_CLASS_CATEGORY.id}`),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByTestId(`talents-category-${OPTIONAL_CATEGORY_ID}`),
+    ).not.toBeInTheDocument();
+  });
+
+  it("shows unknown class categories and optional categories in the disclosures", () => {
+    renderTab();
+
+    fireEvent.click(screen.getByTestId("talents-unlearned-toggle-class"));
+    expect(
+      screen.getByTestId("talents-unlearned-toggle-class"),
+    ).toHaveAttribute("aria-expanded", "true");
+    expect(
+      screen.getByTestId(`talents-category-${UNKNOWN_CLASS_CATEGORY.id}`),
+    ).toHaveAttribute("data-unlearned", "true");
+    expect(
+      screen.getByTestId(`talents-category-${UNKNOWN_CLASS_CATEGORY.id}`),
+    ).toHaveClass("talents-category--unlearned");
+
+    fireEvent.click(screen.getByTestId("talents-unlearned-toggle-generic"));
+    const optional = screen.getByTestId(
+      `talents-category-${OPTIONAL_CATEGORY_ID}`,
+    );
+    expect(optional).toHaveAttribute("data-unlearned", "true");
+    expect(optional).toHaveTextContent("Optional · trainer");
+  });
+
+  it("spends a category point from an unlearned category", () => {
+    const onOp = vi.fn();
+    renderTab({ onOp });
+
+    fireEvent.click(screen.getByTestId("talents-unlearned-toggle-generic"));
+    const learn = screen.getByTestId(`talents-learn-${OPTIONAL_CATEGORY_ID}`);
+    expect(learn).toHaveAccessibleName(/Learn poisons category/i);
+    fireEvent.click(learn);
+
+    expect(onOp).toHaveBeenLastCalledWith({
+      op: "learn_category",
+      id: OPTIONAL_CATEGORY_ID,
+    });
+  });
+
+  it("spends at most one category point on a rapid double click", () => {
+    const onOp = vi.fn();
+    renderTab({ snapshot: withPools({ category: 1 }), onOp });
+
+    fireEvent.click(screen.getByTestId("talents-unlearned-toggle-generic"));
+    const learn = screen.getByTestId(`talents-learn-${OPTIONAL_CATEGORY_ID}`);
+
+    fireEvent.click(learn);
+    fireEvent.click(learn);
+
+    expect(onOp).toHaveBeenCalledTimes(1);
+    expect(onOp).toHaveBeenLastCalledWith({
+      op: "learn_category",
+      id: OPTIONAL_CATEGORY_ID,
+    });
+    expect(learn).toBeDisabled();
+  });
+
+  it("disables Learn category at a zero category pool and explains why", () => {
+    const onOp = vi.fn();
+    renderTab({ snapshot: withPools({ category: 0 }), onOp });
+
+    fireEvent.click(screen.getByTestId("talents-unlearned-toggle-generic"));
+    const learn = screen.getByTestId(`talents-learn-${OPTIONAL_CATEGORY_ID}`);
+
+    expect(learn).toBeDisabled();
+    expect(learn).toHaveAccessibleDescription(/No category points left/i);
+    expect(learn.parentElement).toHaveTextContent("No category points left.");
+
+    fireEvent.click(learn);
+    expect(onOp).not.toHaveBeenCalled();
+  });
+
+  it("moves a learned category out of the unlearned list and into the grid", () => {
+    const onOp = vi.fn();
+    const view = renderTab({ onOp });
+
+    fireEvent.click(screen.getByTestId("talents-unlearned-toggle-generic"));
+    const learn = screen.getByTestId(`talents-learn-${OPTIONAL_CATEGORY_ID}`);
+    fireEvent.click(learn);
+    expect(onOp).toHaveBeenLastCalledWith({
+      op: "learn_category",
+      id: OPTIONAL_CATEGORY_ID,
+    });
+
+    view.rerender(
+      <TalentsTab
+        catalog={catalog}
+        snapshot={withTalentLevels({})}
+        doc={withKnownCategories([OPTIONAL_CATEGORY_ID])}
+        onOp={onOp}
+      />,
+    );
+
+    const known = screen.getByTestId(
+      `talents-category-${OPTIONAL_CATEGORY_ID}`,
+    );
+    expect(known).not.toHaveAttribute("data-unlearned");
+    expect(
+      known.querySelector(`[data-testid="talents-learn-${OPTIONAL_CATEGORY_ID}"]`),
+    ).toBeNull();
+  });
+
+  it("moves a category learned from a snapshot known.categories change", () => {
+    const onOp = vi.fn();
+    const view = renderTab({ onOp });
+
+    fireEvent.click(screen.getByTestId("talents-unlearned-toggle-generic"));
+    fireEvent.click(screen.getByTestId(`talents-learn-${OPTIONAL_CATEGORY_ID}`));
+
+    view.rerender(
+      <TalentsTab
+        catalog={catalog}
+        snapshot={withSnapshotKnownCategories([OPTIONAL_CATEGORY_ID])}
+        doc={doc}
+        onOp={onOp}
+      />,
+    );
+
+    const known = screen.getByTestId(
+      `talents-category-${OPTIONAL_CATEGORY_ID}`,
+    );
+    expect(known).not.toHaveAttribute("data-unlearned");
+    expect(
+      known.querySelector(`[data-testid="talents-learn-${OPTIONAL_CATEGORY_ID}"]`),
+    ).toBeNull();
+  });
+
+  it("does not duplicate known categories inside the unlearned lists", () => {
+    renderTab();
+
+    fireEvent.click(screen.getByTestId("talents-unlearned-toggle-class"));
+    fireEvent.click(screen.getByTestId("talents-unlearned-toggle-generic"));
+
+    expect(
+      screen.getAllByTestId(`talents-category-${CATEGORY_ID}`),
+    ).toHaveLength(1);
+    expect(
+      document.querySelector(
+        `[data-unlearned="true"][data-testid="talents-category-${CATEGORY_ID}"]`,
+      ),
+    ).toBeNull();
+  });
+
+  it("keeps locked tiles selectable while blocking point additions", () => {
+    const onOp = vi.fn();
+    renderTab({ onOp });
+
+    fireEvent.click(screen.getByTestId("talents-unlearned-toggle-class"));
+
+    const add = screen.getByTestId(`talent-add-${UNKNOWN_CLASS_TALENT_ID}`);
+    expect(add).toHaveAttribute("aria-disabled", "true");
+    expect(
+      screen.getByTestId(`talent-blocked-${UNKNOWN_CLASS_TALENT_ID}`),
+    ).toHaveTextContent(/learn this category/i);
+
+    fireEvent.click(add);
+    expect(onOp).not.toHaveBeenCalled();
+    expect(screen.getByTestId("talents-announcement")).toHaveTextContent(
+      /learn this category/i,
+    );
+
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: `Show ${UNKNOWN_CLASS_TALENT_NAME} details`,
+      }),
+    );
+    expect(
+      screen.getByTestId(`talents-talent-${UNKNOWN_CLASS_TALENT_ID}`),
+    ).toHaveAttribute("data-selected", "true");
+  });
+
+  it("keeps mastery and reset controls out of unlearned categories", () => {
+    renderTab();
+
+    fireEvent.click(screen.getByTestId("talents-unlearned-toggle-class"));
+
+    const card = screen.getByTestId(
+      `talents-category-${UNKNOWN_CLASS_CATEGORY.id}`,
+    );
+    expect(card.querySelector(".talents-category__mastery-value")).toBeNull();
+    expect(
+      card.querySelector(`[data-testid="talents-overflow-${UNKNOWN_CLASS_CATEGORY.id}"]`),
+    ).toBeNull();
   });
 
   it("keeps the parasite category name and relabels only its trainer badge", () => {

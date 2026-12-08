@@ -568,10 +568,23 @@ export function splitCategories(board: TalentBoard): {
   const isClass = (category: CategoryView) =>
     !category.generic && !category.isOptional;
 
+  // Optional categories are offered from the generic pane even when the
+  // catalog flags the category as class-only (for example `cunning/poisons`).
+  // Dedupe so a category that appears in both lists is only spent once.
+  const seen = new Set<string>();
+  const classUnknown: CategoryView[] = [];
+  const genericUnknown: CategoryView[] = [];
+  for (const category of [...board.unknown, ...board.optional]) {
+    if (seen.has(category.id)) continue;
+    seen.add(category.id);
+    if (isClass(category)) classUnknown.push(category);
+    else genericUnknown.push(category);
+  }
+
   return {
     classKnown: board.known.filter(isClass),
-    classUnknown: board.unknown.filter(isClass),
+    classUnknown,
     genericKnown: board.known.filter((category) => !isClass(category)),
-    genericUnknown: board.unknown.filter((category) => !isClass(category)),
+    genericUnknown,
   };
 }
