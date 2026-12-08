@@ -201,8 +201,23 @@ def build_export(
             rendered = wiki.render_slot(talent_id, slot)
             if rendered is None:
                 continue
+            # The sample pipeline was already context-aware.  A grid fit must
+            # not override conditional or unsupported evidence, so only the
+            # two reasons that mean "no call plus transform fit" may use it.
+            expression_contexts = (
+                contexts
+                if rendered.get("status") == "no_annotation"
+                and rendered.get("reason")
+                in ("no_transform_fit", "stat_derived_arguments")
+                else None
+            )
             rendered = wiki.verify_expression(
-                talent_id, rendered, slot, row, contexts, source_root=source_root
+                talent_id,
+                rendered,
+                slot,
+                row,
+                expression_contexts,
+                source_root=source_root,
             )
             if "<x>" in str(rendered.get("fragment") or ""):
                 rendered = xexpr.verify_slot(
@@ -273,6 +288,13 @@ def load_rows(artifacts_dir: Path) -> list[dict[str, Any]]:
     ]
     if rows and "slots" not in rows[0]:
         raise ValueError(f"{path} is not a talent record artifact")
-    contexts_path = artifacts_dir / "contexts.json"
-    contexts = xexpr.load_contexts(contexts_path) if contexts_path.exists() else None
-    return ArtifactRows(rows, contexts)
+    # ``extract --all`` writes ``contexts.jsonl``; one-talent runs write
+    # ``contexts.json``.  Load whichever exist and aggregate by context id.
+    contexts = xexpr.Contexts()
+    found = False
+    for name in ("contexts.jsonl", "contexts.json"):
+        contexts_path = artifacts_dir / name
+        if contexts_path.exists():
+            xexpr.merge_contexts(contexts, xexpr.load_contexts(contexts_path))
+            found = True
+    return ArtifactRows(rows, contexts if found else None)
