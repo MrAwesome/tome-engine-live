@@ -638,16 +638,41 @@ Stable rules for the Wave 6B interaction work, revised by Wave 6C. Copy follows
   `span.talent-point` children mark the five levels. Preserve both through
   sanitization. The scaling extractor will supply richer tooltip data later; do
   not invent formula text in the frontend.
+- The detail panel shows the serialized mechanics when present: use mode,
+  resource cost, range, cooldown, usage speed, the `Is:` tags, one requirement
+  entry per raw level (`require`), the current raw level, and the unlearn rules
+  from `no_unlearn_last`. `range`, `cooldown`, and `cost` are pre-rendered HTML
+  under `show_points`; sanitize them like the description. Effective levels for
+  raw 1–5 are computed from `mastery` and the Adept flag, not fetched.
 
 ### Category advanced controls
 
-- Default category UI shows Learn/Forget and the category mastery summary.
-- “Mastery +0.2”, “Set exact mastery”, and “Reset category” live behind a
+- The default category UI is a four-column talent grid plus the category
+  mastery summary. Each tile shows the talent icon and current/maximum points;
+  category description, optional/campaign source text, and hidden-talent counts
+  live in the category header tooltip or the detail panel, not the grid body.
+- Desktop pointer: left click a tile adds one raw point; right click removes
+  one. A blocked action changes nothing and announces its reason (maximum
+  reached, protected by `no_unlearn_last`, category not learned, or no points
+  left in the class/generic pool). Clicking the talent name opens the detail
+  panel. Hover may preview but must not issue a description request per hover.
+- Coarse pointer: a tile tap opens the detail panel. Add/remove happens through
+  the detail panel's level control and through the tile's add badge; right-click
+  and `contextmenu` removal are disabled unless `matchMedia("(hover: hover)")`
+  matches.
+- Keyboard: focus selects the tile, Enter/Space adds, Delete/Backspace removes,
+  and the explicit `−`/`+` controls stay reachable from the tile context menu.
+  Every blocked action has a visible or announced reason; never fail silently.
+- The concrete add and remove controls keep `data-testid="talent-add-<id>"` and
+  `data-testid="talent-remove-<id>"`; tests may move to the tile container only
+  if the same interaction is still directly exercisable.
+- “Mastery +0.2”, “Set exact mastery”, and “Reset category” stay behind the
   three-dot overflow menu.
 - The menu opens by click, Enter, or Space; arrow keys move between items;
   Escape closes it and returns focus to the trigger; click outside closes it.
   Menu items invoke the same operations as before.
-- Do not hide Learn/Forget, and do not trade clutter for an inaccessible menu.
+- Learn/Forget is expressed by the tile add/remove interaction. Do not remove
+  the mastery summary or the overflow menu.
 
 ## Static frontend data
 

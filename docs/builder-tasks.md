@@ -1569,9 +1569,9 @@ the P2 backlog item without using `talent_scaling` data yet.
 
 # Wave 8 — compact talent grid (proposal)
 
-Status: **proposed 2026-12-08**. Source: talent-screen parity review against the
-in-game level-up menu. Nothing in this wave is dispatchable until W8.1 freezes
-the contract changes below.
+Status: **frozen 2026-12-08**. Source: talent-screen parity review against the
+in-game level-up menu. W8.1 has landed: the contract text is authoritative.
+W8.2 and W8.4 are dispatchable; W8.3 follows W8.2; W8.5 follows W8.3.
 
 Goal: replace the tall per-talent row list with the game's four-column icon
 grid, make investing/refunding fast on desktop, and keep it safe and obvious on
@@ -1607,51 +1607,12 @@ touch. The backend needs no new endpoints: `serialize_talent` already returns
 - Write: `docs/builder-contract.md`, `docs/builder-tasks.md`
 - Read: §Interface behavior → Category advanced controls; §Advanced display
   descriptions; this section
-- Output: replace §Category advanced controls with the text below; add the
+- Output: replace §Category advanced controls with the frozen text; add the
   detail-mechanics paragraph to §Advanced display descriptions. Freeze before
-  any Wave 8 card is dispatched.
-
-Proposed replacement for §Category advanced controls:
-
-```markdown
-- The default category UI is a four-column talent grid plus the category
-  mastery summary. Each tile shows the talent icon and current/maximum points;
-  category description, optional/campaign source text, and hidden-talent counts
-  live in the category header tooltip or the detail panel, not the grid body.
-- Desktop pointer: left click a tile adds one raw point; right click removes
-  one. A blocked action changes nothing and announces its reason (maximum
-  reached, protected by `no_unlearn_last`, category not learned, or no points
-  left in the class/generic pool). Clicking the talent name opens the detail
-  panel. Hover may preview but must not issue a description request per hover.
-- Coarse pointer: a tile tap opens the detail panel. Add/remove happens through
-  the detail panel's level control and through the tile's add badge; right-click
-  and `contextmenu` removal are disabled unless `matchMedia("(hover: hover)")`
-  matches.
-- Keyboard: focus selects the tile, Enter/Space adds, Delete/Backspace removes,
-  and the explicit `−`/`+` controls stay reachable from the tile context menu.
-  Every blocked action has a visible or announced reason; never fail silently.
-- The concrete add and remove controls keep `data-testid="talent-add-<id>"` and
-  `data-testid="talent-remove-<id>"`; tests may move to the tile container only
-  if the same interaction is still directly exercisable.
-- “Mastery +0.2”, “Set exact mastery”, and “Reset category” stay behind the
-  three-dot overflow menu.
-- The menu opens by click, Enter, or Space; arrow keys move between items;
-  Escape closes it and returns focus to the trigger; click outside closes it.
-  Menu items invoke the same operations as before.
-- Learn/Forget is expressed by the tile add/remove interaction. Do not remove
-  the mastery summary or the overflow menu.
-```
-
-Proposed addition to §Advanced display descriptions:
-
-```markdown
-- The detail panel shows the serialized mechanics when present: use mode,
-  resource cost, range, cooldown, usage speed, the `Is:` tags, one requirement
-  entry per raw level (`require`), the current raw level, and the unlearn rules
-  from `no_unlearn_last`. `range`, `cooldown`, and `cost` are pre-rendered HTML
-  under `show_points`; sanitize them like the description. Effective levels for
-  raw 1–5 are computed from `mastery` and the Adept flag, not fetched.
-```
+  any Wave 8 code card is dispatched.
+- Status: done 2026-12-08 by the orchestrator acting as integration-owner proxy.
+  Both sections now carry the four-column grid, desktop/coarse/keyboard
+  interaction rules, test-id requirement, and detail mechanics/scaling text.
 
 ## W8.0 — Unblock: icon resolver and typed mechanics fields
 
