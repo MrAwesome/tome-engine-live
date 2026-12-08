@@ -1,6 +1,7 @@
 # Phase 4 task board
 
-Status: B3 and B4 merged; C3 waits on the wiki `Template:Ctl` edit. Base:
+Status: B3, B4, and C3 complete; phase 4 code cards are done. Publication and
+the wiki `Template:Ctl` edit remain out of scope. Base:
 `talent-scaling-extraction` after the phase-3 closeout (`4305e31`). Starting
 point: [`phase3-report.md`](phase3-report.md) section 8. Playbook:
 [`orchestrator.md`](orchestrator.md). Previous board:
@@ -255,10 +256,24 @@ classes, Ctl handling, and a publication-planning split; no wiki or code edits;
 counts reconcile with the B4 export; a final cache refresh is still required
 before publication.
 
+Outcome (merged `9e496f5`): report at
+[`phase4-page-parity.md`](phase4-page-parity.md). Comparable pages 1,201
+(was 1,153); zero-mismatch 675, mismatch 526, instances 876 (stale 386,
+template-choice 428, formula 62). Publishable now 1,149; after the Ctl edit
+1,153. 48 pages need formula/engine review, with 9 new after B3/B4 and 2
+substantive (`T_STONE_WALKING`, `T_WAVE_OF_POWER`). 163 of the 375 B4
+recoveries are shapes outside the direct comparison; 61 stale instances are
+recovery-caused. The audit needed no wiki edit; the `Template:Ctl` change only
+gates publishing.
+
 ## Wave log
 
 - 2026-12-07: board created. C2 assumed working; no repo change. B3 is the
   first dispatch. B4 and C3 are queued placeholders.
+- 2026-12-08: C3 merged at `9e496f5` (worktree `ts4-c3`); read-only re-audit
+  against the B4 export, no wiki edit. The card no longer waits on the
+  `Template:Ctl` edit, because that edit gates publishing, not comparison.
+  Comparable 1,201; publishable 1,149 now / 1,153 after Ctl; 48 formula pages.
 - 2026-12-08: B4 merged at `2cc683b` (worktree `ts4-b4`) after QA and two
   reviewer rounds. Root cause: the `--all` pipeline wrote `contexts.jsonl`
   while `export.load_rows` read only `contexts.json`, so every `cl`/`cs` x slot
