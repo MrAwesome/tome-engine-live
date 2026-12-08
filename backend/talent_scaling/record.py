@@ -498,10 +498,13 @@ ARITHMETIC_MAX_DENOMINATOR = 64
 #   fungus.lua:51   math.min(150, combatTalentMindDamage(t, 1, 100)) / 100
 #   glyphs.lua:60   math.min(100, combatTalentSpellDamage(t, 40, 80))
 #   fears.lua:38    math.min(50, combatTalentMindDamage(t, 20, 40))
-#   entropy.lua:190 math.min(combatTalentSpellDamage(t, 20, 70), 80)
+#   addons/tome-cults/tome-cults/data/talents/demented/entropy.lua:190
+#                   math.min(combatTalentSpellDamage(t, 20, 70), 80)
 # ``subfrom:100`` is also talent-local (e.g. absorption.lua:35
 # ``100 - combatTalentMindDamage(t, 40, 50)``); it is accepted only when a
 # recorded context anchors the subtrahend at 0/100 (see `_arithmetic_chains`).
+# The 1.7.6 grid has no such anchor for the reviewed subfrom sources, so those
+# slots stay sampled rather than shipping an inferred affine.
 
 # Calls whose result can be wrapped by the wiki's template parameters.  The
 # free-text ``x`` calls (``combatScale``/``combatLimit``) are deliberately
