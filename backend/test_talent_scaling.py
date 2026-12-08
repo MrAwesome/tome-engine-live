@@ -4324,7 +4324,7 @@ class WikiExportTests(unittest.TestCase):
         self.assertEqual(payload["slots"]["T_X:0"]["status"], "no_annotation")
         self.assertEqual(payload["talents"]["T_X"]["slots"], ["T_X:0"])
 
-    def test_contexts_do_not_move_sampled_slots(self):
+    def test_context_aware_expression_requires_all_contexts(self):
         context_ids = ["baseline", "effective-1", "effective-3", "effective-5"]
         contexts = {
             context_id: {
@@ -4341,12 +4341,6 @@ class WikiExportTests(unittest.TestCase):
             }
             for context_id in context_ids
         }
-        values = {
-            "baseline": "2",
-            "effective-1": "2",
-            "effective-3": "2",
-            "effective-5": "3",
-        }
         call = {
             "fn": "combatTalentScale",
             "ordinal": 9,
@@ -4355,40 +4349,56 @@ class WikiExportTests(unittest.TestCase):
             "result": 1.0,
             "caller": {"source": "@1.7.6/data/talents/test.lua", "line": 4},
         }
-        slot = {
-            "kind": "numeric",
-            "status": "sampled",
-            "slot_id": "T_X:0",
-            "reason_code": "no_transform_fit",
-            "arg_index": 1,
-            "format_ordinal": 1,
-            "format": "%d",
-            "values": values,
-            "arg_values": {key: int(value) for key, value in values.items()},
-            "display": {
-                "format_rounding": {key: "none" for key in values},
-                "format_rounding_summary": "none",
-                "specs": {key: "%d" for key in values},
-                "tokens": dict(values),
-                "mismatches": {},
-            },
-            "transform": None,
-            "call": None,
+
+        def build(values):
+            slot = {
+                "kind": "numeric",
+                "status": "sampled",
+                "slot_id": "T_X:0",
+                "reason_code": "no_transform_fit",
+                "arg_index": 1,
+                "format_ordinal": 1,
+                "format": "%d",
+                "values": values,
+                "arg_values": {key: int(value) for key, value in values.items()},
+                "display": {
+                    "format_rounding": {key: "none" for key in values},
+                    "format_rounding_summary": "none",
+                    "specs": {key: "%d" for key in values},
+                    "tokens": dict(values),
+                    "mismatches": {},
+                },
+                "transform": None,
+                "call": None,
+            }
+            row = {
+                "talent_id": "T_X",
+                "name": "X",
+                "formats": {},
+                "texts": {},
+                "calls": {context_id: [call] for context_id in context_ids},
+                "slots": [slot],
+            }
+            return row, slot
+
+        good = {
+            "baseline": "2",
+            "effective-1": "2",
+            "effective-3": "2",
+            "effective-5": "3",
         }
-        row = {
-            "talent_id": "T_X",
-            "name": "X",
-            "formats": {},
-            "texts": {},
-            "calls": {context_id: [call] for context_id in context_ids},
-            "slots": [slot],
-        }
+        row, slot = build(good)
+        payload = export.build_export([row], ["T_X"], contexts=contexts)
+        self.assertEqual(payload["slots"]["T_X:0"]["status"], "ok")
+
+        mismatched = dict(good)
+        mismatched["effective-5"] = "99"
+        row, slot = build(mismatched)
         rendered = wiki.render_slot("T_X", slot)
         verified = wiki.verify_expression("T_X", rendered, slot, row, contexts)
-        self.assertEqual(verified["status"], "ok")
+        self.assertEqual(verified["status"], "no_annotation")
         payload = export.build_export([row], ["T_X"], contexts=contexts)
         self.assertEqual(payload["slots"]["T_X:0"]["status"], "no_annotation")
-        self.assertEqual(payload["slots"]["T_X:0"]["reason"], "no_transform_fit")
 
 
 class XExpressionTests(unittest.TestCase):
