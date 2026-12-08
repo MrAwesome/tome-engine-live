@@ -252,10 +252,9 @@ class SlotCorrelationTests(unittest.TestCase):
         self.assertEqual(slots[0]["transform"], ["offset:8"])
         self.assertAlmostEqual(record.apply_transform("offset:8", 8.0), 16.0)
 
-    def test_subfrom_requires_anchored_endpoint(self):
-        # The affine ratio fits, but no context shows the primitive at 0 or the
-        # output at 100, so the subtrahend is not anchored and the slot stays
-        # sampled.
+    def test_subfrom_accepts_exact_unanchored_reproduction(self):
+        # The user decision restores subfrom on exact all-context reproduction
+        # plus a source citation; no 0/100 endpoint anchor is required.
         contexts = [
             _context(
                 "a",
@@ -277,8 +276,8 @@ class SlotCorrelationTests(unittest.TestCase):
             ),
         ]
         slot = record.classify_slots("T_X", contexts)[0]
-        self.assertEqual(slot["status"], "sampled")
-        self.assertEqual(slot["reason_code"], "no_transform_fit")
+        self.assertEqual(slot["status"], "correlated")
+        self.assertEqual(slot["transform"], ["subfrom:100"])
 
     def test_100_minus_primitive_emits_subfrom_wrapper(self):
         # ``100 - combatTalentScale(...)`` is the card's ``100 - x`` shape.  The

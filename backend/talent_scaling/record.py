@@ -503,8 +503,19 @@ ARITHMETIC_MAX_DENOMINATOR = 64
 # ``subfrom:100`` is also talent-local (e.g. absorption.lua:35
 # ``100 - combatTalentMindDamage(t, 40, 50)``); it is accepted only when a
 # recorded context anchors the subtrahend at 0/100 (see `_arithmetic_chains`).
-# The 1.7.6 grid has no such anchor for the reviewed subfrom sources, so those
-# slots stay sampled rather than shipping an inferred affine.
+# Accepted subfrom:100 slots (exact on every context; talent-local arithmetic):
+#   T_CHARGED_SHIELD:2  absorption.lua:35  (``100 - combatTalentMindDamage``; info :325)
+#   T_CLARITY:1         solipsism.lua:144  (``(1-threshold)*100``)
+#   T_DUAL_WEAPON_MASTERY:0 duelist.lua:75  (``100 - mult``; mult = getoffmult*100 at :69)
+#   T_FRANTIC_SUMMONING:0 summon-utility.lua:353 (``100 - reduc``)
+#   T_KINETIC_SHIELD:2  absorption.lua:35  (``100 - combatTalentMindDamage``; info :195)
+#   T_REPROACH:2        punishments.lua:66 (``(1 - spreadFactor)*100``)
+#   T_SKATE:1           augmented-mobility.lua:48 (``getKBVulnerable*100``; helper :32)
+#   T_SLIME_SPIT:2      slime.lua:46       (``100 - bouncePercent``)
+#   T_THERMAL_SHIELD:2  absorption.lua:35  (``100 - combatTalentMindDamage``; info :260)
+#   T_WARDEN_S_CALL:1   threaded-combat.lua:274 (``100 - combatTalentLimit``)
+#   T_TRICK_SHOT:2      gunslinging.lua:254 (``(1 - ricochetDamage)*100``)
+#   T_TRICK_SHOT:4      gunslinging.lua:254 (``ricoaccy*100``; ricoaccy :249)
 
 # Calls whose result can be wrapped by the wiki's template parameters.  The
 # free-text ``x`` calls (``combatScale``/``combatLimit``) are deliberately
@@ -537,7 +548,7 @@ def _exact_short_rational(value: float) -> float | None:
 
 
 def _arithmetic_chains(
-    results: Sequence[float], args: Sequence[float], subfrom_anchored: bool
+    results: Sequence[float], args: Sequence[float]
 ) -> set[tuple[str, ...]]:
     """Fit allowlisted arithmetic around one recorded primitive series.
 
@@ -577,12 +588,11 @@ def _arithmetic_chains(
                 chains.add(chain)
 
     # ``C - k * value``.  ``k`` is measured from ``(C - arg) / result``.  The
-    # subtrahend is the integer 100 and must be anchored by a context where the
-    # untransformed primitive is 0 (output 100) or the observed output is 100;
-    # without that anchor this is only a coincidental affine fit.
+    # subtrahend is the integer 100; exact reproduction on every context plus
+    # the source citation above is the acceptance evidence.
     subtrahend = 100.0
     subfrom_ratios: list[float] = []
-    subfrom_ok = subfrom_anchored and float(subtrahend).is_integer()
+    subfrom_ok = float(subtrahend).is_integer()
     for result, arg in zip(results, args):
         if close(result, 0.0):
             if not close(arg, subtrahend):
@@ -662,12 +672,7 @@ def _arithmetic_candidates(
             args.append(float(entry["arg_value"]))
         if not complete or not results:
             continue
-        # The subfrom endpoint must be observed, not inferred: a primitive at 0
-        # yields the subtrahend 100, and a formatted 100 does the same.
-        anchored = any(close(result, 0.0) for result in results) or any(
-            close(arg, 100.0) for arg in args
-        )
-        chains = _arithmetic_chains(results, args, anchored)
+        chains = _arithmetic_chains(results, args)
         if not chains:
             continue
         best = min(_chain_cost(chain) for chain in chains)
