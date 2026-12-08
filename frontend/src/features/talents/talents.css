@@ -256,7 +256,8 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  min-width: 0;
 }
 
 .talents-unlearned {
@@ -353,18 +354,23 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  flex: 1 1 auto;
+  flex: 1 1 0;
   flex-wrap: wrap;
   min-width: 0;
 }
 
 .talents-category__name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
   color: var(--color-text);
   font-size: var(--text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .talents-category__mastery-value {
-  margin-left: auto;
+  flex: 0 0 auto;
   color: var(--color-text-muted);
   font-size: var(--text-xs);
   font-variant-numeric: tabular-nums;
@@ -512,29 +518,32 @@
   color: var(--color-link);
 }
 
-.talents-tile__steppers {
+.talents-tile__footer {
   display: flex;
   gap: var(--space-1);
+  min-width: 0;
+}
+
+.talents-tile__steppers {
+  display: flex;
+  flex: 1 1 0;
+  gap: var(--space-1);
+  min-width: 0;
 }
 
 .talents-tile__touch-add {
-  position: absolute;
-  top: var(--space-1);
-  right: var(--space-1);
-  z-index: 2;
   display: inline-flex;
+  flex: 1 1 0;
   align-items: center;
   justify-content: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  min-width: 2.75rem;
-  min-height: 2.75rem;
+  width: 100%;
+  min-width: var(--tap-target);
+  min-height: var(--tap-target);
   padding: 0;
   color: var(--color-accent-contrast);
-  background: color-mix(in srgb, var(--color-accent) 92%, black);
-  border: 1px solid var(--color-accent-contrast);
-  border-radius: var(--radius-pill);
-  box-shadow: 0 2px 8px color-mix(in srgb, black 40%, transparent);
+  background: var(--color-accent);
+  border: 1px solid var(--color-accent-strong);
+  border-radius: var(--radius-sm);
   font: inherit;
   font-size: 1.25rem;
   font-weight: 700;
@@ -544,8 +553,11 @@
 }
 
 .talents-tile__touch-add[aria-disabled="true"] {
+  background: var(--color-surface);
+  border-color: var(--color-border-strong);
+  color: var(--color-text-faint);
   cursor: not-allowed;
-  opacity: 0.55;
+  opacity: 0.7;
 }
 
 .talents[data-touch="true"] .talents-tile__steppers {
@@ -693,6 +705,7 @@
 .talents-overflow {
   position: relative;
   display: inline-flex;
+  flex: 0 0 auto;
 }
 
 .talents-overflow__trigger {

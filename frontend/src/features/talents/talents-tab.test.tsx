@@ -626,6 +626,31 @@ describe("TalentsTab", () => {
     ).toHaveTextContent(/Mastery ×1\.0/);
   });
 
+  it("keeps the category overflow trigger in the header after the heading and mastery", () => {
+    renderTab();
+
+    const card = screen.getByTestId(`talents-category-${CATEGORY_ID}`);
+    const header = card.querySelector<HTMLElement>(
+      ".talents-category__header",
+    );
+    const heading = card.querySelector<HTMLElement>(
+      ".talents-category__heading",
+    );
+    const mastery = card.querySelector<HTMLElement>(
+      ".talents-category__mastery-value",
+    );
+    const trigger = screen.getByTestId(`talents-overflow-${CATEGORY_ID}`);
+    const overflow = trigger.parentElement;
+
+    expect(header).not.toBeNull();
+    expect(header).toContainElement(heading);
+    expect(header).toContainElement(mastery);
+    expect(header).toContainElement(trigger);
+    expect(trigger.closest(".talents-category__header")).toBe(header);
+    expect(Array.from(header!.children)).toEqual([heading, mastery, overflow]);
+    expect(card.querySelector(".talents-grid")).not.toContainElement(trigger);
+  });
+
   it("supports keyboard navigation, escape, and click-outside in the category menu", () => {
     renderTab();
 
@@ -979,12 +1004,16 @@ describe("TalentsTab", () => {
     expect(screen.queryByText("Old")).not.toBeInTheDocument();
   });
 
-  it("selects the talent instead of adding when a coarse pointer taps the tile", () => {
+  it("opens Details from a coarse pointer tap on the icon center without adding", () => {
     stubPointer({ coarse: true });
     const onOp = vi.fn();
     const view = renderTab({ onOp });
 
-    fireEvent.click(screen.getByTestId(`talent-tile-${TALENT_ID}`));
+    const icon = screen
+      .getByTestId(`talent-tile-${TALENT_ID}`)
+      .querySelector(".talents-tile__icon");
+    expect(icon).not.toBeNull();
+    fireEvent.click(icon!);
 
     expect(onOp).not.toHaveBeenCalled();
     expect(screen.getByTestId(`talents-talent-${TALENT_ID}`)).toHaveAttribute(
@@ -1000,16 +1029,27 @@ describe("TalentsTab", () => {
     expect(onOp).not.toHaveBeenCalled();
   });
 
-  it("shows the touch add badge only for coarse pointers and adds without opening details", () => {
+  it("puts the coarse add control in the tile footer and adds without opening details", () => {
     stubPointer({ coarse: true });
     const onOp = vi.fn();
     const view = renderTab({ onOp });
 
     const badge = screen.getByTestId(`talent-add-${TALENT_ID}`);
+    const tile = screen.getByTestId(`talents-talent-${TALENT_ID}`);
     expect(badge).toHaveClass("talents-tile__touch-add");
+    expect(tile.querySelector(".talents-tile__icon-button")).not.toContainElement(
+      badge,
+    );
+    expect(tile.querySelector(".talents-tile__footer")).toContainElement(badge);
     expect(
       screen.getByTestId(`talent-add-stepper-${TALENT_ID}`),
     ).toBeInTheDocument();
+
+    const name = tile.querySelector(".talents-tile__name");
+    expect(name).not.toBeNull();
+    expect(
+      name!.compareDocumentPosition(badge) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
 
     fireEvent.click(badge);
 
