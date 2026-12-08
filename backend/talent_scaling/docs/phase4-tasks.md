@@ -1,8 +1,9 @@
 # Phase 4 task board
 
-Status: not started. Base: `talent-scaling-extraction` after the phase-3
-closeout (`4305e31`). Starting point: [`phase3-report.md`](phase3-report.md)
-section 8. Playbook: [`orchestrator.md`](orchestrator.md). Previous board:
+Status: in progress. B3 merged at `11c5052`; B4 and C3 queued. Base:
+`talent-scaling-extraction` after the phase-3 closeout (`4305e31`). Starting
+point: [`phase3-report.md`](phase3-report.md) section 8. Playbook:
+[`orchestrator.md`](orchestrator.md). Previous board:
 [`phase3-tasks.md`](phase3-tasks.md).
 
 This board belongs to the talent-scaling subproject. Do not use
@@ -98,18 +99,77 @@ Acceptance:
 Return: commit hash, per-transform counts, bucket totals before/after, cited
 sources, and any transform left out with the reason.
 
+Outcome (merged `11c5052`): +17 `ok` slots (base 14, DLC 3), all
+`sampled` -> `ok`. Clamps `clampmin` 4 base/1 DLC; `subfrom:100` 6 base/0 DLC;
+`mul100` + `subfrom:100` 4 base/2 DLC; `clampmax` 0. Of the 17, 10 are
+`composite_arithmetic` and 7 are `accessor_return_unrecorded` slots recovered by
+the same allowlist. The 141 composite rows end at 10 `ok`, 102
+`no_transform_fit` (arithmetic wraps an unrecorded helper/accessor), 21
+`conditional_value`, 5 `ambiguous_composition`, 2 `ambiguous_call`, 1
+`transform_unsupported`. Plain multiply/divide recovered nothing new: the 89
+primary-subset rows either already resolve or wrap unrecorded helpers. Zero
+existing `ok` fragments changed; `T_DREAM_CRUSHER:3` stays
+`no_transform_fit`.
+
+Evidence rule (user decision 2026-12-08): `subfrom:100` is accepted on exact
+all-context reproduction plus an integer constant and a reviewer-verified
+talent-local citation (the 12 slots are tabulated in `record.py`); clamps also
+require an observed endpoint crossing. The numeric guard cannot enforce the
+citation table, so any future accepted `subfrom` slot needs the same citation
+review; the rest fail closed with the prior sampled reason.
+
 ## Card B4 — recover the missing `x` input for manual `cl`/`cs`
 
-Depends: B3 merged. Not started.
+Depends: B3 merged (`11c5052`). Ready.
 
 Target: up to 166 `needs_manual` slots (base 158, DLC 8; `cl` 86, `cs` 80), all
-`x` with reason `no_contexts`. Attempt a source-expression candidate for `x`
-only if it reproduces every recorded context; otherwise leave the slot manual.
-Do not bypass the `stat_derived_arguments` guard. Sources:
-`Combat.lua:1521` (`combatLimit`) and `Combat.lua:1505` (`combatScale`).
+`x` with reason `no_contexts`. Root cause confirmed during board refresh:
+`export.load_rows` only reads `contexts.json`, but `extract --all` writes
+`contexts.jsonl`, so `xexpr.resolve` returns `no_contexts` before it ever
+looks at the source. Separately, `xexpr.source_path` resolves base source
+strings (`@1.7.6/data/...`) but not DLC strings (`@1.7.6/data-<addon>/...`).
 
-Write set and acceptance to be filled in when B3 merges and the gap report is
-re-checked.
+Attempt a source-expression candidate for `x` only if it reproduces every
+recorded context; otherwise leave the slot manual with a precise reason. Do not
+special-case talents and do not bypass the `stat_derived_arguments` guard.
+Sources: `Combat.lua:1521` (`combatLimit`), `Combat.lua:1505` (`combatScale`).
+
+Write only:
+
+- `backend/talent_scaling/export.py`
+- `backend/talent_scaling/xexpr.py`
+- `backend/test_talent_scaling.py`
+- scratch/JSON under `/tmp/opencode/ts4-b4/` (not git)
+
+Do not change `backend/talent_scaling/lua/`, the CLI, `record.py`, `wiki.py`,
+fixtures, or generated artifacts.
+
+Do:
+
+- Load contexts from `contexts.jsonl` as well as `contexts.json`. Aggregate by
+  `context_id`; if the same id appears with different hashes, fail closed for
+  the affected slots and report it.
+- Resolve DLC source strings to the addon source tree (the `--addons-source`
+  directories or the generated overlay), keeping the path-escape rejection and
+  base-string behaviour intact.
+- Keep the existing candidate/verification path: every context must reproduce,
+  ambiguous and unverifiable candidates stay manual with their reason.
+- Tests: jsonl aggregation, duplicate-id handling, DLC source resolution, base
+  resolution unchanged, and one slot that must stay manual.
+
+Acceptance:
+
+- 0 slots with reason `no_contexts` in both base and base+DLC exports.
+- Every moved slot is `needs_manual` -> `ok`; report per-scope counts and the
+  leftover manual reasons (`no_source_candidate`, `ambiguous_x_candidate`,
+  unverifiable codes).
+- Bucket identity in both scopes; all buckets other than `needs_manual`/`ok`
+  unchanged; zero existing `ok` fragment changes; base-subset parity; full runs
+  0 failures; pinned tree clean.
+- Report the 8 DLC manual slots separately: recovered or precise reason.
+
+Return: commit hash, per-scope manual->ok counts, leftover reasons, bucket
+totals, and any source string that still does not resolve.
 
 ## Card C3 — post-`Template:Ctl` page-parity re-audit
 
@@ -124,6 +184,13 @@ publish from the audit; publication remains a separate reviewed batch.
 
 - 2026-12-07: board created. C2 assumed working; no repo change. B3 is the
   first dispatch. B4 and C3 are queued placeholders.
+- 2026-12-08: B3 merged at `11c5052` (worktree `ts4-b3`) after QA and two
+  reviewer rounds. Combined buckets `2735/525/166/327/2/14` ->
+  `2752/508/166/327/2/14`; base `1871/415/158/219/2/14` ->
+  `1885/401/158/219/2/14`. 457 unit tests (6 skipped in the worktree); sample
+  332/332; full base and base+DLC 0 failures; base-subset parity 2679/2679;
+  pinned tree clean. Reviewer's only open item was that the citation table is
+  review evidence, not a runtime gate; recorded as a decision above.
 
 ## Handoff format (10 lines maximum)
 

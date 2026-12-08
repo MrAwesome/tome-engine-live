@@ -1,7 +1,7 @@
 # Assumptions, caveats, and open questions
 
 Status: living document
-Last updated: 2026-12-07
+Last updated: 2026-12-08
 
 This is the working memory for the talent scaling extraction subproject. Update
 it when a scope decision, engine fact, or unresolved question would otherwise
@@ -342,6 +342,29 @@ answers are recorded in the decision log. What remains:
   C1 starts only after B2 and a wiki-batch go-ahead.
 
 ## Decision log
+
+### 2026-12-08
+
+Arithmetic post-transforms (B3): the extractor accepts a small allowlist of
+arithmetic wrappers around a recorded primitive, each verified to reproduce the
+formatted value in every recorded context: multiply/divide by a numeric constant
+(`Combat.lua:1505` `combatScale`, `:1544` `combatTalentScale`), limit
+(`Combat.lua:1521` `combatLimit`, `:1606` `combatTalentLimit`), `100 - x`
+(`subfrom:100`), and one-sided `math.min`/`math.max` clamps. Selected 17 slots
+(net +17 `ok`). Plain multiply/divide recovered nothing because the remaining
+composite rows wrap unrecorded helpers or accessors.
+
+Evidence rule for `100 - x`: accept on exact all-context reproduction, an
+integer subtrahend, and a reviewer-verified talent-local expression. Clamps
+additionally require a recorded context that crosses the bound, because a bound
+that is never crossed is unverifiable. The 12 accepted `subfrom` slots and their
+citations are tabulated in `record.py` (for example `psionic/absorption.lua:35`,
+`psionic/solipsism.lua:144`, `cursed/punishments.lua:66`, `gifts/slime.lua:46`,
+`chronomancy/threaded-combat.lua:274`, and the orcs addon
+`steam/gunslinging.lua:254`). The numeric guard cannot enforce the citation
+table, so future accepted `subfrom` slots need the same citation review;
+everything else fails closed with its prior sampled reason. `T_DREAM_CRUSHER:3`
+is a known coincidental affine fit and stays sampled.
 
 ### 2026-12-07
 
