@@ -1656,7 +1656,10 @@ touch. The backend needs no new endpoints: `serialize_talent` already returns
   effective labels leave the grid. Keep the overflow menu behavior and test
   ids; update `talents-tab.test.tsx` for the new DOM.
 - Accept: `npm test -- --run`; `npm run build`
-- Status: in progress 2026-12-08 (session W8.2).
+- Status: done 2026-12-08. 472 unit tests in 51 files; build 534.87 KB raw /
+  160.25 KB gzip JS, 76.81 KB / 10.40 KB gzip CSS. Review fixes: warning-tier
+  `no_unlearn_last` note restored, stepper focus selects, Space/icon-click
+  tests added. Dead CSS and e2e deferred to W8.6/W8.3.
 
 ## W8.3 — Touch interaction model
 
