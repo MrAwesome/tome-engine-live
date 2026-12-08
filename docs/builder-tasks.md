@@ -1727,7 +1727,12 @@ touch. The backend needs no new endpoints: `serialize_talent` already returns
   `snapshot.pools.category < 1`; no hide/show toggle unless the contract adds
   one.
 - Accept: `npm test -- --run`; `npm run build`
-- Status: proposed
+- Status: done 2026-12-09. 502 unit tests in 51 files; build 545.57 KB raw /
+  162.61 KB gzip JS, 83.09 KB / 11.16 KB gzip CSS. Unknown + optional categories
+  combine into collapsed Class/Generic disclosures; locked tiles stay
+  selectable; `Learn category` spends through `learn_category` with a real
+  category-pool gate and an in-flight guard. Review fixes: rapid double-click
+  guard, stable `aria-controls`, category-specific learn labels.
 
 ## W8.6 — Wave 8 QA gate
 
