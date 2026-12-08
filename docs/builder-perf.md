@@ -13,16 +13,23 @@ meant as budgets/regression signals, not guarantees.
 | `GET /builder/presets/*/category/*.json` | 2–4 KB | <1 KB | 7–14 ms cold, ~1 ms cached | worker renders one category; immutable ETag |
 | `POST /builder/snapshot` | ~6 KB | 1.3 KB | 5 ms | empty character; scales with op count |
 
-The current app bundle is 530.91 KB raw / 158.99 KB gzip JavaScript,
-76.15 KB raw / 10.27 KB gzip CSS, and a 0.61 KB `index.html` (0.35 KB gzip),
-plus the static `builder-data` files. Measured 2026-12-06 on the Wave 7
-worktree. Wave 6C adds the Search landing route, Character/Import tab wiring,
-preset-seed metadata, vault links in the chip/current block, the identity
-deduplication, and the Adept detail key: +0.40 KB raw / +0.53 KB gzip JS and
-+1.07 KB raw / +0.08 KB gzip CSS over the Wave 6B build. The measured build is
-the regression budget. The preset index is still small enough to fetch on every
-context change; category bundles are fetched only when a bucket expands or a
-talent detail opens.
+The current app bundle (Wave 8) is 545.57 KB raw / 162.61 KB gzip JavaScript
+(2,460.21 KB source map), 83.09 KB raw / 11.16 KB gzip CSS, and a 0.61 KB
+`index.html` (0.34 KB gzip), plus the static `builder-data` files. Measured
+2026-12-09 on the W8.6 worktree; `vite build` transforms 135 modules and
+finishes in 244 ms after `tsc --noEmit`. Wave 8's Talents tab rework (four-column
+tile grid, advanced-display detail, unlearned-category disclosures) accounts for
++14.66 KB raw / +3.62 KB gzip JS and +6.94 KB raw / +0.89 KB gzip CSS over the
+Wave 7 measurement (530.91 KB / 158.99 KB JS, 76.15 KB / 10.27 KB CSS). The
+measured Wave 8 build is the regression budget. Vite's `>500 kB` chunk warning is
+unchanged by Wave 8: no code splitting was added. The preset index is still small
+enough to fetch on every context change; category bundles are fetched only when a
+bucket expands or a talent detail opens.
+
+Full suite on the same worktree: Vitest 502 tests in 51 files (6.98 s) and
+Playwright 98 tests across the desktop and 360x640 mobile projects (18.3 s), all
+passing. The e2e suite mocks builder responses and static data and needs no
+Python worker.
 
 Wave 6C request-count changes (mocked Playwright flows):
 
@@ -81,6 +88,29 @@ the static single-level description is used with no extra request. The
 `GET /builder/presets/{context}/context.json` endpoint remains the fallback for
 clients or indexes without inline context. Character-mode details keep the
 existing single `POST /talents/{id}` and add `show_points: true` to it.
+
+Wave 8 request-count changes (Talents tab, mocked Playwright flows, 2026-12-09).
+Measured against the production bundle with `vite preview` (no React StrictMode)
+after importing the Debuffy vault fixture, which yields two known categories and
+10 grid tiles:
+
+| Flow | Counted requests | Budget check |
+| --- | --- | --- |
+| Open Talents, 1280x720 | 1 `POST /talents/{id}` for the auto-selected talent; 11 `GET /images/talents/*` (10 grid tiles + 1 detail icon); 0 catalog/preset/snapshot | no per-tile descriptions, no extra data fetch |
+| Open Talents, 360x640 | 1 `POST /talents/{id}`; 4 `GET /images/talents/*` (active Class panel only); 0 catalog/preset/snapshot | mobile loads only the visible step's icons |
+| Select another talent | 1 `POST /talents/{id}` (`show_points: true`) | replaces the open detail; no bundle or catalog fetch |
+| Add one point | 1 `POST /builder/snapshot` (180 ms debounce) + 1 `POST /talents/{id}` | raw-level change re-renders the detail once |
+| Hover 8 grid tiles | 0 requests | contract: hover may preview but never fetches a description |
+| Mobile tile tap (coarse) | 1 `POST /talents/{id}` | tap opens the detail panel; no add |
+| Mobile detail `+` | 1 `POST /builder/snapshot` + 1 `POST /talents/{id}` | same as desktop point change |
+
+The dev server doubles the mount-time description POST (two `POST /talents/T_ADEPT`
+on open) because React StrictMode runs the effect twice; the production build
+issues one. The auto-selected talent is the first key in `snapshot.known.talents`
+here (`T_ADEPT`), which is not in the visible Class step, so one description is
+fetched for a talent the user cannot see until selecting it. Unit tests and the
+talents-tab e2e flows cover the rest of the interaction budget; each icon is
+requested once per render and stays `loading="lazy"`.
 
 Wave 6B request-count changes: a loaded character's shared identity header adds
 one same-origin class-icon request per rendered identity (for example
@@ -187,7 +217,7 @@ npm run build              # typecheck + production bundle
 ```
 
 The Playwright suite mocks builder responses and static data, so it does not
-need the Python worker. It runs 47 tests per project (94 total across desktop
+need the Python worker. It runs 49 tests per project (98 total across desktop
 and 360x640), including the ten Wave 6A static/offline flows, eight Wave 6B
 flows, and six Wave 6C revision flows: Search landing plus Character/Import tab;
 empty-chip preset label plus vault links; identity-word deduplication; Late
@@ -200,6 +230,6 @@ switching, talent click-through, preset-switch refresh of the open detail,
 cached-category use during a backend outage, options feedback, the mobile
 layout, the combined race/class pickers, the header preset menu,
 character-subtab persistence, one-step vault URL import, vault-import error
-handling, and the replace-character prompt. The Vitest suite holds 446 tests in
-50 files. A no-ToME `TOME_ROOT=/nonexistent npm run build` produces a 26 MiB
+handling, and the replace-character prompt. The Vitest suite holds 502 tests in
+51 files. A no-ToME `TOME_ROOT=/nonexistent npm run build` produces a 26 MiB
 `dist` (2,676 files) with `builder-data/` and icons and no `gfx-*` tree.
