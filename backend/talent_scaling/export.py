@@ -201,11 +201,23 @@ def build_export(
             rendered = wiki.render_slot(talent_id, slot)
             if rendered is None:
                 continue
-            # The sample pipeline was already context-aware.  The full-index
-            # bug was that contexts were not loaded, so pass them through to
-            # expression verification as well as to the free-text ``x`` pass.
+            # The sample pipeline was already context-aware.  A grid fit must
+            # not override conditional or unsupported evidence, so only the
+            # two reasons that mean "no call plus transform fit" may use it.
+            expression_contexts = (
+                contexts
+                if rendered.get("status") == "no_annotation"
+                and rendered.get("reason")
+                in ("no_transform_fit", "stat_derived_arguments")
+                else None
+            )
             rendered = wiki.verify_expression(
-                talent_id, rendered, slot, row, contexts, source_root=source_root
+                talent_id,
+                rendered,
+                slot,
+                row,
+                expression_contexts,
+                source_root=source_root,
             )
             if "<x>" in str(rendered.get("fragment") or ""):
                 rendered = xexpr.verify_slot(

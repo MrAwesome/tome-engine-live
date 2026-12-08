@@ -4324,7 +4324,7 @@ class WikiExportTests(unittest.TestCase):
         self.assertEqual(payload["slots"]["T_X:0"]["status"], "no_annotation")
         self.assertEqual(payload["talents"]["T_X"]["slots"], ["T_X:0"])
 
-    def test_context_aware_expression_requires_all_contexts(self):
+    def _context_expression_case(self, reason_code, values):
         context_ids = ["baseline", "effective-1", "effective-3", "effective-5"]
         contexts = {
             context_id: {
@@ -4349,56 +4349,88 @@ class WikiExportTests(unittest.TestCase):
             "result": 1.0,
             "caller": {"source": "@1.7.6/data/talents/test.lua", "line": 4},
         }
+        slot = {
+            "kind": "numeric",
+            "status": "sampled",
+            "slot_id": "T_X:0",
+            "reason_code": reason_code,
+            "arg_index": 1,
+            "format_ordinal": 1,
+            "format": "%d",
+            "values": values,
+            "arg_values": {key: int(value) for key, value in values.items()},
+            "display": {
+                "format_rounding": {key: "none" for key in values},
+                "format_rounding_summary": "none",
+                "specs": {key: "%d" for key in values},
+                "tokens": dict(values),
+                "mismatches": {},
+            },
+            "transform": None,
+            "call": None,
+        }
+        row = {
+            "talent_id": "T_X",
+            "name": "X",
+            "formats": {},
+            "texts": {},
+            "calls": {context_id: [call] for context_id in context_ids},
+            "slots": [slot],
+        }
+        return contexts, row, slot
 
-        def build(values):
-            slot = {
-                "kind": "numeric",
-                "status": "sampled",
-                "slot_id": "T_X:0",
-                "reason_code": "no_transform_fit",
-                "arg_index": 1,
-                "format_ordinal": 1,
-                "format": "%d",
-                "values": values,
-                "arg_values": {key: int(value) for key, value in values.items()},
-                "display": {
-                    "format_rounding": {key: "none" for key in values},
-                    "format_rounding_summary": "none",
-                    "specs": {key: "%d" for key in values},
-                    "tokens": dict(values),
-                    "mismatches": {},
-                },
-                "transform": None,
-                "call": None,
-            }
-            row = {
-                "talent_id": "T_X",
-                "name": "X",
-                "formats": {},
-                "texts": {},
-                "calls": {context_id: [call] for context_id in context_ids},
-                "slots": [slot],
-            }
-            return row, slot
-
-        good = {
+    def test_context_aware_expression_requires_all_contexts(self):
+        values = {
             "baseline": "2",
             "effective-1": "2",
             "effective-3": "2",
             "effective-5": "3",
         }
-        row, slot = build(good)
+        contexts, row, _ = self._context_expression_case("no_transform_fit", values)
         payload = export.build_export([row], ["T_X"], contexts=contexts)
         self.assertEqual(payload["slots"]["T_X:0"]["status"], "ok")
 
-        mismatched = dict(good)
+        mismatched = dict(values)
         mismatched["effective-5"] = "99"
-        row, slot = build(mismatched)
+        contexts, row, slot = self._context_expression_case(
+            "no_transform_fit", mismatched
+        )
         rendered = wiki.render_slot("T_X", slot)
         verified = wiki.verify_expression("T_X", rendered, slot, row, contexts)
         self.assertEqual(verified["status"], "no_annotation")
         payload = export.build_export([row], ["T_X"], contexts=contexts)
         self.assertEqual(payload["slots"]["T_X:0"]["status"], "no_annotation")
+
+    def test_conditional_value_keeps_its_evidence(self):
+        values = {
+            "baseline": "2",
+            "effective-1": "2",
+            "effective-3": "2",
+            "effective-5": "3",
+        }
+        contexts, row, slot = self._context_expression_case(
+            "conditional_value", values
+        )
+        rendered = wiki.render_slot("T_X", slot)
+        verified = wiki.verify_expression("T_X", rendered, slot, row, contexts)
+        self.assertEqual(verified["status"], "ok")
+        payload = export.build_export([row], ["T_X"], contexts=contexts)
+        self.assertEqual(payload["slots"]["T_X:0"]["status"], "no_annotation")
+        self.assertEqual(payload["slots"]["T_X:0"]["reason"], "conditional_value")
+
+    def test_transform_unsupported_keeps_its_evidence(self):
+        values = {
+            "baseline": "2",
+            "effective-1": "2",
+            "effective-3": "2",
+            "effective-5": "3",
+        }
+        contexts, row, slot = self._context_expression_case(
+            "transform_unsupported", values
+        )
+        payload = export.build_export([row], ["T_X"], contexts=contexts)
+        self.assertEqual(payload["slots"]["T_X:0"]["status"], "no_annotation")
+        self.assertEqual(payload["slots"]["T_X:0"]["reason"], "transform_unsupported")
 
 
 class XExpressionTests(unittest.TestCase):
