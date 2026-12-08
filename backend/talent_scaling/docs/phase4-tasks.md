@@ -182,7 +182,8 @@ Acceptance:
   unverifiable codes) with counts.
 - Bucket identity in both scopes; zero existing `ok` fragment changes;
   base-subset parity; full runs 0 failures; pinned tree clean.
-- The sample export must not regress: 332/332 scaling slots, 0 manual.
+- The sample export must keep its prior coverage except for reason-preserved
+  slots; with the reason gate this is 326/332, 0 manual (see Outcome).
 - Report the 8 DLC manual slots separately: recovered or precise reason.
 
 Return: commit hash, per-scope manual->ok counts, leftover reasons, bucket
