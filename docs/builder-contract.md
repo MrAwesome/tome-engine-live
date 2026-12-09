@@ -628,8 +628,11 @@ Stable rules for the Wave 6B interaction work, revised by Wave 6C. Copy follows
 
 - Talent detail descriptions render in the game's advanced-display style:
   every differing value for raw talent levels 1–5 is visible at once.
-- The value matching the character's current raw talent level is bold. A talent
-  at raw level 0, or a context with no character context, has no bold value.
+- The value matching the character's current raw talent level is bold in the
+  description's grouped requirements, the effective-level list, and the scaled
+  range/cooldown/cost lines. A talent at raw level 0, a context with no
+  character context, a missing level, or a row with a single value has no bold
+  value.
 - Character mode renders through `/talents` with `show_points: true` and the
   snapshot context. Preset browsing uses the preset's synthetic render context
   endpoint when the backend is up; the committed static category bundle remains
@@ -640,14 +643,53 @@ Stable rules for the Wave 6B interaction work, revised by Wave 6C. Copy follows
   not invent formula text in the frontend.
 - The detail panel shows the serialized mechanics when present: use mode,
   resource cost, range, cooldown, usage speed, the `Is:` tags (not serialized
-  today; omit the row until a backend field exists), one requirement entry per
-  raw level (`require`), the current raw level, and the unlearn rules from
-  `no_unlearn_last`. `range`, `cooldown`, and `cost` are pre-rendered HTML under
-  `show_points`; sanitize them like the description. Effective levels for raw
-  1–5 are computed from `mastery` and the Adept flag, not fetched.
+  today; omit the row until a backend field exists), requirements (`require`),
+  the current raw level, and the unlearn rules from `no_unlearn_last`.
+- Requirements render as hyphen-prefixed groups with no visible "Requirements"
+  heading, for example `- Level 8, 9, 10, 11, 12` and
+  `- Willpower 28, 30, 32, 34, 36`. Effective levels render as a plain
+  comma-separated number list.
+- `require` stays a display-string array; per-level fallback lines preserve
+  unparseable special prose instead of being folded into a group.
+- `range`, `cooldown`, and `cost` are pre-rendered HTML under `show_points`;
+  sanitize them like the description. Effective levels for raw 1–5 are computed
+  from `mastery` and the Adept flag, not fetched.
+- These mechanics are a frontend display change only: no backend or schema
+  change accompanies them.
 
 ### Category advanced controls
 
+- Known and unlearned categories choose their pane from the catalog
+  `category.generic` flag alone. Optional source metadata may affect the learn
+  affordance or the header prose, but never the pane. Optional class categories
+  such as `spell/undead-drake`, `cunning/poisons`, and `cunning/stealth`
+  therefore stay in the Class pane instead of being forced into Generic.
+- The category header shows the mastery value as `×1.3`, with no visible word
+  "Mastery"; the value keeps `aria-label="Mastery ×1.3"`. The overflow menu
+  copy is exactly `Invest cat point (+0.2)`.
+- Talents chrome does not render `.talents-tile__steppers`,
+  `.talents-level__pips`, visible `.talents-level__reason` paragraphs, or any
+  `.talents-badge` output. Screen-reader reasons, `aria-describedby`, and live
+  announcements remain. The coarse-pointer tile footer `+` remains.
+- `.talents-panel__title` and `.talents-group__title` headings are not
+  rendered; each section keeps its aria label.
+- On desktop the four-column talent grid fills the viewport below the shell
+  header and the panels scroll internally. There is no 72vh cap and no
+  page-level blank band. Compact keeps a single panel.
+- The stat rail replaces the former Stats & pools area. It shows six icons in
+  order STR/DEX/CON/MAG/WIL/CUN and six non-editable value boxes, with no pool
+  list and no compact pool summary.
+- Stat controls: on desktop, left click adds, right click removes, Enter/Space
+  adds, and Delete/Backspace removes; hover or focus selects the stat detail.
+  A coarse tap opens the stat detail and the tile footer `+` adds. The stat
+  detail shows `−` value `+` with no maximum and the in-game description.
+- The stat detail is a separate detail-panel mode; selecting a talent returns
+  the detail panel to talent detail.
+- The six stat controls have hidden accessible names; visible labels remain
+  off.
+- Stat edits use `set_stat` on the `stats` field with bounds 1–100. Adding
+  requires `snapshot.pools.stats > 0`; removing requires a current value above 1.
+- The compact stepper becomes Stats / Class / Generic / Details.
 - The default category UI is a four-column talent grid plus the category
   mastery summary. Each tile shows the talent icon and current/maximum points;
   category description, optional/campaign source text, and hidden-talent counts
@@ -658,17 +700,20 @@ Stable rules for the Wave 6B interaction work, revised by Wave 6C. Copy follows
   left in the class/generic pool). Clicking the talent name opens the detail
   panel. Hover may preview but must not issue a description request per hover.
 - Coarse pointer: a tile tap opens the detail panel. Add/remove happens through
-  the detail panel's level control and through the tile's add badge; right-click
+  the detail panel's level control and through the tile footer `+`; right-click
   and `contextmenu` removal are disabled unless `matchMedia("(hover: hover)")`
   matches.
 - Keyboard: focus selects the tile, Enter/Space adds, Delete/Backspace removes,
-  and the explicit `−`/`+` controls stay reachable from the tile context menu.
-  Every blocked action has a visible or announced reason; never fail silently.
-- The concrete add and remove controls keep `data-testid="talent-add-<id>"` and
-  `data-testid="talent-remove-<id>"`; tests may move to the tile container only
-  if the same interaction is still directly exercisable.
-- “Mastery +0.2”, “Set exact mastery”, and “Reset category” stay behind the
-  three-dot overflow menu.
+  and the explicit `−`/`+` controls stay reachable from the detail panel's level
+  control. Every blocked action has a visible or announced reason; never fail
+  silently.
+- The coarse tile footer `+` keeps `data-testid="talent-add-<id>"`; the detail
+  level control keeps `talents-level-minus` / `talents-level-plus`. On coarse
+  pointers the detail remove control keeps `data-testid="talent-remove-<id>"`.
+  Desktop tests exercise add/remove through the tile container because the
+  explicit stepper row is gone.
+- “Invest cat point (+0.2)”, “Set exact mastery”, and “Reset category” stay
+  behind the three-dot overflow menu.
 - The menu opens by click, Enter, or Space; arrow keys move between items;
   Escape closes it and returns focus to the trigger; click outside closes it.
   Menu items invoke the same operations as before.
@@ -911,6 +956,17 @@ that introduces a new fixture name.
 
 ## Change log
 
+- **2026-12-09 (W9.1)** — Wave 9 interface revision: pane selection uses
+  catalog `category.generic` alone so optional class categories stay Class;
+  talents chrome drops steppers, pips, visible reasons, and badges while
+  keeping screen-reader reasons, `aria-describedby`, live announcements, and the
+  coarse tile footer `+`; the category header shows `×1.3` and the menu item is
+  `Invest cat point (+0.2)`; the desktop grid fills the viewport with internally
+  scrolling panels; the stat rail replaces Stats & pools with six
+  `set_stat`-backed boxes (bounds 1–100); requirements render as grouped hyphen
+  lines and the current raw level is bold in grouped requirements, effective
+  levels, and scaled range/cooldown/cost. No endpoint, fixture, or JSON shape
+  changed.
 - **2026-12-06 (W7.1)** — advanced-display descriptions: optional
   `PresetIndex.context` (`player` + `derived`) for five-value rendering;
   `GET /builder/presets/{context}/context.json` fallback for indexes without
