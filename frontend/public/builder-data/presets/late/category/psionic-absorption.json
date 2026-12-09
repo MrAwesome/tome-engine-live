@@ -13,9 +13,9 @@
       "class"
     ],
     "talentIds": [
-      "T_CHARGED_SHIELD",
       "T_KINETIC_SHIELD",
       "T_THERMAL_SHIELD",
+      "T_CHARGED_SHIELD",
       "T_FORCEFIELD"
     ],
     "type": "psionic"
@@ -33,28 +33,6 @@
   "preset": "late",
   "schema": 1,
   "talents": [
-    {
-      "description": "<p>Surround yourself with a shield that will absorb 40% of any lightning/blight/darkness/mind attack, up to a maximum of 84 damage per attack.</p><p>Every time your shield absorbs damage, you convert some of the attack into energy, gaining one point of Psi, plus an additional point for every 55.3 points of damage absorbed, up to a maximum 3.2 points each turn.</p><p>At talent level 3, when you de-activate the shield twice the absorbed damage (if any) in the last 3 turns is released as a full psionic shield (absorbing all damage).</p><p>The maximum amount of damage your shield can absorb and the efficiency of the psi gain scale with your mindpower.</p><p>You can only have two of these shields active at once.</p>",
-      "effectiveLevel": 6.5,
-      "id": "T_CHARGED_SHIELD",
-      "image": "charged_shield.png",
-      "mastery": 1.3,
-      "masteryVariants": [
-        {
-          "description": "<p>Surround yourself with a shield that will absorb 40% of any lightning/blight/darkness/mind attack, up to a maximum of 74 damage per attack.</p><p>Every time your shield absorbs damage, you convert some of the attack into energy, gaining one point of Psi, plus an additional point for every 60.5 points of damage absorbed, up to a maximum 3.0 points each turn.</p><p>At talent level 3, when you de-activate the shield twice the absorbed damage (if any) in the last 3 turns is released as a full psionic shield (absorbing all damage).</p><p>The maximum amount of damage your shield can absorb and the efficiency of the psi gain scale with your mindpower.</p><p>You can only have two of these shields active at once.</p>",
-          "effectiveLevel": 5.0,
-          "mastery": 1.0
-        },
-        {
-          "description": "<p>Surround yourself with a shield that will absorb 40% of any lightning/blight/darkness/mind attack, up to a maximum of 84 damage per attack.</p><p>Every time your shield absorbs damage, you convert some of the attack into energy, gaining one point of Psi, plus an additional point for every 55.3 points of damage absorbed, up to a maximum 3.2 points each turn.</p><p>At talent level 3, when you de-activate the shield twice the absorbed damage (if any) in the last 3 turns is released as a full psionic shield (absorbing all damage).</p><p>The maximum amount of damage your shield can absorb and the efficiency of the psi gain scale with your mindpower.</p><p>You can only have two of these shields active at once.</p>",
-          "effectiveLevel": 6.5,
-          "mastery": 1.3
-        }
-      ],
-      "name": "Charged Shield",
-      "points": 5,
-      "rawLevel": 5
-    },
     {
       "description": "<p>Surround yourself with a shield that will absorb 40% of any physical/acid/nature/temporal attack, up to a maximum of 84 damage per attack.</p><p>Every time your shield absorbs damage, you convert some of the attack into energy, gaining one point of Psi, plus an additional point for every 55.3 points of damage absorbed, up to a maximum 3.2 points each turn.</p><p>At talent level 3, when you de-activate the shield twice the absorbed damage (if any) in the last 3 turns is released as a full psionic shield (absorbing all damage).</p><p>The maximum amount of damage your shield can absorb and the efficiency of the psi gain scale with your mindpower.</p><p>You can only have two of these shields active at once.</p>",
       "effectiveLevel": 6.5,
@@ -96,6 +74,28 @@
         }
       ],
       "name": "Thermal Shield",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Surround yourself with a shield that will absorb 40% of any lightning/blight/darkness/mind attack, up to a maximum of 84 damage per attack.</p><p>Every time your shield absorbs damage, you convert some of the attack into energy, gaining one point of Psi, plus an additional point for every 55.3 points of damage absorbed, up to a maximum 3.2 points each turn.</p><p>At talent level 3, when you de-activate the shield twice the absorbed damage (if any) in the last 3 turns is released as a full psionic shield (absorbing all damage).</p><p>The maximum amount of damage your shield can absorb and the efficiency of the psi gain scale with your mindpower.</p><p>You can only have two of these shields active at once.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_CHARGED_SHIELD",
+      "image": "charged_shield.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Surround yourself with a shield that will absorb 40% of any lightning/blight/darkness/mind attack, up to a maximum of 74 damage per attack.</p><p>Every time your shield absorbs damage, you convert some of the attack into energy, gaining one point of Psi, plus an additional point for every 60.5 points of damage absorbed, up to a maximum 3.0 points each turn.</p><p>At talent level 3, when you de-activate the shield twice the absorbed damage (if any) in the last 3 turns is released as a full psionic shield (absorbing all damage).</p><p>The maximum amount of damage your shield can absorb and the efficiency of the psi gain scale with your mindpower.</p><p>You can only have two of these shields active at once.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Surround yourself with a shield that will absorb 40% of any lightning/blight/darkness/mind attack, up to a maximum of 84 damage per attack.</p><p>Every time your shield absorbs damage, you convert some of the attack into energy, gaining one point of Psi, plus an additional point for every 55.3 points of damage absorbed, up to a maximum 3.2 points each turn.</p><p>At talent level 3, when you de-activate the shield twice the absorbed damage (if any) in the last 3 turns is released as a full psionic shield (absorbing all damage).</p><p>The maximum amount of damage your shield can absorb and the efficiency of the psi gain scale with your mindpower.</p><p>You can only have two of these shields active at once.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Charged Shield",
       "points": 5,
       "rawLevel": 5
     },

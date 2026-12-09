@@ -56,6 +56,8 @@ export interface TalentView {
   image?: string;
   generic: boolean;
   hidden: boolean;
+  /** Mirrors the game's `levelup_screen_break_line` row break. */
+  breakLine: boolean;
   sourceKinds: SourceKind[];
   /** Pool this talent charges when its raw level rises. */
   pool: TalentPool;
@@ -280,6 +282,7 @@ function buildTalentViews(
       image: talent.image,
       generic: talent.generic,
       hidden: talent.hidden,
+      breakLine: talent.levelup_screen_break_line === true,
       sourceKinds: talent.sourceKinds,
       pool,
       poolRemaining: snapshot.pools[pool],
@@ -366,9 +369,12 @@ function categoryOrder(
     order.push(id);
   };
 
+  // The catalog keeps the engine's talent-type load order, which is the order
+  // the in-game level-up and character sheets use. Document/snapshot ids are
+  // only a fallback for a category the catalog no longer carries.
+  for (const category of catalog.categories) add(category.id);
   for (const id of Object.keys(doc.base.talents_types)) add(id);
   for (const id of Object.keys(snapshot.known.categories)) add(id);
-  for (const category of catalog.categories) add(category.id);
 
   return order;
 }

@@ -13,15 +13,15 @@
     ],
     "talentIds": [
       "T_DRACONIC_WILL",
-      "T_FALLEN",
+      "T_METEORIC_CRASH",
       "T_GARKUL_S_REVENGE",
       "T_HIDDEN_RESOURCES",
       "T_LUCKY_DAY",
-      "T_MENTAL_TYRANNY",
-      "T_METEORIC_CRASH",
-      "T_RANGE_AMPLIFICATION_DEVICE",
+      "T_UNBREAKABLE_WILL",
       "T_SPELL_FEEDBACK",
-      "T_UNBREAKABLE_WILL"
+      "T_MENTAL_TYRANNY",
+      "T_FALLEN",
+      "T_RANGE_AMPLIFICATION_DEVICE"
     ],
     "type": "uber"
   },
@@ -49,12 +49,12 @@
       "rawLevel": 5
     },
     {
-      "description": "<p>The code of the Sun Paladins can be a heavy burden.\t Wouldn't you like to let go?</p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\"><span style=\"color: #7f7f7f\"><span class=\"tstr-color-GREY\">To give in to the darkness?</span></span></span></span></p><p></p><p><span style=\"color: #dc143c\"><span class=\"tstr-color-CRIMSON\">This evolution fundamentally alters your class and character in a huge way. Do not take it lightly.</span></span></p><p></p><p>Any offensive combat techniques or unlockable Celestial talent trees you know will be exchanged for cursed versions, allowing you to cut a bloody trail through enemies, turning your radiance to gloom, and more while also gaining new combat styles and defenses.</p><p></p><p>The following talent trees are swapped:</p><ul><li> <span style=\"color: #ffd700\"><span class=\"tstr-color-GOLD\">Radiance</span></span> turns into <span style=\"color: #dc143c\"><span class=\"tstr-color-CRIMSON\">Gloom</span></span>: Project onto others your own hate, hindering them</li><li> <span style=\"color: #ffd700\"><span class=\"tstr-color-GOLD\">Guardian</span></span> turns into <span style=\"color: #dc143c\"><span class=\"tstr-color-CRIMSON\">Crimson Templar</span></span>: Use the power of blood to control and defeat the fools that oppose you</li><li> <span style=\"color: #ffd700\"><span class=\"tstr-color-GOLD\">Crusader</span></span> turns into <span style=\"color: #dc143c\"><span class=\"tstr-color-CRIMSON\">Dark Sun</span></span>: Call upon the energies of dead suns to crush your foes</li></ul><p></p><p>You will learn the following talents trees:</p><ul><li> <span style=\"color: #dc143c\"><span class=\"tstr-color-CRIMSON\">Bloodstained</span></span>: Make your foes bleed!</li><li> <span style=\"color: #dc143c\"><span class=\"tstr-color-CRIMSON\">Darkside</span></span>: Every light casts a shadow, yours is powerful indeed</li><li> <span style=\"color: #dc143c\"><span class=\"tstr-color-CRIMSON\">Hatred</span></span>: Manifest your hatred through bleeding</li><li> <span style=\"color: #dc143c\"><span class=\"tstr-color-CRIMSON\">Dirge</span></span>: Sing of death and sorrow to strengthen your resolve</li></ul><p></p><p>You will forget the following talent trees, refunding any talent points: Shield Offense, Two-handed Assault.</p><p>Also the cost of any talents of the Combat Techniques tree will be converted to hate instead of stamina.</p><p></p>",
+      "description": "<p>When casting damaging spells or mind attacks, the release of your willpower can call forth a meteor to crash down near your foes.</p><p>The meteor deals 165.00 fire and 165.00 physical damage in radius 2 and stuns enemies for 3 turns.</p><p>Lava is created in radius 3 around the impact dealing 86.00 fire damage per turn for 8 turns.  This will overwrite tiles that already have modified terrain.</p><p>You and your allies take no damage from either effect.</p><p></p><p>Additionally, your fire damage bonus and resistance penetration is set to your current highest damage bonus and resistance penetration. This applies to all fire damage you deal.</p><p>The damage scales with your Spellpower or Mindpower.</p>",
       "effectiveLevel": 5.0,
-      "id": "T_FALLEN",
-      "image": "fallen.png",
+      "id": "T_METEORIC_CRASH",
+      "image": "meteoric_crash.png",
       "mastery": 1.0,
-      "name": "#LIGHT_STEEL_BLUE#Fallen (Class Evolution)",
+      "name": "Meteoric Crash",
       "points": 1,
       "rawLevel": 5
     },
@@ -89,32 +89,12 @@
       "rawLevel": 5
     },
     {
-      "description": "<p>Transcend the physical and rule over all with an iron will!</p><p>While this sustain is active, 33% of your damage is converted into mind damage.</p><p>Additionally, you gain +30% mind resistance penetration, and +10% mind damage.</p>",
+      "description": "<p>Your will is so strong that you simply ignore mental effects used against you.</p><p>This effect can only occur once every 5 turns.</p>",
       "effectiveLevel": 5.0,
-      "id": "T_MENTAL_TYRANNY",
-      "image": "mental_tyranny.png",
+      "id": "T_UNBREAKABLE_WILL",
+      "image": "unbreakable_will.png",
       "mastery": 1.0,
-      "name": "Mental Tyranny",
-      "points": 1,
-      "rawLevel": 5
-    },
-    {
-      "description": "<p>When casting damaging spells or mind attacks, the release of your willpower can call forth a meteor to crash down near your foes.</p><p>The meteor deals 165.00 fire and 165.00 physical damage in radius 2 and stuns enemies for 3 turns.</p><p>Lava is created in radius 3 around the impact dealing 86.00 fire damage per turn for 8 turns.  This will overwrite tiles that already have modified terrain.</p><p>You and your allies take no damage from either effect.</p><p></p><p>Additionally, your fire damage bonus and resistance penetration is set to your current highest damage bonus and resistance penetration. This applies to all fire damage you deal.</p><p>The damage scales with your Spellpower or Mindpower.</p>",
-      "effectiveLevel": 5.0,
-      "id": "T_METEORIC_CRASH",
-      "image": "meteoric_crash.png",
-      "mastery": 1.0,
-      "name": "Meteoric Crash",
-      "points": 1,
-      "rawLevel": 5
-    },
-    {
-      "description": "<p>Activate a special focusing device that extends all your ranged spells and psionic powers range by 3 (only works on those with range 2 or more and up to 10 max).</p><p>The use of this device is very strenuous, increasing fatigue by 20% while active.</p>",
-      "effectiveLevel": 5.0,
-      "id": "T_RANGE_AMPLIFICATION_DEVICE",
-      "image": "range_amplification_device.png",
-      "mastery": 1.0,
-      "name": "Range Amplification Device",
+      "name": "Unbreakable Will",
       "points": 1,
       "rawLevel": 5
     },
@@ -129,12 +109,32 @@
       "rawLevel": 5
     },
     {
-      "description": "<p>Your will is so strong that you simply ignore mental effects used against you.</p><p>This effect can only occur once every 5 turns.</p>",
+      "description": "<p>Transcend the physical and rule over all with an iron will!</p><p>While this sustain is active, 33% of your damage is converted into mind damage.</p><p>Additionally, you gain +30% mind resistance penetration, and +10% mind damage.</p>",
       "effectiveLevel": 5.0,
-      "id": "T_UNBREAKABLE_WILL",
-      "image": "unbreakable_will.png",
+      "id": "T_MENTAL_TYRANNY",
+      "image": "mental_tyranny.png",
       "mastery": 1.0,
-      "name": "Unbreakable Will",
+      "name": "Mental Tyranny",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>The code of the Sun Paladins can be a heavy burden.\t Wouldn't you like to let go?</p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\"><span style=\"color: #7f7f7f\"><span class=\"tstr-color-GREY\">To give in to the darkness?</span></span></span></span></p><p></p><p><span style=\"color: #dc143c\"><span class=\"tstr-color-CRIMSON\">This evolution fundamentally alters your class and character in a huge way. Do not take it lightly.</span></span></p><p></p><p>Any offensive combat techniques or unlockable Celestial talent trees you know will be exchanged for cursed versions, allowing you to cut a bloody trail through enemies, turning your radiance to gloom, and more while also gaining new combat styles and defenses.</p><p></p><p>The following talent trees are swapped:</p><ul><li> <span style=\"color: #ffd700\"><span class=\"tstr-color-GOLD\">Radiance</span></span> turns into <span style=\"color: #dc143c\"><span class=\"tstr-color-CRIMSON\">Gloom</span></span>: Project onto others your own hate, hindering them</li><li> <span style=\"color: #ffd700\"><span class=\"tstr-color-GOLD\">Guardian</span></span> turns into <span style=\"color: #dc143c\"><span class=\"tstr-color-CRIMSON\">Crimson Templar</span></span>: Use the power of blood to control and defeat the fools that oppose you</li><li> <span style=\"color: #ffd700\"><span class=\"tstr-color-GOLD\">Crusader</span></span> turns into <span style=\"color: #dc143c\"><span class=\"tstr-color-CRIMSON\">Dark Sun</span></span>: Call upon the energies of dead suns to crush your foes</li></ul><p></p><p>You will learn the following talents trees:</p><ul><li> <span style=\"color: #dc143c\"><span class=\"tstr-color-CRIMSON\">Bloodstained</span></span>: Make your foes bleed!</li><li> <span style=\"color: #dc143c\"><span class=\"tstr-color-CRIMSON\">Darkside</span></span>: Every light casts a shadow, yours is powerful indeed</li><li> <span style=\"color: #dc143c\"><span class=\"tstr-color-CRIMSON\">Hatred</span></span>: Manifest your hatred through bleeding</li><li> <span style=\"color: #dc143c\"><span class=\"tstr-color-CRIMSON\">Dirge</span></span>: Sing of death and sorrow to strengthen your resolve</li></ul><p></p><p>You will forget the following talent trees, refunding any talent points: Shield Offense, Two-handed Assault.</p><p>Also the cost of any talents of the Combat Techniques tree will be converted to hate instead of stamina.</p><p></p>",
+      "effectiveLevel": 5.0,
+      "id": "T_FALLEN",
+      "image": "fallen.png",
+      "mastery": 1.0,
+      "name": "#LIGHT_STEEL_BLUE#Fallen (Class Evolution)",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Activate a special focusing device that extends all your ranged spells and psionic powers range by 3 (only works on those with range 2 or more and up to 10 max).</p><p>The use of this device is very strenuous, increasing fatigue by 20% while active.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_RANGE_AMPLIFICATION_DEVICE",
+      "image": "range_amplification_device.png",
+      "mastery": 1.0,
+      "name": "Range Amplification Device",
       "points": 1,
       "rawLevel": 5
     }

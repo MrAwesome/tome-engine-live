@@ -10,13 +10,13 @@
     "name": "poisons",
     "sourceKinds": [],
     "talentIds": [
-      "T_CRIPPLING_POISON",
-      "T_INSIDIOUS_POISON",
-      "T_LEECHING_POISON",
       "T_NUMBING_POISON",
-      "T_STONING_POISON",
+      "T_INSIDIOUS_POISON",
+      "T_CRIPPLING_POISON",
+      "T_LEECHING_POISON",
       "T_VOLATILE_POISON",
-      "T_VULNERABILITY_POISON"
+      "T_VULNERABILITY_POISON",
+      "T_STONING_POISON"
     ],
     "type": "cunning"
   },
@@ -34,12 +34,12 @@
   "schema": 1,
   "talents": [
     {
-      "description": "<p>Enhances your Deadly Poison with a crippling agent, giving enemies a 23% chance on using a talent to fail and lose a turn.</p>",
+      "description": "<p>Enhances your Deadly Poison with a numbing agent, causing the poison to reduce all damage the target deals by 23%.</p>",
       "effectiveLevel": 5.0,
-      "id": "T_CRIPPLING_POISON",
-      "image": "crippling_poison.png",
+      "id": "T_NUMBING_POISON",
+      "image": "numbing_poison.png",
       "mastery": 1.0,
-      "name": "Crippling Poison",
+      "name": "Numbing Poison",
       "points": 1,
       "rawLevel": 5
     },
@@ -54,32 +54,22 @@
       "rawLevel": 5
     },
     {
+      "description": "<p>Enhances your Deadly Poison with a crippling agent, giving enemies a 23% chance on using a talent to fail and lose a turn.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_CRIPPLING_POISON",
+      "image": "crippling_poison.png",
+      "mastery": 1.0,
+      "name": "Crippling Poison",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
       "description": "<p>Enhances your Deadly Poison with a leeching agent, causing it to heal you for 35% of the damage it does to its target.</p>",
       "effectiveLevel": 5.0,
       "id": "T_LEECHING_POISON",
       "image": "leeching_poison.png",
       "mastery": 1.0,
       "name": "Leeching Poison",
-      "points": 1,
-      "rawLevel": 5
-    },
-    {
-      "description": "<p>Enhances your Deadly Poison with a numbing agent, causing the poison to reduce all damage the target deals by 23%.</p>",
-      "effectiveLevel": 5.0,
-      "id": "T_NUMBING_POISON",
-      "image": "numbing_poison.png",
-      "mastery": 1.0,
-      "name": "Numbing Poison",
-      "points": 1,
-      "rawLevel": 5
-    },
-    {
-      "description": "<p>Enhance your Deadly Poison with a stoning agent.  Whenever you apply Deadly Poison, you afflict your target with an additional earth-based poison that inflicts 16 nature damage per turn (stacking up to 67 damage per turn) for 8 turns.</p><p>After either 3 turns or the poison has run its course (&lt;100% chance, see effect description), the target will be turned to stone for 4 turns.</p><p>The damage scales with your Cunning.</p>",
-      "effectiveLevel": 5.0,
-      "id": "T_STONING_POISON",
-      "image": "stoning_poison.png",
-      "mastery": 1.0,
-      "name": "Stoning Poison",
       "points": 1,
       "rawLevel": 5
     },
@@ -100,6 +90,16 @@
       "image": "vulnerability_poison.png",
       "mastery": 1.0,
       "name": "Vulnerability Poison",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Enhance your Deadly Poison with a stoning agent.  Whenever you apply Deadly Poison, you afflict your target with an additional earth-based poison that inflicts 16 nature damage per turn (stacking up to 67 damage per turn) for 8 turns.</p><p>After either 3 turns or the poison has run its course (&lt;100% chance, see effect description), the target will be turned to stone for 4 turns.</p><p>The damage scales with your Cunning.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_STONING_POISON",
+      "image": "stoning_poison.png",
+      "mastery": 1.0,
+      "name": "Stoning Poison",
       "points": 1,
       "rawLevel": 5
     }

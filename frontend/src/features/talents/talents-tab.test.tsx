@@ -329,6 +329,44 @@ describe("TalentsTab", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("keeps talents in the engine/catalog order used in game", () => {
+    const category = catalog.categories.find(
+      (entry) => entry.id === CATEGORY_ID,
+    )!;
+    renderTab();
+
+    const expected = category.talentIds.filter((id) => {
+      const talent = catalog.talents.find((entry) => entry.id === id);
+      return (
+        talent !== undefined &&
+        (!talent.hidden || (snapshot.known.talents[id] ?? 0) > 0)
+      );
+    });
+    const grid = screen.getByTestId(`talents-grid-${CATEGORY_ID}`);
+    const ids = Array.from(grid.querySelectorAll("li.talents-tile")).map(
+      (tile) => tile.getAttribute("data-testid")?.replace("talents-talent-", ""),
+    );
+    expect(ids).toEqual(expected);
+    expect(ids[0]).toBe("T_THICK_SKIN");
+
+    // Light Armour Training ends the first row in the game; the empty cell
+    // keeps Combat Accuracy in column 1 of the second row.
+    expect(grid.children[3]).toHaveClass("talents-grid__spacer");
+  });
+
+  it("puts Exotic Weapons Mastery in column four of the second row when known", () => {
+    renderTab({
+      snapshot: withTalentLevels({ T_EXOTIC_WEAPONS_MASTERY: 1 }),
+    });
+
+    const grid = screen.getByTestId(`talents-grid-${CATEGORY_ID}`);
+    expect(grid.children[3]).toHaveClass("talents-grid__spacer");
+    expect(grid.children[7]).toHaveAttribute(
+      "data-testid",
+      "talents-talent-T_EXOTIC_WEAPONS_MASTERY",
+    );
+  });
+
   it("resolves talent icons from /images/talents by default", () => {
     const { container } = renderTab();
 
@@ -1520,6 +1558,22 @@ describe("TalentsTab", () => {
     );
 
     fireEvent.keyDown(tile, { key: "Backspace" });
+    expect(onOp).not.toHaveBeenCalled();
+  });
+
+  it("previews a talent in the detail pane on hover without spending a point", () => {
+    stubPointer({ hover: true });
+    const onOp = vi.fn();
+    renderTab({ onOp });
+
+    fireEvent.mouseEnter(screen.getByTestId(`talents-talent-${TALENT_ID}`));
+
+    expect(
+      screen.getByRole("region", { name: "Talent details" }),
+    ).toBeInTheDocument();
+    expect(screen.getByTestId("talents-level-controls")).toHaveTextContent(
+      `0 / ${TALENT_POINTS}`,
+    );
     expect(onOp).not.toHaveBeenCalled();
   });
 

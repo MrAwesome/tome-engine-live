@@ -13,19 +13,19 @@
       "optional-prodigy"
     ],
     "talentIds": [
-      "T_AETHER_PERMEATION",
-      "T_ARCANE_AMPLIFICATION_DRONE",
-      "T_ARCANE_MIGHT",
-      "T_BLIGHTED_SUMMONING",
-      "T_CAUTERIZE",
-      "T_ETHEREAL_FORM",
-      "T_HIGH_THAUMATURGIST",
-      "T_LICH",
-      "T_MYSTICAL_CUNNING",
-      "T_REVISIONIST_HISTORY",
       "T_SPECTRAL_SHIELD",
-      "T_TECHNOMANCER",
-      "T_TEMPORAL_FORM"
+      "T_ETHEREAL_FORM",
+      "T_AETHER_PERMEATION",
+      "T_MYSTICAL_CUNNING",
+      "T_ARCANE_MIGHT",
+      "T_TEMPORAL_FORM",
+      "T_BLIGHTED_SUMMONING",
+      "T_REVISIONIST_HISTORY",
+      "T_CAUTERIZE",
+      "T_LICH",
+      "T_HIGH_THAUMATURGIST",
+      "T_ARCANE_AMPLIFICATION_DRONE",
+      "T_TECHNOMANCER"
     ],
     "type": "uber"
   },
@@ -43,52 +43,12 @@
   "schema": 1,
   "talents": [
     {
-      "description": "<p>You manifest a thin layer of aether all around you. </p><p>Any time you are the target of a dispel effect the aether strengthens around you, protecting you from the dispel and any further ones for 6 turns and unsustaining this spell.</p><p>While undisturbed the layer of aether provides you with 40 raw spellpower.</p>",
+      "description": "<p>By infusing your shield with raw magic, your block can now block any damage type.</p>",
       "effectiveLevel": 6.5,
-      "id": "T_AETHER_PERMEATION",
-      "image": "aether_permeation.png",
+      "id": "T_SPECTRAL_SHIELD",
+      "image": "spectral_shield.png",
       "mastery": 1.0,
-      "name": "Aether Permeation",
-      "points": 1,
-      "rawLevel": 5
-    },
-    {
-      "description": "<p>You create an Arcane Amplification Drone at the selected location for 3 turns.</p><p>When you cast a spell that damages the drone it will ripple the damage as 130% arcane damage of the initial hit in radius 4.</p>",
-      "effectiveLevel": 6.5,
-      "id": "T_ARCANE_AMPLIFICATION_DRONE",
-      "image": "arcane_amplification_drone.png",
-      "mastery": 1.0,
-      "name": "Arcane Amplification Drone",
-      "points": 1,
-      "rawLevel": 5
-    },
-    {
-      "description": "<p>You have learned to harness your latent arcane powers, channeling them through your weapon.</p><p>This has the following effects:</p><p>Equipped weapons are treated as having an additional 50% Magic modifier;</p><p>Your raw Physical Power is increased by 100% of your raw Spellpower;</p><p>Your physical critical chance is increased by 25% of your bonus spell critical chance.</p>",
-      "effectiveLevel": 6.5,
-      "id": "T_ARCANE_MIGHT",
-      "image": "arcane_might.png",
-      "mastery": 1.0,
-      "name": "Arcane Might",
-      "points": 1,
-      "rawLevel": 5
-    },
-    {
-      "description": "<p>You infuse blighted energies into all of your summons, granting them Bone Shield (level 3) and a bonus to Spellpower equal to your Magic.</p><p>Your Wilder Summons and Necrotic Minions will gain special corrupted talents (level 3), other summons will gain 10% Blight damage conversion and Virulent Disease (level 3).</p><p><span style=\"color: #008645\"><span class=\"tstr-color-GREEN\">Wilder Summons:</span></span></p><ul><li> War Hound: Gnaw</li><li> Jelly: Curse of Defencelessness</li><li> Minotaur: Ruin</li><li> Golem: Acid Blood</li><li> Ritch: Life Tap</li><li> Hydra: Blood Spray</li><li> Rimebark: Poison Storm</li><li> Fire Drake: Flame of Urh’Rok</li><li> Turtle: Elemental Discord</li><li> Spider: Blood Grasp</li></ul><p><span style=\"color: #7f7f7f\"><span class=\"tstr-color-GREY\">Necrotic Minions:</span></span></p><ul><li> Skeleton Mages: Bone Spear</li><li> Skeleton Archers: Bone Spike</li><li> Skeleton Warriors: Ruin</li><li> Bone Giants: Bone Spike and Ruin</li><li> Ghouls: Virulent Disease</li><li> Dread: Slumber</li></ul><p></p><p></p>",
-      "effectiveLevel": 6.5,
-      "id": "T_BLIGHTED_SUMMONING",
-      "image": "blighted_summoning.png",
-      "mastery": 1.0,
-      "name": "Blighted Summoning",
-      "points": 1,
-      "rawLevel": 5
-    },
-    {
-      "description": "<p>Your inner flame is strong. Each time that you receive a blow that would kill you, your body is wreathed in flames.</p><p>The flames will cauterize the wound, fully absorbing all damage done this turn, but they will continue to burn for 8 turns.</p><p>Each turn 10% of the damage absorbed will be dealt by the flames. This will bypass resistance and affinity.</p><p>Warning: this has a cooldown.</p>",
-      "effectiveLevel": 6.5,
-      "id": "T_CAUTERIZE",
-      "image": "cauterize.png",
-      "mastery": 1.0,
-      "name": "Cauterize",
+      "name": "Spectral Shield",
       "points": 1,
       "rawLevel": 5
     },
@@ -103,22 +63,12 @@
       "rawLevel": 5
     },
     {
-      "description": "<p>Thaumaturgists have unlocked a deeper understanding of their spells, allowing them to combine the elements into new ways and to empower them.</p><p>The spells Flame, Manathrust, Lightning, Pulverizing Auger and Ice Shards are permanently turned into 3-wide beams spells.</p><p>In addition they have access to the unique Thaumaturgy class tree:</p><ul><li> Orb of Thaumaturgy: a temporary orb that duplicates any beam spells that you cast</li><li> Multicaster: When casting a beam spell adds a chance to also cast an other archmage spell</li><li> Slipstream: Allows movement when casting beams</li><li> Elemental Array Burst: a powerful, multi-elemental beam spell that can inflict all elemental ailments and can not be resisted</li></ul><p><span style=\"color: #dc143c\"><span class=\"tstr-color-CRIMSON\">The fine spellcasting required for wide beams and all thaumaturgy spells can only happen while wearing cloth. Anything heavier will hinder the casting too much.</p>",
+      "description": "<p>You manifest a thin layer of aether all around you. </p><p>Any time you are the target of a dispel effect the aether strengthens around you, protecting you from the dispel and any further ones for 6 turns and unsustaining this spell.</p><p>While undisturbed the layer of aether provides you with 40 raw spellpower.</p>",
       "effectiveLevel": 6.5,
-      "id": "T_HIGH_THAUMATURGIST",
-      "image": "high_thaumaturgist.png",
+      "id": "T_AETHER_PERMEATION",
+      "image": "aether_permeation.png",
       "mastery": 1.0,
-      "name": "#LIGHT_STEEL_BLUE#High Thaumaturgist (Class Evolution)",
-      "points": 1,
-      "rawLevel": 5
-    },
-    {
-      "description": "<p>This is your true goal and the purpose of all necromancy - to become a powerful and everliving Lich!</p><p>Once learnt, the next time you are killed, the arcane forces you unleash will be able to rebuild your body into the desired Lichform.</p><p>Liches are immune to poisons, diseases, fear, cuts, stuns, do not need to breath and are 20% resistant to cold and darkness.</p><p>Liches also gain +12 Magic, Willpower and Cunning, 60% chance to ignore critical hits, +4 life rating (not retroactive), +35 spell and mental saves and 7 mana regeneration.</p><p></p><p>Liches gain a new racial tree with the following talents:</p><ul><li> Neverending Unlife: A Lich body is extremely resilient, being able to go into negative life and when destroyed it can regenerate itself.</li><li> Frightening Presence: Your mere presence is enough to shatter the resolve of most, reducing their saves, damage and movement speed.</li><li> Doomed for Eternity: As a creature of doom and despair you now constantly spawn undead shadows around you.</li><li> Commander of the Dead: You are able to infuse all undead party members (including yourself) with un-natural power, increasing your physical and spellpower.</li></ul><p></p>",
-      "effectiveLevel": 6.5,
-      "id": "T_LICH",
-      "image": "lich.png",
-      "mastery": 1.0,
-      "name": "#SANDY_BROWN#Lich (Race Evolution)",
+      "name": "Aether Permeation",
       "points": 1,
       "rawLevel": 5
     },
@@ -133,32 +83,12 @@
       "rawLevel": 5
     },
     {
-      "description": "<p>You can now control the recent past. Upon using this prodigy you gain a temporal effect for 20 turns.</p><p>While this effect holds you can use the prodigy again to rewrite history.</p><p>This prodigy splits the timeline. Attempting to use another spell that also splits the timeline while this effect is active will be unsuccessful.</p>",
+      "description": "<p>You have learned to harness your latent arcane powers, channeling them through your weapon.</p><p>This has the following effects:</p><p>Equipped weapons are treated as having an additional 50% Magic modifier;</p><p>Your raw Physical Power is increased by 100% of your raw Spellpower;</p><p>Your physical critical chance is increased by 25% of your bonus spell critical chance.</p>",
       "effectiveLevel": 6.5,
-      "id": "T_REVISIONIST_HISTORY",
-      "image": "revisionist_history.png",
+      "id": "T_ARCANE_MIGHT",
+      "image": "arcane_might.png",
       "mastery": 1.0,
-      "name": "Revisionist History",
-      "points": 1,
-      "rawLevel": 5
-    },
-    {
-      "description": "<p>By infusing your shield with raw magic, your block can now block any damage type.</p>",
-      "effectiveLevel": 6.5,
-      "id": "T_SPECTRAL_SHIELD",
-      "image": "spectral_shield.png",
-      "mastery": 1.0,
-      "name": "Spectral Shield",
-      "points": 1,
-      "rawLevel": 5
-    },
-    {
-      "description": "<p>Technomancers are Archmages that dabble in steam technology to enhance their already formidable arsenal of spells.</p><p>Once this class evolution is taken, you gain the following:</p><ul><li> Arcane Dynamo tinker schematic</li><li> Steamtech/Physics category (unlocked)</li><li> Steamtech/Chemistry category (locked)</li><li> An Automated Portable Extractor (A.P.E.)</li><li> One point in the Physics talent Smith and two in Mechanical and Electricity</li><li> Spell/Galvanic Technomancy category (locked) - deals with fire and lightning</li><li> Spell/Terrene Technomancy category (locked) - deals with earth and water</li><li> Spell/Occult Technomancy category (locked) - deals with time and arcane</li><li> The ability to unlock one of the three Technomancy categories for free</li></ul><p></p><p>Once put in a robe, the Arcane Dynamo will regenerate Steam each time mana is spent and increase Spellpower based on current steam level.</p><p></p><p><span style=\"font-weight: bold\"><span class=\"tstr-font-bold\">As soon as this evolution is used you will need to craft the Arcane Dynamo to place in a robe to benefit from all the powers of the Technomancer.</span></span></p>",
-      "effectiveLevel": 6.5,
-      "id": "T_TECHNOMANCER",
-      "image": "technomancer.png",
-      "mastery": 1.0,
-      "name": "#LIGHT_STEEL_BLUE#Technomancer (Class Evolution)",
+      "name": "Arcane Might",
       "points": 1,
       "rawLevel": 5
     },
@@ -169,6 +99,76 @@
       "image": "temporal_form.png",
       "mastery": 1.0,
       "name": "Temporal Form",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You infuse blighted energies into all of your summons, granting them Bone Shield (level 3) and a bonus to Spellpower equal to your Magic.</p><p>Your Wilder Summons and Necrotic Minions will gain special corrupted talents (level 3), other summons will gain 10% Blight damage conversion and Virulent Disease (level 3).</p><p><span style=\"color: #008645\"><span class=\"tstr-color-GREEN\">Wilder Summons:</span></span></p><ul><li> War Hound: Gnaw</li><li> Jelly: Curse of Defencelessness</li><li> Minotaur: Ruin</li><li> Golem: Acid Blood</li><li> Ritch: Life Tap</li><li> Hydra: Blood Spray</li><li> Rimebark: Poison Storm</li><li> Fire Drake: Flame of Urh’Rok</li><li> Turtle: Elemental Discord</li><li> Spider: Blood Grasp</li></ul><p><span style=\"color: #7f7f7f\"><span class=\"tstr-color-GREY\">Necrotic Minions:</span></span></p><ul><li> Skeleton Mages: Bone Spear</li><li> Skeleton Archers: Bone Spike</li><li> Skeleton Warriors: Ruin</li><li> Bone Giants: Bone Spike and Ruin</li><li> Ghouls: Virulent Disease</li><li> Dread: Slumber</li></ul><p></p><p></p>",
+      "effectiveLevel": 6.5,
+      "id": "T_BLIGHTED_SUMMONING",
+      "image": "blighted_summoning.png",
+      "mastery": 1.0,
+      "name": "Blighted Summoning",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You can now control the recent past. Upon using this prodigy you gain a temporal effect for 20 turns.</p><p>While this effect holds you can use the prodigy again to rewrite history.</p><p>This prodigy splits the timeline. Attempting to use another spell that also splits the timeline while this effect is active will be unsuccessful.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_REVISIONIST_HISTORY",
+      "image": "revisionist_history.png",
+      "mastery": 1.0,
+      "name": "Revisionist History",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Your inner flame is strong. Each time that you receive a blow that would kill you, your body is wreathed in flames.</p><p>The flames will cauterize the wound, fully absorbing all damage done this turn, but they will continue to burn for 8 turns.</p><p>Each turn 10% of the damage absorbed will be dealt by the flames. This will bypass resistance and affinity.</p><p>Warning: this has a cooldown.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_CAUTERIZE",
+      "image": "cauterize.png",
+      "mastery": 1.0,
+      "name": "Cauterize",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>This is your true goal and the purpose of all necromancy - to become a powerful and everliving Lich!</p><p>Once learnt, the next time you are killed, the arcane forces you unleash will be able to rebuild your body into the desired Lichform.</p><p>Liches are immune to poisons, diseases, fear, cuts, stuns, do not need to breath and are 20% resistant to cold and darkness.</p><p>Liches also gain +12 Magic, Willpower and Cunning, 60% chance to ignore critical hits, +4 life rating (not retroactive), +35 spell and mental saves and 7 mana regeneration.</p><p></p><p>Liches gain a new racial tree with the following talents:</p><ul><li> Neverending Unlife: A Lich body is extremely resilient, being able to go into negative life and when destroyed it can regenerate itself.</li><li> Frightening Presence: Your mere presence is enough to shatter the resolve of most, reducing their saves, damage and movement speed.</li><li> Doomed for Eternity: As a creature of doom and despair you now constantly spawn undead shadows around you.</li><li> Commander of the Dead: You are able to infuse all undead party members (including yourself) with un-natural power, increasing your physical and spellpower.</li></ul><p></p>",
+      "effectiveLevel": 6.5,
+      "id": "T_LICH",
+      "image": "lich.png",
+      "mastery": 1.0,
+      "name": "#SANDY_BROWN#Lich (Race Evolution)",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Thaumaturgists have unlocked a deeper understanding of their spells, allowing them to combine the elements into new ways and to empower them.</p><p>The spells Flame, Manathrust, Lightning, Pulverizing Auger and Ice Shards are permanently turned into 3-wide beams spells.</p><p>In addition they have access to the unique Thaumaturgy class tree:</p><ul><li> Orb of Thaumaturgy: a temporary orb that duplicates any beam spells that you cast</li><li> Multicaster: When casting a beam spell adds a chance to also cast an other archmage spell</li><li> Slipstream: Allows movement when casting beams</li><li> Elemental Array Burst: a powerful, multi-elemental beam spell that can inflict all elemental ailments and can not be resisted</li></ul><p><span style=\"color: #dc143c\"><span class=\"tstr-color-CRIMSON\">The fine spellcasting required for wide beams and all thaumaturgy spells can only happen while wearing cloth. Anything heavier will hinder the casting too much.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_HIGH_THAUMATURGIST",
+      "image": "high_thaumaturgist.png",
+      "mastery": 1.0,
+      "name": "#LIGHT_STEEL_BLUE#High Thaumaturgist (Class Evolution)",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You create an Arcane Amplification Drone at the selected location for 3 turns.</p><p>When you cast a spell that damages the drone it will ripple the damage as 130% arcane damage of the initial hit in radius 4.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_ARCANE_AMPLIFICATION_DRONE",
+      "image": "arcane_amplification_drone.png",
+      "mastery": 1.0,
+      "name": "Arcane Amplification Drone",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Technomancers are Archmages that dabble in steam technology to enhance their already formidable arsenal of spells.</p><p>Once this class evolution is taken, you gain the following:</p><ul><li> Arcane Dynamo tinker schematic</li><li> Steamtech/Physics category (unlocked)</li><li> Steamtech/Chemistry category (locked)</li><li> An Automated Portable Extractor (A.P.E.)</li><li> One point in the Physics talent Smith and two in Mechanical and Electricity</li><li> Spell/Galvanic Technomancy category (locked) - deals with fire and lightning</li><li> Spell/Terrene Technomancy category (locked) - deals with earth and water</li><li> Spell/Occult Technomancy category (locked) - deals with time and arcane</li><li> The ability to unlock one of the three Technomancy categories for free</li></ul><p></p><p>Once put in a robe, the Arcane Dynamo will regenerate Steam each time mana is spent and increase Spellpower based on current steam level.</p><p></p><p><span style=\"font-weight: bold\"><span class=\"tstr-font-bold\">As soon as this evolution is used you will need to craft the Arcane Dynamo to place in a robe to benefit from all the powers of the Technomancer.</span></span></p>",
+      "effectiveLevel": 6.5,
+      "id": "T_TECHNOMANCER",
+      "image": "technomancer.png",
+      "mastery": 1.0,
+      "name": "#LIGHT_STEEL_BLUE#Technomancer (Class Evolution)",
       "points": 1,
       "rawLevel": 5
     }

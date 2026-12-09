@@ -412,3 +412,7 @@ one cited line here rather than leaving it in a chat or a commit message.
 - Talent catalog display names come from `backend/talent_names.json`; ids in
   `categories[].talentIds` without a `talents[]` entry have no resolved name
   (249 of 2,094 in ToME 1.7.6) and are the "internal talents" the builder hides.
+- In-game category order is `ActorTalents.talents_types_def` insertion order and
+  talent order is each type's `talents` array insertion order
+  (`engine/interface/ActorTalents.lua` `newTalentType`/`newTalent`); the catalog
+  must preserve that order rather than sorting by id or tier.

@@ -12,16 +12,16 @@
       "optional-prodigy"
     ],
     "talentIds": [
-      "T_AVATAR_OF_A_DISTANT_SUN",
       "T_GIANT_LEAP",
-      "T_IRRESISTIBLE_SUN",
-      "T_LEGACY_OF_THE_NALOREN",
+      "T_TITAN_S_SMASH",
       "T_MASSIVE_BLOW",
-      "T_NO_FATIGUE",
-      "T_PAIN_ENHANCEMENT_SYSTEM",
       "T_STEAMROLLER",
+      "T_IRRESISTIBLE_SUN",
+      "T_NO_FATIGUE",
+      "T_LEGACY_OF_THE_NALOREN",
       "T_SUPERPOWER",
-      "T_TITAN_S_SMASH"
+      "T_AVATAR_OF_A_DISTANT_SUN",
+      "T_PAIN_ENHANCEMENT_SYSTEM"
     ],
     "type": "uber"
   },
@@ -39,16 +39,6 @@
   "schema": 1,
   "talents": [
     {
-      "description": "<p>During your studies of celestial forces you came in contact with an entity far beyond Eyal: the living incarnation of a Star!</p><p>By allying yourself with it you can gain its power!</p><p></p><p>Grants multiple benefits:</p><ul><li> The strength of your bond is so strong that you can now <span style=\"color: #ffd700\"><span class=\"tstr-color-GOLD\">wield a two-handed weapon and a shield together</span></span></li><li> 50% of all damage you deal is converted to <span style=\"color: #ffd700\"><span class=\"tstr-color-GOLD\">light damage</span></span></li><li> <span style=\"color: #ffd700\"><span class=\"tstr-color-GOLD\">Gravitic Effulgence</span></span>: whenever your Weapon of Light hits the damage is now a radius 2 sphere and all foes in range 5 are drawn to it. (You can toggle this effect)</li><li> The damage and chance to trigger of <span style=\"color: #ffd700\"><span class=\"tstr-color-GOLD\">Searing Sight</span></span> is doubled</li><li> Whenever <span style=\"color: #ffd700\"><span class=\"tstr-color-GOLD\">Sun's Vengeance</span></span> triggers the remaining cooldown of Judgement is reduced by 6.</li><li> If you also know <span style=\"color: #ffd700\"><span class=\"tstr-color-GOLD\">Irresistible Sun</span></span>, it will set the fire and light resistances of those affected to 0%</li></ul><p></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\"><span style=\"color: #ffd700\"><span class=\"tstr-color-GOLD\">Will you bind yourself to the Distant Sun?</span></span></p><p></p>",
-      "effectiveLevel": 5.0,
-      "id": "T_AVATAR_OF_A_DISTANT_SUN",
-      "image": "avatar_of_a_distant_sun.png",
-      "mastery": 1.0,
-      "name": "#LIGHT_STEEL_BLUE#Avatar of a Distant Sun (Class Evolution)",
-      "points": 1,
-      "rawLevel": 5
-    },
-    {
       "description": "<p>You accurately jump to the target and deal 200% weapon damage to all foes within radius 1 on impact as well as dazing them for 3 turns.</p><p>When you jump you free yourself from any stun, daze and pinning effects.</p>",
       "effectiveLevel": 5.0,
       "id": "T_GIANT_LEAP",
@@ -59,22 +49,12 @@
       "rawLevel": 5
     },
     {
-      "description": "<p>For 8 turns you gain the mass and power of a star, drawing all creatures within radius 5 toward you and dealing 55.00 fire, 55.00 light and 55.00 physical damage to all foes and reducing their damage dealt by 30%.</p><p>Foes closer to you take up to 150% damage.</p><p>The damage will increase with your Strength.</p>",
+      "description": "<p>You deal a massive blow to your foe, smashing it for 350% weapon damage, knocking it back 5 tiles, and knocking aside all foes in its path.</p><p>All targets affected are stunned for 3 turns.</p><p>For each size category over 'big' you gain an additional +80% weapon damage.</p>",
       "effectiveLevel": 5.0,
-      "id": "T_IRRESISTIBLE_SUN",
-      "image": "irresistible_sun.png",
+      "id": "T_TITAN_S_SMASH",
+      "image": "titan_s_smash.png",
       "mastery": 1.0,
-      "name": "Irresistible Sun",
-      "points": 1,
-      "rawLevel": 5
-    },
-    {
-      "description": "<p>You have sided with Slasul and helped him vanquish Ukllmswwik. You are now able to breathe underwater with ease.</p><p>You have also learned to use tridents and other exotic weapons easily (talent level 5 of Exotic Weapon Mastery), and can Spit Poison (talent level 5) as nagas do. These are bonus talent levels that increase with your character level.</p><p>In addition, should Slasul still live, he may have a further reward for you as thanks&hellip;</p>",
-      "effectiveLevel": 5.0,
-      "id": "T_LEGACY_OF_THE_NALOREN",
-      "image": "legacy_of_the_naloren.png",
-      "mastery": 1.0,
-      "name": "Legacy of the Naloren",
+      "name": "You Shall Be My Weapon!",
       "points": 1,
       "rawLevel": 5
     },
@@ -89,6 +69,26 @@
       "rawLevel": 5
     },
     {
+      "description": "<p>When you rush, the creature you rush to is marked. If you kill it in the next two turns then your rush cooldown is reset.</p><p>Each time that this effect triggers you gain a stacking +20% damage buff, up to 100%.</p><p>Rush now only costs 2 stamina.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_STEAMROLLER",
+      "image": "steamroller.png",
+      "mastery": 1.0,
+      "name": "Steamroller",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>For 8 turns you gain the mass and power of a star, drawing all creatures within radius 5 toward you and dealing 55.00 fire, 55.00 light and 55.00 physical damage to all foes and reducing their damage dealt by 30%.</p><p>Foes closer to you take up to 150% damage.</p><p>The damage will increase with your Strength.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_IRRESISTIBLE_SUN",
+      "image": "irresistible_sun.png",
+      "mastery": 1.0,
+      "name": "Irresistible Sun",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
       "description": "<p>Your strength is legendary; fatigue and physical exertion mean nothing to you.</p><p>Your fatigue is permanently set to 0, carrying capacity increased by 500, and strength increased by 50 and you gain a size category.</p>",
       "effectiveLevel": 5.0,
       "id": "T_NO_FATIGUE",
@@ -99,22 +99,12 @@
       "rawLevel": 5
     },
     {
-      "description": "<p>When you deal a critical hit your embedded system activates, increasing all your primary stats except Strength by 50% of your Strength for 6 turns.</p>",
+      "description": "<p>You have sided with Slasul and helped him vanquish Ukllmswwik. You are now able to breathe underwater with ease.</p><p>You have also learned to use tridents and other exotic weapons easily (talent level 5 of Exotic Weapon Mastery), and can Spit Poison (talent level 5) as nagas do. These are bonus talent levels that increase with your character level.</p><p>In addition, should Slasul still live, he may have a further reward for you as thanks&hellip;</p>",
       "effectiveLevel": 5.0,
-      "id": "T_PAIN_ENHANCEMENT_SYSTEM",
-      "image": "pain_enhancement_system.png",
+      "id": "T_LEGACY_OF_THE_NALOREN",
+      "image": "legacy_of_the_naloren.png",
       "mastery": 1.0,
-      "name": "Pain Enhancement System",
-      "points": 1,
-      "rawLevel": 5
-    },
-    {
-      "description": "<p>When you rush, the creature you rush to is marked. If you kill it in the next two turns then your rush cooldown is reset.</p><p>Each time that this effect triggers you gain a stacking +20% damage buff, up to 100%.</p><p>Rush now only costs 2 stamina.</p>",
-      "effectiveLevel": 5.0,
-      "id": "T_STEAMROLLER",
-      "image": "steamroller.png",
-      "mastery": 1.0,
-      "name": "Steamroller",
+      "name": "Legacy of the Naloren",
       "points": 1,
       "rawLevel": 5
     },
@@ -129,12 +119,22 @@
       "rawLevel": 5
     },
     {
-      "description": "<p>You deal a massive blow to your foe, smashing it for 350% weapon damage, knocking it back 5 tiles, and knocking aside all foes in its path.</p><p>All targets affected are stunned for 3 turns.</p><p>For each size category over 'big' you gain an additional +80% weapon damage.</p>",
+      "description": "<p>During your studies of celestial forces you came in contact with an entity far beyond Eyal: the living incarnation of a Star!</p><p>By allying yourself with it you can gain its power!</p><p></p><p>Grants multiple benefits:</p><ul><li> The strength of your bond is so strong that you can now <span style=\"color: #ffd700\"><span class=\"tstr-color-GOLD\">wield a two-handed weapon and a shield together</span></span></li><li> 50% of all damage you deal is converted to <span style=\"color: #ffd700\"><span class=\"tstr-color-GOLD\">light damage</span></span></li><li> <span style=\"color: #ffd700\"><span class=\"tstr-color-GOLD\">Gravitic Effulgence</span></span>: whenever your Weapon of Light hits the damage is now a radius 2 sphere and all foes in range 5 are drawn to it. (You can toggle this effect)</li><li> The damage and chance to trigger of <span style=\"color: #ffd700\"><span class=\"tstr-color-GOLD\">Searing Sight</span></span> is doubled</li><li> Whenever <span style=\"color: #ffd700\"><span class=\"tstr-color-GOLD\">Sun's Vengeance</span></span> triggers the remaining cooldown of Judgement is reduced by 6.</li><li> If you also know <span style=\"color: #ffd700\"><span class=\"tstr-color-GOLD\">Irresistible Sun</span></span>, it will set the fire and light resistances of those affected to 0%</li></ul><p></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\"><span style=\"color: #ffd700\"><span class=\"tstr-color-GOLD\">Will you bind yourself to the Distant Sun?</span></span></p><p></p>",
       "effectiveLevel": 5.0,
-      "id": "T_TITAN_S_SMASH",
-      "image": "titan_s_smash.png",
+      "id": "T_AVATAR_OF_A_DISTANT_SUN",
+      "image": "avatar_of_a_distant_sun.png",
       "mastery": 1.0,
-      "name": "You Shall Be My Weapon!",
+      "name": "#LIGHT_STEEL_BLUE#Avatar of a Distant Sun (Class Evolution)",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>When you deal a critical hit your embedded system activates, increasing all your primary stats except Strength by 50% of your Strength for 6 turns.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_PAIN_ENHANCEMENT_SYSTEM",
+      "image": "pain_enhancement_system.png",
+      "mastery": 1.0,
+      "name": "Pain Enhancement System",
       "points": 1,
       "rawLevel": 5
     }

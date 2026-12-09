@@ -42,7 +42,7 @@ export interface AppRoute {
 export const ROUTES: readonly AppRoute[] = [
   { id: "search", label: "Search", path: "/search", Screen: SearchScreen },
   { id: "character", label: "Character", path: "/character", Screen: CharacterScreen },
-  { id: "sheet", label: "Sheet", path: "/sheet", Screen: SheetScreen },
+  { id: "sheet", label: "Charsheet", path: "/sheet", Screen: SheetScreen },
   { id: "talents", label: "Talents", path: "/talents", Screen: TalentsScreen },
   { id: "prodigies", label: "Prodigies", path: "/prodigies", Screen: ProdigiesScreen },
 ];

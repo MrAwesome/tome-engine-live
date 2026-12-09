@@ -10,9 +10,9 @@
     "name": "horror techniques",
     "sourceKinds": [],
     "talentIds": [
+      "T_FRENZIED_BITE",
       "T_FRENZIED_LEAP",
-      "T_GNASHING_TEETH",
-      "T_FRENZIED_BITE"
+      "T_GNASHING_TEETH"
     ],
     "type": "technique"
   },
@@ -30,6 +30,16 @@
   "schema": 1,
   "talents": [
     {
+      "description": "<p>A nasty bite that hits for 179% weapon damage, reduces the targets healing by 50%, and causes the target to bleed for 321% weapon damage over 5 turns.</p><p>Only usable while frenzied.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_FRENZIED_BITE",
+      "image": "frenzied_bite.png",
+      "mastery": 1.0,
+      "name": "Frenzied Bite",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
       "description": "<p>Leaps toward a target within range.</p><p>Only usable while frenzied.</p>",
       "effectiveLevel": 6.5,
       "id": "T_FRENZIED_LEAP",
@@ -46,16 +56,6 @@
       "image": "gnashing_teeth.png",
       "mastery": 1.0,
       "name": "Gnashing Teeth",
-      "points": 5,
-      "rawLevel": 5
-    },
-    {
-      "description": "<p>A nasty bite that hits for 179% weapon damage, reduces the targets healing by 50%, and causes the target to bleed for 321% weapon damage over 5 turns.</p><p>Only usable while frenzied.</p>",
-      "effectiveLevel": 6.5,
-      "id": "T_FRENZIED_BITE",
-      "image": "frenzied_bite.png",
-      "mastery": 1.0,
-      "name": "Frenzied Bite",
       "points": 5,
       "rawLevel": 5
     }

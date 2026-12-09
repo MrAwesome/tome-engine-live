@@ -10,13 +10,19 @@
     "name": "other",
     "sourceKinds": [],
     "talentIds": [
-      "T_ACHIEVEMENT_MIND_CONTROLLED_YETI",
-      "T_ASSUME_FORM",
-      "T_BEYOND_THE_FLESH",
-      "T_CURSE_OF_AMAKTHEL",
-      "T_DESTROY_BODY",
-      "T_DISMAY",
+      "T_SILENCE",
       "T_PERFECT_CONTROL",
+      "T_SHATTERING_CHARGE",
+      "T_TELEKINETIC_THROW",
+      "T_REACH",
+      "T_DISMAY",
+      "T_TELEKINETIC_GRASP",
+      "T_BEYOND_THE_FLESH",
+      "T_TF_BOWMAN",
+      "T_TF_WARRIOR",
+      "T_TF_DEFENDER",
+      "T_CURSE_OF_AMAKTHEL",
+      "T_ACHIEVEMENT_MIND_CONTROLLED_YETI",
       "T_POSSESSION_TALENT_1",
       "T_POSSESSION_TALENT_2",
       "T_POSSESSION_TALENT_3",
@@ -25,14 +31,8 @@
       "T_POSSESSION_TALENT_6",
       "T_POSSESSION_TALENT_7",
       "T_POSSESSION_TALENT_8",
-      "T_REACH",
-      "T_SHATTERING_CHARGE",
-      "T_SILENCE",
-      "T_TELEKINETIC_GRASP",
-      "T_TELEKINETIC_THROW",
-      "T_TF_BOWMAN",
-      "T_TF_DEFENDER",
-      "T_TF_WARRIOR"
+      "T_DESTROY_BODY",
+      "T_ASSUME_FORM"
     ],
     "type": "psionic"
   },
@@ -50,22 +50,72 @@
   "schema": 1,
   "talents": [
     {
-      "description": "<p>Yeti SMASH!</p>",
+      "description": "<p>Sends a telepathic attack, silencing the target for 9 turns.  The chance to silence improves with Mindpower.</p>",
       "effectiveLevel": 5.0,
-      "id": "T_ACHIEVEMENT_MIND_CONTROLLED_YETI",
-      "image": "achievement_mind_controlled_yeti.png",
+      "id": "T_SILENCE",
+      "image": "silence.png",
       "mastery": 1.0,
-      "name": "Mind Controlled Yeti",
+      "name": "Silence",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Encase your body in a sheath of thought-quick forces, allowing you to control your body's movements directly without the inefficiency of dealing with crude mechanisms like nerves and muscles.</p><p>Increases Accuracy by 49 and critical strike chance by 24.5% for 9 turns.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_PERFECT_CONTROL",
+      "image": "perfect_control.png",
+      "mastery": 1.0,
+      "name": "Perfect Control",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You expend massive amounts of energy to launch yourself across 8 squares at incredible speed. All enemies in your path will be knocked flying and dealt between 91 and 137 Physical damage.</p><p>At talent level 5, you can batter through solid walls.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_SHATTERING_CHARGE",
+      "image": "shattering_charge.png",
+      "mastery": 1.0,
+      "name": "Shattering Charge",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Use your telekinetic power to enhance your strength, allowing you to pick up an adjacent enemy and hurl it anywhere within radius 7.</p><p>Upon landing, your target takes 122.0 Physical damage and is stunned for 4 turns.  All other creatures within radius 2 of the landing point take 61.0 Physical damage and are knocked away from you.</p><p>This talent ignores 41% of the knockback resistance of the thrown target, which takes half damage if it resists being thrown.</p><p>The damage improves with your Mindpower and the range increases with both Mindpower and Strength.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_TELEKINETIC_THROW",
+      "image": "telekinetic_throw.png",
+      "mastery": 1.0,
+      "name": "Telekinetic Throw",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p></p>",
+      "effectiveLevel": 5.0,
+      "id": "T_REACH",
+      "image": "reach.png",
+      "mastery": 1.0,
+      "name": "Reach",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Each turn, those caught in your gloom must save against your Mindpower or have an 7.8% chance of becoming dismayed for 3 turns. When dismayed, the first melee attack against the foe will result in a critical hit.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_DISMAY",
+      "image": "dismay.png",
+      "mastery": 1.0,
+      "name": "Dismay",
       "points": 1,
       "rawLevel": 5
     },
     {
-      "description": "<p>You call upon one of your reserve bodies, assuming its form.</p><p>A body used this way may not be healed in any way.</p><p>You can choose to exit the body at any moment by using this talent again, returning it to your reserve as it is.</p><p>When you reach 0 life you are forced out of it and the shock deals 81% of the maximum life of your normal body to you while reducing your movement speed by 50% and your damage by 60% for 6 turns.</p><p>The cooldown only starts when you resume your normal form.</p><p>While in another body all experience you gain still goes to you but will not be applied until you revert back.</p><p>While in another body your currently equiped objects are <span style=\"font-style: italic\"><span class=\"tstr-font-italic\">merged</span></span> in you, you can not take them of or wear new ones.</p><p>Bodies possessed:</p><p>none</p>",
+      "description": "<p>Telekinetically grasp a weapon or gem using mentally-directed forces, holding it aloft and bringing it to bear with the power of your mind alone.</p><p>Note: The normal restrictions on worn equipment do not apply to this item.</p>",
       "effectiveLevel": 5.0,
-      "id": "T_ASSUME_FORM",
-      "image": "assume_form.png",
+      "id": "T_TELEKINETIC_GRASP",
+      "image": "telekinetic_grasp.png",
       "mastery": 1.0,
-      "name": "Assume Form",
+      "name": "Telekinetic Grasp",
       "points": 1,
       "rawLevel": 5
     },
@@ -80,6 +130,36 @@
       "rawLevel": 5
     },
     {
+      "description": "<p>Forge a bowman, clad in leather armor, from your thoughts.  The bowman learns Bow Mastery, Combat Accuracy, Steady Shot, Crippling Shot, and Rapid Shot as it levels up, and has +1 Strength, +3 Dexterity, and +1 Constitution.</p><p>Activating this talent will put all other thought-forms on cooldown.</p><p>The stat bonuses will improve with your Mindpower.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_TF_BOWMAN",
+      "image": "tf_bowman.png",
+      "mastery": 1.0,
+      "name": "Thought-Form: Bowman",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Forge a warrior wielding a battle-axe from your thoughts.  The warrior learns Weapon Mastery, Combat Accuracy, Berserker, Death Dance, and Rush as it levels up, and has +3 Strength, +1 Dexterity, and +1 Constitution.</p><p>Activating this talent will put all other thought-forms on cooldown.</p><p>The stat bonuses will improve with your Mindpower.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_TF_WARRIOR",
+      "image": "tf_warrior.png",
+      "mastery": 1.0,
+      "name": "Thought-Form: Warrior",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Forge a defender wielding a sword and shield from your thoughts.  The solider learns Armor Training, Weapon Mastery, Combat Accuracy, Shield Pummel, and Shield Wall as it levels up, and has +1 Strength, +1 Dexterity, and +3 Constitution.</p><p>Activating this talent will put all other thought-forms on cooldown.</p><p>The stat bonuses will improve with your Mindpower.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_TF_DEFENDER",
+      "image": "tf_defender.png",
+      "mastery": 1.0,
+      "name": "Thought-Form: Defender",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
       "description": "<p>Create a circle of cursed ground (radius 3) for 10 turns. Any foes inside will be cursed, all new negative effects on them will have their duration doubled.</p><p></p>",
       "effectiveLevel": 5.0,
       "id": "T_CURSE_OF_AMAKTHEL",
@@ -90,33 +170,13 @@
       "rawLevel": 5
     },
     {
-      "description": "<p>Discard a body from your psionic reserve.</p><p>Bodies possessed:</p><p>none</p>",
+      "description": "<p>Yeti SMASH!</p>",
       "effectiveLevel": 5.0,
-      "id": "T_DESTROY_BODY",
-      "image": "destroy_body.png",
+      "id": "T_ACHIEVEMENT_MIND_CONTROLLED_YETI",
+      "image": "achievement_mind_controlled_yeti.png",
       "mastery": 1.0,
-      "name": "Destroy Body",
+      "name": "Mind Controlled Yeti",
       "points": 1,
-      "rawLevel": 5
-    },
-    {
-      "description": "<p>Each turn, those caught in your gloom must save against your Mindpower or have an 7.8% chance of becoming dismayed for 3 turns. When dismayed, the first melee attack against the foe will result in a critical hit.</p>",
-      "effectiveLevel": 5.0,
-      "id": "T_DISMAY",
-      "image": "dismay.png",
-      "mastery": 1.0,
-      "name": "Dismay",
-      "points": 1,
-      "rawLevel": 5
-    },
-    {
-      "description": "<p>Encase your body in a sheath of thought-quick forces, allowing you to control your body's movements directly without the inefficiency of dealing with crude mechanisms like nerves and muscles.</p><p>Increases Accuracy by 49 and critical strike chance by 24.5% for 9 turns.</p>",
-      "effectiveLevel": 5.0,
-      "id": "T_PERFECT_CONTROL",
-      "image": "perfect_control.png",
-      "mastery": 1.0,
-      "name": "Perfect Control",
-      "points": 5,
       "rawLevel": 5
     },
     {
@@ -200,83 +260,23 @@
       "rawLevel": 5
     },
     {
-      "description": "<p></p>",
+      "description": "<p>Discard a body from your psionic reserve.</p><p>Bodies possessed:</p><p>none</p>",
       "effectiveLevel": 5.0,
-      "id": "T_REACH",
-      "image": "reach.png",
+      "id": "T_DESTROY_BODY",
+      "image": "destroy_body.png",
       "mastery": 1.0,
-      "name": "Reach",
-      "points": 5,
-      "rawLevel": 5
-    },
-    {
-      "description": "<p>You expend massive amounts of energy to launch yourself across 8 squares at incredible speed. All enemies in your path will be knocked flying and dealt between 91 and 137 Physical damage.</p><p>At talent level 5, you can batter through solid walls.</p>",
-      "effectiveLevel": 5.0,
-      "id": "T_SHATTERING_CHARGE",
-      "image": "shattering_charge.png",
-      "mastery": 1.0,
-      "name": "Shattering Charge",
-      "points": 5,
-      "rawLevel": 5
-    },
-    {
-      "description": "<p>Sends a telepathic attack, silencing the target for 9 turns.  The chance to silence improves with Mindpower.</p>",
-      "effectiveLevel": 5.0,
-      "id": "T_SILENCE",
-      "image": "silence.png",
-      "mastery": 1.0,
-      "name": "Silence",
-      "points": 5,
-      "rawLevel": 5
-    },
-    {
-      "description": "<p>Telekinetically grasp a weapon or gem using mentally-directed forces, holding it aloft and bringing it to bear with the power of your mind alone.</p><p>Note: The normal restrictions on worn equipment do not apply to this item.</p>",
-      "effectiveLevel": 5.0,
-      "id": "T_TELEKINETIC_GRASP",
-      "image": "telekinetic_grasp.png",
-      "mastery": 1.0,
-      "name": "Telekinetic Grasp",
+      "name": "Destroy Body",
       "points": 1,
       "rawLevel": 5
     },
     {
-      "description": "<p>Use your telekinetic power to enhance your strength, allowing you to pick up an adjacent enemy and hurl it anywhere within radius 7.</p><p>Upon landing, your target takes 122.0 Physical damage and is stunned for 4 turns.  All other creatures within radius 2 of the landing point take 61.0 Physical damage and are knocked away from you.</p><p>This talent ignores 41% of the knockback resistance of the thrown target, which takes half damage if it resists being thrown.</p><p>The damage improves with your Mindpower and the range increases with both Mindpower and Strength.</p>",
+      "description": "<p>You call upon one of your reserve bodies, assuming its form.</p><p>A body used this way may not be healed in any way.</p><p>You can choose to exit the body at any moment by using this talent again, returning it to your reserve as it is.</p><p>When you reach 0 life you are forced out of it and the shock deals 81% of the maximum life of your normal body to you while reducing your movement speed by 50% and your damage by 60% for 6 turns.</p><p>The cooldown only starts when you resume your normal form.</p><p>While in another body all experience you gain still goes to you but will not be applied until you revert back.</p><p>While in another body your currently equiped objects are <span style=\"font-style: italic\"><span class=\"tstr-font-italic\">merged</span></span> in you, you can not take them of or wear new ones.</p><p>Bodies possessed:</p><p>none</p>",
       "effectiveLevel": 5.0,
-      "id": "T_TELEKINETIC_THROW",
-      "image": "telekinetic_throw.png",
+      "id": "T_ASSUME_FORM",
+      "image": "assume_form.png",
       "mastery": 1.0,
-      "name": "Telekinetic Throw",
-      "points": 5,
-      "rawLevel": 5
-    },
-    {
-      "description": "<p>Forge a bowman, clad in leather armor, from your thoughts.  The bowman learns Bow Mastery, Combat Accuracy, Steady Shot, Crippling Shot, and Rapid Shot as it levels up, and has +1 Strength, +3 Dexterity, and +1 Constitution.</p><p>Activating this talent will put all other thought-forms on cooldown.</p><p>The stat bonuses will improve with your Mindpower.</p>",
-      "effectiveLevel": 5.0,
-      "id": "T_TF_BOWMAN",
-      "image": "tf_bowman.png",
-      "mastery": 1.0,
-      "name": "Thought-Form: Bowman",
-      "points": 5,
-      "rawLevel": 5
-    },
-    {
-      "description": "<p>Forge a defender wielding a sword and shield from your thoughts.  The solider learns Armor Training, Weapon Mastery, Combat Accuracy, Shield Pummel, and Shield Wall as it levels up, and has +1 Strength, +1 Dexterity, and +3 Constitution.</p><p>Activating this talent will put all other thought-forms on cooldown.</p><p>The stat bonuses will improve with your Mindpower.</p>",
-      "effectiveLevel": 5.0,
-      "id": "T_TF_DEFENDER",
-      "image": "tf_defender.png",
-      "mastery": 1.0,
-      "name": "Thought-Form: Defender",
-      "points": 5,
-      "rawLevel": 5
-    },
-    {
-      "description": "<p>Forge a warrior wielding a battle-axe from your thoughts.  The warrior learns Weapon Mastery, Combat Accuracy, Berserker, Death Dance, and Rush as it levels up, and has +3 Strength, +1 Dexterity, and +1 Constitution.</p><p>Activating this talent will put all other thought-forms on cooldown.</p><p>The stat bonuses will improve with your Mindpower.</p>",
-      "effectiveLevel": 5.0,
-      "id": "T_TF_WARRIOR",
-      "image": "tf_warrior.png",
-      "mastery": 1.0,
-      "name": "Thought-Form: Warrior",
-      "points": 5,
+      "name": "Assume Form",
+      "points": 1,
       "rawLevel": 5
     }
   ]

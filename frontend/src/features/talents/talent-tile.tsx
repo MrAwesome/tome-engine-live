@@ -99,6 +99,7 @@ export function TalentTile({
       data-selected={selected ? "true" : undefined}
       onContextMenu={handleContextMenu}
       onKeyDown={handleTileKeyDown}
+      onMouseEnter={() => onFocusSelect(talent)}
     >
       <button
         type="button"
@@ -178,6 +179,26 @@ export function TalentTile({
   );
 }
 
+/**
+ * Fill the rest of the current row when a talent ends its row. The game's
+ * `TalentTrees` renderer uses the same four-column layout and starts the next
+ * talent in column 1 after `levelup_screen_break_line`.
+ */
+function withRowBreaks(talents: TalentView[]): Array<TalentView | null> {
+  const cells: Array<TalentView | null> = [];
+
+  talents.forEach((talent, index) => {
+    cells.push(talent);
+    if (!talent.breakLine || index === talents.length - 1) return;
+    const column = cells.length % 4;
+    for (let filler = column; filler > 0 && filler < 4; filler += 1) {
+      cells.push(null);
+    }
+  });
+
+  return cells;
+}
+
 export function TalentGrid({
   category,
   talents,
@@ -196,19 +217,27 @@ export function TalentGrid({
       data-testid={`talents-grid-${category.id}`}
       aria-label={`${category.name} talents`}
     >
-      {talents.map((talent) => (
-        <TalentTile
-          key={talent.id}
-          talent={talent}
-          selected={selectedTalentId === talent.id}
-          touch={touch}
-          iconUrl={iconUrl}
-          onAdd={onAdd}
-          onRemove={onRemove}
-          onSelect={onSelect}
-          onFocusSelect={onFocusSelect}
-        />
-      ))}
+      {withRowBreaks(talents).map((talent, index) =>
+        talent ? (
+          <TalentTile
+            key={talent.id}
+            talent={talent}
+            selected={selectedTalentId === talent.id}
+            touch={touch}
+            iconUrl={iconUrl}
+            onAdd={onAdd}
+            onRemove={onRemove}
+            onSelect={onSelect}
+            onFocusSelect={onFocusSelect}
+          />
+        ) : (
+          <li
+            key={`row-break-${index}`}
+            className="talents-grid__spacer"
+            aria-hidden="true"
+          />
+        ),
+      )}
     </ul>
   );
 }

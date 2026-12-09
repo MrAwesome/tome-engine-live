@@ -380,8 +380,8 @@ Desktop groups: stats/pools, class categories, generic/optional categories,
 detail panel.
 
 - Data-driven category sizes.
-- Known categories in descriptor order; unknown/available categories
-  collapsed with a Learn action.
+- Known categories in engine talent-type order (the in-game order); unknown or
+  available categories collapsed with a Learn action.
 - Optional categories shown with source badges.
 - “Hide unknown” toggle; Adventurer defaults to collapsed unknown groups.
 - Left click adds a point, right click removes on desktop; detail panel always
@@ -598,7 +598,7 @@ Carried forward from the design discussion; none block Wave 0.
   exceptions.
 - **Undead/arcane detection**: keep the `p:attr("undead")` /
   `has_arcane_knowledge` rules cited.
-- **Category order**: descriptor order for known class/race categories,
+- **Category order**: engine talent-type order for known class/race categories,
   alphabetical for Browse.
 - **Hidden/debug talents**: identify tutorial-only and non-player-usable
   entries for the “show hidden” option.

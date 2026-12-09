@@ -331,16 +331,12 @@ local function build_categories()
         end
     end
 
+    -- Keep the engine's definition order.  `ActorTalents.talents_types_def`
+    -- is the order the in-game level-up and character sheets show, and each
+    -- category's `talents` array is its talent registration order.
     for _, entry in ipairs(categories) do
-        table.sort(entry.talentIds, function(a, b)
-            local tier_a = a.type and a.type[2] or 0
-            local tier_b = b.type and b.type[2] or 0
-            if tier_a ~= tier_b then return tier_a < tier_b end
-            return a.id < b.id
-        end)
         for index, talent in ipairs(entry.talentIds) do entry.talentIds[index] = talent.id end
     end
-    table.sort(categories, function(a, b) return a.id < b.id end)
     return categories, category_by_id
 end
 
@@ -386,6 +382,11 @@ local function build_talents(category_by_id)
             }
             local image = image_of(t)
             if image then entry.image = image end
+            -- Mirrors the in-game `TalentTrees` 4-column layout: this talent
+            -- ends its row, so the next one starts at column 1.
+            if t.levelup_screen_break_line == true then
+                entry.levelup_screen_break_line = true
+            end
             talents[#talents + 1] = entry
         end
     end
@@ -446,6 +447,9 @@ local function build_prodigies()
                 }
                 local image = image_of(t)
                 if image then entry.image = image end
+                if type(t.is_class_evolution) == 'string' then
+                    entry.classEvolution = t.is_class_evolution
+                end
                 prodigies[#prodigies + 1] = entry
             end
         end

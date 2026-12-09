@@ -409,6 +409,34 @@ export interface SearchAvailability {
   availableCategoryIds: ReadonlySet<string>;
   knownCategoryIds: ReadonlySet<string>;
   knownTalentIds: ReadonlySet<string>;
+  /** Class-evolution prodigies this character's class cannot take. */
+  classLockedTalentIds: ReadonlySet<string>;
+}
+
+/**
+ * Prodigy trees are available to every character. Class evolutions are the
+ * exception: the catalog records the birth descriptor that enables each one,
+ * and every other character may not select it.
+ */
+function collectClassLockedTalents(
+  catalog: Catalog,
+  identity: CharacterDoc["identity"] | null,
+): Set<string> {
+  const locked = new Set<string>();
+  if (!identity) return locked;
+
+  for (const prodigy of catalog.prodigies) {
+    if (!prodigy.classEvolution) continue;
+    if (!eligibilityMatches(identity, prodigy.classEvolution)) {
+      locked.add(prodigy.id);
+    }
+  }
+  return locked;
+}
+
+/** Category ids that hold prodigy talents, for example the `uber/*` trees. */
+function collectProdigyCategoryIds(catalog: Catalog): Set<string> {
+  return new Set(catalog.prodigies.map((prodigy) => prodigy.categoryId));
 }
 
 function findRaceDescriptor(
@@ -594,11 +622,22 @@ export function buildSearchAvailability(
   const mergedCategories = new Map(descriptorDefaults);
   const availableCategoryIds = new Set<string>();
   const knownCategoryIds = new Set<string>();
+  const prodigyCategoryIds = collectProdigyCategoryIds(catalog);
+  const classLockedTalentIds = collectClassLockedTalents(
+    catalog,
+    character?.identity ?? null,
+  );
 
   for (const [id, known] of descriptorDefaults) {
     if (!isSearchCategoryVisible(id, options)) continue;
     availableCategoryIds.add(id);
     if (known) knownCategoryIds.add(id);
+  }
+
+  // Every character can eventually take a normal prodigy, so its tree is
+  // available even though no birth descriptor grants it.
+  for (const id of prodigyCategoryIds) {
+    if (isSearchCategoryVisible(id, options)) availableCategoryIds.add(id);
   }
 
   if (character) {
@@ -675,6 +714,7 @@ export function buildSearchAvailability(
     knownTalentIds: character
       ? collectKnownTalentIds(character)
       : new Set<string>(),
+    classLockedTalentIds,
   };
 }
 
@@ -703,6 +743,7 @@ export function talentMatchesScope(
   if (!isSearchTalentVisible(talent, options)) return false;
   if (availability.scope === "all") return true;
   if (availability.knownTalentIds.has(talent.id)) return true;
+  if (availability.classLockedTalentIds.has(talent.id)) return false;
   if (availability.scope === "known") return false;
   return availability.availableCategoryIds.has(talent.categoryId);
 }

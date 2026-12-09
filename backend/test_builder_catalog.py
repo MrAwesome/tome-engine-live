@@ -130,6 +130,10 @@ class MergeTests(unittest.TestCase):
         self.assertIn("celestial/dark-sun", fallen["grantedCategories"])
         self.assertNotIn("grantedTalents", by_id["T_ADEPT"])
         self.assertNotIn("grantedCategories", by_id["T_ADEPT"])
+        self.assertEqual(by_id["T_HIGH_THAUMATURGIST"]["classEvolution"], "Archmage")
+        self.assertEqual(by_id["T_FALLEN"]["classEvolution"], "Sun Paladin")
+        # Race evolutions are not class-gated.
+        self.assertNotIn("classEvolution", by_id["T_LICH"])
         for prodigy in self.catalog["prodigies"]:
             for talent_id in prodigy.get("grantedTalents", []):
                 self.assertIn(talent_id, self.talent_ids)
@@ -156,7 +160,6 @@ class MergeTests(unittest.TestCase):
             [entry["id"] for entry in self.catalog["campaigns"]], ["Maj'Eyal", "Orcs"]
         )
         for key in (
-            "categories",
             "talents",
             "prodigies",
             "optionalCategories",
@@ -165,6 +168,22 @@ class MergeTests(unittest.TestCase):
         ):
             ids = [entry["id"] for entry in self.catalog[key]]
             self.assertEqual(ids, sorted(ids), key)
+
+        # Categories keep the engine's talent-type load order, which is the
+        # order the in-game level-up and character sheets use.
+        self.assertEqual(
+            [entry["id"] for entry in self.catalog["categories"]][:3],
+            ["base/class", "base/race", "inscriptions/infusions"],
+        )
+        combat = self.category_by_id["technique/combat-training"]
+        self.assertEqual(
+            combat["talentIds"][:3],
+            ["T_THICK_SKIN", "T_ARMOUR_TRAINING", "T_LIGHT_ARMOUR_TRAINING"],
+        )
+        talents = {talent["id"]: talent for talent in self.catalog["talents"]}
+        self.assertTrue(
+            talents["T_LIGHT_ARMOUR_TRAINING"]["levelup_screen_break_line"]
+        )
         for key, child_key in (("races", "subraces"), ("classes", "subclasses")):
             names = [entry["name"] for entry in self.catalog[key]]
             self.assertEqual(names, sorted(names), key)

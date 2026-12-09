@@ -10,7 +10,21 @@
     "name": "object techniques",
     "sourceKinds": [],
     "talentIds": [
+      "T_WARD",
+      "T_SOUL_PURGE",
+      "T_DIG_OBJECT",
+      "T_MENTAL_REFRESH",
+      "T_SHIELDSMAIDEN_AURA",
+      "T_PSIONIC_MAELSTROM",
       "T_ACTIVATE_OBJECT_1",
+      "T_ACTIVATE_OBJECT_2",
+      "T_ACTIVATE_OBJECT_3",
+      "T_ACTIVATE_OBJECT_4",
+      "T_ACTIVATE_OBJECT_5",
+      "T_ACTIVATE_OBJECT_6",
+      "T_ACTIVATE_OBJECT_7",
+      "T_ACTIVATE_OBJECT_8",
+      "T_ACTIVATE_OBJECT_9",
       "T_ACTIVATE_OBJECT_10",
       "T_ACTIVATE_OBJECT_11",
       "T_ACTIVATE_OBJECT_12",
@@ -21,7 +35,6 @@
       "T_ACTIVATE_OBJECT_17",
       "T_ACTIVATE_OBJECT_18",
       "T_ACTIVATE_OBJECT_19",
-      "T_ACTIVATE_OBJECT_2",
       "T_ACTIVATE_OBJECT_20",
       "T_ACTIVATE_OBJECT_21",
       "T_ACTIVATE_OBJECT_22",
@@ -32,7 +45,6 @@
       "T_ACTIVATE_OBJECT_27",
       "T_ACTIVATE_OBJECT_28",
       "T_ACTIVATE_OBJECT_29",
-      "T_ACTIVATE_OBJECT_3",
       "T_ACTIVATE_OBJECT_30",
       "T_ACTIVATE_OBJECT_31",
       "T_ACTIVATE_OBJECT_32",
@@ -43,7 +55,6 @@
       "T_ACTIVATE_OBJECT_37",
       "T_ACTIVATE_OBJECT_38",
       "T_ACTIVATE_OBJECT_39",
-      "T_ACTIVATE_OBJECT_4",
       "T_ACTIVATE_OBJECT_40",
       "T_ACTIVATE_OBJECT_41",
       "T_ACTIVATE_OBJECT_42",
@@ -54,19 +65,8 @@
       "T_ACTIVATE_OBJECT_47",
       "T_ACTIVATE_OBJECT_48",
       "T_ACTIVATE_OBJECT_49",
-      "T_ACTIVATE_OBJECT_5",
       "T_ACTIVATE_OBJECT_50",
-      "T_ACTIVATE_OBJECT_6",
-      "T_ACTIVATE_OBJECT_7",
-      "T_ACTIVATE_OBJECT_8",
-      "T_ACTIVATE_OBJECT_9",
-      "T_DIG_OBJECT",
-      "T_MELEE_RETALIATION",
-      "T_MENTAL_REFRESH",
-      "T_PSIONIC_MAELSTROM",
-      "T_SHIELDSMAIDEN_AURA",
-      "T_SOUL_PURGE",
-      "T_WARD"
+      "T_MELEE_RETALIATION"
     ],
     "type": "misc"
   },
@@ -84,6 +84,66 @@
   "schema": 1,
   "talents": [
     {
+      "description": "<p>Bring a damage-type-specific ward into being. The ward will fully negate as many attacks of its element as it has charges.</p><p>You can activate the following wards: None</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_WARD",
+      "image": "ward.png",
+      "mastery": 1.0,
+      "name": "Ward",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Remove any talent Morrigor has absorbed.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_SOUL_PURGE",
+      "image": "stoic.png",
+      "mastery": 1.0,
+      "name": "Soul Purge",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Dig/cut a tree/&hellip;</p><p>Digging takes 100 turns (based on your currently best digger available).</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_DIG_OBJECT",
+      "image": "dig_object.png",
+      "mastery": 1.0,
+      "name": "Dig",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Reset up to 3 wild gift, psionic or cursed talents.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_MENTAL_REFRESH",
+      "image": "mental_refresh.png",
+      "mastery": 1.0,
+      "name": "Mental Refresh",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Can block up to 1 hit per 10 turns.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_SHIELDSMAIDEN_AURA",
+      "image": "shieldsmaiden_aura.png",
+      "mastery": 1.0,
+      "name": "Shieldsmaiden Aura",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>For the next 8 turns, powerful blasts of psionic energies will erupt from you, doing 245 damage.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_PSIONIC_MAELSTROM",
+      "image": "psionic_maelstrom.png",
+      "mastery": 1.0,
+      "name": "Psionic Maelstrom",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
       "description": "",
       "effectiveLevel": 5.0,
       "id": "T_ACTIVATE_OBJECT_1",
@@ -93,6 +153,102 @@
       "rawLevel": 5,
       "warnings": [
         "unknown talent: T_ACTIVATE_OBJECT_1"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_ACTIVATE_OBJECT_2",
+      "mastery": 1.0,
+      "name": "T_ACTIVATE_OBJECT_2",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_ACTIVATE_OBJECT_2"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_ACTIVATE_OBJECT_3",
+      "mastery": 1.0,
+      "name": "T_ACTIVATE_OBJECT_3",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_ACTIVATE_OBJECT_3"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_ACTIVATE_OBJECT_4",
+      "mastery": 1.0,
+      "name": "T_ACTIVATE_OBJECT_4",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_ACTIVATE_OBJECT_4"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_ACTIVATE_OBJECT_5",
+      "mastery": 1.0,
+      "name": "T_ACTIVATE_OBJECT_5",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_ACTIVATE_OBJECT_5"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_ACTIVATE_OBJECT_6",
+      "mastery": 1.0,
+      "name": "T_ACTIVATE_OBJECT_6",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_ACTIVATE_OBJECT_6"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_ACTIVATE_OBJECT_7",
+      "mastery": 1.0,
+      "name": "T_ACTIVATE_OBJECT_7",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_ACTIVATE_OBJECT_7"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_ACTIVATE_OBJECT_8",
+      "mastery": 1.0,
+      "name": "T_ACTIVATE_OBJECT_8",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_ACTIVATE_OBJECT_8"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
+      "id": "T_ACTIVATE_OBJECT_9",
+      "mastery": 1.0,
+      "name": "T_ACTIVATE_OBJECT_9",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_ACTIVATE_OBJECT_9"
       ]
     },
     {
@@ -218,18 +374,6 @@
     {
       "description": "",
       "effectiveLevel": 5.0,
-      "id": "T_ACTIVATE_OBJECT_2",
-      "mastery": 1.0,
-      "name": "T_ACTIVATE_OBJECT_2",
-      "points": 5,
-      "rawLevel": 5,
-      "warnings": [
-        "unknown talent: T_ACTIVATE_OBJECT_2"
-      ]
-    },
-    {
-      "description": "",
-      "effectiveLevel": 5.0,
       "id": "T_ACTIVATE_OBJECT_20",
       "mastery": 1.0,
       "name": "T_ACTIVATE_OBJECT_20",
@@ -345,18 +489,6 @@
       "rawLevel": 5,
       "warnings": [
         "unknown talent: T_ACTIVATE_OBJECT_29"
-      ]
-    },
-    {
-      "description": "",
-      "effectiveLevel": 5.0,
-      "id": "T_ACTIVATE_OBJECT_3",
-      "mastery": 1.0,
-      "name": "T_ACTIVATE_OBJECT_3",
-      "points": 5,
-      "rawLevel": 5,
-      "warnings": [
-        "unknown talent: T_ACTIVATE_OBJECT_3"
       ]
     },
     {
@@ -482,18 +614,6 @@
     {
       "description": "",
       "effectiveLevel": 5.0,
-      "id": "T_ACTIVATE_OBJECT_4",
-      "mastery": 1.0,
-      "name": "T_ACTIVATE_OBJECT_4",
-      "points": 5,
-      "rawLevel": 5,
-      "warnings": [
-        "unknown talent: T_ACTIVATE_OBJECT_4"
-      ]
-    },
-    {
-      "description": "",
-      "effectiveLevel": 5.0,
       "id": "T_ACTIVATE_OBJECT_40",
       "mastery": 1.0,
       "name": "T_ACTIVATE_OBJECT_40",
@@ -614,18 +734,6 @@
     {
       "description": "",
       "effectiveLevel": 5.0,
-      "id": "T_ACTIVATE_OBJECT_5",
-      "mastery": 1.0,
-      "name": "T_ACTIVATE_OBJECT_5",
-      "points": 5,
-      "rawLevel": 5,
-      "warnings": [
-        "unknown talent: T_ACTIVATE_OBJECT_5"
-      ]
-    },
-    {
-      "description": "",
-      "effectiveLevel": 5.0,
       "id": "T_ACTIVATE_OBJECT_50",
       "mastery": 1.0,
       "name": "T_ACTIVATE_OBJECT_50",
@@ -636,64 +744,6 @@
       ]
     },
     {
-      "description": "",
-      "effectiveLevel": 5.0,
-      "id": "T_ACTIVATE_OBJECT_6",
-      "mastery": 1.0,
-      "name": "T_ACTIVATE_OBJECT_6",
-      "points": 5,
-      "rawLevel": 5,
-      "warnings": [
-        "unknown talent: T_ACTIVATE_OBJECT_6"
-      ]
-    },
-    {
-      "description": "",
-      "effectiveLevel": 5.0,
-      "id": "T_ACTIVATE_OBJECT_7",
-      "mastery": 1.0,
-      "name": "T_ACTIVATE_OBJECT_7",
-      "points": 5,
-      "rawLevel": 5,
-      "warnings": [
-        "unknown talent: T_ACTIVATE_OBJECT_7"
-      ]
-    },
-    {
-      "description": "",
-      "effectiveLevel": 5.0,
-      "id": "T_ACTIVATE_OBJECT_8",
-      "mastery": 1.0,
-      "name": "T_ACTIVATE_OBJECT_8",
-      "points": 5,
-      "rawLevel": 5,
-      "warnings": [
-        "unknown talent: T_ACTIVATE_OBJECT_8"
-      ]
-    },
-    {
-      "description": "",
-      "effectiveLevel": 5.0,
-      "id": "T_ACTIVATE_OBJECT_9",
-      "mastery": 1.0,
-      "name": "T_ACTIVATE_OBJECT_9",
-      "points": 5,
-      "rawLevel": 5,
-      "warnings": [
-        "unknown talent: T_ACTIVATE_OBJECT_9"
-      ]
-    },
-    {
-      "description": "<p>Dig/cut a tree/&hellip;</p><p>Digging takes 100 turns (based on your currently best digger available).</p>",
-      "effectiveLevel": 5.0,
-      "id": "T_DIG_OBJECT",
-      "image": "dig_object.png",
-      "mastery": 1.0,
-      "name": "Dig",
-      "points": 1,
-      "rawLevel": 5
-    },
-    {
       "description": "<p>Intermediary for melee retaliation.</p>",
       "effectiveLevel": 5.0,
       "id": "T_MELEE_RETALIATION",
@@ -701,56 +751,6 @@
       "mastery": 1.0,
       "name": "Melee retaliation",
       "points": 1,
-      "rawLevel": 5
-    },
-    {
-      "description": "<p>Reset up to 3 wild gift, psionic or cursed talents.</p>",
-      "effectiveLevel": 5.0,
-      "id": "T_MENTAL_REFRESH",
-      "image": "mental_refresh.png",
-      "mastery": 1.0,
-      "name": "Mental Refresh",
-      "points": 5,
-      "rawLevel": 5
-    },
-    {
-      "description": "<p>For the next 8 turns, powerful blasts of psionic energies will erupt from you, doing 245 damage.</p>",
-      "effectiveLevel": 5.0,
-      "id": "T_PSIONIC_MAELSTROM",
-      "image": "psionic_maelstrom.png",
-      "mastery": 1.0,
-      "name": "Psionic Maelstrom",
-      "points": 5,
-      "rawLevel": 5
-    },
-    {
-      "description": "<p>Can block up to 1 hit per 10 turns.</p>",
-      "effectiveLevel": 5.0,
-      "id": "T_SHIELDSMAIDEN_AURA",
-      "image": "shieldsmaiden_aura.png",
-      "mastery": 1.0,
-      "name": "Shieldsmaiden Aura",
-      "points": 1,
-      "rawLevel": 5
-    },
-    {
-      "description": "<p>Remove any talent Morrigor has absorbed.</p>",
-      "effectiveLevel": 5.0,
-      "id": "T_SOUL_PURGE",
-      "image": "stoic.png",
-      "mastery": 1.0,
-      "name": "Soul Purge",
-      "points": 1,
-      "rawLevel": 5
-    },
-    {
-      "description": "<p>Bring a damage-type-specific ward into being. The ward will fully negate as many attacks of its element as it has charges.</p><p>You can activate the following wards: None</p>",
-      "effectiveLevel": 5.0,
-      "id": "T_WARD",
-      "image": "ward.png",
-      "mastery": 1.0,
-      "name": "Ward",
-      "points": 5,
       "rawLevel": 5
     }
   ]

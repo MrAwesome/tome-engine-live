@@ -10,9 +10,9 @@
     "name": "turrets",
     "sourceKinds": [],
     "talentIds": [
+      "T_STEAMGUN_TURRET",
       "T_FLAME_TURRET",
-      "T_MEDIC_TURRET",
-      "T_STEAMGUN_TURRET"
+      "T_MEDIC_TURRET"
     ],
     "type": "steamtech"
   },
@@ -30,6 +30,16 @@
   "schema": 1,
   "talents": [
     {
+      "description": "<p>Deploy a turret mounted with a steamgun that fires at foes within range for 100% steamgun damage. The turret gains +2 Dexterity, Constitution and Cunning and 0.00 Steamgun Mastery.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_STEAMGUN_TURRET",
+      "image": "steamgun_turret.png",
+      "mastery": 1.0,
+      "name": "Steamgun Turret",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
       "description": "<p>Deploy a turret mounted with a flamethrower, scorching nearby targets. The turret gains +2 Dexterity, Constitution and Cunning.</p>",
       "effectiveLevel": 5.0,
       "id": "T_FLAME_TURRET",
@@ -46,16 +56,6 @@
       "image": "medic_turret.png",
       "mastery": 1.0,
       "name": "Medic Turret",
-      "points": 1,
-      "rawLevel": 5
-    },
-    {
-      "description": "<p>Deploy a turret mounted with a steamgun that fires at foes within range for 100% steamgun damage. The turret gains +2 Dexterity, Constitution and Cunning and 0.00 Steamgun Mastery.</p>",
-      "effectiveLevel": 5.0,
-      "id": "T_STEAMGUN_TURRET",
-      "image": "steamgun_turret.png",
-      "mastery": 1.0,
-      "name": "Steamgun Turret",
       "points": 1,
       "rawLevel": 5
     }

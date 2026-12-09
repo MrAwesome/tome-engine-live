@@ -10,9 +10,9 @@
     "name": "other",
     "sourceKinds": [],
     "talentIds": [
+      "T_WTW_DESTRUCT",
       "T_BLIGHTLASH",
-      "T_NETHERFORCE",
-      "T_WTW_DESTRUCT"
+      "T_NETHERFORCE"
     ],
     "type": "demented"
   },
@@ -30,6 +30,16 @@
   "schema": 1,
   "talents": [
     {
+      "description": "<p>Self destruct in a glorious explosion of gore dealing 550.00 blight damage to all enemies in 4 radius.  Your summoner must be dead to use this talent.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_WTW_DESTRUCT",
+      "image": "golem_destruct.png",
+      "mastery": 1.0,
+      "name": "Self-destruction",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
       "description": "<p>Lash an enemy within range 10 with your tentacle, dealing 214% blight damage.</p>",
       "effectiveLevel": 6.5,
       "id": "T_BLIGHTLASH",
@@ -46,16 +56,6 @@
       "image": "netherforce.png",
       "mastery": 1.0,
       "name": "Netherforce",
-      "points": 1,
-      "rawLevel": 5
-    },
-    {
-      "description": "<p>Self destruct in a glorious explosion of gore dealing 550.00 blight damage to all enemies in 4 radius.  Your summoner must be dead to use this talent.</p>",
-      "effectiveLevel": 6.5,
-      "id": "T_WTW_DESTRUCT",
-      "image": "golem_destruct.png",
-      "mastery": 1.0,
-      "name": "Self-destruction",
       "points": 1,
       "rawLevel": 5
     }

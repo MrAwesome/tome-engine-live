@@ -12,14 +12,14 @@
       "optional-prodigy"
     ],
     "talentIds": [
-      "T_ARMOUR_OF_SHADOWS",
-      "T_BLOODSPRING",
-      "T_CORRUPTED_SHELL",
       "T_DRACONIC_BODY",
+      "T_BLOODSPRING",
       "T_ETERNAL_GUARD",
-      "T_FUNGAL_BLOOD",
       "T_NEVER_STOP_RUNNING",
+      "T_ARMOUR_OF_SHADOWS",
       "T_SPINE_OF_THE_WORLD",
+      "T_FUNGAL_BLOOD",
+      "T_CORRUPTED_SHELL",
       "T_SUBCUTANEOUS_METALLISATION"
     ],
     "type": "uber"
@@ -38,12 +38,12 @@
   "schema": 1,
   "talents": [
     {
-      "description": "<p>You know how to protect yourself with the deepest shadows. As long as you stand on an unlit tile you gain 50 armour, 50% armour hardiness, and 20% evasion.</p><p>Any time you deal darkness damage, you will unlight both the target tile and yours.</p><p>Passively increases your stealth rating by 30.</p><p>The armor bonus scales with your Constitution.</p>",
+      "description": "<p>Your body hardens and recovers quickly. When pushed below 30% life, you instantly restore 40% of your total life.</p>",
       "effectiveLevel": 5.0,
-      "id": "T_ARMOUR_OF_SHADOWS",
-      "image": "armour_of_shadows.png",
+      "id": "T_DRACONIC_BODY",
+      "image": "draconic_body.png",
       "mastery": 1.0,
-      "name": "Armour of Shadows",
+      "name": "Draconic Body",
       "points": 1,
       "rawLevel": 5
     },
@@ -58,42 +58,12 @@
       "rawLevel": 5
     },
     {
-      "description": "<p>Thanks to your newfound knowledge of corruption, you've learned some tricks for toughening your body&hellip; but only if you are healthy enough to withstand the strain from the changes.</p><p>Improves your life by 500, your defense by 33, your armour by 28, your armour hardiness by 20% and your saves by 33 as your natural toughness and reflexes are pushed beyond their normal limits.</p><p>Your saves armour and defense will improve with your Constitution.</p>",
-      "effectiveLevel": 5.0,
-      "id": "T_CORRUPTED_SHELL",
-      "image": "corrupted_shell.png",
-      "mastery": 1.0,
-      "name": "Corrupted Shell",
-      "points": 1,
-      "rawLevel": 5
-    },
-    {
-      "description": "<p>Your body hardens and recovers quickly. When pushed below 30% life, you instantly restore 40% of your total life.</p>",
-      "effectiveLevel": 5.0,
-      "id": "T_DRACONIC_BODY",
-      "image": "draconic_body.png",
-      "mastery": 1.0,
-      "name": "Draconic Body",
-      "points": 1,
-      "rawLevel": 5
-    },
-    {
       "description": "<p>Your Block talent now lasts for 2 game turns and you can apply Counterstrike to any number of enemies.</p>",
       "effectiveLevel": 5.0,
       "id": "T_ETERNAL_GUARD",
       "image": "eternal_guard.png",
       "mastery": 1.0,
       "name": "Eternal Guard",
-      "points": 1,
-      "rawLevel": 5
-    },
-    {
-      "description": "<p>Fungal spores have colonized your blood, so that each time you use an infusion you store 210 fungal power.</p><p>You may use this prodigy to release the power as a heal (never more than 274 life) and remove up to 10 detrimental magical effects.</p><p>Fungal power lasts for up to 6 turns, losing the greater of 10 potency or 10% of its power each turn.</p><p>The amount of fungal power produced and the maximum heal possible increase with your Constitution and maximum life.</p>",
-      "effectiveLevel": 5.0,
-      "id": "T_FUNGAL_BLOOD",
-      "image": "fungal_blood.png",
-      "mastery": 1.0,
-      "name": "Fungal Blood",
       "points": 1,
       "rawLevel": 5
     },
@@ -108,12 +78,42 @@
       "rawLevel": 5
     },
     {
+      "description": "<p>You know how to protect yourself with the deepest shadows. As long as you stand on an unlit tile you gain 50 armour, 50% armour hardiness, and 20% evasion.</p><p>Any time you deal darkness damage, you will unlight both the target tile and yours.</p><p>Passively increases your stealth rating by 30.</p><p>The armor bonus scales with your Constitution.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_ARMOUR_OF_SHADOWS",
+      "image": "armour_of_shadows.png",
+      "mastery": 1.0,
+      "name": "Armour of Shadows",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
       "description": "<p>Your back is as hard as stone. Each time that you are affected by a physical effect, your body hardens, making you immune to all other physical effects for 5 turns.</p>",
       "effectiveLevel": 5.0,
       "id": "T_SPINE_OF_THE_WORLD",
       "image": "spine_of_the_world.png",
       "mastery": 1.0,
       "name": "Spine of the World",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Fungal spores have colonized your blood, so that each time you use an infusion you store 210 fungal power.</p><p>You may use this prodigy to release the power as a heal (never more than 274 life) and remove up to 10 detrimental magical effects.</p><p>Fungal power lasts for up to 6 turns, losing the greater of 10 potency or 10% of its power each turn.</p><p>The amount of fungal power produced and the maximum heal possible increase with your Constitution and maximum life.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_FUNGAL_BLOOD",
+      "image": "fungal_blood.png",
+      "mastery": 1.0,
+      "name": "Fungal Blood",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Thanks to your newfound knowledge of corruption, you've learned some tricks for toughening your body&hellip; but only if you are healthy enough to withstand the strain from the changes.</p><p>Improves your life by 500, your defense by 33, your armour by 28, your armour hardiness by 20% and your saves by 33 as your natural toughness and reflexes are pushed beyond their normal limits.</p><p>Your saves armour and defense will improve with your Constitution.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_CORRUPTED_SHELL",
+      "image": "corrupted_shell.png",
+      "mastery": 1.0,
+      "name": "Corrupted Shell",
       "points": 1,
       "rawLevel": 5
     },

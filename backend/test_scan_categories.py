@@ -350,6 +350,8 @@ class CheckedInDataTests(unittest.TestCase):
             "steamtech/chemistry": "Archmage",
             "steamtech/physics": "Archmage",
             "undead/lich": "Lich",
+            "golem/drolem": "Alchemist",
+            "golem/glass": "Alchemist",
         }
         for category, descriptor in expected.items():
             self.assertEqual(by_id[category]["eligibility"], descriptor, category)

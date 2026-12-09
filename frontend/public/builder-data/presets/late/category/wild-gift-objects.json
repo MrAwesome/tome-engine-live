@@ -11,9 +11,9 @@
     "sourceKinds": [],
     "talentIds": [
       "T_ATTUNE_MINDSTAR",
-      "T_BATTLE_TRANCE",
       "T_BLOOM_HEAL",
       "T_DESTROY_MAGIC",
+      "T_BATTLE_TRANCE",
       "T_OVERGROWTH"
     ],
     "type": "wild-gift"
@@ -42,16 +42,6 @@
       "rawLevel": 5
     },
     {
-      "description": "<p>You enter into a fighting trance, gaining 15% resist all, losing 15 mindpower, but gaining 20 mental save. However, each turn after the fifth that this talent is active, there is a chance that you will be overcome and become confused.</p><p>This does not take a turn to use.</p>",
-      "effectiveLevel": 5.0,
-      "id": "T_BATTLE_TRANCE",
-      "image": "clarity.png",
-      "mastery": 1.0,
-      "name": "Battle Trance",
-      "points": 1,
-      "rawLevel": 5
-    },
-    {
       "description": "<p>Call upon the power of nature to regenerate your body for 57 life every turn for 6 turns.</p><p>The life healed will increase with the Willpower stat.</p>",
       "effectiveLevel": 5.0,
       "id": "T_BLOOM_HEAL",
@@ -69,6 +59,16 @@
       "mastery": 1.0,
       "name": "Destroy Magic",
       "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You enter into a fighting trance, gaining 15% resist all, losing 15 mindpower, but gaining 20 mental save. However, each turn after the fifth that this talent is active, there is a chance that you will be overcome and become confused.</p><p>This does not take a turn to use.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_BATTLE_TRANCE",
+      "image": "clarity.png",
+      "mastery": 1.0,
+      "name": "Battle Trance",
+      "points": 1,
       "rawLevel": 5
     },
     {

@@ -166,6 +166,7 @@
         "Maj'Eyal"
       ],
       "description": "Drolem basic capacity.",
+      "eligibility": "Alchemist",
       "id": "golem/drolem",
       "name": "drolem",
       "source": "optional-campaign"
@@ -175,6 +176,7 @@
         "Maj'Eyal"
       ],
       "description": "Glass Golem basic capacity.",
+      "eligibility": "Alchemist",
       "id": "golem/glass",
       "name": "glass",
       "source": "optional-campaign"

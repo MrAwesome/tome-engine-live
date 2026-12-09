@@ -10,11 +10,11 @@
     "name": "horror techniques",
     "sourceKinds": [],
     "talentIds": [
-      "T_DRENCH",
-      "T_OOZE_ROOTS",
-      "T_OOZE_SPIT",
       "T_SLIME_WAVE",
-      "T_TENTACLE_GRAB"
+      "T_TENTACLE_GRAB",
+      "T_OOZE_SPIT",
+      "T_OOZE_ROOTS",
+      "T_DRENCH"
     ],
     "type": "wild-gift"
   },
@@ -32,36 +32,6 @@
   "schema": 1,
   "talents": [
     {
-      "description": "<p>Blast a wave of water all around you with a radius of 6, making all creatures Wet for 10 turns.</p><p>The damage will increase with your Spellpower.</p>",
-      "effectiveLevel": 5.0,
-      "id": "T_DRENCH",
-      "image": "drench.png",
-      "mastery": 1.0,
-      "name": "Drench",
-      "points": 5,
-      "rawLevel": 5
-    },
-    {
-      "description": "<p>You extend slimy roots into the ground, follow them, and re-appear somewhere else in a range of 10 with error margin of 1.</p>",
-      "effectiveLevel": 5.0,
-      "id": "T_OOZE_ROOTS",
-      "image": "ooze_roots.png",
-      "mastery": 1.0,
-      "name": "Slime Roots",
-      "points": 5,
-      "rawLevel": 5
-    },
-    {
-      "description": "<p>Spit slime at your target doing 175.52 nature damage and slowing it down by 30% for 3 turns.</p><p>The damage will increase with the Dexterity stat</p>",
-      "effectiveLevel": 5.0,
-      "id": "T_OOZE_SPIT",
-      "image": "slime_spit.png",
-      "mastery": 1.0,
-      "name": "Ooze Spit",
-      "points": 5,
-      "rawLevel": 5
-    },
-    {
       "description": "<p>A wall of slime oozes out from the caster with radius 1, increasing once every two turns to a maximum eventual radius of 7, doing 61.25 slime damage for 13 turns.</p><p>The damage and duration will increase with your Mindpower.</p>",
       "effectiveLevel": 5.0,
       "id": "T_SLIME_WAVE",
@@ -78,6 +48,36 @@
       "image": "tentacle_grab.png",
       "mastery": 1.0,
       "name": "Tentacle Grab",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Spit slime at your target doing 175.52 nature damage and slowing it down by 30% for 3 turns.</p><p>The damage will increase with the Dexterity stat</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_OOZE_SPIT",
+      "image": "slime_spit.png",
+      "mastery": 1.0,
+      "name": "Ooze Spit",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You extend slimy roots into the ground, follow them, and re-appear somewhere else in a range of 10 with error margin of 1.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_OOZE_ROOTS",
+      "image": "ooze_roots.png",
+      "mastery": 1.0,
+      "name": "Slime Roots",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Blast a wave of water all around you with a radius of 6, making all creatures Wet for 10 turns.</p><p>The damage will increase with your Spellpower.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_DRENCH",
+      "image": "drench.png",
+      "mastery": 1.0,
+      "name": "Drench",
       "points": 5,
       "rawLevel": 5
     }

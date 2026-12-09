@@ -542,6 +542,7 @@ def check_catalog(check: Checker, value, path: str = "$") -> None:
             check.string(item, "image", item_path, optional=True)
             check.boolean(item, "generic", item_path)
             check.boolean(item, "hidden", item_path)
+            check.boolean(item, "levelup_screen_break_line", item_path, optional=True)
             check.string_array(item, "sourceKinds", item_path)
 
     prodigies = check.arr(doc.get("prodigies"), f"{path}.prodigies")
@@ -558,6 +559,7 @@ def check_catalog(check: Checker, value, path: str = "$") -> None:
             check.string(item, "image", item_path, optional=True)
             check.string_array(item, "grantedTalents", item_path, optional=True)
             check.string_array(item, "grantedCategories", item_path, optional=True)
+            check.string(item, "classEvolution", item_path, optional=True)
 
     optional = check.arr(doc.get("optionalCategories"), f"{path}.optionalCategories")
     if optional is not None:

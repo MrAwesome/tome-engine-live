@@ -356,7 +356,7 @@ interface Catalog {
     generic: boolean;
     min_lev?: number;
     description: string;
-    talentIds: string[];          // tier order
+    talentIds: string[];          // engine load order (in-game display order)
     commonMasteries: number[];    // e.g. [1.0, 1.3]
     sourceKinds: SourceKind[];    // class/race/optional-...
   }>;
@@ -369,6 +369,7 @@ interface Catalog {
     image?: string;
     generic: boolean;
     hidden: boolean;
+    levelup_screen_break_line?: boolean; // ends its four-column row
     sourceKinds: SourceKind[];
   }>;
   prodigies: Array<{
@@ -379,6 +380,7 @@ interface Catalog {
     image?: string;
     grantedTalents?: string[];
     grantedCategories?: string[];
+    classEvolution?: string;      // required birth descriptor, e.g. "Archmage"
   }>;
   optionalCategories: Array<{
     id: string;
@@ -412,14 +414,20 @@ interface Catalog {
 ```
 
 `commonMasteries` always contains `1.0`. `sourceKinds` may be empty for
-hidden/debug content.
+hidden/debug content. A talent with `levelup_screen_break_line` ends its row in
+the game's four-column talent grid; the next talent starts in column 1.
 
 `optionalCategories[].eligibility`, when present, is the display name of the
 birth descriptor that enables the category (for example `"Sun Paladin"`). It is
 set for class-evolution categories from engine `is_class_evolution`/quest guards
-and a curated allowlist; entries without it stay ungated. Frontends must hide a
-gated entry when the character's subclass or subrace does not match the named
-descriptor.
+and a curated allowlist (including the Alchemist golem variants); entries
+without it stay ungated. Frontends must hide a gated entry when the character's
+subclass or subrace does not match the named descriptor.
+
+Prodigy trees are available to every character. A prodigy with
+`classEvolution` is the exception: it is available only when the character's
+subclass or subrace matches that descriptor. Known talents stay visible even
+when their class gate no longer matches.
 
 `backend/data/internal_talents.json` lists the catalog talent ids whose display
 names do not resolve. Frontends use it to filter those ids from search and

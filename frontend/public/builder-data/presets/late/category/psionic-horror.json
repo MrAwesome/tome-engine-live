@@ -13,8 +13,8 @@
       "T_KNIFE_STORM",
       "T_PSIONIC_PULL",
       "T_RAZOR_KNIFE",
-      "T_RAZOR_SAW",
-      "T_SAW_STORM"
+      "T_SAW_STORM",
+      "T_RAZOR_SAW"
     ],
     "type": "psionic"
   },
@@ -62,22 +62,22 @@
       "rawLevel": 5
     },
     {
-      "description": "<p>Launches a sawblade with intense power doing 269.75 physical damage to all targets in line.</p><p>The damage will increase with Mindpower</p>",
-      "effectiveLevel": 5.0,
-      "id": "T_RAZOR_SAW",
-      "image": "to_the_arms.png",
-      "mastery": 1.0,
-      "name": "Razor Saw",
-      "points": 5,
-      "rawLevel": 5
-    },
-    {
       "description": "<p>Summon a storm of swirling sawblades to slice your foes, inflicting 92 physical damage and bleeding to anyone who approaches for 8 turns.</p><p>The damage and duration will increase with your Mindpower.</p>",
       "effectiveLevel": 5.0,
       "id": "T_SAW_STORM",
       "image": "sawfield.png",
       "mastery": 1.0,
       "name": "Saw Storm",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Launches a sawblade with intense power doing 269.75 physical damage to all targets in line.</p><p>The damage will increase with Mindpower</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_RAZOR_SAW",
+      "image": "to_the_arms.png",
+      "mastery": 1.0,
+      "name": "Razor Saw",
       "points": 5,
       "rawLevel": 5
     }

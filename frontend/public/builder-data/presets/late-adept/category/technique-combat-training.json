@@ -14,13 +14,13 @@
       "optional-trainer"
     ],
     "talentIds": [
-      "T_ARMOUR_TRAINING",
-      "T_EXOTIC_WEAPONS_MASTERY",
-      "T_KNIFE_MASTERY",
-      "T_LIGHT_ARMOUR_TRAINING",
       "T_THICK_SKIN",
+      "T_ARMOUR_TRAINING",
+      "T_LIGHT_ARMOUR_TRAINING",
+      "T_WEAPON_COMBAT",
       "T_WEAPONS_MASTERY",
-      "T_WEAPON_COMBAT"
+      "T_KNIFE_MASTERY",
+      "T_EXOTIC_WEAPONS_MASTERY"
     ],
     "type": "technique"
   },
@@ -37,6 +37,28 @@
   "preset": "late",
   "schema": 1,
   "talents": [
+    {
+      "description": "<p>Your skin becomes more resilient to damage. Increases resistance to all damage by 18.4%.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_THICK_SKIN",
+      "image": "thick_skin.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Your skin becomes more resilient to damage. Increases resistance to all damage by 15.0%.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Your skin becomes more resilient to damage. Increases resistance to all damage by 18.4%.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Thick Skin",
+      "points": 5,
+      "rawLevel": 5
+    },
     {
       "description": "<p>You become better at using your armour to deflect blows and protect your vital areas. Increases Armour value by 16, Armour hardiness by 65%, and reduces the chance melee or ranged attacks critically hit you by 20%, assuming heavy mail armour.</p><p>(This talent only provides bonuses for heavy mail or massive plate armour.)</p><p>At level 1, it allows you to wear heavy mail armour, gauntlets, helms, and heavy boots.</p><p>At level 2, it allows you to wear shields.</p><p>At level 3, it allows you to wear massive plate armour.</p><p></p>",
       "effectiveLevel": 8.45,
@@ -56,50 +78,6 @@
         }
       ],
       "name": "Heavy Armour Training",
-      "points": 5,
-      "rawLevel": 5
-    },
-    {
-      "description": "<p>Increases weapon damage by 86% and physical power by 30 when using exotic weapons.</p>",
-      "effectiveLevel": 8.45,
-      "id": "T_EXOTIC_WEAPONS_MASTERY",
-      "image": "exotic_weapons_mastery.png",
-      "mastery": 1.3,
-      "masteryVariants": [
-        {
-          "description": "<p>Increases weapon damage by 76% and physical power by 30 when using exotic weapons.</p>",
-          "effectiveLevel": 6.5,
-          "mastery": 1.0
-        },
-        {
-          "description": "<p>Increases weapon damage by 86% and physical power by 30 when using exotic weapons.</p>",
-          "effectiveLevel": 8.45,
-          "mastery": 1.3
-        }
-      ],
-      "name": "Exotic Weapons Mastery",
-      "points": 5,
-      "rawLevel": 5
-    },
-    {
-      "description": "<p>Increases weapon damage by 86% and physical power by 30 when using daggers.</p>",
-      "effectiveLevel": 8.45,
-      "id": "T_KNIFE_MASTERY",
-      "image": "knife_mastery.png",
-      "mastery": 1.3,
-      "masteryVariants": [
-        {
-          "description": "<p>Increases weapon damage by 76% and physical power by 30 when using daggers.</p>",
-          "effectiveLevel": 6.5,
-          "mastery": 1.0
-        },
-        {
-          "description": "<p>Increases weapon damage by 86% and physical power by 30 when using daggers.</p>",
-          "effectiveLevel": 8.45,
-          "mastery": 1.3
-        }
-      ],
-      "name": "Dagger Mastery",
       "points": 5,
       "rawLevel": 5
     },
@@ -126,24 +104,24 @@
       "rawLevel": 5
     },
     {
-      "description": "<p>Your skin becomes more resilient to damage. Increases resistance to all damage by 18.4%.</p>",
+      "description": "<p>Increases the accuracy of unarmed, melee and ranged weapons by 77.</p>",
       "effectiveLevel": 8.45,
-      "id": "T_THICK_SKIN",
-      "image": "thick_skin.png",
+      "id": "T_WEAPON_COMBAT",
+      "image": "weapon_combat.png",
       "mastery": 1.3,
       "masteryVariants": [
         {
-          "description": "<p>Your skin becomes more resilient to damage. Increases resistance to all damage by 15.0%.</p>",
+          "description": "<p>Increases the accuracy of unarmed, melee and ranged weapons by 65.</p>",
           "effectiveLevel": 6.5,
           "mastery": 1.0
         },
         {
-          "description": "<p>Your skin becomes more resilient to damage. Increases resistance to all damage by 18.4%.</p>",
+          "description": "<p>Increases the accuracy of unarmed, melee and ranged weapons by 77.</p>",
           "effectiveLevel": 8.45,
           "mastery": 1.3
         }
       ],
-      "name": "Thick Skin",
+      "name": "Combat Accuracy",
       "points": 5,
       "rawLevel": 5
     },
@@ -170,24 +148,46 @@
       "rawLevel": 5
     },
     {
-      "description": "<p>Increases the accuracy of unarmed, melee and ranged weapons by 77.</p>",
+      "description": "<p>Increases weapon damage by 86% and physical power by 30 when using daggers.</p>",
       "effectiveLevel": 8.45,
-      "id": "T_WEAPON_COMBAT",
-      "image": "weapon_combat.png",
+      "id": "T_KNIFE_MASTERY",
+      "image": "knife_mastery.png",
       "mastery": 1.3,
       "masteryVariants": [
         {
-          "description": "<p>Increases the accuracy of unarmed, melee and ranged weapons by 65.</p>",
+          "description": "<p>Increases weapon damage by 76% and physical power by 30 when using daggers.</p>",
           "effectiveLevel": 6.5,
           "mastery": 1.0
         },
         {
-          "description": "<p>Increases the accuracy of unarmed, melee and ranged weapons by 77.</p>",
+          "description": "<p>Increases weapon damage by 86% and physical power by 30 when using daggers.</p>",
           "effectiveLevel": 8.45,
           "mastery": 1.3
         }
       ],
-      "name": "Combat Accuracy",
+      "name": "Dagger Mastery",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Increases weapon damage by 86% and physical power by 30 when using exotic weapons.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_EXOTIC_WEAPONS_MASTERY",
+      "image": "exotic_weapons_mastery.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Increases weapon damage by 76% and physical power by 30 when using exotic weapons.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Increases weapon damage by 86% and physical power by 30 when using exotic weapons.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Exotic Weapons Mastery",
       "points": 5,
       "rawLevel": 5
     }

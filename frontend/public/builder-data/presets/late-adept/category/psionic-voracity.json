@@ -13,9 +13,9 @@
       "class"
     ],
     "talentIds": [
-      "T_CHARGE_LEECH",
       "T_KINETIC_LEECH",
       "T_THERMAL_LEECH",
+      "T_CHARGE_LEECH",
       "T_INSATIABLE"
     ],
     "type": "psionic"
@@ -33,28 +33,6 @@
   "preset": "late",
   "schema": 1,
   "talents": [
-    {
-      "description": "<p>You draw electical potential energy from your surroundings to replenish your Psi.</p><p>This deals 63.0 (max 188.9) Lightning damage to all targets around you within radius 5, and has a 42% (max 62%) chance to daze them for 3 turns.</p><p>You replenish 12 (max 38) Psi from the first target, with each additional target restoring 20% less than the one before it.</p><p>The strength of these effects increases as your Psi depletes and with your Mindpower.</p>",
-      "effectiveLevel": 8.45,
-      "id": "T_CHARGE_LEECH",
-      "image": "charge_leech.png",
-      "mastery": 1.3,
-      "masteryVariants": [
-        {
-          "description": "<p>You draw electical potential energy from your surroundings to replenish your Psi.</p><p>This deals 55.6 (max 166.7) Lightning damage to all targets around you within radius 4, and has a 38% (max 57%) chance to daze them for 3 turns.</p><p>You replenish 11 (max 33) Psi from the first target, with each additional target restoring 20% less than the one before it.</p><p>The strength of these effects increases as your Psi depletes and with your Mindpower.</p>",
-          "effectiveLevel": 6.5,
-          "mastery": 1.0
-        },
-        {
-          "description": "<p>You draw electical potential energy from your surroundings to replenish your Psi.</p><p>This deals 63.0 (max 188.9) Lightning damage to all targets around you within radius 5, and has a 42% (max 62%) chance to daze them for 3 turns.</p><p>You replenish 12 (max 38) Psi from the first target, with each additional target restoring 20% less than the one before it.</p><p>The strength of these effects increases as your Psi depletes and with your Mindpower.</p>",
-          "effectiveLevel": 8.45,
-          "mastery": 1.3
-        }
-      ],
-      "name": "Charge Leech",
-      "points": 5,
-      "rawLevel": 5
-    },
     {
       "description": "<p>You draw kinetic energy from your surroundings to replenish your Psi.</p><p>This will slow all targets within radius 5 by 18% (max 22%) for four turns, draining 19.1 (max 57.3) stamina from each.</p><p>You replenish 12 (max 38) Psi from the first target, with each additional target restoring 20% less than the one before it.</p><p>The strength of these effects increases as your Psi depletes and with your Mindpower.</p>",
       "effectiveLevel": 8.45,
@@ -96,6 +74,28 @@
         }
       ],
       "name": "Thermal Leech",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You draw electical potential energy from your surroundings to replenish your Psi.</p><p>This deals 63.0 (max 188.9) Lightning damage to all targets around you within radius 5, and has a 42% (max 62%) chance to daze them for 3 turns.</p><p>You replenish 12 (max 38) Psi from the first target, with each additional target restoring 20% less than the one before it.</p><p>The strength of these effects increases as your Psi depletes and with your Mindpower.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_CHARGE_LEECH",
+      "image": "charge_leech.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You draw electical potential energy from your surroundings to replenish your Psi.</p><p>This deals 55.6 (max 166.7) Lightning damage to all targets around you within radius 4, and has a 38% (max 57%) chance to daze them for 3 turns.</p><p>You replenish 11 (max 33) Psi from the first target, with each additional target restoring 20% less than the one before it.</p><p>The strength of these effects increases as your Psi depletes and with your Mindpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You draw electical potential energy from your surroundings to replenish your Psi.</p><p>This deals 63.0 (max 188.9) Lightning damage to all targets around you within radius 5, and has a 42% (max 62%) chance to daze them for 3 turns.</p><p>You replenish 12 (max 38) Psi from the first target, with each additional target restoring 20% less than the one before it.</p><p>The strength of these effects increases as your Psi depletes and with your Mindpower.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Charge Leech",
       "points": 5,
       "rawLevel": 5
     },

@@ -10,9 +10,9 @@
     "name": "unarmed other",
     "sourceKinds": [],
     "talentIds": [
-      "T_EMPTY_HAND",
+      "T_STRIKING_STANCE",
       "T_GRAPPLING_STANCE",
-      "T_STRIKING_STANCE"
+      "T_EMPTY_HAND"
     ],
     "type": "technique"
   },
@@ -30,12 +30,12 @@
   "schema": 1,
   "talents": [
     {
-      "description": "<p>Grants 25 Physical Power when fighting unarmed (or with gloves or gauntlets).</p><p>This talent's effects will scale with your level.</p>",
+      "description": "<p>Increases your Accuracy by 25, the damage multiplier of your striking talents (Pugilism and Finishing Moves) by 60%, and reduces all damage taken by 30.</p><p>The offensive bonuses scale with your Dexterity and the damage reduction with your Strength.</p>",
       "effectiveLevel": 5.0,
-      "id": "T_EMPTY_HAND",
-      "image": "empty_hand.png",
+      "id": "T_STRIKING_STANCE",
+      "image": "striking_stance.png",
       "mastery": 1.0,
-      "name": "Empty Hand",
+      "name": "Striking Stance",
       "points": 1,
       "rawLevel": 5
     },
@@ -50,12 +50,12 @@
       "rawLevel": 5
     },
     {
-      "description": "<p>Increases your Accuracy by 25, the damage multiplier of your striking talents (Pugilism and Finishing Moves) by 60%, and reduces all damage taken by 30.</p><p>The offensive bonuses scale with your Dexterity and the damage reduction with your Strength.</p>",
+      "description": "<p>Grants 25 Physical Power when fighting unarmed (or with gloves or gauntlets).</p><p>This talent's effects will scale with your level.</p>",
       "effectiveLevel": 5.0,
-      "id": "T_STRIKING_STANCE",
-      "image": "striking_stance.png",
+      "id": "T_EMPTY_HAND",
+      "image": "empty_hand.png",
       "mastery": 1.0,
-      "name": "Striking Stance",
+      "name": "Empty Hand",
       "points": 1,
       "rawLevel": 5
     }

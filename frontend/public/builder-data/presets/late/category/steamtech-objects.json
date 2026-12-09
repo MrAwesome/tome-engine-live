@@ -11,8 +11,8 @@
     "sourceKinds": [],
     "talentIds": [
       "T_GLOBAL_MEDICAL_CD",
-      "T_LIFE_SUPPORT",
-      "T_MEDICAL_URGENCY_VEST"
+      "T_MEDICAL_URGENCY_VEST",
+      "T_LIFE_SUPPORT"
     ],
     "type": "steamtech"
   },
@@ -40,22 +40,22 @@
       "rawLevel": 5
     },
     {
-      "description": "<p>The life support suit allows using therapeutics with 0% efficiency and cooldown mod of 100%.</p>",
-      "effectiveLevel": 5.0,
-      "id": "T_LIFE_SUPPORT",
-      "image": "implant__medical_injector.png",
-      "mastery": 1.0,
-      "name": "Life Support",
-      "points": 1,
-      "rawLevel": 5
-    },
-    {
       "description": "<p>The medical urgency vest allows using therapeutics with 0% efficiency and cooldown mod of 100%.</p>",
       "effectiveLevel": 5.0,
       "id": "T_MEDICAL_URGENCY_VEST",
       "image": "implant__medical_injector.png",
       "mastery": 1.0,
       "name": "Medical Urgency Vest",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>The life support suit allows using therapeutics with 0% efficiency and cooldown mod of 100%.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_LIFE_SUPPORT",
+      "image": "implant__medical_injector.png",
+      "mastery": 1.0,
+      "name": "Life Support",
       "points": 1,
       "rawLevel": 5
     }

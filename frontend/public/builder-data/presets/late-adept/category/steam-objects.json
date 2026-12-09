@@ -10,8 +10,8 @@
     "name": "object techniques",
     "sourceKinds": [],
     "talentIds": [
-      "T_GUN_SUREKILL",
-      "T_TALOSIS_CEASEFIRE"
+      "T_TALOSIS_CEASEFIRE",
+      "T_GUN_SUREKILL"
     ],
     "type": "steam"
   },
@@ -29,22 +29,22 @@
   "schema": 1,
   "talents": [
     {
-      "description": "<p>You fire an exceptionally lethal shot at an enemy, doing 191% damage.</p><p>Damage dealt by this talent is increased by half your critical multiplier, if doing so would kill the target.</p>",
-      "effectiveLevel": 6.5,
-      "id": "T_GUN_SUREKILL",
-      "image": "anatomy.png",
-      "mastery": 1.0,
-      "name": "Surekill",
-      "points": 5,
-      "rawLevel": 5
-    },
-    {
       "description": "<p>You fire an incredibly potent shot at an enemy, doing 191% damage and dazing them for 8 turns.</p><p>The daze chance increases with your Steampower.</p>",
       "effectiveLevel": 6.5,
       "id": "T_TALOSIS_CEASEFIRE",
       "image": "talosis_ceasefire.png",
       "mastery": 1.0,
       "name": "Ceasefire",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You fire an exceptionally lethal shot at an enemy, doing 191% damage.</p><p>Damage dealt by this talent is increased by half your critical multiplier, if doing so would kill the target.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_GUN_SUREKILL",
+      "image": "anatomy.png",
+      "mastery": 1.0,
+      "name": "Surekill",
       "points": 5,
       "rawLevel": 5
     }

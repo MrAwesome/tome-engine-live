@@ -519,7 +519,9 @@ def merge_catalog(
         masteries.add(1.0)
         category["commonMasteries"] = sorted(masteries)
 
-    catalog["categories"] = _sort_by(categories, "id")
+    # Preserve the worker's talent-type order; it mirrors
+    # `ActorTalents.talents_types_def`, the order used in-game.
+    catalog["categories"] = categories
     catalog["optionalCategories"] = _sort_by(optional_categories, "id")
 
     prodigies = []

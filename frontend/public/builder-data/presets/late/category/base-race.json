@@ -10,10 +10,10 @@
     "name": "race",
     "sourceKinds": [],
     "talentIds": [
-      "T_SHERTUL_FORTRESS_BEAM",
+      "T_YEEK_ID",
       "T_SHERTUL_FORTRESS_GETOUT",
-      "T_SHERTUL_FORTRESS_ORBIT",
-      "T_YEEK_ID"
+      "T_SHERTUL_FORTRESS_BEAM",
+      "T_SHERTUL_FORTRESS_ORBIT"
     ],
     "type": "base"
   },
@@ -31,16 +31,14 @@
   "schema": 1,
   "talents": [
     {
-      "description": "",
+      "description": "<p>You merge your mind with the rest of the Way for a brief moment; the sum of all yeek knowledge gathers in your mind</p><p>and allows you to identify any item you could not recognize yourself.</p>",
       "effectiveLevel": 5.0,
-      "id": "T_SHERTUL_FORTRESS_BEAM",
+      "id": "T_YEEK_ID",
+      "image": "yeek_id.png",
       "mastery": 1.0,
-      "name": "T_SHERTUL_FORTRESS_BEAM",
-      "points": 5,
-      "rawLevel": 5,
-      "warnings": [
-        "unknown talent: T_SHERTUL_FORTRESS_BEAM"
-      ]
+      "name": "Knowledge of the Way",
+      "points": 1,
+      "rawLevel": 5
     },
     {
       "description": "",
@@ -57,6 +55,18 @@
     {
       "description": "",
       "effectiveLevel": 5.0,
+      "id": "T_SHERTUL_FORTRESS_BEAM",
+      "mastery": 1.0,
+      "name": "T_SHERTUL_FORTRESS_BEAM",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_SHERTUL_FORTRESS_BEAM"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 5.0,
       "id": "T_SHERTUL_FORTRESS_ORBIT",
       "mastery": 1.0,
       "name": "T_SHERTUL_FORTRESS_ORBIT",
@@ -65,16 +75,6 @@
       "warnings": [
         "unknown talent: T_SHERTUL_FORTRESS_ORBIT"
       ]
-    },
-    {
-      "description": "<p>You merge your mind with the rest of the Way for a brief moment; the sum of all yeek knowledge gathers in your mind</p><p>and allows you to identify any item you could not recognize yourself.</p>",
-      "effectiveLevel": 5.0,
-      "id": "T_YEEK_ID",
-      "image": "yeek_id.png",
-      "mastery": 1.0,
-      "name": "Knowledge of the Way",
-      "points": 1,
-      "rawLevel": 5
     }
   ]
 }

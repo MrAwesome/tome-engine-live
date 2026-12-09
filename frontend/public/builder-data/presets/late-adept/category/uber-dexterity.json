@@ -12,15 +12,15 @@
       "optional-prodigy"
     ],
     "talentIds": [
-      "T_AUTOMATED_REFLEX_SYSTEM",
-      "T_CRAFTY_HANDS",
       "T_FLEXIBLE_COMBAT",
-      "T_ROLL_WITH_IT",
-      "T_SWIFT_HANDS",
       "T_THROUGH_THE_CROWD",
-      "T_VITAL_SHOT",
+      "T_SWIFT_HANDS",
       "T_WINDBLADE",
-      "T_WINDTOUCHED_SPEED"
+      "T_WINDTOUCHED_SPEED",
+      "T_CRAFTY_HANDS",
+      "T_ROLL_WITH_IT",
+      "T_VITAL_SHOT",
+      "T_AUTOMATED_REFLEX_SYSTEM"
     ],
     "type": "uber"
   },
@@ -38,52 +38,12 @@
   "schema": 1,
   "talents": [
     {
-      "description": "<p>A small automatic detection system is always looking for incoming projectiles, when one is about to hit you it injects drugs into your system to boost your reactivity, granting you a free turn.</p><p>This effect can not happen more than once every 5 turns.</p>",
-      "effectiveLevel": 6.5,
-      "id": "T_AUTOMATED_REFLEX_SYSTEM",
-      "image": "automated_reflex_system.png",
-      "mastery": 1.0,
-      "name": "Automated Reflex System",
-      "points": 1,
-      "rawLevel": 5
-    },
-    {
-      "description": "<p>You are very crafty. You can now also embed gems into helms and belts.</p>",
-      "effectiveLevel": 6.5,
-      "id": "T_CRAFTY_HANDS",
-      "image": "crafty_hands.png",
-      "mastery": 1.0,
-      "name": "Crafty Hands",
-      "points": 1,
-      "rawLevel": 5
-    },
-    {
       "description": "<p>Each time that you make a melee attack you have a 50% chance to execute an additional unarmed strike.</p>",
       "effectiveLevel": 6.5,
       "id": "T_FLEXIBLE_COMBAT",
       "image": "flexible_combat.png",
       "mastery": 1.0,
       "name": "Flexible Combat",
-      "points": 1,
-      "rawLevel": 5
-    },
-    {
-      "description": "<p>You have learned to take a few hits when needed and can flow with the tide of battle.</p><p>So long as you can move, you find a way to dodge, evade, deflect or otherwise reduce physical damage against you by 15%.</p><p>Once per turn, when you get hit by a melee or archery attack you move back one tile for free and gain 200% movement speed for a turn.</p><p>The damage avoidance scales with your Dexterity and applies after resistances.</p>",
-      "effectiveLevel": 6.5,
-      "id": "T_ROLL_WITH_IT",
-      "image": "roll_with_it.png",
-      "mastery": 1.0,
-      "name": "Roll With It",
-      "points": 1,
-      "rawLevel": 5
-    },
-    {
-      "description": "<p>You like to keep your most precious tools always at hand. This talent lets you prepare up to 4 items in advance (outside of combat).</p><p>Then at a moment's notice you can use any of them as if they were worn.</p><p>In addition swapping equipment sets (default q key) takes no time.</p>",
-      "effectiveLevel": 6.5,
-      "id": "T_SWIFT_HANDS",
-      "image": "swift_hands.png",
-      "mastery": 1.0,
-      "name": "Swift Hands",
       "points": 1,
       "rawLevel": 5
     },
@@ -98,12 +58,12 @@
       "rawLevel": 5
     },
     {
-      "description": "<p>You fire a shot straight at your enemy's vital areas, wounding them terribly.</p><p>Enemies hit by this shot will take 450% weapon damage and will be stunned and crippled (losing 50% physical, magical and mental attack speeds) for five turns due to the devastating impact of the shot.</p><p>The stun and cripple chances increase with your Accuracy.</p>",
+      "description": "<p>You like to keep your most precious tools always at hand. This talent lets you prepare up to 4 items in advance (outside of combat).</p><p>Then at a moment's notice you can use any of them as if they were worn.</p><p>In addition swapping equipment sets (default q key) takes no time.</p>",
       "effectiveLevel": 6.5,
-      "id": "T_VITAL_SHOT",
-      "image": "vital_shot.png",
+      "id": "T_SWIFT_HANDS",
+      "image": "swift_hands.png",
       "mastery": 1.0,
-      "name": "Vital Shot",
+      "name": "Swift Hands",
       "points": 1,
       "rawLevel": 5
     },
@@ -124,6 +84,46 @@
       "image": "windtouched_speed.png",
       "mastery": 1.0,
       "name": "Windtouched Speed",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You are very crafty. You can now also embed gems into helms and belts.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_CRAFTY_HANDS",
+      "image": "crafty_hands.png",
+      "mastery": 1.0,
+      "name": "Crafty Hands",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You have learned to take a few hits when needed and can flow with the tide of battle.</p><p>So long as you can move, you find a way to dodge, evade, deflect or otherwise reduce physical damage against you by 15%.</p><p>Once per turn, when you get hit by a melee or archery attack you move back one tile for free and gain 200% movement speed for a turn.</p><p>The damage avoidance scales with your Dexterity and applies after resistances.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_ROLL_WITH_IT",
+      "image": "roll_with_it.png",
+      "mastery": 1.0,
+      "name": "Roll With It",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You fire a shot straight at your enemy's vital areas, wounding them terribly.</p><p>Enemies hit by this shot will take 450% weapon damage and will be stunned and crippled (losing 50% physical, magical and mental attack speeds) for five turns due to the devastating impact of the shot.</p><p>The stun and cripple chances increase with your Accuracy.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_VITAL_SHOT",
+      "image": "vital_shot.png",
+      "mastery": 1.0,
+      "name": "Vital Shot",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>A small automatic detection system is always looking for incoming projectiles, when one is about to hit you it injects drugs into your system to boost your reactivity, granting you a free turn.</p><p>This effect can not happen more than once every 5 turns.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_AUTOMATED_REFLEX_SYSTEM",
+      "image": "automated_reflex_system.png",
+      "mastery": 1.0,
+      "name": "Automated Reflex System",
       "points": 1,
       "rawLevel": 5
     }

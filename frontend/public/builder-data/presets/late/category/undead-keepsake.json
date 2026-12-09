@@ -10,9 +10,9 @@
     "name": "keepsake shadow",
     "sourceKinds": [],
     "talentIds": [
-      "T_KEEPSAKE_BLINDSIDE",
       "T_KEEPSAKE_FADE",
-      "T_KEEPSAKE_PHASE_DOOR"
+      "T_KEEPSAKE_PHASE_DOOR",
+      "T_KEEPSAKE_BLINDSIDE"
     ],
     "type": "undead"
   },
@@ -30,16 +30,6 @@
   "schema": 1,
   "talents": [
     {
-      "description": "<p>With blinding speed you suddenly appear next to a target up to 10 spaces away and attack for 1% damage.</p>",
-      "effectiveLevel": 5.0,
-      "id": "T_KEEPSAKE_BLINDSIDE",
-      "image": "keepsake_blindside.png",
-      "mastery": 1.0,
-      "name": "Blindside",
-      "points": 5,
-      "rawLevel": 5
-    },
-    {
       "description": "<p>You fade from sight, making you invulnerable until the beginning of your next turn.</p>",
       "effectiveLevel": 5.0,
       "id": "T_KEEPSAKE_FADE",
@@ -56,6 +46,16 @@
       "image": "keepsake_phase_door.png",
       "mastery": 1.0,
       "name": "Phase Door",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>With blinding speed you suddenly appear next to a target up to 10 spaces away and attack for 1% damage.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_KEEPSAKE_BLINDSIDE",
+      "image": "keepsake_blindside.png",
+      "mastery": 1.0,
+      "name": "Blindside",
       "points": 5,
       "rawLevel": 5
     }

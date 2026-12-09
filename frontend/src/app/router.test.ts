@@ -140,7 +140,7 @@ describe("search landing route", () => {
     expect(NAV_ROUTES.map((route) => route.label)).toEqual([
       "Search",
       "Character",
-      "Sheet",
+      "Charsheet",
       "Talents",
       "Prodigies",
     ]);

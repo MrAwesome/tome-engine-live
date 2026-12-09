@@ -10,31 +10,31 @@
     "name": "other",
     "sourceKinds": [],
     "talentIds": [
-      "T_CARBON_SPIKES",
-      "T_DAMAGE_SMEARING",
-      "T_DESTABILIZE",
-      "T_DISPLACE_DAMAGE",
+      "T_SPEED_SAP",
       "T_DREDGE_FRENZY",
-      "T_ENTROPIC_FIELD",
-      "T_FADE_FROM_TIME",
-      "T_GATHER_THE_THREADS",
-      "T_MOMENT_OF_PRESCIENCE",
-      "T_PARADOX_CLONE",
-      "T_PHASE_SHIFT",
-      "T_QUANTUM_FEED",
-      "T_QUANTUM_SPIKE",
-      "T_REPULSION_FIELD",
       "T_SEVER_LIFELINE",
+      "T_WARP_MINE_TOWARD",
+      "T_WARP_MINE_AWAY",
+      "T_SPACETIME_TUNING",
       "T_SLOW",
       "T_SPACETIME_MASTERY",
-      "T_SPACETIME_TUNING",
-      "T_SPEED_SAP",
-      "T_SWAP",
+      "T_QUANTUM_FEED",
+      "T_MOMENT_OF_PRESCIENCE",
+      "T_GATHER_THE_THREADS",
+      "T_ENTROPIC_FIELD",
+      "T_FADE_FROM_TIME",
+      "T_PARADOX_CLONE",
+      "T_DISPLACE_DAMAGE",
+      "T_REPULSION_FIELD",
       "T_TEMPORAL_CLONE",
-      "T_TEMPORAL_RIPPLES",
+      "T_DAMAGE_SMEARING",
+      "T_PHASE_SHIFT",
+      "T_SWAP",
       "T_TEMPORAL_WAKE",
-      "T_WARP_MINE_AWAY",
-      "T_WARP_MINE_TOWARD"
+      "T_CARBON_SPIKES",
+      "T_DESTABILIZE",
+      "T_QUANTUM_SPIKE",
+      "T_TEMPORAL_RIPPLES"
     ],
     "type": "chronomancy"
   },
@@ -52,42 +52,12 @@
   "schema": 1,
   "talents": [
     {
-      "description": "<p>Fragile spikes of carbon protrude from your flesh, clothing, and armor, increasing your armor rating by 40 and inflicting 108.13 bleed damage over six turns on attackers.   Each time you're struck, the armor increase will be reduced by 1.  Each turn the spell will regenerate 1 armor up to its starting value.</p><p>If the armor increase from the spell ever falls below 1, the sustain will deactivate and the effect will end.</p><p>The armor and bleed damage will increase with your Spellpower.</p>",
+      "description": "<p>Saps 30% of the target's speed (increasing yours by the same amount) and inflicts 184.19 temporal damage for three turns.</p><p></p>",
       "effectiveLevel": 6.5,
-      "id": "T_CARBON_SPIKES",
-      "image": "carbon_spikes.png",
+      "id": "T_SPEED_SAP",
+      "image": "speed_sap.png",
       "mastery": 1.0,
-      "name": "Carbon Spikes",
-      "points": 5,
-      "rawLevel": 5
-    },
-    {
-      "description": "<p>You convert 29% of all non-temporal damage you receive into temporal damage spread out over 6 turns.</p><p>This damage will bypass resistance and affinity.</p>",
-      "effectiveLevel": 6.5,
-      "id": "T_DAMAGE_SMEARING",
-      "image": "damage_smearing.png",
-      "mastery": 1.0,
-      "name": "Damage Smearing",
-      "points": 5,
-      "rawLevel": 5
-    },
-    {
-      "description": "<p>Destabilizes the target, inflicting 44.79 temporal damage per turn for 10 turns.  If the target dies while destabilized, it will explode, doing 96.45 temporal damage and 96.45 physical damage in a radius of 4.</p><p>If the target dies while also under the effects of continuum destabilization, all explosion damage will be done as temporal damage.</p><p>The damage will scale with your Spellpower.</p>",
-      "effectiveLevel": 6.5,
-      "id": "T_DESTABILIZE",
-      "image": "destabilize.png",
-      "mastery": 1.0,
-      "name": "Destabilize",
-      "points": 5,
-      "rawLevel": 5
-    },
-    {
-      "description": "<p>You bend space around you, displacing 14% of any damage you receive onto a random enemy within range.</p><p></p>",
-      "effectiveLevel": 6.5,
-      "id": "T_DISPLACE_DAMAGE",
-      "image": "displace_damage.png",
-      "mastery": 1.0,
-      "name": "Displace Damage",
+      "name": "Speed Sap",
       "points": 5,
       "rawLevel": 5
     },
@@ -98,6 +68,96 @@
       "image": "dredge_frenzy.png",
       "mastery": 1.0,
       "name": "Dredge Frenzy",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Start to sever the lifeline of the target. After 4 turns, if the target is still in line of sight of you, its existance will be ended (1841868 temporal damage).</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_SEVER_LIFELINE",
+      "image": "sever_lifeline.png",
+      "mastery": 1.0,
+      "name": "Sever Lifeline",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Lay Warp Mines in a radius of 1 that teleport enemies to you and inflict 83.40 physical and 83.40 temporal (warp) damage.</p><p>The mines are hidden traps (68 detection and 85 disarm power based on your Magic) and last for 11 turns.</p><p>The damage caused by your Warp Mines will improve with your Spellpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_WARP_MINE_TOWARD",
+      "image": "warp_mine_toward.png",
+      "mastery": 1.0,
+      "name": "Warp Mine Toward",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Lay Warp Mines in a radius of 1 that teleport enemies away from you and inflict 83.40 physical and 83.40 temporal (warp) damage.</p><p>The mines are hidden traps (68 detection and 85 disarm power based on your Magic) and last for 11 turns.</p><p>The damage caused by your Warp Mines will improve with your Spellpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_WARP_MINE_AWAY",
+      "image": "warp_mine_away.png",
+      "mastery": 1.0,
+      "name": "Warp Mine Away",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Use to set your preferred Paradox.  While resting or waiting you'll adjust your Paradox towards this number at the rate of 10 per turn.</p><p>Your Paradox modifier is factored into the duration and spellpower of all chronomancy spells.</p><p></p><p>Preferred Paradox :  0</p><p>Paradox Modifier :  100%</p><p>Spellpower for Chronomancy :  53</p><p>Willpower Paradox Modifier : -200</p><p>Paradox Sustain Modifier : +0</p><p>Total Modified Paradox :  100</p><p>Current Anomaly Chance :  0%</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_SPACETIME_TUNING",
+      "image": "spacetime_tuning.png",
+      "mastery": 1.0,
+      "name": "Spacetime Tuning",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Creates a time distortion in a radius of 3 that lasts for 11 turns, decreasing global speed by 60% for 3 turns and inflicting 47.69 temporal damage each turn to all targets within the area.</p><p>The slow effect and damage dealt will scale with your Spellpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_SLOW",
+      "image": "slow.png",
+      "mastery": 1.0,
+      "name": "Slow",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Your mastery of spacetime reduces the cooldown of Banish, Dimensional Step, Swap, and Temporal Wake by 4, and the cooldown of Wormhole by 9.  Also improves your Spellpower for purposes of hitting targets with chronomancy effects that may cause continuum destabilization (Banish, Time Skip, etc.), as well as your chance of overcoming continuum destabilization, by 50%.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_SPACETIME_MASTERY",
+      "image": "spacetime_mastery.png",
+      "mastery": 1.0,
+      "name": "Spacetime Mastery",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You've learned to boost your magic through your control over the spacetime continuum.  Increases your Magic and your Spell Save by 26.</p><p>The effect will scale with your Willpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_QUANTUM_FEED",
+      "image": "quantum_feed.png",
+      "mastery": 1.0,
+      "name": "Quantum Feed",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You pull your awareness fully into the moment, increasing your stealth detection, see invisibility, defense, and accuracy by 17 for 10 turns.</p><p>If you have Spin Fate active when you cast this spell, you'll gain a bonus to these values equal to 50% of your spin.</p><p>This spell takes no time to cast.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_MOMENT_OF_PRESCIENCE",
+      "image": "moment_of_prescience.png",
+      "mastery": 1.0,
+      "name": "Moment of Prescience",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You begin to gather energy from other timelines. Your Spellpower will increase by 44.56 on the first turn and 7.43 more each additional turn.</p><p>The effect ends either when you cast a spell, or after five turns.</p><p>Eacn turn the effect is active, your Paradox will be reduced by 18.</p><p>This spell will not break Spacetime Tuning, nor will it be broken by activating Spacetime Tuning.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_GATHER_THE_THREADS",
+      "image": "gather_the_threads.png",
+      "mastery": 1.0,
+      "name": "Gather the Threads",
       "points": 5,
       "rawLevel": 5
     },
@@ -122,26 +182,6 @@
       "rawLevel": 5
     },
     {
-      "description": "<p>You begin to gather energy from other timelines. Your Spellpower will increase by 44.56 on the first turn and 7.43 more each additional turn.</p><p>The effect ends either when you cast a spell, or after five turns.</p><p>Eacn turn the effect is active, your Paradox will be reduced by 18.</p><p>This spell will not break Spacetime Tuning, nor will it be broken by activating Spacetime Tuning.</p>",
-      "effectiveLevel": 6.5,
-      "id": "T_GATHER_THE_THREADS",
-      "image": "gather_the_threads.png",
-      "mastery": 1.0,
-      "name": "Gather the Threads",
-      "points": 5,
-      "rawLevel": 5
-    },
-    {
-      "description": "<p>You pull your awareness fully into the moment, increasing your stealth detection, see invisibility, defense, and accuracy by 17 for 10 turns.</p><p>If you have Spin Fate active when you cast this spell, you'll gain a bonus to these values equal to 50% of your spin.</p><p>This spell takes no time to cast.</p>",
-      "effectiveLevel": 6.5,
-      "id": "T_MOMENT_OF_PRESCIENCE",
-      "image": "moment_of_prescience.png",
-      "mastery": 1.0,
-      "name": "Moment of Prescience",
-      "points": 5,
-      "rawLevel": 5
-    },
-    {
       "description": "<p>You summon your future self to fight alongside you for 8 turns.  At some point in the future, you'll be pulled into the past to fight alongside your past self after the initial effect ends.</p><p>This spell splits the timeline.  Attempting to use another spell that also splits the timeline while this effect is active will be unsuccessful.</p>",
       "effectiveLevel": 6.5,
       "id": "T_PARADOX_CLONE",
@@ -152,32 +192,12 @@
       "rawLevel": 5
     },
     {
-      "description": "<p>Phase shift yourself for 6 turns; any damage greater than 10% of your maximum life will teleport you to an adjacent tile and be reduced by 50% (can only happen once per turn).</p>",
+      "description": "<p>You bend space around you, displacing 14% of any damage you receive onto a random enemy within range.</p><p></p>",
       "effectiveLevel": 6.5,
-      "id": "T_PHASE_SHIFT",
-      "image": "phase_shift.png",
+      "id": "T_DISPLACE_DAMAGE",
+      "image": "displace_damage.png",
       "mastery": 1.0,
-      "name": "Phase Shift",
-      "points": 5,
-      "rawLevel": 5
-    },
-    {
-      "description": "<p>You've learned to boost your magic through your control over the spacetime continuum.  Increases your Magic and your Spell Save by 26.</p><p>The effect will scale with your Willpower.</p>",
-      "effectiveLevel": 6.5,
-      "id": "T_QUANTUM_FEED",
-      "image": "quantum_feed.png",
-      "mastery": 1.0,
-      "name": "Quantum Feed",
-      "points": 5,
-      "rawLevel": 5
-    },
-    {
-      "description": "<p>Attempts to pull the target apart at a molecular level, inflicting 133.71 temporal damage and 133.71 physical damage.  If the target ends up with low enough life (&lt;20%), it might be instantly killed.</p><p>Quantum Spike deals 50% additional damage to targets affected by temporal destabilization and/or continuum destabilization.</p><p>The damage will scale with your Spellpower.</p>",
-      "effectiveLevel": 6.5,
-      "id": "T_QUANTUM_SPIKE",
-      "image": "quantum_spike.png",
-      "mastery": 1.0,
-      "name": "Quantum Spike",
+      "name": "Displace Damage",
       "points": 5,
       "rawLevel": 5
     },
@@ -192,52 +212,32 @@
       "rawLevel": 5
     },
     {
-      "description": "<p>Start to sever the lifeline of the target. After 4 turns, if the target is still in line of sight of you, its existance will be ended (1841868 temporal damage).</p>",
+      "description": "<p>Clones the target creature for up to 13 turns.  The duration of the effect will be divided by half the target's rank, and the target will have have 53% of its normal life and deal 46% less damage.</p><p>If you clone a hostile creature the clone will target the creature it was cloned from.</p><p>The life and damage penalties will be lessened by your Spellpower.</p>",
       "effectiveLevel": 6.5,
-      "id": "T_SEVER_LIFELINE",
-      "image": "sever_lifeline.png",
+      "id": "T_TEMPORAL_CLONE",
+      "image": "temporal_clone.png",
       "mastery": 1.0,
-      "name": "Sever Lifeline",
+      "name": "Temporal Clone",
       "points": 5,
       "rawLevel": 5
     },
     {
-      "description": "<p>Creates a time distortion in a radius of 3 that lasts for 11 turns, decreasing global speed by 60% for 3 turns and inflicting 47.69 temporal damage each turn to all targets within the area.</p><p>The slow effect and damage dealt will scale with your Spellpower.</p>",
+      "description": "<p>You convert 29% of all non-temporal damage you receive into temporal damage spread out over 6 turns.</p><p>This damage will bypass resistance and affinity.</p>",
       "effectiveLevel": 6.5,
-      "id": "T_SLOW",
-      "image": "slow.png",
+      "id": "T_DAMAGE_SMEARING",
+      "image": "damage_smearing.png",
       "mastery": 1.0,
-      "name": "Slow",
+      "name": "Damage Smearing",
       "points": 5,
       "rawLevel": 5
     },
     {
-      "description": "<p>Your mastery of spacetime reduces the cooldown of Banish, Dimensional Step, Swap, and Temporal Wake by 4, and the cooldown of Wormhole by 9.  Also improves your Spellpower for purposes of hitting targets with chronomancy effects that may cause continuum destabilization (Banish, Time Skip, etc.), as well as your chance of overcoming continuum destabilization, by 50%.</p>",
+      "description": "<p>Phase shift yourself for 6 turns; any damage greater than 10% of your maximum life will teleport you to an adjacent tile and be reduced by 50% (can only happen once per turn).</p>",
       "effectiveLevel": 6.5,
-      "id": "T_SPACETIME_MASTERY",
-      "image": "spacetime_mastery.png",
+      "id": "T_PHASE_SHIFT",
+      "image": "phase_shift.png",
       "mastery": 1.0,
-      "name": "Spacetime Mastery",
-      "points": 5,
-      "rawLevel": 5
-    },
-    {
-      "description": "<p>Use to set your preferred Paradox.  While resting or waiting you'll adjust your Paradox towards this number at the rate of 10 per turn.</p><p>Your Paradox modifier is factored into the duration and spellpower of all chronomancy spells.</p><p></p><p>Preferred Paradox :  0</p><p>Paradox Modifier :  100%</p><p>Spellpower for Chronomancy :  53</p><p>Willpower Paradox Modifier : -200</p><p>Paradox Sustain Modifier : +0</p><p>Total Modified Paradox :  100</p><p>Current Anomaly Chance :  0%</p>",
-      "effectiveLevel": 6.5,
-      "id": "T_SPACETIME_TUNING",
-      "image": "spacetime_tuning.png",
-      "mastery": 1.0,
-      "name": "Spacetime Tuning",
-      "points": 1,
-      "rawLevel": 5
-    },
-    {
-      "description": "<p>Saps 30% of the target's speed (increasing yours by the same amount) and inflicts 184.19 temporal damage for three turns.</p><p></p>",
-      "effectiveLevel": 6.5,
-      "id": "T_SPEED_SAP",
-      "image": "speed_sap.png",
-      "mastery": 1.0,
-      "name": "Speed Sap",
+      "name": "Phase Shift",
       "points": 5,
       "rawLevel": 5
     },
@@ -252,26 +252,6 @@
       "rawLevel": 5
     },
     {
-      "description": "<p>Clones the target creature for up to 13 turns.  The duration of the effect will be divided by half the target's rank, and the target will have have 53% of its normal life and deal 46% less damage.</p><p>If you clone a hostile creature the clone will target the creature it was cloned from.</p><p>The life and damage penalties will be lessened by your Spellpower.</p>",
-      "effectiveLevel": 6.5,
-      "id": "T_TEMPORAL_CLONE",
-      "image": "temporal_clone.png",
-      "mastery": 1.0,
-      "name": "Temporal Clone",
-      "points": 5,
-      "rawLevel": 5
-    },
-    {
-      "description": "<p>Creates a circle of radius 3 of altered time for 10 turns. Any damage your foes take while standing in it will heal the attacker for 200% of the damage dealt.</p><p></p>",
-      "effectiveLevel": 6.5,
-      "id": "T_TEMPORAL_RIPPLES",
-      "image": "temporal_ripples.png",
-      "mastery": 1.0,
-      "name": "Temporal Ripples",
-      "points": 1,
-      "rawLevel": 5
-    },
-    {
       "description": "<p>Violently fold the space between yourself and another point within range.</p><p>You teleport to the target location, and leave a temporal wake behind that stuns for 8 turns and deals 96.45 temporal and 96.45 physical warp damage to targets in the path.</p><p>The damage will scale with your Spellpower.</p>",
       "effectiveLevel": 6.5,
       "id": "T_TEMPORAL_WAKE",
@@ -282,22 +262,42 @@
       "rawLevel": 5
     },
     {
-      "description": "<p>Lay Warp Mines in a radius of 1 that teleport enemies away from you and inflict 83.40 physical and 83.40 temporal (warp) damage.</p><p>The mines are hidden traps (68 detection and 85 disarm power based on your Magic) and last for 11 turns.</p><p>The damage caused by your Warp Mines will improve with your Spellpower.</p>",
+      "description": "<p>Fragile spikes of carbon protrude from your flesh, clothing, and armor, increasing your armor rating by 40 and inflicting 108.13 bleed damage over six turns on attackers.   Each time you're struck, the armor increase will be reduced by 1.  Each turn the spell will regenerate 1 armor up to its starting value.</p><p>If the armor increase from the spell ever falls below 1, the sustain will deactivate and the effect will end.</p><p>The armor and bleed damage will increase with your Spellpower.</p>",
       "effectiveLevel": 6.5,
-      "id": "T_WARP_MINE_AWAY",
-      "image": "warp_mine_away.png",
+      "id": "T_CARBON_SPIKES",
+      "image": "carbon_spikes.png",
       "mastery": 1.0,
-      "name": "Warp Mine Away",
-      "points": 1,
+      "name": "Carbon Spikes",
+      "points": 5,
       "rawLevel": 5
     },
     {
-      "description": "<p>Lay Warp Mines in a radius of 1 that teleport enemies to you and inflict 83.40 physical and 83.40 temporal (warp) damage.</p><p>The mines are hidden traps (68 detection and 85 disarm power based on your Magic) and last for 11 turns.</p><p>The damage caused by your Warp Mines will improve with your Spellpower.</p>",
+      "description": "<p>Destabilizes the target, inflicting 44.79 temporal damage per turn for 10 turns.  If the target dies while destabilized, it will explode, doing 96.45 temporal damage and 96.45 physical damage in a radius of 4.</p><p>If the target dies while also under the effects of continuum destabilization, all explosion damage will be done as temporal damage.</p><p>The damage will scale with your Spellpower.</p>",
       "effectiveLevel": 6.5,
-      "id": "T_WARP_MINE_TOWARD",
-      "image": "warp_mine_toward.png",
+      "id": "T_DESTABILIZE",
+      "image": "destabilize.png",
       "mastery": 1.0,
-      "name": "Warp Mine Toward",
+      "name": "Destabilize",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Attempts to pull the target apart at a molecular level, inflicting 133.71 temporal damage and 133.71 physical damage.  If the target ends up with low enough life (&lt;20%), it might be instantly killed.</p><p>Quantum Spike deals 50% additional damage to targets affected by temporal destabilization and/or continuum destabilization.</p><p>The damage will scale with your Spellpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_QUANTUM_SPIKE",
+      "image": "quantum_spike.png",
+      "mastery": 1.0,
+      "name": "Quantum Spike",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Creates a circle of radius 3 of altered time for 10 turns. Any damage your foes take while standing in it will heal the attacker for 200% of the damage dealt.</p><p></p>",
+      "effectiveLevel": 6.5,
+      "id": "T_TEMPORAL_RIPPLES",
+      "image": "temporal_ripples.png",
+      "mastery": 1.0,
+      "name": "Temporal Ripples",
       "points": 1,
       "rawLevel": 5
     }

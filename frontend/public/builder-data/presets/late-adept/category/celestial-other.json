@@ -10,13 +10,13 @@
     "name": "other",
     "sourceKinds": [],
     "talentIds": [
-      "T_GLYPH_OF_PARALYSIS",
       "T_GRAVITIC_EFFULGENCE",
       "T_JUMPGATE_TELEPORT",
-      "T_JUMPGATE_TELEPORT_TWO",
       "T_JUMPGATE_TWO",
-      "T_GLYPH_OF_REPULSION",
+      "T_JUMPGATE_TELEPORT_TWO",
       "T_GLYPH_OF_EXPLOSION",
+      "T_GLYPH_OF_PARALYSIS",
+      "T_GLYPH_OF_REPULSION",
       "T_GLYPH_OF_FATIGUE"
     ],
     "type": "celestial"
@@ -34,16 +34,6 @@
   "preset": "late",
   "schema": 1,
   "talents": [
-    {
-      "description": "<p>You bind light in a glyph on the floor. All enemies walking over the glyph will be dazed for 9 turns.</p><p>The glyph is a hidden trap (68 detection and 85 disarm power based on your Magic) and lasts for 11 turns.</p>",
-      "effectiveLevel": 6.5,
-      "id": "T_GLYPH_OF_PARALYSIS",
-      "image": "glyph_of_paralysis.png",
-      "mastery": 1.0,
-      "name": "Glyph of Paralysis",
-      "points": 5,
-      "rawLevel": 5
-    },
     {
       "description": "<p>Your Weapon of Light nows pulls in all foes in radius 5.</p>",
       "effectiveLevel": 6.5,
@@ -65,16 +55,6 @@
       "rawLevel": 5
     },
     {
-      "description": "<p>Instantly travel to your second jumpgate, as long as you are within 19 tiles of it.</p>",
-      "effectiveLevel": 6.5,
-      "id": "T_JUMPGATE_TELEPORT_TWO",
-      "image": "jumpgate_teleport_two.png",
-      "mastery": 1.0,
-      "name": "Jumpgate Two: Teleport To",
-      "points": 1,
-      "rawLevel": 5
-    },
-    {
       "description": "<p>Create a second shadow jumpgate at your location. As long as you sustain this spell, you can use 'Jumpgate: Teleport' to instantly travel to the jumpgate, as long as you are within 19 tiles of it.</p>",
       "effectiveLevel": 6.5,
       "id": "T_JUMPGATE_TWO",
@@ -85,13 +65,13 @@
       "rawLevel": 5
     },
     {
-      "description": "<p>You bind light in a glyph on the floor. All enemies walking over the glyph will be hit by a blast that does 52.44 physical damage and knocks them back.</p><p>The glyph is a hidden trap (68 detection and 85 disarm power based on your Magic) and lasts for 11 turns.</p><p>The damage will increase with your Spellpower.</p>",
+      "description": "<p>Instantly travel to your second jumpgate, as long as you are within 19 tiles of it.</p>",
       "effectiveLevel": 6.5,
-      "id": "T_GLYPH_OF_REPULSION",
-      "image": "glyph_of_repulsion.png",
+      "id": "T_JUMPGATE_TELEPORT_TWO",
+      "image": "jumpgate_teleport_two.png",
       "mastery": 1.0,
-      "name": "Glyph of Repulsion",
-      "points": 5,
+      "name": "Jumpgate Two: Teleport To",
+      "points": 1,
       "rawLevel": 5
     },
     {
@@ -101,6 +81,26 @@
       "image": "glyph_of_explosion.png",
       "mastery": 1.0,
       "name": "Glyph of Explosion",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You bind light in a glyph on the floor. All enemies walking over the glyph will be dazed for 9 turns.</p><p>The glyph is a hidden trap (68 detection and 85 disarm power based on your Magic) and lasts for 11 turns.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_GLYPH_OF_PARALYSIS",
+      "image": "glyph_of_paralysis.png",
+      "mastery": 1.0,
+      "name": "Glyph of Paralysis",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You bind light in a glyph on the floor. All enemies walking over the glyph will be hit by a blast that does 52.44 physical damage and knocks them back.</p><p>The glyph is a hidden trap (68 detection and 85 disarm power based on your Magic) and lasts for 11 turns.</p><p>The damage will increase with your Spellpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_GLYPH_OF_REPULSION",
+      "image": "glyph_of_repulsion.png",
+      "mastery": 1.0,
+      "name": "Glyph of Repulsion",
       "points": 5,
       "rawLevel": 5
     },

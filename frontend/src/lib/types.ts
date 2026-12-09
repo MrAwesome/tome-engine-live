@@ -199,7 +199,7 @@ export interface Catalog {
     generic: boolean;
     min_lev?: number;
     description: string;
-    talentIds: string[];          // tier order
+    talentIds: string[];          // engine load order (in-game display order)
     commonMasteries: number[];    // e.g. [1.0, 1.3]
     sourceKinds: SourceKind[];    // class/race/optional-...
   }>;
@@ -212,6 +212,8 @@ export interface Catalog {
     image?: string;
     generic: boolean;
     hidden: boolean;
+    /** This talent ends its row in the game's four-column talent grid. */
+    levelup_screen_break_line?: boolean;
     sourceKinds: SourceKind[];
   }>;
   prodigies: Array<{
@@ -222,6 +224,8 @@ export interface Catalog {
     image?: string;
     grantedTalents?: string[];
     grantedCategories?: string[];
+    /** Birth descriptor required by a class-evolution prodigy. */
+    classEvolution?: string;
   }>;
   optionalCategories: Array<{
     id: string;

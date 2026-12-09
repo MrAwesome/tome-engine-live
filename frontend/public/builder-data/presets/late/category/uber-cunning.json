@@ -12,17 +12,17 @@
       "optional-prodigy"
     ],
     "talentIds": [
-      "T_ADEPT",
-      "T_ELEMENTAL_SURGE",
-      "T_ENDLESS_WOES",
-      "T_EYE_OF_THE_TIGER",
       "T_FAST_AS_LIGHTNING",
-      "T_MASTER_OF_DISASTERS",
-      "T_RAKSHOR_CUNNING",
-      "T_SECRETS_OF_TELOS",
-      "T_TRICKS_OF_THE_TRADE",
       "T_TRICKY_DEFENSES",
-      "T_WORLDLY_KNOWLEDGE"
+      "T_ENDLESS_WOES",
+      "T_SECRETS_OF_TELOS",
+      "T_ELEMENTAL_SURGE",
+      "T_EYE_OF_THE_TIGER",
+      "T_WORLDLY_KNOWLEDGE",
+      "T_ADEPT",
+      "T_TRICKS_OF_THE_TRADE",
+      "T_MASTER_OF_DISASTERS",
+      "T_RAKSHOR_CUNNING"
     ],
     "type": "uber"
   },
@@ -40,22 +40,22 @@
   "schema": 1,
   "talents": [
     {
-      "description": "<p>You are adept at many different skills, granting you +1.5 to all known talent levels.</p><p>This works on already known talents and those that you will learn afterwards.</p>",
+      "description": "<p>When moving over 800% speed for at least 3 steps in the same direction, you become so fast you can blink through obstacles as if they were not there.</p><p>While moving this fast you have 50% chances to fully ignore an attack by displacing yourself (this may only happen once per turn).</p><p>Changing direction will break the effect.</p>",
       "effectiveLevel": 5.0,
-      "id": "T_ADEPT",
-      "image": "adept.png",
+      "id": "T_FAST_AS_LIGHTNING",
+      "image": "fast_as_lightning.png",
       "mastery": 1.0,
-      "name": "Adept",
+      "name": "Fast As Lightning",
       "points": 1,
       "rawLevel": 5
     },
     {
-      "description": "<p>Surround yourself with an elemental aura that stores damage you deal.</p><p>Whenever you have stored 800 damage of one type you unleash a powerful blast at a random enemy dealing 350 damage of that type in radius 3 and granting you one of the following effects:</p><p></p><p>Physical:\t\tCleanses 1 physical debuff and grant immunity to physical debuffs for 2 turns.</p><p><span style=\"color: #80008b\"><span class=\"tstr-color-PURPLE\">Arcane:</span></span>\t\tIncreases your mind and spell action speeds by 30% for 3 turns.</p><p><span style=\"color: #ff0068\"><span class=\"tstr-color-LIGHT_RED\">Fire:</span></span>\t\tIncreases all damage dealt by 30% for 3 turns.</p><p><span style=\"color: #1133F3\"><span class=\"tstr-color-1133F3\">Cold:</span></span>\t\tTurns your skin into ice for 3 turns increasing armor by 30 and dealing 100 ice damage to attackers.</p><p><span style=\"color: #006cff\"><span class=\"tstr-color-ROYAL_BLUE\">Lightning:</span></span>\tIncreases your movement speed by 500% for 2 turns.</p><p><span style=\"color: #ffff00\"><span class=\"tstr-color-YELLOW\">Light:</span></span>\t\tReduces all cooldowns by 20% for 3 turns.</p><p><span style=\"color: #00ff00\"><span class=\"tstr-color-LIGHT_GREEN\">Nature:</span></span>\t\tCleanses 1 magical debuff and grant immunity to magical debuffs for 2 turns.</p><p></p><p>Each effect can only happen once per 10 player turns.  This does not count as a typical cooldown.</p><p>The damage and some effect powers increase with your Cunning and the threshold with your level.</p><p>(Cooldowns)</p><p></p>",
+      "description": "<p>You are full of tricks and surprises; your Antimagic Shield can absorb 50% more damage.</p><p>The increase scales with your Cunning.</p>",
       "effectiveLevel": 5.0,
-      "id": "T_ELEMENTAL_SURGE",
-      "image": "elemental_surge.png",
+      "id": "T_TRICKY_DEFENSES",
+      "image": "tricky_defenses.png",
       "mastery": 1.0,
-      "name": "Elemental Surge",
+      "name": "Tricky Defenses",
       "points": 1,
       "rawLevel": 5
     },
@@ -70,6 +70,26 @@
       "rawLevel": 5
     },
     {
+      "description": "<p>You have obtained the three parts of the Staff of Telos and studied them carefully. You believe that you can merge them back into a single highly potent staff.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_SECRETS_OF_TELOS",
+      "image": "secrets_of_telos.png",
+      "mastery": 1.0,
+      "name": "Secrets of Telos",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Surround yourself with an elemental aura that stores damage you deal.</p><p>Whenever you have stored 800 damage of one type you unleash a powerful blast at a random enemy dealing 350 damage of that type in radius 3 and granting you one of the following effects:</p><p></p><p>Physical:\t\tCleanses 1 physical debuff and grant immunity to physical debuffs for 2 turns.</p><p><span style=\"color: #80008b\"><span class=\"tstr-color-PURPLE\">Arcane:</span></span>\t\tIncreases your mind and spell action speeds by 30% for 3 turns.</p><p><span style=\"color: #ff0068\"><span class=\"tstr-color-LIGHT_RED\">Fire:</span></span>\t\tIncreases all damage dealt by 30% for 3 turns.</p><p><span style=\"color: #1133F3\"><span class=\"tstr-color-1133F3\">Cold:</span></span>\t\tTurns your skin into ice for 3 turns increasing armor by 30 and dealing 100 ice damage to attackers.</p><p><span style=\"color: #006cff\"><span class=\"tstr-color-ROYAL_BLUE\">Lightning:</span></span>\tIncreases your movement speed by 500% for 2 turns.</p><p><span style=\"color: #ffff00\"><span class=\"tstr-color-YELLOW\">Light:</span></span>\t\tReduces all cooldowns by 20% for 3 turns.</p><p><span style=\"color: #00ff00\"><span class=\"tstr-color-LIGHT_GREEN\">Nature:</span></span>\t\tCleanses 1 magical debuff and grant immunity to magical debuffs for 2 turns.</p><p></p><p>Each effect can only happen once per 10 player turns.  This does not count as a typical cooldown.</p><p>The damage and some effect powers increase with your Cunning and the threshold with your level.</p><p>(Cooldowns)</p><p></p>",
+      "effectiveLevel": 5.0,
+      "id": "T_ELEMENTAL_SURGE",
+      "image": "elemental_surge.png",
+      "mastery": 1.0,
+      "name": "Elemental Surge",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
       "description": "<p>All mind criticals reduce the remaining cooldown of a random wild gift/psionic/afflicted talent by 2.</p><p>All physical criticals reduce the remaining cooldown of a random technique or cunning talent by 2.</p><p>All spell criticals reduce the remaining cooldown of a random spell/corruption/celestial/chronomancy talent by 2.</p><p>All steamtech criticals reduce the remaining cooldown of a random steamtech talent by 1.</p><p>This can only happen once per turn per type, and cannot affect the talent that triggers it.</p>",
       "effectiveLevel": 5.0,
       "id": "T_EYE_OF_THE_TIGER",
@@ -80,12 +100,32 @@
       "rawLevel": 5
     },
     {
-      "description": "<p>When moving over 800% speed for at least 3 steps in the same direction, you become so fast you can blink through obstacles as if they were not there.</p><p>While moving this fast you have 50% chances to fully ignore an attack by displacing yourself (this may only happen once per turn).</p><p>Changing direction will break the effect.</p>",
+      "description": "<p>Gain 5 generic talent points and learn a new talent category from one of the below at 1.0 mastery, unlocked. Group 1 categories are available to anyone; Group 2 are not available to magic users, and Group 3 are not available to antimagic characters.</p><p>GROUP 1:</p><ul><li> Cunning / Scoundrel</li><li> Cunning / Survival</li><li> Technique / Conditioning</li></ul><p></p><p>GROUP 2:</p><ul><li> Psionic / Augmented mobility</li><li> Psionic / Dreaming</li><li> Psionic / Feedback</li><li> Wild-gift / Call of the wild</li><li> Wild-gift / Mindstar mastery</li></ul><p></p><p>GROUP 3:</p><ul><li> Celestial / Chants</li><li> Chronomancy / Chronomancy</li><li> Corruption / Curses</li><li> Spell / Divination</li><li> Spell / Staff combat</li><li> Spell / Stone alchemy</li></ul><p></p>",
       "effectiveLevel": 5.0,
-      "id": "T_FAST_AS_LIGHTNING",
-      "image": "fast_as_lightning.png",
+      "id": "T_WORLDLY_KNOWLEDGE",
+      "image": "worldly_knowledge.png",
       "mastery": 1.0,
-      "name": "Fast As Lightning",
+      "name": "Worldly Knowledge",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You are adept at many different skills, granting you +1.5 to all known talent levels.</p><p>This works on already known talents and those that you will learn afterwards.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_ADEPT",
+      "image": "adept.png",
+      "mastery": 1.0,
+      "name": "Adept",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You have friends in low places and have learned some underhanded tricks.</p><p>Gain 0.2 Category Mastery to the Cunning/Stealth Category (or unlock it, if you have the tree and it is locked), and either gain +0.1 to the Cunning/Scoundrel category or learn and unlock the category at 0.9 if you lack it.</p><p>Additionally, all of your damage penalties from invisibility are permanently halved.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_TRICKS_OF_THE_TRADE",
+      "image": "tricks_of_the_trade.png",
+      "mastery": 1.0,
+      "name": "Tricks of the Trade",
       "points": 1,
       "rawLevel": 5
     },
@@ -106,46 +146,6 @@
       "image": "rakshor_cunning.png",
       "mastery": 1.0,
       "name": "#SANDY_BROWN#Rak'Shor's Cunning (Race Evolution)",
-      "points": 1,
-      "rawLevel": 5
-    },
-    {
-      "description": "<p>You have obtained the three parts of the Staff of Telos and studied them carefully. You believe that you can merge them back into a single highly potent staff.</p>",
-      "effectiveLevel": 5.0,
-      "id": "T_SECRETS_OF_TELOS",
-      "image": "secrets_of_telos.png",
-      "mastery": 1.0,
-      "name": "Secrets of Telos",
-      "points": 1,
-      "rawLevel": 5
-    },
-    {
-      "description": "<p>You have friends in low places and have learned some underhanded tricks.</p><p>Gain 0.2 Category Mastery to the Cunning/Stealth Category (or unlock it, if you have the tree and it is locked), and either gain +0.1 to the Cunning/Scoundrel category or learn and unlock the category at 0.9 if you lack it.</p><p>Additionally, all of your damage penalties from invisibility are permanently halved.</p>",
-      "effectiveLevel": 5.0,
-      "id": "T_TRICKS_OF_THE_TRADE",
-      "image": "tricks_of_the_trade.png",
-      "mastery": 1.0,
-      "name": "Tricks of the Trade",
-      "points": 1,
-      "rawLevel": 5
-    },
-    {
-      "description": "<p>You are full of tricks and surprises; your Antimagic Shield can absorb 50% more damage.</p><p>The increase scales with your Cunning.</p>",
-      "effectiveLevel": 5.0,
-      "id": "T_TRICKY_DEFENSES",
-      "image": "tricky_defenses.png",
-      "mastery": 1.0,
-      "name": "Tricky Defenses",
-      "points": 1,
-      "rawLevel": 5
-    },
-    {
-      "description": "<p>Gain 5 generic talent points and learn a new talent category from one of the below at 1.0 mastery, unlocked. Group 1 categories are available to anyone; Group 2 are not available to magic users, and Group 3 are not available to antimagic characters.</p><p>GROUP 1:</p><ul><li> Cunning / Scoundrel</li><li> Cunning / Survival</li><li> Technique / Conditioning</li></ul><p></p><p>GROUP 2:</p><ul><li> Psionic / Augmented mobility</li><li> Psionic / Dreaming</li><li> Psionic / Feedback</li><li> Wild-gift / Call of the wild</li><li> Wild-gift / Mindstar mastery</li></ul><p></p><p>GROUP 3:</p><ul><li> Celestial / Chants</li><li> Chronomancy / Chronomancy</li><li> Corruption / Curses</li><li> Spell / Divination</li><li> Spell / Staff combat</li><li> Spell / Stone alchemy</li></ul><p></p>",
-      "effectiveLevel": 5.0,
-      "id": "T_WORLDLY_KNOWLEDGE",
-      "image": "worldly_knowledge.png",
-      "mastery": 1.0,
-      "name": "Worldly Knowledge",
       "points": 1,
       "rawLevel": 5
     }

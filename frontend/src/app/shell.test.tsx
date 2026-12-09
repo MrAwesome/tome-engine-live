@@ -5,7 +5,7 @@ import { staticData } from "../data/static";
 import { parseHash, ROUTES, routeFromHash } from "./router";
 import { Shell } from "./shell";
 
-const DESTINATIONS = ["Search", "Character", "Sheet", "Talents", "Prodigies"];
+const DESTINATIONS = ["Search", "Character", "Charsheet", "Talents", "Prodigies"];
 
 function jsonResponse(body: unknown, status = 200): Response {
   return {
@@ -96,7 +96,7 @@ describe("Shell", () => {
     expect(
       screen.getByRole("button", { name: "Preset: Late Game" }),
     ).toBeInTheDocument();
-    for (const label of ["Sheet", "Talents", "Prodigies"]) {
+    for (const label of ["Charsheet", "Talents", "Prodigies"]) {
       const link = within(nav).getByRole("link", { name: label });
       expect(link).toHaveAttribute("href", "#/character");
       expect(link).toHaveAttribute("data-preset-locked", "true");

@@ -10,10 +10,10 @@
     "name": "hymns",
     "sourceKinds": [],
     "talentIds": [
+      "T_HYMN_OF_SHADOWS",
       "T_HYMN_OF_DETECTION",
-      "T_HYMN_OF_MOONLIGHT",
       "T_HYMN_OF_PERSEVERANCE",
-      "T_HYMN_OF_SHADOWS"
+      "T_HYMN_OF_MOONLIGHT"
     ],
     "type": "celestial"
   },
@@ -31,22 +31,22 @@
   "schema": 1,
   "talents": [
     {
+      "description": "<p>Chant the glory of the Moons, gaining the agility of shadows.</p><p>This increases your movement speed by 39% and your spell speed by 13%.</p><p>You may only have one Hymn active at once.</p><p>The effects will increase with your Spellpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_HYMN_OF_SHADOWS",
+      "image": "hymn_of_shadows.png",
+      "mastery": 1.0,
+      "name": "Hymn of Shadows",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
       "description": "<p>Chant the glory of the Moons, granting you stealth detection (+16 power), and invisibility detection (+16 power).</p><p>You may also attack creatures you cannot see without penalty and your critical hits do 37% more damage.</p><p>You may only have one Hymn active at once.</p><p>The stealth and invisibility detection will increase with your Spellpower.</p>",
       "effectiveLevel": 6.5,
       "id": "T_HYMN_OF_DETECTION",
       "image": "hymn_of_detection.png",
       "mastery": 1.0,
       "name": "Hymn of Detection",
-      "points": 5,
-      "rawLevel": 5
-    },
-    {
-      "description": "<p>Chant the glory of the Moons, conjuring a shroud of dancing shadows that follows you as long as this spell is active.</p><p>Each turn, a shadowy beam will hit up to 6 of your foes within radius 5 for 1 to 59.10 damage.</p><p>This powerful spell will drain 3.0 negative energy for each beam; no beam will fire if your negative energy is too low.</p><p>You may only have one Hymn active at once.</p><p>The damage will increase with your Spellpower.</p>",
-      "effectiveLevel": 6.5,
-      "id": "T_HYMN_OF_MOONLIGHT",
-      "image": "hymn_of_moonlight.png",
-      "mastery": 1.0,
-      "name": "Hymn of Moonlight",
       "points": 5,
       "rawLevel": 5
     },
@@ -61,12 +61,12 @@
       "rawLevel": 5
     },
     {
-      "description": "<p>Chant the glory of the Moons, gaining the agility of shadows.</p><p>This increases your movement speed by 39% and your spell speed by 13%.</p><p>You may only have one Hymn active at once.</p><p>The effects will increase with your Spellpower.</p>",
+      "description": "<p>Chant the glory of the Moons, conjuring a shroud of dancing shadows that follows you as long as this spell is active.</p><p>Each turn, a shadowy beam will hit up to 6 of your foes within radius 5 for 1 to 59.10 damage.</p><p>This powerful spell will drain 3.0 negative energy for each beam; no beam will fire if your negative energy is too low.</p><p>You may only have one Hymn active at once.</p><p>The damage will increase with your Spellpower.</p>",
       "effectiveLevel": 6.5,
-      "id": "T_HYMN_OF_SHADOWS",
-      "image": "hymn_of_shadows.png",
+      "id": "T_HYMN_OF_MOONLIGHT",
+      "image": "hymn_of_moonlight.png",
       "mastery": 1.0,
-      "name": "Hymn of Shadows",
+      "name": "Hymn of Moonlight",
       "points": 5,
       "rawLevel": 5
     }

@@ -10,13 +10,13 @@
     "name": "horror powers",
     "sourceKinds": [],
     "talentIds": [
-      "T_AMAKTHEL_SLUMBER",
-      "T_AMAKTHEL_TENTACLE_SPAWN",
-      "T_DIMENSIONAL_SKITTER",
       "T_ECHOES_FROM_THE_VOID",
-      "T_GRASPING_TENDRILS",
+      "T_VOID_SHARDS",
+      "T_DIMENSIONAL_SKITTER",
       "T_VOID_CRASH",
-      "T_VOID_SHARDS"
+      "T_GRASPING_TENDRILS",
+      "T_AMAKTHEL_SLUMBER",
+      "T_AMAKTHEL_TENTACLE_SPAWN"
     ],
     "type": "other"
   },
@@ -33,6 +33,56 @@
   "preset": "late",
   "schema": 1,
   "talents": [
+    {
+      "description": "<p>Shows the target the madness of the void.  Each turn for 6 turns the target must make a mental save or suffer 70.68 mind damage as well as resource damage (based off the mind damage and nature of the resource).</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_ECHOES_FROM_THE_VOID",
+      "image": "echoes_from_the_void.png",
+      "mastery": 1.0,
+      "name": "Echoes From The Void",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Summons 5 void shards.  The void shards come into being destabilized and will suffer 33.24 temporal damage each turn for five turns.  If they die while destabilized they'll explode for 76.87 temporal and 76.87 physical damage in a radius of 4.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_VOID_SHARDS",
+      "image": "void_shards.png",
+      "mastery": 1.0,
+      "name": "Void Shards",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Teleport to a target within range 10 and strike them with your fangs dealing 100% weapon damage.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_DIMENSIONAL_SKITTER",
+      "image": "dimensional_skitter.png",
+      "mastery": 1.0,
+      "name": "Dimensional Skitter",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Slam your weapons into the ground, creating a radius 2 explosion of void energy dealing 200% damage split between darkness and temporal.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_VOID_CRASH",
+      "image": "void_crash.png",
+      "mastery": 1.0,
+      "name": "Void Crash",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Grab a target and drag it to your side, dealing 150% weapon damage and taunting it.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_GRASPING_TENDRILS",
+      "image": "grasping_tendrils.png",
+      "mastery": 1.0,
+      "name": "Grasping Tendrils",
+      "points": 1,
+      "rawLevel": 5
+    },
     {
       "description": "<p>The Dead God slumbers. For now.</p>",
       "effectiveLevel": 5.0,
@@ -51,56 +101,6 @@
       "mastery": 1.0,
       "name": "Tentacle Spawn",
       "points": 1,
-      "rawLevel": 5
-    },
-    {
-      "description": "<p>Teleport to a target within range 10 and strike them with your fangs dealing 100% weapon damage.</p>",
-      "effectiveLevel": 5.0,
-      "id": "T_DIMENSIONAL_SKITTER",
-      "image": "dimensional_skitter.png",
-      "mastery": 1.0,
-      "name": "Dimensional Skitter",
-      "points": 1,
-      "rawLevel": 5
-    },
-    {
-      "description": "<p>Shows the target the madness of the void.  Each turn for 6 turns the target must make a mental save or suffer 70.68 mind damage as well as resource damage (based off the mind damage and nature of the resource).</p>",
-      "effectiveLevel": 5.0,
-      "id": "T_ECHOES_FROM_THE_VOID",
-      "image": "echoes_from_the_void.png",
-      "mastery": 1.0,
-      "name": "Echoes From The Void",
-      "points": 5,
-      "rawLevel": 5
-    },
-    {
-      "description": "<p>Grab a target and drag it to your side, dealing 150% weapon damage and taunting it.</p>",
-      "effectiveLevel": 5.0,
-      "id": "T_GRASPING_TENDRILS",
-      "image": "grasping_tendrils.png",
-      "mastery": 1.0,
-      "name": "Grasping Tendrils",
-      "points": 1,
-      "rawLevel": 5
-    },
-    {
-      "description": "<p>Slam your weapons into the ground, creating a radius 2 explosion of void energy dealing 200% damage split between darkness and temporal.</p>",
-      "effectiveLevel": 5.0,
-      "id": "T_VOID_CRASH",
-      "image": "void_crash.png",
-      "mastery": 1.0,
-      "name": "Void Crash",
-      "points": 5,
-      "rawLevel": 5
-    },
-    {
-      "description": "<p>Summons 5 void shards.  The void shards come into being destabilized and will suffer 33.24 temporal damage each turn for five turns.  If they die while destabilized they'll explode for 76.87 temporal and 76.87 physical damage in a radius of 4.</p>",
-      "effectiveLevel": 5.0,
-      "id": "T_VOID_SHARDS",
-      "image": "void_shards.png",
-      "mastery": 1.0,
-      "name": "Void Shards",
-      "points": 5,
       "rawLevel": 5
     }
   ]

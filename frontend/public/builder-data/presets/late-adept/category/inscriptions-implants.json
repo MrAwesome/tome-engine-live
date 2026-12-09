@@ -10,18 +10,18 @@
     "name": "implants",
     "sourceKinds": [],
     "talentIds": [
-      "T_IMPLANT:_MEDICAL_INJECTOR_1",
-      "T_IMPLANT:_MEDICAL_INJECTOR_2",
-      "T_IMPLANT:_MEDICAL_INJECTOR_3",
-      "T_IMPLANT:_MEDICAL_INJECTOR_4",
-      "T_IMPLANT:_MEDICAL_INJECTOR_5",
-      "T_IMPLANT:_MEDICAL_INJECTOR_6",
       "T_IMPLANT:_STEAM_GENERATOR_1",
       "T_IMPLANT:_STEAM_GENERATOR_2",
       "T_IMPLANT:_STEAM_GENERATOR_3",
       "T_IMPLANT:_STEAM_GENERATOR_4",
       "T_IMPLANT:_STEAM_GENERATOR_5",
-      "T_IMPLANT:_STEAM_GENERATOR_6"
+      "T_IMPLANT:_STEAM_GENERATOR_6",
+      "T_IMPLANT:_MEDICAL_INJECTOR_1",
+      "T_IMPLANT:_MEDICAL_INJECTOR_2",
+      "T_IMPLANT:_MEDICAL_INJECTOR_3",
+      "T_IMPLANT:_MEDICAL_INJECTOR_4",
+      "T_IMPLANT:_MEDICAL_INJECTOR_5",
+      "T_IMPLANT:_MEDICAL_INJECTOR_6"
     ],
     "type": "inscriptions"
   },
@@ -38,76 +38,6 @@
   "preset": "late",
   "schema": 1,
   "talents": [
-    {
-      "description": "<p>Medical injector allows using therapeutics with 0% efficiency and cooldown mod of 100%.</p>",
-      "effectiveLevel": 6.5,
-      "id": "T_IMPLANT:_MEDICAL_INJECTOR_1",
-      "image": "implant__medical_injector.png",
-      "mastery": 1.0,
-      "name": "Implant: Medical Injector",
-      "points": 1,
-      "rawLevel": 5
-    },
-    {
-      "description": "",
-      "effectiveLevel": 6.5,
-      "id": "T_IMPLANT:_MEDICAL_INJECTOR_2",
-      "mastery": 1.0,
-      "name": "T_IMPLANT:_MEDICAL_INJECTOR_2",
-      "points": 5,
-      "rawLevel": 5,
-      "warnings": [
-        "unknown talent: T_IMPLANT:_MEDICAL_INJECTOR_2"
-      ]
-    },
-    {
-      "description": "",
-      "effectiveLevel": 6.5,
-      "id": "T_IMPLANT:_MEDICAL_INJECTOR_3",
-      "mastery": 1.0,
-      "name": "T_IMPLANT:_MEDICAL_INJECTOR_3",
-      "points": 5,
-      "rawLevel": 5,
-      "warnings": [
-        "unknown talent: T_IMPLANT:_MEDICAL_INJECTOR_3"
-      ]
-    },
-    {
-      "description": "",
-      "effectiveLevel": 6.5,
-      "id": "T_IMPLANT:_MEDICAL_INJECTOR_4",
-      "mastery": 1.0,
-      "name": "T_IMPLANT:_MEDICAL_INJECTOR_4",
-      "points": 5,
-      "rawLevel": 5,
-      "warnings": [
-        "unknown talent: T_IMPLANT:_MEDICAL_INJECTOR_4"
-      ]
-    },
-    {
-      "description": "",
-      "effectiveLevel": 6.5,
-      "id": "T_IMPLANT:_MEDICAL_INJECTOR_5",
-      "mastery": 1.0,
-      "name": "T_IMPLANT:_MEDICAL_INJECTOR_5",
-      "points": 5,
-      "rawLevel": 5,
-      "warnings": [
-        "unknown talent: T_IMPLANT:_MEDICAL_INJECTOR_5"
-      ]
-    },
-    {
-      "description": "",
-      "effectiveLevel": 6.5,
-      "id": "T_IMPLANT:_MEDICAL_INJECTOR_6",
-      "mastery": 1.0,
-      "name": "T_IMPLANT:_MEDICAL_INJECTOR_6",
-      "points": 5,
-      "rawLevel": 5,
-      "warnings": [
-        "unknown talent: T_IMPLANT:_MEDICAL_INJECTOR_6"
-      ]
-    },
     {
       "description": "<p>Steam generator that permanently creates 0.0 steam per turn.</p><p>Can be activated for an instant burst of 0 steam.</p>",
       "effectiveLevel": 6.5,
@@ -176,6 +106,76 @@
       "rawLevel": 5,
       "warnings": [
         "unknown talent: T_IMPLANT:_STEAM_GENERATOR_6"
+      ]
+    },
+    {
+      "description": "<p>Medical injector allows using therapeutics with 0% efficiency and cooldown mod of 100%.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_IMPLANT:_MEDICAL_INJECTOR_1",
+      "image": "implant__medical_injector.png",
+      "mastery": 1.0,
+      "name": "Implant: Medical Injector",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "",
+      "effectiveLevel": 6.5,
+      "id": "T_IMPLANT:_MEDICAL_INJECTOR_2",
+      "mastery": 1.0,
+      "name": "T_IMPLANT:_MEDICAL_INJECTOR_2",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_IMPLANT:_MEDICAL_INJECTOR_2"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 6.5,
+      "id": "T_IMPLANT:_MEDICAL_INJECTOR_3",
+      "mastery": 1.0,
+      "name": "T_IMPLANT:_MEDICAL_INJECTOR_3",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_IMPLANT:_MEDICAL_INJECTOR_3"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 6.5,
+      "id": "T_IMPLANT:_MEDICAL_INJECTOR_4",
+      "mastery": 1.0,
+      "name": "T_IMPLANT:_MEDICAL_INJECTOR_4",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_IMPLANT:_MEDICAL_INJECTOR_4"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 6.5,
+      "id": "T_IMPLANT:_MEDICAL_INJECTOR_5",
+      "mastery": 1.0,
+      "name": "T_IMPLANT:_MEDICAL_INJECTOR_5",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_IMPLANT:_MEDICAL_INJECTOR_5"
+      ]
+    },
+    {
+      "description": "",
+      "effectiveLevel": 6.5,
+      "id": "T_IMPLANT:_MEDICAL_INJECTOR_6",
+      "mastery": 1.0,
+      "name": "T_IMPLANT:_MEDICAL_INJECTOR_6",
+      "points": 5,
+      "rawLevel": 5,
+      "warnings": [
+        "unknown talent: T_IMPLANT:_MEDICAL_INJECTOR_6"
       ]
     }
   ]
