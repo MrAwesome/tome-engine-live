@@ -320,6 +320,48 @@ stable for a pinned engine version. The fragment is substituted at render time;
 the placeholder never carries wikitext itself, so `#` and `{` cannot collide
 with template syntax.
 
+## Literal channel (A5a)
+
+A proven formula that no existing template can express is emitted as plain
+generated description text, never as a new wiki template.  The slot record has
+its own status and a nested literal object:
+
+```json
+{
+  "slot_id": "T_KNIFE_MASTERY:0",
+  "status": "literal",
+  "literal": {
+    "text": "100 * sqrt(Talent Level / 5) / 1.5",
+    "source": "data/talents/techniques/combat-training.lua:184"
+  }
+}
+```
+
+- `status` is exactly `literal`; it is distinct from `ok`, `needs_manual`,
+  `no_annotation`, and `unsupported`.
+- `literal.text` is display text.  It must not contain `{{`/`}}` template
+  markup, a `#slot{...}` placeholder, or `<x>`.
+- `literal.source` is the engine citation `path:line` that proves the formula.
+  A missing source fails closed.
+- The literal text is inserted into `desc=` verbatim; pagegen does not
+  reinterpret, round, or fit it.
+
+`backend/talent_scaling/pagegen.py` assembles one page from a `talents.json`
+record plus its `slots.json` records:
+
+- `status` `ok` or `needs_manual`: the existing `fragment` is inserted
+  unchanged.  A fragment that still contains `<x>` or a `#slot{...}` marker
+  fails closed.
+- `status` `literal`: `literal.text` is inserted as plain text.
+- A missing slot (a placeholder with no record), a sampled
+  (`no_annotation`) or `unsupported` slot, a literal without text/source, or a
+  literal containing template markup raises `pagegen.PageAssemblyError` with
+  `slot_id` and `reason`.  Nothing is deleted silently.
+- `assemble_page()` returns `{talent_id, name, desc, slots}` where `slots`
+  records the representation used, in first-appearance order; `page_json()`
+  produces byte-identical JSON for repeated runs.  `desc` is the only field
+  intended for the wiki page.
+
 ## Fetching reference pages
 
 ```sh

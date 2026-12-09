@@ -339,3 +339,14 @@ DELTAS: candidate/slot/bucket deltas none; read-only triage
 DEVIATIONS: 40 slots left in named A4-SR source-review batch rather than asserting formulas; 2 random slots stay sampled
 FOLLOW-UP: A5 literal representation, then A2/A3 in parallel; A6 trap template decision before A4-TRAP
 ```
+
+## A5a literal-channel decision (2026-12-09)
+
+A proven formula with no exact template carrier is emitted as plain `desc=`
+text, not a wiki template.  The slot record is `status: "literal"` with
+`literal.text` (plain formula text) and `literal.source` (`path:line` citation);
+template markup, `#slot{...}`, and `<x>` are rejected.  `pagegen.py` substitutes
+`ok`/`needs_manual` fragments unchanged and fails closed on a missing slot, a
+sampled or unsupported slot, an unresolved placeholder, or an invalid literal.
+This keeps A4-SQRT, A4-COND, and the remaining composite/accessor routes
+emitting into one auditable channel while A5b handles notes migration.

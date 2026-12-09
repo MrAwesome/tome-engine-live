@@ -26,7 +26,7 @@ REPO_ROOT = BACKEND_DIR.parent
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
-from talent_scaling import cli, conditions, export, expr, probe, record, scorecard, validate, wiki, xexpr  # noqa: E402
+from talent_scaling import cli, conditions, export, expr, pagegen, probe, record, scorecard, validate, wiki, xexpr  # noqa: E402
 
 LUAJIT = os.environ.get("LUAJIT") or shutil.which("luajit")
 SPEC = BACKEND_DIR / "talent_scaling/lua/tests/trace_spec.lua"
@@ -7572,6 +7572,162 @@ class G2CallShapeTests(unittest.TestCase):
             },
         )
         self.assertEqual(rendered["fragment"], "{{cts|1|4|0.75|||raw}}")
+
+
+class PageAssemblyTests(unittest.TestCase):
+    """A5a: deterministic desc assembly and the literal channel."""
+
+    TALENT = {
+        "talent_id": "T_X",
+        "name": "Example",
+        "description": (
+            "First #slot{T_X:0}, second #slot{T_X:1}, then #slot{T_X:2}."
+        ),
+    }
+
+    @staticmethod
+    def _slots():
+        return {
+            "T_X:0": {
+                "slot_id": "T_X:0",
+                "status": "ok",
+                "fragment": "{{cts|1|4}}",
+            },
+            "T_X:1": {
+                "slot_id": "T_X:1",
+                "status": "needs_manual",
+                "fragment": "10 + {{cts|2|6}}",
+            },
+            "T_X:2": {
+                "slot_id": "T_X:2",
+                "status": "literal",
+                "literal": {
+                    "text": "100 * sqrt(Talent Level / 5) / 1.5",
+                    "source": "data/talents/techniques/combat-training.lua:184",
+                },
+            },
+        }
+
+    def test_repeated_generation_is_byte_identical(self):
+        first = pagegen.page_json(self.TALENT, self._slots())
+        second = pagegen.page_json(self.TALENT, self._slots())
+        self.assertEqual(first.encode("utf-8"), second.encode("utf-8"))
+        page = json.loads(first)
+        self.assertEqual(
+            page["desc"],
+            "First {{cts|1|4}}, second 10 + {{cts|2|6}}, then "
+            "100 * sqrt(Talent Level / 5) / 1.5.",
+        )
+
+    def test_missing_slot_fails_closed(self):
+        talent = {"talent_id": "T_X", "description": "Value #slot{T_X:9}."}
+        with self.assertRaises(pagegen.PageAssemblyError) as caught:
+            pagegen.render_description(talent, {})
+        self.assertEqual(caught.exception.slot_id, "T_X:9")
+        self.assertIn("missing slot", caught.exception.reason)
+
+    def test_sampled_slot_is_rejected(self):
+        talent = {"talent_id": "T_X", "description": "Value #slot{T_X:0}."}
+        slots = {
+            "T_X:0": {
+                "slot_id": "T_X:0",
+                "status": "no_annotation",
+                "reason": "conditional_value",
+            }
+        }
+        with self.assertRaises(pagegen.PageAssemblyError) as caught:
+            pagegen.render_description(talent, slots)
+        self.assertIn("no_annotation", caught.exception.reason)
+        self.assertIn("conditional_value", caught.exception.reason)
+
+    def test_unresolved_placeholder_fails_closed(self):
+        talent = {"talent_id": "T_X", "description": "Value #slot{T_X:0}."}
+        slots = {
+            "T_X:0": {
+                "slot_id": "T_X:0",
+                "status": "needs_manual",
+                "fragment": "{{cl|<x>|6|2|20|4|100}}",
+            }
+        }
+        with self.assertRaises(pagegen.PageAssemblyError) as caught:
+            pagegen.render_description(talent, slots)
+        self.assertIn("unresolved placeholder <x>", caught.exception.reason)
+
+    def test_literal_renders_as_plain_text_with_its_source(self):
+        page = pagegen.assemble_page(self.TALENT, self._slots())
+        self.assertIn("100 * sqrt(Talent Level / 5) / 1.5", page["desc"])
+        self.assertNotIn("#slot{", page["desc"])
+        literal = page["slots"][2]
+        self.assertEqual(literal["kind"], "literal")
+        self.assertEqual(
+            literal["source"],
+            "data/talents/techniques/combat-training.lua:184",
+        )
+
+    def test_template_fragment_is_unchanged(self):
+        talent = {"talent_id": "T_X", "description": "Value #slot{T_X:0}."}
+        slots = {
+            "T_X:0": {
+                "slot_id": "T_X:0",
+                "status": "ok",
+                "fragment": "{{cts|1|4||4A}}",
+            }
+        }
+        self.assertEqual(
+            pagegen.render_description(talent, slots), "Value {{cts|1|4||4A}}."
+        )
+
+    def test_literal_cannot_be_confused_with_a_template(self):
+        talent = {"talent_id": "T_X", "description": "Value #slot{T_X:0}."}
+        slots = {
+            "T_X:0": {
+                "slot_id": "T_X:0",
+                "status": "literal",
+                "literal": {
+                    "text": "{{cts|1|4}}",
+                    "source": "data/talents/sample.lua:1",
+                },
+            }
+        }
+        with self.assertRaises(pagegen.PageAssemblyError) as caught:
+            pagegen.render_description(talent, slots)
+        self.assertIn("template markup", caught.exception.reason)
+
+    def test_literal_without_source_fails_closed(self):
+        talent = {"talent_id": "T_X", "description": "Value #slot{T_X:0}."}
+        slots = {
+            "T_X:0": {
+                "slot_id": "T_X:0",
+                "status": "literal",
+                "literal": {"text": "Talent Level * 2"},
+            }
+        }
+        with self.assertRaises(pagegen.PageAssemblyError) as caught:
+            pagegen.render_description(talent, slots)
+        self.assertIn("no source citation", caught.exception.reason)
+
+    def test_slot_without_placeholder_fails_closed(self):
+        # Target pages with no correlated slot keep the sampled number in the
+        # description; pagegen must not silently pass that text through.
+        talent = {
+            "talent_id": "T_X",
+            "description": "Increases weapon damage by 42%.",
+            "slots": ["T_X:0"],
+        }
+        slots = {
+            "T_X:0": {
+                "slot_id": "T_X:0",
+                "status": "literal",
+                "literal": {
+                    "text": "100 * sqrt(Talent Level / 5) / 1.5",
+                    "source": "data/talents/sample.lua:1",
+                },
+            }
+        }
+        with self.assertRaises(pagegen.PageAssemblyError) as caught:
+            pagegen.render_description(talent, slots)
+        self.assertEqual(caught.exception.slot_id, "T_X:0")
+        self.assertIn("no placeholder", caught.exception.reason)
 
 
 if __name__ == "__main__":
