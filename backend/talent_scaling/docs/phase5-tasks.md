@@ -1,8 +1,9 @@
 # Phase 5 task board: deterministic generation for the remaining 75 pages
 
 Status: active. P0 is merged at `e745eaf` and verified by the full base + DLC
-export. A1 triage is merged at `cebe86b`; A5a is next. Phase 4 closed at
-`d350b69`; phase-5 scope was set by the user on 2026-12-09.
+export. A1 triage is merged at `cebe86b`; A5a and A2 are merged; A3 is next.
+Phase 4 closed at `d350b69`; phase-5 scope was set by the user on
+2026-12-09.
 
 Base: `talent-scaling-extraction` at `e745eaf` (P0 merged on top of `d872a87`).
 Starting point: [`phase4-page-parity.md`](phase4-page-parity.md),
@@ -14,6 +15,12 @@ P0 verification corpus:
 `/tmp/opencode/ts5-p0/{base-full,combined-full}/` (full detail, 0 failures),
 `/tmp/opencode/ts5-p0/audit.json`, and `/tmp/opencode/ts5-p0/wikidiff.diff`
 (copied to `/tmp/wikidiff.diff`; the B4 version is `/tmp/wikidiff-b4.diff`).
+
+A2/A5a projection corpus:
+`/tmp/opencode/ts5-a2/{base-full,combined-full}/` and
+`/tmp/opencode/ts5-a2/audit.json` (re-projected from the P0 artifacts with the
+new literal channel; no engine rerun). A5a assembly scratch is under
+`/tmp/opencode/ts5-a5a/`.
 Playbook: [`orchestrator.md`](orchestrator.md).
 
 This board belongs to the talent-scaling subproject. Do not use the builder
@@ -282,6 +289,28 @@ Acceptance:
 Return: commit hash, per-scope literal counts, remaining static slots with
 reasons, bucket totals, source citations, and any contexts added.
 
+Outcome (merged `da2a442`): all 18 targets accounted for.
+
+- `7` source-proven literals: `T_EMERGENCY_STEAM_PURGE:0` (`3`),
+  `T_GESTURE_OF_MALICE:1` (`5`), `T_GOLEM_DESTRUCT:0` (`4`),
+  `T_PSYCHOMETRY:1` (`200`), `T_RESOLVE:1` (`1.00`),
+  `T_SELF_SACRIFICE:0` (`2`), `T_TIME_STOP:1` (`100`).
+- `11` retained sampled with precise reasons: `equipment_state` 7,
+  `state_dependent` 3, `level_scaling` 1.
+- A2 did not override the A1 provisional class for `T_DEFILING_TOUCH:1`
+  (level scaling), `T_PUSH_KICK:0` (Striking Stance state), or `T_TIME_STOP:0`
+  (Extension state).
+- Tests: `316` pass, 3 skipped.
+- Projection: base `literal 0 -> 6`, combined `0 -> 7`; `ok`,
+  `needs_manual`, and `unsupported` unchanged. The 75-page scope is now
+  `0 ok / 7 literal / 97 sampled / 15 manual / 1 unsupported`.
+- Page parity is unchanged (A2 targets had no comparable `ok` slots):
+  728 zero-mismatch, 31 formula pages, 44 formula instances.
+- Full export checks: `/tmp/opencode/ts5-a2/{base-full,combined-full}/`,
+  audit `/tmp/opencode/ts5-a2/audit.json`.
+- No engine rerun; the P0 full-detail artifacts were re-projected with the
+  updated `wiki.py`.
+
 ## Card A3 — recover the remaining manual `x` slots
 
 Depends: P0 merged, A1 triage.
@@ -540,6 +569,14 @@ whether publication review can start.
   slots and reconciles 75 pages. Highest-yield work is A4-COMP (29), A4-COND
   (25), A4-TRAP (14), A4-SQRT (12). A5a is the next card; A5b follows for notes
   migration. A6 is the only template decision and gates A4-TRAP.
+- 2026-12-09: A5a merged as `4754923`. Added `pagegen.py` and the plain-text
+  literal channel (`status: literal`, `literal.text`, `literal.source`); sampled
+  and unresolved slots fail closed. 306 tests passed at that point.
+- 2026-12-09: A2 merged as `da2a442`. Seven source-proven static literals and
+  eleven precise sampled reasons; `316` tests pass. Re-projected base/combined
+  counts are `2212 ok / 397 no_annotation / 50 manual / 14 unsupported / 6
+  literal` and `3127 / 569 / 52 / 14 / 7`. Page parity unchanged. A3 is next;
+  A6 still needs the trap-template decision.
 
 ## Handoff format (10 lines maximum)
 
