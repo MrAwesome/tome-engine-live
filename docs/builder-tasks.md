@@ -8,6 +8,8 @@ mini phase) is **done 2026-12-04**; dispatch source was
 mini phase) is **done 2026-12-04**; dispatch source was
 [`builder-wave6c-plan.md`](builder-wave6c-plan.md). Wave 7 (advanced display
 descriptions, P2) is **done 2026-12-06**; see §Wave 7 at the end of this board.
+Wave 9 (Talents page refinement) is **done 2026-12-09**; see §Wave 9 at the end
+of this board.
 
 Wave 6A cards (dispatch source is the wave plan; statuses are rolled up here):
 
@@ -1809,6 +1811,70 @@ Wave 8 close-out (2026-12-09, deployed):
   prodigy (`T_ADEPT`), costing one invisible description on open; dead CSS from
   the old row layout can be removed in a later cleanup; long tile names ellipsize
   in the four-column grid.
+
+# Wave 9 — Talents page refinement (proposal)
+
+Status: **done 2026-12-09**; W9.1–W9.6 merged and verified, W9.7 not needed.
+Dispatch source: [`builder-wave9-plan.md`](builder-wave9-plan.md).
+
+| Card | Scope | Status |
+| --- | --- | --- |
+| W9.1 | Freeze Wave 9 contract | done |
+| W9.2 | Category pane bug, header copy, badges | done |
+| W9.3 | Density pass and desktop height | done |
+| W9.4 | Stat rail and stat detail | done |
+| W9.5 | Game-style mechanics and current bold | done |
+| W9.6 | QA, screenshots, perf, deploy | done |
+| W9.7 | Conditional QA polish | not needed |
+
+Wave 9 close-out (2026-12-09):
+
+- Category panes now follow the catalog `generic` flag alone. Optional class
+  categories (`spell/undead-drake`, `cunning/poisons`, `cunning/stealth`, …)
+  stay in Class; the reported undead-drake regression is covered by a fixture
+  e2e flow.
+- Talents chrome is reduced: no badges, tile steppers, pips, visible
+  `.talents-level__reason` paragraphs, panel/group headings, pool panel, or
+  compact pool summary. Screen-reader reasons, `aria-describedby`, and the live
+  announcement remain. The category header shows `×1.3` (aria label keeps
+  “Mastery”), the menu says `Invest cat point (+0.2)`, and the desktop grid
+  fills the viewport with internally scrolling panels.
+- Stats & pools is replaced by the six-icon stat rail in STR/DEX/CON/MAG/WIL/CUN
+  order, with non-editable value boxes, `set_stat` add/remove (bounds 1–100,
+  stat-pool gate), desktop fine-pointer + hover detail, coarse tap-to-detail and
+  footer `+`, and the exact `load.lua` stat descriptions. The compact stepper is
+  Stats / Class / Generic / Details.
+- Mechanics render grouped hyphen requirements with no heading, inline
+  effective-level numbers, and current-raw-level bold in requirements,
+  effective levels, and scaled range/cooldown/cost. The detail panel is shared
+  with Search.
+- Final checks: 519 Vitest tests in 52 files; 104 mocked e2e passed with 6
+  project-skipped (110 slots: 55 per project, 22.8 s); build 549.76 KB raw /
+  163.85 KB gzip JS, 82.09 KB / 11.01 KB gzip CSS, 137 modules. The six stat
+  PNGs add 22,602 B outside the bundle. `docs/builder-perf.md` records the Wave
+  9 budget and request counts.
+- QA screenshots: `/tmp/opencode/w9-talents-desktop.png`,
+  `/tmp/opencode/w9-talents-mobile.png`,
+  `/tmp/opencode/w9-talents-stat-detail.png`, and
+  `/tmp/opencode/w9-mechanics.png`.
+- Deployed 2026-12-09 with `scripts/sync-vps.sh`: VPS build 549.86 KB raw /
+  163.88 KB gzip JS, 82.09 KB / 11.01 KB gzip CSS; both images built, backend
+  and frontend containers healthy. Live checks: `http://10.9.0.1:6969/` returned
+  HTTP 200 and `http://10.9.0.1:6970/health` returned `status: ok`. Last two
+  sync lines: `Frontend: http://10.9.0.1:6969/` and
+  `Backend:  http://10.9.0.1:6970/health`.
+
+Known follow-ups, not blockers:
+
+- The desktop height offset assumes the shell header stays at
+  `--header-height`; near the 761px breakpoint a wrapped header could overshoot
+  the viewport. W9.6 found no defect at 1280×720 or 1440×900.
+- The mobile stat rail is intentionally tall (icon + value + 44px footer `+`
+  per stat) and scrolls; all six icons remain reachable.
+- `require` is still parsed from display strings; unparseable special prose
+  falls back to per-level lines. A future backend field could make it structural.
+- The six stat icons are tracked like talent/class icons; `scripts/sync-images.py`
+  does not refresh them yet.
 
 # Handoff format
 

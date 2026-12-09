@@ -1,6 +1,6 @@
 # Builder performance
 
-Measured 2026-12-01/03 against ToME 1.7.6 with all four DLCs on the local
+Measured 2026-12-01/09 against ToME 1.7.6 with all four DLCs on the local
 development machine. Numbers are single-process, warm-cache samples and are
 meant as budgets/regression signals, not guarantees.
 
@@ -13,22 +13,27 @@ meant as budgets/regression signals, not guarantees.
 | `GET /builder/presets/*/category/*.json` | 2–4 KB | <1 KB | 7–14 ms cold, ~1 ms cached | worker renders one category; immutable ETag |
 | `POST /builder/snapshot` | ~6 KB | 1.3 KB | 5 ms | empty character; scales with op count |
 
-The current app bundle (Wave 8) is 545.63 KB raw / 162.62 KB gzip JavaScript
-(2,459.80 KB source map), 83.27 KB raw / 11.14 KB gzip CSS, and a 0.61 KB
+The current app bundle (Wave 9) is 549.76 KB raw / 163.85 KB gzip JavaScript
+(2,478.71 KB source map), 82.09 KB raw / 11.01 KB gzip CSS, and a 0.61 KB
 `index.html` (0.34 KB gzip), plus the static `builder-data` files. Measured
-2026-12-09 on the final Wave 8 tree; `vite build` transforms 135 modules and
-finishes in 286 ms after `tsc --noEmit`. Wave 8's Talents tab rework (four-column
-tile grid, advanced-display detail, unlearned-category disclosures) accounts for
-+14.72 KB raw / +3.63 KB gzip JS and +7.12 KB raw / +0.87 KB gzip CSS over the
-Wave 7 measurement (530.91 KB / 158.99 KB JS, 76.15 KB / 10.27 KB CSS). The
-measured Wave 8 build is the regression budget. Vite's `>500 kB` chunk warning is
-unchanged by Wave 8: no code splitting was added. The preset index is still small
-enough to fetch on every context change; category bundles are fetched only when a
-bucket expands or a talent detail opens.
+2026-12-09 on the final Wave 9 tree; `vite build` transforms 137 modules and
+finishes in 289 ms after `tsc --noEmit`. Wave 9's Talents refinement adds
++4.13 KB raw / +1.23 KB gzip JS and removes 1.18 KB raw / 0.13 KB gzip CSS
+versus the Wave 8 measurement (545.63 KB / 162.62 KB JS, 83.27 KB / 11.14 KB
+CSS): the six stat controls and compact mechanics cost JS while the removed
+badges, steppers, pips, headings, and pool panel shrink CSS. The six committed
+stat PNGs add 22,602 B raw outside the bundle. The measured Wave 9 build is the
+regression budget. Vite's `>500 kB` chunk warning is unchanged: no code
+splitting was added. The preset index is still small enough to fetch on every
+context change; category bundles are fetched only when a bucket expands or a
+talent detail opens.
 
-Full suite on the same tree: Vitest 503 tests in 51 files and Playwright 98 tests
-across the desktop and 360x640 mobile projects (18.3 s), all passing. The e2e
-suite mocks builder responses and static data and needs no Python worker.
+Full suite on the same tree: Vitest 519 tests in 52 files and Playwright 110
+test slots across the desktop and 360x640 mobile projects (104 passed, 6
+intentionally project-skipped, 23.0 s). Wave 9 adds six flows: five desktop-only
+(panes, chrome copy, fine-pointer stat rail, mechanics, desktop screenshot) and
+one mobile-only (coarse stat rail plus its screenshot). The e2e suite
+mocks builder responses and static data and needs no Python worker.
 
 Wave 6C request-count changes (mocked Playwright flows):
 
@@ -110,6 +115,23 @@ here (`T_ADEPT`), which is not in the visible Class step, so one description is
 fetched for a talent the user cannot see until selecting it. Unit tests and the
 talents-tab e2e flows cover the rest of the interaction budget; each icon is
 requested once per render and stays `loading="lazy"`.
+
+Wave 9 request-count changes (Talents stat rail, mocked Playwright flows,
+2026-12-09). Measured with `frontend/e2e/wave9.spec.ts` after the import snapshot
+settles, so the import's debounced snapshot is not counted:
+
+| Flow | Counted requests | Budget check |
+| --- | --- | --- |
+| Open Talents, 1280x720 | 2 `POST /talents/{id}` (dev StrictMode duplicate; 1 in production); 6 `GET /images/stats/*`; 10 `GET /images/talents/*`; 0 snapshot/catalog/preset | 10 talent icons: 10 visible grid tiles, with the detail icon reusing the visible `T_WING_BUFFET` URL |
+| Open Talents, 360x640 | 2 `POST /talents/{id}` (dev StrictMode duplicate); 6 `GET /images/stats/*`; 0 talent icons; 0 snapshot/catalog/preset | mobile opens on the Stats step; Class/Generic images load only when their step is selected |
+| Hover or focus a stat, desktop | 0 requests | stat detail is local; no description fetch |
+| Add/remove one stat, desktop or mobile | 1 `POST /builder/snapshot`; 0 `POST /talents/{id}` | stat-only change does not re-render a talent description |
+| Coarse stat tap | 0 requests until the footer `+`; then 1 snapshot | tap switches to the stat detail, footer `+` spends the point |
+
+The six stat icons are `strength.png` 3,447 B, `dexterity.png` 3,959 B,
+`constitution.png` 3,579 B, `magic.png` 4,666 B, `willpower.png` 3,173 B, and
+`cunning.png` 3,778 B: 22,602 B total. They are static committed PNGs loaded
+lazily, one request each per Talents mount, and not part of the JS/CSS bundle.
 
 Wave 6B request-count changes: a loaded character's shared identity header adds
 one same-origin class-icon request per rendered identity (for example
@@ -216,8 +238,9 @@ npm run build              # typecheck + production bundle
 ```
 
 The Playwright suite mocks builder responses and static data, so it does not
-need the Python worker. It runs 49 tests per project (98 total across desktop
-and 360x640), including the ten Wave 6A static/offline flows, eight Wave 6B
+need the Python worker. It runs 55 test slots per project (110 total across
+desktop and 360x640; 104 pass and 6 are intentionally project-skipped),
+including the ten Wave 6A static/offline flows, eight Wave 6B
 flows, and six Wave 6C revision flows: Search landing plus Character/Import tab;
 empty-chip preset label plus vault links; identity-word deduplication; Late
 preset tier seed; Adept stale-detail protection; and backend down/up continuity.
@@ -229,6 +252,6 @@ switching, talent click-through, preset-switch refresh of the open detail,
 cached-category use during a backend outage, options feedback, the mobile
 layout, the combined race/class pickers, the header preset menu,
 character-subtab persistence, one-step vault URL import, vault-import error
-handling, and the replace-character prompt. The Vitest suite holds 503 tests in
-51 files. A no-ToME `TOME_ROOT=/nonexistent npm run build` produces a 26 MiB
+handling, and the replace-character prompt. The Vitest suite holds 519 tests in
+52 files. A no-ToME `TOME_ROOT=/nonexistent npm run build` produces a 26 MiB
 `dist` (2,676 files) with `builder-data/` and icons and no `gfx-*` tree.
