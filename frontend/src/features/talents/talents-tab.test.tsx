@@ -252,7 +252,7 @@ describe("TalentsTab", () => {
       screen.getByRole("navigation", { name: "Talents sections" }),
     ).toBeInTheDocument();
 
-    fireEvent.click(screen.getByTestId(`talent-add-${TALENT_ID}`));
+    fireEvent.click(screen.getByTestId(`talent-tile-${TALENT_ID}`));
     expect(onOp).toHaveBeenLastCalledWith({
       op: "learn_talent",
       id: TALENT_ID,
@@ -268,7 +268,9 @@ describe("TalentsTab", () => {
       />,
     );
 
-    fireEvent.click(screen.getByTestId(`talent-remove-${TALENT_ID}`));
+    fireEvent.keyDown(screen.getByTestId(`talents-talent-${TALENT_ID}`), {
+      key: "Delete",
+    });
     expect(onOp).toHaveBeenLastCalledWith({
       op: "unlearn_talent",
       id: TALENT_ID,
@@ -295,6 +297,14 @@ describe("TalentsTab", () => {
     expect(container.querySelector(".talents-category__description")).toBeNull();
     expect(container.querySelector(".talents-category__hint")).toBeNull();
     expect(container.querySelector(".talents-talent__effective")).toBeNull();
+
+    // The dense add/remove row is gone; desktop adds through the tile itself.
+    expect(container.querySelector(".talents-tile__steppers")).toBeNull();
+    expect(container.querySelector(".talents-tile__footer")).toBeNull();
+    expect(screen.queryByTestId(`talent-add-${TALENT_ID}`)).not.toBeInTheDocument();
+    expect(
+      screen.queryByTestId(`talent-remove-${TALENT_ID}`),
+    ).not.toBeInTheDocument();
   });
 
   it("resolves talent icons from /images/talents by default", () => {
@@ -314,19 +324,26 @@ describe("TalentsTab", () => {
       onOp,
     });
 
-    const remove = screen.getByTestId(`talent-remove-${TALENT_ID}`);
-    expect(remove).toHaveAttribute("aria-disabled", "true");
     expect(screen.getByTestId(`talent-protected-${TALENT_ID}`)).toHaveTextContent(
       /protected/i,
     );
 
-    fireEvent.click(remove);
+    fireEvent.click(
+      screen.getByRole("button", { name: `Show ${TALENT_NAME} details` }),
+    );
+    const remove = screen.getByTestId("talents-level-minus");
+    expect(remove).toBeDisabled();
+    expect(remove).toHaveAccessibleDescription(/protected/i);
+
+    fireEvent.keyDown(screen.getByTestId(`talents-talent-${TALENT_ID}`), {
+      key: "Delete",
+    });
     expect(onOp).not.toHaveBeenCalled();
     expect(screen.getByTestId("talents-announcement")).toHaveTextContent(
       /protected/i,
     );
 
-    fireEvent.click(screen.getByTestId(`talent-add-${TALENT_ID}`));
+    fireEvent.click(screen.getByTestId(`talent-tile-${TALENT_ID}`));
     expect(onOp).toHaveBeenLastCalledWith({
       op: "set_talent",
       id: TALENT_ID,
@@ -347,10 +364,9 @@ describe("TalentsTab", () => {
     expect(note).not.toHaveClass("talents-sr-only");
     expect(note).toHaveClass("talents-tile__note--warning");
 
-    const remove = screen.getByTestId(`talent-remove-${TALENT_ID}`);
-    expect(remove).toHaveAttribute("aria-disabled", "false");
-
-    fireEvent.click(remove);
+    fireEvent.keyDown(screen.getByTestId(`talents-talent-${TALENT_ID}`), {
+      key: "Delete",
+    });
     expect(onOp).toHaveBeenLastCalledWith({
       op: "unlearn_talent",
       id: TALENT_ID,
@@ -604,7 +620,7 @@ describe("TalentsTab", () => {
 
     fireEvent.click(screen.getByTestId("talents-unlearned-toggle-class"));
 
-    const add = screen.getByTestId(`talent-add-${UNKNOWN_CLASS_TALENT_ID}`);
+    const add = screen.getByTestId(`talent-tile-${UNKNOWN_CLASS_TALENT_ID}`);
     expect(add).toHaveAttribute("aria-disabled", "true");
     expect(
       screen.getByTestId(`talent-blocked-${UNKNOWN_CLASS_TALENT_ID}`),
@@ -896,7 +912,7 @@ describe("TalentsTab", () => {
       /maximum/i,
     );
 
-    fireEvent.click(screen.getByTestId(`talent-add-${TALENT_ID}`));
+    fireEvent.click(screen.getByTestId(`talent-tile-${TALENT_ID}`));
     expect(onOp).not.toHaveBeenCalled();
     expect(screen.getByTestId("talents-announcement")).toHaveTextContent(
       /maximum/i,
@@ -920,30 +936,33 @@ describe("TalentsTab", () => {
     );
 
     onOp.mockClear();
-    fireEvent.click(screen.getByTestId(`talent-add-${TALENT_ID}`));
+    fireEvent.click(screen.getByTestId(`talent-tile-${TALENT_ID}`));
     expect(onOp).not.toHaveBeenCalled();
     expect(screen.getByTestId("talents-announcement")).toHaveTextContent(
       /No generic points left in the pool/i,
     );
   });
 
-  it("keeps explicit add and remove controls reachable and state-aware", () => {
+  it("keeps the tile add action and detail controls reachable and state-aware", () => {
+    stubPointer({ hover: true });
     renderTab({ snapshot: withPools({ class: 0, generic: 0 }) });
 
-    expect(screen.getByTestId(`talent-add-${TALENT_ID}`)).toHaveAttribute(
-      "aria-disabled",
-      "true",
+    const tile = screen.getByTestId(`talent-tile-${TALENT_ID}`);
+    expect(tile).toHaveAttribute("aria-disabled", "true");
+    expect(tile).toHaveAccessibleDescription(
+      /No generic points left in the pool/i,
     );
-    expect(screen.getByTestId(`talent-remove-${TALENT_ID}`)).toHaveAttribute(
-      "aria-disabled",
-      "true",
+
+    fireEvent.click(
+      screen.getByRole("button", { name: `Show ${TALENT_NAME} details` }),
     );
-    expect(
-      screen.getByRole("button", { name: `Add point to ${TALENT_NAME}` }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: `Remove point from ${TALENT_NAME}` }),
-    ).toBeInTheDocument();
+
+    const plus = screen.getByTestId("talents-level-plus");
+    expect(plus).toBeDisabled();
+    expect(plus).toHaveAccessibleDescription(
+      /No generic points left in the pool/i,
+    );
+    expect(screen.getByTestId("talents-level-minus")).toBeDisabled();
   });
 
   it("loads the initially selected talent without a list click", async () => {
@@ -1107,10 +1126,8 @@ describe("TalentsTab", () => {
     expect(tile.querySelector(".talents-tile__icon-button")).not.toContainElement(
       badge,
     );
-    expect(tile.querySelector(".talents-tile__footer")).toContainElement(badge);
-    expect(
-      screen.getByTestId(`talent-add-stepper-${TALENT_ID}`),
-    ).toBeInTheDocument();
+    expect(tile).toContainElement(badge);
+    expect(tile.querySelector(".talents-tile__steppers")).toBeNull();
 
     const name = tile.querySelector(".talents-tile__name");
     expect(name).not.toBeNull();
@@ -1134,12 +1151,11 @@ describe("TalentsTab", () => {
     stubPointer({ hover: true });
     renderTab();
 
+    expect(screen.queryByTestId(`talent-add-${TALENT_ID}`)).not.toBeInTheDocument();
     expect(
       screen.queryByTestId(`talent-add-stepper-${TALENT_ID}`),
     ).not.toBeInTheDocument();
-    expect(screen.getByTestId(`talent-add-${TALENT_ID}`)).toHaveClass(
-      "talents-tile__step",
-    );
+    expect(screen.queryByTestId(`talent-remove-${TALENT_ID}`)).not.toBeInTheDocument();
   });
 
   it("names both coarse tap and keyboard add actions on the tile icon", () => {
@@ -1278,58 +1294,47 @@ describe("TalentsTab", () => {
     expect(minus).toHaveAccessibleDescription(/protected/i);
   });
 
-  it("sets the raw level from the detail pips and marks the current pip", () => {
+  it("drops detail pips and visible reasons but keeps the screen-reader reason", () => {
     stubPointer({ hover: true });
-    const onOp = vi.fn();
     renderTab({
-      snapshot: withTalentLevels({ [TALENT_ID]: 1 }),
-      onOp,
+      snapshot: withTalentLevels({ [TALENT_ID]: TALENT_POINTS }),
+      onOp: vi.fn(),
     });
 
     fireEvent.click(
       screen.getByRole("button", { name: `Show ${TALENT_NAME} details` }),
     );
 
-    expect(screen.getByTestId("talents-level-pip-1")).toHaveAttribute(
-      "aria-pressed",
-      "true",
-    );
+    const panel = document.querySelector('[data-panel="detail"]')!;
+    expect(panel.querySelector(".talents-level__pips")).toBeNull();
+    expect(panel.querySelector(".talents-level__pip")).toBeNull();
+    expect(panel.querySelector(".talents-level__reason")).toBeNull();
 
-    fireEvent.click(screen.getByTestId("talents-level-pip-3"));
-    expect(onOp).toHaveBeenLastCalledWith({
-      op: "set_talent",
-      id: TALENT_ID,
-      raw: 3,
-    });
+    const plus = screen.getByTestId("talents-level-plus");
+    expect(plus).toBeDisabled();
+    expect(plus).toHaveAccessibleDescription(/maximum/i);
+
+    const describedBy = plus.getAttribute("aria-describedby");
+    expect(describedBy).not.toBeNull();
+    const reason = document.getElementById(describedBy!);
+    expect(reason).toHaveClass("talents-sr-only");
+    expect(reason).toHaveTextContent(/maximum/i);
   });
 
-  it("limits detail pips to the remaining pool and explains the blocked level", () => {
-    stubPointer({ hover: true });
-    const onOp = vi.fn();
-    renderTab({
-      snapshot: withPools({ generic: 1 }),
-      onOp,
-    });
+  it("drops the panel and group headings while keeping their aria labels", () => {
+    const { container } = renderTab();
 
-    fireEvent.click(
-      screen.getByRole("button", { name: `Show ${TALENT_NAME} details` }),
-    );
-
-    const pip4 = screen.getByTestId("talents-level-pip-4");
-    expect(pip4).toBeDisabled();
-    expect(pip4).toHaveAccessibleDescription(/only 1 generic point/i);
-
-    fireEvent.click(pip4);
-    expect(onOp).not.toHaveBeenCalled();
-
-    const pip1 = screen.getByTestId("talents-level-pip-1");
-    expect(pip1).toBeEnabled();
-    fireEvent.click(pip1);
-    expect(onOp).toHaveBeenLastCalledWith({
-      op: "learn_talent",
-      id: TALENT_ID,
-      level: 1,
-    });
+    expect(container.querySelector(".talents-panel__title")).toBeNull();
+    expect(container.querySelector(".talents-group__title")).toBeNull();
+    expect(
+      container.querySelector('.talents-group[aria-label="Class categories"]'),
+    ).not.toBeNull();
+    expect(
+      container.querySelector('.talents-group[aria-label="Generic categories"]'),
+    ).not.toBeNull();
+    expect(
+      screen.getByRole("region", { name: "Talent details" }),
+    ).toBeInTheDocument();
   });
 
   it("drops to Class / Generic / Details and summarizes pools on compact viewports", () => {

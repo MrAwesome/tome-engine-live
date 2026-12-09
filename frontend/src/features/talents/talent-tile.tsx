@@ -62,17 +62,10 @@ export function TalentTile({
 }: TalentTileProps) {
   const domId = safeId(talent.id);
   const addReasonId = `talent-add-reason-${domId}`;
-  const removeReasonId = `talent-remove-reason-${domId}`;
   const addReason = talent.addBlockedReason;
   const removeReason =
     talent.protection !== "none" ? talent.protectionMessage : null;
   const coarse = touch;
-  const addTestId = coarse
-    ? `talent-add-stepper-${talent.id}`
-    : `talent-add-${talent.id}`;
-  const removeTestId = coarse
-    ? `talent-remove-stepper-${talent.id}`
-    : `talent-remove-${talent.id}`;
 
   const handleContextMenu = (event: MouseEvent<HTMLLIElement>) => {
     if (!hoverPointerMatches()) return;
@@ -149,49 +142,20 @@ export function TalentTile({
         {talent.name}
       </button>
 
-      <div className="talents-tile__footer">
-        {coarse ? (
-          <button
-            type="button"
-            className="talents-tile__touch-add"
-            aria-label={`Add point to ${talent.name} (${talent.raw} of ${talent.points} points)`}
-            aria-describedby={addReason ? addReasonId : undefined}
-            aria-disabled={!talent.canAdd}
-            data-testid={`talent-add-${talent.id}`}
-            onClick={handleTouchAdd}
-            onFocus={() => onFocusSelect(talent)}
-          >
-            <span aria-hidden="true">+</span>
-          </button>
-        ) : null}
-
-        <span className="talents-tile__steppers">
-          <button
-            type="button"
-            className="talents-tile__step"
-            aria-label={`Remove point from ${talent.name}`}
-            aria-describedby={removeReason ? removeReasonId : undefined}
-            aria-disabled={!talent.canRemove}
-            data-testid={removeTestId}
-            onClick={() => onRemove(talent)}
-            onFocus={() => onFocusSelect(talent)}
-          >
-            −
-          </button>
-          <button
-            type="button"
-            className="talents-tile__step"
-            aria-label={`Add point to ${talent.name}`}
-            aria-describedby={addReason ? addReasonId : undefined}
-            aria-disabled={!talent.canAdd}
-            data-testid={addTestId}
-            onClick={() => onAdd(talent)}
-            onFocus={() => onFocusSelect(talent)}
-          >
-            +
-          </button>
-        </span>
-      </div>
+      {coarse ? (
+        <button
+          type="button"
+          className="talents-tile__touch-add"
+          aria-label={`Add point to ${talent.name} (${talent.raw} of ${talent.points} points)`}
+          aria-describedby={addReason ? addReasonId : undefined}
+          aria-disabled={!talent.canAdd}
+          data-testid={`talent-add-${talent.id}`}
+          onClick={handleTouchAdd}
+          onFocus={() => onFocusSelect(talent)}
+        >
+          <span aria-hidden="true">+</span>
+        </button>
+      ) : null}
 
       {addReason ? (
         <span
@@ -204,7 +168,6 @@ export function TalentTile({
       ) : null}
       {removeReason ? (
         <span
-          id={removeReasonId}
           className={`talents-tile__note talents-tile__note--${talent.protection}`}
           data-testid={`talent-protected-${talent.id}`}
         >
