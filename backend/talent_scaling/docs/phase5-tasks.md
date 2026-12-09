@@ -1,0 +1,457 @@
+# Phase 5 task board: deterministic generation for the remaining 75 pages
+
+Status: draft. P0 is implemented in worktree `ts5-p0-ordinal` but uncommitted;
+full-export verification is still pending. Phase 4 closed at `d350b69`;
+phase-5 scope was set by the user on 2026-12-09.
+
+Base: `talent-scaling-extraction` after the phase-4 closeout (`d350b69`).
+Starting point: [`phase4-page-parity.md`](phase4-page-parity.md),
+[`phase4-tasks.md`](phase4-tasks.md), the B4 export at
+`/tmp/opencode/ts4-b4/combined-full-after4/`, the C3 audit at
+`/tmp/opencode/ts4-c3/audit.json`, and `/tmp/talents-count.txt`.
+Playbook: [`orchestrator.md`](orchestrator.md).
+
+This board belongs to the talent-scaling subproject. Do not use the builder
+task board or dispatch `builder-*` children.
+
+## Decisions
+
+- **All 75 mapped pages with no `ok` slots are in scope.** No page is "leave
+  as-is." `desc=` will be generated deterministically and then remain static on
+  the wiki.
+- **Preserve behaviour notes.** Notes currently embedded in `desc=` move to a
+  separate notes area. Generated `desc=` carries the in-game description and
+  scaling text only.
+- **Engine output is the source of truth.** Exact-only still applies: a sampled
+  slot with a precise reason beats a fitted formula.
+- **New wiki templates are allowed within reason.** Prefer an existing
+  `cl`/`cs` free-text `x` or a literal first. Add a template only when a
+  recurring, stable value cannot be expressed by the existing fourteen.
+- **Do not publish or edit wiki pages from this repo.** Generated pages and
+  artifacts stay private until a separate publication step.
+- **Full-detail export is required.** Summary export drops per-context calls.
+- **P0 must land before phase-5 measurements.** The ordinal-argument bug below
+  can make an `ok` fragment disagree with its own evidence.
+
+## Starting counts
+
+The 75 are disjoint from the 48 formula-review pages, 10 excluded-shape-only
+pages, and 156 unmapped talents. All 75 are mapped to a wiki cache page but have
+no directly publishable `ok` slot.
+
+| Group | Pages | Slots | Current state |
+| --- | ---: | ---: | --- |
+| All-static pages | 8 | 10 | `assumed_static` only |
+| All-no-annotation pages | 57 | 90 | 49 `conditional_value`, 33 `expression_unverified`, 7 `assumed_static`, 1 `ambiguous_transform` |
+| All-manual pages | 7 | 13 | 7 `no_source_candidate`, 6 `unverified_x` |
+| Mixed pages | 2 | 6 | 4 no-annotation (3 `expression_unverified`, 1 `assumed_static`), 2 manual |
+| Unsupported page | 1 | 1 | `call arguments differ between discovery contexts` |
+| **Total** | **75** | **120** | |
+
+Slot-level totals across those pages: **18 static**, **86 sampled**, **15
+manual**, **1 unsupported**. The static slots span 15 pages, not only the 8
+all-static pages.
+
+Representative pages: `T_BALANCE`, `T_BLOCK`, `T_DIMENSIONAL_SHIFT`,
+`T_ANTIMAGIC_SHIELD`, `T_BEAR_TRAP`, `T_CLEAVE`,
+`T_EMERGENCY_STEAM_PURGE`, `T_ANOMALY_TEMPORAL_STORM`, `T_SHALOREN_SPEED`.
+
+## Start here
+
+0. Read the card and its dependencies before dispatch.
+1. Confirm the pinned source and clean tree:
+
+   ```sh
+   export TOME_ROOT=/home/glenn/code/t-engine4-worktrees/tome-1.7.6
+   git -C "$TOME_ROOT" describe --tags --always --dirty
+   git -C "$TOME_ROOT" rev-parse HEAD
+   ```
+
+   Expected: `tome-1.7.6`, commit `624a67329f`, no dirty suffix.
+2. Create one worktree per card and move its child into it.
+3. Run one full engine extraction at a time. Give every run a unique `--out`
+   under `/tmp/opencode/` or `backend/talent_scaling/.artifacts/`.
+4. Compare against the B4 export and the C3 audit. Do not silently replace
+   `/tmp/opencode/ts4-b4/` or `/tmp/opencode/ts4-c3/`.
+5. Reconcile every bucket before closing a card:
+   `ok + static + sampled + manual + conditional + unsupported` equals the
+   slot total.
+
+## Card P0 — ordinal precedence in argument recovery
+
+Depends: none. **Prerequisite for every phase-5 measurement.**
+
+Target: `T_GUARDIAN_OF_THE_WOOD:2`. The export renders `{{cts|3|10}}` for all
+resistances, but the wiki `{{cts|2|6.5%}}` is correct. Source has two
+`combatTalentScale` calls on the same line: `getBResist` uses `3, 10`
+(`data/talents/misc/races.lua:361`) and `getAllResist` uses `2, 6.5`
+(`races.lua:362`), both formatted at `races.lua:371`. Both helpers are
+tail-called, so the probe records the same caller source/line for each call.
+`record.py:_matched_call` currently prefers that source/line match over the
+exact ordinal, so slot `:2` receives the first call's arguments.
+
+This is a general bug for multiple same-`fn` calls sharing one caller
+source/line, including tail-called helpers and one-line multi-call expressions.
+Guardian is the confirmed instance; blast radius is not yet measured.
+
+Write only:
+
+- `backend/talent_scaling/record.py`
+- `backend/test_talent_scaling.py`
+- scratch under `/tmp/opencode/ts5-p0/` (not git)
+
+Do not change the probe, trace recorder, audit, fixtures, or generated
+artifacts. If the fix needs probe changes, stop and report; that is a separate
+card.
+
+Do:
+
+- Make `_matched_call` prefer an exact `ordinal` match. Use caller
+  source/line only when no exact ordinal exists, or when the ordinal match is
+  not unique.
+- Keep the existing per-context stability checks and the fail-closed behavior
+  when no candidate matches.
+- Add regression tests:
+  - two same-`fn` calls on one caller line with different args select by
+    ordinal, not by first source/line match;
+  - the Guardian shape returns `2, 6.5` for the second call;
+  - a genuinely unstable context still fails closed;
+  - existing single-call and distinct-line behavior is unchanged.
+- Do not change `ok` fragments other than the ordinal-recovery fix.
+- Do not commit generated export files.
+
+Acceptance:
+
+- Targeted unit suite passes:
+  `python3 -m unittest discover -s backend -p 'test_talent_scaling.py' -v`.
+- Add a regression that fails on the current code and passes after the fix.
+- Report the number of existing tests and any skipped tests.
+- Pinned source tree clean; no generated artifact in git.
+- Leave `T_GUARDIAN_OF_THE_WOOD:2` evidence and code path in the handoff.
+
+Return: commit hash, changed symbols with file:line, test result, whether a
+full export was run, and any card split needed.
+
+Outcome (worktree `ts5-p0-ordinal`, uncommitted; based on `d350b69` after
+resetting a detached worktree): `_matched_call` now prefers a unique exact
+ordinal and falls back to caller source/line only when the ordinal is absent or
+not unique. It returns `None` when neither disambiguates, so `_call_arguments`
+fails closed.
+
+- File: `backend/talent_scaling/record.py:_matched_call` (around line 1304).
+- Tests: `OrdinalArgumentRecoveryTests` in `backend/test_talent_scaling.py`
+  (four tests: same-line ordinal selection, Guardian two-resist shape, unstable
+  arguments fail closed, single-call/distinct-line behavior unchanged).
+- Acceptance: `python3 -m unittest discover -s backend -p
+  'test_talent_scaling.py'` -> 297 tests, OK, 3 skipped. The four new tests fail
+  on the old code.
+- No full export run. Guardian `:2` now derives `["T_X", 2, 6.5]` and renders
+  `{{cts|2|6.5}}` in the regression shape.
+- Follow-up: review/merge P0, then run a full base + DLC export to measure the
+  blast radius across same-line multi-call talents before trusting phase-4 page
+  parity counts.
+
+## Card A1 — root-cause triage for all 75 pages
+
+Depends: P0 merged. Read-only over the export, source, and wiki cache.
+
+Write only:
+
+- `backend/talent_scaling/docs/phase5-triage.md`
+- scratch under `/tmp/opencode/ts5-a1/` (not git)
+
+Do:
+
+- Classify every one of the 120 slots, not just every page. Use one row per
+  slot with: talent id, slot id, status, reason, current fragment, engine
+  function/helper, source file:line if known, root-cause class, proposed
+  deterministic route, and whether an existing template can carry it.
+- Root-cause classes must distinguish at least: static proof needed, missing
+  `x` source expression, unobserved accessor/helper, conditional value,
+  composite arithmetic, string composition, stubbed randomness, unsupported
+  template shape, and extraction instability.
+- Group slots by shared helper/function and by common source pattern. Report
+  cluster sizes. The purpose is to find fixes that cover several pages, not 120
+  one-off patches.
+- Check every proposed expression against the engine source; do not propose a
+  fitted expression.
+- List pages that need a new template, and for each state why the existing
+  fourteen cannot express the value and how often the pattern recurs.
+- Reconcile: 120 slots = 18 static + 86 sampled + 15 manual + 1 unsupported.
+- Do not edit code, fixtures, artifacts, or wiki pages.
+
+Acceptance:
+
+- Every slot has exactly one root-cause class and one proposed route.
+- Counts reconcile to 75 pages / 120 slots and the four status buckets.
+- Each proposed extraction batch names its target slot count, shared cause, and
+  likely write set.
+- The triage separates work that can use existing templates from work that
+  needs a new one; a new-template proposal includes recurrence count.
+- No wiki or code edits.
+
+Return: document path, per-class counts, cluster table, recommended card split
+in dependency order, and the three highest-yield batches.
+
+## Card A2 — prove and emit static literals
+
+Depends: P0 merged, A1 triage.
+
+Target: the 18 `assumed_static` slots across 15 pages. These values were
+constant on the discovery grid, but staticness is not yet proven.
+
+Write only:
+
+- `backend/talent_scaling/record.py`
+- `backend/talent_scaling/wiki.py`
+- `backend/test_talent_scaling.py`
+- `backend/talent_scaling/docs/phase5-triage.md` (append measured outcome)
+- scratch/JSON under `/tmp/opencode/ts5-a2/` (not git)
+
+Do:
+
+- Add the minimum stronger contexts needed to distinguish a true constant from a
+  hidden conditional or level-scaled value. Do not widen the discovery grid
+  globally without measuring runtime.
+- Require the value to remain identical across the stronger contexts before
+  emitting a literal.
+- Decide and document how a literal is represented in the annotation and in
+  `desc=`. A literal is plain generated description text, not a new scaling
+  template, unless a template is demonstrably necessary.
+- Keep all existing `ok`, `static`, `sampled`, `manual`, and `unsupported`
+  buckets unchanged outside the reviewed static targets.
+- Fail closed with a precise reason when a value moves or loses a context.
+- Tests: proven constant emits the literal; a value that moves stays sampled;
+  a missing context fails closed; existing static text slots are unchanged.
+
+Acceptance:
+
+- Before/after bucket counts for every scope.
+- Every moved slot is `sampled`/`assumed_static` -> emitted literal.
+- The 18 targets are accounted for individually: emitted, still sampled with
+  reason, or moved to a named follow-up.
+- Full sample and full base + DLC runs have 0 failures and base-subset parity.
+- Pinned tree clean; wiki cache untouched.
+
+Return: commit hash, per-scope literal counts, remaining static slots with
+reasons, bucket totals, and contexts added.
+
+## Card A3 — recover the remaining manual `x` slots
+
+Depends: P0 merged, A1 triage.
+
+Target: 15 `needs_manual` slots on 9 pages (13 slots on 7 all-manual pages plus
+2 in mixed pages). Reasons: 8 `no_source_candidate`, 7 `unverified_x`.
+
+Write only:
+
+- `backend/talent_scaling/xexpr.py`
+- `backend/talent_scaling/expr.py`
+- `backend/talent_scaling/record.py`
+- `backend/test_talent_scaling.py`
+- `backend/talent_scaling/docs/phase5-triage.md` (append measured outcome)
+- scratch/JSON under `/tmp/opencode/ts5-a3/` (not git)
+
+Do:
+
+- Derive only from the talent source expression or an observed engine value;
+  every context must reproduce before acceptance.
+- Handle simple expressions first. Known harder cases are `T_CLEAVE`
+  (`getHateMultiplier` plus a runtime hate argument) and
+  `T_EMERGENCY_STEAM_PURGE:3` (`math.min(self:getSteam(), 50)`). Do not fit
+  either; either express it exactly or leave it manual with a precise reason.
+- If an expression needs a new template, stop and hand it to A6; do not widen
+  the template set in this card.
+- Keep ambiguous and unverifiable candidates manual.
+- Tests: source-derived success, DLC source resolution, ambiguity fail-closed,
+  and one slot that must remain manual.
+
+Acceptance:
+
+- All 15 targets reported individually as recovered or still manual with
+  reason.
+- `needs_manual` -> `ok` counts per scope; no other bucket moves for an
+  unrelated reason.
+- Every moved slot passes all-context verification.
+- Bucket identity; zero existing `ok` fragment changes; full runs 0 failures;
+  base-subset parity.
+- Pinned tree clean.
+
+Return: commit hash, per-scope manual -> ok counts, leftover reasons, bucket
+totals, and any template dependency handed to A6.
+
+## Card A4 — sampled extraction batches
+
+Depends: P0 merged, A1 triage. Dispatch one card per shared root cause, in
+yield order. This card is a template; A1 fills in the concrete target list,
+write set, and acceptance count.
+
+Target: the 86 sampled slots on 60 pages, split into clusters such as conditional
+values, unobserved accessors/helpers, composite arithmetic, and stubbed
+randomness. Do not create one card per talent.
+
+Write only: the files named by the A1 cluster card. Do not widen to a shared
+file or the probe without escalating.
+
+Do:
+
+- Fix one shared cause at a time. A cluster must cover at least three pages or
+  be explicitly justified as high-value.
+- Add observation wrappers only when the wrapper returns the original value
+  unchanged; never proxy.
+- Keep composite arithmetic, string composition, and stubbed randomness
+  sampled with their precise reason unless the observation itself can prove the
+  value.
+- Require all-context reproduction; no sample-only fits.
+- Add regression tests for the cluster and one failure case.
+- Re-run the 92-talent sample, then the full base + DLC extraction with unique
+  output directories.
+
+Acceptance per batch:
+
+- Target slots are accounted for individually: moved to `ok`/literal or left
+  sampled with the same or more precise reason.
+- Bucket identity in both scopes; every moved slot has a cited engine source.
+- Zero existing `ok` fragment changes outside the reviewed batch.
+- Full runs 0 failures; base-subset parity; pinned tree clean.
+- Report the cluster's added pages and remaining slots.
+
+Return: commit hash, cluster size, before/after buckets, citations, and next
+cluster.
+
+## Card A5 — deterministic `desc=` assembly and notes migration
+
+Depends: P0 merged. Can run in parallel with A2/A3/A4 after A1 defines the slot
+types.
+
+Target: a reproducible representation of a talent page's `desc=` from the
+export, plus a one-time extraction of behaviour notes out of `desc=`.
+
+Write only:
+
+- `backend/talent_scaling/pagegen.py` (new module, if the orchestrator approves
+  the name)
+- `backend/talent_scaling/docs/wiki-templates.md` (only if a representation is
+  added)
+- `backend/talent_scaling/docs/phase5-triage.md` (append design decision)
+- `backend/test_talent_scaling.py`
+- scratch under `/tmp/opencode/ts5-a5/` (not git)
+
+Do:
+
+- Build `desc=` from the in-game description and the resolved slot fragments.
+  Do not copy existing wiki prose into `desc=`.
+- Define an explicit representation for literals, unresolved slots, and
+  free-text `x`; an unresolved slot must fail closed, not disappear.
+- Preserve existing behaviour notes: extract them from the current `desc=` and
+  emit them in a separate notes field or section. Do not put them back into
+  generated `desc=`.
+- Make output deterministic and byte-stable across repeated runs.
+- Publish nothing. Do not edit wiki pages.
+- Tests: repeated generation is byte-identical; a missing slot fails closed; a
+  note is moved, not duplicated; a literal renders as plain text; existing
+  template fragments render unchanged.
+
+Acceptance:
+
+- A sample of target pages has before/after `desc=` and notes output in scratch.
+- Repeated runs are byte-identical.
+- Every scaling value in a generated `desc=` is either a resolved fragment or a
+  proven literal; no silent deletion.
+- No wiki edits, no committed generated pages.
+
+Return: commit hash, module path, output format, note-migration rules, and any
+representation that needs a wiki-side template change.
+
+## Card A6 — new template or representation review (conditional)
+
+Depends: A1 triage. Dispatch only if A1 finds a recurring value that the
+existing fourteen templates cannot express.
+
+Write only:
+
+- `backend/talent_scaling/wiki.py`
+- `backend/talent_scaling/docs/wiki-templates.md`
+- `backend/test_talent_scaling.py`
+- scratch under `/tmp/opencode/ts5-a6/` (not git)
+
+Do:
+
+- Prefer an optional parameter or a free-text `x` on an existing template over a
+  new template.
+- Require a recurrence count and at least two non-trivial examples before
+  adding a template.
+- Define parameter order, house style, rendering, and fail-closed behavior.
+- The actual wiki template edit is out of scope; document the queued change.
+- Do not silently change existing template output.
+
+Acceptance:
+
+- A cited rationale, recurrence table, parameter contract, and regression
+  tests.
+- Zero changes to existing template output unless explicitly reviewed.
+- No wiki edits.
+
+Return: commit hash, new representation, affected talents, and the queued wiki
+edit.
+
+## Card A7 — full export, page parity, and phase closeout
+
+Depends: P0 and all accepted A2–A6 cards.
+
+Write only:
+
+- `backend/talent_scaling/docs/phase5-report.md` (new)
+- `backend/talent_scaling/docs/phase5-triage.md` (final measured appendix)
+- `backend/talent_scaling/docs/README.md`
+- `backend/talent_scaling/docs/orchestrator.md` (current-board pointer only)
+- scratch under `/tmp/opencode/ts5-a7/` (not git)
+
+Do:
+
+- Run one full base-only and one full base + DLC extraction with `--detail full`
+  and unique output directories. Confirm 0 failures.
+- Reconcile every bucket; compare against the B4 export and the C3 audit.
+- Re-run the page-parity audit against the new export and the same read-only wiki
+  cache. Keep the C1/C3 comparison rules.
+- Recompute the 75-page status: each page must be fully generated, or carry a
+  precise documented reason for any remaining slot.
+- Refresh `/tmp/wikidiff.diff`-style evidence only if requested; do not commit
+  generated pages.
+- Record artifact paths, hashes, commands, and the exact remaining gaps.
+- Confirm pinned source tree clean and no generated artifacts tracked.
+
+Acceptance:
+
+- All 75 pages accounted for; no "leave as-is" page.
+- Bucket identity in both scopes; base-subset parity.
+- Page-parity counts reconcile with the new export; no fitted match is called
+  correct.
+- Phase report records the measured delta from B4, remaining slots, and the next
+  starting point.
+- No wiki edits, no publication, no committed artifacts.
+
+Return: report path, final counts, artifact paths/hashes, remaining gaps, and
+whether publication review can start.
+
+## Wave log
+
+- 2026-12-09: board created as a draft. P0 is the first dispatch. A1 is queued
+  behind P0; A2–A4 depend on A1's cluster split. A5 can start after A1 defines
+  slot representations. A6 is conditional on A1. A7 closes the phase.
+- 2026-12-09: P0 implemented in `ts5-p0-ordinal` (uncommitted). The Guardian
+  root cause is confirmed; the fix prefers exact ordinal and adds four
+  regression tests. 297 tests pass, 3 skipped. No full export yet, so the
+  same-line multi-call blast radius and the refreshed 48-page diff remain open.
+  A1 waits for P0 review/merge.
+
+## Handoff format (10 lines maximum)
+
+```text
+TASK: <card id>
+FILES: <paths changed, or "none">
+ACCEPT: <command or check> -> <pass/fail + key numbers>
+COUNTS: <ok/static/sampled/manual/conditional/unsupported before -> after>
+DEVIATIONS: <anything not done as written, with the reason>
+FOLLOW-UP: <next card or decision needed>
+```

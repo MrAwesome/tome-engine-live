@@ -26,5 +26,8 @@ not part of the runtime service or the character builder.
   post-transforms, manual `x` recovery, and the page-parity re-audit.
 - [`phase4-page-parity.md`](phase4-page-parity.md) — post-B4 page parity audit:
   updated publishable/mismatch counts and recovery attribution.
+- [`phase5-tasks.md`](phase5-tasks.md) — phase-5 task board: deterministic
+  generation for the 75 mapped pages with no publishable slots, including the
+  ordinal-argument prerequisite.
 
 Project instructions: [`../AGENTS.md`](../AGENTS.md).

@@ -6,8 +6,9 @@ Companion to [`orchestrator-guidelines.md`](../../../docs/orchestrator-guideline
 (generic context-hygiene and delegation rules; read that once). The selectable
 OpenCode primary agent lives at
 `.opencode/agents/talent-scaling-orchestrator.md`. The current board is
-[`phase3-tasks.md`](phase3-tasks.md); the phase design is
-[`phase3-plan.md`](phase3-plan.md).
+[`phase5-tasks.md`](phase5-tasks.md); the phase-4 board and audit are
+[`phase4-tasks.md`](phase4-tasks.md) and
+[`phase4-page-parity.md`](phase4-page-parity.md).
 
 This is the talent-scaling extraction subproject, not the character builder.
 You do not implement cards yourself. You keep scope fixed, dispatch one card per
