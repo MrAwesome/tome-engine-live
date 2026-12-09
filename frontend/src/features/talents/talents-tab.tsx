@@ -108,36 +108,6 @@ function uniqueKinds(kinds: SourceKind[]): SourceKind[] {
   return result;
 }
 
-function SourceBadges({
-  kinds,
-  optionalSource,
-  categoryId,
-}: {
-  kinds: SourceKind[];
-  optionalSource?: SourceKind;
-  categoryId: string;
-}) {
-  const all = uniqueKinds(
-    optionalSource ? [...kinds, optionalSource] : kinds,
-  );
-  if (all.length === 0) return null;
-
-  return (
-    <span className="talents-badges">
-      {all.map((kind) => (
-        <span
-          key={kind}
-          className={`talents-badge${
-            kind.startsWith("optional-") ? " talents-badge--optional" : ""
-          }`}
-        >
-          {sourceLabel(kind, categoryId)}
-        </span>
-      ))}
-    </span>
-  );
-}
-
 function enabledMenuItems(menu: HTMLElement | null): HTMLButtonElement[] {
   if (!menu) return [];
   return Array.from(
@@ -305,7 +275,7 @@ function CategoryMenu({
                     close(true);
                   }}
                 >
-                  Mastery +0.2
+                  Invest cat point (+0.2)
                 </button>
               ) : next === null && category.known ? (
                 <p className="talents-overflow__hint">Mastery already increased</p>
@@ -395,20 +365,25 @@ function CategoryCard({
   const talents = visibleTalents(category);
   const hiddenCount = category.talents.length - talents.length;
   const optional = category.optional;
-  const optionalText = optional
+  const sourceProse = uniqueKinds(
+    optional ? [...category.sourceKinds, optional.source] : category.sourceKinds,
+  )
+    .map((kind) => sourceLabel(kind, category.id))
+    .join(" · ");
+  const headerProse = optional
     ? [
-        sourceLabel(optional.source, category.id),
+        sourceProse || null,
         optional.campaigns.length > 0 ? optional.campaigns.join(", ") : null,
         optional.eligibility,
       ]
         .filter(Boolean)
         .join(" · ")
-    : null;
+    : sourceProse || null;
   // Description, source prose, and hidden-talent counts belong in the header
   // tooltip rather than in the grid body.
   const headerTitle = [
     category.description || null,
-    optionalText,
+    headerProse,
     hiddenCount > 0
       ? `${hiddenCount} hidden talent${hiddenCount === 1 ? "" : "s"} not shown.`
       : null,
@@ -427,21 +402,15 @@ function CategoryCard({
       >
         <div className="talents-category__heading">
           <h3 className="talents-category__name">{category.name}</h3>
-          {optional ? (
-            <span className="talents-category__optional talents-badge talents-badge--optional">
-              {optionalText}
-            </span>
+          {headerProse ? (
+            <span className="talents-sr-only">{headerProse}</span>
           ) : null}
-          <SourceBadges
-            kinds={category.sourceKinds}
-            categoryId={category.id}
-          />
         </div>
         <span
           className="talents-category__mastery-value"
-          aria-label={`Mastery ${category.mastery}`}
+          aria-label={`Mastery ${formatMastery(category.mastery)}`}
         >
-          Mastery {formatMastery(category.mastery)}
+          {formatMastery(category.mastery)}
         </span>
         <CategoryMenu category={category} actions={actions} />
       </header>

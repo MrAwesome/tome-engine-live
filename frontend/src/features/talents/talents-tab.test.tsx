@@ -29,6 +29,7 @@ const TALENT_POINTS =
   catalog.talents.find((talent) => talent.id === TALENT_ID)?.points ?? 5;
 
 const OPTIONAL_CATEGORY_ID = "cunning/poisons";
+const OPTIONAL_CLASS_CATEGORY_ID = "spell/undead-drake";
 
 const knownCategoryIds = new Set(Object.keys(snapshot.known.categories));
 const optionalCategoryIds = new Set(
@@ -397,7 +398,7 @@ describe("TalentsTab", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("shows unknown class categories and optional categories in the disclosures", () => {
+  it("shows unknown class categories and optional class categories in the class disclosure", () => {
     renderTab();
 
     fireEvent.click(screen.getByTestId("talents-unlearned-toggle-class"));
@@ -411,19 +412,78 @@ describe("TalentsTab", () => {
       screen.getByTestId(`talents-category-${UNKNOWN_CLASS_CATEGORY.id}`),
     ).toHaveClass("talents-category--unlearned");
 
-    fireEvent.click(screen.getByTestId("talents-unlearned-toggle-generic"));
     const optional = screen.getByTestId(
       `talents-category-${OPTIONAL_CATEGORY_ID}`,
     );
     expect(optional).toHaveAttribute("data-unlearned", "true");
     expect(optional).toHaveTextContent("Optional · trainer");
+    expect(optional.closest('[data-panel="class"]')).not.toBeNull();
+
+    fireEvent.click(screen.getByTestId("talents-unlearned-toggle-generic"));
+    expect(
+      document.querySelector(
+        `[data-panel="generic"] [data-testid="talents-category-${OPTIONAL_CATEGORY_ID}"]`,
+      ),
+    ).toBeNull();
+  });
+
+  it("classifies optional class categories by the generic flag alone", () => {
+    const category = catalog.categories.find(
+      (entry) => entry.id === OPTIONAL_CLASS_CATEGORY_ID,
+    )!;
+    expect(category.generic).toBe(false);
+    expect(category.sourceKinds).toEqual(
+      expect.arrayContaining(["class", "optional-campaign"]),
+    );
+    expect(snapshot.known.categories[OPTIONAL_CLASS_CATEGORY_ID]).toBeUndefined();
+
+    const view = renderTab();
+
+    fireEvent.click(screen.getByTestId("talents-unlearned-toggle-class"));
+    const unlearned = screen.getByTestId(
+      `talents-category-${OPTIONAL_CLASS_CATEGORY_ID}`,
+    );
+    expect(unlearned).toHaveAttribute("data-unlearned", "true");
+    expect(unlearned.closest('[data-panel="class"]')).not.toBeNull();
+    expect(
+      document.querySelector(
+        `[data-panel="generic"] [data-testid="talents-category-${OPTIONAL_CLASS_CATEGORY_ID}"]`,
+      ),
+    ).toBeNull();
+
+    fireEvent.click(screen.getByTestId("talents-unlearned-toggle-generic"));
+    expect(
+      document.querySelector(
+        `[data-panel="generic"] [data-testid="talents-category-${OPTIONAL_CLASS_CATEGORY_ID}"]`,
+      ),
+    ).toBeNull();
+
+    view.rerender(
+      <TalentsTab
+        catalog={catalog}
+        snapshot={withSnapshotKnownCategories([OPTIONAL_CLASS_CATEGORY_ID])}
+        doc={doc}
+        onOp={vi.fn()}
+      />,
+    );
+
+    const known = screen.getByTestId(
+      `talents-category-${OPTIONAL_CLASS_CATEGORY_ID}`,
+    );
+    expect(known).not.toHaveAttribute("data-unlearned");
+    expect(known.closest('[data-panel="class"]')).not.toBeNull();
+    expect(
+      document.querySelector(
+        `[data-panel="generic"] [data-testid="talents-category-${OPTIONAL_CLASS_CATEGORY_ID}"]`,
+      ),
+    ).toBeNull();
   });
 
   it("spends a category point from an unlearned category", () => {
     const onOp = vi.fn();
     renderTab({ onOp });
 
-    fireEvent.click(screen.getByTestId("talents-unlearned-toggle-generic"));
+    fireEvent.click(screen.getByTestId("talents-unlearned-toggle-class"));
     const learn = screen.getByTestId(`talents-learn-${OPTIONAL_CATEGORY_ID}`);
     expect(learn).toHaveAccessibleName(/Learn poisons category/i);
     fireEvent.click(learn);
@@ -438,7 +498,7 @@ describe("TalentsTab", () => {
     const onOp = vi.fn();
     renderTab({ snapshot: withPools({ category: 1 }), onOp });
 
-    fireEvent.click(screen.getByTestId("talents-unlearned-toggle-generic"));
+    fireEvent.click(screen.getByTestId("talents-unlearned-toggle-class"));
     const learn = screen.getByTestId(`talents-learn-${OPTIONAL_CATEGORY_ID}`);
 
     fireEvent.click(learn);
@@ -456,7 +516,7 @@ describe("TalentsTab", () => {
     const onOp = vi.fn();
     renderTab({ snapshot: withPools({ category: 0 }), onOp });
 
-    fireEvent.click(screen.getByTestId("talents-unlearned-toggle-generic"));
+    fireEvent.click(screen.getByTestId("talents-unlearned-toggle-class"));
     const learn = screen.getByTestId(`talents-learn-${OPTIONAL_CATEGORY_ID}`);
 
     expect(learn).toBeDisabled();
@@ -471,7 +531,7 @@ describe("TalentsTab", () => {
     const onOp = vi.fn();
     const view = renderTab({ onOp });
 
-    fireEvent.click(screen.getByTestId("talents-unlearned-toggle-generic"));
+    fireEvent.click(screen.getByTestId("talents-unlearned-toggle-class"));
     const learn = screen.getByTestId(`talents-learn-${OPTIONAL_CATEGORY_ID}`);
     fireEvent.click(learn);
     expect(onOp).toHaveBeenLastCalledWith({
@@ -501,7 +561,7 @@ describe("TalentsTab", () => {
     const onOp = vi.fn();
     const view = renderTab({ onOp });
 
-    fireEvent.click(screen.getByTestId("talents-unlearned-toggle-generic"));
+    fireEvent.click(screen.getByTestId("talents-unlearned-toggle-class"));
     fireEvent.click(screen.getByTestId(`talents-learn-${OPTIONAL_CATEGORY_ID}`));
 
     view.rerender(
@@ -580,7 +640,7 @@ describe("TalentsTab", () => {
     ).toBeNull();
   });
 
-  it("keeps the parasite category name and relabels only its trainer badge", () => {
+  it("keeps the parasite category name and relabels only its trainer prose", () => {
     renderTab({
       doc: withKnownCategories([
         "race/parasite",
@@ -594,12 +654,15 @@ describe("TalentsTab", () => {
     expect(parasite.querySelector(".talents-category__name")).toHaveTextContent(
       "parasite",
     );
-    const badge = parasite.querySelector(".talents-category__optional");
-    expect(badge).toHaveTextContent("Optional · omnomnom");
-    expect(badge).not.toHaveTextContent("trainer");
-    expect(
-      parasite.querySelector(".talents-category__header .talents-category__optional"),
-    ).not.toBeNull();
+    const header = parasite.querySelector<HTMLElement>(
+      ".talents-category__header",
+    );
+    expect(header).not.toBeNull();
+    expect(header?.getAttribute("title")).toContain("Optional · omnomnom");
+    const prose = header?.querySelector(".talents-sr-only");
+    expect(prose).toHaveTextContent("Optional · omnomnom");
+    expect(prose).not.toHaveTextContent("trainer");
+    expect(parasite.querySelector(".talents-badge")).toBeNull();
 
     for (const categoryId of [
       "misc/objects",
@@ -615,15 +678,17 @@ describe("TalentsTab", () => {
   it("keeps advanced category controls hidden until the overflow menu opens", () => {
     renderTab();
 
-    expect(screen.queryByText("Mastery +0.2")).not.toBeInTheDocument();
+    expect(screen.queryByText("Invest cat point (+0.2)")).not.toBeInTheDocument();
     expect(screen.queryByText("Reset category")).not.toBeInTheDocument();
     expect(
       screen.queryByLabelText("Set exact mastery"),
     ).not.toBeInTheDocument();
 
-    expect(
-      screen.getByTestId(`talents-category-${CATEGORY_ID}`),
-    ).toHaveTextContent(/Mastery ×1\.0/);
+    const card = screen.getByTestId(`talents-category-${CATEGORY_ID}`);
+    const mastery = card.querySelector(".talents-category__mastery-value");
+    expect(mastery).toHaveTextContent("×1.0");
+    expect(mastery).not.toHaveTextContent("Mastery");
+    expect(mastery).toHaveAttribute("aria-label", "Mastery ×1.0");
   });
 
   it("keeps the category overflow trigger in the header after the heading and mastery", () => {
@@ -701,7 +766,9 @@ describe("TalentsTab", () => {
     const trigger = screen.getByTestId(`talents-overflow-${CATEGORY_ID}`);
 
     fireEvent.click(trigger);
-    fireEvent.click(screen.getByTestId(`talents-mastery-${CATEGORY_ID}`));
+    const train = screen.getByTestId(`talents-mastery-${CATEGORY_ID}`);
+    expect(train).toHaveTextContent(/^Invest cat point \(\+0\.2\)$/);
+    fireEvent.click(train);
     expect(onOp).toHaveBeenLastCalledWith({
       op: "set_mastery",
       id: CATEGORY_ID,

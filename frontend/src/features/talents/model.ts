@@ -142,7 +142,7 @@ function isAdvancedCategory(categoryId: string): boolean {
 
 /**
  * Display-only trainer name for one category. Do not use this as a category
- * name; it replaces only the trainer word in that category's optional badge.
+ * name; it replaces only the trainer word in that category's header prose.
  */
 const TRAINER_LABEL_OVERRIDES: Readonly<Record<string, string>> = {
   "race/parasite": "omnomnom",
@@ -565,11 +565,11 @@ export function splitCategories(board: TalentBoard): {
   genericKnown: CategoryView[];
   genericUnknown: CategoryView[];
 } {
-  const isClass = (category: CategoryView) =>
-    !category.generic && !category.isOptional;
+  // The catalog `generic` flag alone decides the pane for known and unlearned
+  // categories. Optional source metadata (for example `spell/undead-drake`)
+  // affects the learn affordance and header prose, never the pane.
+  const isClass = (category: CategoryView) => !category.generic;
 
-  // Optional categories are offered from the generic pane even when the
-  // catalog flags the category as class-only (for example `cunning/poisons`).
   // Dedupe so a category that appears in both lists is only spent once.
   const seen = new Set<string>();
   const classUnknown: CategoryView[] = [];
