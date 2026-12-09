@@ -7730,5 +7730,211 @@ class PageAssemblyTests(unittest.TestCase):
         self.assertIn("no placeholder", caught.exception.reason)
 
 
+class SourceProvenStaticTests(unittest.TestCase):
+    """A2: source-proven static literals and precise dynamic reasons."""
+
+    LITERALS = {
+        "T_EMERGENCY_STEAM_PURGE:0": (
+            "3",
+            "game/addons/tome-orcs/tome-orcs/data/talents/steam/engineering.lua:29",
+        ),
+        "T_GESTURE_OF_MALICE:1": (
+            "5",
+            "game/modules/tome/data/talents/cursed/gestures.lua:217",
+        ),
+        "T_GOLEM_DESTRUCT:0": (
+            "4",
+            "game/modules/tome/data/talents/spells/golem.lua:437",
+        ),
+        "T_PSYCHOMETRY:1": (
+            "200",
+            "game/modules/tome/data/talents/psionic/mentalism.lua:29",
+        ),
+        "T_RESOLVE:1": (
+            "1.00",
+            "game/modules/tome/data/talents/gifts/antimagic.lua:30",
+        ),
+        "T_SELF_SACRIFICE:0": (
+            "2",
+            "game/modules/tome/data/talents/cursed/self-hatred.lua:31",
+        ),
+        "T_TIME_STOP:1": (
+            "100",
+            "game/modules/tome/data/talents/chronomancy/speed-control.lua:101",
+        ),
+    }
+
+    REASONS = {
+        "T_BALANCE:2": "state_dependent",
+        "T_BLOCK:0": "equipment_state",
+        "T_DEFILING_TOUCH:1": "level_scaling",
+        "T_DIG_OBJECT:0": "equipment_state",
+        "T_PUSH_KICK:0": "state_dependent",
+        "T_PSYCHOMETRY:2": "equipment_state",
+        "T_LIFE_SUPPORT:0": "equipment_state",
+        "T_LIFE_SUPPORT:1": "equipment_state",
+        "T_SHOCKWAVE_BOMB:0": "equipment_state",
+        "T_THROW_BOMB:0": "equipment_state",
+        "T_TIME_STOP:0": "state_dependent",
+    }
+
+    @staticmethod
+    def _slot(slot_id, reason_code="assumed_static"):
+        return {
+            "slot_id": slot_id,
+            "kind": "numeric",
+            "status": "sampled",
+            "reason_code": reason_code,
+            "transform": [],
+            "call": None,
+            "arg_values": {},
+        }
+
+    def test_all_eighteen_targets_are_accounted_for(self):
+        self.assertEqual(set(wiki.SOURCE_PROVEN_STATIC), set(self.LITERALS) | set(self.REASONS))
+        self.assertEqual(len(self.LITERALS), 7)
+        self.assertEqual(len(self.REASONS), 11)
+
+    def test_source_proven_constant_emits_literal(self):
+        for slot_id, (text, source) in self.LITERALS.items():
+            talent_id = slot_id.split(":", 1)[0]
+            rendered = wiki.render_slot(talent_id, self._slot(slot_id))
+            self.assertEqual(rendered["status"], "literal", slot_id)
+            self.assertEqual(
+                rendered["literal"],
+                {"text": text, "source": source},
+                slot_id,
+            )
+
+    def test_dynamic_slot_keeps_precise_reason(self):
+        for slot_id, reason in self.REASONS.items():
+            talent_id = slot_id.split(":", 1)[0]
+            rendered = wiki.render_slot(talent_id, self._slot(slot_id))
+            self.assertEqual(rendered["status"], "no_annotation", slot_id)
+            self.assertEqual(rendered["reason"], reason, slot_id)
+            self.assertTrue(rendered["reason_detail"], slot_id)
+
+    def test_literal_text_has_no_template_markup(self):
+        for slot_id, review in wiki.SOURCE_PROVEN_STATIC.items():
+            literal = review.get("literal")
+            if literal is None:
+                continue
+            text = literal["text"]
+            self.assertNotIn("{{", text, slot_id)
+            self.assertNotIn("}}", text, slot_id)
+            self.assertNotIn("<x>", text, slot_id)
+            self.assertNotIn("#slot{", text, slot_id)
+
+    def test_literal_renders_through_pagegen_with_display_text(self):
+        slot_id = "T_RESOLVE:1"
+        rendered = wiki.render_slot(
+            "T_RESOLVE",
+            self._slot(slot_id, reason_code="assumed_static"),
+        )
+        talent = {
+            "talent_id": "T_RESOLVE",
+            "description": "Your stamina increases by #slot{T_RESOLVE:1}.",
+        }
+        self.assertEqual(
+            pagegen.render_description(talent, {slot_id: rendered}),
+            "Your stamina increases by 1.00.",
+        )
+
+    def test_export_emits_the_literal_record(self):
+        slot = {
+            "slot_id": "T_RESOLVE:1",
+            "kind": "numeric",
+            "status": "sampled",
+            "reason_code": "assumed_static",
+            "format_ordinal": 1,
+            "arg_index": 1,
+            "arg_values": {"baseline": 1.0},
+            "call": None,
+            "transform": [],
+        }
+        row = {
+            "talent_id": "T_RESOLVE",
+            "name": "Resolve",
+            "formats": {
+                "baseline": [
+                    {
+                        "ordinal": 1,
+                        "format": "Regen %0.2f.",
+                        "args": [1.0],
+                        "spans": [{"token": "1.00"}],
+                    }
+                ]
+            },
+            "texts": {"baseline": {"record": "Regen 1.00."}},
+            "slots": [slot],
+        }
+        payload = export.build_export([row], ["T_RESOLVE"])
+        rendered = payload["slots"]["T_RESOLVE:1"]
+        self.assertEqual(rendered["status"], "literal")
+        self.assertEqual(
+            rendered["literal"],
+            {
+                "text": "1.00",
+                "source": "game/modules/tome/data/talents/gifts/antimagic.lua:30",
+            },
+        )
+
+    def test_export_keeps_dynamic_target_sampled(self):
+        slot = {
+            "slot_id": "T_BALANCE:2",
+            "kind": "numeric",
+            "status": "sampled",
+            "reason_code": "assumed_static",
+            "format_ordinal": 1,
+            "arg_index": 1,
+            "arg_values": {"baseline": 0.0},
+            "call": None,
+            "transform": [],
+        }
+        row = {
+            "talent_id": "T_BALANCE",
+            "name": "Balance",
+            "formats": {
+                "baseline": [
+                    {
+                        "ordinal": 1,
+                        "format": "Threshold %d.",
+                        "args": [0],
+                        "spans": [{"token": "0"}],
+                    }
+                ]
+            },
+            "texts": {"baseline": {"record": "Threshold 0."}},
+            "slots": [slot],
+        }
+        payload = export.build_export([row], ["T_BALANCE"])
+        rendered = payload["slots"]["T_BALANCE:2"]
+        self.assertEqual(rendered["status"], "no_annotation")
+        self.assertEqual(rendered["reason"], "state_dependent")
+
+    def test_unreviewed_assumed_static_is_unchanged(self):
+        rendered = wiki.render_slot("T_X", self._slot("T_X:0"))
+        self.assertEqual(rendered["status"], "no_annotation")
+        self.assertEqual(rendered["reason"], "assumed_static")
+
+    def test_review_does_not_override_a_different_sampled_reason(self):
+        rendered = wiki.render_slot(
+            "T_BALANCE",
+            self._slot("T_BALANCE:2", reason_code="conditional_value"),
+        )
+        self.assertEqual(rendered["status"], "no_annotation")
+        self.assertEqual(rendered["reason"], "conditional_value")
+
+    def test_existing_static_text_slot_is_unchanged(self):
+        contexts = [
+            _context("a", [], ["fire"], ["fire"]),
+            _context("b", [], ["fire"], ["fire"]),
+        ]
+        slots = record.classify_slots("T_X", contexts)
+        self.assertEqual(slots[0]["kind"], "text")
+        self.assertEqual(slots[0]["status"], "static")
+        self.assertIsNone(wiki.render_slot("T_X", slots[0]))
+
+
 if __name__ == "__main__":
     unittest.main()

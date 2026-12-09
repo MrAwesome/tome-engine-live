@@ -81,6 +81,10 @@ UNIT_FACTORS: dict[str, float] = {
 
 ROUNDING = ("floor", "ceil", "round")
 
+# A5a literal channel, reused by the A2 static review.  A literal is plain
+# display text with a source citation, never a wiki template.
+LITERAL_STATUS = "literal"
+
 # Parameters the template actually reads, in ``_params`` order.  Positions that
 # are context inputs (``combatScale`` x, damage-function spellpower override,
 # ``combatTalentStatDamage`` no-dr) are excluded: they vary between discovery
@@ -452,6 +456,147 @@ def _notes(slot: Mapping[str, Any]) -> list[dict[str, Any]]:
     return notes
 
 
+# A2 source review (2026-12-09).  The phase-5 discovery grid left these 18
+# slots ``assumed_static``.  Reading the talent source separates a true
+# constant from a value that depends on equipment, learned state, or talent
+# level.  A literal is the rendered display value (for example ``1.00`` for a
+# ``%0.2f`` directive), not a template fragment.  The review applies only to
+# the exact slot id and only while the slot is still ``assumed_static``, so a
+# future correlated or differently-sampled slot is never overridden.
+SOURCE_PROVEN_STATIC: dict[str, dict[str, Any]] = {
+    # Source-proven constants: a literal return, fixed radius, or fixed duration.
+    "T_EMERGENCY_STEAM_PURGE:0": {
+        "literal": {
+            "text": "3",
+            "source": "game/addons/tome-orcs/tome-orcs/data/talents/steam/engineering.lua:29",
+        },
+    },
+    "T_GESTURE_OF_MALICE:1": {
+        "literal": {
+            "text": "5",
+            "source": "game/modules/tome/data/talents/cursed/gestures.lua:217",
+        },
+    },
+    "T_GOLEM_DESTRUCT:0": {
+        "literal": {
+            "text": "4",
+            "source": "game/modules/tome/data/talents/spells/golem.lua:437",
+        },
+    },
+    "T_PSYCHOMETRY:1": {
+        "literal": {
+            "text": "200",
+            "source": "game/modules/tome/data/talents/psionic/mentalism.lua:29",
+        },
+    },
+    "T_RESOLVE:1": {
+        "literal": {
+            "text": "1.00",
+            "source": "game/modules/tome/data/talents/gifts/antimagic.lua:30",
+        },
+    },
+    "T_SELF_SACRIFICE:0": {
+        "literal": {
+            "text": "2",
+            "source": "game/modules/tome/data/talents/cursed/self-hatred.lua:31",
+        },
+    },
+    "T_TIME_STOP:1": {
+        "literal": {
+            "text": "100",
+            "source": "game/modules/tome/data/talents/chronomancy/speed-control.lua:101",
+        },
+    },
+    # Dynamic/equipment/state-dependent slots: stay sampled with a precise
+    # reason instead of a guessed literal.
+    "T_BALANCE:2": {
+        "reason": "state_dependent",
+        "detail": (
+            "solipsism threshold accumulates from on_learn and other talents "
+            "(game/modules/tome/data/talents/psionic/solipsism.lua:44,78; "
+            "displayed at :101)"
+        ),
+    },
+    "T_BLOCK:0": {
+        "reason": "equipment_state",
+        "detail": (
+            "block value is combatShieldBlock() from the equipped shield "
+            "(game/modules/tome/data/talents/misc/objects.lua:276)"
+        ),
+    },
+    "T_DEFILING_TOUCH:1": {
+        "reason": "level_scaling",
+        "detail": (
+            "curse penalty scales with getTalentLevel above level 5 "
+            "(game/modules/tome/data/talents/cursed/cursed-aura.lua:42-43; "
+            "displayed at :274)"
+        ),
+    },
+    "T_DIG_OBJECT:0": {
+        "reason": "equipment_state",
+        "detail": (
+            "best digger speed comes from the best inventory item, with a "
+            "fallback of 100 "
+            "(game/modules/tome/data/talents/misc/objects.lua:496-500,539)"
+        ),
+    },
+    "T_PUSH_KICK:0": {
+        "reason": "state_dependent",
+        "detail": (
+            "damage adds getStrikingStyle(), which changes while Striking "
+            "Stance is active "
+            "(game/modules/tome/data/talents/techniques/unarmed-discipline.lua:39; "
+            "game/modules/tome/data/talents/techniques/techniques.lua:272-279)"
+        ),
+    },
+    "T_PSYCHOMETRY:2": {
+        "reason": "equipment_state",
+        "detail": (
+            "current bonus sums material level over qualifying worn objects "
+            "(game/modules/tome/data/talents/psionic/mentalism.lua:30-41)"
+        ),
+    },
+    "T_LIFE_SUPPORT:0": {
+        "reason": "equipment_state",
+        "detail": (
+            "efficiency comes from inscription data power plus inc_stat "
+            "(game/addons/tome-orcs/tome-orcs/data/talents/steam/other.lua:115-117)"
+        ),
+    },
+    "T_LIFE_SUPPORT:1": {
+        "reason": "equipment_state",
+        "detail": (
+            "cooldown mod comes from inscription data "
+            "(game/addons/tome-orcs/tome-orcs/data/talents/steam/other.lua:115-117)"
+        ),
+    },
+    "T_SHOCKWAVE_BOMB:0": {
+        "reason": "equipment_state",
+        "detail": (
+            "damage is 1 only without an alchemist gem; with ammo it uses the "
+            "gem power and Spellpower "
+            "(game/modules/tome/data/talents/spells/explosives.lua:291-293)"
+        ),
+    },
+    "T_THROW_BOMB:0": {
+        "reason": "equipment_state",
+        "detail": (
+            "damage is 1 only without an alchemist gem; with ammo it uses the "
+            "gem power and Spellpower "
+            "(game/modules/tome/data/talents/spells/explosives.lua:140-143)"
+        ),
+    },
+    "T_TIME_STOP:0": {
+        "reason": "state_dependent",
+        "detail": (
+            "duration is wrapped by getExtensionModifier, so the Extension "
+            "state changes the displayed turns "
+            "(game/modules/tome/data/talents/chronomancy/speed-control.lua:102)"
+        ),
+    },
+}
+
+
 def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | None:
     """Render one slot as a wiki fragment, or explain why it cannot be."""
     if slot.get("kind") != "numeric":
@@ -473,13 +618,36 @@ def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | Non
         },
     }
     if slot.get("status") != "correlated":
+        reason = slot.get("reason_code") or slot.get("reason_detail")
+        review = SOURCE_PROVEN_STATIC.get(slot_id)
+        if review is not None and reason == "assumed_static":
+            literal = review.get("literal")
+            if literal is not None:
+                return {
+                    **base,
+                    "status": LITERAL_STATUS,
+                    "fragment": None,
+                    "template": None,
+                    "args": None,
+                    "literal": dict(literal),
+                    "reason": None,
+                }
+            return {
+                **base,
+                "status": "no_annotation",
+                "fragment": None,
+                "template": None,
+                "args": None,
+                "reason": review["reason"],
+                "reason_detail": review.get("detail"),
+            }
         return {
             **base,
             "status": "no_annotation",
             "fragment": None,
             "template": None,
             "args": None,
-            "reason": slot.get("reason_code") or slot.get("reason_detail"),
+            "reason": reason,
         }
 
     call = slot.get("call") or {}

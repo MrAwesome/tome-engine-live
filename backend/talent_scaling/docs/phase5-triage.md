@@ -350,3 +350,92 @@ template markup, `#slot{...}`, and `<x>` are rejected.  `pagegen.py` substitutes
 sampled or unsupported slot, an unresolved placeholder, or an invalid literal.
 This keeps A4-SQRT, A4-COND, and the remaining composite/accessor routes
 emitting into one auditable channel while A5b handles notes migration.
+
+## A2 source-proven static outcome (2026-12-09)
+
+Card A2 reviewed all 18 `assumed_static` targets against the pinned 1.7.6
+sources. Seven are source-proven constants and now use the A5a literal channel;
+eleven are dynamic, equipment, or learned-state values and stay sampled with a
+precise reason. No engine run was made; the full base + DLC run is QA follow-up.
+
+The source review lives in `wiki.SOURCE_PROVEN_STATIC` and applies only to the
+exact slot id and only while the slot is still `assumed_static`. A literal is
+plain display text (the rendered directive value) plus a `path:line` citation;
+it is not a wiki template. `wiki.render_slot` passes the literal through for
+`pagegen.render_description`, which still rejects template markup, `<x>`, and
+`#slot{...}` in literal text.
+
+### New sampled reasons
+
+| Reason | Meaning | Targets |
+| --- | --- | ---: |
+| `equipment_state` | Value comes from equipped items, gems, or inscription data. | 7 |
+| `state_dependent` | Value changes with learned state or an active talent/prodigy state. | 3 |
+| `level_scaling` | Value changes with talent level outside the discovery grid. | 1 |
+
+### Per-target outcome
+
+| Slot | Decision | Literal text / reason | Source |
+| --- | --- | --- | --- |
+| `T_BALANCE:2` | sampled | `state_dependent` | `game/modules/tome/data/talents/psionic/solipsism.lua:44,78,101` |
+| `T_BLOCK:0` | sampled | `equipment_state` | `game/modules/tome/data/talents/misc/objects.lua:276` |
+| `T_DEFILING_TOUCH:1` | sampled | `level_scaling` | `game/modules/tome/data/talents/cursed/cursed-aura.lua:42-43,274` |
+| `T_DIG_OBJECT:0` | sampled | `equipment_state` | `game/modules/tome/data/talents/misc/objects.lua:496-500,539` |
+| `T_EMERGENCY_STEAM_PURGE:0` | literal | `3` | `game/addons/tome-orcs/tome-orcs/data/talents/steam/engineering.lua:29` |
+| `T_GESTURE_OF_MALICE:1` | literal | `5` | `game/modules/tome/data/talents/cursed/gestures.lua:217` |
+| `T_GOLEM_DESTRUCT:0` | literal | `4` | `game/modules/tome/data/talents/spells/golem.lua:437` |
+| `T_LIFE_SUPPORT:0` | sampled | `equipment_state` | `game/addons/tome-orcs/tome-orcs/data/talents/steam/other.lua:115-117` |
+| `T_LIFE_SUPPORT:1` | sampled | `equipment_state` | `game/addons/tome-orcs/tome-orcs/data/talents/steam/other.lua:115-117` |
+| `T_PSYCHOMETRY:1` | literal | `200` | `game/modules/tome/data/talents/psionic/mentalism.lua:29` |
+| `T_PSYCHOMETRY:2` | sampled | `equipment_state` | `game/modules/tome/data/talents/psionic/mentalism.lua:30-41` |
+| `T_PUSH_KICK:0` | sampled | `state_dependent` | `game/modules/tome/data/talents/techniques/unarmed-discipline.lua:39`; `techniques/techniques.lua:272-279` |
+| `T_RESOLVE:1` | literal | `1.00` | `game/modules/tome/data/talents/gifts/antimagic.lua:30` |
+| `T_SELF_SACRIFICE:0` | literal | `2` | `game/modules/tome/data/talents/cursed/self-hatred.lua:31` |
+| `T_SHOCKWAVE_BOMB:0` | sampled | `equipment_state` | `game/modules/tome/data/talents/spells/explosives.lua:291-293` |
+| `T_THROW_BOMB:0` | sampled | `equipment_state` | `game/modules/tome/data/talents/spells/explosives.lua:140-143` |
+| `T_TIME_STOP:0` | sampled | `state_dependent` | `game/modules/tome/data/talents/chronomancy/speed-control.lua:102` |
+| `T_TIME_STOP:1` | literal | `100` | `game/modules/tome/data/talents/chronomancy/speed-control.lua:101` |
+
+Notes on the three cases that differ from the A1 provisional class:
+
+- `T_DEFILING_TOUCH:1` is not constant: `(1 - cursePenalty) * 100` uses
+  `getTalentLevel` in `cursePenalty` and changes above talent level 5
+  (`cursed-aura.lua:42-43`, displayed at `:274`).
+- `T_PUSH_KICK:0` is not a flat 10%: the displayed damage is
+  `0.1 + getStrikingStyle()`, and `getStrikingStyle` returns the active
+  Striking Stance damage (`unarmed-discipline.lua:39`,
+  `techniques/techniques.lua:272-279`).
+- `T_TIME_STOP:0` is not constant: `getExtensionModifier` wraps the duration
+  (`speed-control.lua:102`). `T_TIME_STOP:1` is the separate fixed 100%
+  reduction (`:101`).
+
+### Bucket projection
+
+The 75-page A1 scope goes from `0 ok / 18 static / 86 sampled / 15 manual /
+1 unsupported` to `0 ok / 7 literal / 97 sampled / 15 manual / 1 unsupported`;
+the slot total stays 120. The eleven sampled targets keep sampled status and
+move from `assumed_static` to `equipment_state`, `state_dependent`, or
+`level_scaling`.
+
+Projected against the verified P0 export (`/tmp/opencode/ts5-p0/`, no engine
+run), `ok`, `needs_manual`, and `unsupported` counts are unchanged:
+
+- base full: `literal 0 -> 6`, `assumed_static 219 -> 204`; the other nine
+  targets become sampled with a precise reason.
+- base + DLC full: `literal 0 -> 7`, `assumed_static 327 -> 309`; the other
+  eleven targets become sampled with a precise reason.
+
+### Follow-up
+
+The full base + DLC extraction remains the QA gate before A7. It must confirm
+the seven literal records survive export unchanged and the eleven sampled
+targets retain their precise reason. No discovery contexts were added: the
+talent source resolved every target without ambiguity.
+
+`export.build_description` still emits `#slot{...}` placeholders only for
+correlated slots. The seven A2 constants already match the rendered description
+text, so `desc=` is correct without a placeholder, and `pagegen` accepts a
+literal slot when one is supplied. A future literal formula (A4-SQRT/A4-COND)
+will need placeholder emission for non-correlated slots before `pagegen` can
+substitute it; `export.py` is outside the A2 write set, so that integration is
+left to the batch that first needs it.
