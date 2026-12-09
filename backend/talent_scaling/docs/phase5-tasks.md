@@ -1,9 +1,8 @@
 # Phase 5 task board: deterministic generation for the remaining 75 pages
 
 Status: active. P0 is merged at `e745eaf` and verified by the full base + DLC
-export. A1 triage, A5a, A2, A3a, and A3b are merged; A6 trap-template design is
-next (user-approved 2026-12-10). Phase 4 closed at `d350b69`; phase-5 scope was
-set by the user on 2026-12-09.
+export. A1 triage, A5a, A2, A3a, A3b, and A6 are merged; A4-TRAP is next.
+Phase 4 closed at `d350b69`; phase-5 scope was set by the user on 2026-12-09.
 
 Base: `talent-scaling-extraction` at `e745eaf` (P0 merged on top of `d872a87`).
 Starting point: [`phase4-page-parity.md`](phase4-page-parity.md),
@@ -47,6 +46,10 @@ task board or dispatch `builder-*` children.
 - **New wiki templates are allowed within reason.** Prefer an existing
   `cl`/`cs` free-text `x` or a literal first. Add a template only when a
   recurring, stable value cannot be expressed by the existing fourteen.
+- **Trap template approved (2026-12-10).** The 14 trap-effectiveness slots
+  across 8 pages use a new `{{trap|mastery_low|mastery_high|stat}}` template;
+  the talent-local linear term stays visible outside it. The wiki-side template
+  edit is queued, not applied from this repo.
 - **Do not publish or edit wiki pages from this repo.** Generated pages and
   artifacts stay private until a separate publication step.
 - **Full-detail export is required.** Summary export drops per-context calls.
@@ -605,6 +608,21 @@ Acceptance:
 Return: commit hash, new template name/contract, affected talents, and the
 queued wiki edit.
 
+Outcome (merged `e83b5da`): `{{trap|mastery_low|mastery_high|stat}}` defined.
+
+- Contract: `(1 + low/100) * 1` to `(1 + high/100) * 5`, with a superscript
+  `trap:low–high,Stat`. `{{trap|25|100|Cun}}` renders `1.25–10`;
+  `{{trap|12|60|Cun}}` renders `1.12–8`.
+- `wiki.render_trap_fragment()` is the A4-TRAP entry point and fails closed on
+  missing, blank, non-numeric, non-positive, reversed, or unknown parameters.
+- Recurrence: 14 slots / 8 pages, 13 linear local terms and Flash Bang's
+  non-linear duration.
+- The template is absent from `TEMPLATE_BY_FN`, so no ordinary recorded call
+  can select it.
+- Queued wiki edit: create `Template:Trap` with the three-parameter contract;
+  do not publish consumers until it lands.
+- Tests: `336` pass, 3 skipped. No engine run, no wiki edit.
+
 ## Card A7 — full export, page parity, and phase closeout
 
 Depends: P0 and all accepted A2–A6 cards, including A5a and A5b.
@@ -682,8 +700,11 @@ whether publication review can start.
   recovered; combined projection is `3140 ok / 569 no_annotation / 39 manual /
   14 unsupported / 7 literal`. Original cohort is `13 ok / 7 literal / 97
   sampled / 2 manual / 1 unsupported`; no-`ok` pages are 67. Tests 328 pass.
-- 2026-12-10: user approved a new trap-effectiveness template. A6 is next;
-  A4-TRAP follows A6. The two anomaly `rng.avg` slots remain sampled.
+- 2026-12-10: user approved a new trap-effectiveness template. A6 then merged
+  as `e83b5da` with `{{trap|mastery_low|mastery_high|stat}}`, the 14-slot
+  recurrence table, fail-closed contract, and the queued `Template:Trap` edit.
+  Tests 336 pass. A4-TRAP is next; the two anomaly `rng.avg` slots remain
+  sampled.
 
 ## Handoff format (10 lines maximum)
 
