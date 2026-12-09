@@ -101,6 +101,55 @@ class ImageServerTest(unittest.TestCase):
         self.assertEqual(headers["cache-control"], server.IMMUTABLE_CACHE_CONTROL)
         self.assertEqual(response_body, body)
 
+    def test_missing_dlc_layer_falls_back_to_base_game_pack(self) -> None:
+        body = b"\x89PNG\r\n\x1a\nbase-shadow"
+        base_path = (
+            self.doll_dir
+            / "gfx-tome"
+            / "shockbolt"
+            / "player"
+            / "elf_male"
+            / "base_shadow_01.png"
+        )
+        write_png(base_path, body)
+
+        status, headers, response_body = self.request(
+            "/images/gfx-ashes/shockbolt/player/elf_male/base_shadow_01.png"
+        )
+
+        self.assertEqual(status, 200)
+        self.assertEqual(headers["content-type"], "image/png")
+        self.assertEqual(headers["cache-control"], server.IMMUTABLE_CACHE_CONTROL)
+        self.assertEqual(response_body, body)
+
+    def test_requested_pack_wins_over_base_game_fallback(self) -> None:
+        override = b"\x89PNG\r\n\x1a\nashes-override"
+        write_png(
+            self.doll_dir
+            / "gfx-ashes"
+            / "shockbolt"
+            / "player"
+            / "elf_male"
+            / "demonic_01.png",
+            override,
+        )
+        write_png(
+            self.doll_dir
+            / "gfx-tome"
+            / "shockbolt"
+            / "player"
+            / "elf_male"
+            / "demonic_01.png",
+            b"\x89PNG\r\n\x1a\nbase",
+        )
+
+        status, _, response_body = self.request(
+            "/images/gfx-ashes/shockbolt/player/elf_male/demonic_01.png"
+        )
+
+        self.assertEqual(status, 200)
+        self.assertEqual(response_body, override)
+
     def test_head_returns_headers_without_body(self) -> None:
         path = (
             self.doll_dir

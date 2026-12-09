@@ -526,6 +526,45 @@ def parse_lua_version(text: str, field: str) -> str | None:
     return ".".join(parts) if parts else None
 
 
+def _doll_image_file(relative: str) -> Path | None:
+    """Resolve a doll layer across packs.
+
+    DLC packs only ship their own overrides, so a layer such as
+    ``gfx-ashes/.../base_shadow_01.png`` is usually a base-game file. Try the
+    requested pack first (so DLC overrides win), then ``gfx-tome`` and the other
+    installed packs. This mirrors the frontend's per-image pack fallback and
+    keeps the browser from probing dozens of 404s.
+    """
+    root = DOLL_IMAGES_DIR
+    requested, _, rest = relative.partition("/")
+    if not rest:
+        return None
+
+    pack_order = [requested]
+    if requested != "gfx-tome":
+        pack_order.append("gfx-tome")
+    try:
+        installed = sorted(
+            entry.name
+            for entry in root.iterdir()
+            if entry.is_dir() and entry.name.startswith("gfx-")
+        )
+    except OSError:
+        installed = []
+    pack_order.extend(name for name in installed if name not in pack_order)
+
+    for pack in pack_order:
+        pack_root = (root / pack).resolve()
+        candidate = (pack_root / rest).resolve()
+        try:
+            candidate.relative_to(pack_root)
+        except ValueError:
+            continue
+        if candidate.is_file():
+            return candidate
+    return None
+
+
 def discover_addons(root: Path) -> list[tuple[str, Path]]:
     """Find ToME addons and return (versioned key, addon source directory)."""
     addons_dir = root / "game/addons"
@@ -843,9 +882,11 @@ class ApiHandler(BaseHTTPRequestHandler):
     def serve_doll_image(self, path: str, *, head_only: bool = False) -> bool:
         """Serve a backend doll layer from ``DOLL_IMAGES_DIR``.
 
-        Only ``/images/gfx-*`` paths are eligible; traversal is rejected and a
-        missing file returns False so the caller can send a 404 instead of the
-        SPA fallback.
+        Only ``/images/gfx-*`` paths are eligible; traversal is rejected. A
+        layer missing from the requested DLC pack falls back to the base game
+        (and then the other packs), matching the frontend's candidate order. A
+        layer missing everywhere returns False so the caller can send a 404
+        instead of the SPA fallback.
         """
         decoded = unquote(path)
         if not decoded.startswith("/images/gfx-"):
@@ -857,11 +898,11 @@ class ApiHandler(BaseHTTPRequestHandler):
 
         root = DOLL_IMAGES_DIR
         try:
-            candidate = (root / relative).resolve()
-            candidate.relative_to(root)
+            (root / relative).resolve().relative_to(root)
         except (OSError, ValueError):
             return False
-        if not candidate.is_file():
+        candidate = _doll_image_file(relative)
+        if candidate is None:
             return False
 
         content_type = STATIC_MIME_TYPES.get(candidate.suffix.lower())
