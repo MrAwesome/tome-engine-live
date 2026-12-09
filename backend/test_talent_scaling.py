@@ -20,6 +20,7 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 BACKEND_DIR = Path(__file__).resolve().parent
 REPO_ROOT = BACKEND_DIR.parent
@@ -4615,6 +4616,160 @@ class TrapTemplateTests(unittest.TestCase):
         self.assertEqual(rendered["status"], "unsupported")
         self.assertIsNone(rendered["fragment"])
         self.assertEqual(rendered["reason"], "no wiki template for getTrapMastery")
+
+
+class TrapSlotRecoveryTests(unittest.TestCase):
+    """A4-TRAP: the closed 14-slot trap-effectiveness recovery."""
+
+    # Independent copy of the expected local-term shapes.  It intentionally
+    # keeps the exact fragments from docs/wiki-templates.md so a mapping typo
+    # fails here rather than in the projection.
+    EXPECTED = {
+        "T_SPRINGRAZOR_TRAP:0": "({{trap|25|100|Cun}} * 25)",
+        "T_SPRINGRAZOR_TRAP:1": "({{trap|25|100|Cun}} * 3)",
+        "T_BEAR_TRAP:0": "(20 + {{trap|25|100|Cun}} * 10)",
+        "T_BEAR_TRAP:1": "(20 + {{trap|25|100|Cun}} * 10)",
+        "T_DRAGONSFIRE_TRAP:0": "((10 + {{trap|25|100|Cun}} * 18) / 3)",
+        "T_DRAGONSFIRE_TRAP:1": "((10 + {{trap|25|100|Cun}} * 18) / 2)",
+        "T_EXPLOSION_TRAP:0": "(30 + {{trap|25|100|Cun}} * 35)",
+        "T_FLASH_BANG_TRAP:0": "(25 + {{trap|25|100|Cun}} * 25)",
+        "T_FREEZING_TRAP:0": "(10 + {{trap|25|100|Cun}} * 15)",
+        "T_FREEZING_TRAP:1": "((10 + {{trap|25|100|Cun}} * 15) / 3)",
+        "T_NIGHTSHADE_TRAP:0": "(20 + {{trap|25|100|Cun}} * 35)",
+        "T_NIGHTSHADE_TRAP:1": "((20 + {{trap|25|100|Cun}} * 35) / 10)",
+        "T_POISON_GAS_TRAP:0": "(10 + {{trap|25|100|Cun}} * 25)",
+    }
+
+    @staticmethod
+    def _slot(slot_id, **extra):
+        slot = {
+            "kind": "numeric",
+            "slot_id": slot_id,
+            "status": "sampled",
+            "reason_code": "no_transform_fit",
+            "reason_detail": (
+                "no single recorded call plus allowed transform reproduced "
+                "the value"
+            ),
+            "call": None,
+            "transform": None,
+            "rounding": None,
+            "arg_values": {},
+        }
+        slot.update(extra)
+        return slot
+
+    def test_mapping_is_exactly_the_thirteen_linear_slots(self):
+        self.assertEqual(set(wiki.TRAP_SLOTS), set(self.EXPECTED))
+        self.assertEqual(set(wiki.TRAP_NON_LINEAR_SLOTS), {"T_FLASH_BANG_TRAP:1"})
+        for spec in wiki.TRAP_SLOTS.values():
+            self.assertTrue(
+                spec["source"].startswith(
+                    "game/modules/tome/data/talents/cunning/traps.lua:"
+                )
+            )
+
+    def test_each_linear_slot_renders_its_exact_local_term(self):
+        for slot_id, expected in self.EXPECTED.items():
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(talent_id, self._slot(slot_id))
+                self.assertEqual(rendered["status"], "ok")
+                self.assertEqual(rendered["template"], "trap")
+                self.assertEqual(rendered["fragment"], expected)
+                self.assertEqual(rendered["args"], ["25", "100", "Cun"])
+                self.assertEqual(rendered["source"], wiki.TRAP_EFFECTIVENESS_SOURCE)
+                self.assertEqual(
+                    rendered["local_source"], wiki.TRAP_SLOTS[slot_id]["source"]
+                )
+
+    def test_springrazor_power_records_floor_without_rendering_it(self):
+        rendered = wiki.render_slot(
+            "T_SPRINGRAZOR_TRAP", self._slot("T_SPRINGRAZOR_TRAP:1")
+        )
+        self.assertEqual(rendered["rounding"], "floor")
+        self.assertNotIn("floor", rendered["fragment"])
+
+    def test_two_mastery_endpoint_families_use_the_same_template(self):
+        cases = (
+            (25, 100, ["25", "100", "Cun"], "{{trap|25|100|Cun}}"),
+            (12, 60, ["12", "60", "Cun"], "{{trap|12|60|Cun}}"),
+        )
+        for low, high, args, fragment in cases:
+            with self.subTest(low=low, high=high):
+                rendered = wiki.render_trap_fragment(low, high, "cun")
+                self.assertEqual(rendered["status"], "ok")
+                self.assertEqual(rendered["template"], "trap")
+                self.assertEqual(rendered["args"], args)
+                self.assertEqual(rendered["fragment"], fragment)
+
+    def test_unknown_slot_is_not_annotated(self):
+        rendered = wiki.render_slot(
+            "T_UNKNOWN_TRAP", self._slot("T_UNKNOWN_TRAP:0")
+        )
+        self.assertEqual(rendered["status"], "no_annotation")
+        self.assertIsNone(rendered["fragment"])
+        self.assertIsNone(rendered["template"])
+        self.assertEqual(rendered["reason"], "no_transform_fit")
+        self.assertNotIn("{{trap", str(rendered.get("fragment")))
+
+    def test_missing_local_term_fails_closed(self):
+        broken = dict(wiki.TRAP_SLOTS["T_BEAR_TRAP:0"])
+        del broken["coefficient"]
+        with mock.patch.dict(
+            wiki.TRAP_SLOTS, {"T_BEAR_TRAP:0": broken}, clear=False
+        ):
+            rendered = wiki.render_slot(
+                "T_BEAR_TRAP", self._slot("T_BEAR_TRAP:0")
+            )
+        self.assertEqual(rendered["status"], "no_annotation")
+        self.assertIsNone(rendered["fragment"])
+        self.assertIsNone(rendered["template"])
+        self.assertIn("coefficient", rendered["reason"])
+        self.assertNotIn("{{trap", str(rendered.get("fragment")))
+
+    def test_flash_bang_duration_stays_sampled_with_a_precise_reason(self):
+        rendered = wiki.render_slot(
+            "T_FLASH_BANG_TRAP", self._slot("T_FLASH_BANG_TRAP:1")
+        )
+        self.assertEqual(rendered["status"], "no_annotation")
+        self.assertIsNone(rendered["fragment"])
+        self.assertIsNone(rendered["template"])
+        self.assertEqual(rendered["reason"], "non_linear_trap_effectiveness")
+        self.assertIn("sqrt", rendered["reason_detail"])
+        self.assertIn("traps.lua:1192", rendered["reason_detail"])
+
+    def test_a_trap_effectiveness_call_cannot_select_the_template(self):
+        slot = self._slot(
+            "T_UNLISTED_TRAP:0",
+            status="correlated",
+            call={"fn": "trap_effectiveness", "ordinal": 1, "kind": "primitive"},
+            transform=["identity"],
+            call_args=["cun"],
+            call_args_stable=True,
+        )
+        rendered = wiki.render_slot("T_UNLISTED_TRAP", slot)
+        self.assertEqual(rendered["status"], "unsupported")
+        self.assertIsNone(rendered["fragment"])
+        self.assertEqual(
+            rendered["reason"], "no wiki template for trap_effectiveness"
+        )
+        self.assertNotIn(wiki.TRAP_TEMPLATE, wiki.TEMPLATE_BY_FN.values())
+
+    def test_correlated_trap_slot_keeps_its_generic_fragment(self):
+        slot = self._slot(
+            "T_BEAR_TRAP:0",
+            status="correlated",
+            call={"fn": "combatTalentScale", "ordinal": 1, "kind": "primitive"},
+            transform=["identity"],
+            call_args=["T_BEAR_TRAP", 4, 15],
+            call_args_stable=True,
+        )
+        rendered = wiki.render_slot("T_BEAR_TRAP", slot)
+        self.assertEqual(rendered["status"], "ok")
+        self.assertEqual(rendered["template"], "cts")
+        self.assertEqual(rendered["fragment"], "{{cts|4|15}}")
+        self.assertNotIn("{{trap", rendered["fragment"])
 
 
 class WikiExportTests(unittest.TestCase):

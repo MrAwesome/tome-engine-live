@@ -618,6 +618,13 @@ def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | Non
             for key in ("effective-1", "effective-3", "effective-5", "baseline")
         },
     }
+    # The 14 trap-effectiveness slots are a closed, reviewed set.  The generic
+    # renderer cannot fit them (``trap_effectiveness`` is a talent-local helper,
+    # traps.lua:102-105), so map the exact slot id to its source local term.
+    # Unknown ids keep the old reason and never reach the template.
+    trap = _trap_slot(talent_id, slot)
+    if trap is not None:
+        return {**base, **trap}
     if slot.get("status") != "correlated":
         reason = slot.get("reason_code") or slot.get("reason_detail")
         review = SOURCE_PROVEN_STATIC.get(slot_id)
@@ -906,6 +913,237 @@ def render_trap_fragment(
         },
         "source": TRAP_EFFECTIVENESS_SOURCE,
     }
+
+
+# A4-TRAP (2026-12-10): the 13 linear trap-effectiveness slots recovered from
+# the closed 14-slot set.  Each entry is the exact local term around
+# ``{{trap|25|100|Cun}}`` from 1.7.6 ``game/modules/tome/data/talents/cunning/
+# traps.lua``.  ``source`` cites the ``getDamage``/``getPower`` line that applies
+# the coefficient and offset; ``display_source`` cites the ``tformat`` line for
+# the three slots whose displayed value divides the base.  The mapping is
+# deliberately exact: an id not listed here cannot select the template.
+TRAP_SLOTS: dict[str, dict[str, Any]] = {
+    "T_SPRINGRAZOR_TRAP:0": {
+        "mastery_low": 25,
+        "mastery_high": 100,
+        "stat": "cun",
+        "coefficient": 25,
+        "offset": 0,
+        "divisor": 1,
+        "rounding": None,
+        "source": "game/modules/tome/data/talents/cunning/traps.lua:873",
+    },
+    "T_SPRINGRAZOR_TRAP:1": {
+        "mastery_low": 25,
+        "mastery_high": 100,
+        "stat": "cun",
+        "coefficient": 3,
+        "offset": 0,
+        "divisor": 1,
+        "rounding": "floor",
+        "source": "game/modules/tome/data/talents/cunning/traps.lua:875",
+    },
+    "T_BEAR_TRAP:0": {
+        "mastery_low": 25,
+        "mastery_high": 100,
+        "stat": "cun",
+        "coefficient": 10,
+        "offset": 20,
+        "divisor": 1,
+        "rounding": None,
+        "source": "game/modules/tome/data/talents/cunning/traps.lua:951",
+    },
+    "T_BEAR_TRAP:1": {
+        "mastery_low": 25,
+        "mastery_high": 100,
+        "stat": "cun",
+        "coefficient": 10,
+        "offset": 20,
+        "divisor": 1,
+        "rounding": None,
+        "source": "game/modules/tome/data/talents/cunning/traps.lua:951",
+    },
+    "T_DRAGONSFIRE_TRAP:0": {
+        "mastery_low": 25,
+        "mastery_high": 100,
+        "stat": "cun",
+        "coefficient": 18,
+        "offset": 10,
+        "divisor": 3,
+        "rounding": None,
+        "source": "game/modules/tome/data/talents/cunning/traps.lua:1576",
+        "display_source": "game/modules/tome/data/talents/cunning/traps.lua:1639",
+    },
+    "T_DRAGONSFIRE_TRAP:1": {
+        "mastery_low": 25,
+        "mastery_high": 100,
+        "stat": "cun",
+        "coefficient": 18,
+        "offset": 10,
+        "divisor": 2,
+        "rounding": None,
+        "source": "game/modules/tome/data/talents/cunning/traps.lua:1576",
+        "display_source": "game/modules/tome/data/talents/cunning/traps.lua:1639",
+    },
+    "T_EXPLOSION_TRAP:0": {
+        "mastery_low": 25,
+        "mastery_high": 100,
+        "stat": "cun",
+        "coefficient": 35,
+        "offset": 30,
+        "divisor": 1,
+        "rounding": None,
+        "source": "game/modules/tome/data/talents/cunning/traps.lua:1984",
+    },
+    "T_FLASH_BANG_TRAP:0": {
+        "mastery_low": 25,
+        "mastery_high": 100,
+        "stat": "cun",
+        "coefficient": 25,
+        "offset": 25,
+        "divisor": 1,
+        "rounding": None,
+        "source": "game/modules/tome/data/talents/cunning/traps.lua:1193",
+    },
+    "T_FREEZING_TRAP:0": {
+        "mastery_low": 25,
+        "mastery_high": 100,
+        "stat": "cun",
+        "coefficient": 15,
+        "offset": 10,
+        "divisor": 1,
+        "rounding": None,
+        "source": "game/modules/tome/data/talents/cunning/traps.lua:1486",
+    },
+    "T_FREEZING_TRAP:1": {
+        "mastery_low": 25,
+        "mastery_high": 100,
+        "stat": "cun",
+        "coefficient": 15,
+        "offset": 10,
+        "divisor": 3,
+        "rounding": None,
+        "source": "game/modules/tome/data/talents/cunning/traps.lua:1486",
+        "display_source": "game/modules/tome/data/talents/cunning/traps.lua:1544",
+    },
+    "T_NIGHTSHADE_TRAP:0": {
+        "mastery_low": 25,
+        "mastery_high": 100,
+        "stat": "cun",
+        "coefficient": 35,
+        "offset": 20,
+        "divisor": 1,
+        "rounding": None,
+        "source": "game/modules/tome/data/talents/cunning/traps.lua:2175",
+    },
+    "T_NIGHTSHADE_TRAP:1": {
+        "mastery_low": 25,
+        "mastery_high": 100,
+        "stat": "cun",
+        "coefficient": 35,
+        "offset": 20,
+        "divisor": 10,
+        "rounding": None,
+        "source": "game/modules/tome/data/talents/cunning/traps.lua:2175",
+        "display_source": "game/modules/tome/data/talents/cunning/traps.lua:2216",
+    },
+    "T_POISON_GAS_TRAP:0": {
+        "mastery_low": 25,
+        "mastery_high": 100,
+        "stat": "cun",
+        "coefficient": 25,
+        "offset": 10,
+        "divisor": 1,
+        "rounding": None,
+        "source": "game/modules/tome/data/talents/cunning/traps.lua:1407",
+    },
+}
+
+# The fourteenth slot is the Flash Bang duration.  It is not linear in
+# ``trap_effectiveness`` and the trap template cannot carry a square root, so it
+# stays sampled with a precise reason rather than distorting the linear
+# contract.
+TRAP_NON_LINEAR_SLOTS: dict[str, dict[str, str]] = {
+    "T_FLASH_BANG_TRAP:1": {
+        "reason": "non_linear_trap_effectiveness",
+        "detail": (
+            "duration is 1 + floor(2 * sqrt(trap_effectiveness)); the trap "
+            "template only carries a linear effectiveness factor "
+            "(game/modules/tome/data/talents/cunning/traps.lua:1192)"
+        ),
+    }
+}
+
+_TRAP_REQUIRED_FIELDS = (
+    "mastery_low",
+    "mastery_high",
+    "stat",
+    "coefficient",
+    "offset",
+    "divisor",
+    "source",
+)
+
+
+def _trap_spec_problem(spec: Any) -> str | None:
+    if not isinstance(spec, Mapping):
+        return "trap slot mapping is missing"
+    missing = [field for field in _TRAP_REQUIRED_FIELDS if field not in spec]
+    if missing:
+        return f"trap slot mapping missing {', '.join(missing)}"
+    source = spec.get("source")
+    if not isinstance(source, str) or not source.strip():
+        return "trap slot mapping has no source citation"
+    return None
+
+
+def _trap_slot(
+    talent_id: str, slot: Mapping[str, Any]
+) -> dict[str, Any] | None:
+    """Render one reviewed trap slot, or explain why it stays sampled.
+
+    Returns ``None`` for every slot outside the closed A4-TRAP set so the
+    generic renderer keeps its existing behaviour.  An already-correlated slot
+    also returns ``None``: A4-TRAP must not replace an existing ``ok`` fit.
+    """
+    slot_id = str(slot.get("slot_id") or "")
+    if not slot_id or not slot_id.startswith(f"{talent_id}:"):
+        return None
+    if slot.get("status") == "correlated":
+        return None
+    sampled = TRAP_NON_LINEAR_SLOTS.get(slot_id)
+    if sampled is not None:
+        return {
+            "status": "no_annotation",
+            "template": None,
+            "args": None,
+            "fragment": None,
+            "reason": sampled["reason"],
+            "reason_detail": sampled["detail"],
+            "source": TRAP_EFFECTIVENESS_SOURCE,
+        }
+    spec = TRAP_SLOTS.get(slot_id)
+    if spec is None:
+        return None
+    problem = _trap_spec_problem(spec)
+    if problem is not None:
+        return _trap_failure(problem)
+    rendered = render_trap_fragment(
+        spec["mastery_low"],
+        spec["mastery_high"],
+        spec["stat"],
+        coefficient=spec["coefficient"],
+        offset=spec["offset"],
+        divisor=spec["divisor"],
+        rounding=spec.get("rounding"),
+    )
+    if rendered.get("status") != "ok":
+        return rendered
+    result = {**rendered, "local_source": spec["source"]}
+    display_source = spec.get("display_source")
+    if display_source is not None:
+        result["local_display_source"] = display_source
+    return result
 
 
 # ---------------------------------------------------------------------------

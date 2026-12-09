@@ -580,3 +580,78 @@ precise reason.
 The full base + DLC extraction is the QA gate before A7. It must confirm the four
 new `ok` fragments survive export unchanged and no non-target slot moves. Full
 runs were not part of this card.
+
+## Card A4-TRAP outcome: trap effectiveness (2026-12-10)
+
+All 14 trap-effectiveness targets are accounted for. Thirteen are `ok` through
+the A6 `{{trap}}` contract; `T_FLASH_BANG_TRAP:1` stays sampled with a precise
+non-linear reason. No engine run, wiki edit, or record/probe change was needed:
+`wiki.render_slot` recognises the exact reviewed slot ids and calls the existing
+`render_trap_fragment`.
+
+### Per-slot outcome
+
+`eff` is `{{trap|25|100|Cun}}`; the mastery family is Trap Mastery 25/100 for
+all eight talents (`cunning/traps.lua:564`).
+
+| Slot | Status | Fragment / reason | Source |
+| --- | --- | --- | --- |
+| `T_SPRINGRAZOR_TRAP:0` | `ok` | `({{trap\|25\|100\|Cun}} * 25)` | `traps.lua:873` |
+| `T_SPRINGRAZOR_TRAP:1` | `ok` | `({{trap\|25\|100\|Cun}} * 3)`, rounding `floor` | `traps.lua:875` |
+| `T_BEAR_TRAP:0` | `ok` | `(20 + {{trap\|25\|100\|Cun}} * 10)` | `traps.lua:951` |
+| `T_BEAR_TRAP:1` | `ok` | `(20 + {{trap\|25\|100\|Cun}} * 10)` | `traps.lua:951` |
+| `T_DRAGONSFIRE_TRAP:0` | `ok` | `((10 + {{trap\|25\|100\|Cun}} * 18) / 3)` | `traps.lua:1576,1639` |
+| `T_DRAGONSFIRE_TRAP:1` | `ok` | `((10 + {{trap\|25\|100\|Cun}} * 18) / 2)` | `traps.lua:1576,1639` |
+| `T_EXPLOSION_TRAP:0` | `ok` | `(30 + {{trap\|25\|100\|Cun}} * 35)` | `traps.lua:1984` |
+| `T_FLASH_BANG_TRAP:0` | `ok` | `(25 + {{trap\|25\|100\|Cun}} * 25)` | `traps.lua:1193` |
+| `T_FLASH_BANG_TRAP:1` | sampled | `non_linear_trap_effectiveness`; duration is `1 + floor(2 * sqrt(eff))`, which the linear contract cannot carry | `traps.lua:1192` |
+| `T_FREEZING_TRAP:0` | `ok` | `(10 + {{trap\|25\|100\|Cun}} * 15)` | `traps.lua:1486` |
+| `T_FREEZING_TRAP:1` | `ok` | `((10 + {{trap\|25\|100\|Cun}} * 15) / 3)` | `traps.lua:1486,1544` |
+| `T_NIGHTSHADE_TRAP:0` | `ok` | `(20 + {{trap\|25\|100\|Cun}} * 35)` | `traps.lua:2175` |
+| `T_NIGHTSHADE_TRAP:1` | `ok` | `((20 + {{trap\|25\|100\|Cun}} * 35) / 10)` | `traps.lua:2175,2216` |
+| `T_POISON_GAS_TRAP:0` | `ok` | `(10 + {{trap\|25\|100\|Cun}} * 25)` | `traps.lua:1407` |
+
+All paths are under
+`game/modules/tome/data/talents/cunning/traps.lua`. The three divided slots cite
+the `tformat` line separately in `wiki.TRAP_SLOTS[*]["display_source"]`; the
+others cite the `getDamage`/`getPower` line.
+
+### Implementation
+
+- `backend/talent_scaling/wiki.py`: added `TRAP_SLOTS` (the 13 exact linear
+  local terms keyed by slot id, each with a source citation),
+  `TRAP_NON_LINEAR_SLOTS` (`T_FLASH_BANG_TRAP:1`), `_trap_spec_problem`, and
+  `_trap_slot`. `render_slot` consults them before the generic sampled branch.
+  An id outside the closed set, a correlated slot, or a mapping missing
+  coefficient/offset/divisor/source fails closed and never reaches `{{trap}}`.
+- `backend/test_talent_scaling.py`: added `TrapSlotRecoveryTests` (nine tests)
+  covering every local-term shape, both mastery endpoint families, the
+  Springrazor `floor`, unknown slots, a missing local-term field, the
+  non-linear Flash Bang reason, a `trap_effectiveness` call that cannot select
+  the template, and a correlated trap slot keeping its generic fragment.
+- `record.py` was not changed; the slot ids are stable and the mapping lives in
+  the renderer.
+
+### Bucket projection
+
+Re-projected from the P0 full-detail artifacts without an engine run
+(`/tmp/opencode/ts5-a4-trap/`). Only the 14 target slots change; every other
+slot is byte-identical.
+
+- base full: `ok 2224 -> 2237`, `no_annotation 397 -> 384`; `needs_manual`,
+  `unsupported`, and `literal` unchanged (`38 / 14 / 6`).
+- base + DLC full: `ok 3140 -> 3153`, `no_annotation 569 -> 556`;
+  `needs_manual 39`, `unsupported 14`, `literal 7` unchanged.
+- The 75-page A1 cohort moves from
+  `13 ok / 7 literal / 97 sampled / 2 manual / 1 unsupported` to
+  `26 ok / 7 literal / 84 sampled / 2 manual / 1 unsupported` (120 slots).
+  The eight trap pages leave the no-`ok` set; the remaining sampled slot is the
+  Flash Bang duration. The two manual slots remain the anomaly `rng.avg` pair.
+
+### Follow-up
+
+The full base + DLC extraction remains the QA gate before A7. It must confirm
+the 13 fragments survive export unchanged, the Flash Bang reason persists, and
+no non-trap slot moves. `Template:Trap` must land on the wiki before these
+fragments are published. A page-parity re-audit is a QA follow-up; the current
+audit family set does not include `trap`, so these slots are not yet comparable.
