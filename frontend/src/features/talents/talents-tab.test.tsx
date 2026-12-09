@@ -114,6 +114,28 @@ function withPools(pools: Partial<Snapshot["pools"]>): Snapshot {
   return { ...snapshot, pools: { ...snapshot.pools, ...pools } };
 }
 
+function withContextStats(stats: Record<string, number>): Snapshot {
+  return {
+    ...snapshot,
+    context: {
+      ...snapshot.context,
+      player: { ...snapshot.context.player, stats },
+    },
+  };
+}
+
+function withContextStatsAndPools(
+  stats: Record<string, number>,
+  pools: Partial<Snapshot["pools"]>,
+): Snapshot {
+  const withStats = withContextStats(stats);
+  return { ...withStats, pools: { ...withStats.pools, ...pools } };
+}
+
+function withBaseStats(stats: CharacterDoc["base"]["stats"]): CharacterDoc {
+  return { ...doc, base: { ...doc.base, stats } };
+}
+
 function withKnownCategories(ids: string[]): CharacterDoc {
   return {
     ...doc,
@@ -219,7 +241,7 @@ function renderTab(
     snapshot?: Snapshot;
     doc?: CharacterDoc;
     onOp?: (op: CharacterOp) => void;
-    initialStep?: "pools" | "class" | "generic" | "detail";
+    initialStep?: "stats" | "class" | "generic" | "detail";
   } = {},
 ) {
   return render(
@@ -1337,27 +1359,265 @@ describe("TalentsTab", () => {
     ).toBeInTheDocument();
   });
 
-  it("drops to Class / Generic / Details and summarizes pools on compact viewports", () => {
-    stubPointer({ compact: true });
-    const view = renderTab({ initialStep: "pools" });
+  it("renders the six stat icons in game order with static URLs and values", () => {
+    const view = renderTab();
 
-    expect(view.container.querySelectorAll(".talents__step-button")).toHaveLength(
-      3,
+    const panel = view.container.querySelector<HTMLElement>(
+      '[data-panel="stats"]',
     );
-    expect(
-      screen.queryByRole("button", { name: "Step 1: Stats & pools" }),
-    ).not.toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: "Step 1: Class" }),
-    ).toHaveAttribute("aria-current", "step");
+    expect(panel).not.toBeNull();
+    expect(panel).toHaveClass("talents__panel--stats");
+    expect(panel).toHaveAttribute("aria-label", "Stats");
 
-    const summary = screen.getByTestId("talents-pools-summary");
-    expect(summary).toHaveTextContent("Pools");
-    expect(summary).toHaveTextContent("Class points");
-    expect(summary).toHaveTextContent(String(snapshot.pools.class));
+    const rows = Array.from(
+      panel!.querySelectorAll<HTMLElement>(".talents-stat"),
+    );
+    expect(rows.map((row) => row.dataset.stat)).toEqual([
+      "str",
+      "dex",
+      "con",
+      "mag",
+      "wil",
+      "cun",
+    ]);
+
+    const files = [
+      "strength.png",
+      "dexterity.png",
+      "constitution.png",
+      "magic.png",
+      "willpower.png",
+      "cunning.png",
+    ];
+    rows.forEach((row, index) => {
+      const image = row.querySelector("img");
+      expect(image?.getAttribute("src")).toBe(`/images/stats/${files[index]}`);
+      expect(image?.getAttribute("alt")).toBe("");
+
+      const value = row.querySelector<HTMLElement>(".talents-stat__value");
+      expect(value).toHaveTextContent("12");
+      expect(row.querySelector("input")).toBeNull();
+    });
+
+    // No visible stat labels or pool list in the rail.
+    expect(screen.queryByText("Strength")).not.toBeInTheDocument();
+    expect(panel!.querySelector(".talents-pools")).toBeNull();
+    expect(screen.queryByTestId("talents-pools-summary")).not.toBeInTheDocument();
+
+    expect(screen.getByTestId("stat-tile-str")).toHaveAccessibleName(
+      /Add one to Strength/,
+    );
   });
 
-  it("keeps four steps and no pool summary on desktop", () => {
+  it("reads stat values from the snapshot with the doc base fallback", () => {
+    renderTab({
+      snapshot: withContextStats({ str: 20 }),
+      doc: withBaseStats({ str: 7, dex: 9 }),
+    });
+
+    expect(screen.getByTestId("stat-value-str")).toHaveTextContent("20");
+    expect(screen.getByTestId("stat-value-dex")).toHaveTextContent("9");
+  });
+
+  it("adds and removes stats with set_stat ops on a fine pointer", () => {
+    stubPointer({ hover: true });
+    const onOp = vi.fn();
+    renderTab({ snapshot: withContextStats({ str: 20 }), onOp });
+
+    const tile = screen.getByTestId("stat-tile-str");
+    fireEvent.click(tile);
+    expect(onOp).toHaveBeenLastCalledWith({
+      op: "set_stat",
+      stat: "str",
+      value: 21,
+      field: "stats",
+    });
+
+    fireEvent.contextMenu(tile);
+    expect(onOp).toHaveBeenLastCalledWith({
+      op: "set_stat",
+      stat: "str",
+      value: 19,
+      field: "stats",
+    });
+
+    fireEvent.keyDown(tile, { key: "Enter" });
+    expect(onOp).toHaveBeenLastCalledWith({
+      op: "set_stat",
+      stat: "str",
+      value: 21,
+      field: "stats",
+    });
+
+    fireEvent.keyDown(tile, { key: "Delete" });
+    expect(onOp).toHaveBeenLastCalledWith({
+      op: "set_stat",
+      stat: "str",
+      value: 19,
+      field: "stats",
+    });
+
+    fireEvent.click(screen.getByTestId("stat-level-plus"));
+    expect(onOp).toHaveBeenLastCalledWith({
+      op: "set_stat",
+      stat: "str",
+      value: 21,
+      field: "stats",
+    });
+
+    fireEvent.click(screen.getByTestId("stat-level-minus"));
+    expect(onOp).toHaveBeenLastCalledWith({
+      op: "set_stat",
+      stat: "str",
+      value: 19,
+      field: "stats",
+    });
+  });
+
+  it("blocks stat adds at 100 or a zero pool and removes at 1 with announced reasons", () => {
+    stubPointer({ hover: true });
+    const onOp = vi.fn();
+    const view = renderTab({
+      snapshot: withContextStatsAndPools({ str: 100 }, { stats: 10 }),
+      onOp,
+    });
+
+    const tile = screen.getByTestId("stat-tile-str");
+    fireEvent.click(tile);
+    expect(onOp).not.toHaveBeenCalled();
+    expect(screen.getByTestId("talents-announcement")).toHaveTextContent(
+      /maximum/i,
+    );
+
+    view.rerender(
+      <TalentsTab
+        catalog={catalog}
+        snapshot={withContextStatsAndPools({ str: 20 }, { stats: 0 })}
+        doc={doc}
+        onOp={onOp}
+      />,
+    );
+
+    fireEvent.click(tile);
+    expect(onOp).not.toHaveBeenCalled();
+    expect(screen.getByTestId("talents-announcement")).toHaveTextContent(
+      /No stat points left/i,
+    );
+
+    view.rerender(
+      <TalentsTab
+        catalog={catalog}
+        snapshot={withContextStatsAndPools({ str: 1 }, { stats: 10 })}
+        doc={doc}
+        onOp={onOp}
+      />,
+    );
+
+    fireEvent.contextMenu(tile);
+    expect(onOp).not.toHaveBeenCalled();
+    expect(screen.getByTestId("talents-announcement")).toHaveTextContent(
+      /minimum/i,
+    );
+
+    fireEvent.keyDown(tile, { key: "Backspace" });
+    expect(onOp).not.toHaveBeenCalled();
+  });
+
+  it("selects the stat detail on hover and focus without changing its value", () => {
+    const onOp = vi.fn();
+    renderTab({ snapshot: withContextStats({ str: 20 }), onOp });
+
+    fireEvent.mouseEnter(screen.getByTestId("stat-tile-str"));
+    expect(
+      screen.getByRole("region", { name: "Stat details" }),
+    ).toBeInTheDocument();
+    expect(screen.getByTestId("stat-level-controls")).toHaveTextContent("20");
+    expect(screen.getByTestId("stat-detail-description")).toHaveTextContent(
+      /Strength defines your character's ability/,
+    );
+
+    fireEvent.focus(screen.getByTestId("stat-tile-dex"));
+    expect(screen.getByTestId("stat-detail-description")).toHaveTextContent(
+      /Dexterity defines your character's ability/,
+    );
+    expect(onOp).not.toHaveBeenCalled();
+  });
+
+  it("opens the stat detail on a coarse tap and adds from the footer +", () => {
+    stubPointer({ coarse: true });
+    const onOp = vi.fn();
+    const view = renderTab({
+      snapshot: withContextStats({ str: 20 }),
+      onOp,
+    });
+
+    const add = screen.getByTestId("stat-add-str");
+    expect(add).toHaveClass("talents-stat__touch-add");
+
+    fireEvent.click(screen.getByTestId("stat-tile-str"));
+    expect(onOp).not.toHaveBeenCalled();
+    expect(
+      view.container.querySelector('[data-panel="detail"]'),
+    ).toHaveAttribute("data-active", "true");
+    expect(screen.getByTestId("stat-level-controls")).toBeInTheDocument();
+    expect(screen.getByTestId("stat-remove-str")).toHaveClass(
+      "talents-level__step",
+    );
+
+    fireEvent.click(add);
+    expect(onOp).toHaveBeenLastCalledWith({
+      op: "set_stat",
+      stat: "str",
+      value: 21,
+      field: "stats",
+    });
+
+    fireEvent.click(screen.getByTestId("stat-remove-str"));
+    expect(onOp).toHaveBeenLastCalledWith({
+      op: "set_stat",
+      stat: "str",
+      value: 19,
+      field: "stats",
+    });
+  });
+
+  it("returns to talent detail when a talent is selected from a stat", () => {
+    stubPointer({ hover: true });
+    renderTab();
+
+    fireEvent.mouseEnter(screen.getByTestId("stat-tile-str"));
+    expect(screen.getByTestId("stat-level-controls")).toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole("button", { name: `Show ${TALENT_NAME} details` }),
+    );
+
+    expect(screen.queryByTestId("stat-level-controls")).not.toBeInTheDocument();
+    expect(screen.getByTestId("talents-level-controls")).toBeInTheDocument();
+    expect(
+      screen.getByRole("region", { name: "Talent details" }),
+    ).toBeInTheDocument();
+  });
+
+  it("keeps Stats / Class / Generic / Details on compact viewports without a pool summary", () => {
+    stubPointer({ compact: true });
+    const view = renderTab();
+
+    expect(view.container.querySelectorAll(".talents__step-button")).toHaveLength(
+      4,
+    );
+    expect(
+      screen.getByRole("button", { name: "Step 1: Stats" }),
+    ).toHaveAttribute("aria-current", "step");
+    expect(
+      screen.getByRole("button", { name: "Step 2: Class" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByTestId("talents-pools-summary")).not.toBeInTheDocument();
+    expect(view.container.querySelector(".talents__pool-summary")).toBeNull();
+    expect(view.container.querySelector(".talents-pools")).toBeNull();
+  });
+
+  it("keeps four steps and the Stats panel on desktop", () => {
     stubPointer({ hover: true });
     const view = renderTab();
 
@@ -1366,10 +1626,10 @@ describe("TalentsTab", () => {
     );
     expect(screen.queryByTestId("talents-pools-summary")).not.toBeInTheDocument();
     expect(
-      screen.getByRole("button", { name: "Step 1: Stats & pools" }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: "Step 2: Class" }),
+      screen.getByRole("button", { name: "Step 1: Stats" }),
     ).toHaveAttribute("aria-current", "step");
+    expect(
+      view.container.querySelector('[data-panel="stats"]'),
+    ).toHaveAttribute("data-active", "true");
   });
 });
