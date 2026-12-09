@@ -5209,6 +5209,268 @@ newTalent{
         self.assertIn("<x>", rendered["fragment"])
 
 
+class CompositeXTests(unittest.TestCase):
+    """A3b composite/free-text x targets."""
+
+    SOURCE = "@1.7.6/data/talents/sample.lua"
+
+    def _root(self, relative: str, source: str):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        path = Path(directory.name) / "game/modules/tome" / relative
+        path.parent.mkdir(parents=True)
+        path.write_text(source, encoding="utf-8")
+        return Path(directory.name), path
+
+    def _context(self, context_id, *, level=2.0, mastery=1.15, str_value=40,
+                 steam=None, talents=None):
+        context = {
+            "context_id": context_id,
+            "effective_level": level,
+            "raw_level": level,
+            "mastery": mastery,
+            "player": {"stats": {"str": str_value}},
+            "derived": {},
+            "talents": dict(talents or {}),
+        }
+        if steam is not None:
+            context["derived"]["steam"] = steam
+        return context
+
+    def _slot(self, slot_id, fragment, fn, ordinal):
+        return {
+            "slot_id": slot_id,
+            "kind": "numeric",
+            "status": "needs_manual",
+            "call": {"fn": fn, "ordinal": ordinal, "kind": "primitive"},
+            "transform": ["identity"],
+            "args": ["<x>", "1"],
+            "fragment": fragment,
+            "manual_fields": ["x"],
+            "evidence": {},
+        }
+
+    def _call(self, fn, ordinal, args, source, line, result=None):
+        return {
+            "fn": fn,
+            "ordinal": ordinal,
+            "args": list(args),
+            "argc": len(args),
+            "result": result if result is not None else args[0],
+            "caller": {"source": source, "line": line},
+        }
+
+    def test_cleave_hate_zero_and_full_endpoints(self):
+        source = """newTalent{
+	name = "Cleave",
+	getDamageMultiplier = function(self, t, hate)
+		return self:combatLimit(self:getTalentLevel(t) * self:getStr() * getHateMultiplier(self, 0.5, 1.0, false, hate), 1, 0, 0, 0.79, 500)
+	end,
+}
+"""
+        relative = "data/talents/cursed/slaughter.lua"
+        root, _ = self._root(relative, source)
+        cases = (("c1", 2.0, 40), ("c2", 3.0, 100), ("c3", 1.0, 10))
+        contexts = {cid: self._context(cid, level=level, str_value=str_value)
+                    for cid, level, str_value in cases}
+        calls = {}
+        for cid, level, str_value in cases:
+            x_zero = level * str_value * 0.5
+            x_full = level * str_value * 1.0
+            calls[cid] = [
+                self._call("combatLimit", 1, (x_zero, 1, 0, 0, 0.79, 500),
+                           "@1.7.6/" + relative, 4),
+                self._call("combatLimit", 2, (x_full, 1, 0, 0, 0.79, 500),
+                           "@1.7.6/" + relative, 4),
+            ]
+        row = {"talent_id": "T_CLEAVE", "contexts": list(contexts),
+               "calls": calls, "slots": []}
+        zero = self._slot("T_CLEAVE:0", "{{cl|<x>|100|0|0|79|500}}",
+                          "combatLimit", 1)
+        full = self._slot("T_CLEAVE:1", "{{cl|<x>|100|0|0|79|500}}",
+                          "combatLimit", 2)
+
+        rendered_zero = xexpr.verify_slot(
+            "T_CLEAVE", zero, row, contexts, root=root
+        )
+        rendered_full = xexpr.verify_slot(
+            "T_CLEAVE", full, row, contexts, root=root
+        )
+
+        self.assertEqual(rendered_zero["status"], "ok")
+        self.assertIn("Talent Level * Str * 0.5", rendered_zero["fragment"])
+        self.assertIn("hate 0", rendered_zero["evidence"]["x_detail"])
+        self.assertEqual(rendered_full["status"], "ok")
+        self.assertIn("Talent Level * Str * 1", rendered_full["fragment"])
+        self.assertIn("hate 100", rendered_full["evidence"]["x_detail"])
+
+    def test_emergency_steam_purge_min_steam_atom(self):
+        source = """newTalent{
+	name = "Emergency Steam Purge",
+	getFactor = function(self, t)
+		return self:combatScale(math.min(self:getSteam(), 50), 15, 0, 50, 50, 1) / 50
+	end,
+}
+"""
+        relative = "data/talents/steam/engineering.lua"
+        root, _ = self._root(relative, source)
+        cases = (("c0", 0), ("c50", 50), ("c100", 100))
+        contexts = {cid: self._context(cid, steam=steam)
+                    for cid, steam in cases}
+        calls = {
+            cid: [self._call("combatScale", 1, (min(steam, 50), 15, 0, 50, 50, 1),
+                             "@1.7.6/" + relative, 4)]
+            for cid, steam in cases
+        }
+        row = {"talent_id": "T_EMERGENCY_STEAM_PURGE", "contexts": list(contexts),
+               "calls": calls, "slots": []}
+        slot = self._slot(
+            "T_EMERGENCY_STEAM_PURGE:3",
+            "({{cs|<x>|15|0|50|50|1}} * 2)",
+            "combatScale",
+            1,
+        )
+        rendered = xexpr.verify_slot(
+            "T_EMERGENCY_STEAM_PURGE", slot, row, contexts, root=root
+        )
+        self.assertEqual(rendered["status"], "ok")
+        self.assertIn("({{cs|min(Steam, 50)|15|0|50|50|1}} * 2)",
+                      rendered["fragment"])
+
+    def test_sanctuary_gloom_sum_atom(self):
+        source = """local function gloomTalentsMindpower(self)
+	return self:combatScale(self:getTalentLevel(self.T_GLOOM) + self:getTalentLevel(self.T_WEAKNESS) + self:getTalentLevel(self.T_MINDROT) + self:getTalentLevel(self.T_SANCTUARY), 1, 1, 40, 20, 0.7)
+end
+
+newTalent{
+	name = "Sanctuary",
+	info = function(self, t)
+		local mindpowerChange = gloomTalentsMindpower(self)
+		return ("x"):tformat(mindpowerChange)
+	end,
+}
+"""
+        relative = "data/talents/cursed/gloom.lua"
+        root, _ = self._root(relative, source)
+        cases = (
+            ("c2", 2.0, {}),
+            ("c4", 4.0, {}),
+            ("gloom", 2.0, {"T_GLOOM": 5}),
+            ("weakness", 2.0, {"T_WEAKNESS": 5}),
+            ("mindrot", 2.0, {"T_MINDROT": 5}),
+        )
+        contexts = {
+            cid: self._context(cid, level=level, talents=talents)
+            for cid, level, talents in cases
+        }
+        x_values = {
+            cid: level + sum(5 * 1.15 for _ in talents.values())
+            for cid, level, talents in cases
+        }
+        calls = {
+            cid: [self._call("combatScale", 1, (x_values[cid], 1, 1, 40, 20, 0.7),
+                             "@1.7.6/" + relative, 8)]
+            for cid in contexts
+        }
+        row = {"talent_id": "T_SANCTUARY", "contexts": list(contexts),
+               "calls": calls, "slots": []}
+        slot = self._slot("T_SANCTUARY:1", "{{cs|<x>|1|1|40|20|0.7}}",
+                          "combatScale", 1)
+        rendered = xexpr.verify_slot(
+            "T_SANCTUARY", slot, row, contexts, root=root
+        )
+        self.assertEqual(rendered["status"], "ok")
+        self.assertEqual(
+            rendered["fragment"],
+            "{{cs|(Total Talent Levels in {{c|Gloom}} category)|1|1|40|20|0.7}}",
+        )
+
+    def test_hate_endpoint_ambiguity_fails_closed(self):
+        source = """newTalent{
+	name = "Cleave",
+	getDamageMultiplier = function(self, t, hate)
+		return self:combatLimit(self:getTalentLevel(t) * self:getStr() * getHateMultiplier(self, 0.5, 1.0, false, hate), 1, 0, 0, 0.79, 500)
+	end,
+}
+"""
+        relative = "data/talents/cursed/slaughter.lua"
+        root, _ = self._root(relative, source)
+        # Level 0 makes both source endpoints evaluate to the same x, so the
+        # endpoint is not identifiable from the recorded contexts.
+        contexts = {cid: self._context(cid, level=0.0)
+                    for cid in ("c1", "c2")}
+        calls = {
+            cid: [self._call("combatLimit", 1, (0, 1, 0, 0, 0.79, 500),
+                             "@1.7.6/" + relative, 4)]
+            for cid in contexts
+        }
+        row = {"talent_id": "T_CLEAVE", "contexts": list(contexts),
+               "calls": calls, "slots": []}
+        slot = self._slot("T_CLEAVE:0", "{{cl|<x>|100|0|0|79|500}}",
+                          "combatLimit", 1)
+        rendered = xexpr.verify_slot("T_CLEAVE", slot, row, contexts, root=root)
+        self.assertEqual(rendered["status"], "needs_manual")
+        self.assertEqual(rendered["reason"], "ambiguous_x_candidate")
+
+    def test_hate_value_off_endpoint_fails_closed(self):
+        source = """newTalent{
+	name = "Cleave",
+	getDamageMultiplier = function(self, t, hate)
+		return self:combatLimit(self:getTalentLevel(t) * self:getStr() * getHateMultiplier(self, 0.5, 1.0, false, hate), 1, 0, 0, 0.79, 500)
+	end,
+}
+"""
+        relative = "data/talents/cursed/slaughter.lua"
+        root, _ = self._root(relative, source)
+        contexts = {cid: self._context(cid) for cid in ("c1", "c2")}
+        calls = {
+            cid: [self._call("combatLimit", 1, (2.0 * 40 * 0.75, 1, 0, 0, 0.79, 500),
+                             "@1.7.6/" + relative, 4)]
+            for cid in contexts
+        }
+        row = {"talent_id": "T_CLEAVE", "contexts": list(contexts),
+               "calls": calls, "slots": []}
+        slot = self._slot("T_CLEAVE:0", "{{cl|<x>|100|0|0|79|500}}",
+                          "combatLimit", 1)
+        rendered = xexpr.verify_slot("T_CLEAVE", slot, row, contexts, root=root)
+        self.assertEqual(rendered["status"], "needs_manual")
+        self.assertEqual(rendered["reason"], "unverified_hate_endpoint")
+
+    def test_missing_steam_input_keeps_target_manual(self):
+        source = """newTalent{
+	name = "Emergency Steam Purge",
+	getFactor = function(self, t)
+		return self:combatScale(math.min(self:getSteam(), 50), 15, 0, 50, 50, 1) / 50
+	end,
+}
+"""
+        relative = "data/talents/steam/engineering.lua"
+        root, _ = self._root(relative, source)
+        contexts = {
+            "missing": self._context("missing"),
+            "c50": self._context("c50", steam=50),
+        }
+        calls = {
+            "missing": [self._call("combatScale", 1, (0, 15, 0, 50, 50, 1),
+                                   "@1.7.6/" + relative, 4)],
+            "c50": [self._call("combatScale", 1, (50, 15, 0, 50, 50, 1),
+                               "@1.7.6/" + relative, 4)],
+        }
+        row = {"talent_id": "T_EMERGENCY_STEAM_PURGE", "contexts": list(contexts),
+               "calls": calls, "slots": []}
+        slot = self._slot(
+            "T_EMERGENCY_STEAM_PURGE:3",
+            "({{cs|<x>|15|0|50|50|1}} * 2)",
+            "combatScale",
+            1,
+        )
+        rendered = xexpr.verify_slot(
+            "T_EMERGENCY_STEAM_PURGE", slot, row, contexts, root=root
+        )
+        self.assertEqual(rendered["status"], "needs_manual")
+        self.assertEqual(rendered["reason"], "steam_unavailable")
+
+
 class ScorecardTests(unittest.TestCase):
     def test_parameter_normalization(self):
         self.assertEqual(scorecard.normalize_param(" 40% "), "40")

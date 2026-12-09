@@ -105,6 +105,27 @@ STUBBED_RANDOMNESS_X_SLOTS = {
     },
 }
 
+# ``getHateMultiplier(self, min, max, bonus, hate)`` interpolates linearly from
+# ``min`` at hate 0 to ``max`` at hate 100; ``bonus`` is the cursed-weapon
+# equipment branch (``cursed/cursed.lua:193-203``).  A talent ``info`` that
+# displays one endpoint can be written exactly with that endpoint's coefficient;
+# this module only substitutes the two source endpoints, never a fitted hate.
+HATE_MULTIPLIER_FN = "getHateMultiplier"
+HATE_ENDPOINTS = (0.0, 100.0)
+
+# ``self:getSteam()`` reads the current steam pool.  The discovery context
+# records it as ``derived.steam``; a missing value fails closed rather than
+# assuming a pool.  The wiki spells it as the free-text atom ``Steam``.
+STEAM_ATOM = "Steam"
+
+# ``gloomTalentsMindpower`` sums the effective levels of the four Gloom talents
+# (``cursed/gloom.lua:29-31``).  The wiki already names that sum as free text on
+# the Sanctuary page; use it only for the explicitly registered slot so a
+# generic helper scan cannot move neighbouring Gloom talents.
+GLOOM_TALENT_LEVELS_ATOM = "(Total Talent Levels in {{c|Gloom}} category)"
+GLOOM_TALENT_IDS = ("T_GLOOM", "T_WEAKNESS", "T_MINDROT", "T_SANCTUARY")
+GLOOM_X_SLOTS = frozenset({"T_SANCTUARY:1"})
+
 
 class Unverifiable(Exception):
     """The expression needs engine state this module does not model.
@@ -134,6 +155,7 @@ class Resolution:
     candidate: Candidate | None = None
     checked: int = 0
     candidates: list[Candidate] = field(default_factory=list)
+    detail: str | None = None
 
 
 # ---------------------------------------------------------------------------
@@ -513,14 +535,45 @@ def _definition_region(
     return None
 
 
+def _function_definition(
+    lines: Sequence[str], name: str
+) -> tuple[int, int] | None:
+    """Locate a unique file-level function definition for a tail-call helper.
+
+    ``gloomTalentsMindpower`` is declared ``local function`` above the first
+    ``newTalent`` (``cursed/gloom.lua:29``), so the talent-block scan in
+    :func:`_definition_region` cannot see it.  Only a unique definition is used;
+    duplicates fail closed instead of choosing one.
+    """
+    patterns = (
+        re.compile(r"^\s*local\s+function\s+" + re.escape(name) + r"\s*\("),
+        re.compile(r"^\s*function\s+" + re.escape(name) + r"\s*\("),
+        re.compile(r"^\s*" + re.escape(name) + r"\s*=\s*function\b"),
+    )
+    found: list[tuple[int, int]] = []
+    for index, line in enumerate(lines):
+        clean = _strip_comments(line)
+        if any(pattern.search(clean) for pattern in patterns):
+            found.append((index, _function_end(lines, index, len(lines))))
+    return found[0] if len(found) == 1 else None
+
+
 def _caller_regions(
-    lines: Sequence[str], line: int, fn: str, start: int, end: int
+    lines: Sequence[str],
+    line: int,
+    fn: str,
+    start: int,
+    end: int,
+    *,
+    allow_tail_helpers: bool = False,
 ) -> list[tuple[int, int]]:
     """Return the narrow source regions that can hold the recorded call.
 
     A non-tail call appears on the recorded line (or its continuation).  When
     Lua elided the getter frame, the recorded line names the talent getter, so
-    the getter's own definition is the only other region worth reading.
+    the getter's own definition is the only other region worth reading.  A
+    registered tail-call helper is scanned only when ``allow_tail_helpers`` is
+    set; unregistered slots keep the old candidate set.
     """
     index = line - 1
     if not start <= index < end:
@@ -535,6 +588,16 @@ def _caller_regions(
         region = _definition_region(lines, name, start, end)
         if region and region not in regions:
             regions.append(region)
+    if allow_tail_helpers:
+        helper_names = set(
+            re.findall(r"(?<![\w.])([A-Za-z_]\w*)\s*\(", statement)
+        )
+        for name in sorted(helper_names):
+            if name in {"if", "for", "while", "return", "function", "local"}:
+                continue
+            region = _function_definition(lines, name)
+            if region and region not in regions:
+                regions.append(region)
     if not regions:
         regions.append((index, min(index + 2, end - 1)))
     return regions
@@ -547,6 +610,7 @@ def _candidates(
     root: Path,
     *,
     allow_preamble: bool = False,
+    allow_tail_helpers: bool = False,
 ) -> list[Candidate]:
     seen: dict[str, Candidate] = {}
     for call in recorded:
@@ -559,7 +623,14 @@ def _candidates(
         relative = source.split("/", 1)[1]
         lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
         start, end = _block_bounds(lines, line, allow_preamble=allow_preamble)
-        for region_start, region_end in _caller_regions(lines, line, fn, start, end):
+        for region_start, region_end in _caller_regions(
+            lines,
+            line,
+            fn,
+            start,
+            end,
+            allow_tail_helpers=allow_tail_helpers,
+        ):
             region = "\n".join(lines[region_start : region_end + 1])
             for expression, offset in first_argument(region, fn):
                 candidate_line = region_start + region[:offset].count("\n") + 1
@@ -746,6 +817,7 @@ class _Env:
         locals_map: Mapping[str, str] | None = None,
         *,
         allow_paradox: bool = False,
+        hate_endpoint: float | None = None,
     ):
         self.context = context
         self.talent_id = talent_id
@@ -753,6 +825,7 @@ class _Env:
         self.locals_map = dict(locals_map or {})
         self.local_nodes: dict[str, Any] = {}
         self.allow_paradox = allow_paradox
+        self.hate_endpoint = hate_endpoint
 
     def local(self, name: str) -> Any:
         if name not in self.local_nodes:
@@ -876,6 +949,8 @@ def _eval(node: Any, env: _Env) -> float:
             if value is None:
                 raise Unverifiable("paradox spellpower unavailable")
             return value
+        if _is_call_named(node, HATE_MULTIPLIER_FN):
+            return _hate_multiplier_value(node, env)
         if fn[0] != "field":
             raise Unverifiable("global call")
         owner, name = fn[1], fn[2]
@@ -898,10 +973,165 @@ def _eval(node: Any, env: _Env) -> float:
     raise Unverifiable("unknown node")
 
 
+def _steam_value(context: Mapping[str, Any]) -> float:
+    value = _number((context.get("derived") or {}).get("steam"))
+    if value is None:
+        raise Unverifiable("steam is not recorded", code="steam_unavailable")
+    return value
+
+
+def _referenced_talent_level(node: Any, env: _Env) -> float | None:
+    """Return ``getTalentLevel(self.T_X)`` for a referenced talent, or ``None``.
+
+    ``getTalentLevel`` is ``raw_level * mastery`` (``ActorTalents.lua:913-921``).
+    The discovery context stores the referenced raw levels in ``talents`` and the
+    current talent's final level in ``effective_level``.  A referenced talent
+    absent from the map is level 0, as the engine's ``getTalentLevelRaw``.
+    """
+    if not (
+        isinstance(node, tuple)
+        and node[0] == "field"
+        and node[1] == ("name", "self")
+    ):
+        return None
+    talent = str(node[2])
+    if talent == env.talent_id:
+        return float(env.context.get("effective_level", 0))
+    raw = (env.context.get("talents") or {}).get(talent)
+    if raw is None:
+        return 0.0
+    return float(raw) * float(env.context.get("mastery", 1))
+
+
+def _gloom_talent_levels(context: Mapping[str, Any], talent_id: str) -> float:
+    """Sum the effective levels of the four Gloom talents for ``Sanctuary``."""
+    total = float(context.get("effective_level", 0))
+    talents = context.get("talents") or {}
+    mastery = float(context.get("mastery", 1))
+    for referenced in GLOOM_TALENT_IDS:
+        if referenced == talent_id:
+            continue
+        raw = talents.get(referenced)
+        if raw is not None:
+            total += float(raw) * mastery
+    return total
+
+
+def _is_call_named(node: Any, fn: str) -> bool:
+    return (
+        isinstance(node, tuple)
+        and node[0] == "call"
+        and node[1] == ("name", fn)
+    )
+
+
+def _literal_node(node: Any) -> float | None:
+    return float(node[1]) if isinstance(node, tuple) and node[0] == "num" else None
+
+
+def _hate_explicit_endpoint(node: Any) -> float | None:
+    args = node[2]
+    return _literal_node(args[4]) if len(args) >= 5 else None
+
+
+def _hate_multiplier_value(node: Any, env: _Env) -> float:
+    """Evaluate one ``getHateMultiplier`` call at a source endpoint.
+
+    Only the literal endpoint form with the cursed-weapon bonus disabled is
+    accepted.  An unrecorded ``hate`` name is allowed because the caller tries
+    the two source endpoints (0 and 100) and keeps a formula only when exactly
+    one reproduces every context.
+    """
+    args = node[2]
+    if len(args) < 5:
+        raise Unverifiable("getHateMultiplier arguments")
+    if args[3] != ("name", "false"):
+        raise Unverifiable(
+            "getHateMultiplier cursed-weapon bonus", code="equipment_state"
+        )
+    minimum = _literal_node(args[1])
+    maximum = _literal_node(args[2])
+    if minimum is None or maximum is None:
+        raise Unverifiable("getHateMultiplier endpoints")
+    explicit = _hate_explicit_endpoint(node)
+    if env.hate_endpoint is None and explicit is None:
+        raise Unverifiable("getHateMultiplier hate is not recorded")
+    if (
+        env.hate_endpoint is not None
+        and explicit is not None
+        and not _matches(float(explicit), float(env.hate_endpoint))
+    ):
+        raise Unverifiable("getHateMultiplier hate mismatch")
+    endpoint = env.hate_endpoint if env.hate_endpoint is not None else explicit
+    fraction = min(float(endpoint) / 100.0, 1.0)
+    return minimum + (maximum - minimum) * fraction
+
+
+def _collect_calls_named(node: Any, fn: str, found: list[Any]) -> None:
+    if not isinstance(node, tuple):
+        return
+    if _is_call_named(node, fn):
+        found.append(node)
+        return
+    for child in node[1:]:
+        if isinstance(child, tuple):
+            _collect_calls_named(child, fn, found)
+        elif isinstance(child, list):
+            for item in child:
+                _collect_calls_named(item, fn, found)
+
+
+def _is_gloom_sum(node: Any) -> bool:
+    """Return whether ``node`` is exactly the four-talent Gloom level sum."""
+    terms: list[Any] = []
+
+    def flatten(current: Any) -> None:
+        if (
+            isinstance(current, tuple)
+            and current[0] == "bin"
+            and current[1] == "+"
+        ):
+            flatten(current[2])
+            flatten(current[3])
+        else:
+            terms.append(current)
+
+    flatten(node)
+    if len(terms) != len(GLOOM_TALENT_IDS):
+        return False
+    seen: list[str] = []
+    for term in terms:
+        if not (
+            isinstance(term, tuple)
+            and term[0] == "method"
+            and term[1] == ("name", "self")
+            and term[2] == "getTalentLevel"
+            and len(term[3]) == 1
+        ):
+            return False
+        argument = term[3][0]
+        if not (
+            isinstance(argument, tuple)
+            and argument[0] == "field"
+            and argument[1] == ("name", "self")
+            and argument[2] in GLOOM_TALENT_IDS
+        ):
+            return False
+        seen.append(str(argument[2]))
+    return sorted(seen) == sorted(GLOOM_TALENT_IDS)
+
+
 def _eval_method(obj: Any, name: str, args: Sequence[Any], env: _Env) -> float:
     if obj != ("name", "self"):
         raise Unverifiable(f"{name} on non-self")
     if name == "getTalentLevel":
+        if args:
+            referenced = _referenced_talent_level(args[0], env)
+            if referenced is not None:
+                return referenced
+            if args[0] in (("name", "t"), ("name", "self")):
+                return float(env.context.get("effective_level", 0))
+            raise Unverifiable("getTalentLevel argument")
         return float(env.context.get("effective_level", 0))
     if name == "getTalentLevelRaw":
         return float(env.context.get("raw_level", 0))
@@ -911,6 +1141,10 @@ def _eval_method(obj: Any, name: str, args: Sequence[Any], env: _Env) -> float:
         scale = _eval(args[0], env) if len(args) > 0 else None
         raw = len(args) > 1 and args[1] == ("name", "true")
         return env.stat(name[3:].lower(), scale, raw)
+    if name == "getSteam":
+        if args:
+            raise Unverifiable("getSteam arguments")
+        return _steam_value(env.context)
     if name == "getStat":
         stat = _string_arg(args[0]) if args else None
         if stat not in STAT_NAMES and stat is not None:
@@ -979,6 +1213,8 @@ def render(node: Any, env: _Env) -> tuple[str, int, Any]:
     verifier evaluates it per context, so a constant baked from one context
     cannot pass even when the source expression was correct.
     """
+    if _is_gloom_sum(node):
+        return GLOOM_TALENT_LEVELS_ATOM, 100, ("gloom_levels",)
     kind = node[0]
     if kind == "num":
         return _num_text(node[1]), 100, ("num", node[1])
@@ -1020,6 +1256,9 @@ def render(node: Any, env: _Env) -> tuple[str, int, Any]:
             if _paradox_spellpower(env.context) is None:
                 raise Unverifiable("paradox spellpower unavailable")
             return PARADOX_SPELLPOWER_ATOM, 100, ("paradox_spellpower",)
+        if _is_call_named(node, HATE_MULTIPLIER_FN):
+            value = _hate_multiplier_value(node, env)
+            return _num_text(value), 100, ("num", value)
         if fn[0] == "field" and fn[2] in ("max", "min", "floor", "ceil", "abs", "sqrt"):
             rendered = [render(argument, env) for argument in node[2]]
             values = ", ".join(item[0] for item in rendered)
@@ -1036,11 +1275,20 @@ def _render_method(obj: Any, name: str, args: Sequence[Any], env: _Env) -> tuple
     if obj != ("name", "self"):
         raise Unverifiable("method on non-self")
     if name == "getTalentLevel":
+        if args and isinstance(args[0], tuple) and args[0][0] == "field":
+            # The four-talent Gloom sum is recognized as a whole by ``render``;
+            # an individual referenced talent has no wiki atom.
+            raise Unverifiable("referenced talent level has no wiki atom")
         return "Talent Level", 100, ("talent_level",)
     if name == "getTalentLevelRaw":
         return "Raw Talent Level", 100, ("raw_talent_level",)
     if name in ("getTalentMastery", "getTalentTypeMastery"):
         return "Talent Mastery", 100, ("mastery",)
+    if name == "getSteam":
+        if args:
+            raise Unverifiable("getSteam arguments")
+        _steam_value(env.context)
+        return STEAM_ATOM, 100, ("steam",)
     if name in ("getStr", "getDex", "getMag", "getWil", "getCun", "getCon"):
         stat = name[3:].lower()
         if not args:
@@ -1137,6 +1385,10 @@ def _eval_emitted(node: Any, env: _Env) -> float:
         if value is None:
             raise Unverifiable("paradox spellpower unavailable")
         return value
+    if kind == "steam":
+        return _steam_value(env.context)
+    if kind == "gloom_levels":
+        return _gloom_talent_levels(env.context, env.talent_id)
     if kind == "bin":
         left = _eval_emitted(node[2], env)
         right = _eval_emitted(node[3], env)
@@ -1250,19 +1502,22 @@ def resolve(
         str(context_id): calls for context_id, calls in (row.get("calls") or {}).items()
     }
     calls = [entry for entries in assignments.values() for entry in entries]
+    gloom_target = slot_id in GLOOM_X_SLOTS
     candidates = _candidates(
         row,
         fn,
         calls,
         source_root(root),
         allow_preamble=paradox_target,
+        allow_tail_helpers=gloom_target,
     )
     if not candidates:
         return Resolution(False, "no_source_candidate")
 
-    verified: list[tuple[Candidate, str, int]] = []
+    verified: list[tuple[Candidate, str, int, float | None]] = []
     render_codes: list[str] = []
     rendered_any = False
+    saw_hate_calls = False
     for candidate in candidates:
         try:
             source_node = parse(candidate.expression)
@@ -1272,66 +1527,98 @@ def resolve(
         if paradox_target and not _is_paradox_call(source_node):
             render_codes.append("unverified_x")
             continue
+        hate_calls: list[Any] = []
+        _collect_calls_named(source_node, HATE_MULTIPLIER_FN, hate_calls)
+        saw_hate_calls = saw_hate_calls or bool(hate_calls)
+        explicit = {
+            value
+            for call in hate_calls
+            if (value := _hate_explicit_endpoint(call)) is not None
+        }
+        if explicit:
+            endpoints: tuple[float | None, ...] = tuple(sorted(explicit))
+        elif hate_calls:
+            endpoints = HATE_ENDPOINTS
+        else:
+            endpoints = (None,)
         env_context = next((key for key in assignments if key in contexts), None)
         if env_context is None:
             continue
-        try:
-            text, _, emitted = render(
-                source_node,
-                _Env(
-                    contexts[env_context],
-                    talent_id,
-                    all_calls.get(env_context, []),
-                    allow_paradox=paradox_target,
-                ),
-            )
-        except Unverifiable as error:
-            render_codes.append(error.code)
-            continue
-        rendered_any = True
-        matched = True
-        checked = 0
-        for context_id, entries in assignments.items():
-            context = contexts.get(context_id)
-            expected = entries[0].get("args") or []
-            if context is None or not expected:
-                matched = False
-                break
-            environment = _Env(
-                context,
-                talent_id,
-                all_calls.get(context_id, []),
-                allow_paradox=paradox_target,
-            )
+        for endpoint in endpoints:
             try:
-                source_actual = _eval(source_node, environment)
-                emitted_actual = _eval_emitted(emitted, environment)
-            except Unverifiable:
-                matched = False
-                break
-            if not _matches(float(expected[0]), float(source_actual)):
-                matched = False
-                break
-            if not _matches(float(expected[0]), float(emitted_actual)):
-                matched = False
-                break
-            checked += 1
-        if matched and checked:
-            verified.append((candidate, text, checked))
+                text, _, emitted = render(
+                    source_node,
+                    _Env(
+                        contexts[env_context],
+                        talent_id,
+                        all_calls.get(env_context, []),
+                        allow_paradox=paradox_target,
+                        hate_endpoint=endpoint,
+                    ),
+                )
+            except Unverifiable as error:
+                render_codes.append(error.code)
+                continue
+            rendered_any = True
+            matched = True
+            checked = 0
+            for context_id, entries in assignments.items():
+                context = contexts.get(context_id)
+                expected = entries[0].get("args") or []
+                if context is None or not expected:
+                    matched = False
+                    break
+                environment = _Env(
+                    context,
+                    talent_id,
+                    all_calls.get(context_id, []),
+                    allow_paradox=paradox_target,
+                    hate_endpoint=endpoint,
+                )
+                try:
+                    source_actual = _eval(source_node, environment)
+                    emitted_actual = _eval_emitted(emitted, environment)
+                except Unverifiable:
+                    matched = False
+                    break
+                if not _matches(float(expected[0]), float(source_actual)):
+                    matched = False
+                    break
+                if not _matches(float(expected[0]), float(emitted_actual)):
+                    matched = False
+                    break
+                checked += 1
+            if matched and checked:
+                verified.append((candidate, text, checked, endpoint))
 
-    distinct: dict[str, tuple[Candidate, str, int]] = {}
-    for candidate, text, checked in verified:
-        distinct.setdefault(_norm(candidate.expression), (candidate, text, checked))
+    distinct: dict[tuple[str, str], tuple[Candidate, str, int, float | None]] = {}
+    for candidate, text, checked, endpoint in verified:
+        distinct.setdefault((_norm(candidate.expression), text), (
+            candidate,
+            text,
+            checked,
+            endpoint,
+        ))
     if len(distinct) == 1:
-        candidate, text, checked = next(iter(distinct.values()))
-        return Resolution(True, None, text, candidate, checked, candidates)
+        candidate, text, checked, endpoint = next(iter(distinct.values()))
+        detail = (
+            f"getHateMultiplier at hate {_fmt(float(endpoint))}"
+            if endpoint is not None
+            else None
+        )
+        return Resolution(
+            True, None, text, candidate, checked, candidates, detail=detail
+        )
     if len(distinct) > 1:
         return Resolution(False, "ambiguous_x_candidate", None, None, 0, candidates)
     if not rendered_any and render_codes:
         reason = render_codes[0]
         return Resolution(False, reason, None, candidates[0], 0, candidates)
+    if saw_hate_calls:
+        return Resolution(
+            False, "unverified_hate_endpoint", None, candidates[0], 0, candidates
+        )
     return Resolution(False, "unverified_x", None, candidates[0], 0, candidates)
-
 
 def verify_slot(
     talent_id: str,
@@ -1370,6 +1657,8 @@ def verify_slot(
             "line": candidate.line if candidate else None,
         }
         evidence["x_contexts"] = resolution.checked
+        if resolution.detail:
+            evidence["x_detail"] = resolution.detail
         args = list(rendered.get("args") or [])
         if args:
             args[0] = resolution.expression

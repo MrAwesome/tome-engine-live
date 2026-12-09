@@ -519,3 +519,64 @@ The full base + DLC extraction remains the QA gate before A7. It must confirm
 the nine `ok` fragments survive export unchanged, the two `stubbed_randomness`
 reasons persist, and no non-anomaly slot moves. Full runs were not part of this
 card.
+
+## Card A3b outcome: composite/manual `x` slots
+
+The four remaining manual targets are recovered with the existing free-text
+`x` channel; no new wiki template was added.
+
+### Per-slot outcome
+
+| Slot | Status | Fragment | Source |
+| --- | --- | --- | --- |
+| `T_CLEAVE:0` | `ok` | `{{cl\|Talent Level * Str * 0.5\|100\|0\|0\|79\|500}}` | `slaughter.lua:317`, hate-0 endpoint `cursed.lua:193-203` |
+| `T_CLEAVE:1` | `ok` | `{{cl\|Talent Level * Str * 1\|100\|0\|0\|79\|500}}` | `slaughter.lua:317`, hate-100 endpoint `cursed.lua:193-203` |
+| `T_EMERGENCY_STEAM_PURGE:3` | `ok` | `({{cs\|min(Steam, 50)\|15\|0\|50\|50\|1}} * 2)` | `engineering.lua:30`; `derived.steam` recorded in every context |
+| `T_SANCTUARY:1` | `ok` | `{{cs\|(Total Talent Levels in {{c\|Gloom}} category)\|1\|1\|40\|20\|0.7}}` | `gloom.lua:29-31,204`; reference contexts carry each talent's raw level |
+
+`getHateMultiplier` is linear from `min` at hate 0 to `max` at hate 100
+(`cursed/cursed.lua:193-203`). The resolver substitutes only those two exact
+source endpoints and keeps a formula only when exactly one reproduces the
+recorded `x` in every context. An off-endpoint value or an endpoint that is
+ambiguous at level 0 fails closed.
+
+`gloomTalentsMindpower` sums the effective levels of `T_GLOOM`, `T_WEAKNESS`,
+`T_MINDROT`, and `T_SANCTUARY` (`gloom.lua:29-31`). The wiki already names that
+sum, so the emitted `x` is the existing free-text atom rather than a new
+template. The helper scan is gated to `GLOOM_X_SLOTS` so the three neighbouring
+Gloom `no_source_candidate` slots (`T_GLOOM:2`, `T_WEAKNESS:4`,
+`T_MINDROT:2`) are unchanged.
+
+### Implementation
+
+- `backend/talent_scaling/xexpr.py`: added exact hate-endpoint resolution
+  (`HATE_MULTIPLIER_FN`, `HATE_ENDPOINTS`, `hate_endpoint` on `_Env`), the
+  `Steam` atom for `self:getSteam()`, the `(Total Talent Levels in {{c|Gloom}}
+  category)` atom with the registered `GLOOM_X_SLOTS` helper scan, and
+  `Resolution.detail`/`x_detail` evidence. No `expr.py` or `record.py` change
+  was needed.
+- `backend/test_talent_scaling.py`: added `CompositeXTests` for both Cleave
+  endpoints, the steam atom, the Gloom sum, ambiguous/off-endpoint hate
+  fail-closed, and a missing-steam context that stays manual.
+
+### Bucket projection
+
+Against the A3a projected P0 artifacts, re-projected without an engine run over
+every talent that has an `<x>` slot:
+
+- base: exactly 3 targets move to `ok` (`T_CLEAVE:0/1`, `T_SANCTUARY:1`);
+- combined: exactly 4 targets move to `ok` (the base three plus
+  `T_EMERGENCY_STEAM_PURGE:3`);
+- every non-target `<x>` slot is byte-identical.
+
+The 75-page A1 scope moves from
+`9 ok / 7 literal / 97 sampled / 6 manual / 1 unsupported` to
+`13 ok / 7 literal / 97 sampled / 2 manual / 1 unsupported`. The two remaining
+manual slots are the stubbed-randomness anomaly pair, which stay sampled with a
+precise reason.
+
+### Follow-up
+
+The full base + DLC extraction is the QA gate before A7. It must confirm the four
+new `ok` fragments survive export unchanged and no non-target slot moves. Full
+runs were not part of this card.
