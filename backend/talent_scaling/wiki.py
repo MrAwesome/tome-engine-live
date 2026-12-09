@@ -27,6 +27,7 @@ template plus the arithmetic the reader would see.
 
 from __future__ import annotations
 
+import math
 from pathlib import Path
 from typing import Any, Mapping, Sequence
 
@@ -752,6 +753,159 @@ def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | Non
         result["manual_fields"] = manual
         result["reason"] = reason or "template requires a free-text field"
     return result
+
+
+# ---------------------------------------------------------------------------
+# Trap effectiveness template (A6, approved 2026-12-10)
+#
+# ``trap_effectiveness`` (traps.lua:102-105) is
+#
+#     (1 + getTrapMastery/100) * combatStatScale(stat, 1, 5)
+#
+# where ``getTrapMastery`` is ``combatTalentScale`` over the controlling
+# mastery talent (Trap Mastery ``traps.lua:564`` or Trap Priming ``:777``).
+# The wiki template covers that helper only.  The talent-local linear term
+# (``20 + 10 * effectiveness`` and friends) stays visible around the fragment,
+# like every other transform, because three of the fourteen slots divide the
+# base by 3 or 10 before display.  Folding it into template parameters would
+# force fractional coefficients onto those three slots.
+#
+# ``trap`` is deliberately absent from ``TEMPLATE_BY_FN``: no recorded call
+# maps to it, so ``render_slot`` can never emit it for an ordinary slot.
+TRAP_TEMPLATE = "trap"
+TRAP_EFFECTIVENESS_SOURCE = (
+    "game/modules/tome/data/talents/cunning/traps.lua:102-105"
+)
+
+
+def _trap_failure(reason: str) -> dict[str, Any]:
+    return {
+        "status": "no_annotation",
+        "template": None,
+        "args": None,
+        "fragment": None,
+        "reason": reason,
+        "source": TRAP_EFFECTIVENESS_SOURCE,
+    }
+
+
+def _trap_number(value: Any, field: str) -> tuple[float | None, str | None]:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None, f"{field} is not a number"
+    number = float(value)
+    if not math.isfinite(number):
+        return None, f"{field} is not finite"
+    return number, None
+
+
+def _trap_rounding(value: Any) -> tuple[str | list[str] | None, str | None]:
+    if value is None:
+        return None, None
+    if isinstance(value, str):
+        ops: list[Any] = [value]
+    elif isinstance(value, (list, tuple)):
+        ops = list(value)
+    else:
+        return None, "rounding must be a string or a list"
+    if not ops:
+        return None, "rounding is empty"
+    for op in ops:
+        if not isinstance(op, str) or op not in ROUNDING:
+            return None, f"rounding {op!r} is not one of {', '.join(ROUNDING)}"
+    return (ops[0] if len(ops) == 1 else ops), None
+
+
+def render_trap_fragment(
+    mastery_low: Any,
+    mastery_high: Any,
+    stat: Any,
+    coefficient: Any = 1,
+    offset: Any = 0,
+    divisor: Any = 1,
+    rounding: Any = None,
+) -> dict[str, Any]:
+    """Render one trap-effectiveness value against the ``trap`` template.
+
+    ``mastery_low``/``mastery_high`` are the ``getTrapMastery`` endpoints (the
+    values at mastery levels 1 and 5: 25/100 for Trap Mastery, 12/60 for Trap
+    Priming) and ``stat`` is the engine stat name (``cun`` for all fourteen
+    in-scope slots).  The template is ``{{trap|low|high|Stat}}``; the local
+    linear term is composed here so every slot spelling stays canonical::
+
+        (offset + coefficient * {{trap|...}}) / divisor
+
+    ``divisor`` is display arithmetic, not a template parameter.  Three slots
+    divide the base by 3 or 10 (``traps.lua:1543,1638,2214``); keeping the
+    division visible avoids fractional coefficients.  Rounding is recorded but
+    not rendered, as on every other template.
+
+    Any missing or invalid parameter returns ``no_annotation`` with a precise
+    reason and no fragment.  A4-TRAP maps that to a sampled slot; this function
+    never guesses an endpoint.
+    """
+    low, reason = _trap_number(mastery_low, "mastery_low")
+    if reason is not None:
+        return _trap_failure(reason)
+    high, reason = _trap_number(mastery_high, "mastery_high")
+    if reason is not None:
+        return _trap_failure(reason)
+    if low <= 0 or high <= 0:
+        return _trap_failure("mastery endpoints must be positive")
+    if low >= high:
+        return _trap_failure("mastery_low must be below mastery_high")
+    if not isinstance(stat, str) or not stat.strip():
+        return _trap_failure("stat is missing")
+    label = expr_module.STAT_LABELS.get(stat.strip().lower())
+    if label is None:
+        return _trap_failure(f"unknown stat {stat!r}")
+    coefficient_value, reason = _trap_number(coefficient, "coefficient")
+    if reason is not None:
+        return _trap_failure(reason)
+    if coefficient_value <= 0:
+        return _trap_failure("coefficient must be positive")
+    offset_value, reason = _trap_number(offset, "offset")
+    if reason is not None:
+        return _trap_failure(reason)
+    divisor_value, reason = _trap_number(divisor, "divisor")
+    if reason is not None:
+        return _trap_failure(reason)
+    if divisor_value <= 0:
+        return _trap_failure("divisor must be positive")
+    rounding_value, reason = _trap_rounding(rounding)
+    if reason is not None:
+        return _trap_failure(reason)
+
+    args = [_num(low), _num(high), label]
+    call = _template_call(TRAP_TEMPLATE, args)
+    term = call if coefficient_value == 1 else f"{call} * {_num(coefficient_value)}"
+    if offset_value == 0:
+        body = term
+    elif offset_value > 0:
+        body = f"{_num(offset_value)} + {term}"
+    else:
+        body = f"{term} - {_num(-offset_value)}"
+    if divisor_value != 1:
+        if offset_value == 0 and coefficient_value == 1:
+            fragment = f"({call} / {_num(divisor_value)})"
+        else:
+            fragment = f"(({body}) / {_num(divisor_value)})"
+    elif offset_value == 0 and coefficient_value == 1:
+        fragment = call
+    else:
+        fragment = f"({body})"
+    return {
+        "status": "ok",
+        "template": TRAP_TEMPLATE,
+        "args": args,
+        "fragment": fragment,
+        "rounding": rounding_value,
+        "local": {
+            "coefficient": coefficient_value,
+            "offset": offset_value,
+            "divisor": divisor_value,
+        },
+        "source": TRAP_EFFECTIVENESS_SOURCE,
+    }
 
 
 # ---------------------------------------------------------------------------

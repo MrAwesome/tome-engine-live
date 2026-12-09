@@ -4393,6 +4393,230 @@ class WikiProjectionTests(unittest.TestCase):
         self.assertEqual(rendered["notes"][0]["source"], "source_reviewed")
 
 
+class TrapTemplateTests(unittest.TestCase):
+    """A6 trap-effectiveness template contract (docs/wiki-templates.md).
+
+    Thirteen in-scope slots are linear in ``trap_effectiveness``.  The
+    fourteenth, ``T_FLASH_BANG_TRAP:1``, is ``1 + floor(2*sqrt(eff))`` and is
+    deliberately outside the linear contract; A4-TRAP handles it separately.
+    """
+
+    # talent:slot, mastery low/high, stat, coefficient, offset, divisor,
+    # rounding, expected fragment.  Eight talents / 14 slots; Bear's two
+    # displays share one call.
+    LINEAR_SLOTS = [
+        (
+            "T_SPRINGRAZOR_TRAP:0", 25, 100, "cun", 25, 0, 1, None,
+            "({{trap|25|100|Cun}} * 25)",
+        ),
+        (
+            "T_SPRINGRAZOR_TRAP:1", 25, 100, "cun", 3, 0, 1, "floor",
+            "({{trap|25|100|Cun}} * 3)",
+        ),
+        (
+            "T_BEAR_TRAP:0", 25, 100, "cun", 10, 20, 1, None,
+            "(20 + {{trap|25|100|Cun}} * 10)",
+        ),
+        (
+            "T_BEAR_TRAP:1", 25, 100, "cun", 10, 20, 1, None,
+            "(20 + {{trap|25|100|Cun}} * 10)",
+        ),
+        (
+            "T_DRAGONSFIRE_TRAP:0", 25, 100, "cun", 18, 10, 3, None,
+            "((10 + {{trap|25|100|Cun}} * 18) / 3)",
+        ),
+        (
+            "T_DRAGONSFIRE_TRAP:1", 25, 100, "cun", 18, 10, 2, None,
+            "((10 + {{trap|25|100|Cun}} * 18) / 2)",
+        ),
+        (
+            "T_EXPLOSION_TRAP:0", 25, 100, "cun", 35, 30, 1, None,
+            "(30 + {{trap|25|100|Cun}} * 35)",
+        ),
+        (
+            "T_FLASH_BANG_TRAP:0", 25, 100, "cun", 25, 25, 1, None,
+            "(25 + {{trap|25|100|Cun}} * 25)",
+        ),
+        (
+            "T_FREEZING_TRAP:0", 25, 100, "cun", 15, 10, 1, None,
+            "(10 + {{trap|25|100|Cun}} * 15)",
+        ),
+        (
+            "T_FREEZING_TRAP:1", 25, 100, "cun", 15, 10, 3, None,
+            "((10 + {{trap|25|100|Cun}} * 15) / 3)",
+        ),
+        (
+            "T_NIGHTSHADE_TRAP:0", 25, 100, "cun", 35, 20, 1, None,
+            "(20 + {{trap|25|100|Cun}} * 35)",
+        ),
+        (
+            "T_NIGHTSHADE_TRAP:1", 25, 100, "cun", 35, 20, 10, None,
+            "((20 + {{trap|25|100|Cun}} * 35) / 10)",
+        ),
+        (
+            "T_POISON_GAS_TRAP:0", 25, 100, "cun", 25, 10, 1, None,
+            "(10 + {{trap|25|100|Cun}} * 25)",
+        ),
+    ]
+
+    @staticmethod
+    def _slot(fn, args, **extra):
+        slot = {
+            "kind": "numeric",
+            "slot_id": "T_X:0",
+            "status": "correlated",
+            "call": {"fn": fn, "ordinal": 1, "kind": "primitive"},
+            "transform": ["identity"],
+            "call_args": args,
+            "call_args_stable": True,
+            "arg_values": {"effective-1": 1.0, "effective-5": 5.0},
+        }
+        slot.update(extra)
+        return slot
+
+    def test_linear_trap_slots_render_the_documented_fragment(self):
+        for row in self.LINEAR_SLOTS:
+            talent, low, high, stat, coef, offset, divisor, rounding, expected = row
+            with self.subTest(slot=talent):
+                rendered = wiki.render_trap_fragment(
+                    low,
+                    high,
+                    stat,
+                    coefficient=coef,
+                    offset=offset,
+                    divisor=divisor,
+                    rounding=rounding,
+                )
+                self.assertEqual(rendered["status"], "ok")
+                self.assertEqual(rendered["template"], "trap")
+                self.assertEqual(rendered["fragment"], expected)
+                self.assertEqual(
+                    rendered["source"], wiki.TRAP_EFFECTIVENESS_SOURCE
+                )
+
+    def test_trap_priming_endpoints_use_the_same_template(self):
+        rendered = wiki.render_trap_fragment(12, 60, "Cun")
+        self.assertEqual(rendered["status"], "ok")
+        self.assertEqual(rendered["template"], "trap")
+        self.assertEqual(rendered["args"], ["12", "60", "Cun"])
+        self.assertEqual(rendered["fragment"], "{{trap|12|60|Cun}}")
+
+    def test_trap_template_renders_the_effectiveness_contract(self):
+        # The template call is the bare effectiveness factor; the local term
+        # is supplied by the caller and stays visible.
+        rendered = wiki.render_trap_fragment(25, 100, "cun")
+        self.assertEqual(rendered["fragment"], "{{trap|25|100|Cun}}")
+        self.assertIsNone(rendered["rounding"])
+        self.assertEqual(
+            rendered["local"],
+            {"coefficient": 1.0, "offset": 0.0, "divisor": 1.0},
+        )
+
+    def test_trap_rounding_is_recorded_not_rendered(self):
+        rendered = wiki.render_trap_fragment(
+            25, 100, "cun", coefficient=3, rounding=["floor"]
+        )
+        self.assertEqual(rendered["fragment"], "({{trap|25|100|Cun}} * 3)")
+        self.assertEqual(rendered["rounding"], "floor")
+
+    def test_missing_or_invalid_trap_parameters_fail_closed(self):
+        cases = {
+            "missing low": {
+                "mastery_low": None, "mastery_high": 100, "stat": "cun"
+            },
+            "missing high": {
+                "mastery_low": 25, "mastery_high": None, "stat": "cun"
+            },
+            "string endpoint": {
+                "mastery_low": "25", "mastery_high": 100, "stat": "cun"
+            },
+            "bool endpoint": {
+                "mastery_low": True, "mastery_high": 100, "stat": "cun"
+            },
+            "nan endpoint": {
+                "mastery_low": float("nan"), "mastery_high": 100, "stat": "cun"
+            },
+            "infinite endpoint": {
+                "mastery_low": 25, "mastery_high": float("inf"), "stat": "cun"
+            },
+            "zero endpoint": {
+                "mastery_low": 0, "mastery_high": 100, "stat": "cun"
+            },
+            "reversed endpoints": {
+                "mastery_low": 100, "mastery_high": 25, "stat": "cun"
+            },
+            "equal endpoints": {
+                "mastery_low": 25, "mastery_high": 25, "stat": "cun"
+            },
+            "missing stat": {
+                "mastery_low": 25, "mastery_high": 100, "stat": None
+            },
+            "blank stat": {
+                "mastery_low": 25, "mastery_high": 100, "stat": "  "
+            },
+            "unknown stat": {
+                "mastery_low": 25, "mastery_high": 100, "stat": "lck"
+            },
+            "zero coefficient": {
+                "mastery_low": 25, "mastery_high": 100, "stat": "cun",
+                "coefficient": 0,
+            },
+            "negative coefficient": {
+                "mastery_low": 25, "mastery_high": 100, "stat": "cun",
+                "coefficient": -10,
+            },
+            "nan offset": {
+                "mastery_low": 25, "mastery_high": 100, "stat": "cun",
+                "offset": float("nan"),
+            },
+            "zero divisor": {
+                "mastery_low": 25, "mastery_high": 100, "stat": "cun",
+                "divisor": 0,
+            },
+            "unknown rounding": {
+                "mastery_low": 25, "mastery_high": 100, "stat": "cun",
+                "rounding": "sqrt",
+            },
+        }
+        for name, kwargs in cases.items():
+            with self.subTest(case=name):
+                rendered = wiki.render_trap_fragment(**kwargs)
+                self.assertEqual(rendered["status"], "no_annotation")
+                self.assertIsNone(rendered["template"])
+                self.assertIsNone(rendered["args"])
+                self.assertIsNone(rendered["fragment"])
+                self.assertTrue(rendered["reason"])
+                self.assertNotIn("{{trap", str(rendered.get("fragment")))
+
+    def test_existing_template_output_is_unchanged(self):
+        rendered = wiki.render_slot(
+            "T_X", self._slot("combatStatScale", ["cun", 1, 5])
+        )
+        self.assertEqual(rendered["status"], "ok")
+        self.assertEqual(rendered["template"], "css")
+        self.assertEqual(rendered["fragment"], "{{css|Cun|1|5}}")
+
+    def test_non_trap_slot_cannot_use_the_new_template(self):
+        self.assertNotIn("trap", wiki.TEMPLATE_BY_FN)
+        self.assertNotIn(wiki.TRAP_TEMPLATE, wiki.TEMPLATE_BY_FN.values())
+        rendered = wiki.render_slot(
+            "T_X", self._slot("combatTalentScale", ["T_X", 4, 15])
+        )
+        self.assertEqual(rendered["template"], "cts")
+        self.assertEqual(rendered["fragment"], "{{cts|4|15}}")
+        self.assertNotIn("{{trap", rendered["fragment"])
+
+    def test_trap_mastery_observation_has_no_generic_template(self):
+        # ``getTrapMastery`` is a talent-local helper, not a recorded scaling
+        # call; it must not fall through to the new template.
+        rendered = wiki.render_slot(
+            "T_X", self._slot("getTrapMastery", ["T_X"])
+        )
+        self.assertEqual(rendered["status"], "unsupported")
+        self.assertIsNone(rendered["fragment"])
+        self.assertEqual(rendered["reason"], "no wiki template for getTrapMastery")
+
+
 class WikiExportTests(unittest.TestCase):
     def test_description_uses_slot_placeholders(self):
         row = {

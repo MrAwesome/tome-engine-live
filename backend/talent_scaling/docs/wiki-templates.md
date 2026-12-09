@@ -1,7 +1,7 @@
 # Wiki scaling templates
 
 Status: reference, verified 2026-12-02 against the live wiki.
-Last updated: 2026-12-06
+Last updated: 2026-12-10
 
 Source pages: <https://te4.org/wiki/Scaling> (oldid 19032) plus each
 `Template:` page fetched with `?action=raw` on 2026-12-02. The raw fetch is the
@@ -11,7 +11,8 @@ This document exists because the wiki phrasebook is not prose. It is one
 template per engine scaling function, and a talent description carries the
 numeric range plus a superscript link back to `Scaling`. The extractor already
 records the engine function and its arguments; this file is the translation
-table between those records and wiki markup.
+table between those records and wiki markup. `{{trap}}` (A6, below) is the one
+composite exception: two engine helpers that always occur together.
 
 Terminology used below:
 
@@ -26,6 +27,9 @@ split is the main place a plausible-looking but wrong fragment can be produced,
 so it has its own section at the end.
 
 ## The fourteen templates
+
+The composite `trap` template is documented separately below. The fourteen
+primitive templates are:
 
 Engine signatures are from
 `game/modules/tome/class/interface/Combat.lua` (line numbers on 1.7.6).
@@ -137,6 +141,114 @@ ordinary arithmetic, e.g. `100 + 30 * {{ctid|Str|0.3|1.5|0.4}}` and
 `100 + 100 * {{ctid|Str|0.3|1.5|0.4}}`. No hate axis or context atom is
 invented; the extractor derives the endpoint from the fitted coefficient and
 the helper's literal `min`/`max` arguments and fails closed on a mismatch.
+
+## Trap effectiveness template (A6, approved 2026-12-10)
+
+`{{trap}}` is the one composite template: it wraps two engine helpers that
+always occur together. `trap_effectiveness` (`cunning/traps.lua:102-105`) is
+
+```text
+(1 + getTrapMastery/100) * combatStatScale(stat, 1, 5)
+```
+
+`getTrapMastery` is `combatTalentScale` over the controlling mastery talent:
+Trap Mastery 25–100 (`traps.lua:564`) or Trap Priming 12–60 (`:777`).
+`combatStatScale` is always called with low/high `1, 5` (`:104`).
+
+Contract:
+
+| Template | Positional parameters | Renders as |
+| --- | --- | --- |
+| `{{trap}}` | `mastery_low, mastery_high, stat` | `1.25–10` + `trap:25–100,Cun` |
+
+- Parameters 1 and 2 are the `getTrapMastery` endpoints (the values at mastery
+  levels 1 and 5), not the displayed talent's 1–5 level range. For the two
+  current mastery talents they are also the literals passed to
+  `combatTalentScale` (`traps.lua:564,777`).
+- Parameter 3 is the engine stat name; emit the same capitalised label as
+  `{{css}}` (`Cun`, `Wil`, `Mag`).
+- The template divides the mastery endpoint by 100, adds 1, and multiplies the
+  `{{css|Stat|1|5}}` range: `(1 + low/100) * 1` to `(1 + high/100) * 5`.
+- A missing, blank, non-numeric, non-positive, reversed endpoint, or unknown
+  stat renders a visible error and no number. It must never emit a partial
+  call or a guessed endpoint.
+- Emit lowercase `trap`; template names are case-insensitive.
+
+Rendered examples (the superscript links to `Scaling`):
+
+| Call | Rendered |
+| --- | --- |
+| `{{trap|25|100|Cun}}` | `1.25–10` + `trap:25–100,Cun` |
+| `{{trap|12|60|Cun}}` | `1.12–8` + `trap:12–60,Cun` |
+| `{{trap|25|100|Wil}}` | `1.25–10` + `trap:25–100,Wil` |
+
+The talent-local linear term is **not** a template parameter. It stays visible
+around the fragment, following the existing call/transform split. Folding it in
+would need a divisor: Dragonsfire's two values are `dam/3` and `dam/2`
+(`traps.lua:1638`), Freezing's second value is `dam/3` (`:1543`), and
+Nightshade's second value is `dam/10` (`:2214`). Keeping the division visible
+is exact and avoids repeating decimals in parameters.
+
+`wiki.render_trap_fragment(mastery_low, mastery_high, stat, coefficient,
+offset, divisor, rounding)` is the A4-TRAP entry point: it returns the
+canonical fragment, `args`, `rounding`, and the local term, or
+`no_annotation` with a precise reason when a parameter is missing or invalid.
+The template is deliberately absent from `TEMPLATE_BY_FN`, so no ordinary
+recorded call can select it.
+
+### Recurrence: 14 slots across 8 pages
+
+`eff` below is `{{trap|25|100|Cun}}`; the mastery endpoints are 25/100 unless
+noted. Slot ordinals come from the phase-5 export and are confirmed by A4-TRAP.
+All eight talents call `trap_effectiveness(self, t, "cun")`.
+
+| Talent | Slots | Displayed value | Source |
+| --- | ---: | --- | --- |
+| `T_SPRINGRAZOR_TRAP` | 0 | `eff * 25` | `traps.lua:873` |
+| `T_SPRINGRAZOR_TRAP` | 1 | `floor(eff * 3)` | `traps.lua:875` |
+| `T_BEAR_TRAP` | 0, 1 | `20 + eff * 10` | `traps.lua:951` |
+| `T_DRAGONSFIRE_TRAP` | 0 | `(10 + eff * 18) / 3` | `traps.lua:1576,1638` |
+| `T_DRAGONSFIRE_TRAP` | 1 | `(10 + eff * 18) / 2` | `traps.lua:1576,1638` |
+| `T_EXPLOSION_TRAP` | 0 | `30 + eff * 35` | `traps.lua:1984` |
+| `T_FLASH_BANG_TRAP` | 0 | `25 + eff * 25` | `traps.lua:1193` |
+| `T_FLASH_BANG_TRAP` | 1 | `1 + floor(2 * sqrt(eff))` | `traps.lua:1192` |
+| `T_FREEZING_TRAP` | 0 | `10 + eff * 15` | `traps.lua:1486` |
+| `T_FREEZING_TRAP` | 1 | `(10 + eff * 15) / 3` | `traps.lua:1486,1543` |
+| `T_NIGHTSHADE_TRAP` | 0 | `20 + eff * 35` | `traps.lua:2175` |
+| `T_NIGHTSHADE_TRAP` | 1 | `(20 + eff * 35) / 10` | `traps.lua:2175,2214` |
+| `T_POISON_GAS_TRAP` | 0 | `10 + eff * 25` | `traps.lua:1407` |
+
+The 13 rows cover all 14 slots: Bear's row is two slots with the same value,
+and Flash Bang's second row is the only non-linear slot. Thirteen values are
+linear in `eff`; `T_FLASH_BANG_TRAP:1` is the duration,
+`1 + floor(2 * sqrt(eff))`, and is not part of the linear contract. A4-TRAP
+either writes the square root visibly around the fragment or leaves the slot
+sampled with that reason. The template still supplies `eff` for the nested
+form.
+
+Source lines were re-verified against 1.7.6. The triage's `:1089` is inside the
+Pitfall action body; Pitfall's `getDamage` is `:1070` and Pitfall is not one of
+the eight pages. Flash Bang's duration is `:1192`, not a linear term.
+
+Two non-trivial examples:
+
+| Slot | Fragment | Renders |
+| --- | --- | --- |
+| `T_BEAR_TRAP:0` | `(20 + {{trap|25|100|Cun}} * 10)` | `(20 + 1.25–10 * 10)` |
+| `T_SPRINGRAZOR_TRAP:1` | `({{trap|25|100|Cun}} * 3)` | `(1.25–10 * 3)` |
+
+`T_SPRINGRAZOR_TRAP:1` also records `rounding: floor`; rounding is never
+rendered.
+
+`damDesc` (`data/talents.lua:100-110`) sits around the displayed value. It is
+identity on the discovery grid (no dazed/stunned/numbed context), and A4-TRAP
+fails closed if a recorded context is not identity.
+
+`combatTalentScale` uses `getTalentLevel`, which includes mastery
+(`ActorTalents.lua:913`), unless `raw` is passed (`Combat.lua:1544`).
+`getTrapMastery` does not pass `raw`, so the range is over effective mastery
+level 1–5 with mastery 1, the same convention as `{{cts}}`. The "raw talent
+level" wording on the cached pages is stale; generated text does not repeat it.
 
 ## Extended call shapes (2026-12-06)
 
@@ -301,9 +413,19 @@ extractor.
    described in prose only. Until this lands, the extra parameter is inert and
    the mastery is silently dropped.
 
-No other template change is queued. The `|PM` label for
-`combatTalentSpellDamage` already exists; it is a renderer gap, not a template
-gap.
+2. **`Template:Trap` — new composite template (A6).** Create the page with
+   three positional parameters `mastery_low, mastery_high, stat`. It renders
+   `(1 + low/100) * 1`–`(1 + high/100) * 5` and the superscript
+   `trap:low–high,Stat` linking to `Scaling`. `{{trap|25|100|Cun}}` must render
+   `1.25–10` + `trap:25–100,Cun`; `{{trap|12|60|Cun}}` must render `1.12–8` +
+   `trap:12–60,Cun`. Blank/non-numeric/reversed endpoints or an unknown stat
+   must render a visible error, not a partial call. This is the only new
+   template page; until it lands, fragments using `{{trap}}` must not be
+   published.
+
+No other template change is queued; `Template:Trap` is the only new page. The
+`|PM` label for `combatTalentSpellDamage` already exists; it is a renderer gap,
+not a template gap.
 
 ## Slot placeholders
 
