@@ -1,8 +1,8 @@
 # Phase 5 task board: deterministic generation for the remaining 75 pages
 
 Status: active. P0 is merged at `e745eaf` and verified by the full base + DLC
-export. A1 is next. Phase 4 closed at `d350b69`; phase-5 scope was set by the
-user on 2026-12-09.
+export. A1 triage is merged at `cebe86b`; A5a is next. Phase 4 closed at
+`d350b69`; phase-5 scope was set by the user on 2026-12-09.
 
 Base: `talent-scaling-extraction` at `e745eaf` (P0 merged on top of `d872a87`).
 Starting point: [`phase4-page-parity.md`](phase4-page-parity.md),
@@ -213,6 +213,30 @@ Acceptance:
 Return: document path, per-class counts, cluster table, recommended card split
 in dependency order, and the three highest-yield batches.
 
+Outcome (merged `cebe86b`): [`phase5-triage.md`](phase5-triage.md) has 120
+per-slot rows and reconciles `75 / 120 / 18 static / 86 sampled / 15 manual /
+1 unsupported`.
+
+- Root causes: `9 STATIC`, `7 DYNAMIC`, `25 CONDITIONAL`, `35 ACCESSOR`,
+  `29 COMPOSITE`, `11 MISSING_X`, `2 RANDOM`, `2 INSTABILITY`; `0 STRING`,
+  `0 SHAPE`.
+- Confirmed clusters: trap effectiveness (14 slots / 8 pages), anomaly
+  `Paradox Spellpower` x (11 / 6), weapon-mastery and Psiblades sqrt (12 / 8),
+  `max(ctmd, ctpd)` (5 / 3), conditional no-call formulas (22 sampled + 2
+  static), and composite/accessor (17).
+- `42` slots are in an explicit source-review batch (`A4-SR`); their class and
+  route are assigned, but the route is "read the cited source, then emit via
+  the named carrier" rather than an asserted formula. Finish that review before
+  writing A4-COND/A4-COMP fragments.
+- Highest-yield batches: `A4-COMP` 29, `A4-COND` 25, `A4-TRAP` 14,
+  `A4-SQRT` 12; together 80/120 slots.
+- Only new-template candidate: trap effectiveness (14 slots, 8 pages). The
+  sqrt clusters and anomaly atom use the literal/free-text channel.
+- Recommended order: `A5a` literal representation first; `A2` and `A3` can
+  follow in parallel if their test write sets are split; `A5b` handles notes
+  migration; `A6` trap-template decision gates `A4-TRAP`.
+- Two stubbed-randomness slots stay sampled with a documented reason.
+
 ## Card A2 — prove and emit static literals
 
 Depends: P0 merged, A1 triage.
@@ -339,18 +363,19 @@ Acceptance per batch:
 Return: commit hash, cluster size, before/after buckets, citations, and next
 cluster.
 
-## Card A5 — deterministic `desc=` assembly and notes migration
+## Card A5a — literal representation and deterministic `desc=` skeleton
 
-Depends: P0 merged. Can run in parallel with A2/A3/A4 after A1 defines the slot
-types.
+Depends: P0 merged, A1 triage. First card after A1.
 
-Target: a reproducible representation of a talent page's `desc=` from the
-export, plus a one-time extraction of behaviour notes out of `desc=`.
+Target: define the channel that carries proven literal formulas (the sqrt,
+conditional, and anomaly clusters) and assemble a reproducible `desc=` from the
+in-game description plus resolved slot fragments. Notes migration is A5b so
+this card stays small.
 
 Write only:
 
-- `backend/talent_scaling/pagegen.py` (new module, if the orchestrator approves
-  the name)
+- `backend/talent_scaling/pagegen.py` (new module; orchestrator approves this
+  name)
 - `backend/talent_scaling/docs/wiki-templates.md` (only if a representation is
   added)
 - `backend/talent_scaling/docs/phase5-triage.md` (append design decision)
@@ -359,29 +384,66 @@ Write only:
 
 Do:
 
-- Build `desc=` from the in-game description and the resolved slot fragments.
-  Do not copy existing wiki prose into `desc=`.
-- Define an explicit representation for literals, unresolved slots, and
-  free-text `x`; an unresolved slot must fail closed, not disappear.
-- Preserve existing behaviour notes: extract them from the current `desc=` and
-  emit them in a separate notes field or section. Do not put them back into
-  generated `desc=`.
+- Build `desc=` from `talents.json` description text and the resolved slot
+  records. Do not copy existing wiki prose into `desc=`.
+- Define one explicit literal representation: plain formula text, not a new
+  wiki template. It must carry a source citation and be distinguishable from a
+  sampled slot. If a literal cannot be proven, fail closed; never guess.
+- Define the unresolved-slot behavior. An unresolved slot must fail the
+  assembly rather than disappear.
 - Make output deterministic and byte-stable across repeated runs.
-- Publish nothing. Do not edit wiki pages.
+- Do not migrate notes yet, do not edit wiki pages, do not publish.
 - Tests: repeated generation is byte-identical; a missing slot fails closed; a
-  note is moved, not duplicated; a literal renders as plain text; existing
-  template fragments render unchanged.
+  literal renders as plain text; a sampled slot is rejected; existing template
+  fragments render unchanged; a literal cannot be confused with a template.
 
 Acceptance:
 
-- A sample of target pages has before/after `desc=` and notes output in scratch.
+- A sample of target pages has a generated `desc=` in scratch.
 - Repeated runs are byte-identical.
 - Every scaling value in a generated `desc=` is either a resolved fragment or a
-  proven literal; no silent deletion.
+  proven literal with a citation; no silent deletion.
+- No wiki edits, no committed generated pages.
+- The representation is documented well enough for A4-SQRT, A4-COND, and A4-SR
+  to emit into it.
+
+Return: commit hash, module path, literal record shape, output format, and any
+case that still needs a wiki-side template change.
+
+## Card A5b — notes migration and page assembly integration
+
+Depends: A5a merged.
+
+Target: extract the existing behaviour notes out of wiki `desc=` text and keep
+them separate from generated `desc=`, then produce the final page assembly.
+
+Write only:
+
+- `backend/talent_scaling/pagegen.py`
+- `backend/talent_scaling/docs/wiki-templates.md` (only if needed)
+- `backend/talent_scaling/docs/phase5-triage.md` (append measured outcome)
+- `backend/test_talent_scaling.py`
+- scratch under `/tmp/opencode/ts5-a5b/` (not git)
+
+Do:
+
+- Preserve notes verbatim where possible; emit them in a separate field or
+  section. Do not duplicate them inside generated `desc=`.
+- Keep generated `desc=` deterministic and byte-stable.
+- Publish nothing; do not edit wiki pages.
+- Tests: a note is moved, not duplicated; repeated output is byte-identical; a
+  missing note does not drop scaling text; a missing slot still fails closed.
+
+Acceptance:
+
+- A sample of target pages has before/after `desc=` plus separated notes in
+  scratch.
+- Repeated runs are byte-identical.
+- No note is lost or duplicated.
 - No wiki edits, no committed generated pages.
 
-Return: commit hash, module path, output format, note-migration rules, and any
-representation that needs a wiki-side template change.
+Return: commit hash, note-migration rules, sample paths, and any remaining
+manual note decision.
 
 ## Card A6 — new template or representation review (conditional)
 
@@ -417,7 +479,7 @@ edit.
 
 ## Card A7 — full export, page parity, and phase closeout
 
-Depends: P0 and all accepted A2–A6 cards.
+Depends: P0 and all accepted A2–A6 cards, including A5a and A5b.
 
 Write only:
 
@@ -472,6 +534,10 @@ whether publication review can start.
   combined `ok` fragments, all same-line multi-call sites. Guardian is correct.
   Page parity improved: 675 -> 728 zero-mismatch pages and 48 -> 31
   formula-diff pages. A1 can start.
+- 2026-12-09: A1 merged as `cebe86b`. `phase5-triage.md` classifies all 120
+  slots and reconciles 75 pages. Highest-yield work is A4-COMP (29), A4-COND
+  (25), A4-TRAP (14), A4-SQRT (12). A5a is the next card; A5b follows for notes
+  migration. A6 is the only template decision and gates A4-TRAP.
 
 ## Handoff format (10 lines maximum)
 

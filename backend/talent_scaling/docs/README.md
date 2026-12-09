@@ -29,5 +29,7 @@ not part of the runtime service or the character builder.
 - [`phase5-tasks.md`](phase5-tasks.md) — phase-5 task board: deterministic
   generation for the 75 mapped pages with no publishable slots, including the
   ordinal-argument prerequisite.
+- [`phase5-triage.md`](phase5-triage.md) — A1 root-cause triage for all 120
+  slots on those 75 pages, with source citations and batch split.
 
 Project instructions: [`../AGENTS.md`](../AGENTS.md).
