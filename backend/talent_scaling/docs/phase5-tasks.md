@@ -1,9 +1,8 @@
 # Phase 5 task board: deterministic generation for the remaining 75 pages
 
 Status: active. P0 is merged at `e745eaf` and verified by the full base + DLC
-export. A1 triage is merged at `cebe86b`; A5a and A2 are merged; A3a is next.
-Phase 4 closed at `d350b69`; phase-5 scope was set by the user on
-2026-12-09.
+export. A1 triage, A5a, A2, and A3a are merged; A3b is next. Phase 4 closed at
+`d350b69`; phase-5 scope was set by the user on 2026-12-09.
 
 Base: `talent-scaling-extraction` at `e745eaf` (P0 merged on top of `d872a87`).
 Starting point: [`phase4-page-parity.md`](phase4-page-parity.md),
@@ -21,6 +20,10 @@ A2/A5a projection corpus:
 `/tmp/opencode/ts5-a2/audit.json` (re-projected from the P0 artifacts with the
 new literal channel; no engine rerun). A5a assembly scratch is under
 `/tmp/opencode/ts5-a5a/`.
+
+A3a projection corpus:
+`/tmp/opencode/ts5-a3a/{base-full,combined-full}/` and
+`/tmp/opencode/ts5-a3a/audit.json`.
 Playbook: [`orchestrator.md`](orchestrator.md).
 
 This board belongs to the talent-scaling subproject. Do not use the builder
@@ -354,6 +357,27 @@ Acceptance:
 Return: commit hash, per-scope manual -> ok counts, leftover reasons, bucket
 totals, and any template dependency handed to A6.
 
+Outcome (merged `c6d864d`): 9 anomaly slots recovered with the existing
+`Paradox Spellpower` atom; the two `rng.avg` slots remain `needs_manual` with
+`stubbed_randomness`.
+
+- Full projection: base `ok 2221`, `literal 6`, `no_annotation 397`,
+  `needs_manual 41`, `unsupported 14`; combined `ok 3136`, `literal 7`,
+  `no_annotation 569`, `needs_manual 43`, `unsupported 14`.
+- Original 75-page cohort: `9 ok / 7 literal / 97 sampled / 6 manual / 1
+  unsupported`.
+- Current no-`ok` pages: `75 -> 70`; one anomaly page
+  (`T_ANOMALY_DISPLACEMENT_SHIELD`) still has only a random slot.
+- Page parity: zero-mismatch `728 -> 730`, confirmed `727 -> 729`, formula
+  pages `31 -> 32`, formula instances `44 -> 45`. The new comparable page
+  `T_ANOMALY_REARRANGE` uses the page's `Spellpower`; ours is the exact
+  `Paradox Spellpower`.
+- Tests: `322` pass, 3 skipped. No engine run; P0 artifacts were re-projected.
+- Corpus: `/tmp/opencode/ts5-a3a/{base-full,combined-full}/` and
+  `/tmp/opencode/ts5-a3a/audit.json`.
+- Follow-up: A3b covers the remaining 4 composite/manual slots; the two random
+  anomaly slots stay sampled.
+
 ## Card A3b — composite/manual `x` slots
 
 Depends: A3a merged.
@@ -611,7 +635,12 @@ whether publication review can start.
 - 2026-12-09: A2 merged as `da2a442`. Seven source-proven static literals and
   eleven precise sampled reasons; `316` tests pass. Re-projected base/combined
   counts are `2212 ok / 397 no_annotation / 50 manual / 14 unsupported / 6
-  literal` and `3127 / 569 / 52 / 14 / 7`. Page parity unchanged. A3a is next;
+  literal` and `3127 / 569 / 52 / 14 / 7`. Page parity unchanged.
+- 2026-12-09: A3a merged as `c6d864d`. Nine anomaly slots now emit
+  `Paradox Spellpower`; the two `rng.avg` slots remain sampled. Combined
+  projection is `3136 ok / 569 no_annotation / 43 manual / 14 unsupported / 7
+  literal`; 75-page cohort is `9 ok / 7 literal / 97 sampled / 6 manual / 1
+  unsupported`. No-`ok` pages are now 70, zero-mismatch pages 730. A3b is next;
   A6 still needs the trap-template decision.
 
 ## Handoff format (10 lines maximum)
