@@ -1,7 +1,7 @@
 # Phase 5 task board: deterministic generation for the remaining 75 pages
 
 Status: active. P0 is merged at `e745eaf` and verified by the full base + DLC
-export. A1 triage is merged at `cebe86b`; A5a and A2 are merged; A3 is next.
+export. A1 triage is merged at `cebe86b`; A5a and A2 are merged; A3a is next.
 Phase 4 closed at `d350b69`; phase-5 scope was set by the user on
 2026-12-09.
 
@@ -239,9 +239,9 @@ per-slot rows and reconciles `75 / 120 / 18 static / 86 sampled / 15 manual /
   `A4-SQRT` 12; together 80/120 slots.
 - Only new-template candidate: trap effectiveness (14 slots, 8 pages). The
   sqrt clusters and anomaly atom use the literal/free-text channel.
-- Recommended order: `A5a` literal representation first; `A2` and `A3` can
-  follow in parallel if their test write sets are split; `A5b` handles notes
-  migration; `A6` trap-template decision gates `A4-TRAP`.
+- Recommended order: `A5a` literal representation first; `A2` is done; `A3a`
+  anomaly x and `A3b` composite x follow; `A5b` handles notes migration; `A6`
+  trap-template decision gates `A4-TRAP`.
 - Two stubbed-randomness slots stay sampled with a documented reason.
 
 ## Card A2 — prove and emit static literals
@@ -311,12 +311,57 @@ Outcome (merged `da2a442`): all 18 targets accounted for.
 - No engine rerun; the P0 full-detail artifacts were re-projected with the
   updated `wiki.py`.
 
-## Card A3 — recover the remaining manual `x` slots
+## Card A3a — anomaly `Paradox Spellpower` x
 
-Depends: P0 merged, A1 triage.
+Depends: P0 merged, A1 triage, A2/A5a merged.
 
-Target: 15 `needs_manual` slots on 9 pages (13 slots on 7 all-manual pages plus
-2 in mixed pages). Reasons: 8 `no_source_candidate`, 7 `unverified_x`.
+Target: the 11 anomaly `needs_manual` slots on 6 pages. Nine are `MISSING_X`
+and should use the existing free-text atom `Paradox Spellpower`; two are
+`RANDOM` (`T_ANOMALY_DISPLACEMENT_SHIELD:0`,
+`T_ANOMALY_FLAWED_DESIGN:1`) and stay sampled with a precise stubbed-randomness
+reason.
+
+Write only:
+
+- `backend/talent_scaling/xexpr.py`
+- `backend/talent_scaling/expr.py`
+- `backend/test_talent_scaling.py`
+- `backend/talent_scaling/docs/phase5-triage.md` (append measured outcome)
+- scratch/JSON under `/tmp/opencode/ts5-a3a/` (not git)
+
+Do:
+
+- Derive only from the engine source expression or an observed value; every
+  context must reproduce before acceptance.
+- Register `Paradox Spellpower` exactly as the wiki uses it; do not invent a
+  new template.
+- Keep the two `rng.avg` slots sampled with a precise reason.
+- If an expression needs a new template, stop and hand it to A6; do not widen
+  the template set in this card.
+- Tests: source-derived anomaly success, DLC/source resolution if relevant,
+  ambiguity fails closed, and the two random slots remain sampled.
+
+Acceptance:
+
+- All 11 targets reported individually as recovered or still sampled with
+  reason.
+- The nine recoverable slots pass all-context verification and emit the
+  existing `Paradox Spellpower` atom.
+- No other bucket moves for an unrelated reason.
+- Targeted tests pass; full base + DLC runs are QA follow-up.
+- Pinned tree clean.
+
+Return: commit hash, per-scope manual -> ok counts, leftover reasons, bucket
+totals, and any template dependency handed to A6.
+
+## Card A3b — composite/manual `x` slots
+
+Depends: A3a merged.
+
+Target: the remaining 4 `needs_manual` slots: `T_CLEAVE:0/1`
+(`getHateMultiplier` plus a runtime hate argument), `T_EMERGENCY_STEAM_PURGE:3`
+(`math.min(self:getSteam(), 50)`), and `T_SANCTUARY:1`
+(`gloomTalentsMindpower`).
 
 Write only:
 
@@ -325,35 +370,26 @@ Write only:
 - `backend/talent_scaling/record.py`
 - `backend/test_talent_scaling.py`
 - `backend/talent_scaling/docs/phase5-triage.md` (append measured outcome)
-- scratch/JSON under `/tmp/opencode/ts5-a3/` (not git)
+- scratch/JSON under `/tmp/opencode/ts5-a3b/` (not git)
 
 Do:
 
-- Derive only from the talent source expression or an observed engine value;
-  every context must reproduce before acceptance.
-- Handle simple expressions first. Known harder cases are `T_CLEAVE`
-  (`getHateMultiplier` plus a runtime hate argument) and
-  `T_EMERGENCY_STEAM_PURGE:3` (`math.min(self:getSteam(), 50)`). Do not fit
-  either; either express it exactly or leave it manual with a precise reason.
-- If an expression needs a new template, stop and hand it to A6; do not widen
-  the template set in this card.
-- Keep ambiguous and unverifiable candidates manual.
-- Tests: source-derived success, DLC source resolution, ambiguity fail-closed,
-  and one slot that must remain manual.
+- Derive only from source or an observed value; every context must reproduce.
+- Do not fit Cleave hate; express the exact hate endpoints or leave it manual
+  with a precise reason.
+- Add a steam/gloom atom only if it is already observed and stable.
+- If a new template is needed, stop and hand it to A6.
+- Tests: source-derived success, ambiguity fail-closed, and one slot that must
+  remain manual.
 
 Acceptance:
 
-- All 15 targets reported individually as recovered or still manual with
+- All 4 targets reported individually as recovered or still manual with
   reason.
-- `needs_manual` -> `ok` counts per scope; no other bucket moves for an
-  unrelated reason.
-- Every moved slot passes all-context verification.
-- Bucket identity; zero existing `ok` fragment changes; full runs 0 failures;
-  base-subset parity.
+- No other bucket moves; targeted tests pass; full runs are QA follow-up.
 - Pinned tree clean.
 
-Return: commit hash, per-scope manual -> ok counts, leftover reasons, bucket
-totals, and any template dependency handed to A6.
+Return: commit hash, recovered/leftover counts, reasons, and any A6 dependency.
 
 ## Card A4 — sampled extraction batches
 
@@ -575,7 +611,7 @@ whether publication review can start.
 - 2026-12-09: A2 merged as `da2a442`. Seven source-proven static literals and
   eleven precise sampled reasons; `316` tests pass. Re-projected base/combined
   counts are `2212 ok / 397 no_annotation / 50 manual / 14 unsupported / 6
-  literal` and `3127 / 569 / 52 / 14 / 7`. Page parity unchanged. A3 is next;
+  literal` and `3127 / 569 / 52 / 14 / 7`. Page parity unchanged. A3a is next;
   A6 still needs the trap-template decision.
 
 ## Handoff format (10 lines maximum)
