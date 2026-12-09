@@ -1,14 +1,19 @@
 # Phase 5 task board: deterministic generation for the remaining 75 pages
 
-Status: active. P0 is merged at `e745eaf`; the full base + DLC export for the
-blast-radius check is running. Phase 4 closed at `d350b69`; phase-5 scope was
-set by the user on 2026-12-09.
+Status: active. P0 is merged at `e745eaf` and verified by the full base + DLC
+export. A1 is next. Phase 4 closed at `d350b69`; phase-5 scope was set by the
+user on 2026-12-09.
 
 Base: `talent-scaling-extraction` at `e745eaf` (P0 merged on top of `d872a87`).
 Starting point: [`phase4-page-parity.md`](phase4-page-parity.md),
 [`phase4-tasks.md`](phase4-tasks.md), the B4 export at
 `/tmp/opencode/ts4-b4/combined-full-after4/`, the C3 audit at
 `/tmp/opencode/ts4-c3/audit.json`, and `/tmp/talents-count.txt`.
+
+P0 verification corpus:
+`/tmp/opencode/ts5-p0/{base-full,combined-full}/` (full detail, 0 failures),
+`/tmp/opencode/ts5-p0/audit.json`, and `/tmp/opencode/ts5-p0/wikidiff.diff`
+(copied to `/tmp/wikidiff.diff`; the B4 version is `/tmp/wikidiff-b4.diff`).
 Playbook: [`orchestrator.md`](orchestrator.md).
 
 This board belongs to the talent-scaling subproject. Do not use the builder
@@ -147,12 +152,24 @@ disambiguates, so `_call_arguments` fails closed.
 - Review: approved. Residual duplicate-ordinal ambiguity is synthetic-only and
   after the fix the common failure mode is fail-closed; the real gate is the
   full export `ok`-fragment diff.
-- Full export: base-only and base + DLC `--detail full` are running under
-  `/tmp/opencode/ts5-p0/`. Guardian `:2` should render `{{cts|2|6.5}}` in the
-  export, not only in the unit shape.
-- Follow-up: compare the new export against B4, measure same-line multi-call
-  blast radius, refresh the 48-page diff and page-parity counts, then dispatch
-  A1.
+- Full export: base-only `1041` candidates / `2792` slots and base + DLC `1489`
+  candidates / `3918` slots, 0 failures each. Export projection keeps the
+  previous totals: base `2212 ok / 403 no_annotation / 50 needs_manual / 14
+  unsupported`; combined `3127 / 576 / 52 / 14`.
+- Blast radius: base `75` `ok -> ok` fragment corrections and combined `119`,
+  all at same-function multi-call sites sharing one caller line. No bucket
+  changes. Every base change was checked against its baseline call site.
+- Guardian: `T_GUARDIAN_OF_THE_WOOD:2` now exports `{{cts|2|6.5}}`; slot `:1`
+  stays `{{cts|3|10}}`.
+- Page parity: comparable pages `1201`; zero-mismatch `675 -> 728`; formula
+  pages `48 -> 31`; formula instances `62 -> 44`; confirmed pages `674 -> 727`.
+  The `75` no-`ok` pages are unchanged.
+- Audit caveat: the first combined projection used the pinned root as
+  `source_root`, so 23 DLC expression slots falsely failed with
+  `expression_source_unavailable`. The verified combined export uses
+  `/tmp/opencode/ts5-p0/overlay`; discard the first pass.
+- Follow-up: dispatch A1 against the verified export. Keep the source-root
+  requirement in A2 and A7: base uses the pinned root, DLC uses the overlay.
 
 ## Card A1 — root-cause triage for all 75 pages
 
@@ -414,6 +431,11 @@ Do:
 
 - Run one full base-only and one full base + DLC extraction with `--detail full`
   and unique output directories. Confirm 0 failures.
+- Project the export with the correct source root: the pinned tree for base and
+  the generated overlay for base + DLC. The `export` CLI has no source-root
+  flag; call `build_export(..., source_root=...)` or add an explicit wrapper.
+  Using the pinned root on the DLC artifacts falsely reports
+  `expression_source_unavailable`.
 - Reconcile every bucket; compare against the B4 export and the C3 audit.
 - Re-run the page-parity audit against the new export and the same read-only wiki
   cache. Keep the C1/C3 comparison rules.
@@ -444,9 +466,12 @@ whether publication review can start.
   slot representations. A6 is conditional on A1. A7 closes the phase.
 - 2026-12-09: P0 reviewed, committed, rebased, and merged as `e745eaf` on top of
   `d872a87`. Guardian root cause is confirmed; the fix prefers exact ordinal and
-  adds four regression tests. 297 tests pass, 2 skipped on merged main. Full
-  base + DLC exports are running; same-line multi-call blast radius, the
-  refreshed 48-page diff, and A1 still wait on that result.
+  adds four regression tests. 297 tests pass, 2 skipped on merged main.
+- 2026-12-09: P0 verified. Base and base + DLC full-detail exports have 0
+  failures; status buckets are unchanged. The fix changes 75 base and 119
+  combined `ok` fragments, all same-line multi-call sites. Guardian is correct.
+  Page parity improved: 675 -> 728 zero-mismatch pages and 48 -> 31
+  formula-diff pages. A1 can start.
 
 ## Handoff format (10 lines maximum)
 
