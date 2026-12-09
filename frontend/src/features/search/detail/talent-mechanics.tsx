@@ -1,13 +1,19 @@
 /**
- * Serialized talent mechanics plus the computed effective-level rows.
+ * Serialized talent mechanics plus the computed effective-level values.
  *
  * Mechanics come from `/talents` and are absent in static preset bundles.
  * `range`, `cooldown`, and `cost` are pre-rendered HTML when `show_points` is
  * set, so they go through the same sanitizer as the description.
  */
 
+import { Fragment } from "react";
+
 import { sanitizeTalentDescription } from "./description";
-import { effectiveTalentLevel } from "./mechanics";
+import {
+  countTalentPointMarkers,
+  effectiveTalentLevel,
+  groupTalentRequirements,
+} from "./mechanics";
 import { TALENT_POINT_LEVELS, type DetailTalent } from "./types";
 
 export interface TalentMechanicsProps {
@@ -26,13 +32,28 @@ function sanitizedHtml(value: string | number | undefined): string | null {
   return safe === "" ? null : safe;
 }
 
+function hasMultiplePointValues(html: string | null): boolean {
+  return html !== null && countTalentPointMarkers(html) > 1;
+}
+
 export function TalentMechanics({ talent, mastery }: TalentMechanicsProps) {
   const mechanics = talent.mechanics;
   const range = sanitizedHtml(mechanics?.range);
   const cooldown = sanitizedHtml(mechanics?.cooldown);
   const cost = sanitizedHtml(mechanics?.cost);
-  const requirements = mechanics?.require?.filter(Boolean) ?? [];
+  const requirements = mechanics?.require ?? [];
+  const requirementLayout = groupTalentRequirements(requirements);
+  const hasRequirements =
+    requirementLayout.groups.length > 0 ||
+    requirementLayout.fallback.length > 0;
   const rawLevel = talent.rawLevel;
+  const boldRawLevel =
+    typeof rawLevel === "number" &&
+    Number.isInteger(rawLevel) &&
+    rawLevel >= 1 &&
+    rawLevel <= 5
+      ? rawLevel
+      : null;
   const resolvedMastery = mastery ?? talent.mastery;
   const effectiveMastery =
     typeof resolvedMastery === "number" && Number.isFinite(resolvedMastery)
@@ -40,6 +61,14 @@ export function TalentMechanics({ talent, mastery }: TalentMechanicsProps) {
       : null;
   const hasRawLevel = typeof rawLevel === "number";
   const showEffectiveLevels = hasRawLevel && effectiveMastery !== null;
+  const mechanicsClassName = [
+    "talent-detail__mechanics",
+    boldRawLevel === null
+      ? null
+      : `talent-detail__mechanics--raw-${boldRawLevel}`,
+  ]
+    .filter(Boolean)
+    .join(" ");
 
   const hasMechanics =
     Boolean(mechanics?.mode) ||
@@ -47,16 +76,13 @@ export function TalentMechanics({ talent, mastery }: TalentMechanicsProps) {
     cooldown !== null ||
     cost !== null ||
     Boolean(mechanics?.use_speed) ||
-    requirements.length > 0 ||
+    hasRequirements ||
     mechanics?.no_unlearn_last === true;
 
   if (!hasMechanics && !hasRawLevel && !showEffectiveLevels) return null;
 
   return (
-    <section
-      className="talent-detail__mechanics"
-      aria-label="Talent mechanics"
-    >
+    <section className={mechanicsClassName} aria-label="Talent mechanics">
       {hasMechanics || hasRawLevel ? (
         <dl className="talent-detail__mechanic-list">
           {mechanics?.mode ? (
@@ -68,19 +94,31 @@ export function TalentMechanics({ talent, mastery }: TalentMechanicsProps) {
           {cost !== null ? (
             <div className="talent-detail__mechanic">
               <dt>Cost</dt>
-              <dd dangerouslySetInnerHTML={{ __html: cost }} />
+              <dd
+                className="talent-detail__mechanic-value"
+                data-multi={hasMultiplePointValues(cost) || undefined}
+                dangerouslySetInnerHTML={{ __html: cost }}
+              />
             </div>
           ) : null}
           {range !== null ? (
             <div className="talent-detail__mechanic">
               <dt>Range</dt>
-              <dd dangerouslySetInnerHTML={{ __html: range }} />
+              <dd
+                className="talent-detail__mechanic-value"
+                data-multi={hasMultiplePointValues(range) || undefined}
+                dangerouslySetInnerHTML={{ __html: range }}
+              />
             </div>
           ) : null}
           {cooldown !== null ? (
             <div className="talent-detail__mechanic">
               <dt>Cooldown</dt>
-              <dd dangerouslySetInnerHTML={{ __html: cooldown }} />
+              <dd
+                className="talent-detail__mechanic-value"
+                data-multi={hasMultiplePointValues(cooldown) || undefined}
+                dangerouslySetInnerHTML={{ __html: cooldown }}
+              />
             </div>
           ) : null}
           {mechanics?.use_speed ? (
@@ -98,14 +136,34 @@ export function TalentMechanics({ talent, mastery }: TalentMechanicsProps) {
         </dl>
       ) : null}
 
-      {requirements.length > 0 ? (
+      {hasRequirements ? (
         <div className="talent-detail__requirements">
-          <h3 className="talent-detail__mechanics-title">Requirements</h3>
-          <ol>
-            {requirements.map((requirement, index) => (
-              <li key={`${index}-${requirement}`}>{requirement}</li>
+          <ul aria-label="Requirements">
+            {requirementLayout.groups.map((group) => (
+              <li key={group.label}>
+                {"- "}
+                {group.label}{" "}
+                {group.values.map((entry, index) => (
+                  <Fragment key={entry.rawLevel}>
+                    {index > 0 ? ", " : null}
+                    {boldRawLevel !== null &&
+                    group.values.length > 1 &&
+                    entry.rawLevel === boldRawLevel ? (
+                      <strong>{entry.value}</strong>
+                    ) : (
+                      entry.value
+                    )}
+                  </Fragment>
+                ))}
+              </li>
             ))}
-          </ol>
+            {requirementLayout.fallback.map((entry) => (
+              <li key={entry.rawLevel}>
+                {"- "}
+                {entry.text}
+              </li>
+            ))}
+          </ul>
         </div>
       ) : null}
 
@@ -116,20 +174,24 @@ export function TalentMechanics({ talent, mastery }: TalentMechanicsProps) {
       ) : null}
 
       {showEffectiveLevels && effectiveMastery !== null ? (
-        <div className="talent-detail__effective-levels">
-          <h3 className="talent-detail__mechanics-title">Effective levels</h3>
-          <ol>
-            {TALENT_POINT_LEVELS.map((level) => {
-              const current = rawLevel === level;
-              const effective = effectiveTalentLevel(
-                level,
-                effectiveMastery,
-                talent.adept === true,
-              );
+        <div
+          className="talent-detail__effective-levels"
+          role="group"
+          aria-label="Effective levels"
+        >
+          {TALENT_POINT_LEVELS.map((level, index) => {
+            const current =
+              boldRawLevel !== null && rawLevel === level;
+            const effective = effectiveTalentLevel(
+              level,
+              effectiveMastery,
+              talent.adept === true,
+            );
 
-              return (
-                <li
-                  key={level}
+            return (
+              <Fragment key={level}>
+                {index > 0 ? ", " : null}
+                <span
                   className={
                     current
                       ? "talent-detail__effective-level talent-detail__effective-level--current"
@@ -138,18 +200,15 @@ export function TalentMechanics({ talent, mastery }: TalentMechanicsProps) {
                   data-testid={`talent-effective-level-${level}`}
                   data-current={current || undefined}
                 >
-                  <span className="talent-detail__effective-level-raw">
-                    Level {level}
-                  </span>
                   {current ? (
                     <strong>{formatLevel(effective)}</strong>
                   ) : (
-                    <span>{formatLevel(effective)}</span>
+                    formatLevel(effective)
                   )}
-                </li>
-              );
-            })}
-          </ol>
+                </span>
+              </Fragment>
+            );
+          })}
         </div>
       ) : null}
     </section>
