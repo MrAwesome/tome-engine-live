@@ -4976,6 +4976,239 @@ class XExpressionTests(unittest.TestCase):
         self.assertEqual(payload["slots"]["T_TEST:1"]["args"], before["args"])
 
 
+    # --- Phase 5 A3a: anomaly Paradox Spellpower x -------------------------
+
+    PARADOX_HELPER_SOURCE = """getAnomalyRadius = function(self, t)
+	local radius = math.floor(self:combatLimit(getParadoxSpellpower(self, t), 6, 2, 20, 4, 100))
+	return radius
+end
+
+newTalent{
+	name = "Anomaly Test",
+	radius = function(self, t) return getAnomalyRadius(self, t) end,
+}
+"""
+
+    PARADOX_INFO_SOURCE = """newTalent{
+	name = "Anomaly Temporal Storm",
+	info = function(self, t)
+		local damage = self:combatScale(getParadoxSpellpower(self, t), 10, 10, 50, 100, 0.75)
+		return damage
+	end,
+}
+"""
+
+    @staticmethod
+    def _paradox_modifier(paradox: float) -> float:
+        value = math.sqrt(paradox / 300.0) if paradox >= 300 else paradox / 300.0
+        return min(max(value, 0.5), 1.5)
+
+    def _write_anomaly_source(self, root: Path, source: str) -> None:
+        path = root / "game/modules/tome/data/talents/chronomancy/anomalies.lua"
+        path.parent.mkdir(parents=True)
+        path.write_text(source, encoding="utf-8")
+
+    def _paradox_fixture(
+        self,
+        slot_id: str,
+        *,
+        fn: str = "combatLimit",
+        values,
+        fragment: str | None = None,
+        line: int = 2,
+    ):
+        talents = {
+            "combatLimit": (6, 2, 20, 4, 100),
+            "combatScale": (10, 10, 50, 100, 0.75),
+        }
+        tail = talents[fn]
+        contexts = {}
+        calls = {}
+        for context_id, spellpower, paradox, overrides in values:
+            expected = spellpower * self._paradox_modifier(paradox)
+            args = [overrides.get("x", expected), *tail]
+            contexts[context_id] = {
+                "context_id": context_id,
+                "effective_level": 2.0,
+                "raw_level": 2.0,
+                "mastery": 1.0,
+                "player": {"stats": {}},
+                "derived": {
+                    "spellpower": spellpower,
+                    "paradox": paradox,
+                    "max_paradox": 300,
+                },
+            }
+            calls[context_id] = [
+                {
+                    "fn": fn,
+                    "ordinal": 1,
+                    "args": args,
+                    "result": 1.0,
+                    "caller": {
+                        "source": "@1.7.6/data/talents/chronomancy/anomalies.lua",
+                        "line": line,
+                    },
+                }
+            ]
+        row = {"talent_id": slot_id.rsplit(":", 1)[0], "calls": calls}
+        if fragment is None:
+            if fn == "combatLimit":
+                fragment = "{{cl|<x>|6|2|20|4|100}}"
+            else:
+                fragment = "{{cs|<x>|10|10|50|100|0.75}}"
+        slot = {
+            "kind": "numeric",
+            "slot_id": slot_id,
+            "status": "needs_manual",
+            "call": {"fn": fn, "ordinal": 1, "kind": "primitive"},
+            "transform": ["identity"],
+            "args": ["<x>", *[str(item) for item in tail]],
+            "fragment": fragment,
+            "manual_fields": ["x"],
+            "evidence": {},
+        }
+        return row, contexts, slot
+
+    def test_paradox_atom_recovers_from_helper_preamble(self):
+        values = [
+            ("low", 75, 100, {}),
+            ("high", 50, 100, {}),
+            ("above-optimum", 75, 400, {}),
+        ]
+        row, contexts, slot = self._paradox_fixture(
+            "T_ANOMALY_FLAWED_DESIGN:0", values=values
+        )
+        with tempfile.TemporaryDirectory(prefix="ts-xexpr-") as tmp:
+            root = Path(tmp)
+            self._write_anomaly_source(root, self.PARADOX_HELPER_SOURCE)
+            rendered = xexpr.verify_slot(
+                "T_ANOMALY_FLAWED_DESIGN", slot, row, contexts, root=root
+            )
+        self.assertEqual(rendered["status"], "ok")
+        self.assertEqual(
+            rendered["fragment"], "{{cl|Paradox Spellpower|6|2|20|4|100}}"
+        )
+        self.assertEqual(rendered["args"][0], "Paradox Spellpower")
+        self.assertEqual(rendered["evidence"]["x_expression"], "Paradox Spellpower")
+        self.assertEqual(rendered["evidence"]["x_contexts"], 3)
+        self.assertEqual(
+            rendered["evidence"]["x_source"]["file"],
+            "data/talents/chronomancy/anomalies.lua",
+        )
+        self.assertNotIn("manual_fields", rendered)
+
+    def test_paradox_atom_recovers_from_talent_info(self):
+        values = [("a", 75, 100, {}), ("b", 50, 300, {})]
+        row, contexts, slot = self._paradox_fixture(
+            "T_ANOMALY_TEMPORAL_STORM:0",
+            fn="combatScale",
+            values=values,
+            line=4,
+        )
+        with tempfile.TemporaryDirectory(prefix="ts-xexpr-") as tmp:
+            root = Path(tmp)
+            self._write_anomaly_source(root, self.PARADOX_INFO_SOURCE)
+            rendered = xexpr.verify_slot(
+                "T_ANOMALY_TEMPORAL_STORM", slot, row, contexts, root=root
+            )
+        self.assertEqual(rendered["status"], "ok")
+        self.assertEqual(
+            rendered["fragment"], "{{cs|Paradox Spellpower|10|10|50|100|0.75}}"
+        )
+        self.assertEqual(rendered["evidence"]["x_contexts"], 2)
+
+    def test_paradox_atom_requires_every_context(self):
+        values = [
+            ("a", 75, 100, {}),
+            ("b", 75, 100, {"x": 999.0}),
+        ]
+        row, contexts, slot = self._paradox_fixture(
+            "T_ANOMALY_FLAWED_DESIGN:0", values=values
+        )
+        with tempfile.TemporaryDirectory(prefix="ts-xexpr-") as tmp:
+            root = Path(tmp)
+            self._write_anomaly_source(root, self.PARADOX_HELPER_SOURCE)
+            rendered = xexpr.verify_slot(
+                "T_ANOMALY_FLAWED_DESIGN", slot, row, contexts, root=root
+            )
+        self.assertEqual(rendered["status"], "needs_manual")
+        self.assertEqual(rendered["reason"], "unverified_x")
+        self.assertEqual(rendered["fragment"], "{{cl|<x>|6|2|20|4|100}}")
+        self.assertNotIn("Paradox Spellpower", rendered["fragment"])
+
+    def test_paradox_target_does_not_widen_to_wrapped_expression(self):
+        # Numerically exact, but not the free-text atom; fail closed.
+        source = """getAnomalyRadius = function(self, t)
+	local radius = math.floor(self:combatLimit(getParadoxSpellpower(self, t) + 1, 6, 2, 20, 4, 100))
+	return radius
+end
+
+newTalent{
+	name = "Anomaly Test",
+	radius = function(self, t) return getAnomalyRadius(self, t) end,
+}
+"""
+        row, contexts, slot = self._paradox_fixture(
+            "T_ANOMALY_FLAWED_DESIGN:0",
+            values=[("a", 75, 100, {"x": 38.5})],
+        )
+        with tempfile.TemporaryDirectory(prefix="ts-xexpr-") as tmp:
+            root = Path(tmp)
+            self._write_anomaly_source(root, source)
+            rendered = xexpr.verify_slot(
+                "T_ANOMALY_FLAWED_DESIGN", slot, row, contexts, root=root
+            )
+        self.assertEqual(rendered["status"], "needs_manual")
+        self.assertEqual(rendered["reason"], "unverified_x")
+        self.assertIn("<x>", rendered["fragment"])
+
+    def test_paradox_random_slots_stay_sampled(self):
+        for slot_id in (
+            "T_ANOMALY_DISPLACEMENT_SHIELD:0",
+            "T_ANOMALY_FLAWED_DESIGN:1",
+        ):
+            with self.subTest(slot_id=slot_id):
+                slot = {
+                    "kind": "numeric",
+                    "slot_id": slot_id,
+                    "status": "needs_manual",
+                    "call": {"fn": "combatScale", "ordinal": 1, "kind": "primitive"},
+                    "transform": ["identity"],
+                    "args": ["<x>", "10", "10", "50", "100", "0.75"],
+                    "fragment": "{{cs|<x>|10|10|50|100|0.75}}",
+                    "manual_fields": ["x"],
+                    "evidence": {},
+                }
+                rendered = xexpr.verify_slot(
+                    slot_id.rsplit(":", 1)[0], slot, {"calls": {}}, {}
+                )
+                self.assertEqual(rendered["status"], "needs_manual")
+                self.assertEqual(rendered["reason"], "stubbed_randomness")
+                self.assertIn("<x>", rendered["fragment"])
+                self.assertIn("x_randomness", rendered["evidence"])
+                self.assertEqual(
+                    rendered["evidence"]["x_randomness"]["source"],
+                    "game/modules/tome/data/talents/chronomancy/anomalies.lua:"
+                    + ("28-31" if "DISPLACEMENT" in slot_id else "39-42"),
+                )
+
+    def test_non_target_anomaly_slot_is_unchanged(self):
+        # The same helper preamble is out of A3a scope; its reason must not move.
+        row, contexts, slot = self._paradox_fixture(
+            "T_ANOMALY_BLINK:0", values=[("a", 75, 100, {})]
+        )
+        with tempfile.TemporaryDirectory(prefix="ts-xexpr-") as tmp:
+            root = Path(tmp)
+            self._write_anomaly_source(root, self.PARADOX_HELPER_SOURCE)
+            rendered = xexpr.verify_slot(
+                "T_ANOMALY_BLINK", slot, row, contexts, root=root
+            )
+        self.assertEqual(rendered["status"], "needs_manual")
+        self.assertEqual(rendered["reason"], "no_source_candidate")
+        self.assertIn("<x>", rendered["fragment"])
+
+
 class ScorecardTests(unittest.TestCase):
     def test_parameter_normalization(self):
         self.assertEqual(scorecard.normalize_param(" 40% "), "40")

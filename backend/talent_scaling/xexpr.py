@@ -52,6 +52,59 @@ DAMAGE_TEMPLATES = {
 TOLERANCE = 1e-9
 MAX_SOURCE_BYTES = 4 * 1024 * 1024
 
+# The wiki spells ``getParadoxSpellpower(self, t)`` as this free-text atom; it is
+# not a template.  The nine deterministic anomaly slots below are the only ones
+# this card recovers.  Source: ``getParadoxSpellpower`` at
+# ``game/modules/tome/data/talents/chronomancy/chronomancer.lua:173-184``.
+PARADOX_SPELLPOWER_FN = "getParadoxSpellpower"
+PARADOX_SPELLPOWER_ATOM = "Paradox Spellpower"
+
+# ``getParadoxModifier``: ``sqrt(paradox / 300)`` at or above the 300 optimum,
+# ``paradox / 300`` below it, bounded to 0.5..1.5
+# (``chronomancy/chronomancer.lua:154-162``).
+PARADOX_OPTIMUM = 300.0
+PARADOX_MODIFIER_MIN = 0.5
+PARADOX_MODIFIER_MAX = 1.5
+
+# The recorded ``derived.spellpower`` is ``combatSpellpower()`` at mod 1.  With
+# the anomalies' two-argument call (no ``mod``/``add``, and no Empower because
+# the talent id is never ``T_EMPOWER``), ``getParadoxSpellpower`` is
+# ``combatSpellpower(PM)`` = ``PM * derived.spellpower``
+# (``chronomancer.lua:173-184``; ``class/interface/Combat.lua:1815-1820``).
+PARADOX_SPELLPOWER_X_SLOTS = frozenset(
+    {
+        "T_ANOMALY_FLAWED_DESIGN:0",
+        "T_ANOMALY_GRAVITY_PULL:0",
+        "T_ANOMALY_REARRANGE:0",
+        "T_ANOMALY_TELEPORT:0",
+        "T_ANOMALY_TELEPORT:1",
+        "T_ANOMALY_TEMPORAL_STORM:0",
+        "T_ANOMALY_TEMPORAL_STORM:1",
+        "T_ANOMALY_TEMPORAL_STORM:2",
+        "T_ANOMALY_TEMPORAL_STORM:3",
+    }
+)
+
+# These two slots display ``rng.avg`` results from ``getAnomalyDamage`` /
+# ``getAnomalyEffectPower`` (``data/talents/chronomancy/anomalies.lua:28-31,
+# :39-42``).  The inner ``combatScale`` x is deterministic, but the displayed
+# value is not, so the slot stays sampled rather than claiming the inner value.
+STUBBED_RANDOMNESS_X_SLOTS = {
+    "T_ANOMALY_DISPLACEMENT_SHIELD:0": {
+        "detail": (
+            "getAnomalyDamage wraps combatScale in rng.avg(dam / 3, dam, 3)"
+        ),
+        "source": "game/modules/tome/data/talents/chronomancy/anomalies.lua:28-31",
+    },
+    "T_ANOMALY_FLAWED_DESIGN:1": {
+        "detail": (
+            "getAnomalyEffectPower wraps combatScale in "
+            "ceil(rng.avg(dam / 2, dam, 3))"
+        ),
+        "source": "game/modules/tome/data/talents/chronomancy/anomalies.lua:39-42",
+    },
+}
+
 
 class Unverifiable(Exception):
     """The expression needs engine state this module does not model.
@@ -151,6 +204,55 @@ def merge_contexts(target: Contexts, source: Mapping[str, Any]) -> Contexts:
             target.conflicts.add(context_id)
     target.conflicts.update(getattr(source, "conflicts", set()))
     return target
+
+
+# ---------------------------------------------------------------------------
+# Paradox spellpower
+#
+# ``getParadoxSpellpower(self, t)`` = ``self:combatSpellpower(PM)``
+# (``chronomancy/chronomancer.lua:173-184``).  ``derived.spellpower`` is the
+# recorded ``combatSpellpower()`` at mod 1, so the anomalies' two-argument call
+# is ``PM * derived.spellpower`` (``class/interface/Combat.lua:1815-1820``).
+# Both the paradox pair and spellpower must be present; a missing input fails
+# closed instead of assuming a value.
+
+
+def _paradox_modifier(context: Mapping[str, Any]) -> float | None:
+    derived = context.get("derived") or {}
+    paradox = _number(derived.get("paradox"))
+    maximum = _number(derived.get("max_paradox"))
+    if paradox is None or maximum is None:
+        return None
+    if paradox >= PARADOX_OPTIMUM:
+        modifier = math.sqrt(paradox / PARADOX_OPTIMUM)
+    else:
+        modifier = paradox / PARADOX_OPTIMUM
+    return min(max(modifier, PARADOX_MODIFIER_MIN), PARADOX_MODIFIER_MAX)
+
+
+def _paradox_spellpower(context: Mapping[str, Any]) -> float | None:
+    derived = context.get("derived") or {}
+    spellpower = _number(derived.get("spellpower"))
+    modifier = _paradox_modifier(context)
+    if spellpower is None or modifier is None:
+        return None
+    return spellpower * modifier
+
+
+def _is_paradox_call(node: Any) -> bool:
+    return (
+        isinstance(node, tuple)
+        and node[0] == "call"
+        and node[1] == ("name", PARADOX_SPELLPOWER_FN)
+    )
+
+
+def _paradox_arguments_ok(arguments: Sequence[Any]) -> bool:
+    """Only the exact two-argument anomaly form has the free-text atom."""
+    return len(arguments) == 2 and list(arguments) == [
+        ("name", "self"),
+        ("name", "t"),
+    ]
 
 
 # ---------------------------------------------------------------------------
@@ -271,14 +373,24 @@ def source_path(source: str, root: Path) -> Path | None:
     return _module_source_path(tail, root_real)
 
 
-def _block_bounds(lines: Sequence[str], line: int) -> tuple[int, int]:
-    """Find the ``newTalent`` table containing a 1-based source line."""
+def _block_bounds(
+    lines: Sequence[str], line: int, *, allow_preamble: bool = False
+) -> tuple[int, int]:
+    """Find the ``newTalent`` table containing a 1-based source line.
+
+    Anomaly helpers such as ``getAnomalyRadius`` are defined above the first
+    ``newTalent`` (``data/talents/chronomancy/anomalies.lua:45-56``).  Only a
+    caller that explicitly opts in may scan that preamble; every other slot
+    keeps the previous behaviour (no candidate before the first talent).
+    """
     starts = [
         index for index, text in enumerate(lines) if text.lstrip().startswith("newTalent{")
     ]
     if not starts:
         return 0, len(lines)
     target = max(0, line - 1)
+    if allow_preamble and target < starts[0]:
+        return 0, starts[0]
     start = starts[0]
     for candidate in starts:
         if candidate <= target:
@@ -433,6 +545,8 @@ def _candidates(
     fn: str,
     recorded: Sequence[Mapping[str, Any]],
     root: Path,
+    *,
+    allow_preamble: bool = False,
 ) -> list[Candidate]:
     seen: dict[str, Candidate] = {}
     for call in recorded:
@@ -444,7 +558,7 @@ def _candidates(
             continue
         relative = source.split("/", 1)[1]
         lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
-        start, end = _block_bounds(lines, line)
+        start, end = _block_bounds(lines, line, allow_preamble=allow_preamble)
         for region_start, region_end in _caller_regions(lines, line, fn, start, end):
             region = "\n".join(lines[region_start : region_end + 1])
             for expression, offset in first_argument(region, fn):
@@ -630,12 +744,15 @@ class _Env:
         talent_id: str,
         calls: Sequence[Mapping[str, Any]],
         locals_map: Mapping[str, str] | None = None,
+        *,
+        allow_paradox: bool = False,
     ):
         self.context = context
         self.talent_id = talent_id
         self.calls = calls
         self.locals_map = dict(locals_map or {})
         self.local_nodes: dict[str, Any] = {}
+        self.allow_paradox = allow_paradox
 
     def local(self, name: str) -> Any:
         if name not in self.local_nodes:
@@ -752,6 +869,13 @@ def _eval(node: Any, env: _Env) -> float:
         return _eval_method(node[1], node[2], node[3], env)
     if kind == "call":
         fn = node[1]
+        if _is_paradox_call(node):
+            if not env.allow_paradox or not _paradox_arguments_ok(node[2]):
+                raise Unverifiable("global call")
+            value = _paradox_spellpower(env.context)
+            if value is None:
+                raise Unverifiable("paradox spellpower unavailable")
+            return value
         if fn[0] != "field":
             raise Unverifiable("global call")
         owner, name = fn[1], fn[2]
@@ -890,6 +1014,12 @@ def render(node: Any, env: _Env) -> tuple[str, int, Any]:
         return _render_method(node[1], node[2], node[3], env)
     if kind == "call":
         fn = node[1]
+        if _is_paradox_call(node):
+            if not env.allow_paradox or not _paradox_arguments_ok(node[2]):
+                raise Unverifiable("call")
+            if _paradox_spellpower(env.context) is None:
+                raise Unverifiable("paradox spellpower unavailable")
+            return PARADOX_SPELLPOWER_ATOM, 100, ("paradox_spellpower",)
         if fn[0] == "field" and fn[2] in ("max", "min", "floor", "ceil", "abs", "sqrt"):
             rendered = [render(argument, env) for argument in node[2]]
             values = ", ".join(item[0] for item in rendered)
@@ -1002,6 +1132,11 @@ def _eval_emitted(node: Any, env: _Env) -> float:
     kind = node[0]
     if kind == "num":
         return float(node[1])
+    if kind == "paradox_spellpower":
+        value = _paradox_spellpower(env.context)
+        if value is None:
+            raise Unverifiable("paradox spellpower unavailable")
+        return value
     if kind == "bin":
         left = _eval_emitted(node[2], env)
         right = _eval_emitted(node[3], env)
@@ -1094,6 +1229,10 @@ def resolve(
     fn = str(call.get("fn") or "")
     if fn not in ("combatScale", "combatLimit"):
         return Resolution(False, "not_an_x_slot")
+    slot_id = str(slot.get("slot_id") or f"{talent_id}:?")
+    if slot_id in STUBBED_RANDOMNESS_X_SLOTS:
+        return Resolution(False, "stubbed_randomness")
+    paradox_target = slot_id in PARADOX_SPELLPOWER_X_SLOTS
     if not contexts:
         return Resolution(False, "no_contexts")
     assignments = _assignments(row, fn, int(call.get("ordinal") or 0))
@@ -1111,7 +1250,13 @@ def resolve(
         str(context_id): calls for context_id, calls in (row.get("calls") or {}).items()
     }
     calls = [entry for entries in assignments.values() for entry in entries]
-    candidates = _candidates(row, fn, calls, source_root(root))
+    candidates = _candidates(
+        row,
+        fn,
+        calls,
+        source_root(root),
+        allow_preamble=paradox_target,
+    )
     if not candidates:
         return Resolution(False, "no_source_candidate")
 
@@ -1124,13 +1269,21 @@ def resolve(
         except Unverifiable as error:
             render_codes.append(error.code)
             continue
+        if paradox_target and not _is_paradox_call(source_node):
+            render_codes.append("unverified_x")
+            continue
         env_context = next((key for key in assignments if key in contexts), None)
         if env_context is None:
             continue
         try:
             text, _, emitted = render(
                 source_node,
-                _Env(contexts[env_context], talent_id, all_calls.get(env_context, [])),
+                _Env(
+                    contexts[env_context],
+                    talent_id,
+                    all_calls.get(env_context, []),
+                    allow_paradox=paradox_target,
+                ),
             )
         except Unverifiable as error:
             render_codes.append(error.code)
@@ -1144,7 +1297,12 @@ def resolve(
             if context is None or not expected:
                 matched = False
                 break
-            environment = _Env(context, talent_id, all_calls.get(context_id, []))
+            environment = _Env(
+                context,
+                talent_id,
+                all_calls.get(context_id, []),
+                allow_paradox=paradox_target,
+            )
             try:
                 source_actual = _eval(source_node, environment)
                 emitted_actual = _eval_emitted(emitted, environment)
@@ -1187,6 +1345,20 @@ def verify_slot(
     rendered = dict(slot)
     fragment = rendered.get("fragment")
     if not isinstance(fragment, str) or "<x>" not in fragment:
+        return rendered
+    slot_id = str(rendered.get("slot_id") or f"{talent_id}:?")
+    stubbed = STUBBED_RANDOMNESS_X_SLOTS.get(slot_id)
+    if stubbed is not None:
+        evidence = dict(rendered.get("evidence") or {})
+        evidence["x_reason"] = "stubbed_randomness"
+        evidence["x_randomness"] = dict(stubbed)
+        rendered.update(
+            {
+                "status": "needs_manual",
+                "reason": "stubbed_randomness",
+                "evidence": evidence,
+            }
+        )
         return rendered
     evidence = dict(rendered.get("evidence") or {})
     resolution = resolve(talent_id, rendered, row, contexts, root=root)

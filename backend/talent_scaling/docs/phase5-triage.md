@@ -439,3 +439,83 @@ literal slot when one is supplied. A future literal formula (A4-SQRT/A4-COND)
 will need placeholder emission for non-correlated slots before `pagegen` can
 substitute it; `export.py` is outside the A2 write set, so that integration is
 left to the batch that first needs it.
+
+## A3a anomaly `Paradox Spellpower` x outcome (2026-12-09)
+
+Card A3a recovered the nine deterministic anomaly `x` slots by recognizing the
+exact `getParadoxSpellpower(self, t)` source expression and emitting the
+existing free-text wiki atom `Paradox Spellpower`. The two `rng.avg` slots stay
+sampled with a precise `stubbed_randomness` reason. No new wiki template was
+added and no engine run was made; the full base + DLC extraction remains QA
+follow-up.
+
+The source expression is `getParadoxSpellpower(self, t)` at
+`game/modules/tome/data/talents/chronomancy/anomalies.lua` (helper preamble
+`:45-56`, Temporal Storm info `:1020-1021`). It is `combatSpellpower(PM)`:
+`getParadoxModifier` at
+`game/modules/tome/data/talents/chronomancy/chronomancer.lua:154-162`,
+`getParadoxSpellpower` at `:173-184`, and `combatSpellpower` at
+`game/modules/tome/class/interface/Combat.lua:1815-1820`. With the anomalies'
+two-argument call (no `mod`/`add`, and no Empower because the talent id is never
+`T_EMPOWER`), the value is `PM * derived.spellpower`. All 36 recorded contexts
+per deterministic slot reproduce exactly; the atom text evaluates to that same
+value in every context.
+
+### Per-slot outcome
+
+| Slot | Status | Fragment / reason | Source |
+| --- | --- | --- | --- |
+| `T_ANOMALY_FLAWED_DESIGN:0` | `ok` | `{{cl\|Paradox Spellpower\|6\|2\|20\|4\|100}}` | `anomalies.lua:58`, `:1029` |
+| `T_ANOMALY_GRAVITY_PULL:0` | `ok` | `{{cl\|Paradox Spellpower\|6\|2\|20\|4\|100}}` | `anomalies.lua:58`, `:1029` |
+| `T_ANOMALY_REARRANGE:0` | `ok` | `{{cl\|Paradox Spellpower\|6\|2\|20\|4\|100}}` | `anomalies.lua:58`, `:109` |
+| `T_ANOMALY_TELEPORT:0` | `ok` | `{{cl\|Paradox Spellpower\|6\|2\|20\|4\|100}}` | `anomalies.lua:58`, `:160` |
+| `T_ANOMALY_TELEPORT:1` | `ok` | `{{cl\|Paradox Spellpower\|80\|20\|20\|40\|100}}` | `anomalies.lua:52`, `:160` |
+| `T_ANOMALY_TEMPORAL_STORM:0` | `ok` | `({{cs\|Paradox Spellpower\|4\|10\|12\|100\|0.75}} / 4)` | `anomalies.lua:1020` |
+| `T_ANOMALY_TEMPORAL_STORM:1` | `ok` | `({{cs\|Paradox Spellpower\|4\|10\|12\|100\|0.75}} / 2)` | `anomalies.lua:1020` |
+| `T_ANOMALY_TEMPORAL_STORM:2` | `ok` | `({{cs\|Paradox Spellpower\|10\|10\|50\|100\|0.75}} / 3)` | `anomalies.lua:1021` |
+| `T_ANOMALY_TEMPORAL_STORM:3` | `ok` | `{{cs\|Paradox Spellpower\|10\|10\|50\|100\|0.75}}` | `anomalies.lua:1021` |
+| `T_ANOMALY_DISPLACEMENT_SHIELD:0` | sampled | `stubbed_randomness`; `getAnomalyDamage` wraps `combatScale` in `rng.avg(dam / 3, dam, 3)` | `anomalies.lua:28-31` |
+| `T_ANOMALY_FLAWED_DESIGN:1` | sampled | `stubbed_randomness`; `getAnomalyEffectPower` wraps `combatScale` in `ceil(rng.avg(dam / 2, dam, 3))` | `anomalies.lua:39-42` |
+
+The 36-context count is the number of recorded calls for each deterministic
+slot; the exactness check covers every one. A slot whose source candidate is not
+the exact two-argument `getParadoxSpellpower(self, t)` fails closed as
+`unverified_x`; a context mismatch does the same.
+
+### Implementation
+
+- `backend/talent_scaling/xexpr.py`: added
+  `PARADOX_SPELLPOWER_ATOM`/`PARADOX_SPELLPOWER_X_SLOTS`,
+  `STUBBED_RANDOMNESS_X_SLOTS`, `_paradox_modifier`, `_paradox_spellpower`,
+  exact-call recognition in `_eval`/`render`, the `paradox_spellpower` emitted
+  node, and the scoped helper-preamble scan in `_block_bounds`/`_candidates`.
+  Non-target anomaly slots keep their old reasons.
+- `backend/test_talent_scaling.py`: added `XExpressionTests` cases for
+  helper-preamble and talent-`info` recovery, all-context reproduction,
+  mismatch fail-closed, wrapped-expression fail-closed, both stubbed slots,
+  and a non-target anomaly slot staying unchanged.
+
+No `expr.py` change was needed: the atom is owned by the free-text `x` path in
+`xexpr.py`, and the generic expression fitter already fails closed on
+`getParadoxSpellpower`.
+
+### Bucket projection
+
+Against the existing P0 combined artifacts, re-projected without an engine run,
+the full export moves `ok 3104 -> 3113` and `needs_manual 58 -> 49`; `literal`,
+`no_annotation`, and `unsupported` are unchanged. Exactly the 11 targeted slots
+move; every other slot is byte-identical.
+
+The 75-page A1 scope goes from
+`0 ok / 7 literal / 97 sampled / 15 manual / 1 unsupported` to
+`9 ok / 7 literal / 97 sampled / 6 manual / 1 unsupported` (120 slots
+unchanged). The six remaining manual slots are the two anomaly `rng.avg` slots
+plus the A3b targets (`T_CLEAVE:0/1`, `T_EMERGENCY_STEAM_PURGE:3`,
+`T_SANCTUARY:1`).
+
+### Follow-up
+
+The full base + DLC extraction remains the QA gate before A7. It must confirm
+the nine `ok` fragments survive export unchanged, the two `stubbed_randomness`
+reasons persist, and no non-anomaly slot moves. Full runs were not part of this
+card.
