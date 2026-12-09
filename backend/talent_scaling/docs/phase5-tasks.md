@@ -1,10 +1,10 @@
 # Phase 5 task board: deterministic generation for the remaining 75 pages
 
-Status: draft. P0 is implemented in worktree `ts5-p0-ordinal` but uncommitted;
-full-export verification is still pending. Phase 4 closed at `d350b69`;
-phase-5 scope was set by the user on 2026-12-09.
+Status: active. P0 is merged at `e745eaf`; the full base + DLC export for the
+blast-radius check is running. Phase 4 closed at `d350b69`; phase-5 scope was
+set by the user on 2026-12-09.
 
-Base: `talent-scaling-extraction` after the phase-4 closeout (`d350b69`).
+Base: `talent-scaling-extraction` at `e745eaf` (P0 merged on top of `d872a87`).
 Starting point: [`phase4-page-parity.md`](phase4-page-parity.md),
 [`phase4-tasks.md`](phase4-tasks.md), the B4 export at
 `/tmp/opencode/ts4-b4/combined-full-after4/`, the C3 audit at
@@ -132,24 +132,27 @@ Acceptance:
 Return: commit hash, changed symbols with file:line, test result, whether a
 full export was run, and any card split needed.
 
-Outcome (worktree `ts5-p0-ordinal`, uncommitted; based on `d350b69` after
-resetting a detached worktree): `_matched_call` now prefers a unique exact
-ordinal and falls back to caller source/line only when the ordinal is absent or
-not unique. It returns `None` when neither disambiguates, so `_call_arguments`
-fails closed.
+Outcome (merged `e745eaf`, branch `ts5-p0-ordinal`): `_matched_call` now
+prefers a unique exact ordinal and falls back to caller source/line only when
+the ordinal is absent or not unique. It returns `None` when neither
+disambiguates, so `_call_arguments` fails closed.
 
 - File: `backend/talent_scaling/record.py:_matched_call` (around line 1304).
 - Tests: `OrdinalArgumentRecoveryTests` in `backend/test_talent_scaling.py`
   (four tests: same-line ordinal selection, Guardian two-resist shape, unstable
   arguments fail closed, single-call/distinct-line behavior unchanged).
 - Acceptance: `python3 -m unittest discover -s backend -p
-  'test_talent_scaling.py'` -> 297 tests, OK, 3 skipped. The four new tests fail
-  on the old code.
-- No full export run. Guardian `:2` now derives `["T_X", 2, 6.5]` and renders
-  `{{cts|2|6.5}}` in the regression shape.
-- Follow-up: review/merge P0, then run a full base + DLC export to measure the
-  blast radius across same-line multi-call talents before trusting phase-4 page
-  parity counts.
+  'test_talent_scaling.py'` -> 297 tests, OK, 2 skipped on merged main (3 in the
+  worktree). The four new tests fail on the old code.
+- Review: approved. Residual duplicate-ordinal ambiguity is synthetic-only and
+  after the fix the common failure mode is fail-closed; the real gate is the
+  full export `ok`-fragment diff.
+- Full export: base-only and base + DLC `--detail full` are running under
+  `/tmp/opencode/ts5-p0/`. Guardian `:2` should render `{{cts|2|6.5}}` in the
+  export, not only in the unit shape.
+- Follow-up: compare the new export against B4, measure same-line multi-call
+  blast radius, refresh the 48-page diff and page-parity counts, then dispatch
+  A1.
 
 ## Card A1 — root-cause triage for all 75 pages
 
@@ -439,11 +442,11 @@ whether publication review can start.
 - 2026-12-09: board created as a draft. P0 is the first dispatch. A1 is queued
   behind P0; A2–A4 depend on A1's cluster split. A5 can start after A1 defines
   slot representations. A6 is conditional on A1. A7 closes the phase.
-- 2026-12-09: P0 implemented in `ts5-p0-ordinal` (uncommitted). The Guardian
-  root cause is confirmed; the fix prefers exact ordinal and adds four
-  regression tests. 297 tests pass, 3 skipped. No full export yet, so the
-  same-line multi-call blast radius and the refreshed 48-page diff remain open.
-  A1 waits for P0 review/merge.
+- 2026-12-09: P0 reviewed, committed, rebased, and merged as `e745eaf` on top of
+  `d872a87`. Guardian root cause is confirmed; the fix prefers exact ordinal and
+  adds four regression tests. 297 tests pass, 2 skipped on merged main. Full
+  base + DLC exports are running; same-line multi-call blast radius, the
+  refreshed 48-page diff, and A1 still wait on that result.
 
 ## Handoff format (10 lines maximum)
 
