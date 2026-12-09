@@ -1,8 +1,9 @@
 # Phase 5 task board: deterministic generation for the remaining 75 pages
 
 Status: active. P0 is merged at `e745eaf` and verified by the full base + DLC
-export. A1 triage, A5a, A2, and A3a are merged; A3b is next. Phase 4 closed at
-`d350b69`; phase-5 scope was set by the user on 2026-12-09.
+export. A1 triage, A5a, A2, A3a, and A3b are merged; A6 trap-template design is
+next (user-approved 2026-12-10). Phase 4 closed at `d350b69`; phase-5 scope was
+set by the user on 2026-12-09.
 
 Base: `talent-scaling-extraction` at `e745eaf` (P0 merged on top of `d872a87`).
 Starting point: [`phase4-page-parity.md`](phase4-page-parity.md),
@@ -24,6 +25,10 @@ new literal channel; no engine rerun). A5a assembly scratch is under
 A3a projection corpus:
 `/tmp/opencode/ts5-a3a/{base-full,combined-full}/` and
 `/tmp/opencode/ts5-a3a/audit.json`.
+
+A3b projection corpus:
+`/tmp/opencode/ts5-a3b/{base-full,combined-full}/` and
+`/tmp/opencode/ts5-a3b/audit.json`.
 Playbook: [`orchestrator.md`](orchestrator.md).
 
 This board belongs to the talent-scaling subproject. Do not use the builder
@@ -415,6 +420,28 @@ Acceptance:
 
 Return: commit hash, recovered/leftover counts, reasons, and any A6 dependency.
 
+Outcome (merged `7b15c05`): all 4 targets recovered with existing free-text `x`;
+no new template.
+
+- `T_CLEAVE:0` -> `{{cl|Talent Level * Str * 0.5|...}}` (hate 0);
+  `T_CLEAVE:1` -> `{{cl|Talent Level * Str * 1|...}}` (hate 100).
+- `T_EMERGENCY_STEAM_PURGE:3` -> `({{cs|min(Steam, 50)|...}} * 2)`.
+- `T_SANCTUARY:1` -> `{{cs|(Total Talent Levels in {{c|Gloom}}
+  category)|1|1|40|20|0.7}}`.
+- Full projection: base `ok 2224`, `literal 6`, `no_annotation 397`,
+  `needs_manual 38`, `unsupported 14`; combined `ok 3140`, `literal 7`,
+  `no_annotation 569`, `needs_manual 39`, `unsupported 14`.
+- Original 75-page cohort: `13 ok / 7 literal / 97 sampled / 2 manual / 1
+  unsupported`; the two manual slots are the anomaly `rng.avg` pair.
+- Current no-`ok` pages: `70 -> 67`.
+- Page parity: comparable `1206 -> 1209`, zero-mismatch `730`, confirmed `729`,
+  formula pages `32`, formula instances `45`, updatable `440 -> 443`.
+- Tests: `328` pass, 3 skipped. No engine run; P0 artifacts re-projected.
+- Corpus: `/tmp/opencode/ts5-a3b/{base-full,combined-full}/` and
+  `/tmp/opencode/ts5-a3b/audit.json`.
+- Follow-up: A6 trap-template design is approved by the user (2026-12-10);
+  A4-TRAP follows A6.
+
 ## Card A4 — sampled extraction batches
 
 Depends: P0 merged, A1 triage. Dispatch one card per shared root cause, in
@@ -536,10 +563,16 @@ Acceptance:
 Return: commit hash, note-migration rules, sample paths, and any remaining
 manual note decision.
 
-## Card A6 — new template or representation review (conditional)
+## Card A6 — trap-effectiveness template review
 
-Depends: A1 triage. Dispatch only if A1 finds a recurring value that the
-existing fourteen templates cannot express.
+Depends: A1 triage. **User approved a new trap template on 2026-12-10**
+(`Add trap template`).
+
+Target: the 14 trap-effectiveness slots across 8 pages. The shared value is
+`(1 + getTrapMastery/100) * combatStatScale(Cun, 1, 5)` plus the talent-local
+linear term (`cunning/traps.lua:102-105`, mastery at `:564`, `:777`). The
+existing `cl`/`cs` free-text `x` can carry it, but the same formula repeats on
+8 pages and a stable template is cleaner.
 
 Write only:
 
@@ -550,23 +583,27 @@ Write only:
 
 Do:
 
-- Prefer an optional parameter or a free-text `x` on an existing template over a
-  new template.
-- Require a recurrence count and at least two non-trivial examples before
-  adding a template.
-- Define parameter order, house style, rendering, and fail-closed behavior.
-- The actual wiki template edit is out of scope; document the queued change.
-- Do not silently change existing template output.
+- Define the smallest template contract that expresses the shared trap
+  effectiveness and the local term. Prefer an existing template only if it is
+  genuinely cleaner than a new one now that the user has approved the addition.
+- Define the template name, parameter order, house style, rendering, and
+  fail-closed behavior. Use a short name consistent with the existing family.
+- Recurrence table: 14 slots / 8 pages, with two non-trivial examples.
+- The actual wiki template edit is out of scope; document the exact queued
+  change. Do not silently change existing template output.
+- Do not implement A4-TRAP slot recovery in this card; just the representation
+  and contract.
 
 Acceptance:
 
 - A cited rationale, recurrence table, parameter contract, and regression
   tests.
 - Zero changes to existing template output unless explicitly reviewed.
-- No wiki edits.
+- No wiki edits, no generated pages.
+- A4-TRAP has a concrete parameter list and can emit against the new template.
 
-Return: commit hash, new representation, affected talents, and the queued wiki
-edit.
+Return: commit hash, new template name/contract, affected talents, and the
+queued wiki edit.
 
 ## Card A7 — full export, page parity, and phase closeout
 
@@ -640,8 +677,13 @@ whether publication review can start.
   `Paradox Spellpower`; the two `rng.avg` slots remain sampled. Combined
   projection is `3136 ok / 569 no_annotation / 43 manual / 14 unsupported / 7
   literal`; 75-page cohort is `9 ok / 7 literal / 97 sampled / 6 manual / 1
-  unsupported`. No-`ok` pages are now 70, zero-mismatch pages 730. A3b is next;
-  A6 still needs the trap-template decision.
+  unsupported`. No-`ok` pages are now 70, zero-mismatch pages 730.
+- 2026-12-10: A3b merged as `7b15c05`. All four composite/manual `x` slots
+  recovered; combined projection is `3140 ok / 569 no_annotation / 39 manual /
+  14 unsupported / 7 literal`. Original cohort is `13 ok / 7 literal / 97
+  sampled / 2 manual / 1 unsupported`; no-`ok` pages are 67. Tests 328 pass.
+- 2026-12-10: user approved a new trap-effectiveness template. A6 is next;
+  A4-TRAP follows A6. The two anomaly `rng.avg` slots remain sampled.
 
 ## Handoff format (10 lines maximum)
 
