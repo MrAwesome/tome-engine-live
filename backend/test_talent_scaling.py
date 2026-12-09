@@ -1308,6 +1308,125 @@ class SlotCorrelationTests(unittest.TestCase):
         self.assertEqual(wiki.render_slot("T_X", slot)["status"], "unsupported")
 
 
+class OrdinalArgumentRecoveryTests(unittest.TestCase):
+    """Several same-function calls on one caller line keep their own arguments.
+
+    Guardian of the Wood records ``getBResist`` and ``getAllResist`` as two
+    ``combatTalentScale`` calls formatted at
+    ``data/talents/misc/races.lua:371``.  Tail calls share the caller
+    source/line, so only the ordinal can tell their arguments apart.
+    """
+
+    CALLER = {"source": "@races.lua", "line": 371}
+
+    @classmethod
+    def _call(cls, ordinal: int, low: float, high: float, result: float) -> dict:
+        return _call_with_args(
+            "combatTalentScale", ordinal, result, ["T_X", low, high], caller=dict(cls.CALLER)
+        )
+
+    def test_same_line_calls_select_by_ordinal(self):
+        contexts = [
+            _context(
+                "a",
+                [self._call(1, 3, 10, 10.0), self._call(2, 2, 6.5, 6.0)],
+                [6.0],
+                ["6"],
+            ),
+            _context(
+                "b",
+                [self._call(1, 3, 10, 14.0), self._call(2, 2, 6.5, 10.0)],
+                [10.0],
+                ["10"],
+            ),
+        ]
+        slot = record.classify_slots("T_X", contexts)[0]
+        self.assertEqual(slot["call"], {"fn": "combatTalentScale", "ordinal": 2, "kind": "primitive"})
+        self.assertEqual(slot["call_args"], ["T_X", 2, 6.5])
+        self.assertEqual(slot["call_args_unstable"], [])
+        rendered = wiki.render_slot("T_X", slot)
+        self.assertEqual(rendered["status"], "ok")
+        self.assertEqual(rendered["fragment"], "{{cts|2|6.5}}")
+
+    def test_guardian_two_resist_slots_keep_their_own_bounds(self):
+        def guardian(context_id, first_result, second_result):
+            return _multi_slot_context(
+                context_id,
+                [
+                    self._call(1, 3, 10, first_result),
+                    self._call(2, 2, 6.5, second_result),
+                ],
+                [first_result, second_result],
+                [str(int(first_result)), str(int(second_result))],
+            )
+
+        slots = record.classify_slots(
+            "T_X", [guardian("a", 10.0, 6.0), guardian("b", 12.0, 8.0)]
+        )
+        self.assertEqual(len(slots), 2)
+        first, second = slots
+        self.assertEqual(first["call"]["ordinal"], 1)
+        self.assertEqual(first["call_args"], ["T_X", 3, 10])
+        self.assertEqual(wiki.render_slot("T_X", first)["fragment"], "{{cts|3|10}}")
+        self.assertEqual(second["call"]["ordinal"], 2)
+        self.assertEqual(second["call_args"], ["T_X", 2, 6.5])
+        rendered = wiki.render_slot("T_X", second)
+        self.assertEqual(rendered["status"], "ok")
+        self.assertEqual(rendered["fragment"], "{{cts|2|6.5}}")
+
+    def test_unstable_ordinal_arguments_still_fail_closed(self):
+        contexts = [
+            _context(
+                "a",
+                [self._call(1, 3, 10, 10.0), self._call(2, 2, 6.5, 6.0)],
+                [6.0],
+                ["6"],
+            ),
+            _context(
+                "b",
+                [self._call(1, 3, 10, 10.0), self._call(2, 4, 7, 8.0)],
+                [8.0],
+                ["8"],
+            ),
+        ]
+        slot = record.classify_slots("T_X", contexts)[0]
+        self.assertEqual(slot["call"]["ordinal"], 2)
+        self.assertEqual(slot["call_args"], ["T_X", 2, 6.5])
+        self.assertEqual(slot["call_args_unstable"], [1, 2])
+        self.assertFalse(slot["call_args_stable"])
+        self.assertEqual(wiki.render_slot("T_X", slot)["status"], "unsupported")
+
+    def test_missing_and_distinct_line_calls_unchanged(self):
+        caller_a = {"source": "@races.lua", "line": 100}
+        caller_b = {"source": "@races.lua", "line": 200}
+        call_a = _call_with_args(
+            "combatTalentScale", 1, 10.0, ["T_X", 3, 10], caller=caller_a
+        )
+        call_b = _call_with_args(
+            "combatTalentScale", 2, 6.0, ["T_X", 2, 6.5], caller=caller_b
+        )
+        entry = {"calls": [call_a, call_b]}
+        # A unique ordinal wins even when the caller line differs.
+        self.assertIs(
+            record._matched_call(entry, "combatTalentScale", 1, caller_b), call_a
+        )
+        # With no exact ordinal, the caller source/line fallback still works.
+        self.assertIs(
+            record._matched_call(entry, "combatTalentScale", 99, caller_b), call_b
+        )
+        # No candidate at all stays unresolved so callers can fail closed.
+        self.assertIsNone(
+            record._matched_call(
+                {"calls": [call_a]}, "combatTalentScale", 99, caller_b
+            )
+        )
+        # A single recorded call is unchanged.
+        self.assertIs(
+            record._matched_call({"calls": [call_b]}, "combatTalentScale", 2, caller_a),
+            call_b,
+        )
+
+
 class ConditionalScaleTests(unittest.TestCase):
     @staticmethod
     def _armour_contexts():

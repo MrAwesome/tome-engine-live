@@ -1307,21 +1307,41 @@ def _matched_call(
     ordinal: int,
     base_caller: Mapping[str, Any],
 ) -> Mapping[str, Any] | None:
-    """Return the call in one context matching ``fn`` at the anchor site."""
-    match = None
-    for candidate in entry.get("calls") or []:
-        if str(candidate.get("fn")) != fn:
-            continue
-        caller = candidate.get("caller") or {}
-        if (
-            base_caller.get("source")
-            and caller.get("source") == base_caller.get("source")
-            and caller.get("line") == base_caller.get("line")
-        ):
-            return candidate
-        if int(candidate.get("ordinal", 0)) == ordinal:
-            match = candidate
-    return match
+    """Return the call in one context matching ``fn`` at the anchor site.
+
+    The recorded ordinal is the only identity that distinguishes several calls
+    of the same function on one caller line, such as Guardian of the Wood's
+    ``getBResist`` (``combatTalentScale(t, 3, 10)``,
+    ``data/talents/misc/races.lua:361``) and ``getAllResist``
+    (``combatTalentScale(t, 2, 6.5)``, ``races.lua:362``), both formatted at
+    ``races.lua:371``.  Tail calls share the caller source/line, so caller
+    identity is only a fallback when the ordinal is missing or not unique.
+    """
+    same_fn = [
+        candidate
+        for candidate in entry.get("calls") or []
+        if str(candidate.get("fn")) == fn
+    ]
+    exact = [
+        candidate
+        for candidate in same_fn
+        if int(candidate.get("ordinal", 0)) == ordinal
+    ]
+    if len(exact) == 1:
+        return exact[0]
+    # No exact ordinal, or more than one: fall back to the recorded caller
+    # source/line.  If that still cannot pick one call, return ``None`` so
+    # ``_call_arguments`` fails closed instead of borrowing another call's
+    # arguments.
+    pool = exact if exact else same_fn
+    source = base_caller.get("source")
+    if source:
+        line = base_caller.get("line")
+        for candidate in pool:
+            caller = candidate.get("caller") or {}
+            if caller.get("source") == source and caller.get("line") == line:
+                return candidate
+    return None
 
 
 def _talent_layout(fn: str, args: Sequence[Any]) -> tuple[bool, int]:
