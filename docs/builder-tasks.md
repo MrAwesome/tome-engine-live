@@ -1569,9 +1569,9 @@ the P2 backlog item without using `talent_scaling` data yet.
 
 # Wave 8 — compact talent grid (proposal)
 
-Status: **code complete 2026-12-09; deploy pending**. Source: talent-screen
-parity review against the in-game level-up menu. W8.1 froze the contract; all
-cards W8.0–W8.7 are done in main. Only `scripts/sync-vps.sh` remains.
+Status: **done 2026-12-09; deployed**. Source: talent-screen parity review
+against the in-game level-up menu. W8.1 froze the contract; all cards W8.0–W8.7
+are done, and `scripts/sync-vps.sh` rebuilt and restarted the VPS stack.
 
 Goal: replace the tall per-talent row list with the game's four-column icon
 grid, make investing/refunding fast on desktop, and keep it safe and obvious on
@@ -1751,7 +1751,9 @@ touch. The backend needs no new endpoints: `serialize_talent` already returns
 - Status: done 2026-12-09. 503 unit tests in 51 files; 98 e2e tests
   (49/project); build 545.63 KB raw / 162.62 KB gzip JS, 83.27 KB / 11.14 KB
   gzip CSS. Perf doc records the Wave 8 budget and request counts; hover posts
-  are 0. Visual findings were fixed in W8.7. Deploy still pending.
+  are 0. Visual findings were fixed in W8.7. Deployed via `scripts/sync-vps.sh`
+  (VPS build 545.72 KB / 162.67 KB gzip JS); backend and frontend containers
+  rebuilt and restarted.
 
 ## W8.7 — Talents visual polish from QA
 
@@ -1787,17 +1789,21 @@ panel rendering is file-disjoint from the grid, but surfacing mechanics requires
 the parent mapping in `talents-tab.tsx`, so it cannot run parallel with W8.2.
 Deploy (`scripts/sync-vps.sh`) after W8.7 passes.
 
-Wave 8 close-out (2026-12-09, deploy pending):
+Wave 8 close-out (2026-12-09, deployed):
 
 - Talents is a four-column icon grid with desktop add/refund, touch tap-to-detail
   plus a footer `+`, a detail `−`/`+` and 1–5 pips, detail mechanics/requirements
   and computed effective levels, and collapsed unlearned categories with
   category-point spending.
 - Final checks: 503 unit tests in 51 files; 98 mocked e2e tests (49 desktop, 49
-  mobile); build 545.63 KB raw / 162.62 KB gzip JS, 83.27 KB / 11.14 KB gzip CSS.
-  Request counts: Talents open loads visible icons + one detail description, no
-  catalog/preset/snapshot; selection is one description POST; a point change is
-  one snapshot + one description; hovering 8 tiles issues 0 requests.
+  mobile); local build 545.63 KB raw / 162.62 KB gzip JS, 83.27 KB / 11.14 KB
+  gzip CSS. Request counts: Talents open loads visible icons + one detail
+  description, no catalog/preset/snapshot; selection is one description POST; a
+  point change is one snapshot + one description; hovering 8 tiles issues 0
+  requests.
+- Deployed 2026-12-09 with `scripts/sync-vps.sh`: rsync, both images rebuilt,
+  containers recreated, frontend on `http://10.9.0.1:6969/`, backend on
+  `http://10.9.0.1:6970/`. VPS build 545.72 KB / 162.67 KB gzip JS.
 - Known follow-ups, not blockers: serialize the real `is_a_type` flags before
   showing an `Is:` row; the first `snapshot.known.talents` key can be a hidden
   prodigy (`T_ADEPT`), costing one invisible description on open; dead CSS from
