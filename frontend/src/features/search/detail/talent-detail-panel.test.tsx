@@ -476,9 +476,20 @@ describe("TalentDetailPanel controls", () => {
     expect(within(mechanics).getByText("activated")).toBeInTheDocument();
     expect(within(mechanics).getByText("Spell (100% of a turn)")).toBeInTheDocument();
     expect(within(mechanics).getByText("Current raw level")).toBeInTheDocument();
+    const requirementLines = within(mechanics).getAllByRole("listitem");
+    expect(requirementLines).toHaveLength(2);
+    expect(requirementLines[0]).toHaveTextContent("- Level 1, 2, 3, 4, 5");
+    expect(requirementLines[1]).toHaveTextContent(
+      "- Magic 10, 12, 14, 16, 18",
+    );
+    expect(requirementLines[0].querySelector("strong")).toHaveTextContent("3");
+    expect(requirementLines[1].querySelector("strong")).toHaveTextContent("14");
     expect(
-      mechanics.querySelectorAll(".talent-detail__requirements li"),
-    ).toHaveLength(5);
+      within(mechanics).queryByRole("heading", { name: "Requirements" }),
+    ).not.toBeInTheDocument();
+    expect(
+      within(mechanics).getByRole("list", { name: "Requirements" }),
+    ).toBeInTheDocument();
     expect(mechanics).toHaveTextContent(
       "Normally can't be unlearned below level 1.",
     );
@@ -497,6 +508,142 @@ describe("TalentDetailPanel controls", () => {
         '.talent-detail__mechanic dd .talent-point.talent-point-2',
       ),
     ).toHaveTextContent("12");
+  });
+
+  it("keeps per-level requirement lines when a token cannot be parsed", () => {
+    render(
+      <TalentDetailPanel
+        talent={{
+          ...flame,
+          rawLevel: 2,
+          mechanics: {
+            require: [
+              "Level 1, Magic 10",
+              "Level 2, Special prose, with commas",
+            ],
+          },
+        }}
+        commonMasteries={[1]}
+      />,
+    );
+
+    const mechanics = screen.getByRole("region", {
+      name: "Talent mechanics",
+    });
+    const requirements = within(mechanics).getByRole("list", {
+      name: "Requirements",
+    });
+    const lines = within(requirements).getAllByRole("listitem");
+
+    expect(lines).toHaveLength(2);
+    expect(lines[0]).toHaveTextContent("- Level 1, Magic 10");
+    expect(lines[1]).toHaveTextContent(
+      "- Level 2, Special prose, with commas",
+    );
+    expect(requirements.querySelector("strong")).toBeNull();
+  });
+
+  it("keeps raw level indices when a requirement entry is empty", () => {
+    render(
+      <TalentDetailPanel
+        talent={{
+          ...flame,
+          rawLevel: 3,
+          mechanics: {
+            require: [
+              "Level 1, Magic 10",
+              "",
+              "Level 3, Magic 14",
+            ],
+          },
+        }}
+        commonMasteries={[1]}
+      />,
+    );
+
+    const mechanics = screen.getByRole("region", {
+      name: "Talent mechanics",
+    });
+    const lines = within(mechanics).getAllByRole("listitem");
+
+    expect(lines).toHaveLength(2);
+    expect(lines[0]).toHaveTextContent("- Level 1, 3");
+    expect(lines[1]).toHaveTextContent("- Magic 10, 14");
+    expect(lines[1].querySelector("strong")).toHaveTextContent("14");
+  });
+
+  it("marks scaled mechanics HTML for the current raw level only when multi-valued", () => {
+    render(
+      <TalentDetailPanel
+        talent={{
+          ...flame,
+          rawLevel: 3,
+          mechanics: {
+            range:
+              '<span class="talent-point talent-point-2">8</span>, <span class="talent-point talent-point-3">10</span>',
+            cooldown:
+              '<span class="talent-point talent-point-2">3</span>, <span class="talent-point talent-point-3">4</span>',
+            cost:
+              '<span class="talent-point talent-point-2">10</span>, <span class="talent-point talent-point-3">12</span> mana',
+          },
+        }}
+        commonMasteries={[1]}
+      />,
+    );
+
+    const mechanics = screen.getByRole("region", {
+      name: "Talent mechanics",
+    });
+    expect(mechanics).toHaveClass("talent-detail__mechanics--raw-3");
+
+    const rangeRow = within(mechanics)
+      .getByText("Range")
+      .closest(".talent-detail__mechanic");
+    const rangeValue = rangeRow?.querySelector(
+      ".talent-detail__mechanic-value",
+    );
+    expect(rangeValue).toHaveAttribute("data-multi", "true");
+    expect(rangeValue?.querySelector(".talent-point-3")).toHaveTextContent(
+      "10",
+    );
+
+    const cooldownRow = within(mechanics)
+      .getByText("Cooldown")
+      .closest(".talent-detail__mechanic");
+    expect(
+      cooldownRow?.querySelector(".talent-detail__mechanic-value"),
+    ).toHaveAttribute("data-multi", "true");
+
+    const costRow = within(mechanics)
+      .getByText("Cost")
+      .closest(".talent-detail__mechanic");
+    expect(
+      costRow?.querySelector(".talent-detail__mechanic-value"),
+    ).toHaveAttribute("data-multi", "true");
+  });
+
+  it("does not bold a single pre-rendered mechanic value", () => {
+    render(
+      <TalentDetailPanel
+        talent={{
+          ...flame,
+          rawLevel: 3,
+          mechanics: {
+            range:
+              '<span class="talent-point talent-point-3">10</span>',
+          },
+        }}
+        commonMasteries={[1]}
+      />,
+    );
+
+    const mechanics = screen.getByRole("region", {
+      name: "Talent mechanics",
+    });
+    expect(
+      mechanics.querySelector(".talent-detail__mechanic-value"),
+    ).not.toHaveAttribute("data-multi");
+    expect(mechanics.querySelector("strong")).toBeNull();
   });
 
   it("shows the current raw level without serialized mechanics", () => {
@@ -532,16 +679,24 @@ describe("TalentDetailPanel controls", () => {
     const mechanics = screen.getByRole("region", {
       name: "Talent mechanics",
     });
+    const effectiveLevels = within(mechanics).getByRole("group", {
+      name: "Effective levels",
+    });
     for (const level of [1, 2, 3, 4, 5] as const) {
-      const row = within(mechanics).getByTestId(
+      const value = within(mechanics).getByTestId(
         `talent-effective-level-${level}`,
       );
       const expected = (level + 1.5) * 1.3;
       const expectedText = Number.isInteger(expected)
         ? String(expected)
         : expected.toFixed(1);
-      expect(row).toHaveTextContent(`Level ${level}${expectedText}`);
+      expect(value).toHaveTextContent(expectedText);
+      expect(value).not.toHaveTextContent(`Level ${level}`);
     }
+    expect(effectiveLevels).toHaveTextContent(/3\.\d, 4\.\d, 5\.\d, 7\.\d, 8\.\d/);
+    expect(
+      within(mechanics).queryByRole("heading", { name: "Effective levels" }),
+    ).not.toBeInTheDocument();
 
     expect(
       within(mechanics).getByTestId("talent-effective-level-3"),
