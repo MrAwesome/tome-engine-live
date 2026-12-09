@@ -453,7 +453,6 @@ function CategoryGroup({
 }) {
   return (
     <section className="talents-group" aria-label={title}>
-      <h3 className="talents-group__title">{title}</h3>
       {categories.length === 0 ? (
         <p className="talents-group__empty">{empty}</p>
       ) : (
@@ -483,7 +482,6 @@ function PoolPanel({
 }) {
   return (
     <div className="talents-pools">
-      <h3 className="talents-panel__title">Stats &amp; pools</h3>
       <p className="talents-pools__summary">
         Level {doc.level} · {doc.identity.race} {doc.identity.class}
       </p>
@@ -527,32 +525,11 @@ function TalentLevelControls({
   const hintId = useId();
   const addReasonId = `${hintId}-add`;
   const removeReasonId = `${hintId}-remove`;
-  const poolReasonId = `${hintId}-pool`;
   const addReason = talent.addBlockedReason;
   const removeReason =
     talent.raw <= 0
       ? "This talent has no points to remove."
       : talent.protectionMessage;
-  const maxPips = Math.min(talent.points, 5);
-  const pips = Array.from({ length: maxPips }, (_, index) => index + 1);
-  const poolLimited = (level: number) =>
-    level > talent.raw && level - talent.raw > talent.poolRemaining;
-  const hasPoolLimitedPip = pips.some(poolLimited);
-  const poolReason = `Only ${talent.poolRemaining} ${talent.pool} ${
-    talent.poolRemaining === 1 ? "point" : "points"
-  } left in the pool.`;
-  const pipDisabled = (level: number) => {
-    if (level === talent.raw) return false;
-    if (level > talent.raw) return !talent.canAdd || poolLimited(level);
-    return !talent.canRemove;
-  };
-  const pipDescribedBy = (level: number) => {
-    if (!pipDisabled(level)) return undefined;
-    if (level > talent.raw) {
-      return !talent.canAdd ? addReasonId : poolReasonId;
-    }
-    return removeReasonId;
-  };
 
   return (
     <div
@@ -595,42 +572,15 @@ function TalentLevelControls({
         <span aria-hidden="true">+</span>
       </button>
 
-      <div
-        className="talents-level__pips"
-        role="group"
-        aria-label={`${talent.name} level`}
-      >
-        {pips.map((level) => (
-          <button
-            key={level}
-            type="button"
-            className="talents-level__pip"
-            aria-label={`Set ${talent.name} to level ${level}`}
-            aria-describedby={pipDescribedBy(level)}
-            aria-pressed={talent.raw === level}
-            data-testid={`talents-level-pip-${level}`}
-            disabled={pipDisabled(level)}
-            onClick={() => onChange(level as TalentPointLevel)}
-          >
-            {level}
-          </button>
-        ))}
-      </div>
-
       {!talent.canAdd && addReason ? (
-        <p id={addReasonId} className="talents-level__reason">
+        <span id={addReasonId} className="talents-sr-only">
           {addReason}
-        </p>
+        </span>
       ) : null}
       {!talent.canRemove && removeReason ? (
-        <p id={removeReasonId} className="talents-level__reason">
+        <span id={removeReasonId} className="talents-sr-only">
           {removeReason}
-        </p>
-      ) : null}
-      {hasPoolLimitedPip && poolReason ? (
-        <p id={poolReasonId} className="talents-level__reason">
-          {poolReason}
-        </p>
+        </span>
       ) : null}
     </div>
   );
@@ -1021,7 +971,6 @@ export function TalentsTab({
           data-active={active("detail")}
           aria-label="Talent details"
         >
-          <h3 className="talents-panel__title">Details</h3>
           {selectedTalent ? (
             <TalentLevelControls
               talent={selectedTalent}
