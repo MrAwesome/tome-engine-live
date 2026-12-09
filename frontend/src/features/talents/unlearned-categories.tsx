@@ -118,9 +118,23 @@ function UnlearnedCategoryCard({
 }) {
   const talents = visibleTalents(category);
   const optional = category.optional;
-  const optionalText = optional
-    ? sourceLabel(optional.source, category.id)
-    : null;
+  const sourceProse = Array.from(
+    new Set([
+      ...category.sourceKinds,
+      ...(optional ? [optional.source] : []),
+    ]),
+  )
+    .map((kind) => sourceLabel(kind, category.id))
+    .join(" · ");
+  const headerProse = optional
+    ? [
+        sourceProse || null,
+        optional.campaigns.length > 0 ? optional.campaigns.join(", ") : null,
+        optional.eligibility,
+      ]
+        .filter(Boolean)
+        .join(" · ")
+    : sourceProse || null;
 
   return (
     <article
@@ -128,23 +142,14 @@ function UnlearnedCategoryCard({
       data-testid={`talents-category-${category.id}`}
       data-unlearned="true"
     >
-      <header className="talents-category__header">
+      <header
+        className="talents-category__header"
+        title={headerProse || undefined}
+      >
         <div className="talents-category__heading">
           <h3 className="talents-category__name">{category.name}</h3>
-          {optionalText ? (
-            <span
-              className="talents-category__optional talents-badge talents-badge--optional"
-              title={[
-                optional?.campaigns.length
-                  ? optional.campaigns.join(", ")
-                  : null,
-                optional?.eligibility,
-              ]
-                .filter(Boolean)
-                .join(" · ")}
-            >
-              {optionalText}
-            </span>
+          {headerProse ? (
+            <span className="talents-sr-only">{headerProse}</span>
           ) : null}
         </div>
         <LearnCategoryButton
