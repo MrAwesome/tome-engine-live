@@ -254,19 +254,20 @@ Write only:
 
 Do:
 
-- Add the minimum stronger contexts needed to distinguish a true constant from a
-  hidden conditional or level-scaled value. Do not widen the discovery grid
-  globally without measuring runtime.
-- Require the value to remain identical across the stronger contexts before
-  emitting a literal.
-- Decide and document how a literal is represented in the annotation and in
-  `desc=`. A literal is plain generated description text, not a new scaling
-  template, unless a template is demonstrably necessary.
+- Prove staticness from the talent source first: a literal constant, a fixed
+  radius/duration, or a value with no level/state input is a source proof.
+  Record the citation. Add stronger discovery contexts only when the source
+  leaves a candidate ambiguous.
+- For a source-proven literal, emit `status: "literal"` with `literal.text` and
+  `literal.source` using the A5a channel. A literal is plain generated
+  description text, not a new scaling template.
 - Keep all existing `ok`, `static`, `sampled`, `manual`, and `unsupported`
   buckets unchanged outside the reviewed static targets.
-- Fail closed with a precise reason when a value moves or loses a context.
-- Tests: proven constant emits the literal; a value that moves stays sampled;
-  a missing context fails closed; existing static text slots are unchanged.
+- Fail closed with a precise reason when the source shows a hidden condition,
+  equipment/state input, or level scaling.
+- Tests: source-proven constant emits the literal; a value that moves stays
+  sampled; dynamic/equipment slots keep a precise reason; existing static text
+  slots are unchanged.
 
 Acceptance:
 
@@ -274,11 +275,12 @@ Acceptance:
 - Every moved slot is `sampled`/`assumed_static` -> emitted literal.
 - The 18 targets are accounted for individually: emitted, still sampled with
   reason, or moved to a named follow-up.
-- Full sample and full base + DLC runs have 0 failures and base-subset parity.
+- Targeted unit tests pass. Full sample and full base + DLC runs are a QA
+  follow-up before A7; do not run the engine in this card.
 - Pinned tree clean; wiki cache untouched.
 
 Return: commit hash, per-scope literal counts, remaining static slots with
-reasons, bucket totals, and contexts added.
+reasons, bucket totals, source citations, and any contexts added.
 
 ## Card A3 — recover the remaining manual `x` slots
 
