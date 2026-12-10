@@ -1200,3 +1200,116 @@ Counts move `no_annotation 515 -> 512`, `ok 3154 -> 3157`; `literal` 47,
 `needs_manual` 39, and `unsupported` 14 are unchanged. The 75-page pagegen
 cohort moves `39/75 -> 42/75`: `T_ASSEMBLE`, `T_OGRE_WRATH`, and
 `T_WORM_THAT_WALKS` assemble. Tests: 396 pass, 3 skipped.
+
+## Card F2b-review outcome (2026-12-10)
+
+Read-only source review of the 20 composite slots outside F1. The A1 route text
+was treated as a hypothesis. Each formula below was read from the pinned 1.7.6
+base (or the installed DLC tree) and re-evaluated against the four recorded
+privileged contexts in `/tmp/opencode/ts5-a5d/combined-export/slots.json`
+(`baseline` TL 2, `effective-1/3/5`, player level 25, stats 40, mindpower /
+spellpower / steampower 50, max life 400, paradox 100, steam 0, no equipment,
+no Extension). Each of the 17 source-read rows reproduces the recorded engine
+values at all four points (before the Lua `%d` / `%0.2f` formatting noted per
+row). The three extension rows use the exact `getExtensionModifier` expansion
+with the approved symbolic `PM` / `Extension` labels, so **all 20 rows are
+exact and none is sampled**. The four contexts are enough to fix the listed
+context atoms; none of the exact rows bakes a context number into the page
+text.
+
+A1 line numbers were frequently the `newTalent {` start, not the getter or the
+`info` display. Corrected citations are in the table. Notable route corrections:
+
+- `T_SANCTUARY:0` displays `-damageChange` (`gloom.lua:206`), not the negative
+  internal `max(-35, -sqrt(TL)*11)`, and `%d` truncates. The displayed value is
+  `floor(min(35, sqrt(Talent Level) * 11))`.
+- `T_EMERGENCY_STEAM_PURGE:2` omits the `getFactor` multiplier in the A1 text;
+  the displayed duration is `floor(cts(2,4.5) * factor)`.
+- `T_FEED_STRENGTHS:0` displays `1 - resistGain/100` (`dark-sustenance.lua:194`),
+  not the raw `combatLimit(...)` result.
+- `T_SELF_SACRIFICE:1` is `getDamage` at `self-hatred.lua:28-30` (A1 cited `:21`).
+- `T_WEAPON_OF_LIGHT:1` is the same value as `:0`, but the damage line uses
+  `%0.1f` while the shield line uses `%d`; the two slots are not byte-identical
+  display strings.
+
+### Per-slot routes
+
+| Slot | Displayed formula / route | Carrier | Source | Inputs | Blocker |
+| --- | --- | --- | --- | --- | --- |
+| `T_DIRGE_OF_FAMINE:0` | `floor({{cts|2|6|0.75}} * sqrt(Character Level))` | template `cts` + literal `Character Level` | `game/modules/tome/data/talents/celestial/dirge.lua:63`, `:87-90` | player level fixed at 25 in every context; label follows the `T_ASSEMBLE:0` carrier precedent | none |
+| `T_EMERGENCY_STEAM_PURGE:1` | `{{ctstmd|20|330}} * ({{cs|min(Steam, 50)|15|0|50|50|1}} / 50)` | templates `ctstmd` + `cs` | `game/addons/tome-orcs/tome-orcs/data/talents/steam/engineering.lua:30-31`, `:50-54`; steam helper `tome-orcs/superload/mod/class/interface/Combat.lua:100-106` | `derived.steam` recorded 0 in every context; `damDesc` is identity with empty `inc_damage` | none |
+| `T_EMERGENCY_STEAM_PURGE:2` | `floor({{cts|2|4.5}} * {{cs|min(Steam, 50)|15|0|50|50|1}} / 50)` | templates `cts` + `cs` | `engineering.lua:30`, `:32`, `:54` | same Steam context value 0; factor at steam 0 is `15/50 = 0.3` | none |
+| `T_FEED_STRENGTHS:0` | `1 - {{cl|sqrt(Talent Level) * 14 + Mindpower * 0.15|100|0|0|40|40}} / 100` | template `cl` + literal `Mindpower` | `game/modules/tome/data/talents/cursed/dark-sustenance.lua:188-189`, `:191-195` | `derived.mindpower` 50 in every context; displayed `%0.2f` | none |
+| `T_REALITY_SMEARING:0` | `(100 - {{ctl|80|15|65}}) / 100` | template `ctl` + literal | `game/modules/tome/data/talents/chronomancy/flux.lua:55`, `:91-96` | no context input; `ctl` uses the engine default mastery 1.3 | none |
+| `T_RUINED_EARTH:0` | `min(8, 2 + floor(Talent Level))` | A5a literal | `game/modules/tome/data/talents/cursed/cursed-aura.lua:309-312`, `:344-350` | none | none |
+| `T_RUINED_EARTH:1` | `min(8, 3 + floor(Talent Level))` | A5a literal | `cursed-aura.lua:316-318`, `:344-350` | none | none |
+| `T_RUINED_EARTH:2` | `floor(min(60, 22 + (sqrt(Talent Level) - 1) * 23))` | A5a literal | `cursed-aura.lua:319-321`, `:344-350` | none | none |
+| `T_SANCTUARY:0` | `floor(min(35, sqrt(Talent Level) * 11))` | A5a literal | `game/modules/tome/data/talents/cursed/gloom.lua:199-201`, `:202-206` | none | none |
+| `T_SEE_THE_THREADS:0` | `max(1, ceil(floor(floor({{cts|4|16}}) * PM) * Extension))` | template `cts` + literal `PM` / `Extension` | `game/modules/tome/data/talents/chronomancy/chronomancy.lua:172`, `:204-212`; helper `chronomancy/chronomancer.lua:188-202` | contexts record PM 0.5 (paradox 100) and Extension 1 (inactive); the approved symbols keep the live 0.5..1.5 PM and Extension power exact | none |
+| `T_SELF_SACRIFICE:1` | `Max Life / ceil({{ctl|50|10|20}})` | template `ctl` + literal `Max Life` | `game/modules/tome/data/talents/cursed/self-hatred.lua:28-30`, `:56-61` | `player.max_life` 400 in every context; displayed `%0.2f` | none |
+| `T_SHADOW_WARRIORS:0` | `floor((sqrt(Talent Level) - 0.5) * 23)` | A5a literal | `game/modules/tome/data/talents/cursed/shadows.lua:482-484`, `:520-526` | none | none |
+| `T_SHADOW_WARRIORS:1` | `floor((sqrt(Talent Level) - 0.5) * 35)` | A5a literal | `shadows.lua:479-481`, `:520-526` | none | none |
+| `T_SHADOW_WARRIORS:3` | `floor({{cl|sqrt(Talent Level)|100|7|1|15.65|2.23}})` (display `%d` truncates) | template `cl` + literal x | `shadows.lua:491-497`, `:520-526` | none; the raw `getTalentLevelRaw(t) > 0` guard is true in every discovery context | none |
+| `T_STATIC_HISTORY:0` | `max(1, ceil(floor(floor(1 + {{cts|1|7}}) * PM) * Extension))` | template `cts` + literal `PM` / `Extension` | `game/modules/tome/data/talents/chronomancy/stasis.lua:129`, `:137-142`; helper `chronomancer.lua:188-202` | same approved PM/Extension symbols as `T_SEE_THE_THREADS:0`; contexts record the 0.5/1 corner | none |
+| `T_TWIST_FATE:0` | `max(1, ceil(floor(floor({{cts|1|6}}) * PM) * Extension))` | template `cts` + literal `PM` / `Extension` | `game/modules/tome/data/talents/chronomancy/flux.lua:157`, `:190-215`; helper `chronomancer.lua:188-202` | same approved PM/Extension symbols; the `Current Anomaly` suffix is unrelated state text | none |
+| `T_UNIFIED_BODY:0` | `ceil({{cts|1.5|7.5|0.75}} + {{ctstd|Cun|2|10}})` | templates `cts` + `ctstd` + literal `ceil` | `game/modules/tome/data/talents/techniques/unarmed-training.lua:83`, `:94-97` | `cun` 40 in every context; `ctstd` carries the stat | none |
+| `T_UNIFIED_BODY:1` | `ceil({{cts|1.5|7.5|0.75}} + {{ctstd|Dex|5|25}})` | templates `cts` + `ctstd` + literal `ceil` | `unarmed-training.lua:84`, `:94-97` | `dex` 40 in every context; `ctstd` carries the stat | none |
+| `T_WEAPON_OF_LIGHT:0` | `7 + Spellpower * 0.092 * {{cts|1|7}}` (display `%0.1f`) | template `cts` + literal `Spellpower` | `game/modules/tome/data/talents/celestial/combat.lua:72`, `:108-115` | `derived.spellpower` 50 in every context; `damDesc` is identity with empty `inc_damage` | none |
+| `T_WEAPON_OF_LIGHT:1` | `floor(7 + Spellpower * 0.092 * {{cts|1|7}})` (display `%d` truncates) | template `cts` + literal `Spellpower` | `celestial/combat.lua:72-74`, `:108-115` | same Spellpower context; shield-flat display truncates | none |
+
+### Atom accounting
+
+- `Character Level` (`T_DIRGE_OF_FAMINE:0`): the plain label was approved on
+  2026-12-10. Every context records player level 25; the page text keeps the
+  label rather than 25. This reuses the `T_ASSEMBLE:0` carrier spelling, and F4
+  can use the same approved label for `T_UNARMED_MASTERY:1`.
+- `Spellpower` (`T_WEAPON_OF_LIGHT:0/1`): recorded `derived.spellpower` is 50 in
+  all four contexts; the literal keeps the symbol and the engine-verified 0.092
+  factor.
+- `Mindpower` (`T_FEED_STRENGTHS:0`): recorded `derived.mindpower` is 50 in all
+  contexts; the literal keeps the symbol.
+- `Max Life` (`T_SELF_SACRIFICE:1`): recorded `player.max_life` is 400 in all
+  contexts; the literal keeps the symbol.
+- `Steam` (`T_EMERGENCY_STEAM_PURGE:1/2`): recorded `derived.steam` is 0 in all
+  contexts. The formula uses `min(Steam, 50)` as the engine does, rather than
+  baking 0.3, matching the already-emitted `:3` x atom.
+- `PM` / `Extension` (`T_SEE_THE_THREADS:0`, `T_STATIC_HISTORY:0`,
+  `T_TWIST_FATE:0`): the symbolic literal was approved on 2026-12-10
+  (`expr.py:146-149` defines the helper atoms). The fragment keeps the symbols
+  instead of baking the discovery corner (PM 0.5, Extension 1), so the exact
+  `getExtensionModifier` expansion is preserved for the live 0.5..1.5 PM and
+  any Extension power. The same expansion covers `T_TIME_STOP:0` and
+  `T_ENTROPY:0` in their own cards.
+- No equipment input appears in the 20 slots; there is no `equipment_state` row.
+
+### Emission sub-batches (sum 20, serialized `wiki.py` writes)
+
+1. **F2b-1, plain literals (6):** `T_RUINED_EARTH:0/1/2`,
+   `T_SANCTUARY:0`, `T_SHADOW_WARRIORS:0/1`.
+2. **F2b-2, `cl`/`ctl` carriers (4):** `T_FEED_STRENGTHS:0`,
+   `T_REALITY_SMEARING:0`, `T_SELF_SACRIFICE:1`,
+   `T_SHADOW_WARRIORS:3`.
+3. **F2b-3, `cts`/`ctstmd` carriers (5):** `T_DIRGE_OF_FAMINE:0`,
+   `T_EMERGENCY_STEAM_PURGE:1/2`, `T_WEAPON_OF_LIGHT:0/1`.
+4. **F2b-4, nested `cts` + `ctstd` (2):** `T_UNIFIED_BODY:0/1`.
+5. **F2b-5, extension symbolic fragments (3):**
+   `T_SEE_THE_THREADS:0`, `T_STATIC_HISTORY:0`, `T_TWIST_FATE:0`, using
+   `max(1, ceil(floor(floor({{cts|...}}) * PM) * Extension))` and the same
+   expansion for the existing `T_TIME_STOP:0` / `T_ENTROPY:0` rows in their own
+   cards.
+
+Each sub-batch is a separate card/commit touching `backend/talent_scaling/wiki.py`
+and its tests; no two run concurrently. Sub-batches 1-4 (17 slots) close their
+10 pages because every non-target slot on those pages is already `ok` or
+`literal` (`T_EMERGENCY_STEAM_PURGE:0`, `T_SANCTUARY:1`,
+`T_SELF_SACRIFICE:0`, `T_SHADOW_WARRIORS:2/4`). Sub-batch 5 is an emission
+sub-batch that completes the remaining three page slots.
+
+### Counts and decision
+
+- 20 slots: **20 exact, zero sampled** — 6 A5a literals, 11 existing-template
+  carriers, and 3 approved symbolic `PM`/`Extension` fragments.
+- Pages: all 13 affected pages assemble after sub-batches 1-5. Sub-batch 5 also
+  supplies the representation for `T_TIME_STOP:0` and `T_ENTROPY:0`.
+- Decisions recorded 2026-12-10: symbolic `PM`/`Extension` literal approved, and
+  the plain `Character Level` label approved. No open decision blocks emission.
