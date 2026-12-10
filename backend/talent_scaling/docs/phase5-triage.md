@@ -862,3 +862,85 @@ the slot reconciliation stays `18 static + 86 sampled + 15 manual +
 1 unsupported = 120`, and no export artifact is touched. A4-COND writes the
 literals; this card only records their routes. The remaining 20 source-review
 rows are the non-CONDITIONAL subset for A4-COMP.
+
+
+## Card A4-COND-a outcome: reviewed conditional literals (2026-12-10)
+
+All 20 A4-SR-COND targets are accounted for. Eighteen are source-proven literals
+in `wiki.SOURCE_REVIEWED_CONDITIONAL`; `T_BALANCE:2` and `T_TIME_STOP:0` stay
+sampled with their existing `SOURCE_PROVEN_STATIC` `state_dependent` reasons.
+No new template was introduced, no engine was run, and no wiki page was edited.
+
+### Per-slot outcome
+
+| Slot | Decision | Literal text / reason | Source |
+| --- | --- | --- | --- |
+| `T_BALANCE:0` | literal | `min(10 + 10 * Talent Level, 100)` | `game/modules/tome/data/talents/psionic/solipsism.lua:73` |
+| `T_BALANCE:1` | literal | `min(10 + 10 * Talent Level, 100)` | `game/modules/tome/data/talents/psionic/solipsism.lua:73` |
+| `T_BALANCE:2` | sampled | `state_dependent`; unchanged A2 reason | `game/modules/tome/data/talents/psionic/solipsism.lua:44,78,101` |
+| `T_BLENDED_THREADS:0` | literal | `ceil(Talent Level)` | `game/modules/tome/data/talents/chronomancy/threaded-combat.lua:156` |
+| `T_BLOOM_HEAL:0` | literal | `7 + Willpower * 0.5` | `game/modules/tome/data/talents/misc/objects.lua:359` |
+| `T_BODIES_RESERVE:0` | literal | `min(15, ceil(2 * Talent Level) + 1)` | `game/addons/tome-possessors/data/talents/psionic/body-snatcher.lua:28` |
+| `T_COMPACT_STEAM_TANK:0` | literal | `floor(5 * Talent Level)` | `game/addons/tome-orcs/tome-orcs/data/talents/steam/physics.lua:87` |
+| `T_DIMENSIONAL_SHIFT:0` | literal | `ceil(Talent Level)` | `game/modules/tome/data/talents/chronomancy/spacetime-weaving.lua:99` |
+| `T_DREAM_WALK:0` | literal | `max(0, 7 - floor(Talent Level))` | `game/modules/tome/data/talents/psionic/dreaming.lua:152` |
+| `T_GOLEM_PORTAL:0` | literal | `min(100, 15 * Raw Talent Level + 25)` | `game/modules/tome/data/talents/spells/golemancy.lua:485` |
+| `T_JINXED_TOUCH:0` | literal | `1 (Raw Talent Level 0-1), 2 (Raw Talent Level 2-3), 3 (Raw Talent Level 4+)` | `game/addons/tome-cults/tome-cults/data/talents/demented/calamity.lua:37-46` |
+| `T_JINXED_TOUCH:1` | literal | `1 (Raw Talent Level 0-2), 1.5 (Raw Talent Level 3-4), 2 (Raw Talent Level 5+)` | `game/addons/tome-cults/tome-cults/data/talents/demented/calamity.lua:28-36` |
+| `T_MASTER_SUMMONER:0` | literal | `min(30, max(5, Raw Talent Level / 15 * 100))` | `game/modules/tome/data/talents/gifts/summon-advanced.lua:30` |
+| `T_MECHARACHNID_CHASSIS:0` | literal | `Raw Talent Level * 3` | `game/addons/tome-orcs/tome-orcs/data/talents/steam/mecharachnid.lua:658` |
+| `T_PREORDAIN:0` | literal | `min(7, 1 + Talent Level)` | `game/addons/tome-cults/tome-cults/data/talents/demented/calamity.lua:83` |
+| `T_PSIONIC_DUPLICATION:0` | literal | `ceil(Talent Level) + 1` | `game/addons/tome-possessors/data/talents/psionic/body-snatcher.lua:218-222` |
+| `T_PSYCHOMETRY:0` | literal | `1.1539 * Talent Level` | `game/modules/tome/data/talents/psionic/mentalism.lua:28` |
+| `T_STEP_UP:0` | literal | `min(100, 20 * Raw Talent Level)` | `game/modules/tome/data/talents/techniques/battle-tactics.lua:52` |
+| `T_TIME_STOP:0` | sampled | `state_dependent`; unchanged A2 reason | `game/modules/tome/data/talents/chronomancy/speed-control.lua:102` |
+| `T_VILE_POISONS:0` | literal | `20 * Talent Level` | `game/modules/tome/data/talents/cunning/poisons.lua:285` |
+
+The two `JINXED_TOUCH` literals are the only piecewise rows; both key on raw
+talent level. `T_BLOOM_HEAL:0` uses `Willpower` as the plain display atom.
+
+### Implementation
+
+- `backend/talent_scaling/wiki.py`: added `SOURCE_REVIEWED_CONDITIONAL` keyed by
+  the exact 18 slot ids. `render_slot` consults it only while the slot is not
+  correlated and its current reason is `conditional_value`, so a future
+  correlated or re-bucketed slot is not overridden. The map emits the A5a
+  `status: "literal"` record with `literal.text`/`literal.source`; it never
+  emits a template.
+- `backend/test_talent_scaling.py`: added `ConditionalSourceReviewTests` for all
+  18 formulas, the piecewise Jinxed Touch rows, the Bloom Heal `Willpower` atom,
+  the two sampled reasons, a non-target `T_ENTROPY:0` unchanged check, one
+  literal export placeholder plus `pagegen` substitution, and byte-identical
+  repeated export.
+- Tests: `371` pass, 3 skipped.
+
+### Bucket projection
+
+Re-projected from `/tmp/opencode/ts5-p0/combined-full` with
+`source_root=/tmp/opencode/ts5-p0/overlay` (no engine run). Exactly the 18
+literal targets move, all
+`no_annotation/conditional_value -> literal`; the two sampled targets and every
+non-target slot are byte-identical.
+
+- Combined: `ok 3154`, `no_annotation 544 -> 526`, `literal 18 -> 36`,
+  `needs_manual 39`, `unsupported 14`; `1488` talents / `3769` slots unchanged.
+- Exactly 16 talent records change (the 16 pages that gain a literal
+  placeholder): `T_BALANCE`, `T_BLENDED_THREADS`, `T_BLOOM_HEAL`,
+  `T_BODIES_RESERVE`, `T_COMPACT_STEAM_TANK`, `T_DIMENSIONAL_SHIFT`,
+  `T_DREAM_WALK`, `T_GOLEM_PORTAL`, `T_JINXED_TOUCH`, `T_MASTER_SUMMONER`,
+  `T_MECHARACHNID_CHASSIS`, `T_PREORDAIN`, `T_PSIONIC_DUPLICATION`,
+  `T_PSYCHOMETRY`, `T_STEP_UP`, `T_VILE_POISONS`.
+- Total placeholders `2950 -> 2968` (+18).
+- The 75-page A1 cohort: `27 ok / 18 literal / 72 sampled / 2 manual / 1
+  unsupported -> 27 ok / 36 literal / 54 sampled / 2 manual / 1 unsupported`.
+
+The two sampled targets keep the same `state_dependent` reason strings; their
+slot records are byte-identical to the A4-SQRT projection.
+
+### Follow-up
+
+The five unread CONDITIONAL slots remain out of this card: `T_ENTROPY:0`,
+`T_MILITANT_MIND:0`, `T_SHADOW_WARRIORS:2/4`, and `T_SLING_MASTERY:1`.
+`T_ENTROPY:0` still needs its duration source read before assignment; the other
+four are closed-form candidates for a later A4-COND sub-batch. The full base +
+DLC extraction remains the QA gate before A7.

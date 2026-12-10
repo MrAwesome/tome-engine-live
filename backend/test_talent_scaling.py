@@ -9233,5 +9233,243 @@ class SqrtSourceReviewTests(unittest.TestCase):
         )
 
 
+class ConditionalSourceReviewTests(unittest.TestCase):
+    """A4-COND-a: source-read talent-local conditional literals."""
+
+    LITERALS = {
+        "T_BALANCE:0": (
+            "min(10 + 10 * Talent Level, 100)",
+            "game/modules/tome/data/talents/psionic/solipsism.lua:73",
+        ),
+        "T_BALANCE:1": (
+            "min(10 + 10 * Talent Level, 100)",
+            "game/modules/tome/data/talents/psionic/solipsism.lua:73",
+        ),
+        "T_BLENDED_THREADS:0": (
+            "ceil(Talent Level)",
+            "game/modules/tome/data/talents/chronomancy/threaded-combat.lua:156",
+        ),
+        "T_BLOOM_HEAL:0": (
+            "7 + Willpower * 0.5",
+            "game/modules/tome/data/talents/misc/objects.lua:359",
+        ),
+        "T_BODIES_RESERVE:0": (
+            "min(15, ceil(2 * Talent Level) + 1)",
+            "game/addons/tome-possessors/data/talents/psionic/body-snatcher.lua:28",
+        ),
+        "T_COMPACT_STEAM_TANK:0": (
+            "floor(5 * Talent Level)",
+            "game/addons/tome-orcs/tome-orcs/data/talents/steam/physics.lua:87",
+        ),
+        "T_DIMENSIONAL_SHIFT:0": (
+            "ceil(Talent Level)",
+            "game/modules/tome/data/talents/chronomancy/spacetime-weaving.lua:99",
+        ),
+        "T_DREAM_WALK:0": (
+            "max(0, 7 - floor(Talent Level))",
+            "game/modules/tome/data/talents/psionic/dreaming.lua:152",
+        ),
+        "T_GOLEM_PORTAL:0": (
+            "min(100, 15 * Raw Talent Level + 25)",
+            "game/modules/tome/data/talents/spells/golemancy.lua:485",
+        ),
+        "T_JINXED_TOUCH:0": (
+            "1 (Raw Talent Level 0-1), 2 (Raw Talent Level 2-3), "
+            "3 (Raw Talent Level 4+)",
+            "game/addons/tome-cults/tome-cults/data/talents/demented/calamity.lua:37-46",
+        ),
+        "T_JINXED_TOUCH:1": (
+            "1 (Raw Talent Level 0-2), 1.5 (Raw Talent Level 3-4), "
+            "2 (Raw Talent Level 5+)",
+            "game/addons/tome-cults/tome-cults/data/talents/demented/calamity.lua:28-36",
+        ),
+        "T_MASTER_SUMMONER:0": (
+            "min(30, max(5, Raw Talent Level / 15 * 100))",
+            "game/modules/tome/data/talents/gifts/summon-advanced.lua:30",
+        ),
+        "T_MECHARACHNID_CHASSIS:0": (
+            "Raw Talent Level * 3",
+            "game/addons/tome-orcs/tome-orcs/data/talents/steam/mecharachnid.lua:658",
+        ),
+        "T_PREORDAIN:0": (
+            "min(7, 1 + Talent Level)",
+            "game/addons/tome-cults/tome-cults/data/talents/demented/calamity.lua:83",
+        ),
+        "T_PSIONIC_DUPLICATION:0": (
+            "ceil(Talent Level) + 1",
+            "game/addons/tome-possessors/data/talents/psionic/body-snatcher.lua:218-222",
+        ),
+        "T_PSYCHOMETRY:0": (
+            "1.1539 * Talent Level",
+            "game/modules/tome/data/talents/psionic/mentalism.lua:28",
+        ),
+        "T_STEP_UP:0": (
+            "min(100, 20 * Raw Talent Level)",
+            "game/modules/tome/data/talents/techniques/battle-tactics.lua:52",
+        ),
+        "T_VILE_POISONS:0": (
+            "20 * Talent Level",
+            "game/modules/tome/data/talents/cunning/poisons.lua:285",
+        ),
+    }
+
+    SAMPLED = {
+        "T_BALANCE:2": "state_dependent",
+        "T_TIME_STOP:0": "state_dependent",
+    }
+
+    @staticmethod
+    def _slot(slot_id, reason_code="conditional_value"):
+        return {
+            "slot_id": slot_id,
+            "kind": "numeric",
+            "status": "sampled",
+            "reason_code": reason_code,
+            "transform": [],
+            "call": None,
+            "arg_values": {},
+        }
+
+    @staticmethod
+    def _row(talent_id, slot_id, fmt, token, record_text, value=0.0):
+        return {
+            "talent_id": talent_id,
+            "name": talent_id,
+            "formats": {
+                "baseline": [
+                    {
+                        "ordinal": 1,
+                        "format": fmt,
+                        "args": [value],
+                        "spans": [{"token": token}],
+                    }
+                ]
+            },
+            "texts": {"baseline": {"record": record_text}},
+            "slots": [
+                {
+                    "slot_id": slot_id,
+                    "kind": "numeric",
+                    "status": "sampled",
+                    "reason_code": "conditional_value",
+                    "format_ordinal": 1,
+                    "arg_index": 1,
+                    "arg_values": {"baseline": 0.0},
+                    "call": None,
+                    "transform": [],
+                }
+            ],
+        }
+
+    def test_all_twenty_targets_are_accounted_for(self):
+        self.assertEqual(len(wiki.SOURCE_REVIEWED_CONDITIONAL), 18)
+        self.assertEqual(
+            set(wiki.SOURCE_REVIEWED_CONDITIONAL), set(self.LITERALS)
+        )
+        self.assertEqual(len(self.LITERALS) + len(self.SAMPLED), 20)
+        for slot_id, reason in self.SAMPLED.items():
+            self.assertEqual(
+                wiki.SOURCE_PROVEN_STATIC[slot_id]["reason"], reason
+            )
+
+    def test_each_literal_emits_its_source_formula(self):
+        for slot_id, (text, source) in self.LITERALS.items():
+            talent_id = slot_id.split(":", 1)[0]
+            rendered = wiki.render_slot(talent_id, self._slot(slot_id))
+            self.assertEqual(rendered["status"], "literal", slot_id)
+            self.assertEqual(
+                rendered["literal"], {"text": text, "source": source}, slot_id
+            )
+            self.assertNotIn("{{", text, slot_id)
+            self.assertNotIn("}}", text, slot_id)
+            self.assertNotIn("<x>", text, slot_id)
+            self.assertNotIn("#slot{", text, slot_id)
+
+    def test_jinxed_touch_is_piecewise_by_raw_talent_level(self):
+        saves = wiki.render_slot(
+            "T_JINXED_TOUCH", self._slot("T_JINXED_TOUCH:0")
+        )
+        crit = wiki.render_slot(
+            "T_JINXED_TOUCH", self._slot("T_JINXED_TOUCH:1")
+        )
+        self.assertEqual(saves["literal"]["text"], self.LITERALS["T_JINXED_TOUCH:0"][0])
+        self.assertEqual(crit["literal"]["text"], self.LITERALS["T_JINXED_TOUCH:1"][0])
+        self.assertIn("0-1", saves["literal"]["text"])
+        self.assertIn("2-3", saves["literal"]["text"])
+        self.assertIn("4+", saves["literal"]["text"])
+        self.assertIn("0-2", crit["literal"]["text"])
+        self.assertIn("3-4", crit["literal"]["text"])
+        self.assertIn("5+", crit["literal"]["text"])
+
+    def test_bloom_heal_uses_the_willpower_atom(self):
+        rendered = wiki.render_slot(
+            "T_BLOOM_HEAL", self._slot("T_BLOOM_HEAL:0")
+        )
+        self.assertEqual(rendered["status"], "literal")
+        self.assertIn("Willpower", rendered["literal"]["text"])
+        self.assertEqual(
+            rendered["literal"]["text"], self.LITERALS["T_BLOOM_HEAL:0"][0]
+        )
+
+    def test_sampled_conditional_slots_keep_their_reasons(self):
+        balance = wiki.render_slot(
+            "T_BALANCE", self._slot("T_BALANCE:2", "assumed_static")
+        )
+        self.assertEqual(balance["status"], "no_annotation")
+        self.assertEqual(balance["reason"], self.SAMPLED["T_BALANCE:2"])
+        self.assertIn("solipsism.lua:44,78", balance["reason_detail"])
+        time_stop = wiki.render_slot(
+            "T_TIME_STOP", self._slot("T_TIME_STOP:0", "assumed_static")
+        )
+        self.assertEqual(time_stop["status"], "no_annotation")
+        self.assertEqual(time_stop["reason"], self.SAMPLED["T_TIME_STOP:0"])
+        self.assertIn("speed-control.lua:102", time_stop["reason_detail"])
+
+    def test_non_target_conditional_slot_is_unchanged(self):
+        rendered = wiki.render_slot(
+            "T_ENTROPY", self._slot("T_ENTROPY:0")
+        )
+        self.assertEqual(rendered["status"], "no_annotation")
+        self.assertEqual(rendered["reason"], "conditional_value")
+        self.assertIsNone(rendered.get("literal"))
+
+    def test_export_marks_literal_and_pagegen_substitutes_it(self):
+        row = self._row(
+            "T_BLOOM_HEAL",
+            "T_BLOOM_HEAL:0",
+            "Heals for %d life.",
+            "7",
+            "Heals for 7 life.",
+            value=7.0,
+        )
+        payload = export.build_export([row], ["T_BLOOM_HEAL"])
+        talent = payload["talents"]["T_BLOOM_HEAL"]
+        self.assertEqual(
+            talent["description"],
+            "Heals for #slot{T_BLOOM_HEAL:0} life.",
+        )
+        self.assertEqual(talent["placeholders"], 1)
+        self.assertEqual(talent["layout"], "verified")
+        self.assertEqual(
+            pagegen.render_description(talent, payload["slots"]),
+            "Heals for 7 + Willpower * 0.5 life.",
+        )
+
+    def test_repeated_conditional_export_is_identical(self):
+        row = self._row(
+            "T_BLOOM_HEAL",
+            "T_BLOOM_HEAL:0",
+            "Heals for %d life.",
+            "7",
+            "Heals for 7 life.",
+            value=7.0,
+        )
+        first = export.build_export([row], ["T_BLOOM_HEAL"])
+        second = export.build_export([row], ["T_BLOOM_HEAL"])
+        self.assertEqual(
+            json.dumps(first, sort_keys=True),
+            json.dumps(second, sort_keys=True),
+        )
+
 if __name__ == "__main__":
     unittest.main()

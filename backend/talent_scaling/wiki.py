@@ -693,6 +693,163 @@ SOURCE_REVIEWED_SQRT: dict[str, dict[str, Any]] = {
 }
 
 
+# A4-COND-a source review (2026-12-10).  The twenty CONDITIONAL rows were read
+# in A4-SR-COND.  Eighteen are direct talent-local display formulas with no
+# recorded call, so they use the A5a literal channel.  The two state-dependent
+# rows (``T_BALANCE:2`` and ``T_TIME_STOP:0``) stay in ``SOURCE_PROVEN_STATIC``
+# with their existing precise reasons.  This map contains only the exact reviewed
+# literals; it never overrides a correlated slot and only applies while the
+# slot's current reason is ``conditional_value``.  No new template is introduced.
+SOURCE_REVIEWED_CONDITIONAL: dict[str, dict[str, Any]] = {
+    "T_BALANCE:0": {
+        "literal": {
+            "text": "min(10 + 10 * Talent Level, 100)",
+            "source": "game/modules/tome/data/talents/psionic/solipsism.lua:73",
+        },
+    },
+    "T_BALANCE:1": {
+        "literal": {
+            "text": "min(10 + 10 * Talent Level, 100)",
+            "source": "game/modules/tome/data/talents/psionic/solipsism.lua:73",
+        },
+    },
+    "T_BLENDED_THREADS:0": {
+        "literal": {
+            "text": "ceil(Talent Level)",
+            "source": (
+                "game/modules/tome/data/talents/chronomancy/"
+                "threaded-combat.lua:156"
+            ),
+        },
+    },
+    "T_BLOOM_HEAL:0": {
+        "literal": {
+            "text": "7 + Willpower * 0.5",
+            "source": "game/modules/tome/data/talents/misc/objects.lua:359",
+        },
+    },
+    "T_BODIES_RESERVE:0": {
+        "literal": {
+            "text": "min(15, ceil(2 * Talent Level) + 1)",
+            "source": (
+                "game/addons/tome-possessors/data/talents/psionic/"
+                "body-snatcher.lua:28"
+            ),
+        },
+    },
+    "T_COMPACT_STEAM_TANK:0": {
+        "literal": {
+            "text": "floor(5 * Talent Level)",
+            "source": (
+                "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                "physics.lua:87"
+            ),
+        },
+    },
+    "T_DIMENSIONAL_SHIFT:0": {
+        "literal": {
+            "text": "ceil(Talent Level)",
+            "source": (
+                "game/modules/tome/data/talents/chronomancy/"
+                "spacetime-weaving.lua:99"
+            ),
+        },
+    },
+    "T_DREAM_WALK:0": {
+        "literal": {
+            "text": "max(0, 7 - floor(Talent Level))",
+            "source": "game/modules/tome/data/talents/psionic/dreaming.lua:152",
+        },
+    },
+    "T_GOLEM_PORTAL:0": {
+        "literal": {
+            "text": "min(100, 15 * Raw Talent Level + 25)",
+            "source": "game/modules/tome/data/talents/spells/golemancy.lua:485",
+        },
+    },
+    "T_JINXED_TOUCH:0": {
+        "literal": {
+            "text": (
+                "1 (Raw Talent Level 0-1), 2 (Raw Talent Level 2-3), "
+                "3 (Raw Talent Level 4+)"
+            ),
+            "source": (
+                "game/addons/tome-cults/tome-cults/data/talents/demented/"
+                "calamity.lua:37-46"
+            ),
+        },
+    },
+    "T_JINXED_TOUCH:1": {
+        "literal": {
+            "text": (
+                "1 (Raw Talent Level 0-2), 1.5 (Raw Talent Level 3-4), "
+                "2 (Raw Talent Level 5+)"
+            ),
+            "source": (
+                "game/addons/tome-cults/tome-cults/data/talents/demented/"
+                "calamity.lua:28-36"
+            ),
+        },
+    },
+    "T_MASTER_SUMMONER:0": {
+        "literal": {
+            "text": "min(30, max(5, Raw Talent Level / 15 * 100))",
+            "source": (
+                "game/modules/tome/data/talents/gifts/summon-advanced.lua:30"
+            ),
+        },
+    },
+    "T_MECHARACHNID_CHASSIS:0": {
+        "literal": {
+            "text": "Raw Talent Level * 3",
+            "source": (
+                "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                "mecharachnid.lua:658"
+            ),
+        },
+    },
+    "T_PREORDAIN:0": {
+        "literal": {
+            "text": "min(7, 1 + Talent Level)",
+            "source": (
+                "game/addons/tome-cults/tome-cults/data/talents/demented/"
+                "calamity.lua:83"
+            ),
+        },
+    },
+    "T_PSIONIC_DUPLICATION:0": {
+        "literal": {
+            "text": "ceil(Talent Level) + 1",
+            "source": (
+                "game/addons/tome-possessors/data/talents/psionic/"
+                "body-snatcher.lua:218-222"
+            ),
+        },
+    },
+    "T_PSYCHOMETRY:0": {
+        "literal": {
+            "text": "1.1539 * Talent Level",
+            "source": "game/modules/tome/data/talents/psionic/mentalism.lua:28",
+        },
+    },
+    "T_STEP_UP:0": {
+        "literal": {
+            "text": "min(100, 20 * Raw Talent Level)",
+            "source": (
+                "game/modules/tome/data/talents/techniques/"
+                "battle-tactics.lua:52"
+            ),
+        },
+    },
+    "T_VILE_POISONS:0": {
+        "literal": {
+            "text": "20 * Talent Level",
+            "source": "game/modules/tome/data/talents/cunning/poisons.lua:285",
+        },
+    },
+}
+
+
 def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | None:
     """Render one slot as a wiki fragment, or explain why it cannot be."""
     if slot.get("kind") != "numeric":
@@ -722,6 +879,18 @@ def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | Non
         return {**base, **trap}
     if slot.get("status") != "correlated":
         reason = slot.get("reason_code") or slot.get("reason_detail")
+        conditional_review = SOURCE_REVIEWED_CONDITIONAL.get(slot_id)
+        if conditional_review is not None and reason == "conditional_value":
+            literal = conditional_review["literal"]
+            return {
+                **base,
+                "status": LITERAL_STATUS,
+                "fragment": None,
+                "template": None,
+                "args": None,
+                "literal": dict(literal),
+                "reason": None,
+            }
         sqrt_review = SOURCE_REVIEWED_SQRT.get(slot_id)
         if sqrt_review is not None:
             literal = sqrt_review.get("literal")
