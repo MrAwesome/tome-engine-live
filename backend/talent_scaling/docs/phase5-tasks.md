@@ -2,8 +2,8 @@
 
 Status: active. P0 is merged at `e745eaf` and verified by the full base + DLC
 export. A1 triage, A5a, A2, A3a, A3b, A6, A4-TRAP, A4-TRAPb, A5c, A4-SQRT,
-A4-SR-COND, A4-COND-a, A4-COND-b, and A5d are merged. A4-SR-COMP/A4-COMP are
-next. One Unarmed literal follow-up remains. Phase 4 closed at `d350b69`;
+A4-SR-COND, A4-COND-a, A4-COND-b, A5d, and F1/A4-SR-COMP are merged. A4-COMP
+is next. One Unarmed literal follow-up remains. Phase 4 closed at `d350b69`;
 phase-5 scope was set by the user on 2026-12-09. The remaining formula/content
 work is planned in [`phase5-formula-plan.md`](phase5-formula-plan.md).
 
@@ -1101,6 +1101,28 @@ whether publication review can start.
   A5d merged as `3577dd8`; buckets and `slots.json` unchanged, 202 talents gain
   placeholders, and 75-page pagegen coverage rises `27/75 -> 35/75`. Tests 387
   pass. A4-SR-COMP/A4-COMP follow.
+
+## Card F1 — A4-SR-COMP source review
+
+Depends: A5d. Read-only source review; write only the triage doc.
+
+Outcome (merged `0fa9927`): all 20 non-CONDITIONAL `†` rows are accounted for.
+
+- **13 exact/literal:** 3 existing carriers (`T_ASSEMBLE:0`, `T_OGRE_WRATH:0`,
+  `T_WORM_THAT_WALKS:0`), 7 new A5a literals (`T_GESTURE_OF_MALICE:0`,
+  `T_GOLEM_ARMOUR:1/2/3`, `T_GOLEM_DESTRUCT:1`, `T_MOLTEN_METAL:0`,
+  `T_SLOW_MOTION:0`), and 3 already-literal slots (`T_GOLEM_DESTRUCT:0`,
+  `T_PSYCHOMETRY:1`, `T_TIME_STOP:1`).
+- **7 sampled:** 5 equipment (`T_LIFE_SUPPORT:0/1`, `T_PSYCHOMETRY:2`,
+  `T_SHOCKWAVE_BOMB:0`, `T_THROW_BOMB:0`) and 2 state (`T_MOLTEN_METAL:1`,
+  `T_PUSH_KICK:0`).
+- **0 instability:** `T_OGRE_WRATH:0` is exact via `css` plus recorded floor.
+- User-confirmed labels: `Golem Level` for `T_GOLEM_DESTRUCT:1`;
+  `Combat Training Mastery` for `T_GOLEM_ARMOUR:1/2/3`.
+- Sub-batches: 6 carriers/static, 7 literals, 7 sampled reasons.
+- No engine run, no code, no wiki edit. Tests: 387 pass, 3 skipped.
+- Follow-up: F2a exact literals, F2a-carriers, F2b composite source-read, F2c
+  accessors, F2d variable text.
 
 ## Handoff format (10 lines maximum)
 

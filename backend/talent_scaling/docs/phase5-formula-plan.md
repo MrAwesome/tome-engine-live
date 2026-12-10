@@ -1,8 +1,9 @@
 # Phase 5 formula work plan
 
 Status: active, started 2026-12-10 after A5d (`3577dd8`) and the full base + DLC
-rerun. This is the execution plan for the remaining formula/content work inside
-phase 5, not a new phase and not a publication plan.
+rerun. F1/A4-SR-COMP is merged at `0fa9927`; F2 is next. This is the execution
+plan for the remaining formula/content work inside phase 5, not a new phase and
+not a publication plan.
 
 Board: [`phase5-tasks.md`](phase5-tasks.md). Slot inventory and source routes:
 [`phase5-triage.md`](phase5-triage.md).
@@ -28,6 +29,9 @@ resolve or explicitly classify the hard tail, move behaviour notes out of
   a manual fragment, `1` unsupported slot.
 - A5d closed the placeholder gap: every `ok`, `needs_manual`, or `literal` slot
   with a recorded span now marks its span. The eight trap pages assemble.
+- F1 reviewed all 20 non-CONDITIONAL source-review rows: 13 exact/literal
+  (3 carriers, 7 new literals, 3 already literal) and 7 sampled (5 equipment,
+  2 state). No formula moves yet; F2 emits them.
 - Artifacts: `/tmp/opencode/ts5-a7-rerun/{base-full,combined-full,overlay}/`
   and the current projected export `/tmp/opencode/ts5-a5d/combined-export/`.
 
@@ -88,19 +92,33 @@ concrete split for A4-COMP. No code.
 
 ### F2 - A4-COMP emission
 
-Apply the reviewed routes to the 29-slot composite/accessor cluster and write
-the fragments/literals/reasons. Split into smaller cards if the write set would
-span more than one shared file.
+At the F1 baseline the export has `27` composite `no_annotation` slots and `10`
+accessor `no_annotation` slots. F1 directly covers `10` of them (`7` composite,
+`3` accessor); the other `17` keep their existing source-read routes. Emit in
+disjoint sub-batches:
 
-Order inside F2:
-
-1. existing-template carriers and static literals;
-2. composite literals with source-read arithmetic;
-3. accessor literals that need a named atom;
-4. equipment/state rows that stay sampled with a precise reason;
-5. regression check that non-target slots do not move.
+1. **F2a - F1 literals and carriers.** The `7` new plain literals
+   (`T_GESTURE_OF_MALICE:0`, `T_GOLEM_ARMOUR:1/2/3`, `T_GOLEM_DESTRUCT:1`,
+   `T_MOLTEN_METAL:0`, `T_SLOW_MOTION:0`) and the `3` existing-carrier slots
+   (`T_ASSEMBLE:0`, `T_OGRE_WRATH:0`, `T_WORM_THAT_WALKS:0`). Split the carrier
+   card if `xexpr`/manual-fragment verification needs a second shared file.
+   `T_GOLEM_DESTRUCT:0`, `T_PSYCHOMETRY:1`, and `T_TIME_STOP:1` are already
+   literal and need no code.
+2. **F2b - remaining composite source-read.** The `20` composite slots outside
+   F1 that still have a source-read route: Dirge of Famine, Emergency Steam
+   Purge `1/2`, Feed Strengths, Reality Smearing, Ruined Earth `0/1/2`,
+   Sanctuary, See the Threads, Self Sacrifice `1`, Shadow Warriors `0/1/3`,
+   Static History, Twist Fate, Unified Body `0/1`, Weapon of Light `0/1`.
+3. **F2c - remaining accessors.** The `7` accessor slots outside F1:
+   Antimagic Shield, Feed, Mana Clash `0/1/2`, Resolve, Unarmed Mastery `1`.
+4. **F2d - variable text.** The `7` F1 sampled slots
+   (`T_LIFE_SUPPORT:0/1`, `T_MOLTEN_METAL:1`, `T_PSYCHOMETRY:2`,
+   `T_PUSH_KICK:0`, `T_SHOCKWAVE_BOMB:0`, `T_THROW_BOMB:0`) use the approved
+   variable-text-plus-note representation, not a numeric formula.
 
 Every card reports the affected pages and whether pagegen now assembles them.
+Regression check: non-target slots and the existing `ok`/literal buckets do not
+move.
 
 ### F3 - Hard tail
 
@@ -143,16 +161,20 @@ or duplicated. This is required before final human review.
 | Step | Card | Depends | Write set | Exit |
 | --- | --- | --- | --- | --- |
 | 1 | F1 A4-SR-COMP | A5d | triage doc only | 20 rows reviewed |
-| 2 | F2a A4-COMP carriers | F1 | `wiki.py`, `expr.py`/`xexpr.py` as needed, tests | first pagegen gains |
-| 3 | F2b A4-COMP literals | F1 | `wiki.py`, tests | remaining composite/accessor routes |
-| 4 | F3 hard tail | F1/F2 | `wiki.py`, `pagegen.py` if needed, tests | 3 pages decided |
-| 5 | F4 Unarmed | F2 | `wiki.py`, tests | one literal or exception |
-| 6 | F5 notes | A5a/A5d | `pagegen.py`, tests | notes separated |
-| 7 | F6 A7 closeout | F2-F5 | docs, scratch | 75/75 or signed exceptions |
+| 2 | F2a F1 literals | F1 | `wiki.py`, tests | 7 literal moves |
+| 3 | F2a-carriers F1 carriers | F2a | `wiki.py`, `xexpr.py` if needed, tests | 3 carrier moves |
+| 4 | F2b composite source-read | F2a | `wiki.py`, tests | 20 routes |
+| 5 | F2c accessors | F2b | `wiki.py`, tests | 7 routes |
+| 6 | F2d variable text | F2a | `pagegen.py`, `export.py`, `wiki.py`, tests | 7 variable slots |
+| 7 | F3 hard tail | F2 | `wiki.py`, `pagegen.py` if needed, tests | 3 pages decided |
+| 8 | F4 Unarmed | F2 | `wiki.py`, tests | one literal or exception |
+| 9 | F5 notes | A5a/A5d | `pagegen.py`, tests | notes separated |
+| 10 | F6 A7 closeout | F2-F5 | docs, scratch | 75/75 or signed exceptions |
 
-F1 is read-only and can run before F2. F5 can run in parallel with F2/F3 after
-F1 has fixed the remaining slot identities. F6 starts only after the target
-pages stop changing.
+F1 is read-only and can run before F2. F2b/F2c touch the same `wiki.py`, so
+serialize them. F2d is the only sub-batch that needs `export.py`/`pagegen.py`.
+F5 can run in parallel with F3 after F2d if the write sets stay disjoint. F6
+starts only after the target pages stop changing.
 
 ## Exit criteria
 
@@ -169,20 +191,20 @@ The formula work is ready for final human review only when:
 - `Template:Trap` has landed on the wiki before any trap fragment is published;
 - tests pass and no generated artifact is in git.
 
-## Open decisions
+## Decisions and open questions
 
-1. **State/equipment-dependent slots.** Some values cannot be exact without a
-   character inventory or runtime state. Choose one policy before F2c:
-   - exact formula only; leave those pages blocked;
-   - represent the value as variable text with a note, no numeric formula;
-   - exclude the page from the deterministic cohort with a signed reason.
-   Recommendation: variable text plus a note, reviewed per page.
-2. **Unarmed character-level atom.** Plain literal versus waiting for a reusable
-   atom. Recommendation: plain literal if the display text reads naturally.
-3. **Trap template timing.** The generated text is ready, but publication is
-   blocked until `Template:Trap` exists.
-4. **Cohort boundary.** This plan closes the 75 mapped pages only. The broader
-   `343`-page gap is a separate decision.
+1. **State/equipment-dependent slots — resolved 2026-12-10.** Use variable text
+   plus a preserved note, with no guessed numeric formula. Pagegen accepts only
+   an explicit variable record; an unrecorded sampled slot still fails closed.
+2. **Golem labels — resolved 2026-12-10.** `Golem Level` for
+   `T_GOLEM_DESTRUCT:1`; `Combat Training Mastery` for `T_GOLEM_ARMOUR:1/2/3`.
+3. **Unarmed character-level atom — open.** Plain literal versus waiting for a
+   reusable atom. Recommendation: plain literal if the display text reads
+   naturally.
+4. **Trap template timing — open.** The generated text is ready, but publication
+   is blocked until `Template:Trap` exists.
+5. **Cohort boundary — open.** This plan closes the 75 mapped pages only. The
+   broader `343`-page gap is a separate decision.
 
 ## Measurement
 

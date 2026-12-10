@@ -343,6 +343,18 @@ answers are recorded in the decision log. What remains:
 
 ## Decision log
 
+### 2026-12-10
+
+- F1 source review (`docs/phase5-triage.md`, `## Card F1 outcome`) resolved 13
+  exact/literal and 7 sampled slots. User-confirmed display labels:
+  `Golem Level` for `T_GOLEM_DESTRUCT:1` and `Combat Training Mastery` for
+  `T_GOLEM_ARMOUR:1/2/3`. Formulas are unchanged by the labels.
+- Equipment/state-dependent slots use variable text plus a preserved note, not
+  a guessed numeric formula. Pagegen must accept only an explicit variable
+  record; an unrecorded sampled slot still fails closed. This policy covers the
+  five equipment and two state slots in the F1 review and is the intended shape
+  for the remaining state-dependent rows.
+
 ### 2026-12-08
 
 Arithmetic post-transforms (B3): the extractor accepts a small allowlist of
