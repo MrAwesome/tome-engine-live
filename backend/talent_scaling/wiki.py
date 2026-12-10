@@ -955,6 +955,58 @@ SOURCE_REVIEWED_EXACT_LITERALS: dict[str, dict[str, Any]] = {
 }
 
 
+# F2a carriers from the F1/A4-SR-COMP source review (2026-12-10).  Unlike the
+# literals, these three slots keep an existing wiki template; only the
+# talent-local arithmetic around it was missing.  The map is keyed by the exact
+# slot id and applies only while the slot's current reason is unchanged, so a
+# correlated, ``ok``, or re-bucketed slot is never overridden.
+#
+# The two expression rows are ``expression_unverified`` in the rendered
+# combined export.  Raw discovery rows still spell that pre-resolution reason
+# ``no_transform_fit`` (``verify_expression`` renames it after a failed
+# context-only search), so both spellings are accepted for those exact ids;
+# ``ambiguous_transform`` is never passed through ``verify_expression``.
+SOURCE_REVIEWED_CARRIERS: dict[str, dict[str, Any]] = {
+    "T_ASSEMBLE:0": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": "max(1, Character Level + {{cs|Talent Level|-6|0.9|2|5}})",
+        "template": "cs",
+        "args": ["Talent Level", "-6", "0.9", "2", "5"],
+        # The floor belongs to the inner {{cs}} term; the outer max(1, ...)
+        # is integer-preserving and is not a second floor.
+        "rounding": "floor",
+        "source": (
+            "game/modules/tome/data/talents/spells/master-of-bones.lua:445; "
+            "game/modules/tome/data/talents/spells/master-of-bones.lua:498"
+        ),
+    },
+    "T_OGRE_WRATH:0": {
+        "from_reason": "ambiguous_transform",
+        "fragment": "{{css|Str|5|12}}",
+        "template": "css",
+        "args": ["Str", "5", "12"],
+        "rounding": "floor",
+        "source": (
+            "game/modules/tome/data/talents/misc/races.lua:1081; "
+            "game/modules/tome/data/talents/misc/races.lua:1096"
+        ),
+    },
+    "T_WORM_THAT_WALKS:0": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": "(60 + {{ctspd|15|450}}) / 7",
+        "template": "ctspd",
+        "args": ["15", "450"],
+        "rounding": None,
+        "source": (
+            "game/addons/tome-cults/tome-cults/data/talents/demented/"
+            "friend-of-the-worm.lua:348; "
+            "game/addons/tome-cults/tome-cults/data/talents/demented/"
+            "friend-of-the-worm.lua:425-438"
+        ),
+    },
+}
+
+
 def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | None:
     """Render one slot as a wiki fragment, or explain why it cannot be."""
     if slot.get("kind") != "numeric":
@@ -1021,6 +1073,25 @@ def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | Non
                     "template": None,
                     "args": None,
                     "literal": dict(literal),
+                    "reason": None,
+                }
+        carrier_review = SOURCE_REVIEWED_CARRIERS.get(slot_id)
+        if carrier_review is not None:
+            from_reason = carrier_review.get("from_reason")
+            guards = (
+                from_reason
+                if isinstance(from_reason, (list, tuple, set))
+                else (from_reason,)
+            )
+            if reason in guards:
+                return {
+                    **base,
+                    "status": "ok",
+                    "fragment": carrier_review["fragment"],
+                    "template": carrier_review["template"],
+                    "args": list(carrier_review["args"]),
+                    "rounding": carrier_review["rounding"],
+                    "source": carrier_review["source"],
                     "reason": None,
                 }
         sqrt_review = SOURCE_REVIEWED_SQRT.get(slot_id)

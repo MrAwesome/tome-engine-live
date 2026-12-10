@@ -10148,5 +10148,156 @@ class ExactLiteralSourceReviewTests(unittest.TestCase):
         )
 
 
+class CarrierSourceReviewTests(unittest.TestCase):
+    """F2a-carriers: the three F1 slots that keep an existing wiki template."""
+
+    CARRIERS = {
+        "T_ASSEMBLE:0": {
+            "fragment": "max(1, Character Level + {{cs|Talent Level|-6|0.9|2|5}})",
+            "template": "cs",
+            "args": ["Talent Level", "-6", "0.9", "2", "5"],
+            "rounding": "floor",
+            "source": (
+                "game/modules/tome/data/talents/spells/master-of-bones.lua:445; "
+                "game/modules/tome/data/talents/spells/master-of-bones.lua:498"
+            ),
+        },
+        "T_OGRE_WRATH:0": {
+            "fragment": "{{css|Str|5|12}}",
+            "template": "css",
+            "args": ["Str", "5", "12"],
+            "rounding": "floor",
+            "source": (
+                "game/modules/tome/data/talents/misc/races.lua:1081; "
+                "game/modules/tome/data/talents/misc/races.lua:1096"
+            ),
+        },
+        "T_WORM_THAT_WALKS:0": {
+            "fragment": "(60 + {{ctspd|15|450}}) / 7",
+            "template": "ctspd",
+            "args": ["15", "450"],
+            "rounding": None,
+            "source": (
+                "game/addons/tome-cults/tome-cults/data/talents/demented/"
+                "friend-of-the-worm.lua:348; "
+                "game/addons/tome-cults/tome-cults/data/talents/demented/"
+                "friend-of-the-worm.lua:425-438"
+            ),
+        },
+    }
+
+    @staticmethod
+    def _slot(slot_id, reason_code):
+        return {
+            "slot_id": slot_id,
+            "kind": "numeric",
+            "status": "sampled",
+            "reason_code": reason_code,
+            "transform": [],
+            "call": None,
+            "arg_values": {},
+        }
+
+    @staticmethod
+    def _row(talent_id, slot_id, fmt, token, record_text, value=0.0):
+        return {
+            "talent_id": talent_id,
+            "name": talent_id,
+            "formats": {
+                "baseline": [
+                    {
+                        "ordinal": 1,
+                        "format": fmt,
+                        "args": [value],
+                        "spans": [{"token": token}],
+                    }
+                ]
+            },
+            "texts": {"baseline": {"record": record_text}},
+            "slots": [
+                {
+                    "slot_id": slot_id,
+                    "kind": "numeric",
+                    "status": "sampled",
+                    "reason_code": "ambiguous_transform",
+                    "format_ordinal": 1,
+                    "arg_index": 1,
+                    "arg_values": {"baseline": value},
+                    "call": None,
+                    "transform": [],
+                }
+            ],
+        }
+
+    def test_map_accounts_for_exactly_the_three_targets(self):
+        self.assertEqual(set(wiki.SOURCE_REVIEWED_CARRIERS), set(self.CARRIERS))
+        self.assertEqual(len(wiki.SOURCE_REVIEWED_CARRIERS), 3)
+
+    def test_each_carrier_emits_its_fragment_template_args_rounding_source(self):
+        reasons = {
+            "T_ASSEMBLE:0": "expression_unverified",
+            "T_OGRE_WRATH:0": "ambiguous_transform",
+            "T_WORM_THAT_WALKS:0": "expression_unverified",
+        }
+        for slot_id, expected in self.CARRIERS.items():
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    talent_id, self._slot(slot_id, reasons[slot_id])
+                )
+                self.assertEqual(rendered["status"], "ok")
+                self.assertEqual(rendered["fragment"], expected["fragment"])
+                self.assertEqual(rendered["template"], expected["template"])
+                self.assertEqual(rendered["args"], expected["args"])
+                self.assertEqual(rendered["rounding"], expected["rounding"])
+                self.assertEqual(rendered["source"], expected["source"])
+                self.assertIsNone(rendered.get("literal"))
+                self.assertNotIn("<x>", rendered["fragment"])
+
+    def test_expression_carrier_also_resolves_the_pre_verify_reason(self):
+        for slot_id in ("T_ASSEMBLE:0", "T_WORM_THAT_WALKS:0"):
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    talent_id, self._slot(slot_id, "no_transform_fit")
+                )
+                self.assertEqual(rendered["status"], "ok")
+                self.assertEqual(
+                    rendered["fragment"], self.CARRIERS[slot_id]["fragment"]
+                )
+
+    def test_reason_gate_fails_closed_for_unexpected_reason(self):
+        rendered = wiki.render_slot(
+            "T_OGRE_WRATH",
+            self._slot("T_OGRE_WRATH:0", "expression_unverified"),
+        )
+        self.assertEqual(rendered["status"], "no_annotation")
+        self.assertEqual(rendered["reason"], "expression_unverified")
+        self.assertIsNone(rendered.get("fragment"))
+        self.assertIsNone(rendered.get("source"))
+
+    def test_export_marks_carrier_and_pagegen_substitutes_it(self):
+        row = self._row(
+            "T_OGRE_WRATH",
+            "T_OGRE_WRATH:0",
+            "You enter an ogric wrath for %d turns.",
+            "8",
+            "You enter an ogric wrath for 8 turns.",
+            value=8.0,
+        )
+        payload = export.build_export([row], ["T_OGRE_WRATH"])
+        talent = payload["talents"]["T_OGRE_WRATH"]
+        self.assertEqual(
+            talent["description"],
+            "You enter an ogric wrath for #slot{T_OGRE_WRATH:0} turns.",
+        )
+        self.assertEqual(talent["placeholders"], 1)
+        self.assertEqual(talent["layout"], "verified")
+        self.assertEqual(
+            pagegen.render_description(talent, payload["slots"]),
+            "You enter an ogric wrath for {{css|Str|5|12}} turns.",
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

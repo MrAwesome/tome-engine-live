@@ -1174,3 +1174,29 @@ affected talents: `T_GESTURE_OF_MALICE`, `T_GOLEM_ARMOUR`, `T_GOLEM_DESTRUCT`,
 and `T_SLOW_MOTION` go failed -> assembled; `T_MOLTEN_METAL` stays failed
 because `T_MOLTEN_METAL:1` is still sampled with no placeholder. Overall
 cohort pagegen `1094/1488 -> 1098/1488`. Tests: 391 pass, 3 skipped.
+
+## Card F2a-carriers outcome: F1 existing carriers (2026-12-10)
+
+Added `SOURCE_REVIEWED_CARRIERS` and a reason-gated `status: ok` branch in
+`backend/talent_scaling/wiki.py`. Each entry keeps the existing wiki template
+and records its fragment, template, args, floor rounding, and the two F1 source
+lines; no literal channel, `pagegen.py`, or `export.py` change. The two
+expression rows are `expression_unverified` in the rendered export, but raw
+discovery rows still spell that pre-resolution reason `no_transform_fit`
+(`verify_expression` renames it after a failed context-only search), so both
+exact-id spellings are accepted; `ambiguous_transform` is never passed through
+`verify_expression`.
+
+Projected from `/tmp/opencode/ts5-f2a/combined-export` (F2a post state) with
+`source_root=/tmp/opencode/ts5-a7-rerun/overlay` (no engine run):
+
+| Slot | Before | After | Fragment | Source |
+| --- | --- | --- | --- | --- |
+| `T_ASSEMBLE:0` | `no_annotation` (`expression_unverified`) | `ok` | `max(1, Character Level + {{cs|Talent Level|-6|0.9|2|5}})` | `game/modules/tome/data/talents/spells/master-of-bones.lua:445`, `:498` |
+| `T_OGRE_WRATH:0` | `no_annotation` (`ambiguous_transform`) | `ok` | `{{css|Str|5|12}}` | `game/modules/tome/data/talents/misc/races.lua:1081`, `:1096` |
+| `T_WORM_THAT_WALKS:0` | `no_annotation` (`expression_unverified`) | `ok` | `(60 + {{ctspd|15|450}}) / 7` | `game/addons/tome-cults/tome-cults/data/talents/demented/friend-of-the-worm.lua:348`, `:425-438` |
+
+Counts move `no_annotation 515 -> 512`, `ok 3154 -> 3157`; `literal` 47,
+`needs_manual` 39, and `unsupported` 14 are unchanged. The 75-page pagegen
+cohort moves `39/75 -> 42/75`: `T_ASSEMBLE`, `T_OGRE_WRATH`, and
+`T_WORM_THAT_WALKS` assemble. Tests: 396 pass, 3 skipped.
