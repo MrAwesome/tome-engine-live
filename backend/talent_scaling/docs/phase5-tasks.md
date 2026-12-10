@@ -2,10 +2,9 @@
 
 Status: active. P0 is merged at `e745eaf` and verified by the full base + DLC
 export. A1 triage, A5a, A2, A3a, A3b, A6, A4-TRAP, A4-TRAPb, A5c, A4-SQRT,
-A4-SR-COND, A4-COND-a, and A4-COND-b are merged. A5d (resolved-slot
-placeholders) is next; A4-SR-COMP/A4-COMP follow. One Unarmed literal follow-up
-remains. Phase 4 closed at `d350b69`; phase-5 scope was set by the user on
-2026-12-09.
+A4-SR-COND, A4-COND-a, A4-COND-b, and A5d are merged. A4-SR-COMP/A4-COMP are
+next. One Unarmed literal follow-up remains. Phase 4 closed at `d350b69`;
+phase-5 scope was set by the user on 2026-12-09.
 
 Base: `talent-scaling-extraction` at `e745eaf` (P0 merged on top of `d872a87`).
 Starting point: [`phase4-page-parity.md`](phase4-page-parity.md),
@@ -900,6 +899,22 @@ Acceptance:
 
 Return: commit hash, placeholder rule, coverage delta, tests.
 
+Outcome (merged `3577dd8`): every pagegen-resolved slot now marks its span.
+
+- Rule: after the full render/verify pass, status `ok`, `needs_manual`, or
+  `literal` with a positive span emits `#slot{...}`; correlated spans are not
+  overwritten, identical spans deduplicate, and sampled/unsupported/static
+  slots stay unmarked.
+- Buckets unchanged (`3154 ok / 522 no_annotation / 39 needs_manual / 14
+  unsupported / 40 literal`); `slots.json` byte-identical. `202` talents gain
+  placeholders, `2972 -> 3247`; three layouts upgrade `approx -> token_order`.
+- 75-page pagegen coverage: `27/75 -> 35/75`; the eight trap pages now assemble.
+- Remaining `40`: `37` pages carry a sampled slot with no formula, `2` have
+  `<x>` in a manual fragment, `1` is the unsupported argument-aggregation slot.
+- Tests: `387` pass, 3 skipped. No engine run, no wiki edit.
+- Follow-up: A4-SR-COMP/A4-COMP recover the remaining sampled slots; the two
+  `<x>` and one unsupported stay explicit.
+
 ## Card A6 — trap-effectiveness template review
 
 Depends: A1 triage. **User approved a new trap template on 2026-12-10**
@@ -1082,7 +1097,9 @@ whether publication review can start.
   slots, not missing formulas.
 - 2026-12-10: A5d added: emit placeholders for all pagegen-resolved slots
   (`ok`, `needs_manual`, `literal`), not only raw correlated and A5c literals.
-  A5d is next; A4-SR-COMP/A4-COMP follow.
+  A5d merged as `3577dd8`; buckets and `slots.json` unchanged, 202 talents gain
+  placeholders, and 75-page pagegen coverage rises `27/75 -> 35/75`. Tests 387
+  pass. A4-SR-COMP/A4-COMP follow.
 
 ## Handoff format (10 lines maximum)
 
