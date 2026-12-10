@@ -1,10 +1,10 @@
 # Phase 5 formula work plan
 
 Status: active, started 2026-12-10 after A5d (`3577dd8`) and the full base + DLC
-rerun. F1/A4-SR-COMP is merged at `0fa9927`, F2a at `2b47295`, and
-F2a-carriers at `2a5c6ef`; F2b-review is next. This is the execution plan for
-the remaining formula/content work inside phase 5, not a new phase and not a
-publication plan.
+rerun. F1/A4-SR-COMP is merged at `0fa9927`, F2a at `2b47295`,
+F2a-carriers at `2a5c6ef`, and F2b-review at `7ef95a0`; F2b-1 is next. This is
+the execution plan for the remaining formula/content work inside phase 5, not a
+new phase and not a publication plan.
 
 Board: [`phase5-tasks.md`](phase5-tasks.md). Slot inventory and source routes:
 [`phase5-triage.md`](phase5-triage.md).
@@ -35,7 +35,10 @@ resolve or explicitly classify the hard tail, move behaviour notes out of
   2 state).
 - F2a emitted the 7 literals; F2a-carriers emitted the 3 carriers. Combined
   projection is `3157 ok / 512 no_annotation / 39 needs_manual / 14
-  unsupported / 47 literal`; 75-page pagegen is `42/75`. F2b-review is next.
+  unsupported / 47 literal`; 75-page pagegen is `42/75`.
+- F2b-review resolved all 20 remaining composite slots as exact: 6 literals,
+  11 template carriers, and 3 symbolic PM/Extension fragments. Emission starts
+  with F2b-1.
 - Artifacts: `/tmp/opencode/ts5-a7-rerun/{base-full,combined-full,overlay}/`
   and the current projected export `/tmp/opencode/ts5-a5d/combined-export/`.
 
@@ -113,10 +116,15 @@ disjoint sub-batches:
    Purge `1/2`, Feed Strengths, Reality Smearing, Ruined Earth `0/1/2`,
    Sanctuary, See the Threads, Self Sacrifice `1`, Shadow Warriors `0/1/3`,
    Static History, Twist Fate, Unified Body `0/1`, Weapon of Light `0/1`.
-   Start with the read-only `F2b-review` card, then emit in source-read
-   sub-batches; do not treat the A1 route text as a verified formula.
+   F2b-review resolved all `20` as exact: `17` source-read routes plus `3`
+   symbolic PM/Extension fragments. Emission split: `6` plain literals, `4`
+   `cl`/`ctl` carriers, `5` `cts`/`ctstmd` carriers, `2` nested `ctstd`, and
+   `3` PM/Extension fragments. Do not treat the A1 route text as a verified
+   formula.
 3. **F2c - remaining accessors.** The `7` accessor slots outside F1:
-   Antimagic Shield, Feed, Mana Clash `0/1/2`, Resolve, Unarmed Mastery `1`.
+   Antimagic Shield, Feed, Mana Clash `0/1/2`, Resolve, and Unarmed Mastery
+   `1`. Unarmed Mastery `1` is approved as `0.5 * Character Level`; the other
+   six are template carriers or literal atoms.
 4. **F2d - variable text.** The `7` F1 sampled slots
    (`T_LIFE_SUPPORT:0/1`, `T_MOLTEN_METAL:1`, `T_PSYCHOMETRY:2`,
    `T_PUSH_KICK:0`, `T_SHOCKWAVE_BOMB:0`, `T_THROW_BOMB:0`) use the approved
@@ -138,14 +146,11 @@ Three target pages cannot be closed by ordinary formula recovery:
 This workstream must produce either an exact representation or a signed
 presentation decision. It must not invent a formula.
 
-### F4 - Unarmed literal decision
+### F4 - Unarmed literal (resolved, folded into F2c)
 
-`T_UNARMED_MASTERY:1` is `0.5 * Character Level`, currently blocked on how to
-present a character-level atom. Decide whether to:
-
-- emit `0.5 * Character Level` as a plain literal;
-- wait for a reusable atom representation;
-- leave it sampled with a precise reason and a page-level exception.
+`T_UNARMED_MASTERY:1` is approved as the plain literal
+`0.5 * Character Level`. It is emitted with the other F2c accessors; no separate
+card is needed.
 
 ### F5 - Notes migration (A5b)
 
@@ -173,9 +178,8 @@ or duplicated. This is required before final human review.
 | 5 | F2c accessors | F2b | `wiki.py`, tests | 7 routes |
 | 6 | F2d variable text | F2a | `pagegen.py`, `export.py`, `wiki.py`, tests | 7 variable slots |
 | 7 | F3 hard tail | F2 | `wiki.py`, `pagegen.py` if needed, tests | 3 pages decided |
-| 8 | F4 Unarmed | F2 | `wiki.py`, tests | one literal or exception |
-| 9 | F5 notes | A5a/A5d | `pagegen.py`, tests | notes separated |
-| 10 | F6 A7 closeout | F2-F5 | docs, scratch | 75/75 or signed exceptions |
+| 8 | F5 notes | A5a/A5d | `pagegen.py`, tests | notes separated |
+| 9 | F6 A7 closeout | F2-F5 | docs, scratch | 75/75 or signed exceptions |
 
 F1 is read-only and can run before F2. F2b/F2c touch the same `wiki.py`, so
 serialize them. F2d is the only sub-batch that needs `export.py`/`pagegen.py`.
@@ -204,12 +208,17 @@ The formula work is ready for final human review only when:
    an explicit variable record; an unrecorded sampled slot still fails closed.
 2. **Golem labels — resolved 2026-12-10.** `Golem Level` for
    `T_GOLEM_DESTRUCT:1`; `Combat Training Mastery` for `T_GOLEM_ARMOUR:1/2/3`.
-3. **Unarmed character-level atom — open.** Plain literal versus waiting for a
-   reusable atom. Recommendation: plain literal if the display text reads
-   naturally.
-4. **Trap template timing — open.** The generated text is ready, but publication
+3. **Character Level label — resolved 2026-12-10.** Use the plain
+   `Character Level` label in literals; no new template or atom contract.
+4. **Extension-state rows — resolved 2026-12-10.** Emit the exact expanded
+   symbolic formula `ceil(floor(floor(value) * PM) * Extension)` for
+   `T_SEE_THE_THREADS:0`, `T_STATIC_HISTORY:0`, `T_TWIST_FATE:0`, and the
+   existing `T_TIME_STOP:0`/`T_ENTROPY:0` rows.
+5. **Unarmed character-level atom — resolved 2026-12-10.** Emit
+   `0.5 * Character Level` through the plain-literal channel.
+6. **Trap template timing — open.** The generated text is ready, but publication
    is blocked until `Template:Trap` exists.
-5. **Cohort boundary — open.** This plan closes the 75 mapped pages only. The
+7. **Cohort boundary — open.** This plan closes the 75 mapped pages only. The
    broader `343`-page gap is a separate decision.
 
 ## Measurement

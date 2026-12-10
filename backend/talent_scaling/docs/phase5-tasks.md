@@ -2,9 +2,10 @@
 
 Status: active. P0 is merged at `e745eaf` and verified by the full base + DLC
 export. A1 triage, A5a, A2, A3a, A3b, A6, A4-TRAP, A4-TRAPb, A5c, A4-SQRT,
-A4-SR-COND, A4-COND-a, A4-COND-b, A5d, F1/A4-SR-COMP, F2a, and
-F2a-carriers are merged. F2b-review and the rest of A4-COMP are next. One
-Unarmed literal follow-up remains. Phase 4 closed at `d350b69`;
+A4-SR-COND, A4-COND-a, A4-COND-b, A5d, F1/A4-SR-COMP, F2a,
+F2a-carriers, and F2b-review are merged. F2b-1 and the rest of A4-COMP are
+next. User decisions for Character Level, PM/Extension, and Unarmed are
+resolved. Phase 4 closed at `d350b69`;
 phase-5 scope was set by the user on 2026-12-09. The remaining formula/content
 work is planned in [`phase5-formula-plan.md`](phase5-formula-plan.md).
 
@@ -1299,6 +1300,23 @@ Acceptance:
 
 Return: commit hash, exact/literal/template/sampled counts, and the sub-batch
 split.
+
+Outcome (merged `7ef95a0`): the 20 remaining composite slots are source-read
+and split for emission.
+
+- **20 exact / 0 sampled:** 6 A5a literals, 11 existing-template carriers, and
+  3 approved symbolic PM/Extension fragments.
+- Formulas were reproduced at all four recorded contexts; A1 routes were
+  corrected for Sanctuary, Emergency Steam Purge, Feed Strengths, Self
+  Sacrifice, and line numbers.
+- Sub-batches: 6 literals, 4 `cl`/`ctl`, 5 `cts`/`ctstmd`, 2 nested `ctstd`,
+  and 3 PM/Extension fragments; 6+4+5+2+3 = 20.
+- User decisions: symbolic PM/Extension approved; plain `Character Level`
+  approved; Unarmed `0.5 * Character Level` approved.
+- 10 of 13 affected pages close after the first four sub-batches; the final
+  three close with the PM/Extension fragments.
+- Tests: 396 pass, 3 skipped. No engine run, no code, no wiki edit.
+- Follow-up: F2b-1.
 
 ## Card F2b-1 — plain composite literals
 

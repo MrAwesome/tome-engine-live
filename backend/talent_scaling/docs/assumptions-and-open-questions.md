@@ -354,6 +354,15 @@ answers are recorded in the decision log. What remains:
   record; an unrecorded sampled slot still fails closed. This policy covers the
   five equipment and two state slots in the F1 review and is the intended shape
   for the remaining state-dependent rows.
+- `Character Level` is an approved plain literal label. It is used for
+  `T_DIRGE_OF_FAMINE:0` and `T_UNARMED_MASTERY:1` without a new wiki template.
+- Extension-state composite rows use the exact expanded symbolic formula
+  `ceil(floor(floor(value) * PM) * Extension)` (the `getExtensionModifier`
+  helper at `chronomancy/chronomancer.lua:188-201`) rather than staying sampled.
+  This applies to `T_SEE_THE_THREADS:0`, `T_STATIC_HISTORY:0`, `T_TWIST_FATE:0`,
+  and the existing `T_TIME_STOP:0`/`T_ENTROPY:0` rows.
+- `T_UNARMED_MASTERY:1` is approved as the plain literal
+  `0.5 * Character Level` (`techniques/unarmed-training.lua:73`).
 
 ### 2026-12-08
 
