@@ -897,6 +897,64 @@ SOURCE_REVIEWED_CONDITIONAL: dict[str, dict[str, Any]] = {
 }
 
 
+# F2a exact literals from the F1/A4-SR-COMP source review (2026-12-10).  Each
+# slot was ``conditional_value`` in the discovery grid because the getter is a
+# talent-local display formula with no recorded call.  The F1 review read the
+# exact expression, so the value is emitted through the A5a plain-literal
+# channel with the F1 source line.  The map is keyed by the exact slot id and
+# applies only while the slot's current reason is still ``conditional_value``,
+# so a correlated, ``ok``, or re-bucketed slot is never overridden.  No new
+# template is introduced.
+SOURCE_REVIEWED_EXACT_LITERALS: dict[str, dict[str, Any]] = {
+    "T_GESTURE_OF_MALICE:0": {
+        "literal": {
+            "text": "min(30, (sqrt(Talent Level) - 0.5) * 12)",
+            "source": "game/modules/tome/data/talents/cursed/gestures.lua:220",
+        },
+    },
+    "T_GOLEM_ARMOUR:1": {
+        "literal": {
+            "text": "Combat Training Mastery * (Raw Talent Level * 1.4 - 4.2)",
+            "source": "game/modules/tome/data/talents/spells/golem.lua:470",
+        },
+    },
+    "T_GOLEM_ARMOUR:2": {
+        "literal": {
+            "text": "Combat Training Mastery * (Raw Talent Level * 5 - 15)",
+            "source": "game/modules/tome/data/talents/spells/golem.lua:469",
+        },
+    },
+    "T_GOLEM_ARMOUR:3": {
+        "literal": {
+            "text": "Combat Training Mastery * (Raw Talent Level * 1.9 - 5.7)",
+            "source": "game/modules/tome/data/talents/spells/golem.lua:471",
+        },
+    },
+    "T_GOLEM_DESTRUCT:1": {
+        "literal": {
+            "text": "50 + 10 * Golem Level",
+            "source": "game/modules/tome/data/talents/spells/golem.lua:449",
+        },
+    },
+    "T_MOLTEN_METAL:0": {
+        "literal": {
+            "text": "10 + 7 * Talent Level",
+            "source": (
+                "game/addons/tome-orcs/tome-orcs/data/talents/steam/furnace.lua:62"
+            ),
+        },
+    },
+    "T_SLOW_MOTION:0": {
+        "literal": {
+            "text": "min(90, 15 + (Dexterity / 10) * Talent Level)",
+            "source": (
+                "game/modules/tome/data/talents/techniques/field-control.lua:130"
+            ),
+        },
+    },
+}
+
+
 def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | None:
     """Render one slot as a wiki fragment, or explain why it cannot be."""
     if slot.get("kind") != "numeric":
@@ -950,6 +1008,21 @@ def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | Non
                 "literal": dict(literal),
                 "reason": None,
             }
+        exact_review = SOURCE_REVIEWED_EXACT_LITERALS.get(slot_id)
+        if exact_review is not None and reason == exact_review.get(
+            "from_reason", "conditional_value"
+        ):
+            literal = exact_review.get("literal")
+            if literal is not None:
+                return {
+                    **base,
+                    "status": LITERAL_STATUS,
+                    "fragment": None,
+                    "template": None,
+                    "args": None,
+                    "literal": dict(literal),
+                    "reason": None,
+                }
         sqrt_review = SOURCE_REVIEWED_SQRT.get(slot_id)
         if sqrt_review is not None:
             literal = sqrt_review.get("literal")
