@@ -115,8 +115,8 @@ function IconPreview({
             <img
               src={iconUrl(icon.image)}
               alt=""
-              width={64}
-              height={64}
+              width={28}
+              height={28}
               loading="lazy"
               decoding="async"
             />
@@ -145,8 +145,8 @@ function TalentRowIcon({
         <img
           src={iconUrl(talent.image)}
           alt=""
-          width={28}
-          height={28}
+          width={40}
+          height={40}
           loading="lazy"
           decoding="async"
         />

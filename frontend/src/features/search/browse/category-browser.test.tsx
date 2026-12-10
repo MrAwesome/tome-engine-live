@@ -260,7 +260,7 @@ describe("CategoryBrowser", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("shows 64px category previews and a talent icon before each expanded row", async () => {
+  it("shows 28px category previews and a 40px talent icon before each expanded row", async () => {
     const loadCategory = vi.fn<BrowseCategoryLoader>(async () => ({
       status: "ready",
       data: lateFire,
@@ -280,8 +280,8 @@ describe("CategoryBrowser", () => {
     );
     expect(preview).not.toBeNull();
     expect(preview).toHaveAttribute("src", "/images/talents/flame.png");
-    expect(preview).toHaveAttribute("width", "64");
-    expect(preview).toHaveAttribute("height", "64");
+    expect(preview).toHaveAttribute("width", "28");
+    expect(preview).toHaveAttribute("height", "28");
     expect(preview).toHaveAttribute("loading", "lazy");
     expect(preview).toHaveAttribute("decoding", "async");
 
@@ -297,7 +297,7 @@ describe("CategoryBrowser", () => {
       "src",
       "/images/talents/flame.png",
     );
-    expect(icon?.querySelector("img")).toHaveAttribute("width", "28");
+    expect(icon?.querySelector("img")).toHaveAttribute("width", "40");
     expect(icon?.querySelector("img")).toHaveAttribute("decoding", "async");
     expect(flame.querySelector(".browse-talent__name")).toHaveTextContent(
       "Flame",

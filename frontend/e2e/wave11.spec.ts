@@ -460,7 +460,7 @@ test("Wave 11 mechanics order and effective-level label", async ({
   });
 });
 
-test("Wave 11 Search icons, 64px previews, and Adept scope placement", async ({
+test("Wave 11 Search icons, 28px previews, and Adept scope placement", async ({
   page,
 }, testInfo) => {
   test.skip(testInfo.project.name !== "desktop", "desktop Search");
@@ -476,21 +476,21 @@ test("Wave 11 Search icons, 64px previews, and Adept scope placement", async ({
   await expect(page.locator(".search-screen__header .search-adept")).toHaveCount(0);
   await expect(page.getByRole("checkbox", { name: "Adept" })).toHaveCount(1);
 
-  // 64px previews keep lazy loading, async decoding, and explicit dimensions.
+  // 28px previews keep lazy loading, async decoding, and explicit dimensions.
   const preview = page.locator(".browse-category__icon img").first();
   await expect(preview).toBeVisible();
-  await expect(preview).toHaveAttribute("width", "64");
-  await expect(preview).toHaveAttribute("height", "64");
+  await expect(preview).toHaveAttribute("width", "28");
+  await expect(preview).toHaveAttribute("height", "28");
   await expect(preview).toHaveAttribute("loading", "lazy");
   await expect(preview).toHaveAttribute("decoding", "async");
   await expect(preview).toHaveAttribute("src", /\/images\/talents\//);
 
-  // Expand the first category: rows show a 28px icon before the name.
+  // Expand the first category: rows show a 40px icon before the name.
   await page.locator(".browse-category__toggle").first().click();
   const rowIcon = page.locator(".browse-talent__icon img").first();
   await expect(rowIcon).toBeVisible();
-  await expect(rowIcon).toHaveAttribute("width", "28");
-  await expect(rowIcon).toHaveAttribute("height", "28");
+  await expect(rowIcon).toHaveAttribute("width", "40");
+  await expect(rowIcon).toHaveAttribute("height", "40");
   await expect(rowIcon).toHaveAttribute("src", /\/images\/talents\//);
 
   mkdirSync(screenshotDir, { recursive: true });

@@ -1953,8 +1953,8 @@ Wave 11 close-out (2026-12-10):
 
 - Frontend: 631 Vitest tests in 60 files; 113 Playwright passed, 15 skipped
   (128 slots across desktop and 360x640); backend 210 tests, 5 skipped.
-- Build: 565.82 KB raw / 167.94 KB gzip JS (2,551.56 KB map), 87.71 KB /
-  11.61 KB gzip CSS; catalog fixture 849,338 B / static catalog 850,077 B /
+- Build: 565.82 KB raw / 167.94 KB gzip JS (2,551.56 KB map), 87.64 KB /
+  11.58 KB gzip CSS; catalog fixture 849,338 B / static catalog 850,077 B /
   105,351 B gzip; 187 talents carry `no_unlearn_last`.
 - Screenshots: `/tmp/opencode/w11-talents-desktop.png`,
   `w11-talents-mobile.png`, `w11-category-detail.png`,
@@ -1971,8 +1971,9 @@ Wave 11 close-out (2026-12-10):
   without `?q=` (reviewed as acceptable). W11.6 added two dependent test-file
   updates and relied on the integration-owned router href/parse helpers; stat
   selection now pushes `#/talents` so Back preserves the prior deep link.
-  W11.7 hides category previews 3–4 and the `+N` counter at ≤40rem; the 64px
-  measurement is recorded in `docs/builder-perf.md`.
+  Search uses 28px category previews and 40px expanded-row icons from the same
+  64px source files; all four previews stay visible at mobile widths. The
+  earlier 64px-preview measurement is recorded in `docs/builder-perf.md`.
 - Compact stepper landed as four tabs only (no Back/Next, no step numbers).
 - Search category deep links continue to expand Browse; the shared category
   pane appears once a talent is selected. This is unchanged from the Search

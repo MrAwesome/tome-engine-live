@@ -29,9 +29,9 @@ a bucket expands or a talent detail opens.
 
 Wave 11 measured 2026-12-10 after the shared category pane, Save wiring, deep
 links, and Search icon work: **565.82 KB raw / 167.94 KB gzip JavaScript**
-(2,551.56 KB source map), **87.71 KB raw / 11.61 KB gzip CSS**, and the same
-0.61 KB `index.html`. That is +8.08 KB raw / +2.08 KB gzip JS and +3.47 KB raw /
-+0.34 KB gzip CSS versus Wave 10. The shared detail pane, route helpers, and
+(2,551.56 KB source map), **87.64 KB raw / 11.58 KB gzip CSS**, and the same
+0.61 KB `index.html`. That is +8.08 KB raw / +2.08 KB gzip JS and +3.40 KB raw /
++0.31 KB gzip CSS versus Wave 10. The shared detail pane, route helpers, and
 copy fallback account for the JS; the category-pane controls and mastery layout
 account for the CSS. The Wave 11 build is the regression budget. Vite still
 warns about the single >500 kB chunk; no code splitting was added.
@@ -242,9 +242,9 @@ into `dist`. Doll layers are generated for the backend instead:
 - Threshold: do not eagerly fetch icons for collapsed categories or virtual
   rows that are outside the overscan window. Any future icon endpoint should
   serve small PNG/WebP tiles and keep the lazy attribute.
-- Wave 11 shows 64px icons in Browse category previews and a 28px icon in
+- Wave 11 shows 28px icons in Browse category previews and a 40px icon in
   expanded talent rows. Both read the existing 64px `talentImageUrl()` PNGs;
-  the row icon scales the same file down in CSS. Do not add a 32px set until a
+  the preview scales the same file down in CSS. Do not add a 32px set until a
   later measurement; the tometips 32px source is the candidate if the cost is
   material.
 
@@ -257,18 +257,18 @@ are needed for static Late data.
 
 | Flow | Requests | Bytes | Notes |
 | --- | ---: | ---: | --- |
-| Initial Browse category previews | 37 | 234,834 B | 4×64px previews on mounted category rows; 37 unique URLs, no duplicates |
-| Expanded first category talent rows | 3 | 15,614 B | 28px rows supplied by the same 64px files |
+| Initial Browse category previews | 37 | 234,834 B | 4×28px previews on mounted category rows; 37 unique URLs, no duplicates |
+| Expanded first category talent rows | 3 | 15,614 B | 40px rows supplied by the same 64px files |
 | Total | 40 | 250,448 B | mean 6,261 B per icon; ~235 KB before browser caching |
 
-The 64px previews cost roughly 235 KB on the landing view, dominated by the
+The category previews cost roughly 235 KB on the landing view, dominated by the
 one-request-per-icon model rather than by heavy assets. A 32px set
 (`/home/glenn/code/tometips.github.io/img/talents/32` on the dev machine) would
 cut that raw transfer about fourfold, but it is a second asset tree and was
-deliberately not added in this wave. At 360px only the first two previews stay
-visible; four 64px images leave no room for the category name. They are not
-hidden entirely, and the overflow `+N` counter is suppressed there because it
-would no longer match the visible previews.
+deliberately not added in this wave. At 360px all four 28px previews fit beside
+the category name, so the earlier two-preview hide rule was removed; the
+overflow `+N` counter is still shown only when the category has more talents
+than the preview set.
 
 Hover preview delay decision (W11.7): Search has no single-talent hover preview.
 The fuzzy result list accepts `onHoverTalent`, but the screen does not pass it,

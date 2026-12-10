@@ -943,16 +943,17 @@ Stable rules for the Wave 6B interaction work, revised by Wave 6C. Copy follows
 
 ### Search left pane and scope
 
-- Expanded Browse talent rows show the talent icon before the name. The fuzzy
+- Expanded Browse talent rows show a 40px talent icon before the name. The fuzzy
   result list keeps its existing icon.
-- Category preview icons stay 64px `talentImageUrl()` images with lazy loading,
-  `decoding="async"`, and explicit dimensions. They are not hidden on mobile
-  unless QA proves the 360px row unusable.
+- Category preview icons are 28px `talentImageUrl()` images with lazy loading,
+  `decoding="async"`, and explicit dimensions. All four previews stay visible
+  on mobile; the smaller tiles leave room for the category name.
 - Adept moves into a right-side action slot in `search-filters__header`; the
   search input header keeps only the query. There is exactly one Adept control,
   and it wraps with the scope controls at mobile widths instead of floating.
-- The 64px icon request/byte cost is recorded in `docs/builder-perf.md`. No
-  32px icon set ships in this wave; the tometips 32px source is the follow-up.
+- Both Browse icon sizes scale the same 64px source PNGs. The request/byte cost
+  is recorded in `docs/builder-perf.md`. No separate 32px icon set ships; the
+  tometips 32px source remains the follow-up.
 
 ## Static frontend data
 
@@ -1190,6 +1191,11 @@ that introduces a new fixture name.
 
 ## Change log
 
+- **2026-12-10 (W11 follow-up)** — Swapped the Browse icon sizes: category
+  previews are now 28px and expanded talent-row icons are 40px, both still
+  using the 64px source PNGs. The row icon fits inside the 3rem talent row.
+  All four category previews stay visible on mobile; the earlier two-preview
+  hide rule is removed.
 - **2026-12-10 (W11.1)** — Wave 11 interface revision: page-native
   `#/talents/talent/<id>` and `#/talents/category/<path>` routes with
   cross-page “View in Search” / “View in Talents page” actions; copy actions
