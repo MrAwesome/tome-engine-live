@@ -10148,6 +10148,159 @@ class ExactLiteralSourceReviewTests(unittest.TestCase):
         )
 
 
+class CompositeLiteralSourceReviewTests(unittest.TestCase):
+    """F2b-1: the six plain composite literals from the F2b review."""
+
+    LITERALS = {
+        "T_RUINED_EARTH:0": (
+            "min(8, 2 + floor(Talent Level))",
+            "game/modules/tome/data/talents/cursed/cursed-aura.lua:312",
+        ),
+        "T_RUINED_EARTH:1": (
+            "min(8, 3 + floor(Talent Level))",
+            "game/modules/tome/data/talents/cursed/cursed-aura.lua:317",
+        ),
+        "T_RUINED_EARTH:2": (
+            "floor(min(60, 22 + (sqrt(Talent Level) - 1) * 23))",
+            "game/modules/tome/data/talents/cursed/cursed-aura.lua:320",
+        ),
+        "T_SANCTUARY:0": (
+            "floor(min(35, sqrt(Talent Level) * 11))",
+            "game/modules/tome/data/talents/cursed/gloom.lua:199",
+        ),
+        "T_SHADOW_WARRIORS:0": (
+            "floor((sqrt(Talent Level) - 0.5) * 23)",
+            "game/modules/tome/data/talents/cursed/shadows.lua:482",
+        ),
+        "T_SHADOW_WARRIORS:1": (
+            "floor((sqrt(Talent Level) - 0.5) * 35)",
+            "game/modules/tome/data/talents/cursed/shadows.lua:479",
+        ),
+    }
+    REASONS = {
+        "T_SANCTUARY:0": "expression_unverified",
+    }
+
+    @staticmethod
+    def _slot(slot_id, reason_code="conditional_value"):
+        return {
+            "slot_id": slot_id,
+            "kind": "numeric",
+            "status": "sampled",
+            "reason_code": reason_code,
+            "transform": [],
+            "call": None,
+            "arg_values": {},
+        }
+
+    @staticmethod
+    def _row(talent_id, slot_id, fmt, token, record_text, value=0.0):
+        return {
+            "talent_id": talent_id,
+            "name": talent_id,
+            "formats": {
+                "baseline": [
+                    {
+                        "ordinal": 1,
+                        "format": fmt,
+                        "args": [value],
+                        "spans": [{"token": token}],
+                    }
+                ]
+            },
+            "texts": {"baseline": {"record": record_text}},
+            "slots": [
+                {
+                    "slot_id": slot_id,
+                    "kind": "numeric",
+                    "status": "sampled",
+                    "reason_code": "conditional_value",
+                    "format_ordinal": 1,
+                    "arg_index": 1,
+                    "arg_values": {"baseline": value},
+                    "call": None,
+                    "transform": [],
+                }
+            ],
+        }
+
+    def _payload(self):
+        row = self._row(
+            "T_RUINED_EARTH",
+            "T_RUINED_EARTH:2",
+            "Radius of %d.",
+            "31",
+            "Radius of 31.",
+            value=31.0,
+        )
+        return export.build_export([row], ["T_RUINED_EARTH"])
+
+    def test_map_accounts_for_exactly_the_six_targets(self):
+        self.assertEqual(
+            set(wiki.SOURCE_REVIEWED_COMPOSITE_LITERALS), set(self.LITERALS)
+        )
+        self.assertEqual(len(wiki.SOURCE_REVIEWED_COMPOSITE_LITERALS), 6)
+
+    def test_each_literal_emits_its_text_and_source(self):
+        for slot_id, (text, source) in self.LITERALS.items():
+            talent_id = slot_id.split(":", 1)[0]
+            reason = self.REASONS.get(slot_id, "conditional_value")
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    talent_id, self._slot(slot_id, reason)
+                )
+                self.assertEqual(rendered["status"], "literal")
+                self.assertIsNone(rendered["template"])
+                self.assertIsNone(rendered["fragment"])
+                self.assertEqual(
+                    rendered["literal"], {"text": text, "source": source}
+                )
+                self.assertNotIn("{{", text)
+                self.assertNotIn("}}", text)
+                self.assertNotIn("<x>", text)
+                self.assertNotIn("#slot{", text)
+
+    def test_pre_verify_reason_also_resolves_sanctuary(self):
+        rendered = wiki.render_slot(
+            "T_SANCTUARY", self._slot("T_SANCTUARY:0", "no_transform_fit")
+        )
+        self.assertEqual(rendered["status"], "literal")
+        self.assertEqual(
+            rendered["literal"],
+            {
+                "text": self.LITERALS["T_SANCTUARY:0"][0],
+                "source": self.LITERALS["T_SANCTUARY:0"][1],
+            },
+        )
+
+    def test_reason_gate_fails_closed_for_unexpected_reason(self):
+        rendered = wiki.render_slot(
+            "T_SHADOW_WARRIORS",
+            self._slot("T_SHADOW_WARRIORS:0", "expression_unverified"),
+        )
+        self.assertEqual(rendered["status"], "no_annotation")
+        self.assertEqual(rendered["reason"], "expression_unverified")
+        self.assertIsNone(rendered.get("literal"))
+
+    def test_export_marks_literal_as_placeholder(self):
+        payload = self._payload()
+        talent = payload["talents"]["T_RUINED_EARTH"]
+        self.assertEqual(
+            talent["description"],
+            "Radius of #slot{T_RUINED_EARTH:2}.",
+        )
+        self.assertEqual(talent["placeholders"], 1)
+        self.assertEqual(talent["layout"], "verified")
+
+    def test_pagegen_substitutes_literal(self):
+        payload = self._payload()
+        talent = payload["talents"]["T_RUINED_EARTH"]
+        self.assertEqual(
+            pagegen.render_description(talent, payload["slots"]),
+            "Radius of floor(min(60, 22 + (sqrt(Talent Level) - 1) * 23)).",
+        )
+
+
 class CarrierSourceReviewTests(unittest.TestCase):
     """F2a-carriers: the three F1 slots that keep an existing wiki template."""
 

@@ -955,6 +955,58 @@ SOURCE_REVIEWED_EXACT_LITERALS: dict[str, dict[str, Any]] = {
 }
 
 
+# F2b-1 plain composite literals from the F2b review (2026-12-10).  All six
+# slots were ``conditional_value`` or ``expression_unverified`` in the
+# discovery grid because each getter is a talent-local display formula with no
+# recorded call.  The F2b review read the exact expression in the pinned 1.7.6
+# source, so the value is emitted through the A5a plain-literal channel.  The
+# map is keyed by the exact slot id and applies only while the slot's current
+# reason matches ``from_reason``; an ``ok``, correlated, or re-bucketed slot is
+# never overridden.  No new template is introduced.
+SOURCE_REVIEWED_COMPOSITE_LITERALS: dict[str, dict[str, Any]] = {
+    "T_RUINED_EARTH:0": {
+        "literal": {
+            "text": "min(8, 2 + floor(Talent Level))",
+            "source": "game/modules/tome/data/talents/cursed/cursed-aura.lua:312",
+        },
+    },
+    "T_RUINED_EARTH:1": {
+        "literal": {
+            "text": "min(8, 3 + floor(Talent Level))",
+            "source": "game/modules/tome/data/talents/cursed/cursed-aura.lua:317",
+        },
+    },
+    "T_RUINED_EARTH:2": {
+        "literal": {
+            "text": "floor(min(60, 22 + (sqrt(Talent Level) - 1) * 23))",
+            "source": "game/modules/tome/data/talents/cursed/cursed-aura.lua:320",
+        },
+    },
+    "T_SANCTUARY:0": {
+        # ``expression_unverified`` is the rendered reason; raw discovery
+        # slots still spell it ``no_transform_fit`` before verify_expression
+        # renames them.
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "literal": {
+            "text": "floor(min(35, sqrt(Talent Level) * 11))",
+            "source": "game/modules/tome/data/talents/cursed/gloom.lua:199",
+        },
+    },
+    "T_SHADOW_WARRIORS:0": {
+        "literal": {
+            "text": "floor((sqrt(Talent Level) - 0.5) * 23)",
+            "source": "game/modules/tome/data/talents/cursed/shadows.lua:482",
+        },
+    },
+    "T_SHADOW_WARRIORS:1": {
+        "literal": {
+            "text": "floor((sqrt(Talent Level) - 0.5) * 35)",
+            "source": "game/modules/tome/data/talents/cursed/shadows.lua:479",
+        },
+    },
+}
+
+
 # F2a carriers from the F1/A4-SR-COMP source review (2026-12-10).  Unlike the
 # literals, these three slots keep an existing wiki template; only the
 # talent-local arithmetic around it was missing.  The map is keyed by the exact
@@ -1075,6 +1127,26 @@ def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | Non
                     "literal": dict(literal),
                     "reason": None,
                 }
+        composite_review = SOURCE_REVIEWED_COMPOSITE_LITERALS.get(slot_id)
+        if composite_review is not None:
+            from_reason = composite_review.get("from_reason", "conditional_value")
+            guards = (
+                from_reason
+                if isinstance(from_reason, (list, tuple, set))
+                else (from_reason,)
+            )
+            if reason in guards:
+                literal = composite_review.get("literal")
+                if literal is not None:
+                    return {
+                        **base,
+                        "status": LITERAL_STATUS,
+                        "fragment": None,
+                        "template": None,
+                        "args": None,
+                        "literal": dict(literal),
+                        "reason": None,
+                    }
         carrier_review = SOURCE_REVIEWED_CARRIERS.get(slot_id)
         if carrier_review is not None:
             from_reason = carrier_review.get("from_reason")
