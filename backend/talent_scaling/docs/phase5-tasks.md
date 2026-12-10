@@ -1,8 +1,9 @@
 # Phase 5 task board: deterministic generation for the remaining 75 pages
 
 Status: active. P0 is merged at `e745eaf` and verified by the full base + DLC
-export. A1 triage, A5a, A2, A3a, A3b, and A6 are merged; A4-TRAP is next.
-Phase 4 closed at `d350b69`; phase-5 scope was set by the user on 2026-12-09.
+export. A1 triage, A5a, A2, A3a, A3b, A6, and A4-TRAP are merged; A4-TRAPb
+(duration extension) is next, then A4-COMP/A4-COND. Phase 4 closed at
+`d350b69`; phase-5 scope was set by the user on 2026-12-09.
 
 Base: `talent-scaling-extraction` at `e745eaf` (P0 merged on top of `d872a87`).
 Starting point: [`phase4-page-parity.md`](phase4-page-parity.md),
@@ -48,8 +49,9 @@ task board or dispatch `builder-*` children.
   recurring, stable value cannot be expressed by the existing fourteen.
 - **Trap template approved (2026-12-10).** The 14 trap-effectiveness slots
   across 8 pages use a new `{{trap|mastery_low|mastery_high|stat}}` template;
-  the talent-local linear term stays visible outside it. The wiki-side template
-  edit is queued, not applied from this repo.
+  the talent-local linear term stays visible outside it. The Flash Bang
+  duration gets an optional duration mode (`{{trap|...|duration}}`), also
+  approved. The wiki-side template edit is queued, not applied from this repo.
 - **Do not publish or edit wiki pages from this repo.** Generated pages and
   artifacts stay private until a separate publication step.
 - **Full-detail export is required.** Summary export drops per-context calls.
@@ -484,6 +486,67 @@ Acceptance per batch:
 Return: commit hash, cluster size, before/after buckets, citations, and next
 cluster.
 
+### A4-TRAP outcome
+
+Merged `8a125bd`. The 14-slot trap cluster is mapped to the approved
+`{{trap|25|100|Cun}}` contract; 13 linear slots emit `ok`, and
+`T_FLASH_BANG_TRAP:1` stays sampled as `non_linear_trap_effectiveness`
+(`1 + floor(2*sqrt(eff))`, `traps.lua:1192`).
+
+- Base full: `ok 2224 -> 2237`, `no_annotation 397 -> 384`; other buckets
+  unchanged.
+- Base + DLC: `ok 3140 -> 3153`, `no_annotation 569 -> 556`; other buckets
+  unchanged.
+- Original 75-page cohort: `13 ok / 7 literal / 97 sampled / 2 manual / 1
+  unsupported` -> `26 ok / 7 literal / 84 sampled / 2 manual / 1 unsupported`.
+- The eight trap pages leave the no-`ok` set; one Flash Bang duration remains
+  sampled.
+- Tests: 345 pass, 3 skipped. No engine run; P0 artifacts re-projected.
+- Corpus: `/tmp/opencode/ts5-a4-trap/`.
+- Follow-up: `Template:Trap` must land before publication. A page-parity
+  re-audit is QA follow-up; the current audit family set has no `trap` family.
+  The user approved extending the template for the Flash Bang duration on
+  2026-12-10; A4-TRAPb covers it.
+
+## Card A4-TRAPb — Flash Bang duration extension
+
+Depends: A4-TRAP merged. **User approved a `{{trap}}` duration extension on
+2026-12-10.**
+
+Target: `T_FLASH_BANG_TRAP:1`, duration `1 + floor(2*sqrt(eff))`
+(`cunning/traps.lua:1192`), where `eff` is the existing `{{trap|25|100|Cun}}`
+value.
+
+Write only:
+
+- `backend/talent_scaling/wiki.py`
+- `backend/talent_scaling/docs/wiki-templates.md`
+- `backend/talent_scaling/docs/phase5-triage.md` (append outcome)
+- `backend/test_talent_scaling.py`
+- scratch under `/tmp/opencode/ts5-a4-trapb/` (not git)
+
+Do:
+
+- Extend the trap contract with the smallest optional duration mode, for
+  example `{{trap|25|100|Cun|duration}}`, rendering
+  `1 + floor(2*sqrt((1 + low/100) * stat range))`.
+- Keep the 3-parameter linear contract unchanged.
+- Emit `T_FLASH_BANG_TRAP:1` as `ok` using the same `render_trap_fragment`
+  entry point; no new template page.
+- Update the queued `Template:Trap` edit with the optional duration parameter,
+  its exact rendering, and fail-closed behavior.
+- Tests: linear calls unchanged; duration mode renders the exact formula;
+  invalid extra parameters fail closed; only the Flash Bang slot moves.
+
+Acceptance:
+
+- `python3 -m unittest discover -s backend -p 'test_talent_scaling.py'` passes.
+- All 14 trap slots are now `ok` (13 linear + 1 duration).
+- Projection confirms only the Flash Bang slot moves from the A4-TRAP export.
+- No engine run, no wiki edit, no commit.
+
+Return: commit hash, contract, projected counts, and updated queued wiki edit.
+
 ## Card A5a — literal representation and deterministic `desc=` skeleton
 
 Depends: P0 merged, A1 triage. First card after A1.
@@ -703,8 +766,16 @@ whether publication review can start.
 - 2026-12-10: user approved a new trap-effectiveness template. A6 then merged
   as `e83b5da` with `{{trap|mastery_low|mastery_high|stat}}`, the 14-slot
   recurrence table, fail-closed contract, and the queued `Template:Trap` edit.
-  Tests 336 pass. A4-TRAP is next; the two anomaly `rng.avg` slots remain
-  sampled.
+  Tests 336 pass.
+- 2026-12-10: A4-TRAP merged as `8a125bd`. Thirteen linear trap slots emit
+  `ok`; Flash Bang's duration stays sampled as `non_linear_trap_effectiveness`.
+  Combined projection is `3153 ok / 556 no_annotation / 39 manual / 14
+  unsupported / 7 literal`; original cohort is `26 ok / 7 literal / 84 sampled
+  / 2 manual / 1 unsupported`. Tests 345 pass. `Template:Trap` must land before
+  publication. The two anomaly `rng.avg` slots remain the explicit sampled
+  tail.
+- 2026-12-10: user approved extending `{{trap}}` with an optional duration
+  mode for `T_FLASH_BANG_TRAP:1`. A4-TRAPb is next; then A4-COMP/A4-COND.
 
 ## Handoff format (10 lines maximum)
 
