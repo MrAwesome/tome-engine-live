@@ -1,9 +1,9 @@
 # Phase 5 task board: deterministic generation for the remaining 75 pages
 
 Status: active. P0 is merged at `e745eaf` and verified by the full base + DLC
-export. A1 triage, A5a, A2, A3a, A3b, A6, A4-TRAP, and A4-TRAPb are merged.
-A5c literal placeholders is next, then A4-SQRT/A4-COND/A4-COMP. Phase 4 closed
-at `d350b69`; phase-5 scope was set by the user on 2026-12-09.
+export. A1 triage, A5a, A2, A3a, A3b, A6, A4-TRAP, A4-TRAPb, and A5c are
+merged. A4-SQRT/A4-COND/A4-COMP are next. Phase 4 closed at `d350b69`;
+phase-5 scope was set by the user on 2026-12-09.
 
 Base: `talent-scaling-extraction` at `e745eaf` (P0 merged on top of `d872a87`).
 Starting point: [`phase4-page-parity.md`](phase4-page-parity.md),
@@ -689,6 +689,18 @@ Acceptance:
 Return: commit hash, placeholder rule, test result, and any residual blocker
 for A4-SQRT/A4-COND.
 
+Outcome (merged `1d04e63`): literal slots now mark their exact format spans.
+
+- Rule: `wiki.render_slot` status `literal` plus positive
+  `format_ordinal`/`arg_index` emits `#slot{...}`; sampled and unsupported
+  slots emit none. Missing spans still fail closed in `pagegen`.
+- Combined projection: slot buckets unchanged (`3154 ok / 555 no_annotation /
+  39 manual / 14 unsupported / 7 literal`); 7 literal talents gain
+  placeholders, total `2932 -> 2939`; all non-literal descriptions unchanged.
+- Tests: `354` pass, 3 skipped. No engine run, no wiki edit.
+- The seven A2 literal pages still have other sampled slots, so full pagegen
+  remains fail-closed on those existing gaps. A4-SQRT/A4-COND are unblocked.
+
 ## Card A6 — trap-effectiveness template review
 
 Depends: A1 triage. **User approved a new trap template on 2026-12-10**
@@ -840,8 +852,11 @@ whether publication review can start.
   manual / 14 unsupported / 7 literal`, and tests are 349 pass. The queued
   `Template:Trap` edit includes the duration parameter.
 - 2026-12-10: A5c added to the board. Literal slots cannot reach generated
-  `desc=` until `export.build_description` emits their placeholders; A5c is now
-  next so A4-SQRT/A4-COND can emit literals. A4-COMP follows.
+  `desc=` until `export.build_description` emits their placeholders; A5c then
+  merged as `1d04e63`, adding literal placeholders. Combined buckets are
+  unchanged (`3154 ok / 555 no_annotation / 39 manual / 14 unsupported / 7
+  literal`); 7 literal talents gain placeholders. Tests 354 pass. A4-SQRT and
+  A4-COND are unblocked.
 
 ## Handoff format (10 lines maximum)
 
