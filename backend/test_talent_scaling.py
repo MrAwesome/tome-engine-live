@@ -9030,5 +9030,208 @@ class LiteralPlaceholderExportTests(unittest.TestCase):
         )
 
 
+class SqrtSourceReviewTests(unittest.TestCase):
+    """A4-SQRT: source-read weapon-mastery and Psiblades literals."""
+
+    LITERALS = {
+        "T_WEAPONS_MASTERY:0": (
+            "100 * sqrt(Talent Level / 5) / 1.5",
+            "game/modules/tome/data/talents/techniques/combat-training.lua:184",
+        ),
+        "T_KNIFE_MASTERY:0": (
+            "100 * sqrt(Talent Level / 5) / 1.5",
+            "game/modules/tome/data/talents/techniques/combat-training.lua:202",
+        ),
+        "T_SLING_MASTERY:0": (
+            "100 * sqrt(Talent Level / 5) / 1.5",
+            "game/modules/tome/data/talents/techniques/sling.lua:27",
+        ),
+        "T_STAFF_MASTERY:0": (
+            "100 * sqrt(Talent Level / 5) / 1.5",
+            "game/modules/tome/data/talents/spells/staff-combat.lua:100",
+        ),
+        "T_UNARMED_MASTERY:0": (
+            "100 * sqrt(Talent Level / 5) / 1.5",
+            "game/modules/tome/data/talents/techniques/unarmed-training.lua:67",
+        ),
+        "T_STRENGTH_OF_PURPOSE:0": (
+            "100 * sqrt(Talent Level / 5) / 1.5",
+            "game/modules/tome/data/talents/chronomancy/guardian.lua:29",
+        ),
+        "T_STEAMSAW_MASTERY:0": (
+            "100 * sqrt(Talent Level / 5) / 1.5",
+            "game/addons/tome-orcs/tome-orcs/data/talents/steam/butchery.lua:27",
+        ),
+        "T_PSIBLADES:0": (
+            "1.076 + 0.324 * sqrt(Talent Level)",
+            "game/modules/tome/data/talents/gifts/mindstar-mastery.lua:38",
+        ),
+        "T_PSIBLADES:1": (
+            "0.65 + 0.51 * sqrt(Talent Level)",
+            "game/modules/tome/data/talents/gifts/mindstar-mastery.lua:39",
+        ),
+        "T_PSIBLADES:2": (
+            "1.076 + 0.324 * sqrt(Talent Level)",
+            "game/modules/tome/data/talents/gifts/mindstar-mastery.lua:37",
+        ),
+        "T_PSIBLADES:3": (
+            "100 * sqrt(Talent Level / 5) / 1.5",
+            "game/modules/tome/data/talents/gifts/mindstar-mastery.lua:41",
+        ),
+    }
+
+    SAMPLED = {"T_UNARMED_MASTERY:1": "character_level_atom_unavailable"}
+
+    @staticmethod
+    def _slot(slot_id, reason_code="conditional_value"):
+        return {
+            "slot_id": slot_id,
+            "kind": "numeric",
+            "status": "sampled",
+            "reason_code": reason_code,
+            "transform": [],
+            "call": None,
+            "arg_values": {},
+        }
+
+    @staticmethod
+    def _row(talent_id, slot_id, fmt, token, record_text, value=0.0):
+        slot = {
+            "slot_id": slot_id,
+            "kind": "numeric",
+            "status": "sampled",
+            "reason_code": "conditional_value",
+            "format_ordinal": 1,
+            "arg_index": 1,
+            "arg_values": {"baseline": 0.0},
+            "call": None,
+            "transform": [],
+        }
+        return {
+            "talent_id": talent_id,
+            "name": talent_id,
+            "formats": {
+                "baseline": [
+                    {
+                        "ordinal": 1,
+                        "format": fmt,
+                        "args": [value],
+                        "spans": [{"token": token}],
+                    }
+                ]
+            },
+            "texts": {"baseline": {"record": record_text}},
+            "slots": [slot],
+        }
+
+    def test_all_twelve_targets_are_accounted_for(self):
+        self.assertEqual(
+            set(wiki.SOURCE_REVIEWED_SQRT),
+            set(self.LITERALS) | set(self.SAMPLED),
+        )
+        self.assertEqual(len(self.LITERALS), 11)
+        self.assertEqual(len(self.SAMPLED), 1)
+
+    def test_each_target_emits_its_source_formula(self):
+        for slot_id, (text, source) in self.LITERALS.items():
+            talent_id = slot_id.split(":", 1)[0]
+            rendered = wiki.render_slot(talent_id, self._slot(slot_id))
+            self.assertEqual(rendered["status"], "literal", slot_id)
+            self.assertEqual(
+                rendered["literal"], {"text": text, "source": source}, slot_id
+            )
+
+    def test_psiblades_has_four_source_forms_not_one(self):
+        forms = [self.LITERALS[f"T_PSIBLADES:{index}"][0] for index in range(4)]
+        self.assertEqual(len(set(forms)), 3, forms)
+        self.assertEqual(forms[0], forms[2])
+        self.assertNotEqual(forms[0], forms[1])
+        self.assertNotEqual(forms[0], forms[3])
+        rendered = [
+            wiki.render_slot("T_PSIBLADES", self._slot(f"T_PSIBLADES:{index}"))
+            for index in range(4)
+        ]
+        self.assertEqual([item["literal"]["text"] for item in rendered], forms)
+
+    def test_literal_text_is_plain(self):
+        for slot_id, review in wiki.SOURCE_REVIEWED_SQRT.items():
+            literal = review.get("literal")
+            if literal is None:
+                continue
+            text = literal["text"]
+            self.assertNotIn("{{", text, slot_id)
+            self.assertNotIn("}}", text, slot_id)
+            self.assertNotIn("<x>", text, slot_id)
+            self.assertNotIn("#slot{", text, slot_id)
+
+    def test_unarmed_character_level_stays_sampled(self):
+        rendered = wiki.render_slot(
+            "T_UNARMED_MASTERY", self._slot("T_UNARMED_MASTERY:1")
+        )
+        self.assertEqual(rendered["status"], "no_annotation")
+        self.assertEqual(rendered["reason"], self.SAMPLED["T_UNARMED_MASTERY:1"])
+        self.assertIn("unarmed-training.lua:73", rendered["reason_detail"])
+
+    def test_unreviewed_companion_slot_is_unchanged(self):
+        rendered = wiki.render_slot(
+            "T_SLING_MASTERY", self._slot("T_SLING_MASTERY:1")
+        )
+        self.assertEqual(rendered["status"], "no_annotation")
+        self.assertEqual(rendered["reason"], "conditional_value")
+
+    def test_export_marks_literal_and_pagegen_substitutes_it(self):
+        row = self._row(
+            "T_WEAPONS_MASTERY",
+            "T_WEAPONS_MASTERY:0",
+            "Increases weapon damage by %d%%.",
+            "42",
+            "Increases weapon damage by 42%.",
+            value=42.0,
+        )
+        payload = export.build_export([row], ["T_WEAPONS_MASTERY"])
+        talent = payload["talents"]["T_WEAPONS_MASTERY"]
+        self.assertEqual(
+            talent["description"],
+            "Increases weapon damage by #slot{T_WEAPONS_MASTERY:0}%.",
+        )
+        self.assertEqual(talent["placeholders"], 1)
+        self.assertEqual(talent["layout"], "verified")
+        self.assertEqual(
+            pagegen.render_description(talent, payload["slots"]),
+            "Increases weapon damage by 100 * sqrt(Talent Level / 5) / 1.5%.",
+        )
+
+    def test_sampled_companion_gets_no_placeholder(self):
+        row = self._row(
+            "T_SLING_MASTERY",
+            "T_SLING_MASTERY:1",
+            "Also, increases your reload rate by %d.",
+            "1",
+            "Also, increases your reload rate by 1.",
+            value=1.0,
+        )
+        payload = export.build_export([row], ["T_SLING_MASTERY"])
+        talent = payload["talents"]["T_SLING_MASTERY"]
+        self.assertEqual(payload["slots"]["T_SLING_MASTERY:1"]["status"], "no_annotation")
+        self.assertEqual(talent["description"], "Also, increases your reload rate by 1.")
+        self.assertEqual(talent["placeholders"], 0)
+
+    def test_repeated_sqrt_export_is_identical(self):
+        row = self._row(
+            "T_PSIBLADES",
+            "T_PSIBLADES:3",
+            "Increases weapon damage by %d%%.",
+            "42",
+            "Increases weapon damage by 42%.",
+            value=42.0,
+        )
+        first = export.build_export([row], ["T_PSIBLADES"])
+        second = export.build_export([row], ["T_PSIBLADES"])
+        self.assertEqual(
+            json.dumps(first, sort_keys=True),
+            json.dumps(second, sort_keys=True),
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

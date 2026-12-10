@@ -598,6 +598,101 @@ SOURCE_PROVEN_STATIC: dict[str, dict[str, Any]] = {
 }
 
 
+# A4-SQRT source review (2026-12-10).  The twelve weapon-mastery and Psiblades
+# slots are all ``conditional_value`` in the discovery grid because the getter
+# lives on the talent table rather than in a recorded call.  Reading the source
+# gives the displayed formula exactly: ``getPercentInc = sqrt(getTalentLevel/5)
+# / 1.5`` printed as ``100*inc`` (``techniques/combat-training.lua:184,189`` and
+# the sling/staff/unarmed/guardian/butchery peers), while Psiblades prints four
+# separate fields (``gifts/mindstar-mastery.lua:37-41,74``).  As with
+# ``SOURCE_PROVEN_STATIC``, the review is keyed by the exact slot id and never
+# overrides a correlated slot.  ``T_UNARMED_MASTERY:1`` is ``self.level * 0.5``
+# but the literal channel has no approved character-level label, so it stays
+# sampled with a precise reason rather than baking the baseline level.
+SOURCE_REVIEWED_SQRT: dict[str, dict[str, Any]] = {
+    "T_WEAPONS_MASTERY:0": {
+        "literal": {
+            "text": "100 * sqrt(Talent Level / 5) / 1.5",
+            "source": "game/modules/tome/data/talents/techniques/combat-training.lua:184",
+        },
+    },
+    "T_KNIFE_MASTERY:0": {
+        "literal": {
+            "text": "100 * sqrt(Talent Level / 5) / 1.5",
+            "source": "game/modules/tome/data/talents/techniques/combat-training.lua:202",
+        },
+    },
+    "T_SLING_MASTERY:0": {
+        "literal": {
+            "text": "100 * sqrt(Talent Level / 5) / 1.5",
+            "source": "game/modules/tome/data/talents/techniques/sling.lua:27",
+        },
+    },
+    "T_STAFF_MASTERY:0": {
+        "literal": {
+            "text": "100 * sqrt(Talent Level / 5) / 1.5",
+            "source": "game/modules/tome/data/talents/spells/staff-combat.lua:100",
+        },
+    },
+    "T_UNARMED_MASTERY:0": {
+        "literal": {
+            "text": "100 * sqrt(Talent Level / 5) / 1.5",
+            "source": "game/modules/tome/data/talents/techniques/unarmed-training.lua:67",
+        },
+    },
+    "T_STRENGTH_OF_PURPOSE:0": {
+        "literal": {
+            "text": "100 * sqrt(Talent Level / 5) / 1.5",
+            "source": "game/modules/tome/data/talents/chronomancy/guardian.lua:29",
+        },
+    },
+    "T_STEAMSAW_MASTERY:0": {
+        "literal": {
+            "text": "100 * sqrt(Talent Level / 5) / 1.5",
+            "source": (
+                "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                "butchery.lua:27"
+            ),
+        },
+    },
+    "T_PSIBLADES:0": {
+        "literal": {
+            "text": "1.076 + 0.324 * sqrt(Talent Level)",
+            "source": "game/modules/tome/data/talents/gifts/mindstar-mastery.lua:38",
+        },
+    },
+    "T_PSIBLADES:1": {
+        "literal": {
+            "text": "0.65 + 0.51 * sqrt(Talent Level)",
+            "source": "game/modules/tome/data/talents/gifts/mindstar-mastery.lua:39",
+        },
+    },
+    "T_PSIBLADES:2": {
+        "literal": {
+            "text": "1.076 + 0.324 * sqrt(Talent Level)",
+            "source": "game/modules/tome/data/talents/gifts/mindstar-mastery.lua:37",
+        },
+    },
+    "T_PSIBLADES:3": {
+        "literal": {
+            "text": "100 * sqrt(Talent Level / 5) / 1.5",
+            "source": "game/modules/tome/data/talents/gifts/mindstar-mastery.lua:41",
+        },
+    },
+    "T_UNARMED_MASTERY:1": {
+        "reason": "character_level_atom_unavailable",
+        "detail": (
+            "value is self.level * 0.5 "
+            "(game/modules/tome/data/talents/techniques/unarmed-training.lua:73); "
+            "the project registers its level input as Player Level for "
+            "x-expressions (backend/talent_scaling/expr.py:232), and the "
+            "literal channel has no approved character-level label, so the "
+            "baseline 12.5 is not baked into the page"
+        ),
+    },
+}
+
+
 def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | None:
     """Render one slot as a wiki fragment, or explain why it cannot be."""
     if slot.get("kind") != "numeric":
@@ -627,6 +722,28 @@ def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | Non
         return {**base, **trap}
     if slot.get("status") != "correlated":
         reason = slot.get("reason_code") or slot.get("reason_detail")
+        sqrt_review = SOURCE_REVIEWED_SQRT.get(slot_id)
+        if sqrt_review is not None:
+            literal = sqrt_review.get("literal")
+            if literal is not None:
+                return {
+                    **base,
+                    "status": LITERAL_STATUS,
+                    "fragment": None,
+                    "template": None,
+                    "args": None,
+                    "literal": dict(literal),
+                    "reason": None,
+                }
+            return {
+                **base,
+                "status": "no_annotation",
+                "fragment": None,
+                "template": None,
+                "args": None,
+                "reason": sqrt_review["reason"],
+                "reason_detail": sqrt_review.get("detail"),
+            }
         review = SOURCE_PROVEN_STATIC.get(slot_id)
         if review is not None and reason == "assumed_static":
             literal = review.get("literal")

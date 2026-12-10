@@ -751,3 +751,61 @@ phase1-shaped fixture (`Regen %0.2f.` -> `Regen #slot{T_RESOLVE:1}.` -> `Regen
 1.00.`) proves the literal end-to-end path without a manual patch. No engine
 run, no wiki edit. A4-SQRT/A4-COND can now emit literals into the existing
 channel; A5c leaves no residual blocker.
+
+## A4-SQRT weapon-mastery/Psiblades outcome (2026-12-10)
+
+The 12-slot sqrt cluster is resolved through the A5a literal channel, not a
+template. `wiki.SOURCE_REVIEWED_SQRT` keys the exact slot id; `render_slot`
+emits `status: "literal"` with plain display text and a `path:line` citation,
+and never overrides a correlated slot. Eleven slots are literal. The remaining
+target, `T_UNARMED_MASTERY:1`, stays sampled because its source value is
+`self.level * 0.5` and the literal channel has no verified character-level atom;
+baking the baseline `12.5` would be a fit.
+
+| Slot | Decision | Literal text / reason | Source | Display site |
+| --- | --- | --- | --- | --- |
+| `T_WEAPONS_MASTERY:0` | literal | `100 * sqrt(Talent Level / 5) / 1.5` | `techniques/combat-training.lua:184` | `:189` |
+| `T_KNIFE_MASTERY:0` | literal | `100 * sqrt(Talent Level / 5) / 1.5` | `techniques/combat-training.lua:202` | `:207` |
+| `T_SLING_MASTERY:0` | literal | `100 * sqrt(Talent Level / 5) / 1.5` | `techniques/sling.lua:27` | `:39` |
+| `T_STAFF_MASTERY:0` | literal | `100 * sqrt(Talent Level / 5) / 1.5` | `spells/staff-combat.lua:100` | `:105` |
+| `T_UNARMED_MASTERY:0` | literal | `100 * sqrt(Talent Level / 5) / 1.5` | `techniques/unarmed-training.lua:67` | `:73` |
+| `T_UNARMED_MASTERY:1` | sampled | `character_level_atom_unavailable` (`self.level * 0.5`) | `techniques/unarmed-training.lua:73` | `:73` |
+| `T_STRENGTH_OF_PURPOSE:0` | literal | `100 * sqrt(Talent Level / 5) / 1.5` | `chronomancy/guardian.lua:29` | `:36` |
+| `T_STEAMSAW_MASTERY:0` | literal | `100 * sqrt(Talent Level / 5) / 1.5` | `steam/butchery.lua:27` (orcs) | `:32` |
+| `T_PSIBLADES:0` | literal | `1.076 + 0.324 * sqrt(Talent Level)` | `gifts/mindstar-mastery.lua:38` | `:74` |
+| `T_PSIBLADES:1` | literal | `0.65 + 0.51 * sqrt(Talent Level)` | `gifts/mindstar-mastery.lua:39` | `:74` |
+| `T_PSIBLADES:2` | literal | `1.076 + 0.324 * sqrt(Talent Level)` | `gifts/mindstar-mastery.lua:37` | `:74` |
+| `T_PSIBLADES:3` | literal | `100 * sqrt(Talent Level / 5) / 1.5` | `gifts/mindstar-mastery.lua:41` | `:74` |
+
+`base` paths are under `game/modules/tome/data/talents/`; the Steamsaw source is
+`game/addons/tome-orcs/tome-orcs/data/talents/steam/butchery.lua`. The four
+Psiblades slots keep their four source forms: slots `0` and `2` are identical
+because `getStatmult` and `getPowermult` are both `1.076 + 0.324*sqrt(level)`,
+while `1` and `3` differ.
+
+Projection from `/tmp/opencode/ts5-p0/combined-full` with
+`source_root=/tmp/opencode/ts5-p0/overlay` (no engine run), compared with the
+A5c export:
+
+- Buckets: `ok 3154`, `no_annotation 555 -> 544`, `needs_manual 39`,
+  `unsupported 14`, `literal 7 -> 18`; `1488` talents / `3769` slots unchanged.
+- Exactly 11 slot status moves, all `no_annotation/conditional_value ->
+  literal`: the literal rows above. One additional reason-only change:
+  `T_UNARMED_MASTERY:1` `conditional_value ->
+  character_level_atom_unavailable`. No other slot record or talent record
+  changes.
+- The 75-page cohort: `27 ok / 7 literal / 83 sampled / 2 manual / 1
+  unsupported -> 27 ok / 18 literal / 72 sampled / 2 manual / 1 unsupported`.
+- Eight talents gain placeholders (`T_KNIFE_MASTERY 0->1`, `T_PSIBLADES 0->4`,
+  `T_SLING_MASTERY 0->1`, `T_STAFF_MASTERY 0->1`, `T_STEAMSAW_MASTERY 0->1`,
+  `T_STRENGTH_OF_PURPOSE 0->1`, `T_UNARMED_MASTERY 0->1`, `T_WEAPONS_MASTERY
+  0->1`); the description layout stays `verified`.
+- Full-page `pagegen` remains fail-closed on the companion sampled slots of
+  these talents (`T_SLING_MASTERY:1`, `T_UNARMED_MASTERY:1`, and the other
+  unresolved Psiblades consumers), matching the A5c policy. The literal span
+  itself substitutes end to end.
+
+No new wiki template, no engine run, no wiki edit, no generated artifact in
+git. Follow-up: a future atom card can consider a verified character-level
+literal atom for `T_UNARMED_MASTERY:1`; it is deliberately outside this write
+set. A4-COND is the next sampling batch.
