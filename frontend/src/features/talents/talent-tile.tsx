@@ -27,6 +27,9 @@ export interface TalentTileProps {
   onRemove: (talent: TalentView) => void;
   onSelect: (talent: TalentView) => void;
   onFocusSelect: (talent: TalentView) => void;
+  /** Delayed pointer preview. Falls back to immediate selection when absent. */
+  onHoverStart?: (talent: TalentView) => void;
+  onHoverEnd?: () => void;
 }
 
 export interface TalentGridProps {
@@ -39,6 +42,10 @@ export interface TalentGridProps {
   onRemove: (talent: TalentView) => void;
   onSelect: (talent: TalentView) => void;
   onFocusSelect: (talent: TalentView) => void;
+  onHoverStart?: (talent: TalentView) => void;
+  onHoverEnd?: () => void;
+  /** Delay already applied by the caller-managed hover callbacks. */
+  hoverDelayMs?: number;
 }
 
 function safeId(value: string): string {
@@ -59,6 +66,8 @@ export function TalentTile({
   onRemove,
   onSelect,
   onFocusSelect,
+  onHoverStart,
+  onHoverEnd,
 }: TalentTileProps) {
   const domId = safeId(talent.id);
   const addReasonId = `talent-add-reason-${domId}`;
@@ -66,6 +75,10 @@ export function TalentTile({
   const removeReason =
     talent.protection !== "none" ? talent.protectionMessage : null;
   const coarse = touch;
+  // Maxed is a learned state, not a warning. The planner still exposes
+  // `maxed`; the tile keeps that logic out of the visual language.
+  const visualState = talent.state === "maxed" ? "learned" : talent.state;
+  const learned = talent.raw > 0;
 
   const handleContextMenu = (event: MouseEvent<HTMLLIElement>) => {
     if (!hoverPointerMatches()) return;
@@ -95,11 +108,16 @@ export function TalentTile({
     <li
       className={`talents-tile${selected ? " talents-tile--selected" : ""}`}
       data-testid={`talents-talent-${talent.id}`}
-      data-state={talent.state}
+      data-state={visualState}
+      data-learned={learned ? "true" : undefined}
+      data-protected={talent.protection === "protected" ? "true" : undefined}
       data-selected={selected ? "true" : undefined}
       onContextMenu={handleContextMenu}
       onKeyDown={handleTileKeyDown}
-      onMouseEnter={() => onFocusSelect(talent)}
+      onMouseEnter={() =>
+        onHoverStart ? onHoverStart(talent) : onFocusSelect(talent)
+      }
+      onMouseLeave={onHoverEnd}
     >
       <button
         type="button"
@@ -209,6 +227,8 @@ export function TalentGrid({
   onRemove,
   onSelect,
   onFocusSelect,
+  onHoverStart,
+  onHoverEnd,
 }: TalentGridProps) {
   return (
     <ul
@@ -229,6 +249,8 @@ export function TalentGrid({
             onRemove={onRemove}
             onSelect={onSelect}
             onFocusSelect={onFocusSelect}
+            onHoverStart={onHoverStart}
+            onHoverEnd={onHoverEnd}
           />
         ) : (
           <li

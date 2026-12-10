@@ -23,6 +23,8 @@ export interface UnlearnedCategoryActions {
   onRemove: (talent: TalentView) => void;
   onSelect: (talent: TalentView) => void;
   onFocusSelect: (talent: TalentView) => void;
+  onHoverStart: (talent: TalentView) => void;
+  onHoverEnd: () => void;
   onLearn: (category: CategoryView) => void;
 }
 
@@ -36,6 +38,8 @@ export interface UnlearnedCategoriesProps extends UnlearnedCategoryActions {
   selectedTalentId: string | null;
   touch?: boolean;
   iconUrl?: (image: string) => string;
+  /** Settings delay carried by the tab-level hover callbacks. */
+  hoverDelayMs?: number;
 }
 
 function LearnCategoryButton({
@@ -98,10 +102,13 @@ function UnlearnedCategoryCard({
   selectedTalentId,
   iconUrl,
   touch = false,
+  hoverDelayMs,
   onAdd,
   onRemove,
   onSelect,
   onFocusSelect,
+  onHoverStart,
+  onHoverEnd,
   onLearn,
 }: {
   category: CategoryView;
@@ -110,10 +117,13 @@ function UnlearnedCategoryCard({
   selectedTalentId: string | null;
   iconUrl?: (image: string) => string;
   touch?: boolean;
+  hoverDelayMs?: number;
   onAdd: (talent: TalentView) => void;
   onRemove: (talent: TalentView) => void;
   onSelect: (talent: TalentView) => void;
   onFocusSelect: (talent: TalentView) => void;
+  onHoverStart: (talent: TalentView) => void;
+  onHoverEnd: () => void;
   onLearn: (category: CategoryView) => void;
 }) {
   const talents = visibleTalents(category);
@@ -169,10 +179,13 @@ function UnlearnedCategoryCard({
           selectedTalentId={selectedTalentId}
           touch={touch}
           iconUrl={iconUrl}
+          hoverDelayMs={hoverDelayMs}
           onAdd={onAdd}
           onRemove={onRemove}
           onSelect={onSelect}
           onFocusSelect={onFocusSelect}
+          onHoverStart={onHoverStart}
+          onHoverEnd={onHoverEnd}
         />
       )}
     </article>
@@ -187,10 +200,13 @@ export function UnlearnedCategories({
   selectedTalentId,
   iconUrl,
   touch = false,
+  hoverDelayMs,
   onAdd,
   onRemove,
   onSelect,
   onFocusSelect,
+  onHoverStart,
+  onHoverEnd,
   onLearn,
 }: UnlearnedCategoriesProps) {
   const [open, setOpen] = useState(false);
@@ -223,10 +239,13 @@ export function UnlearnedCategories({
               selectedTalentId={selectedTalentId}
               iconUrl={iconUrl}
               touch={touch}
+              hoverDelayMs={hoverDelayMs}
               onAdd={onAdd}
               onRemove={onRemove}
               onSelect={onSelect}
               onFocusSelect={onFocusSelect}
+              onHoverStart={onHoverStart}
+              onHoverEnd={onHoverEnd}
               onLearn={onLearn}
             />
           ))}

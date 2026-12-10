@@ -11,7 +11,7 @@ import type { KeyboardEvent, MouseEvent } from "react";
 
 import { staticImageUrl } from "../../lib/assets";
 import { hoverPointerMatches } from "./pointer";
-import type { StatView, TalentStat } from "./stats";
+import { formatStatNumber, type StatView, type TalentStat } from "./stats";
 
 export interface StatRailProps {
   stats: StatView[];
@@ -56,6 +56,10 @@ export function StatRail({
         const domId = safeId(stat.id);
         const addReasonId = `stat-add-reason-${domId}`;
         const selected = selectedStatId === stat.id;
+        const current = formatStatNumber(stat.value);
+        const base =
+          stat.baseValue === null ? null : formatStatNumber(stat.baseValue);
+        const display = base === null ? current : `${current} (${base})`;
         return (
           <li
             key={stat.id}
@@ -72,8 +76,8 @@ export function StatRail({
               className="talents-stat__icon-button"
               aria-label={
                 touch
-                  ? `Show ${stat.label} stat details (currently ${stat.value})`
-                  : `Add one to ${stat.label} (currently ${stat.value})`
+                  ? `Show ${stat.label} stat details (currently ${current})`
+                  : `Add one to ${stat.label} (currently ${current})`
               }
               aria-describedby={
                 !touch && !stat.canAdd && stat.addReason
@@ -108,16 +112,17 @@ export function StatRail({
             <span
               className="talents-stat__value"
               data-testid={`stat-value-${stat.id}`}
+              title={display}
               aria-hidden="true"
             >
-              {stat.value}
+              {display}
             </span>
 
             {touch ? (
               <button
                 type="button"
                 className="talents-stat__touch-add"
-                aria-label={`Add one to ${stat.label} (currently ${stat.value})`}
+                aria-label={`Add one to ${stat.label} (currently ${current})`}
                 aria-describedby={
                   !stat.canAdd && stat.addReason ? addReasonId : undefined
                 }

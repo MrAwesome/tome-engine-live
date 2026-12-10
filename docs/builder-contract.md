@@ -67,6 +67,10 @@ sentence needs an internal term, rewrite it around what the user can do.
 | saved-row load | “Use” |
 | protected unlearnable talent | “Normally can't be unlearned.” |
 | unsaved recovery | “Recover unsaved changes”; “Discard” |
+| copy talent/category link | “Copy deep link” |
+| cross-page Search action | “View in Search” |
+| cross-page Talents action | “View in Talents page” |
+| copy success/failure | “Link copied.” / “Couldn't copy link.” |
 | product name | “ToME Live” |
 
 Do not show field names, fixture names, stable error codes, or route internals
@@ -608,6 +612,26 @@ Stable rules for the Wave 6B interaction work, revised by Wave 6C. Copy follows
   §Backend-down route policy; navigation does not redirect or replace the
   screen.
 
+### Talent and category links
+
+- Canonical talent/category routes are page-native:
+  - Search talent: `#/talent/<id>`.
+  - Search category: `#/search/category/<path>`.
+  - Talents talent: `#/talents/talent/<id>`.
+  - Talents category: `#/talents/category/<path>`.
+- `#/talents` with no suffix keeps the current default Talents view.
+- A page copies its own canonical link. A cross-page action uses the other
+  page's canonical link: “View in Search” from Talents and “View in Talents
+  page” from Search.
+- “Copy deep link” writes the full URL (origin + path + hash) to the clipboard
+  with `navigator.clipboard.writeText` when available, then a hidden-textarea /
+  `execCommand("copy")` fallback for plain HTTP. It never copies by only
+  changing the hash. Success shows “Link copied.”; if both paths fail, expose a
+  selectable URL and show “Couldn't copy link.”.
+- Direct entry to a talent or category selects it after the catalog/snapshot
+  loads. Unknown ids/paths show a clear not-found state without crashing.
+  Back/forward works; hovering never pushes a history entry.
+
 ### Character chip and current character
 
 - With no document, the chip trigger shows `Presets: <Early|Mid|Late> preset`
@@ -688,8 +712,10 @@ Stable rules for the Wave 6B interaction work, revised by Wave 6C. Copy follows
   name and background are part of the same Use target; rename, delete, and
   duplicate remain separate explicit controls.
 - Saved-row actions stay on the right. Wide rows use a
-  `minmax(0,1fr) auto` two-column grid; long names wrap inside the identity
-  column. Stack the layout only at the narrow breakpoint.
+  `minmax(0, 3fr) minmax(0, 2fr)` two-column grid, so neither the identity nor
+  the actions exceed 60% of the row; the actions column may shrink and its
+  buttons wrap. Long names wrap inside the identity column. Stack the layout
+  only at the narrow breakpoint.
 - There is no manual “Refresh saved characters” control. Saved lists refresh on
   mount, after every action, and on window `focus`/`visibilitychange`; the chip
   refreshes its saved rows on the same signals so cross-tab IndexedDB writes
@@ -860,6 +886,73 @@ Stable rules for the Wave 6B interaction work, revised by Wave 6C. Copy follows
   Menu items invoke the same operations as before.
 - Learn/Forget is expressed by the tile add/remove interaction. Do not remove
   the mastery summary or the overflow menu.
+
+### Shared category detail pane
+
+- Search and Talents render one presentational category pane: header
+  (type/name), description, mastery summary/control slot, cross-page/copy action
+  slot, and the sorted talent list with icons, active highlighting, and
+  per-talent context menu. It keeps the active talent scrolled into view.
+- The pane accepts callbacks and slots from the page. It does not import the
+  Talents model, and it is usable without a character or mastery controls.
+- In character mode the pane shows a compact `−` mastery `+` group with the same
+  `+0.2` step and bounds as the category overflow menu. Show “Refund cat point
+  (-0.2)” when mastery is above the saved/default mastery, and “Invest cat point
+  (+0.2)” when below the cap. “Set exact mastery” and “Reset category” stay in
+  the grid overflow menu; do not add a second spent-point counter.
+- The category detail menu copies the page-native category link and offers the
+  cross-page action. The per-talent menu keeps “Copy deep link” and the
+  cross-page action.
+- The talent context menu no longer contains mastery radios or talent-level
+  radios. Do not render a context menu when it has no actions. Existing keyboard
+  operation (click/Enter/Space, arrows, Escape, outside click) is unchanged.
+
+### Talents layout and states
+
+- On desktop the stat rail is roughly 9.5–10.5rem wide with a two-column,
+  three-row grid of ~44px icons and tighter gaps; the class/generic columns keep
+  their space and the description column grows. Mobile keeps the 3×2 rail and
+  44px touch targets. At 761px and 1280px the tab fills the viewport and panels
+  scroll internally.
+- Stat values render as `current (base)` from `doc.base.stats` (or the snapshot
+  base). When base is absent, render current only. Integral values never show
+  `.0`; a genuine fraction stays visible and is not silently rounded. A current
+  value equal to base still shows the parentheses.
+- `.talents-level` contents are centered while the value stays readable and the
+  step buttons keep their tap-target size.
+- A learned tile is any talent with `raw > 0`, including 5/5, and uses a gentle
+  blue border. The gold/accent maxed border is removed. Zero, disabled,
+  unaffordable, and `no_unlearn_last`-protected states stay distinct, as do
+  selection and keyboard focus.
+- `settings.hoverDelayMs` delays mouse-enter talent previews. Keyboard focus and
+  click are immediate. Cancel a pending preview on leave, click, unmount, and
+  selection change. Hover never issues a description request per mouse event.
+  Where Search has no single-talent preview, either wire a delayed highlight or
+  update the Options copy so the setting does not imply a preview that does not
+  exist.
+- Mechanics render in this order: current raw level; hyphen-prefixed
+  requirement groups; `Effective talent level:` followed by the comma-separated
+  values; then mode, cost, range, cooldown, usage speed, and the unlearn note.
+  The “Effective talent level:” label is on the left inside
+  `talent-detail__effective-levels`. Remove the separate standalone effective
+  line. Keep current-level bolding and the grouped-requirement fallback.
+- The compact Talents stepper is four tabs only (Stats / Class / Generic /
+  Details), with no step-number circles, no Back/Next row, and no
+  `.talents__step-nav`. Desktop still hides it; `aria-current="step"` and
+  keyboard behavior are unchanged.
+
+### Search left pane and scope
+
+- Expanded Browse talent rows show the talent icon before the name. The fuzzy
+  result list keeps its existing icon.
+- Category preview icons stay 64px `talentImageUrl()` images with lazy loading,
+  `decoding="async"`, and explicit dimensions. They are not hidden on mobile
+  unless QA proves the 360px row unusable.
+- Adept moves into a right-side action slot in `search-filters__header`; the
+  search input header keeps only the query. There is exactly one Adept control,
+  and it wraps with the scope controls at mobile widths instead of floating.
+- The 64px icon request/byte cost is recorded in `docs/builder-perf.md`. No
+  32px icon set ships in this wave; the tometips 32px source is the follow-up.
 
 ## Static frontend data
 
@@ -1097,6 +1190,21 @@ that introduces a new fixture name.
 
 ## Change log
 
+- **2026-12-10 (W11.1)** — Wave 11 interface revision: page-native
+  `#/talents/talent/<id>` and `#/talents/category/<path>` routes with
+  cross-page “View in Search” / “View in Talents page” actions; copy actions
+  write the full URL to the clipboard with a plain-HTTP fallback. Search and
+  Talents share one presentational category pane with `−`/`+` mastery controls
+  in character mode and no mastery/level radios in the talent context menu.
+  Mechanics order is current raw level, requirement groups, “Effective talent
+  level:”, then the rest; the standalone effective line is removed. The
+  desktop stat rail is ~9.5–10.5rem with `current (base)` values, integral
+  values without `.0`, and centered level controls. Learned tiles (`raw > 0`,
+  including 5/5) use gentle blue instead of gold, and hover previews honor
+  `hoverDelayMs`. The compact stepper is four tabs only. Search adds talent
+  icons to Browse rows, keeps 64px category icons, and moves Adept into the
+  scope header. Saved rows use 60/40 columns with wrapping actions. No
+  endpoint, fixture, or JSON shape changed.
 - **2026-12-10 (W10.1)** — Wave 10 interface revision: import returns to
   Character → Import; the chip keeps its value visible at mobile widths; a
   confirmed preset selection returns to Search. Save pill states are

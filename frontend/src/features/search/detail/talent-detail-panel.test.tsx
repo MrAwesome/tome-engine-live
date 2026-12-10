@@ -157,7 +157,7 @@ describe("TalentDetailPanel hover preview", () => {
 });
 
 describe("TalentDetailPanel controls", () => {
-  it("keeps talent-box actions behind the 3-dot menu", () => {
+  it("keeps the copy action behind the 3-dot menu and omits mastery/level radios", () => {
     const onMasteryChange = vi.fn();
     const onRawLevelChange = vi.fn();
     const onCopyLink = vi.fn();
@@ -176,10 +176,7 @@ describe("TalentDetailPanel controls", () => {
 
     // No inline action buttons until the menu opens.
     expect(
-      screen.queryByRole("button", { name: "Mastery 1.0" }),
-    ).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole("button", { name: "Copy Deep Link" }),
+      screen.queryByRole("button", { name: "Copy deep link" }),
     ).not.toBeInTheDocument();
 
     fireEvent.click(
@@ -188,47 +185,31 @@ describe("TalentDetailPanel controls", () => {
 
     const menu = screen.getByRole("menu", { name: "More actions for Flame" });
     expect(
-      within(menu).getByRole("menuitemradio", { name: "Mastery 1.0" }),
-    ).toHaveAttribute("aria-checked", "true");
+      within(menu).getByRole("menuitem", { name: "Copy deep link" }),
+    ).toBeInTheDocument();
     expect(
-      within(menu).getByRole("menuitemradio", { name: "Mastery 1.3" }),
-    ).toHaveAttribute("aria-checked", "false");
-    for (const level of [1, 2, 3, 4, 5]) {
-      expect(
-        within(menu).getByRole("menuitemradio", {
-          name: `Talent level ${level}`,
-        }),
-      ).toBeInTheDocument();
-    }
+      within(menu).queryByRole("menuitemradio", { name: /Mastery/ }),
+    ).not.toBeInTheDocument();
     expect(
-      within(menu).getByRole("menuitemradio", { name: "Talent level 2" }),
-    ).toHaveAttribute("aria-checked", "true");
+      within(menu).queryByRole("menuitemradio", { name: /Talent level/ }),
+    ).not.toBeInTheDocument();
 
     fireEvent.click(
-      within(menu).getByRole("menuitemradio", { name: "Mastery 1.3" }),
-    );
-    expect(onMasteryChange).toHaveBeenCalledWith(1.3);
-    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
-
-    fireEvent.click(
-      screen.getByRole("button", { name: "More actions for Flame" }),
-    );
-    fireEvent.click(
-      within(
-        screen.getByRole("menu", { name: "More actions for Flame" }),
-      ).getByRole("menuitemradio", { name: "Talent level 5" }),
-    );
-    expect(onRawLevelChange).toHaveBeenCalledWith(5);
-
-    fireEvent.click(
-      screen.getByRole("button", { name: "More actions for Flame" }),
-    );
-    fireEvent.click(
-      within(
-        screen.getByRole("menu", { name: "More actions for Flame" }),
-      ).getByRole("menuitem", { name: "Copy Deep Link" }),
+      within(menu).getByRole("menuitem", { name: "Copy deep link" }),
     );
     expect(onCopyLink).toHaveBeenCalledWith("T_FLAME");
+    expect(onMasteryChange).not.toHaveBeenCalled();
+    expect(onRawLevelChange).not.toHaveBeenCalled();
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+  });
+
+  it("does not render a context menu when it has no actions", () => {
+    render(<TalentDetailPanel talent={flame} commonMasteries={[1]} />);
+
+    expect(
+      screen.queryByRole("button", { name: "More actions for Flame" }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
   });
 
   it("moves through the menu with the keyboard and restores focus on Escape", () => {
@@ -237,7 +218,7 @@ describe("TalentDetailPanel controls", () => {
         talent={flame}
         commonMasteries={[1, 1.3]}
         mastery={1}
-        onMasteryChange={() => {}}
+        onCopyLink={() => {}}
       />,
     );
 
@@ -247,15 +228,13 @@ describe("TalentDetailPanel controls", () => {
     fireEvent.click(trigger);
 
     const menu = screen.getByRole("menu", { name: "More actions for Flame" });
-    const first = within(menu).getByRole("menuitemradio", {
-      name: "Mastery 1.0",
+    const item = within(menu).getByRole("menuitem", {
+      name: "Copy deep link",
     });
-    expect(document.activeElement).toBe(first);
+    expect(document.activeElement).toBe(item);
 
     fireEvent.keyDown(menu, { key: "ArrowDown" });
-    expect(document.activeElement).toBe(
-      within(menu).getByRole("menuitemradio", { name: "Mastery 1.3" }),
-    );
+    expect(document.activeElement).toBe(item);
 
     fireEvent.keyDown(menu, { key: "Escape" });
     expect(screen.queryByRole("menu")).not.toBeInTheDocument();
@@ -401,7 +380,7 @@ describe("TalentDetailPanel controls", () => {
     expect(
       screen.queryByRole("list", { name: "Rendered talent levels" }),
     ).not.toBeInTheDocument();
-    expect(screen.getByText("Effective level 6.5")).toBeInTheDocument();
+    expect(screen.queryByText(/^Effective level /)).not.toBeInTheDocument();
   });
 
   it("marks the current raw level for the advanced-display bold state", () => {
@@ -518,6 +497,68 @@ describe("TalentDetailPanel controls", () => {
       />,
     );
     expect(screen.queryByText("Normally can't be unlearned.")).not.toBeInTheDocument();
+  });
+
+  it("orders mechanics and labels the effective levels without duplication", () => {
+    render(
+      <TalentDetailPanel
+        talent={{
+          ...flame,
+          rawLevel: 3,
+          mastery: 1.3,
+          mechanics: {
+            mode: "activated",
+            no_unlearn_last: true,
+            require: [
+              "Level 1, Magic 10",
+              "Level 2, Magic 12",
+              "Level 3, Magic 14",
+              "Level 4, Magic 16",
+              "Level 5, Magic 18",
+            ],
+            range: "10",
+            cooldown: "3",
+            cost: "12 mana",
+            use_speed: "Spell (100% of a turn)",
+          },
+        }}
+        commonMasteries={[1, 1.3]}
+        mastery={1.3}
+      />,
+    );
+
+    const mechanics = screen.getByRole("region", {
+      name: "Talent mechanics",
+    });
+    const children = Array.from(mechanics.children);
+
+    expect(children).toHaveLength(5);
+    expect(children[0]).toHaveTextContent("Current raw level");
+    expect(children[1]).toHaveClass("talent-detail__requirements");
+    expect(children[2]).toHaveClass("talent-detail__effective-levels");
+    expect(children[3]).toHaveTextContent("Mode");
+    expect(children[4]).toHaveTextContent("Normally can't be unlearned.");
+
+    const effectiveLevels = children[2] as HTMLElement;
+    const label = effectiveLevels.querySelector(
+      ".talent-detail__effective-levels-label",
+    );
+    expect(effectiveLevels.firstElementChild).toBe(label);
+    expect(label).toHaveTextContent("Effective talent level:");
+
+    expect(screen.getAllByText("Effective talent level:")).toHaveLength(1);
+    expect(screen.queryByText(/^Effective level /)).not.toBeInTheDocument();
+
+    const requirements = children[1] as HTMLElement;
+    expect(
+      within(requirements).getByText("14").tagName,
+    ).toBe("STRONG");
+    expect(
+      within(mechanics).getByTestId("talent-effective-level-3").querySelector(
+        "strong",
+      ),
+    ).toHaveTextContent(((3 + 0) * 1.3).toFixed(1));
+    expect(mechanics).not.toHaveTextContent(/below level 1/i);
   });
 
   it("keeps per-level requirement lines when a token cannot be parsed", () => {

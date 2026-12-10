@@ -29,6 +29,10 @@ import {
   searchHref,
   talentHref,
   talentIdFromHash,
+  talentsCategoryHref,
+  talentsCategoryPathFromHash,
+  talentsTalentHref,
+  talentsTalentIdFromHash,
 } from "./router";
 import { SearchScreen } from "./screens/search";
 
@@ -276,6 +280,52 @@ describe("search deep-link parsing", () => {
     navigate(searchHref("fire"), { replace: true });
     expect(window.location.hash).toBe("#/search?q=fire");
     window.removeEventListener("hashchange", onChange);
+  });
+});
+
+describe("Talents deep-link parsing", () => {
+  it("keeps talent and category links on the Talents screen", () => {
+    expect(routeFromHash("#/talents").id).toBe("talents");
+    expect(routeFromHash("#/talents/talent/T_FLAME").id).toBe("talents");
+    expect(routeFromHash("#/talents/category/spell/fire").id).toBe("talents");
+  });
+
+  it("extracts a decoded Talents talent id", () => {
+    expect(
+      talentsTalentIdFromHash(parseHash("#/talents/talent/T_FLAME")),
+    ).toBe("T_FLAME");
+    expect(
+      talentsTalentIdFromHash(parseHash("#/talents/talent/T%20FLAME")),
+    ).toBe("T FLAME");
+    expect(talentsTalentIdFromHash(parseHash("#/talents"))).toBeNull();
+    expect(talentsTalentIdFromHash(parseHash("#/talent/T_FLAME"))).toBeNull();
+  });
+
+  it("rejoins slash-separated and encoded Talents category paths", () => {
+    expect(
+      talentsCategoryPathFromHash(
+        parseHash("#/talents/category/spell/fire"),
+      ),
+    ).toBe("spell/fire");
+    expect(
+      talentsCategoryPathFromHash(
+        parseHash("#/talents/category/wild-gift%2Ffire"),
+      ),
+    ).toBe("wild-gift/fire");
+    expect(
+      talentsCategoryPathFromHash(parseHash("#/talents/category")),
+    ).toBeNull();
+    expect(
+      talentsCategoryPathFromHash(parseHash("#/search/category/spell/fire")),
+    ).toBeNull();
+  });
+
+  it("builds canonical Talents hrefs", () => {
+    expect(talentsTalentHref("T_FLAME")).toBe("#/talents/talent/T_FLAME");
+    expect(talentsTalentHref("T FIRE")).toBe("#/talents/talent/T%20FIRE");
+    expect(talentsCategoryHref("spell/fire")).toBe(
+      "#/talents/category/spell/fire",
+    );
   });
 });
 

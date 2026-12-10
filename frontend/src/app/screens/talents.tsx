@@ -1,6 +1,11 @@
 /** Talents destination wired to the shared store and snapshot. */
 
 import { useBuilderState } from "../builder-state";
+import {
+  talentsCategoryPathFromHash,
+  talentsTalentIdFromHash,
+  useHashLocation,
+} from "../router";
 import { TalentsTab } from "../../features/talents";
 import { CharacterPrompt } from "./character-prompt";
 
@@ -13,7 +18,11 @@ export function TalentsScreen() {
     snapshot,
     snapshotState,
     adept,
+    settings,
   } = useBuilderState();
+  const location = useHashLocation();
+  const initialTalentId = talentsTalentIdFromHash(location);
+  const initialCategoryId = talentsCategoryPathFromHash(location);
 
   if (!character.doc) return <CharacterPrompt />;
   if (!catalog) {
@@ -46,6 +55,9 @@ export function TalentsScreen() {
         snapshot={snapshot}
         doc={character.doc}
         adept={adept}
+        hoverDelayMs={settings.hoverDelayMs}
+        initialTalentId={initialTalentId}
+        initialCategoryId={initialCategoryId}
         onOp={(op) => characterStore.append(op)}
       />
     </section>

@@ -1,8 +1,8 @@
 # Builder Wave 11 — Shared talent/category detail, deep links, and Search polish
 
-Status: **planned**; dispatch after W11.1 freezes the contract. Wave 10 must
-merge first because both waves touch `character.tsx`-adjacent code and the
-Talents page depends on the final save/actions shell.
+Status: **done 2026-12-10**; contract frozen, all cards merged, QA and VPS sync
+complete. Wave 10 merged first because both waves touch `character.tsx`-adjacent
+code and the Talents page depends on the final save/actions shell.
 Owner: `builder-orchestrator`.
 Source: review of the current Talents page, Search detail pane, mechanics panel,
 stat rail, and icon paths (2026-12-10), plus the user answers recorded below.

@@ -9,6 +9,7 @@
  */
 
 import {
+  useCallback,
   useEffect,
   useId,
   useMemo,
@@ -17,7 +18,17 @@ import {
   type KeyboardEvent,
 } from "react";
 
+import {
+  categoryHref,
+  navigate,
+  talentHref,
+  talentsCategoryHref,
+  talentsTalentHref,
+} from "../../app/router";
+import { showToast } from "../../components/toast/toast";
 import { postTalent } from "../../lib/api";
+import { copyText } from "../../lib/clipboard";
+import { DEFAULT_HOVER_DELAY_MS } from "../../lib/settings";
 import type {
   CharacterDoc,
   CharacterOp,
@@ -26,6 +37,7 @@ import type {
   SourceKind,
 } from "../../lib/types";
 import {
+  CategoryDetailPanel,
   mechanicsFromDescription,
   TalentDetailPanel,
   talentImageUrl,
@@ -38,8 +50,8 @@ import {
   exactMasteryOp,
   formatMastery,
   learnCategoryOp,
-  nextMastery,
   planTalentPoint,
+  refundMasteryOp,
   resetCategoryOp,
   sourceLabel,
   splitCategories,
@@ -54,6 +66,7 @@ import {
 } from "./pointer";
 import { StatRail } from "./stat-rail";
 import {
+  formatStatNumber,
   planStatChange,
   statViews,
   type StatView,
@@ -82,16 +95,31 @@ export interface TalentsTabProps {
   /** Maps a catalog `image` file name to a URL. Defaults to `/images/talents`. */
   iconUrl?: (image: string) => string;
   initialStep?: TalentStep;
+  /** Delay before pointer hover previews a talent; keyboard focus is immediate. */
+  hoverDelayMs?: number;
+  /** Deep-link target from `#/talents/talent/<id>`. */
+  initialTalentId?: string | null;
+  /** Deep-link target from `#/talents/category/<path>`. */
+  initialCategoryId?: string | null;
+}
+
+interface MissingDeepLink {
+  kind: "talent" | "category";
+  id: string;
 }
 
 interface CategoryActions {
   onTrain: (category: CategoryView) => void;
+  onRefund: (category: CategoryView) => void;
   onReset: (category: CategoryView) => void;
   onExact: (categoryId: string, mastery: number) => void;
+  onSelectCategory: (category: CategoryView) => void;
   onAdd: (talent: TalentView) => void;
   onRemove: (talent: TalentView) => void;
   onSelect: (talent: TalentView) => void;
   onFocusSelect: (talent: TalentView) => void;
+  onHoverStart: (talent: TalentView) => void;
+  onHoverEnd: () => void;
 }
 
 interface DescriptionState {
@@ -138,7 +166,7 @@ function CategoryMenu({
   const menuRef = useRef<HTMLDivElement>(null);
   const menuId = useId();
   const inputId = useId();
-  const next = nextMastery(category.mastery, category.defaultMastery);
+  const canRefund = category.mastery > category.defaultMastery + 1e-9;
 
   useEffect(() => {
     if (open) setExact(String(category.mastery));
@@ -284,8 +312,21 @@ function CategoryMenu({
                 >
                   Invest cat point (+0.2)
                 </button>
-              ) : next === null && category.known ? (
-                <p className="talents-overflow__hint">Mastery already increased</p>
+              ) : null}
+
+              {canRefund ? (
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="talents-overflow__item"
+                  data-testid={`talents-refund-${category.id}`}
+                  onClick={() => {
+                    actions.onRefund(category);
+                    close(true);
+                  }}
+                >
+                  Refund cat point (-0.2)
+                </button>
               ) : null}
 
               <button
@@ -356,16 +397,71 @@ function CategoryMenu({
   );
 }
 
+function CategoryMasteryControl({
+  category,
+  onOp,
+}: {
+  category: CategoryView;
+  onOp: (op: CharacterOp) => void;
+}) {
+  // An unlearned category cannot invest or refund from the pane; its mastery
+  // is still at the saved value until the category itself is learned.
+  const refund = category.known ? refundMasteryOp(category) : null;
+  const invest = category.canTrainMastery ? trainMasteryOp(category) : null;
+  const mastery = formatMastery(category.mastery);
+
+  return (
+    <div
+      className="talents-category-mastery"
+      role="group"
+      aria-label={`Mastery controls for ${category.name}`}
+      data-testid="category-mastery-control"
+    >
+      <button
+        type="button"
+        className="talents-category-mastery__step"
+        aria-label={`Refund cat point from ${category.name} (currently ${mastery})`}
+        data-testid="category-mastery-minus"
+        disabled={refund === null}
+        onClick={() => {
+          if (refund) onOp(refund);
+        }}
+      >
+        <span aria-hidden="true">−</span>
+      </button>
+
+      <span className="talents-category-mastery__value" aria-live="polite">
+        {mastery}
+      </span>
+
+      <button
+        type="button"
+        className="talents-category-mastery__step"
+        aria-label={`Invest cat point in ${category.name} (currently ${mastery})`}
+        data-testid="category-mastery-plus"
+        disabled={invest === null}
+        onClick={() => {
+          if (invest) onOp(invest);
+        }}
+      >
+        <span aria-hidden="true">+</span>
+      </button>
+    </div>
+  );
+}
+
 function CategoryCard({
   category,
   actions,
   selectedTalentId,
+  selectedCategoryId,
   iconUrl,
   touch = false,
 }: {
   category: CategoryView;
   actions: CategoryActions;
   selectedTalentId: string | null;
+  selectedCategoryId: string | null;
   iconUrl?: (image: string) => string;
   touch?: boolean;
 }) {
@@ -402,13 +498,29 @@ function CategoryCard({
     <article
       className="talents-category"
       data-testid={`talents-category-${category.id}`}
+      data-category-selected={
+        selectedCategoryId === category.id ? "true" : undefined
+      }
     >
       <header
         className="talents-category__header"
         title={headerTitle || undefined}
       >
         <div className="talents-category__heading">
-          <h3 className="talents-category__name">{category.name}</h3>
+          <h3 className="talents-category__name">
+            <button
+              type="button"
+              className="talents-category__name-button"
+              aria-label={`Show ${category.name} category details`}
+              aria-current={
+                selectedCategoryId === category.id ? "true" : undefined
+              }
+              data-testid={`talents-category-name-${category.id}`}
+              onClick={() => actions.onSelectCategory(category)}
+            >
+              {category.name}
+            </button>
+          </h3>
           {headerProse ? (
             <span className="talents-sr-only">{headerProse}</span>
           ) : null}
@@ -435,6 +547,8 @@ function CategoryCard({
           onRemove={actions.onRemove}
           onSelect={actions.onSelect}
           onFocusSelect={actions.onFocusSelect}
+          onHoverStart={actions.onHoverStart}
+          onHoverEnd={actions.onHoverEnd}
         />
       )}
     </article>
@@ -447,6 +561,7 @@ function CategoryGroup({
   empty,
   actions,
   selectedTalentId,
+  selectedCategoryId,
   iconUrl,
   touch = false,
 }: {
@@ -455,6 +570,7 @@ function CategoryGroup({
   empty: string;
   actions: CategoryActions;
   selectedTalentId: string | null;
+  selectedCategoryId: string | null;
   iconUrl?: (image: string) => string;
   touch?: boolean;
 }) {
@@ -470,6 +586,7 @@ function CategoryGroup({
               category={category}
               actions={actions}
               selectedTalentId={selectedTalentId}
+              selectedCategoryId={selectedCategoryId}
               iconUrl={iconUrl}
               touch={touch}
             />
@@ -492,6 +609,7 @@ function StatDetail({
   const hintId = useId();
   const addReasonId = `${hintId}-add`;
   const removeReasonId = `${hintId}-remove`;
+  const current = formatStatNumber(stat.value);
 
   return (
     <div className="talents-stat-detail" data-testid="stat-detail">
@@ -506,7 +624,7 @@ function StatDetail({
         <button
           type="button"
           className="talents-level__step"
-          aria-label={`Remove one from ${stat.label} (currently ${stat.value})`}
+          aria-label={`Remove one from ${stat.label} (currently ${current})`}
           aria-describedby={
             !stat.canRemove && stat.removeReason ? removeReasonId : undefined
           }
@@ -518,13 +636,13 @@ function StatDetail({
         </button>
 
         <span className="talents-level__value" aria-live="polite">
-          {stat.value}
+          {current}
         </span>
 
         <button
           type="button"
           className="talents-level__step"
-          aria-label={`Add one to ${stat.label} (currently ${stat.value})`}
+          aria-label={`Add one to ${stat.label} (currently ${current})`}
           aria-describedby={!stat.canAdd && stat.addReason ? addReasonId : undefined}
           data-testid="stat-level-plus"
           disabled={!stat.canAdd}
@@ -636,6 +754,9 @@ export function TalentsTab({
   adept = false,
   iconUrl = talentImageUrl,
   initialStep = "stats",
+  hoverDelayMs = DEFAULT_HOVER_DELAY_MS,
+  initialTalentId = null,
+  initialCategoryId = null,
 }: TalentsTabProps) {
   const board = useMemo(
     () => buildTalentBoard(catalog, snapshot, doc),
@@ -649,6 +770,16 @@ export function TalentsTab({
     const first = Object.keys(snapshot.known.talents)[0];
     return first && board.talentById[first] ? first : null;
   });
+  const [selectedCategoryId, setSelectedCategoryId] = useState<string | null>(
+    null,
+  );
+  const [missingDeepLink, setMissingDeepLink] =
+    useState<MissingDeepLink | null>(null);
+  // The router is the single deep-link source of truth. Only a changed target
+  // re-applies it; later board rebuilds (point edits, snapshot refetches) must
+  // not yank the user back to an old hash.
+  const boardRef = useRef(board);
+  boardRef.current = board;
   const [descriptionState, setDescriptionState] = useState<DescriptionState>({
     talentId: null,
     description: null,
@@ -657,10 +788,24 @@ export function TalentsTab({
     loading: false,
   });
   const [announcement, setAnnouncement] = useState<string | null>(null);
+  const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const compactViewport = useCompactViewport();
   const coarsePointer = useCoarsePointer();
   const compactStepper = compactViewport || coarsePointer;
   const steps = STEPS;
+
+  const clearHoverTimer = useCallback(() => {
+    if (hoverTimer.current === null) return;
+    clearTimeout(hoverTimer.current);
+    hoverTimer.current = null;
+  }, []);
+
+  // A pending preview belongs to the current selection only. Unmount, a new
+  // selection, or a settings change cancels it before it can move the panel.
+  useEffect(() => clearHoverTimer, [clearHoverTimer]);
+  useEffect(() => {
+    clearHoverTimer();
+  }, [selectedTalentId, hoverDelayMs, clearHoverTimer]);
 
   const selectedTalent = selectedTalentId
     ? board.talentById[selectedTalentId]
@@ -668,9 +813,64 @@ export function TalentsTab({
   const selectedStat = selectedStatId
     ? stats.find((stat) => stat.id === selectedStatId)
     : undefined;
-  const selectedCategory = selectedTalent
+  const talentCategory = selectedTalent
     ? board.categoryById[selectedTalent.categoryId]
     : undefined;
+  const selectedCategory = selectedCategoryId
+    ? board.categoryById[selectedCategoryId]
+    : undefined;
+
+  // A category selection only survives while the rebuilt board still carries
+  // it. Otherwise a talent/stat selection could keep showing stale content.
+  useEffect(() => {
+    if (selectedCategoryId && !board.categoryById[selectedCategoryId]) {
+      setSelectedCategoryId(null);
+    }
+  }, [board, selectedCategoryId]);
+
+  // Apply a page-native deep link after the catalog/snapshot have produced a
+  // board. Unknown targets clear the previous selection and surface a
+  // not-found state instead of leaving a stale talent or category visible.
+  useEffect(() => {
+    const currentBoard = boardRef.current;
+
+    if (initialTalentId) {
+      setSelectedStatId(null);
+      setSelectedCategoryId(null);
+      if (currentBoard.talentById[initialTalentId]) {
+        setMissingDeepLink(null);
+        setSelectedTalentId(initialTalentId);
+        setStep("detail");
+      } else {
+        setMissingDeepLink({ kind: "talent", id: initialTalentId });
+        setSelectedTalentId(null);
+        setStep("detail");
+      }
+      return;
+    }
+
+    if (initialCategoryId) {
+      setSelectedStatId(null);
+      setSelectedTalentId(null);
+      if (currentBoard.categoryById[initialCategoryId]) {
+        setMissingDeepLink(null);
+        setSelectedCategoryId(initialCategoryId);
+        setStep("detail");
+      } else {
+        setMissingDeepLink({ kind: "category", id: initialCategoryId });
+        setSelectedCategoryId(null);
+        setStep("detail");
+      }
+      return;
+    }
+
+    // `#/talents` is the default page view. Do not reset a stat preview or the
+    // current selection just because the hash has no suffix.
+    setMissingDeepLink(null);
+    // The board only needs to be current when the target changes, not on every
+    // rebuild.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialTalentId, initialCategoryId]);
 
   // Only the render inputs decide when to recalculate. The board rebuilds when
   // `doc` changes (a point click appends an op before the new snapshot lands),
@@ -681,7 +881,7 @@ export function TalentsTab({
     ? [
         selectedTalent.id,
         snapshot.contextKey,
-        selectedCategory?.mastery ?? "",
+        talentCategory?.mastery ?? "",
         selectedTalent.raw,
         selectedTalent.effective ?? "",
         adept ? "1" : "0",
@@ -710,7 +910,7 @@ export function TalentsTab({
     postTalent(talentId, {
       player: snapshot.context.player,
       derived: snapshot.context.derived,
-      mastery: selectedCategory?.mastery,
+      mastery: talentCategory?.mastery,
       raw_level: selectedTalent.raw,
       effective_level: selectedTalent.effective,
       show_points: true,
@@ -769,23 +969,60 @@ export function TalentsTab({
     (!descriptionMatches || descriptionState.loading);
 
   const focusTalent = (talentId: string) => {
+    clearHoverTimer();
+    setMissingDeepLink(null);
     setSelectedStatId(null);
+    setSelectedCategoryId(null);
     setSelectedTalentId(talentId);
   };
 
   const selectTalent = (talentId: string) => {
     focusTalent(talentId);
-    if (board.talentById[talentId]) setStep("detail");
+    if (board.talentById[talentId]) {
+      setStep("detail");
+      // Committed selection only; hover/focus previews never touch history.
+      navigate(talentsTalentHref(talentId));
+    }
+  };
+
+  const scheduleHover = (talent: TalentView) => {
+    clearHoverTimer();
+    if (hoverDelayMs <= 0) {
+      focusTalent(talent.id);
+      return;
+    }
+    hoverTimer.current = setTimeout(() => {
+      hoverTimer.current = null;
+      setMissingDeepLink(null);
+      setSelectedStatId(null);
+      setSelectedCategoryId(null);
+      setSelectedTalentId(talent.id);
+    }, hoverDelayMs);
   };
 
   const focusStat = (stat: TalentStat) => {
+    setMissingDeepLink(null);
     setSelectedStatId(stat);
     setSelectedTalentId(null);
+    setSelectedCategoryId(null);
   };
 
   const selectStat = (stat: TalentStat) => {
     focusStat(stat);
     setStep("detail");
+    // A stat has no page-native deep link; push the default Talents URL so a
+    // Back press still returns to the prior talent/category deep-link entry.
+    navigate("#/talents");
+  };
+
+  const selectCategory = (category: CategoryView) => {
+    clearHoverTimer();
+    setMissingDeepLink(null);
+    setSelectedStatId(null);
+    setSelectedTalentId(null);
+    setSelectedCategoryId(category.id);
+    setStep("detail");
+    navigate(talentsCategoryHref(category.id));
   };
 
   const applyPointPlan = (
@@ -827,11 +1064,16 @@ export function TalentsTab({
       const op = trainMasteryOp(category);
       if (op) onOp(op);
     },
+    onRefund: (category) => {
+      const op = refundMasteryOp(category);
+      if (op) onOp(op);
+    },
     onReset: (category) => onOp(resetCategoryOp(category.id)),
     onExact: (categoryId, mastery) => {
       const op = exactMasteryOp(categoryId, mastery);
       if (op) onOp(op);
     },
+    onSelectCategory: selectCategory,
     onAdd: (talent) => {
       focusTalent(talent.id);
       applyPointPlan(talent, "add");
@@ -842,6 +1084,8 @@ export function TalentsTab({
     },
     onSelect: (talent) => selectTalent(talent.id),
     onFocusSelect: (talent) => focusTalent(talent.id),
+    onHoverStart: scheduleHover,
+    onHoverEnd: clearHoverTimer,
   };
 
   const learnCategory = (category: CategoryView) => {
@@ -872,12 +1116,12 @@ export function TalentsTab({
         id: selectedTalent.id,
         name: selectedTalent.name,
         categoryId: selectedTalent.categoryId,
-        categoryName: selectedCategory?.name ?? selectedTalent.categoryId,
+        categoryName: talentCategory?.name ?? selectedTalent.categoryId,
         description,
         tier: selectedTalent.tier,
         points: selectedTalent.points,
         rawLevel: selectedTalent.raw,
-        mastery: selectedCategory?.mastery,
+        mastery: talentCategory?.mastery,
         image: selectedTalent.image,
         warnings: descriptionWarnings,
         mechanics: descriptionMechanics,
@@ -885,10 +1129,73 @@ export function TalentsTab({
       }
     : null;
 
-  const commonMasteries = selectedCategory
-    ? (catalog.categories.find((category) => category.id === selectedCategory.id)
-        ?.commonMasteries ?? [selectedCategory.defaultMastery])
+  const commonMasteries = talentCategory
+    ? (catalog.categories.find((category) => category.id === talentCategory.id)
+        ?.commonMasteries ?? [talentCategory.defaultMastery])
     : [1];
+
+  const copyLink = async (href: string) => {
+    const fullUrl = new URL(href, window.location.href).toString();
+    const result = await copyText(fullUrl);
+    if (result.ok) {
+      showToast("Link copied.", { tone: "success" });
+      return;
+    }
+    showToast("Couldn't copy link.", { tone: "error" });
+    window.prompt("Copy this link", fullUrl);
+  };
+
+  const categoryPaneTalents: DetailTalent[] = selectedCategory
+    ? visibleTalents(selectedCategory).map((talent) => ({
+        id: talent.id,
+        name: talent.name,
+        categoryId: talent.categoryId,
+        categoryName: selectedCategory.name,
+        description: null,
+        tier: talent.tier,
+        points: talent.points,
+        rawLevel: talent.raw,
+        mastery: selectedCategory.mastery,
+        image: talent.image,
+        warnings: [],
+      }))
+    : [];
+
+  const categoryActions = selectedCategory
+    ? [
+        {
+          id: "copy-category-deep-link",
+          label: "Copy deep link",
+          onSelect: () => {
+            void copyLink(talentsCategoryHref(selectedCategory.id));
+          },
+        },
+        {
+          id: "view-category-in-search",
+          label: "View in Search",
+          onSelect: () => navigate(categoryHref(selectedCategory.id)),
+        },
+      ]
+    : undefined;
+
+  const categoryTalentActions = (talent: DetailTalent) => [
+    {
+      id: `copy-talent-deep-link-${talent.id}`,
+      label: "Copy deep link",
+      onSelect: () => {
+        void copyLink(talentsTalentHref(talent.id));
+      },
+    },
+    {
+      id: `view-talent-in-search-${talent.id}`,
+      label: "View in Search",
+      onSelect: () => navigate(talentHref(talent.id)),
+    },
+  ];
+
+  const categoryMasteryControl = selectedCategory ? (
+    <CategoryMasteryControl category={selectedCategory} onOp={onOp} />
+  ) : undefined;
 
   const active = (panel: TalentStep) =>
     step === panel ? "true" : "false";
@@ -955,6 +1262,7 @@ export function TalentsTab({
             empty="No class categories are known."
             actions={actions}
             selectedTalentId={selectedTalentId}
+            selectedCategoryId={selectedCategoryId}
             iconUrl={iconUrl}
             touch={coarsePointer}
           />
@@ -966,10 +1274,13 @@ export function TalentsTab({
             selectedTalentId={selectedTalentId}
             iconUrl={iconUrl}
             touch={coarsePointer}
+            hoverDelayMs={hoverDelayMs}
             onAdd={actions.onAdd}
             onRemove={actions.onRemove}
             onSelect={actions.onSelect}
             onFocusSelect={actions.onFocusSelect}
+            onHoverStart={actions.onHoverStart}
+            onHoverEnd={actions.onHoverEnd}
             onLearn={learnCategory}
           />
         </section>
@@ -986,6 +1297,7 @@ export function TalentsTab({
             empty="No generic categories are known."
             actions={actions}
             selectedTalentId={selectedTalentId}
+            selectedCategoryId={selectedCategoryId}
             iconUrl={iconUrl}
             touch={coarsePointer}
           />
@@ -997,10 +1309,13 @@ export function TalentsTab({
             selectedTalentId={selectedTalentId}
             iconUrl={iconUrl}
             touch={coarsePointer}
+            hoverDelayMs={hoverDelayMs}
             onAdd={actions.onAdd}
             onRemove={actions.onRemove}
             onSelect={actions.onSelect}
             onFocusSelect={actions.onFocusSelect}
+            onHoverStart={actions.onHoverStart}
+            onHoverEnd={actions.onHoverEnd}
             onLearn={learnCategory}
           />
         </section>
@@ -1009,9 +1324,29 @@ export function TalentsTab({
           className="talents__panel talents__panel--detail"
           data-panel="detail"
           data-active={active("detail")}
-          aria-label={selectedStat ? "Stat details" : "Talent details"}
+          aria-label={
+            missingDeepLink
+              ? "Deep link not found"
+              : selectedStat
+                ? "Stat details"
+                : selectedTalent
+                  ? "Talent details"
+                  : selectedCategory
+                    ? "Category details"
+                    : "Talent details"
+          }
         >
-          {selectedStat ? (
+          {missingDeepLink ? (
+            <p
+              className="talents-detail__empty"
+              role="alert"
+              data-testid="talents-not-found"
+            >
+              {missingDeepLink.kind === "talent"
+                ? `Talent “${missingDeepLink.id}” was not found on the Talents page.`
+                : `Category “${missingDeepLink.id}” was not found on the Talents page.`}
+            </p>
+          ) : selectedStat ? (
             <StatDetail
               stat={selectedStat}
               touch={coarsePointer}
@@ -1021,37 +1356,53 @@ export function TalentsTab({
                   : removeStat(selectedStat.id)
               }
             />
-          ) : (
+          ) : selectedTalent ? (
             <>
-              {selectedTalent ? (
-                <TalentLevelControls
-                  talent={selectedTalent}
-                  touch={coarsePointer}
-                  onChange={setTalentLevel}
-                />
-              ) : null}
+              <TalentLevelControls
+                talent={selectedTalent}
+                touch={coarsePointer}
+                onChange={setTalentLevel}
+              />
               {detailTalent ? (
                 <TalentDetailPanel
                   talent={detailTalent}
                   commonMasteries={commonMasteries}
-                  mastery={selectedCategory?.mastery}
+                  mastery={talentCategory?.mastery}
                   onMasteryChange={
-                    selectedCategory
-                      ? (value) => actions.onExact(selectedCategory.id, value)
+                    talentCategory
+                      ? (value) => actions.onExact(talentCategory.id, value)
                       : undefined
                   }
-                  rawLevel={selectedTalent?.raw}
+                  rawLevel={selectedTalent.raw}
                   onRawLevelChange={setTalentLevel}
-                  effectiveLevel={selectedTalent?.effective}
+                  effectiveLevel={selectedTalent.effective}
                   loading={descriptionLoading}
                   error={descriptionError}
+                  onCopyLink={(id) => {
+                    void copyLink(talentsTalentHref(id));
+                  }}
+                  onViewInSearch={(id) => navigate(talentHref(id))}
                 />
-              ) : (
-                <p className="talents-detail__empty">
-                  Select a talent to see its levels and point controls.
-                </p>
-              )}
+              ) : null}
             </>
+          ) : selectedCategory ? (
+            <CategoryDetailPanel
+              categoryId={selectedCategory.id}
+              categoryName={selectedCategory.name}
+              categoryType={selectedCategory.type}
+              description={selectedCategory.description}
+              talents={categoryPaneTalents}
+              activeTalentId={selectedTalentId}
+              mastery={selectedCategory.mastery}
+              masteryControl={categoryMasteryControl}
+              categoryActions={categoryActions}
+              talentActions={categoryTalentActions}
+              onSelectTalent={(talent) => selectTalent(talent.id)}
+            />
+          ) : (
+            <p className="talents-detail__empty">
+              Select a talent or category to see its details and point controls.
+            </p>
           )}
         </section>
       </div>

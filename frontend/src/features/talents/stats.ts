@@ -84,6 +84,8 @@ const STAT_BY_ID = new Map<TalentStat, StatDefinition>(
 
 export interface StatView extends StatDefinition {
   value: number;
+  /** Imported base value, or `null` when the document has no base stat. */
+  baseValue: number | null;
   canAdd: boolean;
   canRemove: boolean;
   addReason: string | null;
@@ -113,6 +115,24 @@ function readStats(
     : undefined;
 }
 
+/**
+ * Format a stat for display without binary floating-point noise. ToME stores
+ * some imported stats as genuine fractions (for example `13.5`), so the value
+ * is not rounded to an integer. Values that are integral within a tiny epsilon
+ * lose their `.0`, and longer fractions collapse only their representation
+ * noise (`13.500000000000002` -> `13.5`).
+ */
+export function formatStatNumber(value: number): string {
+  if (!Number.isFinite(value)) return "0";
+
+  const nearestInteger = Math.round(value);
+  if (Math.abs(value - nearestInteger) <= 1e-9) {
+    return String(nearestInteger);
+  }
+
+  return String(Number(value.toPrecision(12)));
+}
+
 /** Mirror the sheet's stat precedence without importing across features. */
 export function statValue(
   doc: CharacterDoc,
@@ -127,6 +147,15 @@ export function statValue(
     return fromBase;
   }
   return 0;
+}
+
+/** Base stat from the document, or `null` when the import did not carry one. */
+export function baseStatValue(
+  doc: CharacterDoc,
+  stat: TalentStat,
+): number | null {
+  const value = doc.base.stats[stat];
+  return typeof value === "number" && Number.isFinite(value) ? value : null;
 }
 
 export function statDefinition(stat: TalentStat): StatDefinition {
@@ -194,6 +223,7 @@ export function statViews(
     return {
       ...definition,
       value: statValue(doc, snapshot, definition.id),
+      baseValue: baseStatValue(doc, definition.id),
       canAdd: add.op !== null,
       canRemove: remove.op !== null,
       addReason: add.reason,

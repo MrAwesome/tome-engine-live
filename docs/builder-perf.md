@@ -13,7 +13,7 @@ meant as budgets/regression signals, not guarantees.
 | `GET /builder/presets/*/category/*.json` | 2–4 KB | <1 KB | 7–14 ms cold, ~1 ms cached | worker renders one category; immutable ETag |
 | `POST /builder/snapshot` | ~6 KB | 1.3 KB | 5 ms | empty character; scales with op count |
 
-The current app bundle (Wave 10) is 557.74 KB raw / 165.86 KB gzip JavaScript
+The Wave 10 baseline bundle is 557.74 KB raw / 165.86 KB gzip JavaScript
 (2,516.40 KB source map), 84.24 KB raw / 11.27 KB gzip CSS, and a 0.61 KB
 `index.html` (0.35 KB gzip), plus the static `builder-data` files. Measured
 2026-12-10 on the final Wave 10 tree; `vite build` transforms 139 modules and
@@ -22,10 +22,19 @@ gzip JS and +2.15 KB raw / +0.26 KB gzip CSS versus Wave 9 (549.76 KB /
 163.85 KB JS, 82.09 KB / 11.01 KB CSS): save/recovery, reload, saved-row
 actions, sheet links, and elixir UI cost JS; the extra controls add CSS. The six
 committed stat PNGs add 22,602 B raw outside the bundle. The measured Wave 10
-build is the regression budget. Vite's `>500 kB` chunk warning is unchanged: no
-code splitting was added. The preset index is still small enough to fetch on every
-context change; category bundles are fetched only when a bucket expands or a
-talent detail opens.
+build remains the fallback regression reference. Vite's `>500 kB` chunk warning
+is unchanged: no code splitting was added. The preset index is still small
+enough to fetch on every context change; category bundles are fetched only when
+a bucket expands or a talent detail opens.
+
+Wave 11 measured 2026-12-10 after the shared category pane, Save wiring, deep
+links, and Search icon work: **565.82 KB raw / 167.94 KB gzip JavaScript**
+(2,551.56 KB source map), **87.71 KB raw / 11.61 KB gzip CSS**, and the same
+0.61 KB `index.html`. That is +8.08 KB raw / +2.08 KB gzip JS and +3.47 KB raw /
++0.34 KB gzip CSS versus Wave 10. The shared detail pane, route helpers, and
+copy fallback account for the JS; the category-pane controls and mastery layout
+account for the CSS. The Wave 11 build is the regression budget. Vite still
+warns about the single >500 kB chunk; no code splitting was added.
 
 Full suite on the same tree: Vitest 519 tests in 52 files and Playwright 110
 test slots across the desktop and 360x640 mobile projects (104 passed, 6
@@ -33,6 +42,13 @@ intentionally project-skipped, 23.0 s). Wave 9 adds six flows: five desktop-only
 (panes, chrome copy, fine-pointer stat rail, mechanics, desktop screenshot) and
 one mobile-only (coarse stat rail plus its screenshot). The e2e suite
 mocks builder responses and static data and needs no Python worker.
+
+Wave 11 final suite: **631 Vitest tests in 60 files**; Playwright 128 slots
+across desktop and 360x640 (113 passed, 15 intentionally project-skipped);
+backend 210 tests with 5 skipped. The Wave 11 e2e file adds the shared category
+pane, deep-link round trips, mechanics order/label, stat rail density/base
+values, Search icons/Adept placement, and the six Wave 11 screenshots. The
+suite still mocks builder responses and static data.
 
 Wave 6C request-count changes (mocked Playwright flows):
 
@@ -226,10 +242,41 @@ into `dist`. Doll layers are generated for the backend instead:
 - Threshold: do not eagerly fetch icons for collapsed categories or virtual
   rows that are outside the overscan window. Any future icon endpoint should
   serve small PNG/WebP tiles and keep the lazy attribute.
-- Wave 11 will show 64px icons in Browse category previews and expanded talent
-  rows, then measure request count/bytes at 1280×720. Do not add a 32px set
-  until that measurement; the tometips 32px source is a candidate if the cost
-  is material.
+- Wave 11 shows 64px icons in Browse category previews and a 28px icon in
+  expanded talent rows. Both read the existing 64px `talentImageUrl()` PNGs;
+  the row icon scales the same file down in CSS. Do not add a 32px set until a
+  later measurement; the tometips 32px source is the candidate if the cost is
+  material.
+
+## Wave 11 Search icon measurement
+
+Measured 2026-12-10 at 1280×720 against the Vite dev server with the committed
+static `builder-data/` and talent icons, waiting 2 s for lazy images to settle.
+The flow is Search landing plus one expanded first category; no backend calls
+are needed for static Late data.
+
+| Flow | Requests | Bytes | Notes |
+| --- | ---: | ---: | --- |
+| Initial Browse category previews | 37 | 234,834 B | 4×64px previews on mounted category rows; 37 unique URLs, no duplicates |
+| Expanded first category talent rows | 3 | 15,614 B | 28px rows supplied by the same 64px files |
+| Total | 40 | 250,448 B | mean 6,261 B per icon; ~235 KB before browser caching |
+
+The 64px previews cost roughly 235 KB on the landing view, dominated by the
+one-request-per-icon model rather than by heavy assets. A 32px set
+(`/home/glenn/code/tometips.github.io/img/talents/32` on the dev machine) would
+cut that raw transfer about fourfold, but it is a second asset tree and was
+deliberately not added in this wave. At 360px only the first two previews stay
+visible; four 64px images leave no room for the category name. They are not
+hidden entirely, and the overflow `+N` counter is suppressed there because it
+would no longer match the visible previews.
+
+Hover preview delay decision (W11.7): Search has no single-talent hover preview.
+The fuzzy result list accepts `onHoverTalent`, but the screen does not pass it,
+and Browse opens a category/talent only on click. `hoverDelayMs` therefore
+applies to the Talents detail preview, not Search. The Options copy stays
+generic ("pointer preview") and no Search timer is wired; adding a delayed
+highlight later would need its own contract so the category pane does not jump
+while reading.
 
 ## Automated checks
 
@@ -241,10 +288,11 @@ npm run build              # typecheck + production bundle
 ```
 
 The Playwright suite mocks builder responses and static data, so it does not
-need the Python worker. It runs 55 test slots per project (110 total across
-desktop and 360x640; 104 pass and 6 are intentionally project-skipped),
+need the Python worker. It runs 64 test slots per project (128 total across
+desktop and 360x640; 113 pass and 15 are intentionally project-skipped),
 including the ten Wave 6A static/offline flows, eight Wave 6B
-flows, and six Wave 6C revision flows: Search landing plus Character/Import tab;
+flows, six Wave 6C revision flows, and the Wave 11 shared-pane/deep-link flows:
+Search landing plus Character/Import tab;
 empty-chip preset label plus vault links; identity-word deduplication; Late
 preset tier seed; Adept stale-detail protection; and backend down/up continuity.
 Wave 6B covers: import row load versus “Go to vault”; preset selection replace
@@ -255,6 +303,6 @@ switching, talent click-through, preset-switch refresh of the open detail,
 cached-category use during a backend outage, options feedback, the mobile
 layout, the combined race/class pickers, the header preset menu,
 character-subtab persistence, one-step vault URL import, vault-import error
-handling, and the replace-character prompt. The Vitest suite holds 519 tests in
-52 files. A no-ToME `TOME_ROOT=/nonexistent npm run build` produces a 26 MiB
+handling, and the replace-character prompt. The Vitest suite holds 631 tests in
+60 files. A no-ToME `TOME_ROOT=/nonexistent npm run build` produces a 26 MiB
 `dist` (2,676 files) with `builder-data/` and icons and no `gfx-*` tree.

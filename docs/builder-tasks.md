@@ -1933,24 +1933,50 @@ Key decisions already frozen in the plan:
 
 # Wave 11 — Shared Talents/Search detail and deep links
 
-Status: **planned 2026-12-10**. Dispatch source:
-[`builder-wave11-plan.md`](builder-wave11-plan.md). Wave 10 must merge first.
+Status: **done 2026-12-10**. Contract frozen, all cards merged, QA and VPS sync
+complete. Dispatch source: [`builder-wave11-plan.md`](builder-wave11-plan.md).
 
 | Card | Scope | Status |
 | --- | --- | --- |
-| W11.1 | Contract freeze | planned |
-| W11.2 | Stat rail density, base values, formatting, compact stepper | planned |
-| W11.3 | Learned-tile blue and hover delay | planned |
-| W11.4 | Mechanics order, labels, context-menu cleanup | planned |
-| W11.5a | Shared category pane + clipboard helper | planned |
-| W11.5b | Search uses shared category pane | planned |
-| W11.5c | Talents category mode and mastery controls | planned |
-| W11.6 | Page-native deep links and cross-page navigation | planned |
-| W11.7 | Search icons, Adept placement, icon measurement | planned |
-| W11.8 | QA gate and deploy | planned |
+| W11.1 | Contract freeze | done |
+| W11.2 | Stat rail density, base values, formatting, compact stepper | done |
+| W11.3 | Learned-tile blue and hover delay | done |
+| W11.4 | Mechanics order, labels, context-menu cleanup | done |
+| W11.5a | Shared category pane + clipboard helper | done |
+| W11.5b | Search uses shared category pane | done |
+| W11.5c | Talents category mode and mastery controls | done |
+| W11.6 | Page-native deep links and cross-page navigation | done |
+| W11.7 | Search icons, Adept placement, icon measurement | done |
+| W11.8 | QA gate and deploy | done |
 
-Note: the compact-stepper subset of W11.2 landed early on 2026-12-10 (four
-tabs, no Back/Next, no step numbers). The stat-rail half still awaits W11.1.
+Wave 11 close-out (2026-12-10):
+
+- Frontend: 631 Vitest tests in 60 files; 113 Playwright passed, 15 skipped
+  (128 slots across desktop and 360x640); backend 210 tests, 5 skipped.
+- Build: 565.82 KB raw / 167.94 KB gzip JS (2,551.56 KB map), 87.71 KB /
+  11.61 KB gzip CSS; catalog fixture 849,338 B / static catalog 850,077 B /
+  105,351 B gzip; 187 talents carry `no_unlearn_last`.
+- Screenshots: `/tmp/opencode/w11-talents-desktop.png`,
+  `w11-talents-mobile.png`, `w11-category-detail.png`,
+  `w11-search-category-menu.png`, `w11-search-icons.png`,
+  `w11-mechanics-order.png`.
+- Deployed 2026-12-10 with `scripts/sync-vps.sh`: both images built,
+  containers recreated and healthy. Last two lines:
+  `Frontend: http://10.9.0.1:6969/` and
+  `Backend:  http://10.9.0.1:6970/health`.
+- Deviations: W11.3 also updated `unlearned-categories.tsx` to honor the hover
+  delay; `TalentGrid`/`CategoryCard` keep inert `hoverDelayMs` props (behavior
+  is correct through the callbacks). W11.5a's `lib/clipboard.ts` was
+  integration-owned. W11.5b also added Search tests and copies canonical URLs
+  without `?q=` (reviewed as acceptable). W11.6 added two dependent test-file
+  updates and relied on the integration-owned router href/parse helpers; stat
+  selection now pushes `#/talents` so Back preserves the prior deep link.
+  W11.7 hides category previews 3–4 and the `+N` counter at ≤40rem; the 64px
+  measurement is recorded in `docs/builder-perf.md`.
+- Compact stepper landed as four tabs only (no Back/Next, no step numbers).
+- Search category deep links continue to expand Browse; the shared category
+  pane appears once a talent is selected. This is unchanged from the Search
+  route design.
 
 Deferred after Wave 11 (not yet cards):
 
@@ -1961,8 +1987,10 @@ Deferred after Wave 11 (not yet cards):
 - Icon prefetch/background fetch/compressed blob; revisit after the 64px
   measurement, with the tometips 32px set as a candidate source.
 - Keyboard navigation in Search (result/browse rows, arrows, Enter/Escape).
-- A better permanent-actions home is scheduled in W10.9; revisit if the
-  Character action row becomes crowded.
+- Remove the inert `hoverDelayMs` props on `TalentGrid`/`CategoryCard` now that
+  the hover callbacks own the delay.
+- Consider showing the shared category pane directly for Search category deep
+  links instead of only expanding Browse.
 
 # Handoff format
 

@@ -9,7 +9,7 @@
  * to evaluate, and All stays checked.
  */
 
-import { useId } from "react";
+import { useId, type ReactNode } from "react";
 
 import type { CharacterDoc } from "../../../lib/types";
 import {
@@ -25,6 +25,8 @@ export interface SearchScopeControlsProps {
   /** Requested scope. The component resolves preset-mode forcing itself. */
   scope: SearchScope;
   onChange: (scope: SearchScope) => void;
+  /** Right-side action slot (Search passes the Adept toggle here). */
+  action?: ReactNode;
   className?: string;
 }
 
@@ -36,6 +38,7 @@ export function SearchScopeControls({
   character,
   scope,
   onChange,
+  action,
   className,
 }: SearchScopeControlsProps) {
   const groupName = useId();
@@ -79,21 +82,26 @@ export function SearchScopeControls({
           </div>
         </fieldset>
 
-        <div className="search-filters__mode">
-          <p className="search-filters__mode-label">
-            <span className="search-filters__mode-kicker">
-              {hasCharacter ? "Character mode" : "Preset mode"}
-            </span>
-            {hasCharacter ? (
-              <span className="search-filters__mode-detail">
-                {character.name || "Unnamed character"}
+        <div className="search-filters__actions">
+          <div className="search-filters__mode">
+            <p className="search-filters__mode-label">
+              <span className="search-filters__mode-kicker">
+                {hasCharacter ? "Character mode" : "Preset mode"}
               </span>
-            ) : (
-              <span className="search-filters__mode-detail">
-                All categories are shown
-              </span>
-            )}
-          </p>
+              {hasCharacter ? (
+                <span className="search-filters__mode-detail">
+                  {character.name || "Unnamed character"}
+                </span>
+              ) : (
+                <span className="search-filters__mode-detail">
+                  All categories are shown
+                </span>
+              )}
+            </p>
+          </div>
+          {action ? (
+            <div className="search-filters__action">{action}</div>
+          ) : null}
         </div>
       </div>
     </section>

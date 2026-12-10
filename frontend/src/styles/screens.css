@@ -50,14 +50,6 @@
   min-width: 0;
 }
 
-.search-screen__controls .search-adept {
-  flex: none;
-  padding: 0;
-  background: none;
-  border: 0;
-  border-radius: 0;
-}
-
 .search-screen__query {
   display: flex;
   flex-direction: column;

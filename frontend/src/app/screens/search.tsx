@@ -24,6 +24,8 @@ import {
   searchHref,
   talentHref,
   talentIdFromHash,
+  talentsCategoryHref,
+  talentsTalentHref,
   useHashLocation,
 } from "../router";
 import {
@@ -36,8 +38,9 @@ import {
   type BrowseBodyMap,
 } from "../../features/search/browse";
 import {
+  CategoryDetailPanel,
   mechanicsFromDescription,
-  TalentCategoryPanel,
+  talentImageUrl,
   type DetailTalent,
 } from "../../features/search/detail";
 import {
@@ -55,7 +58,9 @@ import {
 } from "../../features/search/filters";
 import type { SearchHit } from "../../features/search/index/types";
 import { SearchResults } from "../../features/search/results";
+import { showToast } from "../../components/toast/toast";
 import { ApiError, normalizeApiError, postTalent } from "../../lib/api";
+import { copyText } from "../../lib/clipboard";
 import type {
   Catalog,
   CharacterDoc,
@@ -644,6 +649,26 @@ export function SearchScreen() {
     });
   };
 
+  /**
+   * Copy a page-native link as a full URL.
+   *
+   * Copy is an action, not a navigation: it never pushes a history entry.
+   */
+  const copyDeepLink = async (href: string) => {
+    const url = new URL(href, window.location.href).toString();
+    const result = await copyText(url);
+    if (result.ok) {
+      showToast("Link copied.", { tone: "success" });
+      return;
+    }
+    showToast("Couldn't copy link.", { tone: "error" });
+    // Both clipboard paths failed. Expose the link so it can be selected and
+    // copied by hand; this is not a navigation.
+    if (typeof window !== "undefined" && typeof window.prompt === "function") {
+      window.prompt("Copy this link", result.text);
+    }
+  };
+
   const commitTalent = (hit: SearchHit, from: "results" | "browse") => {
     rememberListScroll(from === "browse" ? "browse" : "results");
     openTalent(hit);
@@ -997,7 +1022,6 @@ export function SearchScreen() {
               onChange={(event) => updateQuery(event.currentTarget.value)}
             />
           </div>
-          <AdeptToggle adept={adept} onChange={setAdept} />
         </div>
       </header>
 
@@ -1005,6 +1029,7 @@ export function SearchScreen() {
         character={character.doc}
         scope={scope}
         onChange={setScope}
+        action={<AdeptToggle adept={adept} onChange={setAdept} />}
       />
 
       {catalogState.loading ? (
@@ -1060,6 +1085,7 @@ export function SearchScreen() {
                   index={visibleIndex}
                   context={presetContext}
                   loadCategory={loadPresetCategory}
+                  iconUrl={talentImageUrl}
                   talentLevels={
                     character.doc && snapshot
                       ? snapshot.known.talents
@@ -1111,7 +1137,7 @@ export function SearchScreen() {
                     : `Category “${notFound.path}” was not found.`}
                 </p>
               ) : selected ? (
-                <TalentCategoryPanel
+                <CategoryDetailPanel
                   categoryId={selected.categoryId}
                   categoryName={browseCategoryName(
                     catalog,
@@ -1123,13 +1149,44 @@ export function SearchScreen() {
                     visibleIndex ?? presetIndex,
                     selected.categoryId,
                   )}
+                  description={
+                    catalog?.categories.find(
+                      (entry) => entry.id === selected.categoryId,
+                    )?.description ?? null
+                  }
                   talents={panelTalents}
                   activeTalentId={selected.id}
                   loading={panelLoading}
                   error={panelError}
-                  onCopyLink={(talentId) => {
-                    pushEntry(talentHref(talentId, query));
-                  }}
+                  categoryActions={[
+                    {
+                      id: "copy-category-link",
+                      label: "Copy deep link",
+                      onSelect: () => {
+                        void copyDeepLink(categoryHref(selected.categoryId));
+                      },
+                    },
+                    {
+                      id: "view-category-in-talents",
+                      label: "View in Talents page",
+                      onSelect: () =>
+                        navigate(talentsCategoryHref(selected.categoryId)),
+                    },
+                  ]}
+                  talentActions={(talent) => [
+                    {
+                      id: "copy-talent-link",
+                      label: "Copy deep link",
+                      onSelect: () => {
+                        void copyDeepLink(talentHref(talent.id));
+                      },
+                    },
+                    {
+                      id: "view-talent-in-talents",
+                      label: "View in Talents page",
+                      onSelect: () => navigate(talentsTalentHref(talent.id)),
+                    },
+                  ]}
                 />
               ) : (
                 <p className="talent-detail__placeholder">

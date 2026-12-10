@@ -74,20 +74,102 @@ export function TalentMechanics({ talent, mastery }: TalentMechanicsProps) {
     .filter(Boolean)
     .join(" ");
 
-  const hasMechanics =
+  const hasRemainingMechanics =
     Boolean(mechanics?.mode) ||
     range !== null ||
     cooldown !== null ||
     cost !== null ||
-    Boolean(mechanics?.use_speed) ||
-    hasRequirements ||
-    showUnlearn;
+    Boolean(mechanics?.use_speed);
+  const hasMechanics = hasRemainingMechanics || hasRequirements || showUnlearn;
 
   if (!hasMechanics && !hasRawLevel && !showEffectiveLevels) return null;
 
   return (
     <section className={mechanicsClassName} aria-label="Talent mechanics">
-      {hasMechanics || hasRawLevel ? (
+      {typeof rawLevel === "number" ? (
+        <dl className="talent-detail__mechanic-list">
+          <div className="talent-detail__mechanic">
+            <dt>Current raw level</dt>
+            <dd>{formatLevel(rawLevel)}</dd>
+          </div>
+        </dl>
+      ) : null}
+
+      {hasRequirements ? (
+        <div className="talent-detail__requirements">
+          <ul aria-label="Requirements">
+            {requirementLayout.groups.map((group) => (
+              <li key={group.label}>
+                {"- "}
+                {group.label}{" "}
+                {group.values.map((entry, index) => (
+                  <Fragment key={entry.rawLevel}>
+                    {index > 0 ? ", " : null}
+                    {boldRawLevel !== null &&
+                    group.values.length > 1 &&
+                    entry.rawLevel === boldRawLevel ? (
+                      <strong>{entry.value}</strong>
+                    ) : (
+                      entry.value
+                    )}
+                  </Fragment>
+                ))}
+              </li>
+            ))}
+            {requirementLayout.fallback.map((entry) => (
+              <li key={entry.rawLevel}>
+                {"- "}
+                {entry.text}
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+
+      {showEffectiveLevels && effectiveMastery !== null ? (
+        <div
+          className="talent-detail__effective-levels"
+          role="group"
+          aria-label="Effective levels"
+        >
+          <span className="talent-detail__effective-levels-label">
+            Effective talent level:
+          </span>
+          <span className="talent-detail__effective-level-values">
+            {TALENT_POINT_LEVELS.map((level, index) => {
+              const current = boldRawLevel !== null && rawLevel === level;
+              const effective = effectiveTalentLevel(
+                level,
+                effectiveMastery,
+                talent.adept === true,
+              );
+
+              return (
+                <Fragment key={level}>
+                  {index > 0 ? ", " : null}
+                  <span
+                    className={
+                      current
+                        ? "talent-detail__effective-level talent-detail__effective-level--current"
+                        : "talent-detail__effective-level"
+                    }
+                    data-testid={`talent-effective-level-${level}`}
+                    data-current={current || undefined}
+                  >
+                    {current ? (
+                      <strong>{formatLevel(effective)}</strong>
+                    ) : (
+                      formatLevel(effective)
+                    )}
+                  </span>
+                </Fragment>
+              );
+            })}
+          </span>
+        </div>
+      ) : null}
+
+      {hasRemainingMechanics ? (
         <dl className="talent-detail__mechanic-list">
           {mechanics?.mode ? (
             <div className="talent-detail__mechanic">
@@ -131,87 +213,11 @@ export function TalentMechanics({ talent, mastery }: TalentMechanicsProps) {
               <dd>{mechanics.use_speed}</dd>
             </div>
           ) : null}
-          {typeof rawLevel === "number" ? (
-            <div className="talent-detail__mechanic">
-              <dt>Current raw level</dt>
-              <dd>{formatLevel(rawLevel)}</dd>
-            </div>
-          ) : null}
         </dl>
-      ) : null}
-
-      {hasRequirements ? (
-        <div className="talent-detail__requirements">
-          <ul aria-label="Requirements">
-            {requirementLayout.groups.map((group) => (
-              <li key={group.label}>
-                {"- "}
-                {group.label}{" "}
-                {group.values.map((entry, index) => (
-                  <Fragment key={entry.rawLevel}>
-                    {index > 0 ? ", " : null}
-                    {boldRawLevel !== null &&
-                    group.values.length > 1 &&
-                    entry.rawLevel === boldRawLevel ? (
-                      <strong>{entry.value}</strong>
-                    ) : (
-                      entry.value
-                    )}
-                  </Fragment>
-                ))}
-              </li>
-            ))}
-            {requirementLayout.fallback.map((entry) => (
-              <li key={entry.rawLevel}>
-                {"- "}
-                {entry.text}
-              </li>
-            ))}
-          </ul>
-        </div>
       ) : null}
 
       {showUnlearn ? (
         <p className="talent-detail__unlearn">Normally can't be unlearned.</p>
-      ) : null}
-
-      {showEffectiveLevels && effectiveMastery !== null ? (
-        <div
-          className="talent-detail__effective-levels"
-          role="group"
-          aria-label="Effective levels"
-        >
-          {TALENT_POINT_LEVELS.map((level, index) => {
-            const current =
-              boldRawLevel !== null && rawLevel === level;
-            const effective = effectiveTalentLevel(
-              level,
-              effectiveMastery,
-              talent.adept === true,
-            );
-
-            return (
-              <Fragment key={level}>
-                {index > 0 ? ", " : null}
-                <span
-                  className={
-                    current
-                      ? "talent-detail__effective-level talent-detail__effective-level--current"
-                      : "talent-detail__effective-level"
-                  }
-                  data-testid={`talent-effective-level-${level}`}
-                  data-current={current || undefined}
-                >
-                  {current ? (
-                    <strong>{formatLevel(effective)}</strong>
-                  ) : (
-                    formatLevel(effective)
-                  )}
-                </span>
-              </Fragment>
-            );
-          })}
-        </div>
       ) : null}
     </section>
   );

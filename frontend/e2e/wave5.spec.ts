@@ -162,10 +162,13 @@ test("combined race and class pickers group subraces and subclasses", async ({
     page.locator("option").filter({ hasText: "Tutorial Adventurer" }),
   ).toHaveCount(0);
 
-  // Picking options issues no request of its own.
+  // Picking options issues no request of its own. Wave 11 Search previews may
+  // already have loaded talent icons, but the pickers add no image fetch and
+  // no doll/identity layer.
   await expectPresetBoot(calls);
   expect(count(calls, "POST", "/builder/snapshot")).toBe(0);
-  expect(count(calls, "GET", "/images/")).toBe(0);
+  expect(count(calls, "GET", "/images/gfx-")).toBe(0);
+  expect(count(calls, "GET", "/images/class-icons/")).toBe(0);
 });
 
 test("header character menu lists the three preset game tiers", async ({ page }) => {
@@ -186,10 +189,12 @@ test("header character menu lists the three preset game tiers", async ({ page })
     presets.getByRole("button", { name: "Late Game", exact: true }),
   ).toHaveAttribute("aria-pressed", "true");
 
-  // Opening the menu is a pure client action: no extra preset or image fetch.
+  // Opening the menu is a pure client action: no extra preset, snapshot, or
+  // doll fetch. Wave 11 Search previews may already have loaded talent icons.
   expect(count(calls, "GET", "/builder/catalog")).toBe(0);
   await expectRequests(calls, "POST", "/builder/snapshot", 0);
-  expect(count(calls, "GET", "/images/")).toBe(0);
+  expect(count(calls, "GET", "/images/gfx-")).toBe(0);
+  expect(count(calls, "GET", "/images/class-icons/")).toBe(0);
 });
 
 test("search Adept toggle swaps the preset bundle to early-adept", async ({ page }) => {

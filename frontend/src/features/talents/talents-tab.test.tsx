@@ -1,9 +1,17 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import catalogJson from "../../../fixtures/catalog.json";
 import snapshotJson from "../../../fixtures/snapshot-late.json";
+import {
+  categoryHref,
+  talentHref,
+  talentsCategoryHref,
+  talentsTalentHref,
+} from "../../app/router";
 import { postTalent } from "../../lib/api";
+import { copyText } from "../../lib/clipboard";
+import { showToast } from "../../components/toast/toast";
 import type {
   CharacterDoc,
   CharacterOp,
@@ -14,6 +22,14 @@ import { TalentsTab } from "./talents-tab";
 
 vi.mock("../../lib/api", () => ({
   postTalent: vi.fn(),
+}));
+
+vi.mock("../../lib/clipboard", () => ({
+  copyText: vi.fn(),
+}));
+
+vi.mock("../../components/toast/toast", () => ({
+  showToast: vi.fn(),
 }));
 
 const fixtureCatalog = catalogJson as unknown as Catalog;
@@ -29,6 +45,8 @@ const catalog: Catalog = {
 };
 const snapshot = snapshotJson as unknown as Snapshot;
 const postTalentMock = vi.mocked(postTalent);
+const copyTextMock = vi.mocked(copyText);
+const showToastMock = vi.mocked(showToast);
 
 const TALENT_ID = "T_ARMOUR_TRAINING";
 const CATEGORY_ID = "technique/combat-training";
@@ -154,6 +172,23 @@ function withBaseStats(stats: CharacterDoc["base"]["stats"]): CharacterDoc {
   return { ...doc, base: { ...doc.base, stats } };
 }
 
+function withMasteryOverride(
+  categoryId: string,
+  mastery: number,
+): CharacterDoc {
+  return {
+    ...doc,
+    overrides: {
+      ...doc.overrides,
+      mastery: { ...doc.overrides.mastery, [categoryId]: mastery },
+    },
+  };
+}
+
+function fullLink(href: string): string {
+  return new URL(href, window.location.href).toString();
+}
+
 function withKnownCategories(ids: string[]): CharacterDoc {
   return {
     ...doc,
@@ -260,6 +295,9 @@ function renderTab(
     doc?: CharacterDoc;
     onOp?: (op: CharacterOp) => void;
     initialStep?: "stats" | "class" | "generic" | "detail";
+    hoverDelayMs?: number;
+    initialTalentId?: string | null;
+    initialCategoryId?: string | null;
   } = {},
 ) {
   return render(
@@ -269,6 +307,9 @@ function renderTab(
       doc={overrides.doc ?? doc}
       onOp={overrides.onOp ?? vi.fn()}
       initialStep={overrides.initialStep}
+      hoverDelayMs={overrides.hoverDelayMs}
+      initialTalentId={overrides.initialTalentId}
+      initialCategoryId={overrides.initialCategoryId}
     />,
   );
 }
@@ -277,9 +318,13 @@ describe("TalentsTab", () => {
   beforeEach(() => {
     postTalentMock.mockReset();
     postTalentMock.mockReturnValue(new Promise<never>(() => {}));
+    copyTextMock.mockReset();
+    copyTextMock.mockResolvedValue({ ok: true, method: "clipboard" });
+    showToastMock.mockReset();
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     vi.unstubAllGlobals();
   });
 
@@ -328,6 +373,7 @@ describe("TalentsTab", () => {
 
     const tile = screen.getByTestId(`talents-talent-${TALENT_ID}`);
     expect(tile).toHaveAttribute("data-state", "zero");
+    expect(tile).not.toHaveAttribute("data-learned");
     expect(tile).toHaveTextContent(`0/${TALENT_POINTS}`);
     expect(tile.querySelector(".talents-tile__points")).toHaveTextContent(
       `0/${TALENT_POINTS}`,
@@ -427,6 +473,22 @@ describe("TalentsTab", () => {
       id: TALENT_ID,
       raw: 2,
     });
+  });
+
+  it("keeps the protected marker on a maxed 5/5 learned tile", () => {
+    renderTab({
+      catalog: catalogWithNoUnlearnLast(TALENT_ID),
+      snapshot: withTalentLevels({ [TALENT_ID]: TALENT_POINTS }),
+    });
+
+    const tile = screen.getByTestId(`talents-talent-${TALENT_ID}`);
+    expect(tile).toHaveAttribute("data-state", "learned");
+    expect(tile).toHaveAttribute("data-learned", "true");
+    expect(tile).toHaveAttribute("data-protected", "true");
+    expect(tile).not.toHaveAttribute("data-state", "maxed");
+    expect(screen.getByTestId(`talent-protected-${TALENT_ID}`)).toHaveTextContent(
+      "Normally can't be unlearned.",
+    );
   });
 
   it("protects optional-only known flagged talents without a warning tier", () => {
@@ -972,17 +1034,18 @@ describe("TalentsTab", () => {
     });
   });
 
-  it("marks maxed and unaffordable tiles and announces the blocked reason", () => {
+  it("marks 5/5 as learned and keeps unaffordable tiles distinct", () => {
     const onOp = vi.fn();
     const view = renderTab({
       snapshot: withTalentLevels({ [TALENT_ID]: TALENT_POINTS }),
       onOp,
     });
 
-    expect(screen.getByTestId(`talents-talent-${TALENT_ID}`)).toHaveAttribute(
-      "data-state",
-      "maxed",
-    );
+    const learnedTile = screen.getByTestId(`talents-talent-${TALENT_ID}`);
+    expect(learnedTile).toHaveAttribute("data-state", "learned");
+    expect(learnedTile).toHaveAttribute("data-learned", "true");
+    expect(learnedTile).not.toHaveAttribute("data-state", "maxed");
+    expect(learnedTile).toHaveTextContent(`${TALENT_POINTS}/${TALENT_POINTS}`);
     expect(screen.getByTestId(`talent-blocked-${TALENT_ID}`)).toHaveTextContent(
       /maximum/i,
     );
@@ -1462,14 +1525,88 @@ describe("TalentsTab", () => {
     );
   });
 
-  it("reads stat values from the snapshot with the doc base fallback", () => {
+  it("reads stat values from the snapshot with the doc base fallback and shows both", () => {
     renderTab({
       snapshot: withContextStats({ str: 20 }),
       doc: withBaseStats({ str: 7, dex: 9 }),
     });
 
-    expect(screen.getByTestId("stat-value-str")).toHaveTextContent("20");
-    expect(screen.getByTestId("stat-value-dex")).toHaveTextContent("9");
+    expect(screen.getByTestId("stat-value-str")).toHaveTextContent("20 (7)");
+    expect(screen.getByTestId("stat-value-dex")).toHaveTextContent("9 (9)");
+  });
+
+  it("renders current and base together even when they are equal", () => {
+    renderTab({
+      snapshot: withContextStats({ str: 20, dex: 14 }),
+      doc: withBaseStats({ str: 20, dex: 12 }),
+    });
+
+    expect(screen.getByTestId("stat-value-str")).toHaveTextContent("20 (20)");
+    expect(screen.getByTestId("stat-value-dex")).toHaveTextContent("14 (12)");
+  });
+
+  it("formats integral stat values without a trailing .0", () => {
+    renderTab({
+      snapshot: withContextStats({ con: 13 }),
+      doc: withBaseStats({ con: 13 }),
+    });
+
+    const value = screen.getByTestId("stat-value-con");
+    expect(value).toHaveTextContent("13 (13)");
+    expect(value.textContent).not.toContain(".0");
+  });
+
+  it("keeps genuine decimal stat values visible", () => {
+    renderTab({
+      snapshot: withContextStats({ dex: 13.5, cun: 14.25 }),
+      doc: withBaseStats({ dex: 13.5, cun: 14.25 }),
+    });
+
+    expect(screen.getByTestId("stat-value-dex")).toHaveTextContent(
+      "13.5 (13.5)",
+    );
+    expect(screen.getByTestId("stat-value-cun")).toHaveTextContent(
+      "14.25 (14.25)",
+    );
+  });
+
+  it("strips binary floating-point noise without hiding real fractions", () => {
+    renderTab({
+      snapshot: withContextStats({
+        str: 13.000000000000002,
+        dex: 13.500000000000002,
+      }),
+      doc: withBaseStats({ str: 13, dex: 13.5 }),
+    });
+
+    expect(screen.getByTestId("stat-value-str")).toHaveTextContent("13 (13)");
+    expect(screen.getByTestId("stat-value-str").textContent).not.toContain(
+      "000000000",
+    );
+    expect(screen.getByTestId("stat-value-dex")).toHaveTextContent(
+      "13.5 (13.5)",
+    );
+  });
+
+  it("centers the level controls around the readable value", () => {
+    stubPointer({ hover: true });
+    renderTab({ snapshot: withContextStats({ str: 20 }) });
+
+    fireEvent.mouseEnter(screen.getByTestId("stat-tile-str"));
+
+    const statControls = screen.getByTestId("stat-level-controls");
+    expect(statControls).toHaveClass("talents-level");
+    expect(
+      statControls.querySelectorAll(".talents-level__step"),
+    ).toHaveLength(2);
+
+    fireEvent.click(
+      screen.getByRole("button", { name: `Show ${TALENT_NAME} details` }),
+    );
+
+    expect(screen.getByTestId("talents-level-controls")).toHaveClass(
+      "talents-level",
+    );
   });
 
   it("adds and removes stats with set_stat ops on a fine pointer", () => {
@@ -1576,13 +1713,21 @@ describe("TalentsTab", () => {
     expect(onOp).not.toHaveBeenCalled();
   });
 
-  it("previews a talent in the detail pane on hover without spending a point", () => {
+  it("previews a talent in the detail pane only after the hover delay", () => {
+    vi.useFakeTimers();
     stubPointer({ hover: true });
     const onOp = vi.fn();
-    renderTab({ onOp });
+    renderTab({ onOp, hoverDelayMs: 240 });
 
-    fireEvent.mouseEnter(screen.getByTestId(`talents-talent-${TALENT_ID}`));
+    const tile = screen.getByTestId(`talents-talent-${TALENT_ID}`);
+    fireEvent.mouseEnter(tile);
 
+    expect(tile).not.toHaveAttribute("data-selected");
+    act(() => vi.advanceTimersByTime(239));
+    expect(tile).not.toHaveAttribute("data-selected");
+
+    act(() => vi.advanceTimersByTime(1));
+    expect(tile).toHaveAttribute("data-selected", "true");
     expect(
       screen.getByRole("region", { name: "Talent details" }),
     ).toBeInTheDocument();
@@ -1590,6 +1735,66 @@ describe("TalentsTab", () => {
       `0 / ${TALENT_POINTS}`,
     );
     expect(onOp).not.toHaveBeenCalled();
+  });
+
+  it("selects a talent immediately on keyboard focus", () => {
+    vi.useFakeTimers();
+    renderTab({ hoverDelayMs: 500 });
+
+    const button = screen.getByTestId(`talent-tile-${TALENT_ID}`);
+    fireEvent.focus(button);
+
+    expect(screen.getByTestId(`talents-talent-${TALENT_ID}`)).toHaveAttribute(
+      "data-selected",
+      "true",
+    );
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("cancels a pending hover preview when the pointer leaves", () => {
+    vi.useFakeTimers();
+    stubPointer({ hover: true });
+    renderTab({ hoverDelayMs: 300 });
+
+    const tile = screen.getByTestId(`talents-talent-${TALENT_ID}`);
+    fireEvent.mouseEnter(tile);
+    fireEvent.mouseLeave(tile);
+    act(() => vi.advanceTimersByTime(300));
+
+    expect(tile).not.toHaveAttribute("data-selected");
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("cancels a pending hover preview on unmount", () => {
+    vi.useFakeTimers();
+    stubPointer({ hover: true });
+    const view = renderTab({ hoverDelayMs: 300 });
+
+    fireEvent.mouseEnter(screen.getByTestId(`talents-talent-${TALENT_ID}`));
+    expect(vi.getTimerCount()).toBe(1);
+
+    view.unmount();
+    expect(vi.getTimerCount()).toBe(0);
+    act(() => vi.advanceTimersByTime(300));
+  });
+
+  it("delays previews for unlearned-category tiles", () => {
+    vi.useFakeTimers();
+    stubPointer({ hover: true });
+    renderTab({ hoverDelayMs: 300 });
+
+    fireEvent.click(screen.getByTestId("talents-unlearned-toggle-class"));
+    const tile = screen.getByTestId(
+      `talents-talent-${UNKNOWN_CLASS_TALENT_ID}`,
+    );
+
+    fireEvent.mouseEnter(tile);
+    expect(tile).not.toHaveAttribute("data-selected");
+    act(() => vi.advanceTimersByTime(299));
+    expect(tile).not.toHaveAttribute("data-selected");
+
+    act(() => vi.advanceTimersByTime(1));
+    expect(tile).toHaveAttribute("data-selected", "true");
   });
 
   it("selects the stat detail on hover and focus without changing its value", () => {
@@ -1721,5 +1926,417 @@ describe("TalentsTab", () => {
     expect(
       view.container.querySelector('[data-panel="stats"]'),
     ).toHaveAttribute("data-active", "true");
+  });
+
+  it("opens the shared category pane from the category name button", () => {
+    const view = renderTab();
+
+    fireEvent.click(
+      screen.getByTestId(`talents-category-name-${CATEGORY_ID}`),
+    );
+
+    const pane = screen.getByLabelText("Talent category");
+    expect(pane).toHaveAttribute("data-category-id", CATEGORY_ID);
+    expect(pane).toHaveTextContent("combat training");
+    expect(screen.queryByTestId("talents-level-controls")).not.toBeInTheDocument();
+    expect(
+      view.container.querySelector('[data-panel="detail"]'),
+    ).toHaveAttribute("data-active", "true");
+    expect(screen.getByTestId(`talents-category-${CATEGORY_ID}`)).toHaveAttribute(
+      "data-category-selected",
+      "true",
+    );
+  });
+
+  it("returns to talent detail when a talent is selected from the category pane", () => {
+    renderTab();
+
+    fireEvent.click(
+      screen.getByTestId(`talents-category-name-${CATEGORY_ID}`),
+    );
+    const pane = screen.getByLabelText("Talent category");
+    fireEvent.click(within(pane).getByRole("button", { name: TALENT_NAME }));
+
+    expect(screen.queryByLabelText("Talent category")).not.toBeInTheDocument();
+    expect(screen.getByTestId("talents-level-controls")).toBeInTheDocument();
+    expect(
+      screen.getByRole("region", { name: "Talent details" }),
+    ).toBeInTheDocument();
+  });
+
+  it("clears the category pane when a stat is selected or previewed", () => {
+    renderTab();
+
+    fireEvent.click(
+      screen.getByTestId(`talents-category-name-${CATEGORY_ID}`),
+    );
+    expect(screen.getByLabelText("Talent category")).toBeInTheDocument();
+
+    fireEvent.mouseEnter(screen.getByTestId("stat-tile-str"));
+
+    expect(screen.queryByLabelText("Talent category")).not.toBeInTheDocument();
+    expect(screen.getByTestId("stat-level-controls")).toBeInTheDocument();
+    expect(
+      screen.getByRole("region", { name: "Stat details" }),
+    ).toBeInTheDocument();
+  });
+
+  it("invests and refunds category mastery within the default and cap bounds", () => {
+    const onOp = vi.fn();
+    const view = renderTab({ onOp });
+
+    fireEvent.click(
+      screen.getByTestId(`talents-category-name-${CATEGORY_ID}`),
+    );
+
+    expect(screen.getByTestId("category-mastery-control")).toHaveTextContent(
+      "×1.0",
+    );
+    expect(screen.getByTestId("category-mastery-minus")).toBeDisabled();
+    expect(screen.getByTestId("category-mastery-plus")).toBeEnabled();
+
+    fireEvent.click(screen.getByTestId("category-mastery-plus"));
+    expect(onOp).toHaveBeenLastCalledWith({
+      op: "set_mastery",
+      id: CATEGORY_ID,
+      mastery: 1.2,
+    });
+
+    view.rerender(
+      <TalentsTab
+        catalog={catalog}
+        snapshot={withTalentLevels({})}
+        doc={withMasteryOverride(CATEGORY_ID, 1.2)}
+        onOp={onOp}
+      />,
+    );
+
+    expect(screen.getByTestId("category-mastery-control")).toHaveTextContent(
+      "×1.2",
+    );
+    expect(screen.getByTestId("category-mastery-plus")).toBeDisabled();
+    expect(screen.getByTestId("category-mastery-minus")).toBeEnabled();
+
+    fireEvent.click(screen.getByTestId("category-mastery-minus"));
+    expect(onOp).toHaveBeenLastCalledWith({
+      op: "set_mastery",
+      id: CATEGORY_ID,
+      mastery: 1,
+    });
+  });
+
+  it("clamps a refund to the saved default mastery", () => {
+    const onOp = vi.fn();
+    renderTab({ doc: withMasteryOverride(CATEGORY_ID, 1.1), onOp });
+
+    fireEvent.click(
+      screen.getByTestId(`talents-category-name-${CATEGORY_ID}`),
+    );
+    fireEvent.click(screen.getByTestId("category-mastery-minus"));
+
+    expect(onOp).toHaveBeenLastCalledWith({
+      op: "set_mastery",
+      id: CATEGORY_ID,
+      mastery: 1,
+    });
+  });
+
+  it("replaces the mastery hint with a refund menu item above the default", () => {
+    const onOp = vi.fn();
+    renderTab({ doc: withMasteryOverride(CATEGORY_ID, 1.2), onOp });
+
+    fireEvent.click(screen.getByTestId(`talents-overflow-${CATEGORY_ID}`));
+
+    expect(screen.queryByText("Mastery already increased")).not.toBeInTheDocument();
+    expect(screen.queryByTestId(`talents-mastery-${CATEGORY_ID}`)).not.toBeInTheDocument();
+    const refund = screen.getByTestId(`talents-refund-${CATEGORY_ID}`);
+    expect(refund).toHaveTextContent(/^Refund cat point \(-0\.2\)$/);
+
+    fireEvent.click(refund);
+    expect(onOp).toHaveBeenLastCalledWith({
+      op: "set_mastery",
+      id: CATEGORY_ID,
+      mastery: 1,
+    });
+  });
+
+  it("does not offer a refund at the saved default mastery", () => {
+    renderTab();
+
+    fireEvent.click(screen.getByTestId(`talents-overflow-${CATEGORY_ID}`));
+
+    expect(
+      screen.queryByTestId(`talents-refund-${CATEGORY_ID}`),
+    ).not.toBeInTheDocument();
+    expect(screen.getByTestId(`talents-mastery-${CATEGORY_ID}`)).toHaveTextContent(
+      /^Invest cat point \(\+0\.2\)$/,
+    );
+  });
+
+  it("copies the full Talents category URL without navigating", async () => {
+    renderTab();
+
+    fireEvent.click(
+      screen.getByTestId(`talents-category-name-${CATEGORY_ID}`),
+    );
+    const categoryHash = window.location.hash;
+    expect(categoryHash).toBe(talentsCategoryHref(CATEGORY_ID));
+    const pane = screen.getByLabelText("Talent category");
+    const menuLabel = "More actions for combat training category";
+
+    fireEvent.click(within(pane).getByRole("button", { name: menuLabel }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Copy deep link" }));
+
+    await waitFor(() =>
+      expect(copyTextMock).toHaveBeenCalledWith(
+        fullLink(talentsCategoryHref(CATEGORY_ID)),
+      ),
+    );
+    expect(showToastMock).toHaveBeenCalledWith("Link copied.", {
+      tone: "success",
+    });
+    expect(window.location.hash).toBe(categoryHash);
+
+    fireEvent.click(within(pane).getByRole("button", { name: menuLabel }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "View in Search" }));
+    expect(window.location.hash).toBe(categoryHref(CATEGORY_ID));
+  });
+
+  it("shows the exact copy error and a prompt fallback when copying fails", async () => {
+    const promptMock = vi.spyOn(window, "prompt").mockReturnValue(null);
+    copyTextMock.mockResolvedValue({
+      ok: false,
+      text: talentsCategoryHref(CATEGORY_ID),
+    });
+    renderTab();
+
+    fireEvent.click(
+      screen.getByTestId(`talents-category-name-${CATEGORY_ID}`),
+    );
+    const pane = screen.getByLabelText("Talent category");
+    fireEvent.click(
+      within(pane).getByRole("button", {
+        name: "More actions for combat training category",
+      }),
+    );
+    fireEvent.click(screen.getByRole("menuitem", { name: "Copy deep link" }));
+
+    await waitFor(() =>
+      expect(showToastMock).toHaveBeenCalledWith("Couldn't copy link.", {
+        tone: "error",
+      }),
+    );
+    expect(promptMock).toHaveBeenCalledWith(
+      "Copy this link",
+      fullLink(talentsCategoryHref(CATEGORY_ID)),
+    );
+    promptMock.mockRestore();
+  });
+
+  it("copies the Talents talent link and opens the talent in Search", async () => {
+    renderTab();
+
+    fireEvent.click(
+      screen.getByTestId(`talents-category-name-${CATEGORY_ID}`),
+    );
+    const pane = screen.getByLabelText("Talent category");
+    const menuLabel = `More actions for ${TALENT_NAME}`;
+
+    fireEvent.click(within(pane).getByRole("button", { name: menuLabel }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Copy deep link" }));
+
+    await waitFor(() =>
+      expect(copyTextMock).toHaveBeenCalledWith(
+        fullLink(talentsTalentHref(TALENT_ID)),
+      ),
+    );
+    expect(showToastMock).toHaveBeenCalledWith("Link copied.", {
+      tone: "success",
+    });
+
+    fireEvent.click(within(pane).getByRole("button", { name: menuLabel }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "View in Search" }));
+    expect(window.location.hash).toBe(talentHref(TALENT_ID));
+  });
+
+  it("selects a deep-linked talent after the board loads", () => {
+    const view = renderTab({ initialTalentId: TALENT_ID });
+
+    expect(screen.getByTestId(`talents-talent-${TALENT_ID}`)).toHaveAttribute(
+      "data-selected",
+      "true",
+    );
+    expect(screen.getByTestId("talents-level-controls")).toBeInTheDocument();
+    expect(
+      view.container.querySelector('[data-panel="detail"]'),
+    ).toHaveAttribute("data-active", "true");
+  });
+
+  it("selects a deep-linked category after the board loads", () => {
+    renderTab({ initialCategoryId: CATEGORY_ID });
+
+    const pane = screen.getByLabelText("Talent category");
+    expect(pane).toHaveAttribute("data-category-id", CATEGORY_ID);
+    expect(pane).toHaveTextContent("combat training");
+    expect(
+      screen.queryByTestId("talents-level-controls"),
+    ).not.toBeInTheDocument();
+  });
+
+  it("shows a not-found state for an unknown talent and clears the old view", () => {
+    const view = renderTab({ initialTalentId: TALENT_ID });
+    expect(screen.getByTestId("talents-level-controls")).toBeInTheDocument();
+
+    view.rerender(
+      <TalentsTab
+        catalog={catalog}
+        snapshot={withTalentLevels({})}
+        doc={doc}
+        onOp={vi.fn()}
+        initialTalentId="T_MISSING"
+      />,
+    );
+
+    expect(screen.getByTestId("talents-not-found")).toHaveTextContent(
+      /Talent “T_MISSING” was not found on the Talents page/,
+    );
+    expect(
+      screen.queryByTestId("talents-level-controls"),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Talent category")).not.toBeInTheDocument();
+  });
+
+  it("shows a not-found state for an unknown category", () => {
+    renderTab({ initialCategoryId: "not/a/category" });
+
+    expect(screen.getByTestId("talents-not-found")).toHaveTextContent(
+      /Category “not\/a\/category” was not found on the Talents page/,
+    );
+    expect(screen.queryByLabelText("Talent category")).not.toBeInTheDocument();
+  });
+
+  it("syncs the selection when the deep-link target changes on Back/Forward", () => {
+    const view = renderTab({ initialTalentId: TALENT_ID });
+    expect(screen.getByTestId("talents-level-controls")).toBeInTheDocument();
+
+    view.rerender(
+      <TalentsTab
+        catalog={catalog}
+        snapshot={withTalentLevels({})}
+        doc={doc}
+        onOp={vi.fn()}
+        initialCategoryId={CATEGORY_ID}
+      />,
+    );
+    expect(screen.getByLabelText("Talent category")).toHaveAttribute(
+      "data-category-id",
+      CATEGORY_ID,
+    );
+
+    view.rerender(
+      <TalentsTab
+        catalog={catalog}
+        snapshot={withTalentLevels({})}
+        doc={doc}
+        onOp={vi.fn()}
+        initialTalentId={TALENT_ID}
+      />,
+    );
+    expect(screen.getByTestId("talents-level-controls")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Talent category")).not.toBeInTheDocument();
+  });
+
+  it("disables category pane mastery for a deep-linked unlearned category", () => {
+    const onOp = vi.fn();
+    renderTab({
+      initialCategoryId: UNKNOWN_CLASS_CATEGORY.id,
+      onOp,
+    });
+
+    expect(screen.getByLabelText("Talent category")).toHaveAttribute(
+      "data-category-id",
+      UNKNOWN_CLASS_CATEGORY.id,
+    );
+    expect(screen.getByTestId("category-mastery-plus")).toBeDisabled();
+    expect(screen.getByTestId("category-mastery-minus")).toBeDisabled();
+
+    fireEvent.click(screen.getByTestId("category-mastery-plus"));
+    fireEvent.click(screen.getByTestId("category-mastery-minus"));
+    expect(onOp).not.toHaveBeenCalled();
+  });
+
+  it("copies the Talents talent link from the detail menu and opens Search", async () => {
+    renderTab({ initialTalentId: TALENT_ID });
+
+    const menuLabel = `More actions for ${TALENT_NAME}`;
+    fireEvent.click(screen.getByRole("button", { name: menuLabel }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Copy deep link" }));
+
+    await waitFor(() =>
+      expect(copyTextMock).toHaveBeenCalledWith(
+        fullLink(talentsTalentHref(TALENT_ID)),
+      ),
+    );
+    expect(showToastMock).toHaveBeenCalledWith("Link copied.", {
+      tone: "success",
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: menuLabel }));
+    fireEvent.click(screen.getByRole("menuitem", { name: "View in Search" }));
+    expect(window.location.hash).toBe(talentHref(TALENT_ID));
+  });
+
+  it("writes the Talents deep links on committed talent and category clicks", () => {
+    renderTab();
+
+    fireEvent.click(
+      screen.getByRole("button", { name: `Show ${TALENT_NAME} details` }),
+    );
+    expect(window.location.hash).toBe(talentsTalentHref(TALENT_ID));
+
+    fireEvent.click(
+      screen.getByTestId(`talents-category-name-${CATEGORY_ID}`),
+    );
+    expect(window.location.hash).toBe(talentsCategoryHref(CATEGORY_ID));
+  });
+
+  it("keeps the prior talent entry when a stat is selected", async () => {
+    stubPointer({ coarse: true });
+    window.history.replaceState(null, "", "#/talents");
+    renderTab();
+
+    fireEvent.click(
+      screen.getByRole("button", { name: `Show ${TALENT_NAME} details` }),
+    );
+    await waitFor(() =>
+      expect(window.location.hash).toBe(talentsTalentHref(TALENT_ID)),
+    );
+
+    // The stat commit pushes `#/talents`; it must not replace the talent entry.
+    fireEvent.click(screen.getByTestId("stat-tile-str"));
+    expect(window.location.hash).toBe("#/talents");
+
+    window.history.back();
+    await waitFor(() =>
+      expect(window.location.hash).toBe(talentsTalentHref(TALENT_ID)),
+    );
+  });
+
+  it("does not push history for hover previews", () => {
+    vi.useFakeTimers();
+    stubPointer({ hover: true });
+    const push = vi.spyOn(window.history, "pushState");
+    const hashBefore = window.location.hash;
+
+    renderTab({ hoverDelayMs: 200 });
+
+    const tile = screen.getByTestId(`talents-talent-${TALENT_ID}`);
+    fireEvent.mouseEnter(tile);
+    act(() => vi.advanceTimersByTime(200));
+
+    expect(tile).toHaveAttribute("data-selected", "true");
+    expect(push).not.toHaveBeenCalled();
+    expect(window.location.hash).toBe(hashBefore);
+    push.mockRestore();
   });
 });

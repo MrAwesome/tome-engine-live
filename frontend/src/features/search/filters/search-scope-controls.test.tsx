@@ -57,6 +57,25 @@ describe("SearchScopeControls", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("renders a caller action on the right of the scope header", () => {
+    const { container } = render(
+      <SearchScopeControls
+        character={null}
+        scope="all"
+        onChange={vi.fn()}
+        action={<button type="button">Action</button>}
+      />,
+    );
+
+    const header = container.querySelector(".search-filters__header");
+    const action = screen.getByRole("button", { name: "Action" });
+
+    expect(header).toContainElement(action);
+    expect(container.querySelector(".search-filters__action")).toContainElement(
+      action,
+    );
+  });
+
   it("reports a scope change", () => {
     const onChange = vi.fn();
 

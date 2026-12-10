@@ -194,6 +194,55 @@ export function categoryHref(categoryId: string, query = ""): string {
   return withQuery(`#/search/category/${path}`, query);
 }
 
+/** Canonical Talents-page deep link for a talent. */
+export function talentsTalentHref(talentId: string): string {
+  return `#/talents/talent/${encodeURIComponent(talentId)}`;
+}
+
+/** Canonical Talents-page deep link for a category path. */
+export function talentsCategoryHref(categoryId: string): string {
+  const path = categoryId
+    .split("/")
+    .filter(Boolean)
+    .map(encodeURIComponent)
+    .join("/");
+  return `#/talents/category/${path}`;
+}
+
+/** Talent ID encoded in `#/talents/talent/<id>`, or `null`. */
+export function talentsTalentIdFromHash(
+  location: HashLocation,
+): string | null {
+  if (
+    location.segments[0] !== "talents" ||
+    location.segments[1] !== "talent"
+  ) {
+    return null;
+  }
+  const raw = location.segments[2];
+  return raw ? safeDecode(raw) : null;
+}
+
+/**
+ * Category path encoded in `#/talents/category/<path>`, or `null`.
+ *
+ * Category IDs contain slashes, so every remaining segment is decoded and
+ * joined back together.
+ */
+export function talentsCategoryPathFromHash(
+  location: HashLocation,
+): string | null {
+  if (
+    location.segments[0] !== "talents" ||
+    location.segments[1] !== "category"
+  ) {
+    return null;
+  }
+  const rest = location.segments.slice(2);
+  if (rest.length === 0) return null;
+  return rest.map(safeDecode).join("/");
+}
+
 /** Canonical search link, optionally carrying the query for Back restoration. */
 export function searchHref(query = ""): string {
   return withQuery("#/search", query);

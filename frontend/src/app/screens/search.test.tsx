@@ -3,6 +3,10 @@ import { useEffect } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
+  ToastHost,
+  clearToasts,
+} from "../../components/toast/toast";
+import {
   clearPresetRenderContextCache,
   presetBundles,
 } from "../../data/presets";
@@ -318,6 +322,29 @@ function installAdvancedFetch(): AdvancedFetch {
   return { calls, posts };
 }
 
+function installClipboard() {
+  const writeText = vi.fn().mockResolvedValue(undefined);
+  Object.defineProperty(navigator, "clipboard", {
+    configurable: true,
+    value: { writeText },
+  });
+  return writeText;
+}
+
+function failClipboard() {
+  const writeText = vi.fn().mockRejectedValue(new Error("clipboard denied"));
+  Object.defineProperty(navigator, "clipboard", {
+    configurable: true,
+    value: { writeText },
+  });
+  Object.defineProperty(document, "execCommand", {
+    configurable: true,
+    value: vi.fn().mockReturnValue(false),
+  });
+  const prompt = vi.spyOn(window, "prompt").mockReturnValue(null);
+  return { writeText, prompt };
+}
+
 function StartKnownCharacter() {
   const { character, characterStore } = useBuilderState();
 
@@ -358,11 +385,15 @@ beforeEach(() => {
   staticPresetBundles.clear();
   presetBundles.clear();
   clearPresetRenderContextCache();
+  clearToasts();
   window.location.hash = "#/talent/T_FLAME";
 });
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+  delete (navigator as unknown as { clipboard?: unknown }).clipboard;
+  delete (document as unknown as { execCommand?: unknown }).execCommand;
   window.location.hash = "";
 });
 
@@ -521,6 +552,183 @@ describe("Search detail context keying", () => {
     expect(
       await screen.findByRole("heading", { name: "Flame" }),
     ).toBeInTheDocument();
+  });
+
+  it("keeps exactly one Adept control in the scope header", async () => {
+    installAdvancedFetch();
+
+    render(
+      <BuilderProvider initialPreset="late">
+        <SearchScreen />
+      </BuilderProvider>,
+    );
+
+    const toggle = await screen.findByRole("checkbox", { name: "Adept" });
+    const scopeHeader = document.querySelector(".search-filters__header");
+    const queryHeader = document.querySelector(".search-screen__header");
+
+    expect(scopeHeader).toContainElement(toggle);
+    expect(queryHeader).not.toContainElement(toggle);
+    expect(screen.getAllByRole("checkbox", { name: "Adept" })).toHaveLength(1);
+  });
+
+  it("has no hover preview, so the hover-delay setting is not consulted", async () => {
+    installAdvancedFetch();
+    window.location.hash = "#/search/category/spell%2Ffire";
+
+    render(
+      <BuilderProvider initialPreset="late">
+        <SearchScreen />
+      </BuilderProvider>,
+    );
+
+    const row = await screen.findByRole("button", { name: "Open Flame" });
+    fireEvent.mouseEnter(row);
+    await flushPromises();
+
+    expect(screen.queryByTestId("search-detail")).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("heading", { name: "Flame" }),
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(row);
+
+    expect(
+      await screen.findByRole("heading", { name: "Flame" }),
+    ).toBeInTheDocument();
+  });
+
+  it("renders the catalog category description in the shared pane", async () => {
+    installAdvancedFetch();
+
+    render(
+      <BuilderProvider initialPreset="late">
+        <SearchScreen />
+      </BuilderProvider>,
+    );
+
+    expect(await screen.findByText("42")).toBeInTheDocument();
+    expect(
+      screen.getByRole("region", { name: "Fire description" }),
+    ).toHaveTextContent("Fire magic");
+  });
+
+  it("copies the Search category URL from the category menu without navigating", async () => {
+    installAdvancedFetch();
+    const writeText = installClipboard();
+
+    render(
+      <BuilderProvider initialPreset="late">
+        <SearchScreen />
+      </BuilderProvider>,
+    );
+
+    await screen.findByText("42");
+    const hashBefore = window.location.hash;
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "More actions for Fire category",
+      }),
+    );
+    fireEvent.click(screen.getByRole("menuitem", { name: "Copy deep link" }));
+
+    await waitFor(() => {
+      expect(writeText).toHaveBeenCalledWith(
+        new URL("#/search/category/spell/fire", window.location.href).toString(),
+      );
+    });
+    expect(window.location.hash).toBe(hashBefore);
+  });
+
+  it("navigates from the category menu to the Talents category page", async () => {
+    installAdvancedFetch();
+
+    render(
+      <BuilderProvider initialPreset="late">
+        <SearchScreen />
+      </BuilderProvider>,
+    );
+
+    await screen.findByText("42");
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "More actions for Fire category",
+      }),
+    );
+    fireEvent.click(screen.getByRole("menuitem", { name: "View in Talents page" }));
+
+    expect(window.location.hash).toBe("#/talents/category/spell/fire");
+  });
+
+  it("copies the Search talent URL from the per-talent menu", async () => {
+    installAdvancedFetch();
+    const writeText = installClipboard();
+
+    render(
+      <BuilderProvider initialPreset="late">
+        <SearchScreen />
+        <ToastHost />
+      </BuilderProvider>,
+    );
+
+    await screen.findByText("42");
+    fireEvent.click(
+      screen.getByRole("button", { name: "More actions for Flame" }),
+    );
+    fireEvent.click(screen.getByRole("menuitem", { name: "Copy deep link" }));
+
+    await waitFor(() => {
+      expect(writeText).toHaveBeenCalledWith(
+        new URL("#/talent/T_FLAME", window.location.href).toString(),
+      );
+    });
+    expect(await screen.findByText("Link copied.")).toBeInTheDocument();
+  });
+
+  it("prompts with the full URL and shows an error toast when copying fails", async () => {
+    installAdvancedFetch();
+    const { prompt } = failClipboard();
+
+    render(
+      <BuilderProvider initialPreset="late">
+        <SearchScreen />
+        <ToastHost />
+      </BuilderProvider>,
+    );
+
+    await screen.findByText("42");
+    const fallbackUrl = new URL(
+      "#/talent/T_FLAME",
+      window.location.href,
+    ).toString();
+    fireEvent.click(
+      screen.getByRole("button", { name: "More actions for Flame" }),
+    );
+    fireEvent.click(screen.getByRole("menuitem", { name: "Copy deep link" }));
+
+    await waitFor(() => {
+      expect(prompt).toHaveBeenCalledWith("Copy this link", fallbackUrl);
+    });
+    expect(await screen.findByText("Couldn't copy link.")).toBeInTheDocument();
+    expect(window.location.hash).toBe("#/talent/T_FLAME");
+  });
+
+  it("navigates from the per-talent menu to the Talents talent page", async () => {
+    installAdvancedFetch();
+
+    render(
+      <BuilderProvider initialPreset="late">
+        <SearchScreen />
+      </BuilderProvider>,
+    );
+
+    await screen.findByText("42");
+    fireEvent.click(
+      screen.getByRole("button", { name: "More actions for Flame" }),
+    );
+    fireEvent.click(screen.getByRole("menuitem", { name: "View in Talents page" }));
+
+    expect(window.location.hash).toBe("#/talents/talent/T_FLAME");
   });
 
   it("keeps the old description visible until the new context is rendered", async () => {

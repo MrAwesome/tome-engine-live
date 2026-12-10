@@ -292,8 +292,19 @@ test("stat rail follows game order and edits stats", async ({ page }, testInfo) 
     );
   expect(order).toEqual(STAT_ORDER.map((stat) => `stat-tile-${stat}`));
 
+  // W11: integral values render as `current (base)` from the imported vault.
+  const baseStats: Record<string, string> = {
+    str: "19",
+    dex: "13.5",
+    con: "12",
+    mag: "20",
+    wil: "39",
+    cun: "22",
+  };
   for (const stat of STAT_ORDER) {
-    await expect(page.getByTestId(`stat-value-${stat}`)).toHaveText("12");
+    await expect(page.getByTestId(`stat-value-${stat}`)).toHaveText(
+      `12 (${baseStats[stat]})`,
+    );
   }
 
   await page.getByTestId("stat-row-str").hover();
@@ -309,15 +320,15 @@ test("stat rail follows game order and edits stats", async ({ page }, testInfo) 
 
   // Desktop left-click adds and right-click removes through the stat row.
   await page.getByTestId("stat-tile-str").click();
-  await expect(page.getByTestId("stat-value-str")).toHaveText("13");
+  await expect(page.getByTestId("stat-value-str")).toHaveText("13 (19)");
   await page.getByTestId("stat-row-str").click({ button: "right" });
-  await expect(page.getByTestId("stat-value-str")).toHaveText("12");
+  await expect(page.getByTestId("stat-value-str")).toHaveText("12 (19)");
 
   await page.getByTestId("stat-row-str").hover();
   await page.getByTestId("stat-level-plus").click();
-  await expect(page.getByTestId("stat-value-str")).toHaveText("13");
+  await expect(page.getByTestId("stat-value-str")).toHaveText("13 (19)");
   await page.getByTestId("stat-level-minus").click();
-  await expect(page.getByTestId("stat-value-str")).toHaveText("12");
+  await expect(page.getByTestId("stat-value-str")).toHaveText("12 (19)");
 
   const statOps = snapshots
     .flatMap((body) => body.character?.ops ?? [])
@@ -358,7 +369,7 @@ test("coarse stat rail opens the detail and adds from the footer", async ({
 
   await page.getByRole("button", { name: "Stats", exact: true }).click();
   await page.getByTestId("stat-add-str").click();
-  await expect(page.getByTestId("stat-value-str")).toHaveText("13");
+  await expect(page.getByTestId("stat-value-str")).toHaveText("13 (19)");
 
   const statOps = snapshots
     .flatMap((body) => body.character?.ops ?? [])
@@ -407,7 +418,13 @@ test("mechanics group requirements and bold the current level", async ({
   const effectiveLevels = mechanics.getByRole("group", {
     name: "Effective levels",
   });
-  await expect(effectiveLevels).toHaveText("1.3, 2.6, 3.9, 5.2, 6.5");
+  // W11: the group carries the “Effective talent level:” label on the left.
+  await expect(
+    effectiveLevels.locator(".talent-detail__effective-levels-label"),
+  ).toHaveText("Effective talent level:");
+  await expect(
+    effectiveLevels.locator(".talent-detail__effective-level-values"),
+  ).toHaveText("1.3, 2.6, 3.9, 5.2, 6.5");
   await expect(page.getByTestId("talent-effective-level-5")).toHaveAttribute(
     "data-current",
     "true",

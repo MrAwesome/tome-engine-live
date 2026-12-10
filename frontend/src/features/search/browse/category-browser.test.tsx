@@ -260,6 +260,50 @@ describe("CategoryBrowser", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("shows 64px category previews and a talent icon before each expanded row", async () => {
+    const loadCategory = vi.fn<BrowseCategoryLoader>(async () => ({
+      status: "ready",
+      data: lateFire,
+    }));
+    const iconUrl = (image: string) => `/images/talents/${image}`;
+
+    renderBrowser({
+      viewportHeight: 100_000,
+      loadCategory,
+      iconUrl,
+      onSelectTalent: vi.fn(),
+    });
+
+    const fireButton = screen.getByTestId("browse-category-spell/fire");
+    const preview = fireButton.querySelector<HTMLImageElement>(
+      ".browse-category__icon img",
+    );
+    expect(preview).not.toBeNull();
+    expect(preview).toHaveAttribute("src", "/images/talents/flame.png");
+    expect(preview).toHaveAttribute("width", "64");
+    expect(preview).toHaveAttribute("height", "64");
+    expect(preview).toHaveAttribute("loading", "lazy");
+    expect(preview).toHaveAttribute("decoding", "async");
+
+    fireEvent.click(fireButton);
+    const flame = await screen.findByTestId("browse-talent-T_FLAME");
+    const rowButton = flame.querySelector(".browse-talent__open");
+    const icon = flame.querySelector(".browse-talent__icon");
+
+    expect(icon).not.toBeNull();
+    expect(icon).toHaveAttribute("aria-hidden", "true");
+    expect(rowButton?.firstElementChild).toBe(icon);
+    expect(icon?.querySelector("img")).toHaveAttribute(
+      "src",
+      "/images/talents/flame.png",
+    );
+    expect(icon?.querySelector("img")).toHaveAttribute("width", "28");
+    expect(icon?.querySelector("img")).toHaveAttribute("decoding", "async");
+    expect(flame.querySelector(".browse-talent__name")).toHaveTextContent(
+      "Flame",
+    );
+  });
+
   it("omits talent levels when browsing a preset without a character", async () => {
     const loadCategory = vi.fn<BrowseCategoryLoader>(async () => ({
       status: "ready",

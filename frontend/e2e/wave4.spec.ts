@@ -192,7 +192,11 @@ test("category deep link expands the category and loads its bundle once", async 
   expect(
     count(calls, "GET", "/builder/presets/early/category/spell-fire.json"),
   ).toBe(1);
-  expect(count(calls, "GET", "/images/")).toBe(0);
+  // Wave 11: category previews and expanded talent rows load talent icons.
+  // The bundle/description budget still forbids doll and identity fetches.
+  expect(count(calls, "GET", "/images/talents/")).toBeGreaterThan(0);
+  expect(count(calls, "GET", "/images/gfx-")).toBe(0);
+  expect(count(calls, "GET", "/images/class-icons/")).toBe(0);
   expect(count(calls, "POST", "/builder/snapshot")).toBe(0);
 });
 

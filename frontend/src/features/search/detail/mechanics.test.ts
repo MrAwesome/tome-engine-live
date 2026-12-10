@@ -1,6 +1,30 @@
 import { describe, expect, it } from "vitest";
 
-import { groupTalentRequirements } from "./mechanics";
+import {
+  countTalentPointMarkers,
+  effectiveTalentLevel,
+  groupTalentRequirements,
+} from "./mechanics";
+
+describe("effectiveTalentLevel", () => {
+  it("applies mastery and the Adept bonus to the raw level", () => {
+    expect(effectiveTalentLevel(3, 1.3)).toBeCloseTo(3.9);
+    expect(effectiveTalentLevel(3, 1.3, true)).toBeCloseTo(5.85);
+  });
+});
+
+describe("countTalentPointMarkers", () => {
+  it("counts rendered point spans so single values stay unbolded", () => {
+    expect(
+      countTalentPointMarkers(
+        '<span class="talent-point talent-point-2">8</span>, <span class="talent-point talent-point-3">10</span>',
+      ),
+    ).toBe(2);
+    expect(
+      countTalentPointMarkers('<span class="talent-point talent-point-3">10</span>'),
+    ).toBe(1);
+  });
+});
 
 describe("groupTalentRequirements", () => {
   it("groups comma-separated label + number tokens across raw levels", () => {

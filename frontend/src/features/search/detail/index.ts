@@ -6,8 +6,12 @@ export {
   mechanicsFromDescription,
 } from "./mechanics";
 export {
-  TalentCategoryPanel,
+  CategoryDetailPanel,
   sortCategoryTalents,
+  type CategoryDetailPanelProps,
+} from "./category-detail-panel";
+export {
+  TalentCategoryPanel,
   type TalentCategoryPanelProps,
 } from "./talent-category-panel";
 export {

@@ -16,18 +16,12 @@ import { TalentIcon } from "../results/results-list";
 import { ContextMenu, type ContextMenuAction } from "./context-menu";
 import { sanitizeTalentDescription } from "./description";
 import { TalentMechanics } from "./talent-mechanics";
-import {
-  TALENT_POINT_LEVELS,
-  type DetailTalent,
-  type TalentPointLevel,
-} from "./types";
+import { type DetailTalent, type TalentPointLevel } from "./types";
 import "./detail.css";
 
 export { talentImageUrl } from "../results/results-list";
 
 export const DEFAULT_HOVER_DELAY_MS = 180;
-
-const DEFAULT_COMMON_MASTERIES: readonly number[] = [1.0];
 
 export interface TalentDetailPanelProps {
   /** Committed selection (click, keyboard, deep link). */
@@ -35,40 +29,33 @@ export interface TalentDetailPanelProps {
   /** Latest hover/focus target from the result list; delays before display. */
   hoveredTalent?: DetailTalent | null;
   hoverDelayMs?: number;
+  /** Retained for page compatibility; mastery radios were removed from the menu. */
   commonMasteries?: readonly number[];
   mastery?: number;
+  /** Retained for page compatibility; level radios were removed from the menu. */
   onMasteryChange?: (mastery: number) => void;
   rawLevel?: number;
   onRawLevelChange?: (level: TalentPointLevel) => void;
+  /** Retained for page compatibility; the standalone line was removed. */
   effectiveLevel?: number;
   loading?: boolean;
   error?: string | null;
   onNavigateCategory?: (categoryId: string) => void;
   onCopyLink?: (talentId: string) => void;
-}
-
-function formatMastery(value: number): string {
-  return Number.isInteger(value) ? value.toFixed(1) : String(value);
-}
-
-function formatLevel(value: number): string {
-  return Number.isInteger(value) ? String(value) : value.toFixed(1);
+  /** Cross-page action: open the displayed talent on the Search screen. */
+  onViewInSearch?: (talentId: string) => void;
 }
 
 export function TalentDetailPanel({
   talent,
   hoveredTalent = null,
   hoverDelayMs = DEFAULT_HOVER_DELAY_MS,
-  commonMasteries = DEFAULT_COMMON_MASTERIES,
   mastery,
-  onMasteryChange,
-  rawLevel,
-  onRawLevelChange,
-  effectiveLevel,
   loading = false,
   error = null,
   onNavigateCategory,
   onCopyLink,
+  onViewInSearch,
 }: TalentDetailPanelProps) {
   const [preview, setPreview] = useState<DetailTalent | null>(null);
   const [frozen, setFrozen] = useState(false);
@@ -93,7 +80,6 @@ export function TalentDetailPanel({
   const safeDescription = displayed?.description
     ? sanitizeTalentDescription(displayed.description)
     : "";
-  const activeMastery = mastery ?? commonMasteries[0] ?? 1.0;
   const displayRawLevel = displayed?.rawLevel;
   const activeRawLevel =
     typeof displayRawLevel === "number" &&
@@ -121,35 +107,19 @@ export function TalentDetailPanel({
   ) : null;
 
   const actions: ContextMenuAction[] = [];
-  if (displayed) {
-    for (const value of commonMasteries) {
-      actions.push({
-        id: `mastery-${value}`,
-        label: `Mastery ${formatMastery(value)}`,
-        kind: "radio",
-        checked: Math.abs(value - activeMastery) < 1e-9,
-        onSelect: () => onMasteryChange?.(value),
-        disabled: !onMasteryChange,
-      });
-    }
-    if (onRawLevelChange) {
-      for (const level of TALENT_POINT_LEVELS) {
-        actions.push({
-          id: `level-${level}`,
-          label: `Talent level ${level}`,
-          kind: "radio",
-          checked: rawLevel === level,
-          onSelect: () => onRawLevelChange(level),
-        });
-      }
-    }
-    if (onCopyLink) {
-      actions.push({
-        id: "copy-deep-link",
-        label: "Copy Deep Link",
-        onSelect: () => onCopyLink(displayed.id),
-      });
-    }
+  if (displayed && onCopyLink) {
+    actions.push({
+      id: "copy-deep-link",
+      label: "Copy deep link",
+      onSelect: () => onCopyLink(displayed.id),
+    });
+  }
+  if (displayed && onViewInSearch) {
+    actions.push({
+      id: "view-in-search",
+      label: "View in Search",
+      onSelect: () => onViewInSearch(displayed.id),
+    });
   }
 
   return (
@@ -192,19 +162,15 @@ export function TalentDetailPanel({
                 <h2 className="talent-detail__title">{displayed.name}</h2>
                 <p className="talent-detail__id">{displayed.id}</p>
               </div>
-              <ContextMenu
-                label={`More actions for ${displayed.name}`}
-                actions={actions}
-                className="talent-detail__menu"
-              />
+              {actions.length > 0 ? (
+                <ContextMenu
+                  label={`More actions for ${displayed.name}`}
+                  actions={actions}
+                  className="talent-detail__menu"
+                />
+              ) : null}
             </div>
           </header>
-
-          {effectiveLevel !== undefined ? (
-            <p className="talent-detail__effective">
-              Effective level {formatLevel(effectiveLevel)}
-            </p>
-          ) : null}
 
           {statusNode}
 

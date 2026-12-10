@@ -112,7 +112,14 @@ function IconPreview({
       {category.icons.map((icon: BrowseIcon) => (
         <span key={icon.id} className="browse-category__icon" title={icon.name}>
           {icon.image && iconUrl ? (
-            <img src={iconUrl(icon.image)} alt="" loading="lazy" />
+            <img
+              src={iconUrl(icon.image)}
+              alt=""
+              width={64}
+              height={64}
+              loading="lazy"
+              decoding="async"
+            />
           ) : (
             <span>{icon.name.charAt(0).toUpperCase()}</span>
           )}
@@ -121,6 +128,31 @@ function IconPreview({
       {remaining > 0 ? (
         <span className="browse-category__more">+{remaining}</span>
       ) : null}
+    </span>
+  );
+}
+
+function TalentRowIcon({
+  talent,
+  iconUrl,
+}: {
+  talent: PresetCategory["talents"][number];
+  iconUrl?: (image: string) => string;
+}) {
+  return (
+    <span className="browse-talent__icon" aria-hidden="true">
+      {talent.image && iconUrl ? (
+        <img
+          src={iconUrl(talent.image)}
+          alt=""
+          width={28}
+          height={28}
+          loading="lazy"
+          decoding="async"
+        />
+      ) : (
+        talent.name.charAt(0).toUpperCase()
+      )}
     </span>
   );
 }
@@ -536,6 +568,7 @@ export function CategoryBrowser({
                           : 0;
                         const content = (
                           <>
+                            <TalentRowIcon talent={talent} iconUrl={iconUrl} />
                             <span className="browse-talent__name">{talent.name}</span>
                             {talentLevels ? (
                               <span

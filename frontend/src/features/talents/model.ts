@@ -540,6 +540,23 @@ export function exactMasteryOp(categoryId: string, mastery: number): CharacterOp
   };
 }
 
+/**
+ * One `−0.2` refund clamped to the saved/default mastery.
+ *
+ * This changes mastery only. The builder's category pool is derived from
+ * character level, so refunding here does not claim a category-pool change.
+ */
+export function refundMasteryOp(category: CategoryView): CharacterOp | null {
+  if (category.mastery <= category.defaultMastery + MASTERY_EPSILON) {
+    return null;
+  }
+  const next = Math.max(
+    category.defaultMastery,
+    Math.round((category.mastery - MASTERY_STEP) * 100) / 100,
+  );
+  return { op: "set_mastery", id: category.id, mastery: next };
+}
+
 export function resetCategoryOp(categoryId: string): CharacterOp {
   return { op: "reset_category", id: categoryId };
 }

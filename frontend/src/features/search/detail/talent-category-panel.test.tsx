@@ -71,9 +71,11 @@ describe("TalentCategoryPanel", () => {
       "T_TIER3",
     ]);
 
+    // Missing descriptions are omitted rather than repeating a placeholder
+    // for every row in the category list.
     expect(
-      screen.getByText("No description available."),
-    ).toBeInTheDocument();
+      screen.queryByText("No description available."),
+    ).not.toBeInTheDocument();
     expect(
       document.querySelector(
         '.talent-category__talent[data-active="true"]',
