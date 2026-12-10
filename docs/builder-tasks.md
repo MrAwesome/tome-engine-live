@@ -9,7 +9,10 @@ mini phase) is **done 2026-12-04**; dispatch source was
 [`builder-wave6c-plan.md`](builder-wave6c-plan.md). Wave 7 (advanced display
 descriptions, P2) is **done 2026-12-06**; see §Wave 7 at the end of this board.
 Wave 9 (Talents page refinement) is **done 2026-12-09**; see §Wave 9 at the end
-of this board.
+of this board. Wave 10 (character lifecycle/saved vaults/permanent actions) and
+Wave 11 (shared Talents/Search detail) are **planned 2026-12-10**; their dispatch
+sources are [`builder-wave10-plan.md`](builder-wave10-plan.md) and
+[`builder-wave11-plan.md`](builder-wave11-plan.md).
 
 Wave 6A cards (dispatch source is the wave plan; statuses are rolled up here):
 
@@ -1875,6 +1878,69 @@ Known follow-ups, not blockers:
   falls back to per-level lines. A future backend field could make it structural.
 - The six stat icons are tracked like talent/class icons; `scripts/sync-images.py`
   does not refresh them yet.
+
+# Wave 10 — Character lifecycle, saved vaults, and permanent actions
+
+Status: **planned 2026-12-10**. Dispatch source:
+[`builder-wave10-plan.md`](builder-wave10-plan.md). Do not dispatch cards from
+this board; use the wave plan.
+
+| Card | Scope | Status |
+| --- | --- | --- |
+| W10.1 | Contract freeze | planned |
+| W10.2 | Import return, mobile chip, preset→Search | planned |
+| W10.3 | Character save pill states | planned |
+| W10.4 | Saved rows: Use, identity click, layout, auto-refresh | planned |
+| W10.5 | Local saved-vault reset vs te4.org reload | planned |
+| W10.6 | Native unload guard + next-load recovery | planned |
+| W10.7 | Charsheet names and Search deep links | planned |
+| W10.8 | All twelve Brotherhood elixirs | planned |
+| W10.9 | Permanent-actions entry point | planned |
+| W10.10 | Title “ToME Live” | planned |
+| W10.11 | Unlearn semantics and catalog flag | planned |
+| W10.12 | QA gate and deploy | planned |
+
+Key decisions already frozen in the plan:
+
+- `no_unlearn_last` is absolute: it is never refundable, not “cannot go below
+  1”. Heavy Armour Training and Solipsism both use it.
+- “Reset to saved vault” is local. “Reload from te4.org vault” is the network
+  action. Keep them separate in copy, code, and tests.
+- The browser’s native unload prompt cannot host or reveal a custom
+  save/discard dialog. Wave 10 uses the native prompt plus a localStorage
+  snapshot and a next-load recovery dialog.
+- All twelve elixirs are modelled, including stats, defense/armor, critical
+  chance, saving throws, luck, and the stat-pool elixir.
+
+# Wave 11 — Shared Talents/Search detail and deep links
+
+Status: **planned 2026-12-10**. Dispatch source:
+[`builder-wave11-plan.md`](builder-wave11-plan.md). Wave 10 must merge first.
+
+| Card | Scope | Status |
+| --- | --- | --- |
+| W11.1 | Contract freeze | planned |
+| W11.2 | Stat rail density, base values, formatting | planned |
+| W11.3 | Learned-tile blue and hover delay | planned |
+| W11.4 | Mechanics order, labels, context-menu cleanup | planned |
+| W11.5a | Shared category pane + clipboard helper | planned |
+| W11.5b | Search uses shared category pane | planned |
+| W11.5c | Talents category mode and mastery controls | planned |
+| W11.6 | Page-native deep links and cross-page navigation | planned |
+| W11.7 | Search icons, Adept placement, icon measurement | planned |
+| W11.8 | QA gate and deploy | planned |
+
+Deferred after Wave 11 (not yet cards):
+
+- Show individually learned talents (not learned through a category) on the
+  Talents page.
+- Rework exact-mastery/cat-point controls into a more intuitive model.
+- Finish full right-pane parity between Search and Talents in character mode.
+- Icon prefetch/background fetch/compressed blob; revisit after the 64px
+  measurement, with the tometips 32px set as a candidate source.
+- Keyboard navigation in Search (result/browse rows, arrows, Enter/Escape).
+- A better permanent-actions home is scheduled in W10.9; revisit if the
+  Character action row becomes crowded.
 
 # Handoff format
 

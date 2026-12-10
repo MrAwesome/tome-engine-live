@@ -284,8 +284,15 @@ equipment). A new UI feature may need engine bootstrap changes in
   must seed those before the user spends points. Every actor also starts with
   `T_ATTACK = 1`, and some classes add mandatory talents (for example
   Solipsist starts with one point in Solipsism).
-- `no_unlearn_last` talents cannot be reduced below 1 through the normal
-  in-game UI. A builder that allows it is deliberately non-canonical.
+- `no_unlearn_last` is talent-level only and means "never refundable", not
+  "cannot go below 1": `Actor:learnTalent` skips the refund tracker when the
+  flag is set, so no point of that talent can be unlearned at any level
+  (`game/modules/tome/class/Actor.lua:5131`); the UI tooltip calls it
+  "This talent can alter the world in a permanent way; as such, you can never
+  unlearn it once known." (`game/modules/tome/dialogs/LevelupDialog.lua:983`).
+  Heavy Armour Training and Solipsism both set it
+  (`data/talents/techniques/combat-training.lua:43`,
+  `data/talents/psionic/solipsism.lua:26`); there is no category-level flag.
 - Mastery is an arbitrary additive bonus; the engine enforces no 0.2 cap.
   Common sources grant 0.1 or 0.2, which is where that UI convention comes
   from.

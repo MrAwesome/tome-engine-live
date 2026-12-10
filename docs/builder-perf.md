@@ -227,6 +227,10 @@ into `dist`. Doll layers are generated for the backend instead:
 - Threshold: do not eagerly fetch icons for collapsed categories or virtual
   rows that are outside the overscan window. Any future icon endpoint should
   serve small PNG/WebP tiles and keep the lazy attribute.
+- Wave 11 will show 64px icons in Browse category previews and expanded talent
+  rows, then measure request count/bytes at 1280×720. Do not add a 32px set
+  until that measurement; the tometips 32px source is a candidate if the cost
+  is material.
 
 ## Automated checks
 
