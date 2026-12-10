@@ -2,9 +2,10 @@
 
 Status: active. P0 is merged at `e745eaf` and verified by the full base + DLC
 export. A1 triage, A5a, A2, A3a, A3b, A6, A4-TRAP, A4-TRAPb, A5c, A4-SQRT,
-A4-SR-COND, A4-COND-a, and A4-COND-b are merged. A4-SR-COMP/A4-COMP are next;
-one Unarmed literal follow-up remains. Phase 4 closed at `d350b69`; phase-5
-scope was set by the user on 2026-12-09.
+A4-SR-COND, A4-COND-a, and A4-COND-b are merged. A5d (resolved-slot
+placeholders) is next; A4-SR-COMP/A4-COMP follow. One Unarmed literal follow-up
+remains. Phase 4 closed at `d350b69`; phase-5 scope was set by the user on
+2026-12-09.
 
 Base: `talent-scaling-extraction` at `e745eaf` (P0 merged on top of `d872a87`).
 Starting point: [`phase4-page-parity.md`](phase4-page-parity.md),
@@ -30,6 +31,12 @@ A3a projection corpus:
 A3b projection corpus:
 `/tmp/opencode/ts5-a3b/{base-full,combined-full}/` and
 `/tmp/opencode/ts5-a3b/audit.json`.
+
+Full engine rerun checkpoint (2026-12-10, branch `656b633`):
+`/tmp/opencode/ts5-a7-rerun/{base-full,combined-full}/`, generated overlay
+`/tmp/opencode/ts5-a7-rerun/overlay/`, and projected exports
+`/tmp/opencode/ts5-a7-rerun/{base-export,combined-export}/`. Both runs had 0
+failures; `phase1.jsonl` hashes match P0 exactly.
 Playbook: [`orchestrator.md`](orchestrator.md).
 
 This board belongs to the talent-scaling subproject. Do not use the builder
@@ -852,6 +859,47 @@ Outcome (merged `1d04e63`): literal slots now mark their exact format spans.
 - The seven A2 literal pages still have other sampled slots, so full pagegen
   remains fail-closed on those existing gaps. A4-SQRT/A4-COND are unblocked.
 
+### A5d — placeholders for every resolved slot
+
+Depends: A5c merged. Triggered by the 2026-12-10 full engine rerun.
+
+Target: `export.build_description` still marks only raw `correlated` slots and
+A5c literals. Slots recovered from sampled status to `ok` (trap, composite,
+accessor) have no placeholder, so `pagegen` fails with "talent lists this slot
+but the description has no placeholder". The 75-page cohort currently assembles
+27/75; the missing placeholders are the largest blocker.
+
+Write only:
+- `backend/talent_scaling/export.py`
+- `backend/talent_scaling/docs/phase5-triage.md` (append outcome)
+- `backend/test_talent_scaling.py`
+- scratch under `/tmp/opencode/ts5-a5d/` (not git)
+
+Do:
+- Generalize `_literal_placeholders` to every rendered slot that `pagegen`
+  accepts: `ok`, `needs_manual`, and `literal`, with a positive
+  `format_ordinal`/`arg_index`.
+- Keep raw correlated placeholders unchanged and deduplicate the same span.
+- Do not mark `no_annotation`, `unsupported`, or static/text slots.
+- Keep the correlated-only output byte-identical when no recovered slot exists.
+- Tests: a trap `ok` slot gets a placeholder; `T_BEAR_TRAP` assembles; a literal
+  and correlated slot are unchanged; sampled/unsupported still get none; a
+  `needs_manual` fragment with `<x>` still fails closed in pagegen; repeated
+  output deterministic.
+- Project from `/tmp/opencode/ts5-a7-rerun/combined-export` (no engine run) and
+  report pagegen coverage on the 75-page cohort before/after.
+
+Acceptance:
+- `python3 -m unittest discover -s backend -p 'test_talent_scaling.py'`
+  passes.
+- `T_BEAR_TRAP` descriptions carry two placeholders and assemble with the trap
+  fragments.
+- 75-page pagegen coverage rises from the measured 27; report the exact new
+  count and remaining blockers.
+- Slot bucket counts unchanged; no engine run, no wiki edit, no commit.
+
+Return: commit hash, placeholder rule, coverage delta, tests.
+
 ## Card A6 — trap-effectiveness template review
 
 Depends: A1 triage. **User approved a new trap template on 2026-12-10**
@@ -1024,7 +1072,17 @@ whether publication review can start.
   Entropy stays `state_dependent`. Combined projection is `3154 ok / 522
   no_annotation / 39 manual / 14 unsupported / 40 literal`; cohort is `27 ok /
   40 literal / 50 sampled / 2 manual / 1 unsupported`. Tests 380 pass.
-  A4-SR-COMP/A4-COMP are next.
+- 2026-12-10: full engine rerun at `656b633` passed. Base: 1041 candidates /
+  0 failed / reconciled / 146.4 s; combined: 1489 / 0 failed / reconciled /
+  213.1 s. Both `phase1.jsonl` hashes are identical to P0. Projected exports:
+  base `2679 slots = 2238 ok / 358 no_annotation / 38 needs_manual / 14
+  unsupported / 31 literal`; combined `3769 = 3154 ok / 522 no_annotation /
+  39 needs_manual / 14 unsupported / 40 literal`. Pagegen on the 75-page cohort
+  assembles 27/75; 45 failures are missing placeholders for recovered `ok`
+  slots, not missing formulas.
+- 2026-12-10: A5d added: emit placeholders for all pagegen-resolved slots
+  (`ok`, `needs_manual`, `literal`), not only raw correlated and A5c literals.
+  A5d is next; A4-SR-COMP/A4-COMP follow.
 
 ## Handoff format (10 lines maximum)
 
