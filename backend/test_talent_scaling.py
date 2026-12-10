@@ -10020,5 +10020,133 @@ class RemainingConditionalSourceReviewTests(unittest.TestCase):
         self.assertEqual(talent["placeholders"], 0)
 
 
+class ExactLiteralSourceReviewTests(unittest.TestCase):
+    """F2a: the seven exact F1/A4-SR-COMP source-reviewed literals."""
+
+    LITERALS = {
+        "T_GESTURE_OF_MALICE:0": (
+            "min(30, (sqrt(Talent Level) - 0.5) * 12)",
+            "game/modules/tome/data/talents/cursed/gestures.lua:220",
+        ),
+        "T_GOLEM_ARMOUR:1": (
+            "Combat Training Mastery * (Raw Talent Level * 1.4 - 4.2)",
+            "game/modules/tome/data/talents/spells/golem.lua:470",
+        ),
+        "T_GOLEM_ARMOUR:2": (
+            "Combat Training Mastery * (Raw Talent Level * 5 - 15)",
+            "game/modules/tome/data/talents/spells/golem.lua:469",
+        ),
+        "T_GOLEM_ARMOUR:3": (
+            "Combat Training Mastery * (Raw Talent Level * 1.9 - 5.7)",
+            "game/modules/tome/data/talents/spells/golem.lua:471",
+        ),
+        "T_GOLEM_DESTRUCT:1": (
+            "50 + 10 * Golem Level",
+            "game/modules/tome/data/talents/spells/golem.lua:449",
+        ),
+        "T_MOLTEN_METAL:0": (
+            "10 + 7 * Talent Level",
+            "game/addons/tome-orcs/tome-orcs/data/talents/steam/furnace.lua:62",
+        ),
+        "T_SLOW_MOTION:0": (
+            "min(90, 15 + (Dexterity / 10) * Talent Level)",
+            "game/modules/tome/data/talents/techniques/field-control.lua:130",
+        ),
+    }
+
+    @staticmethod
+    def _slot(slot_id, reason_code="conditional_value"):
+        return {
+            "slot_id": slot_id,
+            "kind": "numeric",
+            "status": "sampled",
+            "reason_code": reason_code,
+            "transform": [],
+            "call": None,
+            "arg_values": {},
+        }
+
+    @staticmethod
+    def _row(talent_id, slot_id, fmt, token, record_text, value=0.0):
+        return {
+            "talent_id": talent_id,
+            "name": talent_id,
+            "formats": {
+                "baseline": [
+                    {
+                        "ordinal": 1,
+                        "format": fmt,
+                        "args": [value],
+                        "spans": [{"token": token}],
+                    }
+                ]
+            },
+            "texts": {"baseline": {"record": record_text}},
+            "slots": [
+                {
+                    "slot_id": slot_id,
+                    "kind": "numeric",
+                    "status": "sampled",
+                    "reason_code": "conditional_value",
+                    "format_ordinal": 1,
+                    "arg_index": 1,
+                    "arg_values": {"baseline": 0.0},
+                    "call": None,
+                    "transform": [],
+                }
+            ],
+        }
+
+    def test_map_accounts_for_exactly_the_seven_targets(self):
+        self.assertEqual(set(wiki.SOURCE_REVIEWED_EXACT_LITERALS), set(self.LITERALS))
+        self.assertEqual(len(wiki.SOURCE_REVIEWED_EXACT_LITERALS), 7)
+
+    def test_each_literal_emits_its_text_and_source(self):
+        for slot_id, (text, source) in self.LITERALS.items():
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(talent_id, self._slot(slot_id))
+                self.assertEqual(rendered["status"], "literal")
+                self.assertIsNone(rendered["template"])
+                self.assertIsNone(rendered["fragment"])
+                self.assertEqual(
+                    rendered["literal"], {"text": text, "source": source}
+                )
+                self.assertNotIn("{{", text)
+                self.assertNotIn("}}", text)
+                self.assertNotIn("<x>", text)
+                self.assertNotIn("#slot{", text)
+
+    def test_reason_gate_fails_closed_for_unexpected_reason(self):
+        rendered = wiki.render_slot(
+            "T_SLOW_MOTION", self._slot("T_SLOW_MOTION:0", "assumed_static")
+        )
+        self.assertEqual(rendered["status"], "no_annotation")
+        self.assertEqual(rendered["reason"], "assumed_static")
+        self.assertIsNone(rendered.get("literal"))
+
+    def test_export_marks_molten_metal_literal_and_pagegen_substitutes_it(self):
+        row = self._row(
+            "T_MOLTEN_METAL",
+            "T_MOLTEN_METAL:0",
+            "Fire resistance is %d.",
+            "10",
+            "Fire resistance is 10.",
+            value=10.0,
+        )
+        payload = export.build_export([row], ["T_MOLTEN_METAL"])
+        talent = payload["talents"]["T_MOLTEN_METAL"]
+        self.assertEqual(
+            talent["description"],
+            "Fire resistance is #slot{T_MOLTEN_METAL:0}.",
+        )
+        self.assertEqual(talent["placeholders"], 1)
+        self.assertEqual(talent["layout"], "verified")
+        self.assertEqual(
+            pagegen.render_description(talent, payload["slots"]),
+            "Fire resistance is 10 + 7 * Talent Level.",
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

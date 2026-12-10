@@ -1146,3 +1146,31 @@ The user confirmed two labels; no formula decision remains. `T_GOLEM_DESTRUCT:1`
 uses `Golem Level` (the exact actor, tracked to the summoner), not
 `Character Level`. `T_GOLEM_ARMOUR:1/2/3` use `Combat Training Mastery`; if no
 mastery atom exists, A5a plain text can spell it out.
+
+## Card F2a outcome: F1 exact literals (2026-12-10)
+
+Added `SOURCE_REVIEWED_EXACT_LITERALS` and a reason-gated render branch in
+`backend/talent_scaling/wiki.py`. Each entry uses the F1 source line and the
+A5a plain-literal channel; no template, `pagegen.py`, or `export.py` change.
+The guard fires only while the slot reason is `conditional_value`, so a
+correlated, `ok`, or re-bucketed slot is untouched.
+
+Projected from `/tmp/opencode/ts5-a5d/combined-export` with
+`source_root=/tmp/opencode/ts5-a7-rerun/overlay` (no engine run):
+
+| Slot | Before | After | Source |
+| --- | --- | --- | --- |
+| `T_GESTURE_OF_MALICE:0` | `no_annotation` (`conditional_value`) | `literal` | `game/modules/tome/data/talents/cursed/gestures.lua:220` |
+| `T_GOLEM_ARMOUR:1` | `no_annotation` (`conditional_value`) | `literal` | `game/modules/tome/data/talents/spells/golem.lua:470` |
+| `T_GOLEM_ARMOUR:2` | `no_annotation` (`conditional_value`) | `literal` | `game/modules/tome/data/talents/spells/golem.lua:469` |
+| `T_GOLEM_ARMOUR:3` | `no_annotation` (`conditional_value`) | `literal` | `game/modules/tome/data/talents/spells/golem.lua:471` |
+| `T_GOLEM_DESTRUCT:1` | `no_annotation` (`conditional_value`) | `literal` | `game/modules/tome/data/talents/spells/golem.lua:449` |
+| `T_MOLTEN_METAL:0` | `no_annotation` (`conditional_value`) | `literal` | `game/addons/tome-orcs/tome-orcs/data/talents/steam/furnace.lua:62` |
+| `T_SLOW_MOTION:0` | `no_annotation` (`conditional_value`) | `literal` | `game/modules/tome/data/talents/techniques/field-control.lua:130` |
+
+Counts move `no_annotation 522 -> 515`, `literal 40 -> 47`; `ok` 3154,
+`needs_manual` 39, and `unsupported` 14 are unchanged. Pagegen on the five
+affected talents: `T_GESTURE_OF_MALICE`, `T_GOLEM_ARMOUR`, `T_GOLEM_DESTRUCT`,
+and `T_SLOW_MOTION` go failed -> assembled; `T_MOLTEN_METAL` stays failed
+because `T_MOLTEN_METAL:1` is still sampled with no placeholder. Overall
+cohort pagegen `1094/1488 -> 1098/1488`. Tests: 391 pass, 3 skipped.
