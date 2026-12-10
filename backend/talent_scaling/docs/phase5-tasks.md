@@ -1,9 +1,9 @@
 # Phase 5 task board: deterministic generation for the remaining 75 pages
 
 Status: active. P0 is merged at `e745eaf` and verified by the full base + DLC
-export. A1 triage, A5a, A2, A3a, A3b, A6, A4-TRAP, A4-TRAPb, and A5c are
-merged. A4-SQRT/A4-COND/A4-COMP are next. Phase 4 closed at `d350b69`;
-phase-5 scope was set by the user on 2026-12-09.
+export. A1 triage, A5a, A2, A3a, A3b, A6, A4-TRAP, A4-TRAPb, A5c, and A4-SQRT
+are merged. A4-COND/A4-COMP are next; one Unarmed literal follow-up remains.
+Phase 4 closed at `d350b69`; phase-5 scope was set by the user on 2026-12-09.
 
 Base: `talent-scaling-extraction` at `e745eaf` (P0 merged on top of `d872a87`).
 Starting point: [`phase4-page-parity.md`](phase4-page-parity.md),
@@ -561,6 +561,25 @@ Outcome (merged `ef6be6d`): `{{trap|25|100|Cun|duration}}` renders
 - Follow-up: `Template:Trap` must land before publication; A4-COMP/A4-COND are
   the next sampling batches.
 
+### A4-SQRT outcome
+
+Merged `8af8857`. Eleven of the 12 weapon-mastery/Psiblades slots emit literal
+formulas; `T_UNARMED_MASTERY:1` remains sampled as
+`character_level_atom_unavailable` (exact value `0.5 * character level`).
+
+- Literals: `100 * sqrt(Talent Level / 5) / 1.5` for Weapons, Knife, Sling,
+  Staff, Unarmed:0, Strength of Purpose, Steamsaw; `1.076 + 0.324 *
+  sqrt(Talent Level)` for Psiblades:0/2; `0.65 + 0.51 * sqrt(Talent Level)` for
+  Psiblades:1; the percent form for Psiblades:3.
+- Projection from P0 artifacts (no engine): combined `no_annotation 555 -> 544`,
+  `literal 7 -> 18`; all other buckets unchanged. Original cohort:
+  `27 ok / 7 -> 18 literal / 83 -> 72 sampled / 2 manual / 1 unsupported`.
+- Only the 11 literal slots and the Unarmed:1 reason change.
+- Tests: `363` pass, 3 skipped.
+- Follow-up: a small literal follow-up can replace the Unarmed:1 sampled reason
+  with `0.5 * Character Level` if the presentation is accepted; A4-COND/A4-COMP
+  remain.
+
 ## Card A5a — literal representation and deterministic `desc=` skeleton
 
 Depends: P0 merged, A1 triage. First card after A1.
@@ -855,8 +874,13 @@ whether publication review can start.
   `desc=` until `export.build_description` emits their placeholders; A5c then
   merged as `1d04e63`, adding literal placeholders. Combined buckets are
   unchanged (`3154 ok / 555 no_annotation / 39 manual / 14 unsupported / 7
-  literal`); 7 literal talents gain placeholders. Tests 354 pass. A4-SQRT and
-  A4-COND are unblocked.
+  literal`); 7 literal talents gain placeholders. Tests 354 pass.
+- 2026-12-10: A4-SQRT merged as `8af8857`. Eleven mastery/Psiblades slots emit
+  literal formulas; Unarmed:1 stays sampled pending a
+  `0.5 * Character Level` literal decision. Combined projection is `3154 ok /
+  544 no_annotation / 39 manual / 14 unsupported / 18 literal`; cohort is
+  `27 ok / 18 literal / 72 sampled / 2 manual / 1 unsupported`. Tests 363 pass.
+  A4-COND/A4-COMP remain.
 
 ## Handoff format (10 lines maximum)
 
