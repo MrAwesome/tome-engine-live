@@ -363,6 +363,15 @@ answers are recorded in the decision log. What remains:
   and the existing `T_TIME_STOP:0`/`T_ENTROPY:0` rows.
 - `T_UNARMED_MASTERY:1` is approved as the plain literal
   `0.5 * Character Level` (`techniques/unarmed-training.lua:73`).
+- The two stubbed-randomness anomaly slots
+  (`T_ANOMALY_DISPLACEMENT_SHIELD:0`, `T_ANOMALY_FLAWED_DESIGN:1`) use the
+  variable-text-plus-note representation. The inner `combatScale` x is
+  deterministic, but the displayed `rng.avg` value is not; no numeric formula
+  or distribution claim is emitted (`anomalies.lua:28-31,39-42`).
+- `T_SHALOREN_SPEED:0` is an exact literal, not a sampled row:
+  `100 * combatStatScale(max(Dexterity, Magic), 0.1, 0.476)` (`races.lua:173`;
+  `Combat.lua:1574-1589`). The unsupported verdict came from differing discovery
+  arguments, not randomness.
 
 ### 2026-12-08
 

@@ -3,9 +3,9 @@
 Status: active. P0 is merged at `e745eaf` and verified by the full base + DLC
 export. A1 triage, A5a, A2, A3a, A3b, A6, A4-TRAP, A4-TRAPb, A5c, A4-SQRT,
 A4-SR-COND, A4-COND-a, A4-COND-b, A5d, F1/A4-SR-COMP, F2a,
-F2a-carriers, and F2b-review are merged. F2b-1 and the rest of A4-COMP are
-next. User decisions for Character Level, PM/Extension, and Unarmed are
-resolved. Phase 4 closed at `d350b69`;
+F2a-carriers, F2b-review, and F2b-1 are merged. F2b-2 and the rest of A4-COMP
+are next. User decisions for Character Level, PM/Extension, Unarmed, anomaly
+randomness, and Shaloren Speed are resolved. Phase 4 closed at `d350b69`;
 phase-5 scope was set by the user on 2026-12-09. The remaining formula/content
 work is planned in [`phase5-formula-plan.md`](phase5-formula-plan.md).
 
@@ -69,6 +69,13 @@ task board or dispatch `builder-*` children.
   `ceil(floor(floor(value) * PM) * Extension)` form instead of staying sampled.
 - **Unarmed literal approved (2026-12-10).** `T_UNARMED_MASTERY:1` is
   `0.5 * Character Level` through the plain-literal channel.
+- **Anomaly randomness approved (2026-12-10).** The two stubbed-randomness
+  anomaly slots use variable text plus a note; no numeric formula or
+  distribution claim.
+- **Shaloren Speed approved (2026-12-10).** Emit
+  `100 * combatStatScale(max(Dexterity, Magic), 0.1, 0.476)` as an exact
+  literal; the unsupported verdict is stale argument aggregation, not
+  randomness.
 - **Do not publish or edit wiki pages from this repo.** Generated pages and
   artifacts stay private until a separate publication step.
 - **Full-detail export is required.** Summary export drops per-context calls.
@@ -1363,6 +1370,69 @@ Acceptance:
 - No engine run, no wiki edit, no generated artifact in git.
 
 Return: commit hash, per-slot outcome, counts, pagegen delta, tests.
+
+Outcome (merged `bb735df`): six plain composite literals emitted with exact
+source citations.
+
+- All six move `no_annotation -> literal`: Ruined Earth `0/1/2`, Sanctuary `0`,
+  Shadow Warriors `0/1`.
+- Combined projection: `no_annotation 512 -> 506`, `literal 47 -> 53`;
+  `ok 3157`, `needs_manual 39`, `unsupported 14` unchanged; placeholders
+  `3257 -> 3263`.
+- 75-page pagegen `42/75 -> 44/75`: Ruined Earth and Sanctuary assemble;
+  Shadow Warriors remains blocked on `:3`.
+- Tests: 402 pass, 3 skipped. No engine run, no wiki edit.
+- Follow-up: F2b-2.
+
+## Card F2b-2 — cl/ctl composite carriers
+
+Depends: F2b-1 merged.
+
+Target: emit the four `cl`/`ctl` composite carriers from the F2b review.
+
+Write only:
+
+- `backend/talent_scaling/wiki.py`
+- `backend/talent_scaling/docs/phase5-triage.md` (append outcome)
+- `backend/test_talent_scaling.py`
+- scratch under `/tmp/opencode/ts5-f2b-2/` (not git)
+
+Do:
+
+- Add a source-reviewed carrier map keyed by slot id:
+  - `T_FEED_STRENGTHS:0` —
+    `1 - {{cl|sqrt(Talent Level) * 14 + Mindpower * 0.15|100|0|0|40|40}} / 100`;
+    source `cursed/dark-sustenance.lua:188-189`, `:191-195`; guard
+    `expression_unverified` (plus raw `no_transform_fit`).
+  - `T_REALITY_SMEARING:0` — `(100 - {{ctl|80|15|65}}) / 100`;
+    source `chronomancy/flux.lua:55`, `:91-96`; guard `expression_unverified`
+    (plus raw `no_transform_fit`).
+  - `T_SELF_SACRIFICE:1` — `Max Life / ceil({{ctl|50|10|20}})`;
+    source `cursed/self-hatred.lua:28-30`, `:56-61`; guard
+    `expression_unverified` (plus raw `no_transform_fit`).
+  - `T_SHADOW_WARRIORS:3` —
+    `floor({{cl|sqrt(Talent Level)|100|7|1|15.65|2.23}})`;
+    source `cursed/shadows.lua:491-497`, `:520-526`; guard
+    `conditional_value`.
+- Return `status: ok` with fragment, template, args, rounding (`floor` only for
+  Shadow Warriors `:3`), and source. No literal conversion of the template
+  slots.
+- Do not change `pagegen.py`, `export.py`, `xexpr.py`, or other maps.
+- Tests: each fragment/template/args/rounding/source, one wrong-reason
+  fail-closed case, one pagegen substitution, one export placeholder.
+- Project from `/tmp/opencode/ts5-a5d/combined-export` with
+  `source_root=/tmp/opencode/ts5-a7-rerun/overlay`.
+
+Acceptance:
+
+- `python3 -m unittest discover -s backend -p 'test_talent_scaling.py'` passes.
+- `no_annotation 506 -> 502`, `ok 3157 -> 3161`; `literal`, `needs_manual`,
+  and `unsupported` unchanged.
+- 75-page pagegen `44/75 -> 48/75`: Feed Strengths, Reality Smearing, Self
+  Sacrifice, and Shadow Warriors assemble.
+- No engine run, no wiki edit, no generated artifact in git.
+
+Return: commit hash, per-slot fragment, counts, pagegen delta, tests.
 
 ## Handoff format (10 lines maximum)
 

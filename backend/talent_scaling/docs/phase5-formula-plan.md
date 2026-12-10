@@ -2,9 +2,9 @@
 
 Status: active, started 2026-12-10 after A5d (`3577dd8`) and the full base + DLC
 rerun. F1/A4-SR-COMP is merged at `0fa9927`, F2a at `2b47295`,
-F2a-carriers at `2a5c6ef`, and F2b-review at `7ef95a0`; F2b-1 is next. This is
-the execution plan for the remaining formula/content work inside phase 5, not a
-new phase and not a publication plan.
+F2a-carriers at `2a5c6ef`, F2b-review at `7ef95a0`, and F2b-1 at `bb735df`;
+F2b-2 is next. This is the execution plan for the remaining formula/content
+work inside phase 5, not a new phase and not a publication plan.
 
 Board: [`phase5-tasks.md`](phase5-tasks.md). Slot inventory and source routes:
 [`phase5-triage.md`](phase5-triage.md).
@@ -37,8 +37,10 @@ resolve or explicitly classify the hard tail, move behaviour notes out of
   projection is `3157 ok / 512 no_annotation / 39 needs_manual / 14
   unsupported / 47 literal`; 75-page pagegen is `42/75`.
 - F2b-review resolved all 20 remaining composite slots as exact: 6 literals,
-  11 template carriers, and 3 symbolic PM/Extension fragments. Emission starts
-  with F2b-1.
+  11 template carriers, and 3 symbolic PM/Extension fragments.
+- F2b-1 emitted the 6 plain literals. Combined projection is `3157 ok / 506
+  no_annotation / 39 needs_manual / 14 unsupported / 53 literal`; 75-page
+  pagegen is `44/75`. F2b-2 is next.
 - Artifacts: `/tmp/opencode/ts5-a7-rerun/{base-full,combined-full,overlay}/`
   and the current projected export `/tmp/opencode/ts5-a5d/combined-export/`.
 
@@ -139,12 +141,16 @@ move.
 Three target pages cannot be closed by ordinary formula recovery:
 
 - `T_ANOMALY_DISPLACEMENT_SHIELD:0` and `T_ANOMALY_FLAWED_DESIGN:1` use stubbed
-  randomness and still contain `<x>`.
+  randomness and still contain `<x>`. User decision 2026-12-10: use the
+  variable-text-plus-note representation (the inner `combatScale` x is
+  deterministic; the displayed `rng.avg` value is not). No numeric formula.
 - `T_SHALOREN_SPEED:0` is `unsupported` because call arguments differ between
-  discovery contexts.
+  discovery contexts. User decision 2026-12-10: it is not genuinely random;
+  emit the exact literal
+  `100 * combatStatScale(max(Dexterity, Magic), 0.1, 0.476)` (source
+  `misc/races.lua:173`, `Combat.lua:1574-1589`).
 
-This workstream must produce either an exact representation or a signed
-presentation decision. It must not invent a formula.
+F3 must not invent a distribution or bake a discovery-context value.
 
 ### F4 - Unarmed literal (resolved, folded into F2c)
 
