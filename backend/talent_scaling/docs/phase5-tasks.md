@@ -2,8 +2,8 @@
 
 Status: active. P0 is merged at `e745eaf` and verified by the full base + DLC
 export. A1 triage, A5a, A2, A3a, A3b, A6, A4-TRAP, and A4-TRAPb are merged.
-A4-COMP/A4-COND are next. Phase 4 closed at `d350b69`; phase-5 scope was set by
-the user on 2026-12-09.
+A5c literal placeholders is next, then A4-SQRT/A4-COND/A4-COMP. Phase 4 closed
+at `d350b69`; phase-5 scope was set by the user on 2026-12-09.
 
 Base: `talent-scaling-extraction` at `e745eaf` (P0 merged on top of `d872a87`).
 Starting point: [`phase4-page-parity.md`](phase4-page-parity.md),
@@ -643,6 +643,52 @@ Acceptance:
 Return: commit hash, note-migration rules, sample paths, and any remaining
 manual note decision.
 
+## Card A5c — literal placeholders in the export
+
+Depends: A5a merged.
+
+Target: `export.build_description()` currently emits `#slot{...}` placeholders
+only for correlated slots. A5a literals cannot reach generated `desc=` until
+the exporter marks their exact spans too. Add that integration before A4-SQRT
+and A4-COND start emitting literals.
+
+Write only:
+
+- `backend/talent_scaling/export.py`
+- `backend/test_talent_scaling.py`
+- `backend/talent_scaling/docs/phase5-triage.md` (append outcome)
+- scratch under `/tmp/opencode/ts5-a5c/` (not git)
+
+Do:
+
+- Precompute the rendered slot result before rebuilding the description, or
+  pass an explicit literal-placeholder map into `build_description`.
+- Emit a placeholder for a slot that renders as `status: "literal"` at its
+  recorded format ordinal/argument index, using the same span identity as
+  correlated slots.
+- Keep correlated placeholders and all existing `talents.json` output
+  unchanged when no literal is present.
+- Do not emit placeholders for `no_annotation`, `needs_manual`, or
+  `unsupported` slots. A sampled slot with no literal must keep its old
+  behavior.
+- Preserve layout verification and byte-stable output.
+- Tests: a literal slot gets a placeholder; a correlated slot is unchanged; a
+  sampled non-literal slot gets none; a missing span fails closed; repeated
+  output is identical.
+- Project against the A3b export or a small fixture; no engine run.
+
+Acceptance:
+
+- `python3 -m unittest discover -s backend -p 'test_talent_scaling.py'`
+  passes.
+- Existing export artifacts are byte-identical where no literal exists.
+- A literal slot can flow from `phase1.jsonl` through `slots.json` into
+  `pagegen.render_description()` without a manual patch.
+- No engine run, no wiki edit, no commit.
+
+Return: commit hash, placeholder rule, test result, and any residual blocker
+for A4-SQRT/A4-COND.
+
 ## Card A6 — trap-effectiveness template review
 
 Depends: A1 triage. **User approved a new trap template on 2026-12-10**
@@ -792,8 +838,10 @@ whether publication review can start.
   mode for `T_FLASH_BANG_TRAP:1`. A4-TRAPb merged as `ef6be6d`; all 14 trap
   slots are `ok`, combined projection is `3154 ok / 555 no_annotation / 39
   manual / 14 unsupported / 7 literal`, and tests are 349 pass. The queued
-  `Template:Trap` edit includes the duration parameter. A4-COMP/A4-COND are
-  next.
+  `Template:Trap` edit includes the duration parameter.
+- 2026-12-10: A5c added to the board. Literal slots cannot reach generated
+  `desc=` until `export.build_description` emits their placeholders; A5c is now
+  next so A4-SQRT/A4-COND can emit literals. A4-COMP follows.
 
 ## Handoff format (10 lines maximum)
 
