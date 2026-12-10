@@ -693,13 +693,17 @@ SOURCE_REVIEWED_SQRT: dict[str, dict[str, Any]] = {
 }
 
 
-# A4-COND-a source review (2026-12-10).  The twenty CONDITIONAL rows were read
-# in A4-SR-COND.  Eighteen are direct talent-local display formulas with no
-# recorded call, so they use the A5a literal channel.  The two state-dependent
-# rows (``T_BALANCE:2`` and ``T_TIME_STOP:0``) stay in ``SOURCE_PROVEN_STATIC``
-# with their existing precise reasons.  This map contains only the exact reviewed
-# literals; it never overrides a correlated slot and only applies while the
-# slot's current reason is ``conditional_value``.  No new template is introduced.
+# A4-COND-a/A4-COND-b source review (2026-12-10).  All twenty-five CONDITIONAL
+# rows are now read.  A4-COND-a covered the twenty A4-SR-COND rows; A4-COND-b
+# read the remaining five (``T_ENTROPY:0``, ``T_MILITANT_MIND:0``,
+# ``T_SHADOW_WARRIORS:2/4``, ``T_SLING_MASTERY:1``).  Twenty-two are direct
+# talent-local display formulas with no recorded call, so they use the A5a
+# literal channel.  Three state-dependent rows (``T_BALANCE:2`` and
+# ``T_TIME_STOP:0`` in ``SOURCE_PROVEN_STATIC`` plus ``T_ENTROPY:0`` here) stay
+# sampled with precise reasons.  This map never overrides a correlated slot and
+# only applies while the slot's current reason matches ``from_reason`` (default
+# ``conditional_value``), so a re-bucketed slot fails closed.  No new template is
+# introduced.
 SOURCE_REVIEWED_CONDITIONAL: dict[str, dict[str, Any]] = {
     "T_BALANCE:0": {
         "literal": {
@@ -761,6 +765,25 @@ SOURCE_REVIEWED_CONDITIONAL: dict[str, dict[str, Any]] = {
             "source": "game/modules/tome/data/talents/psionic/dreaming.lua:152",
         },
     },
+    # ``getDuration`` wraps the talent-level curve in ``getExtensionModifier``,
+    # which mostly rounds the duration down by the current paradox modifier and
+    # then rounds it up by the Extension talent power when Extension is assigned
+    # to Entropy (chronomancer.lua:188-203).  Neither input is a talent-local
+    # constant, so the slot stays sampled with that reason instead of a literal.
+    "T_ENTROPY:0": {
+        # The recorded pre-verification reason; ``expression_unverified`` is
+        # only the post-export spelling of the same unfitted argument.
+        "from_reason": "no_transform_fit",
+        "reason": "state_dependent",
+        "detail": (
+            "duration is getExtensionModifier(t, floor(combatTalentScale(t,1,7))), "
+            "which scales with the current paradox modifier and with the Extension "
+            "talent power when Extension is assigned to Entropy "
+            "(game/modules/tome/data/talents/chronomancy/chronomancer.lua:188-203; "
+            "call site game/modules/tome/data/talents/chronomancy/energy.lua:176; "
+            "displayed at :197)"
+        ),
+    },
     "T_GOLEM_PORTAL:0": {
         "literal": {
             "text": "min(100, 15 * Raw Talent Level + 25)",
@@ -808,6 +831,12 @@ SOURCE_REVIEWED_CONDITIONAL: dict[str, dict[str, Any]] = {
             ),
         },
     },
+    "T_MILITANT_MIND:0": {
+        "literal": {
+            "text": "2 * Talent Level",
+            "source": "game/modules/tome/data/talents/misc/races.lua:631",
+        },
+    },
     "T_PREORDAIN:0": {
         "literal": {
             "text": "min(7, 1 + Talent Level)",
@@ -830,6 +859,24 @@ SOURCE_REVIEWED_CONDITIONAL: dict[str, dict[str, Any]] = {
         "literal": {
             "text": "1.1539 * Talent Level",
             "source": "game/modules/tome/data/talents/psionic/mentalism.lua:28",
+        },
+    },
+    "T_SHADOW_WARRIORS:2": {
+        "literal": {
+            "text": "Raw Talent Level",
+            "source": "game/modules/tome/data/talents/cursed/shadows.lua:486",
+        },
+    },
+    "T_SHADOW_WARRIORS:4": {
+        "literal": {
+            "text": "max(3, 8 - Raw Talent Level)",
+            "source": "game/modules/tome/data/talents/cursed/shadows.lua:525",
+        },
+    },
+    "T_SLING_MASTERY:1": {
+        "literal": {
+            "text": "floor(Talent Level / 2)",
+            "source": "game/modules/tome/data/talents/techniques/sling.lua:29",
         },
     },
     "T_STEP_UP:0": {
@@ -880,8 +927,20 @@ def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | Non
     if slot.get("status") != "correlated":
         reason = slot.get("reason_code") or slot.get("reason_detail")
         conditional_review = SOURCE_REVIEWED_CONDITIONAL.get(slot_id)
-        if conditional_review is not None and reason == "conditional_value":
-            literal = conditional_review["literal"]
+        if conditional_review is not None and reason == conditional_review.get(
+            "from_reason", "conditional_value"
+        ):
+            literal = conditional_review.get("literal")
+            if literal is None:
+                return {
+                    **base,
+                    "status": "no_annotation",
+                    "fragment": None,
+                    "template": None,
+                    "args": None,
+                    "reason": conditional_review["reason"],
+                    "reason_detail": conditional_review.get("detail"),
+                }
             return {
                 **base,
                 "status": LITERAL_STATUS,

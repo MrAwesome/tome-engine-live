@@ -944,3 +944,79 @@ The five unread CONDITIONAL slots remain out of this card: `T_ENTROPY:0`,
 `T_ENTROPY:0` still needs its duration source read before assignment; the other
 four are closed-form candidates for a later A4-COND sub-batch. The full base +
 DLC extraction remains the QA gate before A7.
+
+## Card A4-COND-b outcome: remaining conditional slots (2026-12-10)
+
+All five A4-COND targets left by A4-COND-a are accounted for. Four are
+source-proven literals in `wiki.SOURCE_REVIEWED_CONDITIONAL`; `T_ENTROPY:0` is a
+precise sampled duration reason. No new template was introduced, no engine was
+run, and no wiki page was edited.
+
+### Per-slot outcome
+
+| Slot | Decision | Literal text / reason | Source | Display site |
+| --- | --- | --- | --- | --- |
+| `T_ENTROPY:0` | sampled | `state_dependent`; `getExtensionModifier` applies the current paradox modifier and the Extension talent power to the talent-level curve | `chronomancy/energy.lua:176`; helper `chronomancy/chronomancer.lua:188-203` | `energy.lua:197` |
+| `T_MILITANT_MIND:0` | literal | `2 * Talent Level` | `misc/races.lua:631` | `races.lua:631` |
+| `T_SHADOW_WARRIORS:2` | literal | `Raw Talent Level` | `cursed/shadows.lua:485-486` | `shadows.lua:526` |
+| `T_SHADOW_WARRIORS:4` | literal | `max(3, 8 - Raw Talent Level)` | `cursed/shadows.lua:525` | `shadows.lua:526` |
+| `T_SLING_MASTERY:1` | literal | `floor(Talent Level / 2)` | `techniques/sling.lua:29` | `sling.lua:39` |
+
+Base paths are under `game/modules/tome/data/talents/`. `T_MILITANT_MIND:0` is
+the direct `%0.1f` argument at `races.lua:631`; `T_SLING_MASTERY:1` is the
+`ammo_mastery_reload` return at `sling.lua:29`, not the sqrt weapon-damage
+companion (`T_SLING_MASTERY:0`, already literal from A4-SQRT).
+`T_SHADOW_WARRIORS:2` is `getDominateLevel` and `:4` is the `fadeCooldown`
+local, both keyed to `getTalentLevelRaw`. `T_ENTROPY:0` cannot be a literal:
+`getExtensionModifier` floors the value by the live paradox modifier and then
+ceils it by the Extension power, with a `max(1, ...)` clamp, so the duration
+depends on current paradox and on whether Extension is assigned to Entropy.
+
+### Implementation
+
+- `backend/talent_scaling/wiki.py`: `SOURCE_REVIEWED_CONDITIONAL` now has 23
+  entries. `render_slot` gates each entry on the slot's recorded reason via
+  `from_reason` (default `conditional_value`); a sampled entry emits
+  `no_annotation` with its precise reason instead of a literal. `T_ENTROPY:0`
+  uses `from_reason: "no_transform_fit"` because that is the recorded
+  pre-verification spelling; `expression_unverified` is only its post-export
+  spelling, so a re-bucketed slot fails closed. The map still emits the A5a
+  `status: "literal"` record with `literal.text`/`literal.source` and never
+  emits a template.
+- `backend/test_talent_scaling.py`: added
+  `RemainingConditionalSourceReviewTests` for the four literals, the
+  `T_ENTROPY:0` reason and its `path:line` detail, the reason gate (both a
+  literal and the sampled entry), Sling export placeholder plus `pagegen`
+  substitution, the sampled Entropy no-placeholder path, and a non-target
+  sibling. Two A4-SQRT tests used `T_SLING_MASTERY:1` as the unreviewed/sampled
+  companion; they now use another unreviewed slot and the Entropy row.
+- Tests: `380` pass, 3 skipped.
+
+### Bucket projection
+
+Re-projected from `/tmp/opencode/ts5-p0/combined-full` with
+`source_root=/tmp/opencode/ts5-p0/overlay` against the A4-COND-a projection (no
+engine run). Exactly the five targets move; every other slot record, reason, and
+talent record is byte-identical.
+
+- Combined: `ok 3154`, `no_annotation 526 -> 522`, `literal 36 -> 40`,
+  `needs_manual 39`, `unsupported 14`; `1488` talents / `3769` slots unchanged.
+- Four status moves, all `no_annotation/conditional_value -> literal`:
+  `T_MILITANT_MIND:0`, `T_SHADOW_WARRIORS:2`, `T_SHADOW_WARRIORS:4`,
+  `T_SLING_MASTERY:1`.
+- One reason-only change: `T_ENTROPY:0`
+  `no_annotation/expression_unverified -> no_annotation/state_dependent`. Its
+  stale `expression_checked`/`expression_reason` evidence is replaced by the
+  precise `reason_detail`.
+- Three talent records change and gain the literal placeholders:
+  `T_MILITANT_MIND 0 -> 1`, `T_SHADOW_WARRIORS 0 -> 2`, `T_SLING_MASTERY
+  1 -> 2`; total placeholders `2968 -> 2972` (+4), all layouts stay `verified`.
+- The 75-page A1 cohort: `27 ok / 36 literal / 54 sampled / 2 manual / 1
+  unsupported -> 27 ok / 40 literal / 50 sampled / 2 manual / 1 unsupported`.
+- Full-page `pagegen` assembles `T_MILITANT_MIND` and now `T_SLING_MASTERY`
+  end to end (`... reload rate by floor(Talent Level / 2).`).
+  `T_SHADOW_WARRIORS` still fails closed on its three remaining sampled
+  companions, and `T_ENTROPY` has no placeholder, matching A5c policy.
+
+No new wiki template, no engine run, no wiki edit, no generated artifact in
+git. A4-COMP remains the sampling batch.

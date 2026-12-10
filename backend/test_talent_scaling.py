@@ -9172,9 +9172,11 @@ class SqrtSourceReviewTests(unittest.TestCase):
         self.assertEqual(rendered["reason"], self.SAMPLED["T_UNARMED_MASTERY:1"])
         self.assertIn("unarmed-training.lua:73", rendered["reason_detail"])
 
-    def test_unreviewed_companion_slot_is_unchanged(self):
+    def test_unreviewed_conditional_slot_is_unchanged(self):
+        # T_SLING_MASTERY:1 was the companion checked here; A4-COND-b reviewed
+        # it.  A conditional_value slot with no review route still stays put.
         rendered = wiki.render_slot(
-            "T_SLING_MASTERY", self._slot("T_SLING_MASTERY:1")
+            "T_SHADOW_WARRIORS", self._slot("T_SHADOW_WARRIORS:3")
         )
         self.assertEqual(rendered["status"], "no_annotation")
         self.assertEqual(rendered["reason"], "conditional_value")
@@ -9200,21 +9202,6 @@ class SqrtSourceReviewTests(unittest.TestCase):
             pagegen.render_description(talent, payload["slots"]),
             "Increases weapon damage by 100 * sqrt(Talent Level / 5) / 1.5%.",
         )
-
-    def test_sampled_companion_gets_no_placeholder(self):
-        row = self._row(
-            "T_SLING_MASTERY",
-            "T_SLING_MASTERY:1",
-            "Also, increases your reload rate by %d.",
-            "1",
-            "Also, increases your reload rate by 1.",
-            value=1.0,
-        )
-        payload = export.build_export([row], ["T_SLING_MASTERY"])
-        talent = payload["talents"]["T_SLING_MASTERY"]
-        self.assertEqual(payload["slots"]["T_SLING_MASTERY:1"]["status"], "no_annotation")
-        self.assertEqual(talent["description"], "Also, increases your reload rate by 1.")
-        self.assertEqual(talent["placeholders"], 0)
 
     def test_repeated_sqrt_export_is_identical(self):
         row = self._row(
@@ -9362,10 +9349,15 @@ class ConditionalSourceReviewTests(unittest.TestCase):
         }
 
     def test_all_twenty_targets_are_accounted_for(self):
-        self.assertEqual(len(wiki.SOURCE_REVIEWED_CONDITIONAL), 18)
-        self.assertEqual(
-            set(wiki.SOURCE_REVIEWED_CONDITIONAL), set(self.LITERALS)
-        )
+        mapped = wiki.SOURCE_REVIEWED_CONDITIONAL
+        literal_ids = {
+            slot_id
+            for slot_id, review in mapped.items()
+            if "literal" in review
+        }
+        # A4-COND-b appends four literals and one sampled reason.
+        self.assertEqual(len(mapped), 23)
+        self.assertTrue(set(self.LITERALS) <= literal_ids)
         self.assertEqual(len(self.LITERALS) + len(self.SAMPLED), 20)
         for slot_id, reason in self.SAMPLED.items():
             self.assertEqual(
@@ -9426,8 +9418,9 @@ class ConditionalSourceReviewTests(unittest.TestCase):
         self.assertIn("speed-control.lua:102", time_stop["reason_detail"])
 
     def test_non_target_conditional_slot_is_unchanged(self):
+        # A sibling of an A4-COND-b target with no source review route.
         rendered = wiki.render_slot(
-            "T_ENTROPY", self._slot("T_ENTROPY:0")
+            "T_SHADOW_WARRIORS", self._slot("T_SHADOW_WARRIORS:3")
         )
         self.assertEqual(rendered["status"], "no_annotation")
         self.assertEqual(rendered["reason"], "conditional_value")
@@ -9470,6 +9463,230 @@ class ConditionalSourceReviewTests(unittest.TestCase):
             json.dumps(first, sort_keys=True),
             json.dumps(second, sort_keys=True),
         )
+
+class RemainingConditionalSourceReviewTests(unittest.TestCase):
+    """A4-COND-b: the five CONDITIONAL slots left by A4-COND-a."""
+
+    LITERALS = {
+        "T_MILITANT_MIND:0": (
+            "2 * Talent Level",
+            "game/modules/tome/data/talents/misc/races.lua:631",
+        ),
+        "T_SHADOW_WARRIORS:2": (
+            "Raw Talent Level",
+            "game/modules/tome/data/talents/cursed/shadows.lua:486",
+        ),
+        "T_SHADOW_WARRIORS:4": (
+            "max(3, 8 - Raw Talent Level)",
+            "game/modules/tome/data/talents/cursed/shadows.lua:525",
+        ),
+        "T_SLING_MASTERY:1": (
+            "floor(Talent Level / 2)",
+            "game/modules/tome/data/talents/techniques/sling.lua:29",
+        ),
+    }
+
+    SAMPLED = {
+        "T_ENTROPY:0": (
+            "state_dependent",
+            "no_transform_fit",
+            "chronomancy/chronomancer.lua:188-203",
+        ),
+    }
+
+    @staticmethod
+    def _slot(slot_id, reason_code="conditional_value"):
+        return {
+            "slot_id": slot_id,
+            "kind": "numeric",
+            "status": "sampled",
+            "reason_code": reason_code,
+            "transform": [],
+            "call": None,
+            "arg_values": {},
+        }
+
+    @staticmethod
+    def _row(
+        talent_id,
+        slot_id,
+        fmt,
+        token,
+        record_text,
+        value=0.0,
+        reason_code="conditional_value",
+    ):
+        return {
+            "talent_id": talent_id,
+            "name": talent_id,
+            "formats": {
+                "baseline": [
+                    {
+                        "ordinal": 1,
+                        "format": fmt,
+                        "args": [value],
+                        "spans": [{"token": token}],
+                    }
+                ]
+            },
+            "texts": {"baseline": {"record": record_text}},
+            "slots": [
+                {
+                    "slot_id": slot_id,
+                    "kind": "numeric",
+                    "status": "sampled",
+                    "reason_code": reason_code,
+                    "format_ordinal": 1,
+                    "arg_index": 1,
+                    "arg_values": {"baseline": 0.0},
+                    "call": None,
+                    "transform": [],
+                }
+            ],
+        }
+
+    def test_all_five_targets_are_accounted_for(self):
+        mapped = wiki.SOURCE_REVIEWED_CONDITIONAL
+        self.assertEqual(len(self.LITERALS) + len(self.SAMPLED), 5)
+        self.assertEqual(len(mapped), 23)
+        for slot_id, (text, source) in self.LITERALS.items():
+            self.assertEqual(
+                mapped[slot_id]["literal"],
+                {"text": text, "source": source},
+                slot_id,
+            )
+        entropy = mapped["T_ENTROPY:0"]
+        self.assertNotIn("literal", entropy)
+        self.assertEqual(entropy["reason"], self.SAMPLED["T_ENTROPY:0"][0])
+        self.assertEqual(
+            entropy["from_reason"], self.SAMPLED["T_ENTROPY:0"][1]
+        )
+
+    def test_each_literal_emits_its_source_formula(self):
+        for slot_id, (text, source) in self.LITERALS.items():
+            talent_id = slot_id.split(":", 1)[0]
+            rendered = wiki.render_slot(talent_id, self._slot(slot_id))
+            self.assertEqual(rendered["status"], "literal", slot_id)
+            self.assertEqual(
+                rendered["literal"], {"text": text, "source": source}, slot_id
+            )
+            self.assertNotIn("{{", text, slot_id)
+            self.assertNotIn("}}", text, slot_id)
+            self.assertNotIn("<x>", text, slot_id)
+            self.assertNotIn("#slot{", text, slot_id)
+
+    def test_militant_mind_is_twice_talent_level(self):
+        rendered = wiki.render_slot(
+            "T_MILITANT_MIND", self._slot("T_MILITANT_MIND:0")
+        )
+        self.assertEqual(rendered["status"], "literal")
+        self.assertEqual(rendered["literal"]["text"], "2 * Talent Level")
+        self.assertNotIn("Raw", rendered["literal"]["text"])
+
+    def test_shadow_warriors_rows_are_exact_raw_level_forms(self):
+        dominate = wiki.render_slot(
+            "T_SHADOW_WARRIORS", self._slot("T_SHADOW_WARRIORS:2")
+        )
+        fade = wiki.render_slot(
+            "T_SHADOW_WARRIORS", self._slot("T_SHADOW_WARRIORS:4")
+        )
+        self.assertEqual(dominate["status"], "literal")
+        self.assertEqual(dominate["literal"]["text"], "Raw Talent Level")
+        self.assertEqual(fade["status"], "literal")
+        self.assertEqual(
+            fade["literal"]["text"], "max(3, 8 - Raw Talent Level)"
+        )
+
+    def test_sling_mastery_reload_is_half_level_floor(self):
+        rendered = wiki.render_slot(
+            "T_SLING_MASTERY", self._slot("T_SLING_MASTERY:1")
+        )
+        self.assertEqual(rendered["status"], "literal")
+        self.assertEqual(
+            rendered["literal"]["text"], "floor(Talent Level / 2)"
+        )
+        self.assertNotIn("sqrt", rendered["literal"]["text"])
+
+    def test_entropy_duration_stays_sampled_with_precise_reason(self):
+        rendered = wiki.render_slot(
+            "T_ENTROPY", self._slot("T_ENTROPY:0", "no_transform_fit")
+        )
+        self.assertEqual(rendered["status"], "no_annotation")
+        self.assertIsNone(rendered.get("literal"))
+        self.assertEqual(rendered["reason"], "state_dependent")
+        detail = rendered["reason_detail"]
+        self.assertIn(self.SAMPLED["T_ENTROPY:0"][2], detail)
+        self.assertIn("energy.lua:176", detail)
+        self.assertIn("paradox", detail)
+
+    def test_reason_gate_fails_closed_for_unexpected_reason(self):
+        militant = wiki.render_slot(
+            "T_MILITANT_MIND",
+            self._slot("T_MILITANT_MIND:0", "assumed_static"),
+        )
+        self.assertEqual(militant["status"], "no_annotation")
+        self.assertEqual(militant["reason"], "assumed_static")
+        self.assertIsNone(militant.get("literal"))
+        # The post-export spelling of the same unfitted argument is not the
+        # reason the review was written against, so the review does not fire.
+        entropy = wiki.render_slot(
+            "T_ENTROPY", self._slot("T_ENTROPY:0", "expression_unverified")
+        )
+        self.assertEqual(entropy["status"], "no_annotation")
+        self.assertEqual(entropy["reason"], "expression_unverified")
+        self.assertIsNone(entropy.get("literal"))
+
+    def test_export_marks_sling_literal_and_pagegen_substitutes_it(self):
+        row = self._row(
+            "T_SLING_MASTERY",
+            "T_SLING_MASTERY:1",
+            "Increases your reload rate by %d.",
+            "2",
+            "Increases your reload rate by 2.",
+            value=2.0,
+        )
+        payload = export.build_export([row], ["T_SLING_MASTERY"])
+        talent = payload["talents"]["T_SLING_MASTERY"]
+        self.assertEqual(
+            talent["description"],
+            "Increases your reload rate by #slot{T_SLING_MASTERY:1}.",
+        )
+        self.assertEqual(talent["placeholders"], 1)
+        self.assertEqual(talent["layout"], "verified")
+        self.assertEqual(
+            pagegen.render_description(talent, payload["slots"]),
+            "Increases your reload rate by floor(Talent Level / 2).",
+        )
+
+    def test_non_target_conditional_slot_is_unchanged(self):
+        rendered = wiki.render_slot(
+            "T_SHADOW_WARRIORS", self._slot("T_SHADOW_WARRIORS:3")
+        )
+        self.assertEqual(rendered["status"], "no_annotation")
+        self.assertEqual(rendered["reason"], "conditional_value")
+        self.assertIsNone(rendered.get("literal"))
+
+
+    def test_sampled_entropy_duration_gets_no_placeholder(self):
+        row = self._row(
+            "T_ENTROPY",
+            "T_ENTROPY:0",
+            "Each turn, for the next %d turns.",
+            "3",
+            "Each turn, for the next 3 turns.",
+            value=3.0,
+            reason_code="no_transform_fit",
+        )
+        payload = export.build_export([row], ["T_ENTROPY"])
+        talent = payload["talents"]["T_ENTROPY"]
+        slot = payload["slots"]["T_ENTROPY:0"]
+        self.assertEqual(slot["status"], "no_annotation")
+        self.assertEqual(slot["reason"], "state_dependent")
+        self.assertEqual(
+            talent["description"], "Each turn, for the next 3 turns."
+        )
+        self.assertEqual(talent["placeholders"], 0)
+
 
 if __name__ == "__main__":
     unittest.main()
