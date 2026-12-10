@@ -1,10 +1,9 @@
 # Phase 5 task board: deterministic generation for the remaining 75 pages
 
 Status: active. P0 is merged at `e745eaf` and verified by the full base + DLC
-export. A1 triage, A5a, A2, A3a, A3b, A6, A4-TRAP, A4-TRAPb, A5c, and A4-SQRT
-are merged. A4-SR-COND source review is next, then A4-COND/A4-COMP; one Unarmed
-literal follow-up remains. Phase 4 closed at `d350b69`; phase-5 scope was set by
-the user on 2026-12-09.
+export. A1 triage, A5a, A2, A3a, A3b, A6, A4-TRAP, A4-TRAPb, A5c, A4-SQRT, and
+A4-SR-COND are merged. A4-COND-a is next; one Unarmed literal follow-up remains.
+Phase 4 closed at `d350b69`; phase-5 scope was set by the user on 2026-12-09.
 
 Base: `talent-scaling-extraction` at `e745eaf` (P0 merged on top of `d872a87`).
 Starting point: [`phase4-page-parity.md`](phase4-page-parity.md),
@@ -615,6 +614,44 @@ Acceptance:
 
 Return: document diff summary, per-route counts, and the A4-COND split.
 
+### A4-COND-a — reviewed conditional slots
+
+Depends: A4-SR-COND merged, A5c merged.
+
+Target: the 20 reviewed CONDITIONAL slots. Emit 18 plain-text literals and
+leave the two state-dependent slots (`T_BALANCE:2`, `T_TIME_STOP:0`) sampled
+with their existing precise reasons. The five unread CONDITIONAL slots
+(`T_ENTROPY:0`, `T_MILITANT_MIND:0`, `T_SHADOW_WARRIORS:2/4`,
+`T_SLING_MASTERY:1`) are a follow-up, not this card.
+
+Write only:
+
+- `backend/talent_scaling/wiki.py`
+- `backend/talent_scaling/docs/phase5-triage.md` (append outcome)
+- `backend/test_talent_scaling.py`
+- scratch under `/tmp/opencode/ts5-a4-cond-a/` (not git)
+
+Do:
+
+- Use the A5a literal channel, keyed by exact slot id. Plain display text with
+  a `path:line` source; no new template.
+- Use the exact formulas and sub-batch split from A4-SR-COND. Do not re-fit.
+- Keep the two state-dependent slots sampled and every non-target row
+  unchanged.
+- Tests: each literal formula, piecewise Jinxed Touch, stat-atom Bloom Heal,
+  export placeholder + pagegen substitution for one literal, and the two
+  sampled slots unchanged.
+- Project from the P0 artifacts; report exact slot movement.
+
+Acceptance:
+
+- `python3 -m unittest discover -s backend -p 'test_talent_scaling.py'`
+  passes.
+- All 20 targets accounted for: 18 literal or sampled with reason.
+- Only target slots move; no engine run, no wiki edit, no commit.
+
+Return: commit hash, per-slot outcome, projected counts, and any follow-up.
+
 ## Card A5a — literal representation and deterministic `desc=` skeleton
 
 Depends: P0 merged, A1 triage. First card after A1.
@@ -917,7 +954,8 @@ whether publication review can start.
   `27 ok / 18 literal / 72 sampled / 2 manual / 1 unsupported`. Tests 363 pass.
 - 2026-12-10: A4-SR-COND added as the next data card: source-read the 20
   `†` CONDITIONAL rows, replace them with exact routes, and split A4-COND into
-  smaller code batches. A4-COMP follows.
+  smaller code batches. A4-SR-COND then merged as `c6b5d68`: 18 literal routes,
+  2 state-dependent, 20 non-target `†` rows for A4-COMP. A4-COND-a is next.
 
 ## Handoff format (10 lines maximum)
 
