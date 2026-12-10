@@ -1,9 +1,9 @@
 # Phase 5 task board: deterministic generation for the remaining 75 pages
 
 Status: active. P0 is merged at `e745eaf` and verified by the full base + DLC
-export. A1 triage, A5a, A2, A3a, A3b, A6, and A4-TRAP are merged; A4-TRAPb
-(duration extension) is next, then A4-COMP/A4-COND. Phase 4 closed at
-`d350b69`; phase-5 scope was set by the user on 2026-12-09.
+export. A1 triage, A5a, A2, A3a, A3b, A6, A4-TRAP, and A4-TRAPb are merged.
+A4-COMP/A4-COND are next. Phase 4 closed at `d350b69`; phase-5 scope was set by
+the user on 2026-12-09.
 
 Base: `talent-scaling-extraction` at `e745eaf` (P0 merged on top of `d872a87`).
 Starting point: [`phase4-page-parity.md`](phase4-page-parity.md),
@@ -547,6 +547,20 @@ Acceptance:
 
 Return: commit hash, contract, projected counts, and updated queued wiki edit.
 
+Outcome (merged `ef6be6d`): `{{trap|25|100|Cun|duration}}` renders
+`3–7`; all 14 trap slots are now `ok`.
+
+- Projection from the A4-TRAP export: only `T_FLASH_BANG_TRAP:1` moves; all
+  non-trap slots unchanged.
+- Combined projection: `ok 3153 -> 3154`, `no_annotation 556 -> 555`; other
+  buckets unchanged. Original cohort: `27 ok / 7 literal / 83 sampled / 2
+  manual / 1 unsupported`.
+- Tests: `349` pass, 3 skipped. No engine run, no wiki edit.
+- Queued `Template:Trap` edit now includes the optional duration parameter and
+  its fail-closed rules.
+- Follow-up: `Template:Trap` must land before publication; A4-COMP/A4-COND are
+  the next sampling batches.
+
 ## Card A5a — literal representation and deterministic `desc=` skeleton
 
 Depends: P0 merged, A1 triage. First card after A1.
@@ -775,7 +789,11 @@ whether publication review can start.
   publication. The two anomaly `rng.avg` slots remain the explicit sampled
   tail.
 - 2026-12-10: user approved extending `{{trap}}` with an optional duration
-  mode for `T_FLASH_BANG_TRAP:1`. A4-TRAPb is next; then A4-COMP/A4-COND.
+  mode for `T_FLASH_BANG_TRAP:1`. A4-TRAPb merged as `ef6be6d`; all 14 trap
+  slots are `ok`, combined projection is `3154 ok / 555 no_annotation / 39
+  manual / 14 unsupported / 7 literal`, and tests are 349 pass. The queued
+  `Template:Trap` edit includes the duration parameter. A4-COMP/A4-COND are
+  next.
 
 ## Handoff format (10 lines maximum)
 
