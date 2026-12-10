@@ -1168,6 +1168,57 @@ Acceptance:
 
 Return: commit hash, per-slot outcome, projected counts, and pagegen delta.
 
+## Card F2a-carriers — F1 existing carriers
+
+Depends: F2a merged.
+
+Target: resolve the three F1 slots that use an existing wiki template plus
+talent-local arithmetic: `T_ASSEMBLE:0`, `T_OGRE_WRATH:0`, and
+`T_WORM_THAT_WALKS:0`.
+
+Write only:
+
+- `backend/talent_scaling/wiki.py`
+- `backend/talent_scaling/docs/phase5-triage.md` (append outcome)
+- `backend/test_talent_scaling.py`
+- scratch under `/tmp/opencode/ts5-f2a-carriers/` (not git)
+
+Do:
+
+- Add a `SOURCE_REVIEWED_CARRIERS` map keyed by exact slot id and guard each
+  entry with its current reason:
+  - `T_ASSEMBLE:0` (`expression_unverified`):
+    `max(1, Character Level + {{cs|Talent Level|-6|0.9|2|5}})`;
+    `template: cs`, `rounding: floor`;
+    source `game/modules/tome/data/talents/spells/master-of-bones.lua:445`
+    (`getLevel`) and `:498` (info).
+  - `T_OGRE_WRATH:0` (`ambiguous_transform`): `{{css|Str|5|12}}`;
+    `template: css`, `rounding: floor`;
+    source `game/modules/tome/data/talents/misc/races.lua:1081` (`getduration`)
+    and `:1096` (info).
+  - `T_WORM_THAT_WALKS:0` (`expression_unverified`):
+    `(60 + {{ctspd|15|450}}) / 7`; `template: ctspd`;
+    source `game/addons/tome-cults/tome-cults/data/talents/demented/friend-of-the-worm.lua:348`
+    (`getPower`) and `:425-438` (info); installed DLC is 1.7.4 over the 1.7.6
+    base.
+- Return `status: ok` with the fragment, template, args, rounding, and source.
+  Do not use the literal channel; these carriers keep their templates.
+- Do not change `pagegen.py`, `export.py`, `xexpr.py`, or any other map.
+- Tests: each fragment/template/args/rounding/source, one wrong-reason
+  fail-closed case, one pagegen substitution, and one export placeholder.
+- Project from `/tmp/opencode/ts5-a5d/combined-export` with
+  `source_root=/tmp/opencode/ts5-a7-rerun/overlay`.
+
+Acceptance:
+
+- `python3 -m unittest discover -s backend -p 'test_talent_scaling.py'` passes.
+- Exactly three slots move: `no_annotation 515 -> 512`, `ok 3154 -> 3157`;
+  `literal`, `needs_manual`, and `unsupported` unchanged.
+- 75-page pagegen `39/75 -> 42/75`; list the three newly assembled pages.
+- No engine run, no wiki edit, no generated artifact in git.
+
+Return: commit hash, per-slot fragment, projected counts, pagegen delta, tests.
+
 ## Handoff format (10 lines maximum)
 
 ```text
