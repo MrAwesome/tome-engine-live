@@ -31,5 +31,8 @@ not part of the runtime service or the character builder.
   ordinal-argument prerequisite.
 - [`phase5-triage.md`](phase5-triage.md) — A1 root-cause triage for all 120
   slots on those 75 pages, with source citations and batch split.
+- [`phase5-formula-plan.md`](phase5-formula-plan.md) — execution plan for the
+  remaining phase-5 formula/content work: source review, A4-COMP emission,
+  hard-tail decisions, notes migration, and final QA.
 
 Project instructions: [`../AGENTS.md`](../AGENTS.md).

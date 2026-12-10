@@ -4,7 +4,8 @@ Status: active. P0 is merged at `e745eaf` and verified by the full base + DLC
 export. A1 triage, A5a, A2, A3a, A3b, A6, A4-TRAP, A4-TRAPb, A5c, A4-SQRT,
 A4-SR-COND, A4-COND-a, A4-COND-b, and A5d are merged. A4-SR-COMP/A4-COMP are
 next. One Unarmed literal follow-up remains. Phase 4 closed at `d350b69`;
-phase-5 scope was set by the user on 2026-12-09.
+phase-5 scope was set by the user on 2026-12-09. The remaining formula/content
+work is planned in [`phase5-formula-plan.md`](phase5-formula-plan.md).
 
 Base: `talent-scaling-extraction` at `e745eaf` (P0 merged on top of `d872a87`).
 Starting point: [`phase4-page-parity.md`](phase4-page-parity.md),
