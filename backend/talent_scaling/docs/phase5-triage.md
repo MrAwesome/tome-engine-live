@@ -1313,3 +1313,37 @@ sub-batch that completes the remaining three page slots.
   supplies the representation for `T_TIME_STOP:0` and `T_ENTROPY:0`.
 - Decisions recorded 2026-12-10: symbolic `PM`/`Extension` literal approved, and
   the plain `Character Level` label approved. No open decision blocks emission.
+
+## Card F2b-1 outcome (2026-12-10)
+
+Emitted the six source-reviewed plain composite literals through the A5a
+channel (`SOURCE_REVIEWED_COMPOSITE_LITERALS` in `wiki.py`); no new template and
+no `pagegen.py` / `export.py` change.
+
+- `T_RUINED_EARTH:0` = `min(8, 2 + floor(Talent Level))`,
+  `cursed-aura.lua:312`.
+- `T_RUINED_EARTH:1` = `min(8, 3 + floor(Talent Level))`,
+  `cursed-aura.lua:317`.
+- `T_RUINED_EARTH:2` = `floor(min(60, 22 + (sqrt(Talent Level) - 1) * 23))`,
+  `cursed-aura.lua:320`.
+- `T_SANCTUARY:0` = `floor(min(35, sqrt(Talent Level) * 11))`, `gloom.lua:199`.
+  The raw discovery reason is the pre-verification `no_transform_fit`; the map
+  accepts both that spelling and the rendered `expression_unverified`.
+- `T_SHADOW_WARRIORS:0` = `floor((sqrt(Talent Level) - 0.5) * 23)`,
+  `shadows.lua:482`.
+- `T_SHADOW_WARRIORS:1` = `floor((sqrt(Talent Level) - 0.5) * 35)`,
+  `shadows.lua:479`.
+
+Each row applies only while the slot's current reason matches its reviewed
+guard, so `ok`, correlated, or re-bucketed slots fail closed. Combined
+projection (from `combined-full` plus the `ts5-a7-rerun/overlay` source root):
+`no_annotation 512 -> 506`, `literal 47 -> 53`; `ok` 3157, `needs_manual` 39,
+and `unsupported` 14 unchanged. Placeholders `3257 -> 3263`.
+
+75-page pagegen cohort: `42/75 -> 44/75`. Ruined Earth and Sanctuary now
+assemble; Shadow Warriors still fails closed on `T_SHADOW_WARRIORS:3`
+(`talent lists this slot but the description has no placeholder`), which is the
+next F2b-2 carrier item.
+
+Tests: 402 pass, 3 skipped; no engine run, no wiki edit, no generated artifact
+in git. Follow-up: F2b-2.
