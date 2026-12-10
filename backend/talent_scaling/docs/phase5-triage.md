@@ -133,25 +133,25 @@ lives on that one line.
 | `T_ANOMALY_TEMPORAL_STORM` | `3` | needs_manual / unverified_x | `{{cs\|<x>\|10\|10\|50\|100\|0.75}}` | `game/modules/tome/data/talents/chronomancy/anomalies.lua:981` | MISSING_X | x=getParadoxSpellpower via getAnomalyRadius/Range or anomalies.lua:1020-1021; register as free-text Paradox Spellpower (PM*Spellpower) | yes: cs/cl x |
 | `T_ANTIMAGIC_SHIELD` | `0` | no_annotation / expression_unverified | `<none>` | `game/modules/tome/data/talents/gifts/antimagic.lua:122` | ACCESSOR | Source-read max(ctmd(20,85),ctpd(20,85)); emit max of two templates/literal | yes: ctmd/ctpd + literal max |
 | `T_ASSEMBLE` | `0` | no_annotation / expression_unverified | `<none>` | `game/modules/tome/data/talents/spells/master-of-bones.lua:324` † | COMPOSITE | Source-review minion level formula at master-of-bones.lua:324; emit literal once resolver identified | no: literal (A5) |
-| `T_BALANCE` | `0` | no_annotation / conditional_value | `<none>` | `game/modules/tome/data/talents/psionic/solipsism.lua:68` † | CONDITIONAL | Source-read min(0.1+TL*0.1,1)*100; emit literal | no: literal (A5) |
-| `T_BALANCE` | `1` | no_annotation / conditional_value | `<none>` | `game/modules/tome/data/talents/psionic/solipsism.lua:68` † | CONDITIONAL | Source-read same ratio; emit literal | no: literal (A5) |
-| `T_BALANCE` | `2` | no_annotation / assumed_static | `<none>` | `game/modules/tome/data/talents/psionic/solipsism.lua:68` † | CONDITIONAL | A2: solipsism_threshold*100 set in on_learn; needs learn-state context; likely stays sampled | no: stays sampled (state-dependent) |
+| `T_BALANCE` | `0` | no_annotation / conditional_value | `<none>` | `game/modules/tome/data/talents/psionic/solipsism.lua:73,98-101` | CONDITIONAL | Literal `min(10 + 10 * Talent Level, 100)`; getBalanceRatio at :73, displayed at :98-101 | no: literal (A5) |
+| `T_BALANCE` | `1` | no_annotation / conditional_value | `<none>` | `game/modules/tome/data/talents/psionic/solipsism.lua:73,98-101` | CONDITIONAL | Literal `min(10 + 10 * Talent Level, 100)`; same getBalanceRatio field as slot 0, displayed at :98-101 | no: literal (A5) |
+| `T_BALANCE` | `2` | no_annotation / assumed_static | `<none>` | `game/modules/tome/data/talents/psionic/solipsism.lua:44,78,101` | CONDITIONAL | Sampled `state_dependent`; :101 displays min(solipsism_threshold, clarity_threshold or 1)*100, set by on_levelup at :44 and on_learn at :78 | no: stays sampled (state-dependent) |
 | `T_BEAR_TRAP` | `0` | no_annotation / expression_unverified | `<none>` | `game/modules/tome/data/talents/cunning/traps.lua:938` | ACCESSOR | Expand trap_effectiveness at traps.lua:102: (1+cts(TrapMastery,25,100)/100)*css(Cun,1,5), then talent-local linear term; exact all-context check | no: trap-effectiveness template (new) |
 | `T_BEAR_TRAP` | `1` | no_annotation / expression_unverified | `<none>` | `game/modules/tome/data/talents/cunning/traps.lua:938` | ACCESSOR | Expand trap_effectiveness at traps.lua:102: (1+cts(TrapMastery,25,100)/100)*css(Cun,1,5), then talent-local linear term; exact all-context check | no: trap-effectiveness template (new) |
-| `T_BLENDED_THREADS` | `0` | no_annotation / conditional_value | `<none>` | `game/modules/tome/data/talents/chronomancy/threaded-combat.lua:151` † | CONDITIONAL | Source-read ceil(getTalentLevel(t)); emit literal | no: literal (A5) |
+| `T_BLENDED_THREADS` | `0` | no_annotation / conditional_value | `<none>` | `game/modules/tome/data/talents/chronomancy/threaded-combat.lua:156,203` | CONDITIONAL | Literal `ceil(Talent Level)`; getCount at :156, displayed at :199-206 | no: literal (A5) |
 | `T_BLOCK` | `0` | no_annotation / assumed_static | `<none>` | `game/modules/tome/data/talents/misc/objects.lua:251` | DYNAMIC | A2: combatShieldBlock() equipment state; keep sampled with equipment reason | no: stays sampled (equipment) |
-| `T_BLOOM_HEAL` | `0` | no_annotation / conditional_value | `<none>` | `game/modules/tome/data/talents/misc/objects.lua:351` † | CONDITIONAL | Source-read 7+Wil*0.5; emit literal | no: literal (A5) |
-| `T_BODIES_RESERVE` | `0` | no_annotation / conditional_value | `<none>` | `game/addons/tome-possessors/data/talents/psionic/body-snatcher.lua:21` † | CONDITIONAL | Source-read min(15,ceil(2*TL)+1); emit literal | no: literal (A5) |
+| `T_BLOOM_HEAL` | `0` | no_annotation / conditional_value | `<none>` | `game/modules/tome/data/talents/misc/objects.lua:359,364` | CONDITIONAL | Literal `7 + Willpower * 0.5`; setEffect at :359, displayed at :364 | no: literal (A5) |
+| `T_BODIES_RESERVE` | `0` | no_annotation / conditional_value | `<none>` | `game/addons/tome-possessors/data/talents/psionic/body-snatcher.lua:28,119` | CONDITIONAL | Literal `min(15, ceil(2 * Talent Level) + 1)`; getMax at :28, displayed at :117-120 | no: literal (A5) |
 | `T_CLEAVE` | `0` | needs_manual / unverified_x | `{{cl\|<x>\|100\|0\|0\|79\|500}}` | `game/modules/tome/data/talents/cursed/slaughter.lua:273` | COMPOSITE | Source-read getTalentLevel*Str*getHateMultiplier at slaughter.lua:317; hate 0/100 endpoints, cl free-text x | yes: cl x |
 | `T_CLEAVE` | `1` | needs_manual / unverified_x | `{{cl\|<x>\|100\|0\|0\|79\|500}}` | `game/modules/tome/data/talents/cursed/slaughter.lua:273` | COMPOSITE | Source-read same x at hate 100 endpoint; cl free-text x | yes: cl x |
-| `T_COMPACT_STEAM_TANK` | `0` | no_annotation / conditional_value | `<none>` | `game/addons/tome-orcs/tome-orcs/data/talents/steam/physics.lua:81` † | CONDITIONAL | Source-read floor(TL*5); emit literal | no: literal (A5) |
+| `T_COMPACT_STEAM_TANK` | `0` | no_annotation / conditional_value | `<none>` | `game/addons/tome-orcs/tome-orcs/data/talents/steam/physics.lua:86-89,93-94` | CONDITIONAL | Literal `floor(5 * Talent Level)`; getPower at :86-88, displayed at :93-94 | no: literal (A5) |
 | `T_DEFILING_TOUCH` | `1` | no_annotation / assumed_static | `<none>` | `game/modules/tome/data/talents/cursed/cursed-aura.lua:30` | STATIC | A2: add stronger contexts and prove constant; emit literal | no: literal (A5) |
 | `T_DIG_OBJECT` | `0` | no_annotation / assumed_static | `<none>` | `game/modules/tome/data/talents/misc/objects.lua:494` | DYNAMIC | A2: best.digspeed equipment state; keep sampled with equipment reason | no: stays sampled (equipment) |
-| `T_DIMENSIONAL_SHIFT` | `0` | no_annotation / conditional_value | `<none>` | `game/modules/tome/data/talents/chronomancy/spacetime-weaving.lua:94` † | CONDITIONAL | Source-read ceil(getTalentLevel(t)); emit literal | no: literal (A5) |
+| `T_DIMENSIONAL_SHIFT` | `0` | no_annotation / conditional_value | `<none>` | `game/modules/tome/data/talents/chronomancy/spacetime-weaving.lua:99,123-126` | CONDITIONAL | Literal `ceil(Talent Level)`; getReduction at :99, displayed at :123-126 | no: literal (A5) |
 | `T_DIRGE_OF_FAMINE` | `0` | no_annotation / expression_unverified | `<none>` | `game/modules/tome/data/talents/celestial/dirge.lua:56` | COMPOSITE | Source-read cts(2,6,0.75)*sqrt(character level); emit literal | no: literal (A5) |
 | `T_DRAGONSFIRE_TRAP` | `0` | no_annotation / expression_unverified | `<none>` | `game/modules/tome/data/talents/cunning/traps.lua:1558` | ACCESSOR | Expand trap_effectiveness at traps.lua:102: (1+cts(TrapMastery,25,100)/100)*css(Cun,1,5), then talent-local linear term; exact all-context check | no: trap-effectiveness template (new) |
 | `T_DRAGONSFIRE_TRAP` | `1` | no_annotation / expression_unverified | `<none>` | `game/modules/tome/data/talents/cunning/traps.lua:1558` | ACCESSOR | Expand trap_effectiveness at traps.lua:102: (1+cts(TrapMastery,25,100)/100)*css(Cun,1,5), then talent-local linear term; exact all-context check | no: trap-effectiveness template (new) |
-| `T_DREAM_WALK` | `0` | no_annotation / conditional_value | `<none>` | `game/modules/tome/data/talents/psionic/dreaming.lua:140` † | CONDITIONAL | Source-read max(0,7-floor(TL)); emit literal | no: literal (A5) |
+| `T_DREAM_WALK` | `0` | no_annotation / conditional_value | `<none>` | `game/modules/tome/data/talents/psionic/dreaming.lua:152,188-191` | CONDITIONAL | Literal `max(0, 7 - floor(Talent Level))`; radius at :152 (direct getTalentRadius call), displayed at :188-191 | no: literal (A5) |
 | `T_EMERGENCY_STEAM_PURGE` | `0` | no_annotation / assumed_static | `<none>` | `game/addons/tome-orcs/tome-orcs/data/talents/steam/engineering.lua:21` | STATIC | A2: radius literal 3; prove across contexts, emit literal | no: literal (A5) |
 | `T_EMERGENCY_STEAM_PURGE` | `1` | no_annotation / expression_unverified | `<none>` | `game/addons/tome-orcs/tome-orcs/data/talents/steam/engineering.lua:21` | COMPOSITE | Source-read getDamage=ctstmd(20,330)*factor; composite, literal/wrapped ctstmd | yes: ctstmd + literal factor |
 | `T_EMERGENCY_STEAM_PURGE` | `2` | no_annotation / expression_unverified | `<none>` | `game/addons/tome-orcs/tome-orcs/data/talents/steam/engineering.lua:21` | COMPOSITE | Source-read floor(cts(2,4.5)*factor); composite, literal/wrapped cts | yes: cts + literal factor |
@@ -171,17 +171,17 @@ lives on that one line.
 | `T_GOLEM_ARMOUR` | `3` | no_annotation / conditional_value | `<none>` | `game/modules/tome/data/talents/spells/golem.lua:464` † | ACCESSOR | Source-read getTalentTypeMastery*(TL*1.9-5.7); literal with mastery atom | no: literal (A5) |
 | `T_GOLEM_DESTRUCT` | `0` | no_annotation / assumed_static | `<none>` | `game/modules/tome/data/talents/spells/golem.lua:433` † | STATIC | A2: radius literal 4; prove, emit literal | no: literal (A5) |
 | `T_GOLEM_DESTRUCT` | `1` | no_annotation / conditional_value | `<none>` | `game/modules/tome/data/talents/spells/golem.lua:433` † | COMPOSITE | Source-read 50+10*character level via damDesc; emit literal | no: literal (A5) |
-| `T_GOLEM_PORTAL` | `0` | no_annotation / conditional_value | `<none>` | `game/modules/tome/data/talents/spells/golemancy.lua:471` † | CONDITIONAL | Source-read min(100,TLraw*15+25); emit literal | no: literal (A5) |
-| `T_JINXED_TOUCH` | `0` | no_annotation / conditional_value | `<none>` | `game/addons/tome-cults/tome-cults/data/talents/demented/calamity.lua:21` † | CONDITIONAL | Source-read stepped getSaves; emit piecewise literal by raw level | no: literal (A5) |
-| `T_JINXED_TOUCH` | `1` | no_annotation / conditional_value | `<none>` | `game/addons/tome-cults/tome-cults/data/talents/demented/calamity.lua:21` † | CONDITIONAL | Source-read stepped getCrit; emit piecewise literal by raw level | no: literal (A5) |
+| `T_GOLEM_PORTAL` | `0` | no_annotation / conditional_value | `<none>` | `game/modules/tome/data/talents/spells/golemancy.lua:485,508-511` | CONDITIONAL | Literal `min(100, 15 * Raw Talent Level + 25)`; chance at :485, displayed at :508-511 | no: literal (A5) |
+| `T_JINXED_TOUCH` | `0` | no_annotation / conditional_value | `<none>` | `game/addons/tome-cults/tome-cults/data/talents/demented/calamity.lua:37-46,66` | CONDITIONAL | Literal piecewise `1 (raw 0-1), 2 (raw 2-3), 3 (raw 4+)`; getSaves at :37-46, displayed at :66 | no: literal (A5) |
+| `T_JINXED_TOUCH` | `1` | no_annotation / conditional_value | `<none>` | `game/addons/tome-cults/tome-cults/data/talents/demented/calamity.lua:28-36,66` | CONDITIONAL | Literal piecewise `1 (raw 0-2), 1.5 (raw 3-4), 2 (raw 5+)`; getCrit at :28-36, displayed at :66 | no: literal (A5) |
 | `T_KNIFE_MASTERY` | `0` | no_annotation / conditional_value | `<none>` | `game/modules/tome/data/talents/techniques/combat-training.lua:195` | ACCESSOR | Source-read getPercentInc=sqrt(TL/5)/1.5, 100*inc; emit literal | no: literal (A5) |
 | `T_LIFE_SUPPORT` | `0` | no_annotation / assumed_static | `<none>` | `game/addons/tome-orcs/tome-orcs/data/talents/steam/other.lua:93` † | DYNAMIC | A2: inscription data power/inc_stat; keep sampled with inscription reason | no: stays sampled (equipment) |
 | `T_LIFE_SUPPORT` | `1` | no_annotation / assumed_static | `<none>` | `game/addons/tome-orcs/tome-orcs/data/talents/steam/other.lua:93` † | DYNAMIC | A2: inscription cooldown_mod; keep sampled with inscription reason | no: stays sampled (equipment) |
 | `T_MANA_CLASH` | `0` | no_annotation / expression_unverified | `<none>` | `game/modules/tome/data/talents/gifts/antimagic.lua:181` | ACCESSOR | Source-read combatTalentPhysicalMindDamage(t,10,460); max of ctmd/ctpd | yes: ctmd/ctpd + literal max |
 | `T_MANA_CLASH` | `1` | no_annotation / expression_unverified | `<none>` | `game/modules/tome/data/talents/gifts/antimagic.lua:181` | ACCESSOR | Source-read base/2; same helper, literal /2 | yes: ctmd/ctpd + literal |
 | `T_MANA_CLASH` | `2` | no_annotation / expression_unverified | `<none>` | `game/modules/tome/data/talents/gifts/antimagic.lua:181` | ACCESSOR | Source-read base/4; same helper, literal /4 | yes: ctmd/ctpd + literal |
-| `T_MASTER_SUMMONER` | `0` | no_annotation / conditional_value | `<none>` | `game/modules/tome/data/talents/gifts/summon-advanced.lua:21` † | CONDITIONAL | Source-read bound(TLraw/15,0.05,0.3); emit literal | no: literal (A5) |
-| `T_MECHARACHNID_CHASSIS` | `0` | no_annotation / conditional_value | `<none>` | `game/addons/tome-orcs/tome-orcs/data/talents/steam/mecharachnid.lua:513` † | CONDITIONAL | Source-read getTalentLevelRaw(t)*3; emit literal | no: literal (A5) |
+| `T_MASTER_SUMMONER` | `0` | no_annotation / conditional_value | `<none>` | `game/modules/tome/data/talents/gifts/summon-advanced.lua:30,54-55` | CONDITIONAL | Literal `min(30, max(5, Raw Talent Level / 15 * 100))`; getCooldownReduction at :30 (util.bound), displayed at :54-55 | no: literal (A5) |
+| `T_MECHARACHNID_CHASSIS` | `0` | no_annotation / conditional_value | `<none>` | `game/addons/tome-orcs/tome-orcs/data/talents/steam/mecharachnid.lua:658,665,672` | CONDITIONAL | Literal `Raw Talent Level * 3`; getNb at :658, displayed at :665,672 | no: literal (A5) |
 | `T_MILITANT_MIND` | `0` | no_annotation / conditional_value | `<none>` | `game/modules/tome/data/talents/misc/races.lua:623` | CONDITIONAL | Source-read getTalentLevel(t)*2; emit literal | no: literal (A5) |
 | `T_MOLTEN_METAL` | `0` | no_annotation / conditional_value | `<none>` | `game/addons/tome-orcs/tome-orcs/data/talents/steam/furnace.lua:57` † | COMPOSITE | Source-read 10+TL*7; emit literal | no: literal (A5) |
 | `T_MOLTEN_METAL` | `1` | no_annotation / conditional_value | `<none>` | `game/addons/tome-orcs/tome-orcs/data/talents/steam/furnace.lua:57` † | COMPOSITE | Source-read reduction current value; emit literal | no: literal (A5) |
@@ -189,13 +189,13 @@ lives on that one line.
 | `T_NIGHTSHADE_TRAP` | `1` | no_annotation / expression_unverified | `<none>` | `game/modules/tome/data/talents/cunning/traps.lua:2161` | ACCESSOR | Expand trap_effectiveness at traps.lua:102: (1+cts(TrapMastery,25,100)/100)*css(Cun,1,5), then talent-local linear term; exact all-context check | no: trap-effectiveness template (new) |
 | `T_OGRE_WRATH` | `0` | no_annotation / ambiguous_transform | `<none>` | `game/modules/tome/data/talents/misc/races.lua:1075` † | INSTABILITY | Source-read floor(combatStatScale(str,5,12)); pin floor as rounding, emit css(Str,5,12) | yes: css |
 | `T_POISON_GAS_TRAP` | `0` | no_annotation / expression_unverified | `<none>` | `game/modules/tome/data/talents/cunning/traps.lua:1389` | ACCESSOR | Expand trap_effectiveness at traps.lua:102: (1+cts(TrapMastery,25,100)/100)*css(Cun,1,5), then talent-local linear term; exact all-context check | no: trap-effectiveness template (new) |
-| `T_PREORDAIN` | `0` | no_annotation / conditional_value | `<none>` | `game/addons/tome-cults/tome-cults/data/talents/demented/calamity.lua:78` † | CONDITIONAL | Source-read min(7,1+TL); emit literal | no: literal (A5) |
+| `T_PREORDAIN` | `0` | no_annotation / conditional_value | `<none>` | `game/addons/tome-cults/tome-cults/data/talents/demented/calamity.lua:83,86-87` | CONDITIONAL | Literal `min(7, 1 + Talent Level)`; getChance at :83, displayed at :86-87 | no: literal (A5) |
 | `T_PSIBLADES` | `0` | no_annotation / conditional_value | `<none>` | `game/modules/tome/data/talents/gifts/mindstar-mastery.lua:29` | ACCESSOR | Source-read sqrt form; emit literal 1.076+0.324*sqrt(Talent Level) / 0.65+0.51*sqrt(Talent Level) / 100*sqrt(TL/5)/1.5 | no: literal (A5) |
 | `T_PSIBLADES` | `1` | no_annotation / conditional_value | `<none>` | `game/modules/tome/data/talents/gifts/mindstar-mastery.lua:29` | ACCESSOR | Source-read sqrt form; emit literal 1.076+0.324*sqrt(Talent Level) / 0.65+0.51*sqrt(Talent Level) / 100*sqrt(TL/5)/1.5 | no: literal (A5) |
 | `T_PSIBLADES` | `2` | no_annotation / conditional_value | `<none>` | `game/modules/tome/data/talents/gifts/mindstar-mastery.lua:29` | ACCESSOR | Source-read sqrt form; emit literal 1.076+0.324*sqrt(Talent Level) / 0.65+0.51*sqrt(Talent Level) / 100*sqrt(TL/5)/1.5 | no: literal (A5) |
 | `T_PSIBLADES` | `3` | no_annotation / conditional_value | `<none>` | `game/modules/tome/data/talents/gifts/mindstar-mastery.lua:29` | ACCESSOR | Source-read sqrt form; emit literal 1.076+0.324*sqrt(Talent Level) / 0.65+0.51*sqrt(Talent Level) / 100*sqrt(TL/5)/1.5 | no: literal (A5) |
-| `T_PSIONIC_DUPLICATION` | `0` | no_annotation / conditional_value | `<none>` | `game/addons/tome-possessors/data/talents/psionic/body-snatcher.lua:212` † | CONDITIONAL | Source-read ceil(TL)+1 (rank-3 branch excluded); emit literal | no: literal (A5) |
-| `T_PSYCHOMETRY` | `0` | no_annotation / conditional_value | `<none>` | `game/modules/tome/data/talents/psionic/mentalism.lua:23` † | CONDITIONAL | Source-read TL*1.1539; emit literal | no: literal (A5) |
+| `T_PSIONIC_DUPLICATION` | `0` | no_annotation / conditional_value | `<none>` | `game/addons/tome-possessors/data/talents/psionic/body-snatcher.lua:218-229` | CONDITIONAL | Literal `ceil(Talent Level) + 1`; getNb at :218-222 (display call passes no body, so the rank branch is not taken), displayed at :224-228 | no: literal (A5) |
+| `T_PSYCHOMETRY` | `0` | no_annotation / conditional_value | `<none>` | `game/modules/tome/data/talents/psionic/mentalism.lua:28,68-71` | CONDITIONAL | Literal `1.1539 * Talent Level`; getPsychometryCap at :28, displayed at :68-71 | no: literal (A5) |
 | `T_PSYCHOMETRY` | `1` | no_annotation / assumed_static | `<none>` | `game/modules/tome/data/talents/psionic/mentalism.lua:23` † | STATIC | A2: material multiplier literal 2 (=200%); prove, emit literal | no: literal (A5) |
 | `T_PSYCHOMETRY` | `2` | no_annotation / assumed_static | `<none>` | `game/modules/tome/data/talents/psionic/mentalism.lua:23` † | DYNAMIC | A2: worn-item sum, equipment state; keep sampled with equipment reason | no: stays sampled (equipment) |
 | `T_PUSH_KICK` | `0` | no_annotation / assumed_static | `<none>` | `game/modules/tome/data/talents/techniques/unarmed-discipline.lua:23` † | STATIC | A2: literal 10% weapon damage; prove, emit literal | no: literal (A5) |
@@ -225,17 +225,17 @@ lives on that one line.
 | `T_STAFF_MASTERY` | `0` | no_annotation / conditional_value | `<none>` | `game/modules/tome/data/talents/spells/staff-combat.lua:94` | ACCESSOR | Source-read sqrt form; emit literal 100*sqrt(Talent Level/5)/1.5 (Psiblades: 1.076+0.324*sqrt(TL), 0.65+0.51*sqrt(TL)) | no: literal (A5) |
 | `T_STATIC_HISTORY` | `0` | no_annotation / expression_unverified | `<none>` | `game/modules/tome/data/talents/chronomancy/stasis.lua:123` | COMPOSITE | Source-read getExtensionModifier(floor(1+cts(1,7))); emit literal with Extension | no: literal (A5) |
 | `T_STEAMSAW_MASTERY` | `0` | no_annotation / conditional_value | `<none>` | `game/addons/tome-orcs/tome-orcs/data/talents/steam/butchery.lua:21` | ACCESSOR | Source-read sqrt form; emit literal 100*sqrt(Talent Level/5)/1.5 (Psiblades: 1.076+0.324*sqrt(TL), 0.65+0.51*sqrt(TL)) | no: literal (A5) |
-| `T_STEP_UP` | `0` | no_annotation / conditional_value | `<none>` | `game/modules/tome/data/talents/techniques/battle-tactics.lua:44` † | CONDITIONAL | Source-read min(100,TLraw*20); emit literal | no: literal (A5) |
+| `T_STEP_UP` | `0` | no_annotation / conditional_value | `<none>` | `game/modules/tome/data/talents/techniques/battle-tactics.lua:50-52` | CONDITIONAL | Literal `min(100, 20 * Raw Talent Level)`; displayed at :50-52 | no: literal (A5) |
 | `T_STRENGTH_OF_PURPOSE` | `0` | no_annotation / conditional_value | `<none>` | `game/modules/tome/data/talents/chronomancy/guardian.lua:23` | ACCESSOR | Source-read sqrt form; emit literal 100*sqrt(Talent Level/5)/1.5 (Psiblades: 1.076+0.324*sqrt(TL), 0.65+0.51*sqrt(TL)) | no: literal (A5) |
 | `T_THROW_BOMB` | `0` | no_annotation / assumed_static | `<none>` | `game/modules/tome/data/talents/spells/explosives.lua:21` † | DYNAMIC | A2: base gem damage 1.0 with no gem; equipment state; keep sampled | no: stays sampled (equipment) |
-| `T_TIME_STOP` | `0` | no_annotation / assumed_static | `<none>` | `game/modules/tome/data/talents/chronomancy/speed-control.lua:92` † | CONDITIONAL | A2: getExtensionModifier(floor(ctl)); Extension state; keep sampled or emit Extension literal | no: stays sampled (Extension) |
+| `T_TIME_STOP` | `0` | no_annotation / assumed_static | `<none>` | `game/modules/tome/data/talents/chronomancy/speed-control.lua:102,114-116` | CONDITIONAL | Sampled `state_dependent`; duration is getExtensionModifier(floor(combatTalentLimit(t,4,1,3))) at :102, which folds the paradox modifier (chronomancer.lua:154-160) and Extension state (:188-203); displayed at :116 | no: stays sampled (state-dependent) |
 | `T_TIME_STOP` | `1` | no_annotation / assumed_static | `<none>` | `game/modules/tome/data/talents/chronomancy/speed-control.lua:92` † | STATIC | A2: reduction literal 100; prove, emit literal | no: literal (A5) |
 | `T_TWIST_FATE` | `0` | no_annotation / expression_unverified | `<none>` | `game/modules/tome/data/talents/chronomancy/flux.lua:150` | COMPOSITE | Source-read getExtensionModifier(floor(cts(1,6))); emit literal with Extension | no: literal (A5) |
 | `T_UNARMED_MASTERY` | `0` | no_annotation / conditional_value | `<none>` | `game/modules/tome/data/talents/techniques/unarmed-training.lua:61` | ACCESSOR | Source-read getPercentInc=sqrt(TL/5)/1.5; emit literal | no: literal (A5) |
 | `T_UNARMED_MASTERY` | `1` | no_annotation / conditional_value | `<none>` | `game/modules/tome/data/talents/techniques/unarmed-training.lua:61` | ACCESSOR | Source-read self.level*0.5; emit literal using character level | no: literal (A5) |
 | `T_UNIFIED_BODY` | `0` | no_annotation / expression_unverified | `<none>` | `game/modules/tome/data/talents/techniques/unarmed-training.lua:78` | COMPOSITE | Source-read ceil(cts(1.5,7.5,0.75) + ctstd(stat,b,max)); nested cts+ctstd | yes: cts + ctstd |
 | `T_UNIFIED_BODY` | `1` | no_annotation / expression_unverified | `<none>` | `game/modules/tome/data/talents/techniques/unarmed-training.lua:78` | COMPOSITE | Source-read ceil(cts(1.5,7.5,0.75) + ctstd(stat,b,max)); nested cts+ctstd | yes: cts + ctstd |
-| `T_VILE_POISONS` | `0` | no_annotation / conditional_value | `<none>` | `game/modules/tome/data/talents/cunning/poisons.lua:239` † | CONDITIONAL | Source-read poison effectiveness TL*20; emit literal | no: literal (A5) |
+| `T_VILE_POISONS` | `0` | no_annotation / conditional_value | `<none>` | `game/modules/tome/data/talents/cunning/poisons.lua:280-285` | CONDITIONAL | Literal `20 * Talent Level`; displayed at :280-285 | no: literal (A5) |
 | `T_WEAPONS_MASTERY` | `0` | no_annotation / conditional_value | `<none>` | `game/modules/tome/data/talents/techniques/combat-training.lua:177` | ACCESSOR | Source-read sqrt form; emit literal 100*sqrt(Talent Level/5)/1.5 (Psiblades: 1.076+0.324*sqrt(TL), 0.65+0.51*sqrt(TL)) | no: literal (A5) |
 | `T_WEAPON_OF_LIGHT` | `0` | no_annotation / expression_unverified | `<none>` | `game/modules/tome/data/talents/celestial/combat.lua:63` | COMPOSITE | Source-read 7+combatSpellpower(0.092)*cts(1,7); emit literal with Spellpower | no: literal (A5) |
 | `T_WEAPON_OF_LIGHT` | `1` | no_annotation / expression_unverified | `<none>` | `game/modules/tome/data/talents/celestial/combat.lua:63` | COMPOSITE | Source-read same damage; shield flat equals damage | no: literal (A5) |
@@ -314,11 +314,13 @@ The three highest-yield batches are **A4-COMP (29)**, **A4-COND (25)**, and
 
 ## Source-review batch (A4-SR)
 
-40 slots are marked `†` above. For these the class is derived from the export
-status/reason and the primary source line in `name_src.tsv`; the route is
-read the cited `info`/helper, then emit via the named carrier. No formula is
-asserted without that read. This batch is not a separate code card; it is the
-first step of A4-COND/A4-COMP and must finish before those cards write
+20 slots are still marked `†` above: the non-CONDITIONAL source-review
+subset. A4-SR-COND read the 20 CONDITIONAL sources and replaced their routes,
+so the CONDITIONAL half of the batch is complete. For the remaining 20, the
+class is derived from the export status/reason and the primary source line in
+`name_src.tsv`; the route is read the cited `info`/helper, then emit via the
+named carrier. No formula is asserted without that read. This census feeds
+A4-COND (20 done) and A4-COMP (remaining 20) before those cards write
 fragments.
 
 ## Explicit non-goals
@@ -809,3 +811,54 @@ No new wiki template, no engine run, no wiki edit, no generated artifact in
 git. Follow-up: a future atom card can consider a verified character-level
 literal atom for `T_UNARMED_MASTERY:1`; it is deliberately outside this write
 set. A4-COND is the next sampling batch.
+
+## Card A4-SR-COND outcome: CONDITIONAL source review (2026-12-10)
+
+All 20 CONDITIONAL source-review rows are read. The card replaced each
+provisional route with the exact formula and `path:line`; no status, fragment,
+artifact, or wiki page changed, and no engine was run. The 120-slot A1
+reconciliation and every non-target row are untouched.
+
+| Route | Slots | Targets |
+| --- | ---: | --- |
+| Literal (A5 plain text) | 18 | `T_BALANCE:0/1`, `T_BLENDED_THREADS:0`, `T_BLOOM_HEAL:0`, `T_BODIES_RESERVE:0`, `T_COMPACT_STEAM_TANK:0`, `T_DIMENSIONAL_SHIFT:0`, `T_DREAM_WALK:0`, `T_GOLEM_PORTAL:0`, `T_JINXED_TOUCH:0/1`, `T_MASTER_SUMMONER:0`, `T_MECHARACHNID_CHASSIS:0`, `T_PREORDAIN:0`, `T_PSIONIC_DUPLICATION:0`, `T_PSYCHOMETRY:0`, `T_STEP_UP:0`, `T_VILE_POISONS:0` |
+| Existing template carrier | 0 | none: no existing template carries a talent-local conditional formula exactly |
+| Sampled precise reason | 2 | `T_BALANCE:2`, `T_TIME_STOP:0` (`state_dependent`) |
+| **Total** | **20** | |
+
+The two sampled rows keep sampled status: `T_BALANCE:2` is the learned
+solipsism threshold, and `T_TIME_STOP:0` is the Extension/paradox-wrapped
+duration. `T_JINXED_TOUCH:0/1` are the only piecewise literals; both are keyed
+to raw talent level at fixed breakpoints. `T_PSYCHOMETRY:0` is the only target
+whose sibling rows were already resolved by A2 (`:1` literal, `:2` equipment).
+
+### A4-COND sub-batch split (20 reviewed slots)
+
+| Sub-batch | Slots | Likely write set | Gate |
+| --- | ---: | --- | --- |
+| C1 closed-form literals | 15 | `wiki.py` reviewed-literal map; `test_talent_scaling.py` | one exact formula per slot; no rounding or fit |
+| C2 stat-atom literal | 1 | `wiki.py`, tests; `docs/wiki-templates.md` only if the atom label is documented | approve `Willpower` as plain display text |
+| C3 piecewise raw-level literals | 2 | `wiki.py`, tests | piecewise form is plain text, not a template |
+| C4 precise sampled reasons | 2 | `wiki.py` reason detail, tests | no literal; pagegen still fails closed |
+| **Total** | **20** | | |
+
+C1: `T_BALANCE:0/1`, `T_BLENDED_THREADS:0`, `T_BODIES_RESERVE:0`,
+`T_COMPACT_STEAM_TANK:0`, `T_DIMENSIONAL_SHIFT:0`, `T_DREAM_WALK:0`,
+`T_GOLEM_PORTAL:0`, `T_MASTER_SUMMONER:0`, `T_MECHARACHNID_CHASSIS:0`,
+`T_PREORDAIN:0`, `T_PSIONIC_DUPLICATION:0`, `T_PSYCHOMETRY:0`, `T_STEP_UP:0`,
+`T_VILE_POISONS:0` (15). C2: `T_BLOOM_HEAL:0` (1). C3: `T_JINXED_TOUCH:0/1`
+(2). C4: `T_BALANCE:2`, `T_TIME_STOP:0` (2).
+
+A4-COND totals 25 CONDITIONAL slots. The other five were outside this read set
+and still need source confirmation before the card runs: `T_ENTROPY:0`,
+`T_MILITANT_MIND:0`, `T_SHADOW_WARRIORS:2`, `T_SHADOW_WARRIORS:4`,
+`T_SLING_MASTERY:1`. The four closed-form rows would join C1 if confirmed;
+`T_ENTROPY:0` is a duration expression and needs its own read before
+assignment. Until then C1 stays at 15 and the A4-COND cohort is 20 reviewed
+plus 5 pending, not 25 emitted.
+
+All 20 keep class CONDITIONAL; the A1 per-class count stays `25 CONDITIONAL`,
+the slot reconciliation stays `18 static + 86 sampled + 15 manual +
+1 unsupported = 120`, and no export artifact is touched. A4-COND writes the
+literals; this card only records their routes. The remaining 20 source-review
+rows are the non-CONDITIONAL subset for A4-COMP.
