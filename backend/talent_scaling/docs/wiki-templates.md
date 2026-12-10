@@ -160,6 +160,7 @@ Contract:
 | Template | Positional parameters | Renders as |
 | --- | --- | --- |
 | `{{trap}}` | `mastery_low, mastery_high, stat` | `1.25–10` + `trap:25–100,Cun` |
+| `{{trap}}` (duration mode) | `mastery_low, mastery_high, stat, duration` | `3–7` + `trap:25–100,Cun,duration` |
 
 - Parameters 1 and 2 are the `getTrapMastery` endpoints (the values at mastery
   levels 1 and 5), not the displayed talent's 1–5 level range. For the two
@@ -169,6 +170,16 @@ Contract:
   `{{css}}` (`Cun`, `Wil`, `Mag`).
 - The template divides the mastery endpoint by 100, adds 1, and multiplies the
   `{{css|Stat|1|5}}` range: `(1 + low/100) * 1` to `(1 + high/100) * 5`.
+- Optional parameter 4 is the literal `duration`. With it, the template applies
+  the Flash Bang duration transform to the same effectiveness range
+  (`traps.lua:1192`):
+  `1 + floor(2 * sqrt((1 + low/100) * 1))` to
+  `1 + floor(2 * sqrt((1 + high/100) * 5))`. It renders the endpoints as
+  integers, `3–7` for `25/100`; the superscript gains a `,duration` suffix.
+- Duration mode carries no local term. An empty or non-`duration` fourth
+  parameter, a fifth positional parameter, or any coefficient/offset/
+  divisor/rounding supplied alongside it renders a visible error and no
+  number. It must never emit a partial call or a guessed value.
 - A missing, blank, non-numeric, non-positive, reversed endpoint, or unknown
   stat renders a visible error and no number. It must never emit a partial
   call or a guessed endpoint.
@@ -181,6 +192,8 @@ Rendered examples (the superscript links to `Scaling`):
 | `{{trap|25|100|Cun}}` | `1.25–10` + `trap:25–100,Cun` |
 | `{{trap|12|60|Cun}}` | `1.12–8` + `trap:12–60,Cun` |
 | `{{trap|25|100|Wil}}` | `1.25–10` + `trap:25–100,Wil` |
+| `{{trap|25|100|Cun|duration}}` | `3–7` + `trap:25–100,Cun,duration` |
+| `{{trap|12|60|Cun|duration}}` | `3–6` + `trap:12–60,Cun,duration` |
 
 The talent-local linear term is **not** a template parameter. It stays visible
 around the fragment, following the existing call/transform split. Folding it in
@@ -190,11 +203,12 @@ Nightshade's second value is `dam/10` (`:2214`). Keeping the division visible
 is exact and avoids repeating decimals in parameters.
 
 `wiki.render_trap_fragment(mastery_low, mastery_high, stat, coefficient,
-offset, divisor, rounding)` is the A4-TRAP entry point: it returns the
-canonical fragment, `args`, `rounding`, and the local term, or
+offset, divisor, rounding, mode)` is the A4-TRAP/A4-TRAPb entry point: it
+returns the canonical fragment, `args`, `rounding`, and the local term, or
 `no_annotation` with a precise reason when a parameter is missing or invalid.
-The template is deliberately absent from `TEMPLATE_BY_FN`, so no ordinary
-recorded call can select it.
+`mode="duration"` emits `{{trap|low|high|Stat|duration}}` and rejects any
+local term. The template is deliberately absent from `TEMPLATE_BY_FN`, so no
+ordinary recorded call can select it.
 
 ### Recurrence: 14 slots across 8 pages
 
@@ -221,10 +235,9 @@ All eight talents call `trap_effectiveness(self, t, "cun")`.
 The 13 rows cover all 14 slots: Bear's row is two slots with the same value,
 and Flash Bang's second row is the only non-linear slot. Thirteen values are
 linear in `eff`; `T_FLASH_BANG_TRAP:1` is the duration,
-`1 + floor(2 * sqrt(eff))`, and is not part of the linear contract. A4-TRAP
-either writes the square root visibly around the fragment or leaves the slot
-sampled with that reason. The template still supplies `eff` for the nested
-form.
+`1 + floor(2 * sqrt(eff))`, and is not part of the linear contract. A4-TRAPb
+emits it as `{{trap|25|100|Cun|duration}}` through the same
+`render_trap_fragment`/`_trap_slot` path, so all fourteen slots are `ok`.
 
 Source lines were re-verified against 1.7.6. The triage's `:1089` is inside the
 Pitfall action body; Pitfall's `getDamage` is `:1070` and Pitfall is not one of
@@ -413,15 +426,24 @@ extractor.
    described in prose only. Until this lands, the extra parameter is inert and
    the mastery is silently dropped.
 
-2. **`Template:Trap` — new composite template (A6).** Create the page with
-   three positional parameters `mastery_low, mastery_high, stat`. It renders
-   `(1 + low/100) * 1`–`(1 + high/100) * 5` and the superscript
-   `trap:low–high,Stat` linking to `Scaling`. `{{trap|25|100|Cun}}` must render
-   `1.25–10` + `trap:25–100,Cun`; `{{trap|12|60|Cun}}` must render `1.12–8` +
-   `trap:12–60,Cun`. Blank/non-numeric/reversed endpoints or an unknown stat
-   must render a visible error, not a partial call. This is the only new
-   template page; until it lands, fragments using `{{trap}}` must not be
-   published.
+2. **`Template:Trap` — new composite template (A6, extended by A4-TRAPb).**
+   Create the page with three required positional parameters
+   `mastery_low, mastery_high, stat` and one optional fourth parameter. With
+   three parameters it renders `(1 + low/100) * 1`–`(1 + high/100) * 5` and the
+   superscript `trap:low–high,Stat` linking to `Scaling`.
+   `{{trap|25|100|Cun}}` must render `1.25–10` + `trap:25–100,Cun`;
+   `{{trap|12|60|Cun}}` must render `1.12–8` + `trap:12–60,Cun`.
+   With the literal fourth parameter `duration`, it instead renders
+   `1 + floor(2 * sqrt((1 + low/100) * 1))`–
+   `1 + floor(2 * sqrt((1 + high/100) * 5))` and the superscript
+   `trap:low–high,Stat,duration`; `{{trap|25|100|Cun|duration}}` must render
+   `3–7` + `trap:25–100,Cun,duration`, and
+   `{{trap|12|60|Cun|duration}}` must render `3–6` +
+   `trap:12–60,Cun,duration`. Blank/non-numeric/reversed endpoints, an
+   unknown stat, an unknown mode, a fifth parameter, or any local-term
+   parameter alongside `duration` must render a visible error, not a partial
+   call. This is the only new template page; until it lands, fragments using
+   `{{trap}}` must not be published.
 
 No other template change is queued; `Template:Trap` is the only new page. The
 `|PM` label for `combatTalentSpellDamage` already exists; it is a renderer gap,

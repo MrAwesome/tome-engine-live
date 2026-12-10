@@ -4395,11 +4395,11 @@ class WikiProjectionTests(unittest.TestCase):
 
 
 class TrapTemplateTests(unittest.TestCase):
-    """A6 trap-effectiveness template contract (docs/wiki-templates.md).
+    """A6/A4-TRAPb trap-effectiveness template contract.
 
     Thirteen in-scope slots are linear in ``trap_effectiveness``.  The
-    fourteenth, ``T_FLASH_BANG_TRAP:1``, is ``1 + floor(2*sqrt(eff))`` and is
-    deliberately outside the linear contract; A4-TRAP handles it separately.
+    fourteenth, ``T_FLASH_BANG_TRAP:1``, is ``1 + floor(2*sqrt(eff))`` and
+    selects the optional ``duration`` mode instead of the linear contract.
     """
 
     # talent:slot, mastery low/high, stat, coefficient, offset, divisor,
@@ -4520,6 +4520,31 @@ class TrapTemplateTests(unittest.TestCase):
         self.assertEqual(rendered["fragment"], "({{trap|25|100|Cun}} * 3)")
         self.assertEqual(rendered["rounding"], "floor")
 
+    def test_duration_mode_renders_the_optional_fourth_parameter(self):
+        rendered = wiki.render_trap_fragment(25, 100, "cun", mode="duration")
+        self.assertEqual(rendered["status"], "ok")
+        self.assertEqual(rendered["template"], "trap")
+        self.assertEqual(rendered["args"], ["25", "100", "Cun", "duration"])
+        self.assertEqual(
+            rendered["fragment"], "{{trap|25|100|Cun|duration}}"
+        )
+        self.assertIsNone(rendered["rounding"])
+        # The template renders 1 + floor(2*sqrt(eff)) over the same range.
+        low = 1 + math.floor(2 * math.sqrt((1 + 25 / 100) * 1))
+        high = 1 + math.floor(2 * math.sqrt((1 + 100 / 100) * 5))
+        self.assertEqual((low, high), (3, 7))
+
+    def test_duration_mode_keeps_the_trap_priming_endpoints(self):
+        rendered = wiki.render_trap_fragment(12, 60, "cun", mode="duration")
+        self.assertEqual(rendered["status"], "ok")
+        self.assertEqual(rendered["args"], ["12", "60", "Cun", "duration"])
+        self.assertEqual(
+            rendered["fragment"], "{{trap|12|60|Cun|duration}}"
+        )
+        low = 1 + math.floor(2 * math.sqrt((1 + 12 / 100) * 1))
+        high = 1 + math.floor(2 * math.sqrt((1 + 60 / 100) * 5))
+        self.assertEqual((low, high), (3, 6))
+
     def test_missing_or_invalid_trap_parameters_fail_closed(self):
         cases = {
             "missing low": {
@@ -4577,6 +4602,30 @@ class TrapTemplateTests(unittest.TestCase):
             "unknown rounding": {
                 "mastery_low": 25, "mastery_high": 100, "stat": "cun",
                 "rounding": "sqrt",
+            },
+            "unknown duration mode": {
+                "mastery_low": 25, "mastery_high": 100, "stat": "cun",
+                "mode": "linear",
+            },
+            "non-string duration mode": {
+                "mastery_low": 25, "mastery_high": 100, "stat": "cun",
+                "mode": 1,
+            },
+            "duration with coefficient": {
+                "mastery_low": 25, "mastery_high": 100, "stat": "cun",
+                "mode": "duration", "coefficient": 3,
+            },
+            "duration with offset": {
+                "mastery_low": 25, "mastery_high": 100, "stat": "cun",
+                "mode": "duration", "offset": 10,
+            },
+            "duration with divisor": {
+                "mastery_low": 25, "mastery_high": 100, "stat": "cun",
+                "mode": "duration", "divisor": 3,
+            },
+            "duration with rounding": {
+                "mastery_low": 25, "mastery_high": 100, "stat": "cun",
+                "mode": "duration", "rounding": "floor",
             },
         }
         for name, kwargs in cases.items():
@@ -4659,10 +4708,15 @@ class TrapSlotRecoveryTests(unittest.TestCase):
         slot.update(extra)
         return slot
 
-    def test_mapping_is_exactly_the_thirteen_linear_slots(self):
+    def test_mapping_is_the_thirteen_linear_slots_plus_duration(self):
         self.assertEqual(set(wiki.TRAP_SLOTS), set(self.EXPECTED))
-        self.assertEqual(set(wiki.TRAP_NON_LINEAR_SLOTS), {"T_FLASH_BANG_TRAP:1"})
-        for spec in wiki.TRAP_SLOTS.values():
+        self.assertEqual(
+            set(wiki.TRAP_DURATION_SLOTS), {"T_FLASH_BANG_TRAP:1"}
+        )
+        for spec in (
+            *wiki.TRAP_SLOTS.values(),
+            *wiki.TRAP_DURATION_SLOTS.values(),
+        ):
             self.assertTrue(
                 spec["source"].startswith(
                     "game/modules/tome/data/talents/cunning/traps.lua:"
@@ -4728,16 +4782,47 @@ class TrapSlotRecoveryTests(unittest.TestCase):
         self.assertIn("coefficient", rendered["reason"])
         self.assertNotIn("{{trap", str(rendered.get("fragment")))
 
-    def test_flash_bang_duration_stays_sampled_with_a_precise_reason(self):
+    def test_flash_bang_duration_renders_through_the_duration_mode(self):
         rendered = wiki.render_slot(
             "T_FLASH_BANG_TRAP", self._slot("T_FLASH_BANG_TRAP:1")
         )
+        self.assertEqual(rendered["status"], "ok")
+        self.assertEqual(rendered["template"], "trap")
+        self.assertEqual(rendered["args"], ["25", "100", "Cun", "duration"])
+        self.assertEqual(
+            rendered["fragment"], "{{trap|25|100|Cun|duration}}"
+        )
+        self.assertEqual(
+            rendered["local_source"],
+            wiki.TRAP_DURATION_SLOTS["T_FLASH_BANG_TRAP:1"]["source"],
+        )
+
+    def test_all_fourteen_trap_slots_are_ok(self):
+        expected = dict(self.EXPECTED)
+        expected["T_FLASH_BANG_TRAP:1"] = "{{trap|25|100|Cun|duration}}"
+        self.assertEqual(len(expected), 14)
+        for slot_id, fragment in expected.items():
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(talent_id, self._slot(slot_id))
+                self.assertEqual(rendered["status"], "ok")
+                self.assertEqual(rendered["fragment"], fragment)
+
+    def test_missing_duration_mapping_field_fails_closed(self):
+        broken = dict(wiki.TRAP_DURATION_SLOTS["T_FLASH_BANG_TRAP:1"])
+        del broken["source"]
+        with mock.patch.dict(
+            wiki.TRAP_DURATION_SLOTS,
+            {"T_FLASH_BANG_TRAP:1": broken},
+            clear=False,
+        ):
+            rendered = wiki.render_slot(
+                "T_FLASH_BANG_TRAP", self._slot("T_FLASH_BANG_TRAP:1")
+            )
         self.assertEqual(rendered["status"], "no_annotation")
         self.assertIsNone(rendered["fragment"])
         self.assertIsNone(rendered["template"])
-        self.assertEqual(rendered["reason"], "non_linear_trap_effectiveness")
-        self.assertIn("sqrt", rendered["reason_detail"])
-        self.assertIn("traps.lua:1192", rendered["reason_detail"])
+        self.assertIn("source", rendered["reason"])
 
     def test_a_trap_effectiveness_call_cannot_select_the_template(self):
         slot = self._slot(

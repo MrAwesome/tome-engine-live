@@ -655,3 +655,65 @@ the 13 fragments survive export unchanged, the Flash Bang reason persists, and
 no non-trap slot moves. `Template:Trap` must land on the wiki before these
 fragments are published. A page-parity re-audit is a QA follow-up; the current
 audit family set does not include `trap`, so these slots are not yet comparable.
+
+## Card A4-TRAPb outcome: Flash Bang duration (2026-12-10)
+
+All 14 trap-effectiveness slots are now `ok`. The A4-TRAP linear mapping is
+unchanged; `T_FLASH_BANG_TRAP:1` moves from the
+`non_linear_trap_effectiveness` sample to `ok` through the same
+`render_trap_fragment`/`_trap_slot` path.
+
+### Contract extension
+
+The approved `{{trap|low|high|Stat}}` contract gains one optional fourth
+parameter, the literal `duration`:
+
+- `{{trap|25|100|Cun|duration}}` renders
+  `1 + floor(2*sqrt((1+low/100)*stat))` over the same effectiveness range,
+  i.e. `3–7` plus `trap:25–100,Cun,duration` for 25/100.
+- `{{trap|12|60|Cun|duration}}` renders `3–6` plus
+  `trap:12–60,Cun,duration`.
+- Duration mode accepts no local coefficient/offset/divisor/rounding and no
+  fifth parameter; any other mode or extra term fails closed with
+  `no_annotation`, never a partial call.
+- The 13 linear slots keep their exact A4-TRAP fragments; the three-parameter
+  contract is unchanged.
+
+### Per-slot outcome
+
+| Slot | Before | After | Fragment | Source |
+| --- | --- | --- | --- | --- |
+| `T_FLASH_BANG_TRAP:1` | sampled `non_linear_trap_effectiveness` | `ok` | `{{trap\|25\|100\|Cun\|duration}}` | `traps.lua:1192` |
+
+All other 13 trap slots are byte-identical to A4-TRAP.
+
+### Implementation
+
+- `backend/talent_scaling/wiki.py`: `render_trap_fragment(..., mode=None)`
+  accepts `mode="duration"` and emits the fourth parameter;
+  `TRAP_NON_LINEAR_SLOTS` is removed and `TRAP_DURATION_SLOTS` holds the exact
+  Flash Bang mapping; `_trap_slot` uses the same reviewed-spec validation and
+  fails closed on a missing duration field.
+- `backend/test_talent_scaling.py`: duration mode exact fragment and formula
+  endpoint checks, Trap Priming endpoints, invalid mode/local-term failures,
+  all-14-`ok`, and the Flash Bang mapping. Linear tests are unchanged.
+- Tests: 349 pass, 3 skipped. No engine run; the P0 artifacts were
+  re-projected.
+
+### Bucket projection
+
+Re-projected base + DLC from `/tmp/opencode/ts5-p0/combined-full` against the
+A4-TRAP export `/tmp/opencode/ts5-a4-trap/combined-full`.
+
+- Only `T_FLASH_BANG_TRAP:1` changes; the other 13 trap slots and every
+  non-trap slot are byte-identical.
+- `ok 3153 -> 3154`; `no_annotation 556 -> 555`; `needs_manual 39`,
+  `unsupported 14`, and `literal 7` unchanged.
+- The changed `slots.json` entry is only `T_FLASH_BANG_TRAP:1`;
+  `talents.json` records are unchanged.
+
+### Follow-up
+
+`Template:Trap` must land with the optional fourth parameter before these
+fragments are published. The A6 queued edit in `docs/wiki-templates.md` now
+carries the exact duration rendering and fail-closed rules.

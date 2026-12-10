@@ -830,6 +830,7 @@ def render_trap_fragment(
     offset: Any = 0,
     divisor: Any = 1,
     rounding: Any = None,
+    mode: Any = None,
 ) -> dict[str, Any]:
     """Render one trap-effectiveness value against the ``trap`` template.
 
@@ -846,9 +847,15 @@ def render_trap_fragment(
     division visible avoids fractional coefficients.  Rounding is recorded but
     not rendered, as on every other template.
 
+    ``mode="duration"`` selects the optional fourth parameter for the one
+    non-linear slot: ``{{trap|low|high|Stat|duration}}``.  The template renders
+    ``1 + floor(2 * sqrt((1 + low/100) * stat))`` over the same effectiveness
+    range (``traps.lua:1192``).  Duration mode accepts no local term: any
+    coefficient, offset, divisor, or rounding is rejected so the slot stays
+    exact.
+
     Any missing or invalid parameter returns ``no_annotation`` with a precise
-    reason and no fragment.  A4-TRAP maps that to a sampled slot; this function
-    never guesses an endpoint.
+    reason and no fragment.  This function never guesses an endpoint.
     """
     low, reason = _trap_number(mastery_low, "mastery_low")
     if reason is not None:
@@ -865,6 +872,11 @@ def render_trap_fragment(
     label = expr_module.STAT_LABELS.get(stat.strip().lower())
     if label is None:
         return _trap_failure(f"unknown stat {stat!r}")
+    mode_value: str | None = None
+    if mode is not None:
+        if not isinstance(mode, str) or mode.strip().lower() != "duration":
+            return _trap_failure(f"unknown trap mode {mode!r}")
+        mode_value = "duration"
     coefficient_value, reason = _trap_number(coefficient, "coefficient")
     if reason is not None:
         return _trap_failure(reason)
@@ -881,6 +893,28 @@ def render_trap_fragment(
     rounding_value, reason = _trap_rounding(rounding)
     if reason is not None:
         return _trap_failure(reason)
+
+    if mode_value == "duration":
+        if (
+            coefficient_value != 1
+            or offset_value != 0
+            or divisor_value != 1
+            or rounding_value is not None
+        ):
+            return _trap_failure(
+                "duration mode accepts no local coefficient, offset, divisor, "
+                "or rounding"
+            )
+        args = [_num(low), _num(high), label, "duration"]
+        return {
+            "status": "ok",
+            "template": TRAP_TEMPLATE,
+            "args": args,
+            "fragment": _template_call(TRAP_TEMPLATE, args),
+            "rounding": None,
+            "local": {"coefficient": 1.0, "offset": 0.0, "divisor": 1.0},
+            "source": TRAP_EFFECTIVENESS_SOURCE,
+        }
 
     args = [_num(low), _num(high), label]
     call = _template_call(TRAP_TEMPLATE, args)
@@ -1059,18 +1093,18 @@ TRAP_SLOTS: dict[str, dict[str, Any]] = {
     },
 }
 
-# The fourteenth slot is the Flash Bang duration.  It is not linear in
-# ``trap_effectiveness`` and the trap template cannot carry a square root, so it
-# stays sampled with a precise reason rather than distorting the linear
-# contract.
-TRAP_NON_LINEAR_SLOTS: dict[str, dict[str, str]] = {
+# The fourteenth slot is the Flash Bang duration.  A4-TRAPb extends the trap
+# contract with the optional fourth parameter: the template renders
+# ``1 + floor(2 * sqrt((1 + low/100) * stat))`` over the same effectiveness
+# range (``game/modules/tome/data/talents/cunning/traps.lua:1192``).  The local
+# term is empty; coefficient/offset/divisor/rounding are rejected so the slot
+# stays exact.
+TRAP_DURATION_SLOTS: dict[str, dict[str, Any]] = {
     "T_FLASH_BANG_TRAP:1": {
-        "reason": "non_linear_trap_effectiveness",
-        "detail": (
-            "duration is 1 + floor(2 * sqrt(trap_effectiveness)); the trap "
-            "template only carries a linear effectiveness factor "
-            "(game/modules/tome/data/talents/cunning/traps.lua:1192)"
-        ),
+        "mastery_low": 25,
+        "mastery_high": 100,
+        "stat": "cun",
+        "source": "game/modules/tome/data/talents/cunning/traps.lua:1192",
     }
 }
 
@@ -1083,12 +1117,21 @@ _TRAP_REQUIRED_FIELDS = (
     "divisor",
     "source",
 )
+_TRAP_DURATION_REQUIRED_FIELDS = (
+    "mastery_low",
+    "mastery_high",
+    "stat",
+    "source",
+)
 
 
-def _trap_spec_problem(spec: Any) -> str | None:
+def _trap_spec_problem(
+    spec: Any,
+    required: tuple[str, ...] = _TRAP_REQUIRED_FIELDS,
+) -> str | None:
     if not isinstance(spec, Mapping):
         return "trap slot mapping is missing"
-    missing = [field for field in _TRAP_REQUIRED_FIELDS if field not in spec]
+    missing = [field for field in required if field not in spec]
     if missing:
         return f"trap slot mapping missing {', '.join(missing)}"
     source = spec.get("source")
@@ -1100,28 +1143,32 @@ def _trap_spec_problem(spec: Any) -> str | None:
 def _trap_slot(
     talent_id: str, slot: Mapping[str, Any]
 ) -> dict[str, Any] | None:
-    """Render one reviewed trap slot, or explain why it stays sampled.
+    """Render one reviewed trap slot, or explain why it fails closed.
 
-    Returns ``None`` for every slot outside the closed A4-TRAP set so the
-    generic renderer keeps its existing behaviour.  An already-correlated slot
-    also returns ``None``: A4-TRAP must not replace an existing ``ok`` fit.
+    Returns ``None`` for every slot outside the closed A4-TRAP/A4-TRAPb set so
+    the generic renderer keeps its existing behaviour.  An already-correlated
+    slot also returns ``None``: the reviewed mapping must not replace an
+    existing ``ok`` fit.
     """
     slot_id = str(slot.get("slot_id") or "")
     if not slot_id or not slot_id.startswith(f"{talent_id}:"):
         return None
     if slot.get("status") == "correlated":
         return None
-    sampled = TRAP_NON_LINEAR_SLOTS.get(slot_id)
-    if sampled is not None:
-        return {
-            "status": "no_annotation",
-            "template": None,
-            "args": None,
-            "fragment": None,
-            "reason": sampled["reason"],
-            "reason_detail": sampled["detail"],
-            "source": TRAP_EFFECTIVENESS_SOURCE,
-        }
+    duration = TRAP_DURATION_SLOTS.get(slot_id)
+    if duration is not None:
+        problem = _trap_spec_problem(duration, _TRAP_DURATION_REQUIRED_FIELDS)
+        if problem is not None:
+            return _trap_failure(problem)
+        rendered = render_trap_fragment(
+            duration["mastery_low"],
+            duration["mastery_high"],
+            duration["stat"],
+            mode="duration",
+        )
+        if rendered.get("status") != "ok":
+            return rendered
+        return {**rendered, "local_source": duration["source"]}
     spec = TRAP_SLOTS.get(slot_id)
     if spec is None:
         return None
