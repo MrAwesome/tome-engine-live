@@ -2,8 +2,9 @@
 
 Status: active. P0 is merged at `e745eaf` and verified by the full base + DLC
 export. A1 triage, A5a, A2, A3a, A3b, A6, A4-TRAP, A4-TRAPb, A5c, and A4-SQRT
-are merged. A4-COND/A4-COMP are next; one Unarmed literal follow-up remains.
-Phase 4 closed at `d350b69`; phase-5 scope was set by the user on 2026-12-09.
+are merged. A4-SR-COND source review is next, then A4-COND/A4-COMP; one Unarmed
+literal follow-up remains. Phase 4 closed at `d350b69`; phase-5 scope was set by
+the user on 2026-12-09.
 
 Base: `talent-scaling-extraction` at `e745eaf` (P0 merged on top of `d872a87`).
 Starting point: [`phase4-page-parity.md`](phase4-page-parity.md),
@@ -580,6 +581,40 @@ formulas; `T_UNARMED_MASTERY:1` remains sampled as
   with `0.5 * Character Level` if the presentation is accepted; A4-COND/A4-COMP
   remain.
 
+### A4-SR-COND source review
+
+Depends: A1 triage. Read-only data card before A4-COND writes formulas.
+
+Target: the 20 `CONDITIONAL` slots marked `†` in `phase5-triage.md`:
+`T_BALANCE:0/1/2`, `T_BLENDED_THREADS:0`, `T_BLOOM_HEAL:0`,
+`T_BODIES_RESERVE:0`, `T_COMPACT_STEAM_TANK:0`, `T_DIMENSIONAL_SHIFT:0`,
+`T_DREAM_WALK:0`, `T_GOLEM_PORTAL:0`, `T_JINXED_TOUCH:0/1`,
+`T_MASTER_SUMMONER:0`, `T_MECHARACHNID_CHASSIS:0`, `T_PREORDAIN:0`,
+`T_PSIONIC_DUPLICATION:0`, `T_PSYCHOMETRY:0`, `T_STEP_UP:0`,
+`T_TIME_STOP:0`, `T_VILE_POISONS:0`.
+
+Write only:
+- `backend/talent_scaling/docs/phase5-triage.md`
+- scratch under `/tmp/opencode/ts5-a4-sr-cond/` (not git)
+
+Do:
+- Read each talent's `info`/helper source. Replace the provisional `†` row with
+  one exact formula, source `path:line`, and a deterministic route:
+  literal, existing template, or precise state-dependent reason.
+- Do not assert a formula without reading it. Do not fit.
+- Keep the status counts and 120-slot reconciliation unchanged.
+- Group the 20 into concrete A4-COND sub-batches with target counts and likely
+  write sets.
+- No code, fixture, artifact, or wiki edits.
+
+Acceptance:
+- All 20 rows have a source-read route; no `†` remains in this subset.
+- Counts reconcile to 20 slots; no other row changes.
+- A4-COND has a concrete sub-batch split.
+- No code or wiki edits.
+
+Return: document diff summary, per-route counts, and the A4-COND split.
+
 ## Card A5a — literal representation and deterministic `desc=` skeleton
 
 Depends: P0 merged, A1 triage. First card after A1.
@@ -880,7 +915,9 @@ whether publication review can start.
   `0.5 * Character Level` literal decision. Combined projection is `3154 ok /
   544 no_annotation / 39 manual / 14 unsupported / 18 literal`; cohort is
   `27 ok / 18 literal / 72 sampled / 2 manual / 1 unsupported`. Tests 363 pass.
-  A4-COND/A4-COMP remain.
+- 2026-12-10: A4-SR-COND added as the next data card: source-read the 20
+  `†` CONDITIONAL rows, replace them with exact routes, and split A4-COND into
+  smaller code batches. A4-COMP follows.
 
 ## Handoff format (10 lines maximum)
 
