@@ -61,6 +61,13 @@ task board or dispatch `builder-*` children.
   the talent-local linear term stays visible outside it. The Flash Bang
   duration gets an optional duration mode (`{{trap|...|duration}}`), also
   approved. The wiki-side template edit is queued, not applied from this repo.
+- **Character Level label approved (2026-12-10).** Plain `Character Level` is
+  used in literals for `T_DIRGE_OF_FAMINE:0` and `T_UNARMED_MASTERY:1`.
+- **Extension-state formulas approved (2026-12-10).** The three F2b extension
+  rows, plus `T_TIME_STOP:0` and `T_ENTROPY:0`, use the exact expanded
+  `ceil(floor(floor(value) * PM) * Extension)` form instead of staying sampled.
+- **Unarmed literal approved (2026-12-10).** `T_UNARMED_MASTERY:1` is
+  `0.5 * Character Level` through the plain-literal channel.
 - **Do not publish or edit wiki pages from this repo.** Generated pages and
   artifacts stay private until a separate publication step.
 - **Full-detail export is required.** Summary export drops per-context calls.
@@ -1292,6 +1299,52 @@ Acceptance:
 
 Return: commit hash, exact/literal/template/sampled counts, and the sub-batch
 split.
+
+## Card F2b-1 — plain composite literals
+
+Depends: F2b-review merged.
+
+Target: emit the six source-reviewed plain literals from the F2b review.
+
+Write only:
+
+- `backend/talent_scaling/wiki.py`
+- `backend/talent_scaling/docs/phase5-triage.md` (append outcome)
+- `backend/test_talent_scaling.py`
+- scratch under `/tmp/opencode/ts5-f2b-1/` (not git)
+
+Do:
+
+- Add a source-reviewed literal map keyed by slot id:
+  - `T_RUINED_EARTH:0` = `min(8, 2 + floor(Talent Level))`,
+    `cursed-aura.lua:312`; guard `conditional_value`.
+  - `T_RUINED_EARTH:1` = `min(8, 3 + floor(Talent Level))`,
+    `cursed-aura.lua:317`; guard `conditional_value`.
+  - `T_RUINED_EARTH:2` =
+    `floor(min(60, 22 + (sqrt(Talent Level) - 1) * 23))`,
+    `cursed-aura.lua:320`; guard `conditional_value`.
+  - `T_SANCTUARY:0` = `floor(min(35, sqrt(Talent Level) * 11))`,
+    `gloom.lua:199`; guard `expression_unverified`.
+  - `T_SHADOW_WARRIORS:0` = `floor((sqrt(Talent Level) - 0.5) * 23)`,
+    `shadows.lua:482`; guard `conditional_value`.
+  - `T_SHADOW_WARRIORS:1` = `floor((sqrt(Talent Level) - 0.5) * 35)`,
+    `shadows.lua:479`; guard `conditional_value`.
+- Use the A5a plain-literal channel; no new template, no `pagegen.py`/`export.py`
+  change, no engine run.
+- Tests: each literal, one wrong-reason fail-closed case, one pagegen
+  substitution, one export placeholder.
+- Project from `/tmp/opencode/ts5-a5d/combined-export` with
+  `source_root=/tmp/opencode/ts5-a7-rerun/overlay`.
+
+Acceptance:
+
+- `python3 -m unittest discover -s backend -p 'test_talent_scaling.py'` passes.
+- `no_annotation 512 -> 506`, `literal 47 -> 53`; other buckets unchanged.
+- 75-page pagegen `42/75 -> 44/75`: Ruined Earth and Sanctuary assemble;
+  Shadow Warriors remains blocked on `:3`.
+- No engine run, no wiki edit, no generated artifact in git.
+
+Return: commit hash, per-slot outcome, counts, pagegen delta, tests.
 
 ## Handoff format (10 lines maximum)
 
