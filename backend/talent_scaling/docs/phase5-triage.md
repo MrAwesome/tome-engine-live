@@ -1068,3 +1068,82 @@ Projected from `/tmp/opencode/ts5-a7-rerun/combined-full` with
 
 Tests: `387` pass, 3 skipped. No engine run, no wiki edit, no generated
 artifact in git.
+
+## Card F1 outcome: A4-SR-COMP source review (2026-12-10)
+
+Reviewed all 20 non-CONDITIONAL `†` rows against the pinned 1.7.6 sources.
+The `†` markers in the A1 table are left intact as provenance; every marked
+slot in this subset is accounted for below, so no `†` slot remains unresolved.
+No engine run, no code change. DLC sources are absent from the pinned worktree
+(`game/addons/` contains only `.keep`), so addon citations were read from the
+installed DLC tree at `/home/glenn/code/t-engine4/game/addons/`; the pinned
+worktree has no DLC checkout to compare against. The pinned worktree was not
+modified; paths below are repo-relative.
+
+| Slot | Route | Formula / reason | Source | Carrier | Confidence |
+| --- | --- | --- | --- | --- | --- |
+| `T_ASSEMBLE:0` | literal / `cs` + arithmetic | `max(1, Character Level + floor(combatScale(Talent Level, -6, 0.9, 2, 5)))` | `game/modules/tome/data/talents/spells/master-of-bones.lua:445` (`getLevel`), `:498` (info); `game/modules/tome/class/interface/Combat.lua:1505` (`combatScale`) | `{{cs\|Talent Level\|-6\|0.9\|2\|5}}` plus `max(1, Character Level + floor(...))`; A5a literal also works | Exact. `_getLevel` is the reverse-argument wrapper from `game/modules/tome/data/talents.lua:86-88`; `self.level` is the caster's character level. |
+| `T_GESTURE_OF_MALICE:0` | A5a literal | `min(30, (sqrt(Talent Level) - 0.5) * 12)` (displayed positive; `getResistAllChange` is the negation) | `game/modules/tome/data/talents/cursed/gestures.lua:219-220` (helper), `:223-227` (info) | A5a plain literal | Exact. |
+| `T_GOLEM_ARMOUR:1` | A5a literal | `Combat Training Mastery * (Raw Talent Level * 1.4 - 4.2)` (armour) | `game/modules/tome/data/talents/spells/golem.lua:470` (`getArmor`), `:472-479` (info); `game/engines/default/engine/interface/ActorTalents.lua:936-937` (`getTalentTypeMastery`) | A5a literal with a `Combat Training Mastery` atom | Exact. Mastery is the golem actor's `technique/combat-training` mastery; raw level, not effective level. |
+| `T_GOLEM_ARMOUR:2` | A5a literal | `Combat Training Mastery * (Raw Talent Level * 5 - 15)` (hardiness) | `golem.lua:469` (`getArmorHardiness`), `:472-479`; `ActorTalents.lua:936-937` | A5a literal with mastery atom | Exact; same mastery caveat. |
+| `T_GOLEM_ARMOUR:3` | A5a literal | `Combat Training Mastery * (Raw Talent Level * 1.9 - 5.7)` (critical reduction) | `golem.lua:471` (`getCriticalChanceReduction`), `:472-479`; `ActorTalents.lua:936-937` | A5a literal with mastery atom | Exact; same mastery caveat. |
+| `T_GOLEM_DESTRUCT:0` | A5a literal / already literal | `4` (radius) | `golem.lua:437` (`radius = 4`), `:455-458` (info) | A5a literal | Proven static; export already carries `4`. |
+| `T_GOLEM_DESTRUCT:1` | A5a literal | `damDesc(golem, FIRE, 50 + 10 * Golem Level)`; status-free fixed context reduces to `50 + 10 * Golem Level`. The golem's `forceLevelup` tracks the summoner's level. | `golem.lua:449` (action), `:455-458` (info); `game/modules/tome/data/talents.lua:100` (`damDesc`); `game/modules/tome/data/talents/spells/golemancy.lua:102` (`forceLevelup`) | A5a literal | Exact for the status-free context. `damDesc` can halve the displayed damage while dazed/stunned; this is a combat-state modifier, not a scaling input. |
+| `T_LIFE_SUPPORT:0` | sampled: `equipment_state` | `data.power + data.inc_stat` from `getInscriptionData(t.short_name)` for the equipped Life Support Suit; `inc_stat` is computed from the character's stats. | `game/addons/tome-orcs/tome-orcs/data/talents/steam/other.lua:114-117`; `game/modules/tome/class/interface/ActorInscriptions.lua:127-146` | stays sampled | Not exact from a fixed character context: the inscription's power and stat-derived `inc_stat` are equipment data. |
+| `T_LIFE_SUPPORT:1` | sampled: `equipment_state` | `data.cooldown_mod` from the same equipped inscription data. | `game/addons/tome-orcs/tome-orcs/data/talents/steam/other.lua:114-117`; `ActorInscriptions.lua:127-146` | stays sampled | Not exact from a fixed character context: cooldown mod comes from the equipped inscription. |
+| `T_MOLTEN_METAL:0` | A5a literal | `10 + 7 * Talent Level` (`getResist`) | `game/addons/tome-orcs/tome-orcs/data/talents/steam/furnace.lua:62` (`getResist`), `:88-97` (info) | A5a literal | Exact. |
+| `T_MOLTEN_METAL:1` | sampled: `state_dependent` | `getResist * 0.75^Molten Points`; the "current" value depends on the active Furnace/molten-point stack count, reset on rest/run. | `game/addons/tome-orcs/tome-orcs/data/talents/steam/furnace.lua:62,69-72,97` | stays sampled | Not exact from a fixed context: molten stacks are combat state. This corrects the A1 "emit literal" route. |
+| `T_OGRE_WRATH:0` | existing `css` | `floor(combatStatScale(Strength, 5, 12))` | `game/modules/tome/data/talents/misc/races.lua:1081` (`getduration`), `:1096` (info); `game/modules/tome/class/interface/Combat.lua:1574-1575` (`combatStatScale`); `game/engines/default/engine/interface/ActorStats.lua:123-139` (`getStat`) | `{{css\|Str\|5\|12}}` with `rounding: floor` recorded in slot data | Exact. The actual first argument is the actor's effective `getStat("str", nil, true)`, identical to the `css` stat input. The only transform is `math.floor`; it is a recorded rounding, not a reason to stay sampled. |
+| `T_PSYCHOMETRY:1` | A5a literal / already literal | `200` (`100 * getMaterialMult`, where `getMaterialMult` returns `2`) | `game/modules/tome/data/talents/psionic/mentalism.lua:29` (`getMaterialMult`), `:68-71` (info) | A5a literal | Proven static; export already carries `200`. |
+| `T_PSYCHOMETRY:2` | sampled: `equipment_state` | Sum over worn items of `min((material_level or 1) * 2, getPsychometryCap(t))` for items with `power_source` psionic, nature, or antimagic. | `game/modules/tome/data/talents/psionic/mentalism.lua:30-41` (`getPsychometryCount`), `:68-71` (info) | stays sampled | Not exact from a fixed character context: depends on the worn-item set and each item's material level. |
+| `T_PUSH_KICK:0` | sampled: `state_dependent` | Displayed `100 * (0.1 + getStrikingStyle(self, dam))`; `getStrikingStyle` is zero unless Striking Stance is active, then adds that talent's active damage. | `game/modules/tome/data/talents/techniques/unarmed-discipline.lua:39` (`getDamage`), `:100-106` (info); `game/modules/tome/data/talents/techniques/techniques.lua:272-279` (`getStrikingStyle`) | stays sampled | Not exact from a fixed context: the value changes while Striking Stance is active. This confirms A2's move from static to state-dependent. |
+| `T_SHOCKWAVE_BOMB:0` | sampled: `equipment_state` | `dam = 1` only without an alchemist gem; with ammo, `computeDamage` uses `ammo.alchemist_power`, `alchemist_bomb.power`, Spellpower, and the active infusion. | `game/modules/tome/data/talents/spells/explosives.lua:223-228` (`computeDamage`), `:290-297` (info); `game/modules/tome/class/interface/Combat.lua:2423-2431` (`hasAlchemistWeapon`) | stays sampled | Not exact from a fixed character context: the equipped quiver/gem and infusion state change the displayed damage. |
+| `T_SLOW_MOTION:0` | A5a literal | `min(90, 15 + (Dexterity / 10) * Talent Level)`. `getDex(10, true)` scales Dexterity by `10/100`; the prior route's `15 + Dex * TL` was missing that scale. | `game/modules/tome/data/talents/techniques/field-control.lua:129-130` (activate), `:141-145` (info); `game/engines/default/engine/interface/ActorStats.lua:52-54` (generated `getDex`), `:123-139` (`getStat`) | A5a literal with a `Dexterity` atom | Exact. |
+| `T_THROW_BOMB:0` | sampled: `equipment_state` | Same `dam = 1` without an alchemist gem; with ammo, `computeDamage` uses the gem power, Spellpower, and active infusion. | `game/modules/tome/data/talents/spells/explosives.lua:44-56` (`computeDamage`), `:140-147` (info); `Combat.lua:2423-2431` (`hasAlchemistWeapon`) | stays sampled | Not exact from a fixed character context: equipped gem and infusion state. |
+| `T_TIME_STOP:1` | A5a literal / already literal | `100` (getReduction returns 100) | `game/modules/tome/data/talents/chronomancy/speed-control.lua:101` (`getReduction`), `:114-116` (info) | A5a literal | Proven static; export already carries `100`. |
+| `T_WORM_THAT_WALKS:0` | existing `ctspd` + arithmetic | `(60 + combatTalentSpellDamage(t, 15, 450)) / 7`. `getPower` returns three values; only the first is displayed and used for life. The third (`combatTalentLimit(t,100,27,55)`) is unused by this slot. | `game/addons/tome-cults/tome-cults/data/talents/demented/friend-of-the-worm.lua:348` (`getPower`), `:425-438` (info); `game/modules/tome/class/interface/Combat.lua:1822-1827` (`combatTalentSpellDamage`) | `{{ctspd\|15\|450}}` plus literal `(60 + ...) / 7` | Exact. This corrects the A1 `ctl` route. |
+
+### Reconciliation
+
+- **13 exact/literal**: 3 existing-carrier slots (`T_ASSEMBLE:0`,
+  `T_OGRE_WRATH:0`, `T_WORM_THAT_WALKS:0`) and 10 A5a literals
+  (`T_GESTURE_OF_MALICE:0`, `T_GOLEM_ARMOUR:1/2/3`,
+  `T_GOLEM_DESTRUCT:0/1`, `T_MOLTEN_METAL:0`, `T_PSYCHOMETRY:1`,
+  `T_SLOW_MOTION:0`, `T_TIME_STOP:1`).
+- **7 sampled**: 5 equipment (`T_LIFE_SUPPORT:0/1`, `T_PSYCHOMETRY:2`,
+  `T_SHOCKWAVE_BOMB:0`, `T_THROW_BOMB:0`) and 2 state
+  (`T_MOLTEN_METAL:1`, `T_PUSH_KICK:0`).
+- **0 remaining instability**: `T_OGRE_WRATH:0` is exact under the existing
+  `css` plus recorded-floor convention.
+
+This corrects the F1 estimate of 14 exact/literal + 5 equipment/state +
+1 instability: `T_MOLTEN_METAL:1` and `T_PUSH_KICK:0` are state-dependent, and
+`T_OGRE_WRATH:0` resolves to the existing carrier. 14 - 2 + 1 = 13 exact;
+5 + 2 = 7 sampled; 1 - 1 = 0 instability.
+
+### Proposed A4-COMP sub-batches (20 reviewed slots)
+
+- **A4-COMP-1 carriers and static literals (6):** `T_ASSEMBLE:0`,
+  `T_OGRE_WRATH:0`, `T_WORM_THAT_WALKS:0`, `T_GOLEM_DESTRUCT:0`,
+  `T_PSYCHOMETRY:1`, `T_TIME_STOP:1`. Reuse `cs`, `css`, and `ctspd`; record
+  the `css` floor. No new template.
+- **A4-COMP-2 composite/accessor literals (7):** `T_GESTURE_OF_MALICE:0`,
+  `T_GOLEM_ARMOUR:1/2/3`, `T_GOLEM_DESTRUCT:1`, `T_MOLTEN_METAL:0`,
+  `T_SLOW_MOTION:0`. Emit through the A5a plain-literal channel with the named
+  atoms (`Combat Training Mastery`, `Character Level`, `Dexterity`).
+- **A4-COMP-3 sampled reasons (7):** `T_LIFE_SUPPORT:0/1`,
+  `T_MOLTEN_METAL:1`, `T_PSYCHOMETRY:2`, `T_PUSH_KICK:0`,
+  `T_SHOCKWAVE_BOMB:0`, `T_THROW_BOMB:0`. Keep the precise reasons above; no
+  new formula.
+
+The remaining slots in the wider A4-COMP cluster are outside this A4-SR
+subset and keep their existing routes.
+
+### User decision needed
+
+No blocking formula decision. Two presentation labels need confirmation:
+`T_GOLEM_DESTRUCT:1` can say `Golem Level` (exact actor; tracked to the
+summoner) or `Character Level` (usual tracking), and the `T_GOLEM_ARMOUR`
+literals need the wiki's `Combat Training Mastery` label. Recommend
+`Golem Level` and the mastery label; if no mastery atom exists, A5a plain text
+can spell it out.
