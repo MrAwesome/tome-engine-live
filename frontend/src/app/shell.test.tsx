@@ -81,7 +81,7 @@ describe("Shell", () => {
       expect(within(nav).getByRole("link", { name: label })).toBeInTheDocument();
     }
     expect(within(nav).queryByRole("link", { name: "Import" })).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "ToME Builder" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "ToME Live" })).toHaveAttribute(
       "href",
       "#/search",
     );
@@ -258,7 +258,7 @@ describe("character dropdown", () => {
     const actions = screen.getByRole("group", { name: "Actions for Early Game" });
     expect(within(actions).getByRole("button", { name: "Reset to preset" })).toBeEnabled();
     expect(within(actions).getByRole("button", { name: "Reset to saved" })).toBeDisabled();
-    expect(within(actions).getByRole("button", { name: "Reset to vault" })).toBeDisabled();
+    expect(within(actions).getByRole("button", { name: "Reset to saved vault" })).toBeDisabled();
   });
 });
 

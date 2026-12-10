@@ -356,7 +356,7 @@ test("coarse stat rail opens the detail and adds from the footer", async ({
     "Strength defines your character's ability to apply physical force.",
   );
 
-  await page.getByRole("button", { name: "Step 1: Stats" }).click();
+  await page.getByRole("button", { name: "Stats", exact: true }).click();
   await page.getByTestId("stat-add-str").click();
   await expect(page.getByTestId("stat-value-str")).toHaveText("13");
 
@@ -371,7 +371,7 @@ test("coarse stat rail opens the detail and adds from the footer", async ({
   });
 
   mkdirSync(screenshotDir, { recursive: true });
-  await page.getByRole("button", { name: "Step 1: Stats" }).click();
+  await page.getByRole("button", { name: "Stats", exact: true }).click();
   await settleForScreenshot(page);
   await page.screenshot({
     path: path.join(screenshotDir, "w9-talents-mobile.png"),

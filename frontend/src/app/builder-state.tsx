@@ -41,6 +41,13 @@ import { showToast } from "../components/toast/toast";
 import { saveCharacter } from "../db";
 import { startAutosave } from "../features/character/persistence";
 import {
+  clearUnsavedSnapshot,
+  installUnsavedGuard,
+  readLatestUnsavedSnapshot,
+  recoverUnsavedSnapshot,
+  type UnsavedSnapshot,
+} from "../features/character/persistence/unsaved";
+import {
   createCharacterStore,
   type CharacterStore,
   type CharacterStoreState,
@@ -77,6 +84,7 @@ import type {
 } from "../lib/types";
 import { ReplaceCharacterDialog } from "./screens/replace-character-dialog";
 import { useReplaceCharacterPrompt } from "./screens/replace-character";
+import { UnsavedRecoveryDialog } from "./screens/unsaved-recovery-dialog";
 
 export interface AsyncState {
   loading: boolean;
@@ -104,7 +112,11 @@ export interface BuilderStateValue {
    * no character it is the preset-context Adept flag.
    */
   adept: boolean;
-  setPreset: (preset: PresetId) => void;
+  /**
+   * Select a preset. Resolves `true` when it is applied (including the
+   * no-document path) and `false` when the replace prompt is cancelled.
+   */
+  setPreset: (preset: PresetId) => Promise<boolean>;
   setAdept: (adept: boolean) => void;
   /** Materialise the browsed preset; only valid while no document is loaded. */
   startPreset?: () => CharacterDoc | null;
@@ -196,6 +208,8 @@ export function BuilderProvider({
     characterStore.getState(),
   );
   const [replaceSaving, setReplaceSaving] = useState(false);
+  const [unsavedSnapshot, setUnsavedSnapshot] =
+    useState<UnsavedSnapshot | null>(null);
   const replace = useReplaceCharacterPrompt();
 
   // A snapshot describes the document hash it was rendered from. Any edit,
@@ -265,6 +279,15 @@ export function BuilderProvider({
       },
     });
     return () => autosave.dispose();
+  }, [characterStore]);
+
+  useEffect(() => {
+    setUnsavedSnapshot(readLatestUnsavedSnapshot());
+  }, []);
+
+  useEffect(() => {
+    const guard = installUnsavedGuard(characterStore);
+    return () => guard.dispose();
   }, [characterStore]);
 
   useEffect(() => {
@@ -466,12 +489,12 @@ export function BuilderProvider({
    * current selection untouched.
    */
   const setPreset = useCallback(
-    (next: PresetId) => {
+    (next: PresetId): Promise<boolean> => {
       if (!doc) {
         setPresetId(next);
-        return;
+        return Promise.resolve(true);
       }
-      void replace
+      return replace
         .requestReplace({
           doc,
           // The contract requires this confirmation even for a clean document.
@@ -481,7 +504,7 @@ export function BuilderProvider({
           targetId: null,
         })
         .then((confirmed) => {
-          if (!confirmed) return;
+          if (!confirmed) return false;
           const nextStore = createCharacterStore({
             preset: next,
             adept: presetAdept,
@@ -491,6 +514,7 @@ export function BuilderProvider({
           setCharacter(nextStore.getState());
           setCharacterStore(nextStore);
           setPresetId(next);
+          return true;
         });
     },
     [doc, character.mode, replace, presetAdept],
@@ -517,6 +541,24 @@ export function BuilderProvider({
       setReplaceSaving(false);
     }
   }, [doc, replace, characterStore]);
+
+  const recoverUnsaved = useCallback(() => {
+    if (!unsavedSnapshot) return;
+    try {
+      recoverUnsavedSnapshot(characterStore, unsavedSnapshot);
+      setUnsavedSnapshot(null);
+    } catch {
+      clearUnsavedSnapshot(unsavedSnapshot.doc.id);
+      setUnsavedSnapshot(null);
+      showToast("Could not recover the unsaved character.", { tone: "error" });
+    }
+  }, [characterStore, unsavedSnapshot]);
+
+  const discardUnsaved = useCallback(() => {
+    if (!unsavedSnapshot) return;
+    clearUnsavedSnapshot(unsavedSnapshot.doc.id);
+    setUnsavedSnapshot(null);
+  }, [unsavedSnapshot]);
 
   const setAdept = useCallback(
     (next: boolean) => {
@@ -700,6 +742,12 @@ export function BuilderProvider({
           onCancel={replace.cancel}
           onSaveAndContinue={saveAndStartPresetChange}
           onReplaceWithoutSaving={replace.confirm}
+        />
+        <UnsavedRecoveryDialog
+          open={unsavedSnapshot !== null}
+          characterName={unsavedSnapshot?.doc.name ?? ""}
+          onRecover={recoverUnsaved}
+          onDiscard={discardUnsaved}
         />
       </AdeptControlProvider>
     </BuilderStateContext.Provider>

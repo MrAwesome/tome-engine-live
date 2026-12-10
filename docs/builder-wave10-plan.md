@@ -1,6 +1,6 @@
 # Builder Wave 10 — Character lifecycle, saved vaults, and permanent actions
 
-Status: **planned**; dispatch after W10.1 freezes the contract.
+Status: **done 2026-12-10**; all cards accepted and deployed. Wave 11 is next.
 Owner: `builder-orchestrator`.
 Source: review of the current Import, Character, Charsheet, saved-list, and
 permanent-action surfaces (2026-12-10), plus the user answers recorded below.
@@ -157,7 +157,7 @@ These resolve the questions asked during the review.
   - Permanent-actions placement and the “ToME Live” title.
   Add a Wave 10 change-log entry. Freeze before dispatching W10.2–W10.11.
 - Accept: document review; no code command
-- Status: planned
+- Status: done 2026-12-10
 
 ### W10.2 — Chip, import return, preset navigation (integration owner for `builder-state`)
 
@@ -188,7 +188,7 @@ These resolve the questions asked during the review.
     a non-Search route, cancelled replace (no navigation), and the focus
     refresh.
 - Accept: `cd frontend && npm test -- --run`; `npm run build`
-- Status: planned
+- Status: done 2026-12-10
 
 ### W10.3 — Character header save pill
 
@@ -216,7 +216,7 @@ These resolve the questions asked during the review.
   - Tests for all three states, disabled Saved, successful save transition, and
     mobile wrapping with a long character name.
 - Accept: `cd frontend && npm test -- --run`; `npm run build`
-- Status: planned
+- Status: done 2026-12-10
 
 ### W10.4 — Saved rows: Use, identity click, layout, auto-refresh, copy
 
@@ -245,7 +245,7 @@ These resolve the questions asked during the review.
   - Update tests for Use, identity click, copy, auto-refresh, and the long-name
     layout class/structure.
 - Accept: `cd frontend && npm test -- --run`; `npm run build`
-- Status: planned
+- Status: done 2026-12-10
 
 ### W10.5 — Local saved-vault reset and te4.org reload
 
@@ -279,7 +279,7 @@ These resolve the questions asked during the review.
     preserves the UUID; confirm cancel is a no-op; invalid/missing vault URL
     gives a clear error.
 - Accept: `cd frontend && npm test -- --run`; `npm run build`
-- Status: planned
+- Status: done 2026-12-10
 
 ### W10.6 — Native unload guard and next-load recovery
 
@@ -309,7 +309,7 @@ These resolve the questions asked during the review.
   - Tests: handler install/removal, snapshot round trip, corrupt snapshot
     ignored, recover is dirty, discard clears, save clears.
 - Accept: `cd frontend && npm test -- --run`; `npm run build`
-- Status: planned
+- Status: done 2026-12-10
 
 ### W10.7 — Charsheet names and Search deep links
 
@@ -333,7 +333,7 @@ These resolve the questions asked during the review.
   - Preserve accessible IDs in the link title or visually-hidden text.
   - Tests for name mapping, fallback, and `href`.
 - Accept: `cd frontend && npm test -- --run`; `npm run build`
-- Status: planned
+- Status: done 2026-12-10
 
 ### W10.8 — All twelve Brotherhood elixirs
 
@@ -382,7 +382,7 @@ These resolve the questions asked during the review.
     counts match, dialog lists all twelve.
 - Accept: `python3 -m unittest discover -s backend -p 'test_*.py'`;
   `cd frontend && npm test -- --run`; `npm run build`
-- Status: planned
+- Status: done 2026-12-10
 
 ### W10.9 — Permanent-actions entry point
 
@@ -404,7 +404,7 @@ These resolve the questions asked during the review.
   - Tests: Character opens the dialog; Prodigies no longer has the header
     button.
 - Accept: `cd frontend && npm test -- --run`; `npm run build`
-- Status: planned
+- Status: done 2026-12-10
 
 ### W10.10 — Title “ToME Live”
 
@@ -418,7 +418,7 @@ These resolve the questions asked during the review.
 - Output: shell brand and document title are exactly “ToME Live”; update tests
   and any accessible label that named “ToME Builder”.
 - Accept: `cd frontend && npm test -- --run`; `npm run build`
-- Status: planned
+- Status: done 2026-12-10
 
 ### W10.11 — Unlearn semantics and catalog flag
 
@@ -453,7 +453,7 @@ These resolve the questions asked during the review.
     `docs/character-model.md`, not only a code comment.
 - Accept: `python3 -m unittest discover -s backend -p 'test_*.py'`;
   `cd frontend && npm test -- --run`; `npm run build`
-- Status: planned
+- Status: done 2026-12-10
 
 ### W10.12 — Wave 10 QA gate
 
@@ -481,7 +481,30 @@ These resolve the questions asked during the review.
 - Accept: `python3 -m unittest discover -s backend -p 'test_*.py'`;
   `cd frontend && npm test -- --run`; `npm run test:e2e`; `npm run build`;
   `scripts/sync-vps.sh`
-- Status: planned
+- Status: done 2026-12-10
+
+## Close-out (2026-12-10)
+
+- All W10.1–W10.11 cards accepted. W10.8 was split into backend
+  (`W10.8a`) and frontend (`W10.8b`) halves; both landed.
+- Frontend: 571 Vitest tests in 58 files; 106 mocked e2e passed, 8 skipped
+  (114 slots; the two new screenshot tests each run in one project only).
+- Build: 557.74 KB raw / 165.86 KB gzip JS, 84.24 KB / 11.27 KB gzip CSS,
+  139 modules; `tsc --noEmit` + Vite 333 ms. Catalog fixture 849,338 B;
+  static catalog 850,077 B / 105,351 B gzip; 187 talents carry
+  `no_unlearn_last`. Budgets updated in `docs/builder-perf.md`.
+- Backend: 210 tests, 5 skipped.
+- Screenshots: `/tmp/opencode/w10-character-save-states.png`,
+  `/tmp/opencode/w10-chip-mobile.png`, `/tmp/opencode/w10-saved-use.png`,
+  `/tmp/opencode/w10-sheet-links.png`, `/tmp/opencode/w10-elixirs.png`.
+- Deployed with `scripts/sync-vps.sh`: both images built, containers recreated
+  and healthy. Last two lines: `Frontend: http://10.9.0.1:6969/` and
+  `Backend:  http://10.9.0.1:6970/health`.
+- Deviations: `Catalog.talents.no_unlearn_last` is optional (omitted when
+  false) to match serializer conventions; the contract was adjusted. The
+  compact-stepper subset of Wave 11 landed early at the user's request.
+- Follow-ups: Wave 11 remains planned; the local saved-vault reset intentionally
+  leaves `vault.imported_at` untouched (only ops/overrides/pools clear).
 
 ## Order
 

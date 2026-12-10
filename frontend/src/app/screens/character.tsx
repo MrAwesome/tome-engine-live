@@ -1,6 +1,7 @@
 /** Character destination: create, import, saved list, and current-build actions. */
 
 import {
+  useEffect,
   useMemo,
   useRef,
   useState,
@@ -10,7 +11,8 @@ import {
 import { useBuilderState } from "../builder-state";
 import { makeCategoryIdResolver } from "../category-lookup";
 import { showToast } from "../../components/toast/toast";
-import { saveCharacter } from "../../db";
+import { listCharacters, saveCharacter, saveDraft } from "../../db";
+import { PermanentActionsDialog } from "../../features/actions";
 import {
   CharacterCreate,
   materialiseCreateRequest,
@@ -26,6 +28,10 @@ import {
   endgamifySaved,
   resetSavedToVault,
 } from "../../features/character/saved";
+import {
+  reloadCurrentFromVault,
+  reloadSavedFromVault,
+} from "../../features/character/saved/saved-actions";
 import {
   CharacterIdentity,
   identityForDocument,
@@ -62,8 +68,14 @@ export function CharacterScreen() {
     backendStatus,
   } = useBuilderState();
   const [savedRevision, setSavedRevision] = useState(0);
+  const [savedIds, setSavedIds] = useState<ReadonlySet<string>>(
+    () => new Set(),
+  );
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [reloading, setReloading] = useState(false);
+  const [reloadConfirm, setReloadConfirm] = useState(false);
+  const [actionsOpen, setActionsOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<CharacterTabId>(
     DEFAULT_CHARACTER_TAB,
   );
@@ -80,11 +92,60 @@ export function CharacterScreen() {
     isVaultUrl(character.doc.vault.url)
       ? character.doc.vault.url
       : null;
+  const reloadVaultUrl =
+    character.doc?.vault && isVaultUrl(character.doc.vault.url)
+      ? character.doc.vault.url
+      : null;
   const vaultCharacterName =
     character.doc?.name ||
     character.doc?.vault?.raw_label ||
     "this character";
   const refreshSaved = () => setSavedRevision((value) => value + 1);
+  const savedRecordExists = character.doc
+    ? savedIds.has(character.doc.id)
+    : false;
+  const saveState = !savedRecordExists
+    ? "unsaved"
+    : character.dirty
+      ? "dirty"
+      : "saved";
+  const saveLabel = saving
+    ? "Saving…"
+    : saveState === "saved"
+      ? "Saved"
+      : saveState === "dirty"
+        ? "Save changes"
+        : "Save character";
+
+  useEffect(() => {
+    const docId = character.doc?.id;
+    if (!docId) {
+      setSavedIds((current) => (current.size === 0 ? current : new Set()));
+      return;
+    }
+
+    let cancelled = false;
+    try {
+      void listCharacters()
+        .then((rows) => {
+          if (cancelled) return;
+          setSavedIds(new Set(rows.map((row) => row.id)));
+        })
+        .catch(() => {
+          // Keep the previous lookup result; an actual save still reports errors.
+        });
+    } catch {
+      // Test doubles may mock only the save path; fall back to unsaved.
+    }
+    return () => {
+      cancelled = true;
+    };
+  }, [character.doc?.id, savedRevision]);
+
+  useEffect(() => {
+    setReloadConfirm(false);
+    setActionsOpen(false);
+  }, [character.doc?.id]);
 
   const selectTab = (tab: CharacterTabId): void => {
     setActiveTab(tab);
@@ -128,7 +189,7 @@ export function CharacterScreen() {
     if (!(await replace.requestReplace(replaceTarget(doc.id)))) return false;
     characterStore.importDoc(doc, { dirty: true });
     refreshSaved();
-    selectTab("create");
+    selectTab("import");
     window.scrollTo({ top: 0, behavior: "smooth" });
     showToast("Vault character imported.", { tone: "success" });
     return true;
@@ -137,11 +198,13 @@ export function CharacterScreen() {
   const importHandler: ImportHandler = (doc) => importCharacter(doc);
 
   const saveCurrent = async (): Promise<boolean> => {
-    if (!character.doc) return true;
+    const doc = character.doc;
+    if (!doc) return true;
     setSaving(true);
     setSaveError(null);
     try {
-      await saveCharacter(character.doc);
+      await saveCharacter(doc);
+      setSavedIds((current) => new Set(current).add(doc.id));
       characterStore.markSaved();
       refreshSaved();
       showToast("Character saved.", { tone: "success" });
@@ -160,6 +223,34 @@ export function CharacterScreen() {
     if (await saveCurrent()) replace.confirm();
   };
 
+  const reloadCurrent = async (): Promise<void> => {
+    if (!character.doc) return;
+    setReloading(true);
+    setSaveError(null);
+    try {
+      const result = await reloadCurrentFromVault(characterStore, {
+        saved: savedRecordExists,
+        categoryIdFor,
+      });
+      setReloadConfirm(false);
+      refreshSaved();
+      showToast(
+        result.saved
+          ? "Reloaded saved character from te4.org vault."
+          : "Reloaded current vault import from te4.org.",
+        { tone: "success" },
+      );
+    } catch (error) {
+      setSaveError(
+        error instanceof Error
+          ? error.message
+          : "Could not reload this character from te4.org.",
+      );
+    } finally {
+      setReloading(false);
+    }
+  };
+
   const snapshotText = !character.doc
     ? null
     : snapshotState.error
@@ -174,19 +265,6 @@ export function CharacterScreen() {
 
   return (
     <section className="screen screen--wide character-screen">
-      {character.doc ? (
-        <header className="screen__header">
-          <button
-            type="button"
-            className="button button--secondary"
-            onClick={() => void saveCurrent()}
-            disabled={saving}
-          >
-            {saving ? "Saving…" : character.dirty ? "Save character" : "Saved"}
-          </button>
-        </header>
-      ) : null}
-
       {saveError ? (
         <p className="screen__error" role="alert">
           {saveError}
@@ -197,7 +275,7 @@ export function CharacterScreen() {
         className="character-screen__current"
         aria-labelledby="current-title"
       >
-        <div>
+        <div className="character-screen__identity">
           <CharacterIdentity
             view={identityView}
             heading="h2"
@@ -218,16 +296,74 @@ export function CharacterScreen() {
             </p>
           ) : null}
         </div>
-        {vaultUrl ? (
-          <a
-            className="character-screen__vault-link"
-            href={vaultUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`Go to vault for ${vaultCharacterName}`}
+        {character.doc ? (
+          <div className="character-screen__actions">
+            {vaultUrl ? (
+              <a
+                className="character-screen__vault-link"
+                href={vaultUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Go to vault for ${vaultCharacterName}`}
+              >
+                Go to vault
+              </a>
+            ) : null}
+            <button
+              type="button"
+              className="character-screen__save"
+              data-save-state={saveState}
+              aria-disabled={saveState === "saved" ? true : undefined}
+              disabled={saving || saveState === "saved"}
+              onClick={() => void saveCurrent()}
+            >
+              {saveLabel}
+            </button>
+            {reloadVaultUrl ? (
+              <button
+                type="button"
+                className="character-screen__save"
+                disabled={reloading || saving}
+                onClick={() => setReloadConfirm(true)}
+              >
+                {reloading ? "Reloading…" : "Reload from te4.org vault"}
+              </button>
+            ) : null}
+            {catalog ? (
+              <button
+                type="button"
+                className="button button--secondary"
+                onClick={() => setActionsOpen(true)}
+              >
+                Permanent actions
+              </button>
+            ) : null}
+          </div>
+        ) : null}
+        {character.doc && reloadVaultUrl && reloadConfirm ? (
+          <div
+            role="group"
+            aria-label={`Confirm reload from te4.org vault for ${vaultCharacterName}`}
           >
-            Go to vault
-          </a>
+            <p>
+              This downloads the current te4.org vault sheet and replaces this
+              character.
+            </p>
+            <button
+              type="button"
+              disabled={reloading}
+              onClick={() => void reloadCurrent()}
+            >
+              Confirm reload from te4.org vault
+            </button>
+            <button
+              type="button"
+              disabled={reloading}
+              onClick={() => setReloadConfirm(false)}
+            >
+              Cancel reload from te4.org vault
+            </button>
+          </div>
         ) : null}
       </section>
 
@@ -304,9 +440,16 @@ export function CharacterScreen() {
                 showToast("Loaded saved character.", { tone: "success" });
               }}
               onResetToVault={async (id) => {
-                await resetSavedToVault(characterStore, id, { categoryIdFor });
+                await resetSavedToVault(characterStore, id);
                 refreshSaved();
                 showToast("Saved character reset to its vault state.", {
+                  tone: "success",
+                });
+              }}
+              onReloadFromVault={async (id) => {
+                await reloadSavedFromVault(characterStore, id, { categoryIdFor });
+                refreshSaved();
+                showToast("Reloaded saved character from te4.org vault.", {
                   tone: "success",
                 });
               }}
@@ -319,6 +462,24 @@ export function CharacterScreen() {
           ) : null}
         </div>
       ))}
+
+      {character.doc && catalog ? (
+        <PermanentActionsDialog
+          open={actionsOpen}
+          doc={character.doc}
+          catalog={catalog}
+          onClose={() => setActionsOpen(false)}
+          saveDraft={async () => {
+            await saveDraft(character.doc!);
+          }}
+          onApplyPermanentAction={(action, roll) =>
+            characterStore.applyPermanentAction(action, roll)
+          }
+          onOutput={() => {
+            setActionsOpen(false);
+          }}
+        />
+      ) : null}
 
       <ReplaceCharacterDialog
         open={replace.open}

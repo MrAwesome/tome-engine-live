@@ -1,11 +1,7 @@
-/** Prodigies destination plus the permanent-actions dialog entry point. */
-
-import { useState } from "react";
+/** Prodigies destination. Permanent actions live on the Character screen. */
 
 import { useBuilderState } from "../builder-state";
-import { PermanentActionsDialog } from "../../features/actions";
 import { ProdigiesPanel } from "../../features/prodigies";
-import { saveDraft } from "../../db";
 import { CharacterPrompt } from "./character-prompt";
 
 export function ProdigiesScreen() {
@@ -17,7 +13,6 @@ export function ProdigiesScreen() {
     snapshot,
     snapshotState,
   } = useBuilderState();
-  const [actionsOpen, setActionsOpen] = useState(false);
 
   if (!character.doc) return <CharacterPrompt />;
   if (!catalog) {
@@ -34,16 +29,6 @@ export function ProdigiesScreen() {
 
   return (
     <section className="screen screen--wide">
-      <header className="screen__header">
-        <button
-          type="button"
-          className="button button--secondary"
-          onClick={() => setActionsOpen(true)}
-        >
-          Permanent actions
-        </button>
-      </header>
-
       {snapshotState.error ? (
         <p className="screen__error" role="alert">
           Snapshot unavailable: {snapshotState.error}
@@ -61,22 +46,6 @@ export function ProdigiesScreen() {
         }}
         onSelectCategory={(categoryId) => {
           window.location.hash = `#/search/category/${categoryId}`;
-        }}
-      />
-
-      <PermanentActionsDialog
-        open={actionsOpen}
-        doc={character.doc}
-        catalog={catalog}
-        onClose={() => setActionsOpen(false)}
-        saveDraft={async () => {
-          await saveDraft(character.doc!);
-        }}
-        onApplyPermanentAction={(action, roll) =>
-          characterStore.applyPermanentAction(action, roll)
-        }
-        onOutput={() => {
-          setActionsOpen(false);
         }}
       />
     </section>

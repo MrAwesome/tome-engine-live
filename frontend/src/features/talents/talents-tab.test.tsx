@@ -16,7 +16,17 @@ vi.mock("../../lib/api", () => ({
   postTalent: vi.fn(),
 }));
 
-const catalog = catalogJson as unknown as Catalog;
+const fixtureCatalog = catalogJson as unknown as Catalog;
+// Most interaction tests need an editable talent; the protection tests below
+// add the real `no_unlearn_last` flag explicitly for Heavy Armour Training.
+const catalog: Catalog = {
+  ...fixtureCatalog,
+  talents: fixtureCatalog.talents.map((talent) =>
+    talent.id === "T_ARMOUR_TRAINING"
+      ? { ...talent, no_unlearn_last: false }
+      : talent,
+  ),
+};
 const snapshot = snapshotJson as unknown as Snapshot;
 const postTalentMock = vi.mocked(postTalent);
 
@@ -91,6 +101,14 @@ const doc: CharacterDoc = {
     elixir_foundations: false,
     elixir_brawn: false,
     elixir_stoneskin: false,
+    elixir_fox: false,
+    elixir_avoidance: false,
+    elixir_precision: false,
+    elixir_mysticism: false,
+    elixir_savior: false,
+    elixir_mastery: false,
+    elixir_explosive_force: false,
+    elixir_serendipity: false,
   },
   meta: {
     createdAt: "2026-01-01T00:00:00.000Z",
@@ -385,7 +403,7 @@ describe("TalentsTab", () => {
     });
 
     expect(screen.getByTestId(`talent-protected-${TALENT_ID}`)).toHaveTextContent(
-      /protected/i,
+      "Normally can't be unlearned.",
     );
 
     fireEvent.click(
@@ -393,14 +411,14 @@ describe("TalentsTab", () => {
     );
     const remove = screen.getByTestId("talents-level-minus");
     expect(remove).toBeDisabled();
-    expect(remove).toHaveAccessibleDescription(/protected/i);
+    expect(remove).toHaveAccessibleDescription("Normally can't be unlearned.");
 
     fireEvent.keyDown(screen.getByTestId(`talents-talent-${TALENT_ID}`), {
       key: "Delete",
     });
     expect(onOp).not.toHaveBeenCalled();
     expect(screen.getByTestId("talents-announcement")).toHaveTextContent(
-      /protected/i,
+      "Normally can't be unlearned.",
     );
 
     fireEvent.click(screen.getByTestId(`talent-tile-${TALENT_ID}`));
@@ -411,7 +429,7 @@ describe("TalentsTab", () => {
     });
   });
 
-  it("shows the warning-tier note for optional-only last points and still allows removal", () => {
+  it("protects optional-only known flagged talents without a warning tier", () => {
     const onOp = vi.fn();
     renderTab({
       catalog: catalogWithOptionalOnlyNoUnlearnLast(TALENT_ID),
@@ -420,17 +438,14 @@ describe("TalentsTab", () => {
     });
 
     const note = screen.getByTestId(`talent-protected-${TALENT_ID}`);
-    expect(note).toHaveTextContent(/can't be unlearned below level 1/i);
+    expect(note).toHaveTextContent("Normally can't be unlearned.");
     expect(note).not.toHaveClass("talents-sr-only");
-    expect(note).toHaveClass("talents-tile__note--warning");
+    expect(note).toHaveClass("talents-tile__note--protected");
 
     fireEvent.keyDown(screen.getByTestId(`talents-talent-${TALENT_ID}`), {
       key: "Delete",
     });
-    expect(onOp).toHaveBeenLastCalledWith({
-      op: "unlearn_talent",
-      id: TALENT_ID,
-    });
+    expect(onOp).not.toHaveBeenCalled();
   });
 
   it("shows only known categories, without hide-unknown or granted controls", () => {
@@ -1351,7 +1366,7 @@ describe("TalentsTab", () => {
 
     const minus = screen.getByTestId("talents-level-minus");
     expect(minus).toBeDisabled();
-    expect(minus).toHaveAccessibleDescription(/protected/i);
+    expect(minus).toHaveAccessibleDescription("Normally can't be unlearned.");
   });
 
   it("drops detail pips and visible reasons but keeps the screen-reader reason", () => {
@@ -1653,25 +1668,43 @@ describe("TalentsTab", () => {
     ).toBeInTheDocument();
   });
 
-  it("keeps Stats / Class / Generic / Details on compact viewports without a pool summary", () => {
+  it("keeps Stats / Class / Generic / Details tabs on compact viewports without a pool summary", () => {
     stubPointer({ compact: true });
     const view = renderTab();
 
     expect(view.container.querySelectorAll(".talents__step-button")).toHaveLength(
       4,
     );
+    expect(screen.getByRole("button", { name: "Stats" })).toHaveAttribute(
+      "aria-current",
+      "step",
+    );
     expect(
-      screen.getByRole("button", { name: "Step 1: Stats" }),
-    ).toHaveAttribute("aria-current", "step");
-    expect(
-      screen.getByRole("button", { name: "Step 2: Class" }),
+      screen.getByRole("button", { name: "Class" }),
     ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Generic" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Details" }),
+    ).toBeInTheDocument();
+
+    // The compact stepper is four tabs only: no step numbers and no Back/Next.
+    expect(view.container.querySelector(".talents__step-number")).toBeNull();
+    expect(view.container.querySelector(".talents__step-nav")).toBeNull();
+    expect(
+      screen.queryByRole("button", { name: "Back" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Next" }),
+    ).not.toBeInTheDocument();
+
     expect(screen.queryByTestId("talents-pools-summary")).not.toBeInTheDocument();
     expect(view.container.querySelector(".talents__pool-summary")).toBeNull();
     expect(view.container.querySelector(".talents-pools")).toBeNull();
   });
 
-  it("keeps four steps and the Stats panel on desktop", () => {
+  it("keeps four tabs and the Stats panel on desktop", () => {
     stubPointer({ hover: true });
     const view = renderTab();
 
@@ -1679,9 +1712,12 @@ describe("TalentsTab", () => {
       4,
     );
     expect(screen.queryByTestId("talents-pools-summary")).not.toBeInTheDocument();
-    expect(
-      screen.getByRole("button", { name: "Step 1: Stats" }),
-    ).toHaveAttribute("aria-current", "step");
+    expect(screen.getByRole("button", { name: "Stats" })).toHaveAttribute(
+      "aria-current",
+      "step",
+    );
+    expect(view.container.querySelector(".talents__step-number")).toBeNull();
+    expect(view.container.querySelector(".talents__step-nav")).toBeNull();
     expect(
       view.container.querySelector('[data-panel="stats"]'),
     ).toHaveAttribute("data-active", "true");

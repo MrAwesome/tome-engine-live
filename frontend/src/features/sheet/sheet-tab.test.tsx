@@ -1,12 +1,15 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import catalogJson from "../../../fixtures/catalog.json";
 import snapshotJson from "../../../fixtures/snapshot-late.json";
-import type { CharacterDoc, Snapshot } from "../../lib/types";
+import { categoryHref, talentHref } from "../../app/router";
+import type { Catalog, CharacterDoc, Snapshot } from "../../lib/types";
 import { SheetTab, type SheetTabProps } from "./sheet-tab";
 import { makeDoc } from "./test-doc";
 
 const snapshot = snapshotJson as unknown as Snapshot;
+const catalog = catalogJson as unknown as Catalog;
 
 function snapshotWithDerived(
   derived: Record<string, unknown>,
@@ -270,5 +273,52 @@ describe("SheetTab stats", () => {
     fireEvent.change(strength, { target: { value: "120" } });
     fireEvent.blur(strength);
     expect(onSetStat).toHaveBeenCalledWith("str", 100, "stats");
+  });
+});
+
+describe("SheetTab known talent and category links", () => {
+  it("links catalog names to Search and keeps raw/effective/mastery", () => {
+    renderSheet(makeDoc(), { initialTab: "talents", catalog });
+
+    const adept = screen.getByRole("link", { name: "Adept" });
+    expect(adept).toHaveAttribute("href", talentHref("T_ADEPT"));
+    expect(adept).toHaveAttribute("title", "T_ADEPT");
+    const adeptRow = adept.closest("tr");
+    expect(adeptRow).not.toBeNull();
+    expect(within(adeptRow as HTMLElement).getByText("1")).toBeInTheDocument();
+    expect(within(adeptRow as HTMLElement).getByText("2.5")).toBeInTheDocument();
+
+    const fireDrake = screen.getByRole("link", { name: "fire drake aspect" });
+    expect(fireDrake).toHaveAttribute(
+      "href",
+      categoryHref("wild-gift/fire-drake"),
+    );
+    expect(fireDrake).toHaveAttribute("title", "wild-gift/fire-drake");
+    expect(fireDrake.closest("tr")).toHaveTextContent("×1.3");
+  });
+
+  it("falls back to ids when the catalog has no matching name", () => {
+    const unnamedCatalog: Catalog = {
+      ...catalog,
+      talents: [],
+      categories: [],
+    };
+    renderSheet(makeDoc(), {
+      initialTab: "talents",
+      catalog: unnamedCatalog,
+    });
+
+    const talent = screen.getByRole("link", { name: "T_ADEPT" });
+    expect(talent).toHaveAttribute("href", talentHref("T_ADEPT"));
+    expect(talent).toHaveAttribute("title", "T_ADEPT");
+
+    const category = screen.getByRole("link", {
+      name: "technique/combat-training",
+    });
+    expect(category).toHaveAttribute(
+      "href",
+      categoryHref("technique/combat-training"),
+    );
+    expect(category).toHaveAttribute("title", "technique/combat-training");
   });
 });

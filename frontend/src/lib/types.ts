@@ -67,6 +67,14 @@ export interface CharacterDoc {
     elixir_foundations: boolean;
     elixir_brawn: boolean;
     elixir_stoneskin: boolean;
+    elixir_fox: boolean;
+    elixir_avoidance: boolean;
+    elixir_precision: boolean;
+    elixir_mysticism: boolean;
+    elixir_savior: boolean;
+    elixir_mastery: boolean;
+    elixir_explosive_force: boolean;
+    elixir_serendipity: boolean;
   };
   vault?: {
     url: string;
@@ -107,6 +115,9 @@ export type CharacterOp =
       action:
         | "heart" | "corrupted_heart" | "corrupt_heart" | "wyrm_bile"
         | "elixir_focus" | "elixir_foundations" | "elixir_brawn" | "elixir_stoneskin"
+        | "elixir_fox" | "elixir_avoidance" | "elixir_precision" | "elixir_mysticism"
+        | "elixir_savior" | "elixir_mastery" | "elixir_explosive_force"
+        | "elixir_serendipity"
         | "antimagic" | "antimagic_adept"
         | "orb_undeath" | "orb_dragon" | "orb_elements" | "orb_destruction";
       roll?: number[] }
@@ -214,6 +225,8 @@ export interface Catalog {
     hidden: boolean;
     /** This talent ends its row in the game's four-column talent grid. */
     levelup_screen_break_line?: boolean;
+    /** A known talent with this flag is never refundable. */
+    no_unlearn_last?: boolean;
     sourceKinds: SourceKind[];
   }>;
   prodigies: Array<{

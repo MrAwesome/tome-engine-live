@@ -387,6 +387,10 @@ local function build_talents(category_by_id)
             if t.levelup_screen_break_line == true then
                 entry.levelup_screen_break_line = true
             end
+            -- Absolute unlearn rule; serialized like the description API.
+            if t.no_unlearn_last == true then
+                entry.no_unlearn_last = true
+            end
             talents[#talents + 1] = entry
         end
     end

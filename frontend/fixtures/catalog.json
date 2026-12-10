@@ -11511,6 +11511,15 @@
       "name": "Corrupted heart of the Sandworm Queen"
     },
     {
+      "description": "Drink to permanently increase defense by six.",
+      "eligibility": "Reward from the Brotherhood of Alchemists quest (Maj'Eyal).",
+      "icon": "object/elixir_of_avoidance.png",
+      "id": "elixir_avoidance",
+      "kind": "consumable",
+      "logLine": "You drink the elixir and feel forever transformed!",
+      "name": "Elixir of Avoidance"
+    },
+    {
       "description": "Drink to permanently increase strength and constitution by three.",
       "eligibility": "Reward from the Brotherhood of Alchemists quest (Maj'Eyal).",
       "icon": "object/elixir_of_brawn.png",
@@ -11518,6 +11527,15 @@
       "kind": "consumable",
       "logLine": "You drink the elixir and feel forever transformed!",
       "name": "Elixir of Brawn"
+    },
+    {
+      "description": "Drink to permanently increase the chance to critically strike with spells by 4%.",
+      "eligibility": "Reward from the Brotherhood of Alchemists quest (Maj'Eyal).",
+      "icon": "object/elixir_of_explosive_force.png",
+      "id": "elixir_explosive_force",
+      "kind": "consumable",
+      "logLine": "You drink the elixir and feel forever transformed!",
+      "name": "Elixir of Explosive Force"
     },
     {
       "description": "Drink to gain two additional class talent points.",
@@ -11536,6 +11554,60 @@
       "kind": "consumable",
       "logLine": "You drink the elixir and feel forever transformed!",
       "name": "Elixir of Foundations"
+    },
+    {
+      "description": "Drink to permanently increase dexterity and cunning by three.",
+      "eligibility": "Reward from the Brotherhood of Alchemists quest (Maj'Eyal).",
+      "icon": "object/elixir_of_the_fox.png",
+      "id": "elixir_fox",
+      "kind": "consumable",
+      "logLine": "You drink the elixir and feel forever transformed!",
+      "name": "Elixir of the Fox"
+    },
+    {
+      "description": "Drink to gain four additional stat points.",
+      "eligibility": "Reward from the Brotherhood of Alchemists quest (Maj'Eyal).",
+      "icon": "object/elixir_of_mastery.png",
+      "id": "elixir_mastery",
+      "kind": "consumable",
+      "logLine": "You drink the elixir and feel forever transformed!",
+      "name": "Elixir of Mastery"
+    },
+    {
+      "description": "Drink to permanently increase magic and willpower by three.",
+      "eligibility": "Reward from the Brotherhood of Alchemists quest (Maj'Eyal).",
+      "icon": "object/elixir_of_mysticism.png",
+      "id": "elixir_mysticism",
+      "kind": "consumable",
+      "logLine": "You drink the elixir and feel forever transformed!",
+      "name": "Elixir of Mysticism"
+    },
+    {
+      "description": "Drink to permanently increase physical critical strike chance by 4%.",
+      "eligibility": "Reward from the Brotherhood of Alchemists quest (Maj'Eyal).",
+      "icon": "object/elixir_of_precision.png",
+      "id": "elixir_precision",
+      "kind": "consumable",
+      "logLine": "You drink the elixir and feel forever transformed!",
+      "name": "Elixir of Precision"
+    },
+    {
+      "description": "Drink to permanently increase all saving throws by four.",
+      "eligibility": "Reward from the Brotherhood of Alchemists quest (Maj'Eyal).",
+      "icon": "object/elixir_of_the_saviour.png",
+      "id": "elixir_savior",
+      "kind": "consumable",
+      "logLine": "You drink the elixir and feel forever transformed!",
+      "name": "Elixir of the Savior"
+    },
+    {
+      "description": "Drink to permanently increase luck by five.",
+      "eligibility": "Reward from the Brotherhood of Alchemists quest (Maj'Eyal).",
+      "icon": "object/elixir_of_serendipity.png",
+      "id": "elixir_serendipity",
+      "kind": "consumable",
+      "logLine": "You drink the elixir and feel forever transformed!",
+      "name": "Elixir of Serendipity"
     },
     {
       "description": "Drink to permanently increase armor by four.",
@@ -12987,6 +13059,7 @@
       "id": "T_AGILE_DEFENSE",
       "image": "agile_defense.png",
       "name": "Agile Defense",
+      "no_unlearn_last": true,
       "points": 5,
       "sourceKinds": [
         "class"
@@ -13122,6 +13195,7 @@
       "id": "T_AMBUSH_TRAP",
       "image": "ambush_trap.png",
       "name": "Ambush Trap",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -13183,6 +13257,7 @@
       "id": "T_ANOMALY_BLAZING_FIRE",
       "image": "anomaly_blazing_fire.png",
       "name": "Anomaly Blazing Fire",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -13194,6 +13269,7 @@
       "id": "T_ANOMALY_BLINK",
       "image": "anomaly_blink.png",
       "name": "Anomaly Blink",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -13205,6 +13281,7 @@
       "id": "T_ANOMALY_CALCIFY",
       "image": "anomaly_calcify.png",
       "name": "Anomaly Calcify",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -13216,6 +13293,7 @@
       "id": "T_ANOMALY_CALL",
       "image": "anomaly_call.png",
       "name": "Anomaly Call",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -13227,6 +13305,7 @@
       "id": "T_ANOMALY_DEUS_EX",
       "image": "anomaly_deus_ex.png",
       "name": "Anomaly Deus Ex",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -13238,6 +13317,7 @@
       "id": "T_ANOMALY_DIG",
       "image": "anomaly_dig.png",
       "name": "Anomaly Dig",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -13249,6 +13329,7 @@
       "id": "T_ANOMALY_DISPLACEMENT_SHIELD",
       "image": "anomaly_displacement_shield.png",
       "name": "Anomaly Displacement Shield",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -13260,6 +13341,7 @@
       "id": "T_ANOMALY_DUST_STORM",
       "image": "anomaly_dust_storm.png",
       "name": "Anomaly Dust Storm",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -13271,6 +13353,7 @@
       "id": "T_ANOMALY_ENTOMB",
       "image": "anomaly_entomb.png",
       "name": "Anomaly Entomb",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -13282,6 +13365,7 @@
       "id": "T_ANOMALY_ENTROPY",
       "image": "anomaly_entropy.png",
       "name": "Anomaly Entropy",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -13293,6 +13377,7 @@
       "id": "T_ANOMALY_EVIL_TWIN",
       "image": "anomaly_evil_twin.png",
       "name": "Anomaly Evil Twin",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -13304,6 +13389,7 @@
       "id": "T_ANOMALY_FLAWED_DESIGN",
       "image": "anomaly_flawed_design.png",
       "name": "Anomaly Flawed Design",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -13315,6 +13401,7 @@
       "id": "T_ANOMALY_GRAVITY_PULL",
       "image": "anomaly_gravity_pull.png",
       "name": "Anomaly Gravity Pull",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -13326,6 +13413,7 @@
       "id": "T_ANOMALY_GRAVITY_WELL",
       "image": "anomaly_gravity_well.png",
       "name": "Anomaly Gravity Well",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -13337,6 +13425,7 @@
       "id": "T_ANOMALY_HASTE",
       "image": "anomaly_haste.png",
       "name": "Anomaly Haste",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -13348,6 +13437,7 @@
       "id": "T_ANOMALY_INTERSECTING_THREADS",
       "image": "anomaly_intersecting_threads.png",
       "name": "Anomaly Intersecting Threads",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -13359,6 +13449,7 @@
       "id": "T_ANOMALY_INVIGORATE",
       "image": "anomaly_invigorate.png",
       "name": "Anomaly Invigorate",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -13370,6 +13461,7 @@
       "id": "T_ANOMALY_MASS_DIG",
       "image": "anomaly_mass_dig.png",
       "name": "Anomaly Mass Dig",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -13381,6 +13473,7 @@
       "id": "T_ANOMALY_METEOR",
       "image": "anomaly_meteor.png",
       "name": "Anomaly Meteor",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -13392,6 +13485,7 @@
       "id": "T_ANOMALY_PROBABILITY_TRAVEL",
       "image": "anomaly_probability_travel.png",
       "name": "Anomaly Probability Travel",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -13403,6 +13497,7 @@
       "id": "T_ANOMALY_QUAKE",
       "image": "anomaly_quake.png",
       "name": "Anomaly Quake",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -13414,6 +13509,7 @@
       "id": "T_ANOMALY_REARRANGE",
       "image": "anomaly_rearrange.png",
       "name": "Anomaly Rearrange",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -13425,6 +13521,7 @@
       "id": "T_ANOMALY_SLOW",
       "image": "anomaly_slow.png",
       "name": "Anomaly Slow",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -13436,6 +13533,7 @@
       "id": "T_ANOMALY_SPACETIME_TEAR",
       "image": "anomaly_spacetime_tear.png",
       "name": "Anomaly Spacetime Tear",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -13447,6 +13545,7 @@
       "id": "T_ANOMALY_SPHERE_OF_DESTRUCTION",
       "image": "anomaly_sphere_of_destruction.png",
       "name": "Anomaly Sphere of Destruction",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -13458,6 +13557,7 @@
       "id": "T_ANOMALY_STOP",
       "image": "anomaly_stop.png",
       "name": "Anomaly Stop",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -13469,6 +13569,7 @@
       "id": "T_ANOMALY_SUMMON_TIME_ELEMENTAL",
       "image": "anomaly_summon_time_elemental.png",
       "name": "Anomaly Summon Time Elemental",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -13480,6 +13581,7 @@
       "id": "T_ANOMALY_SUMMON_TOWNSFOLK",
       "image": "anomaly_summon_townsfolk.png",
       "name": "Anomaly Summon Townsfolk",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -13491,6 +13593,7 @@
       "id": "T_ANOMALY_SWAP",
       "image": "anomaly_swap.png",
       "name": "Anomaly Swap",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -13502,6 +13605,7 @@
       "id": "T_ANOMALY_TELEPORT",
       "image": "anomaly_teleport.png",
       "name": "Anomaly Teleport",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -13513,6 +13617,7 @@
       "id": "T_ANOMALY_TEMPORAL_BUBBLE",
       "image": "anomaly_temporal_bubble.png",
       "name": "Anomaly Temporal Bubble",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -13524,6 +13629,7 @@
       "id": "T_ANOMALY_TEMPORAL_CLONE",
       "image": "anomaly_temporal_clone.png",
       "name": "Anomaly Temporal Clone",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -13535,6 +13641,7 @@
       "id": "T_ANOMALY_TEMPORAL_SHIELD",
       "image": "anomaly_temporal_shield.png",
       "name": "Anomaly Temporal Shield",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -13546,6 +13653,7 @@
       "id": "T_ANOMALY_TEMPORAL_STORM",
       "image": "anomaly_temporal_storm.png",
       "name": "Anomaly Temporal Storm",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -13557,6 +13665,7 @@
       "id": "T_ANOMALY_TORNADO",
       "image": "anomaly_tornado.png",
       "name": "Anomaly Tornado",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -13568,6 +13677,7 @@
       "id": "T_ANOMALY_WORMHOLE",
       "image": "anomaly_wormhole.png",
       "name": "Anomaly Wormhole",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -13782,6 +13892,7 @@
       "id": "T_ARMOUR_TRAINING",
       "image": "armour_training.png",
       "name": "Heavy Armour Training",
+      "no_unlearn_last": true,
       "points": 5,
       "sourceKinds": [
         "class"
@@ -13882,6 +13993,7 @@
       "id": "T_ASSUME_FORM",
       "image": "assume_form.png",
       "name": "Assume Form",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -13919,6 +14031,7 @@
       "id": "T_ATTACK",
       "image": "attack.png",
       "name": "Attack",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -13943,6 +14056,7 @@
       "id": "T_ATTUNE_MINDSTAR",
       "image": "attune_mindstar.png",
       "name": "Attune Mindstar",
+      "no_unlearn_last": true,
       "points": 5,
       "sourceKinds": [],
       "tier": 1
@@ -14261,6 +14375,7 @@
       "id": "T_BEAM_TRAP",
       "image": "beam_trap.png",
       "name": "Beam Trap",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -14272,6 +14387,7 @@
       "id": "T_BEAR_TRAP",
       "image": "bear_trap.png",
       "name": "Bear Trap",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -14333,6 +14449,7 @@
       "id": "T_BEYOND_THE_FLESH",
       "image": "beyond_the_flesh.png",
       "name": "Beyond the Flesh",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -14344,6 +14461,7 @@
       "id": "T_BIND_DEMON",
       "image": "bind_demon.png",
       "name": "Bind Demon",
+      "no_unlearn_last": true,
       "points": 5,
       "sourceKinds": [
         "class"
@@ -14420,6 +14538,7 @@
       "id": "T_BLADESTORM_TRAP",
       "image": "bladestorm_trap.png",
       "name": "Bladestorm Trap",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -15027,6 +15146,7 @@
       "id": "T_BLURRED_MORTALITY",
       "image": "blurred_mortality.png",
       "name": "Blurred Mortality",
+      "no_unlearn_last": true,
       "points": 5,
       "sourceKinds": [
         "class"
@@ -15051,6 +15171,7 @@
       "id": "T_BODIES_RESERVE",
       "image": "bodies_reserve.png",
       "name": "Bodies Reserve",
+      "no_unlearn_last": true,
       "points": 5,
       "sourceKinds": [
         "class"
@@ -15618,6 +15739,7 @@
       "id": "T_CARRION_FEET",
       "image": "carrion_feet.png",
       "name": "Carrion Feet",
+      "no_unlearn_last": true,
       "points": 5,
       "sourceKinds": [
         "class"
@@ -15644,6 +15766,7 @@
       "id": "T_CATAPULT_TRAP",
       "image": "catapult_trap.png",
       "name": "Catapult Trap",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -15983,6 +16106,7 @@
       "id": "T_CHEMICAL_GRENADE",
       "image": "chemical_grenade.png",
       "name": "Chemical Grenade",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -15994,6 +16118,7 @@
       "id": "T_CHEMISTRY",
       "image": "chemistry.png",
       "name": "Chemistry",
+      "no_unlearn_last": true,
       "points": 5,
       "sourceKinds": [
         "class"
@@ -16292,6 +16417,7 @@
       "id": "T_COMMAND_STAFF",
       "image": "command_staff.png",
       "name": "Command Staff",
+      "no_unlearn_last": true,
       "points": 5,
       "sourceKinds": [],
       "tier": 1
@@ -16709,6 +16835,7 @@
       "id": "T_CREATE_ALCHEMIST_GEMS",
       "image": "create_alchemist_gems.png",
       "name": "Create Alchemist Gems",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -16781,6 +16908,7 @@
       "id": "T_CRIPPLING_POISON",
       "image": "crippling_poison.png",
       "name": "Crippling Poison",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -16901,6 +17029,7 @@
       "id": "T_CUNNING_TOOLS",
       "image": "cunning_tools.png",
       "name": "Cunning Tools",
+      "no_unlearn_last": true,
       "points": 5,
       "sourceKinds": [
         "class"
@@ -17086,6 +17215,7 @@
       "id": "T_DARK_GIFTS",
       "image": "dark_gifts.png",
       "name": "Dark Gifts",
+      "no_unlearn_last": true,
       "points": 5,
       "sourceKinds": [],
       "tier": 2
@@ -17988,6 +18118,7 @@
       "id": "T_DESTROY_BODY",
       "image": "destroy_body.png",
       "name": "Destroy Body",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -18212,6 +18343,7 @@
       "id": "T_DIRGE_ACOLYTE",
       "image": "dirge_acolyte.png",
       "name": "Dirge Acolyte",
+      "no_unlearn_last": true,
       "points": 5,
       "sourceKinds": [],
       "tier": 1
@@ -18313,6 +18445,7 @@
       "id": "T_DISARMING_TRAP",
       "image": "disarming_trap.png",
       "name": "Disarming Trap",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -18665,6 +18798,7 @@
       "id": "T_DRAGONSFIRE_TRAP",
       "image": "dragonsfire_trap.png",
       "name": "Dragonsfire Trap",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -19204,6 +19338,7 @@
       "id": "T_ELECTRICITY",
       "image": "electricity.png",
       "name": "Electricity",
+      "no_unlearn_last": true,
       "points": 5,
       "sourceKinds": [
         "class"
@@ -19365,6 +19500,7 @@
       "id": "T_EMPTY_HAND",
       "image": "empty_hand.png",
       "name": "Empty Hand",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -19474,6 +19610,7 @@
       "id": "T_ENTROPIC_GIFT",
       "image": "entropic_gift.png",
       "name": "Entropic Gift",
+      "no_unlearn_last": true,
       "points": 5,
       "sourceKinds": [
         "class"
@@ -19791,6 +19928,7 @@
       "id": "T_EXPLOSION_TRAP",
       "image": "explosion_trap.png",
       "name": "Explosion Trap",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -19802,6 +19940,7 @@
       "id": "T_EXPLOSIVES",
       "image": "explosives.png",
       "name": "Explosives",
+      "no_unlearn_last": true,
       "points": 5,
       "sourceKinds": [
         "class"
@@ -19878,6 +20017,7 @@
       "id": "T_EXTRACT_GEMS",
       "image": "extract_gems.png",
       "name": "Extract Gems",
+      "no_unlearn_last": true,
       "points": 5,
       "sourceKinds": [
         "class"
@@ -20434,6 +20574,7 @@
       "id": "T_FLASH_BANG_TRAP",
       "image": "flash_bang_trap.png",
       "name": "Flash Bang Trap",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -20760,6 +20901,7 @@
       "id": "T_FREEZING_TRAP",
       "image": "freezing_trap.png",
       "name": "Freezing Trap",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -20917,6 +21059,7 @@
       "id": "T_FULL_CONTROL",
       "image": "full_control.png",
       "name": "Full Control",
+      "no_unlearn_last": true,
       "points": 5,
       "sourceKinds": [
         "class"
@@ -21104,6 +21247,7 @@
       "id": "T_GEM_GOLEM",
       "image": "gem_golem.png",
       "name": "Gem Golem",
+      "no_unlearn_last": true,
       "points": 5,
       "sourceKinds": [
         "class"
@@ -21487,6 +21631,7 @@
       "id": "T_GOLEM_ARMOUR",
       "image": "golem_armour.png",
       "name": "Armour Configuration",
+      "no_unlearn_last": true,
       "points": 6,
       "sourceKinds": [],
       "tier": 1
@@ -21524,6 +21669,7 @@
       "id": "T_GOLEM_DESTRUCT",
       "image": "golem_destruct.png",
       "name": "Self-destruction",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -21711,6 +21857,7 @@
       "id": "T_GRAPPLING_STANCE",
       "image": "grappling_stance.png",
       "name": "Grappling Stance",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -21770,6 +21917,7 @@
       "id": "T_GRAVITIC_TRAP",
       "image": "gravitic_trap.png",
       "name": "Gravitic Trap",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -21898,6 +22046,7 @@
       "id": "T_GRISLY_CONSTITUTION",
       "image": "grisly_constitution.png",
       "name": "Grisly Constitution",
+      "no_unlearn_last": true,
       "points": 5,
       "sourceKinds": [
         "race"
@@ -22489,6 +22638,7 @@
       "id": "T_HUNTED_PLAYER",
       "image": "hunted_player.png",
       "name": "Hunted!",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -22807,6 +22957,7 @@
       "id": "T_IMBUE_ITEM",
       "image": "imbue_item.png",
       "name": "Imbue Item",
+      "no_unlearn_last": true,
       "points": 5,
       "sourceKinds": [
         "class"
@@ -22859,6 +23010,7 @@
       "id": "T_IMPLANT:_MEDICAL_INJECTOR_1",
       "image": "implant__medical_injector.png",
       "name": "Implant: Medical Injector",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -22870,6 +23022,7 @@
       "id": "T_IMPLANT:_STEAM_GENERATOR_1",
       "image": "implant__steam_generator.png",
       "name": "Implant: Steam Generator",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -22894,6 +23047,7 @@
       "id": "T_IMPROVED_FORM",
       "image": "improved_form.png",
       "name": "Improved Form",
+      "no_unlearn_last": true,
       "points": 5,
       "sourceKinds": [
         "class"
@@ -22931,6 +23085,7 @@
       "id": "T_INCENDIARY_GRENADE",
       "image": "incendiary_grenade.png",
       "name": "Incendiary Grenade",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -23116,6 +23271,7 @@
       "id": "T_INFUSION:_HEALING_1",
       "image": "infusion__healing.png",
       "name": "Infusion: Healing",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -23127,6 +23283,7 @@
       "id": "T_INFUSION:_HEROISM_1",
       "image": "infusion__heroism.png",
       "name": "Infusion: Heroism",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -23138,6 +23295,7 @@
       "id": "T_INFUSION:_INSIDIOUS_POISON_1",
       "image": "infusion__insidious_poison.png",
       "name": "Infusion: Insidious Poison",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -23149,6 +23307,7 @@
       "id": "T_INFUSION:_MOVEMENT_1",
       "image": "infusion__movement.png",
       "name": "Infusion: Movement",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -23160,6 +23319,7 @@
       "id": "T_INFUSION:_PRIMAL_1",
       "image": "infusion__wild.png",
       "name": "Infusion: Primal",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -23171,6 +23331,7 @@
       "id": "T_INFUSION:_REGENERATION_1",
       "image": "infusion__regeneration.png",
       "name": "Infusion: Regeneration",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -23182,6 +23343,7 @@
       "id": "T_INFUSION:_SUN_1",
       "image": "infusion__sun.png",
       "name": "Infusion: Sun",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -23193,6 +23355,7 @@
       "id": "T_INFUSION:_WILD_1",
       "image": "infusion__wild.png",
       "name": "Infusion: Wild",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -23204,6 +23367,7 @@
       "id": "T_INFUSION:_WILD_GROWTH_1",
       "image": "infusion__wild_growth.png",
       "name": "Infusion: Wild Growth",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -23293,6 +23457,7 @@
       "id": "T_INSIDIOUS_POISON",
       "image": "insidious_poison.png",
       "name": "Insidious Poison",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -23343,6 +23508,7 @@
       "id": "T_INTERACT_GOLEM",
       "image": "interact_golem.png",
       "name": "Interact with the Golem",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -23354,6 +23520,7 @@
       "id": "T_INTRICATE_TOOLS",
       "image": "intricate_tools.png",
       "name": "Intricate Tools",
+      "no_unlearn_last": true,
       "points": 5,
       "sourceKinds": [
         "class"
@@ -23567,6 +23734,7 @@
       "id": "T_JUMPGATE_TELEPORT",
       "image": "jumpgate_teleport.png",
       "name": "Jumpgate: Teleport To",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -23578,6 +23746,7 @@
       "id": "T_JUMPGATE_TELEPORT_TWO",
       "image": "jumpgate_teleport_two.png",
       "name": "Jumpgate Two: Teleport To",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -23589,6 +23758,7 @@
       "id": "T_JUMPGATE_TWO",
       "image": "jumpgate_two.png",
       "name": "Jumpgate Two",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -23870,6 +24040,7 @@
       "id": "T_LEECHING_POISON",
       "image": "leeching_poison.png",
       "name": "Leeching Poison",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -24537,6 +24708,7 @@
       "id": "T_MASTER_ARTIFICER",
       "image": "master_artificer.png",
       "name": "Master Artificer",
+      "no_unlearn_last": true,
       "points": 5,
       "sourceKinds": [
         "class"
@@ -24641,6 +24813,7 @@
       "id": "T_MECHANICAL",
       "image": "mechanical.png",
       "name": "Mechanical",
+      "no_unlearn_last": true,
       "points": 5,
       "sourceKinds": [
         "class"
@@ -24667,6 +24840,7 @@
       "id": "T_MECHARACHNID",
       "image": "mecharachnid.png",
       "name": "Mecharachnid",
+      "no_unlearn_last": true,
       "points": 5,
       "sourceKinds": [
         "class"
@@ -24680,6 +24854,7 @@
       "id": "T_MECHARACHNID_CHASSIS",
       "image": "mecharachnid_chassis.png",
       "name": "Mecharachnid Chassis",
+      "no_unlearn_last": true,
       "points": 5,
       "sourceKinds": [
         "class"
@@ -24693,6 +24868,7 @@
       "id": "T_MECHARACHNID_DESTRUCTION",
       "image": "mecharachnid_destruction.png",
       "name": "Self-destruction",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -25398,6 +25574,7 @@
       "id": "T_MUTATED_HAND",
       "image": "mutated_hand.png",
       "name": "Mutated Hand",
+      "no_unlearn_last": true,
       "points": 5,
       "sourceKinds": [
         "class"
@@ -25411,6 +25588,7 @@
       "id": "T_MUTATED_HERERAGEGAND",
       "image": "mutated_hereragegand.png",
       "name": "Mutated Hereragegand",
+      "no_unlearn_last": true,
       "points": 5,
       "sourceKinds": [],
       "tier": 1
@@ -25628,6 +25806,7 @@
       "id": "T_NEVERENDING_UNLIFE",
       "image": "lichform.png",
       "name": "Neverending Unlife",
+      "no_unlearn_last": true,
       "points": 5,
       "sourceKinds": [],
       "tier": 1
@@ -25665,6 +25844,7 @@
       "id": "T_NIGHTSHADE_TRAP",
       "image": "nightshade_trap.png",
       "name": "Nightshade Trap",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -25778,6 +25958,7 @@
       "id": "T_NUMBING_POISON",
       "image": "numbing_poison.png",
       "name": "Numbing Poison",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -26440,6 +26621,7 @@
       "id": "T_PITFALL_TRAP",
       "image": "pitfall_trap.png",
       "name": "Pitfall Trap",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -26514,6 +26696,7 @@
       "id": "T_POISON_GAS_TRAP",
       "image": "poison_gas_trap.png",
       "name": "Poison Gas Trap",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -26573,6 +26756,7 @@
       "id": "T_POSSESS",
       "image": "possess.png",
       "name": "Possess",
+      "no_unlearn_last": true,
       "points": 5,
       "sourceKinds": [
         "class"
@@ -26586,6 +26770,7 @@
       "id": "T_POSSESSION_TALENT_1",
       "image": "possession_talent_1.png",
       "name": "Possession Talent 1",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -26597,6 +26782,7 @@
       "id": "T_POSSESSION_TALENT_2",
       "image": "possession_talent_2.png",
       "name": "Possession Talent 2",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -26608,6 +26794,7 @@
       "id": "T_POSSESSION_TALENT_3",
       "image": "possession_talent_3.png",
       "name": "Possession Talent 3",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -26619,6 +26806,7 @@
       "id": "T_POSSESSION_TALENT_4",
       "image": "possession_talent_4.png",
       "name": "Possession Talent 4",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -26630,6 +26818,7 @@
       "id": "T_POSSESSION_TALENT_5",
       "image": "possession_talent_5.png",
       "name": "Possession Talent 5",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -26641,6 +26830,7 @@
       "id": "T_POSSESSION_TALENT_6",
       "image": "possession_talent_6.png",
       "name": "Possession Talent 6",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -26652,6 +26842,7 @@
       "id": "T_POSSESSION_TALENT_7",
       "image": "possession_talent_7.png",
       "name": "Possession Talent 7",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -26663,6 +26854,7 @@
       "id": "T_POSSESSION_TALENT_8",
       "image": "possession_talent_8.png",
       "name": "Possession Talent 8",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -26965,6 +27157,7 @@
       "id": "T_PSIONIC_DUPLICATION",
       "image": "psionic_duplication.png",
       "name": "Psionic Duplication",
+      "no_unlearn_last": true,
       "points": 5,
       "sourceKinds": [
         "class"
@@ -27169,6 +27362,7 @@
       "id": "T_PURGING_TRAP",
       "image": "purging_trap.png",
       "name": "Purging Trap",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -27719,6 +27913,7 @@
       "id": "T_REFIT_GOLEM",
       "image": "refit_golem.png",
       "name": "Refit Golem",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -27815,6 +28010,7 @@
       "id": "T_RELOAD",
       "image": "reload.png",
       "name": "Reload",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -28248,6 +28444,7 @@
       "id": "T_ROCKET_BARRAGE",
       "image": "rocket_barrage.png",
       "name": "Rocket Barrage",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -28342,6 +28539,7 @@
       "id": "T_ROGUE_S_TOOLS",
       "image": "rogue_s_tools.png",
       "name": "Rogue's Tools",
+      "no_unlearn_last": true,
       "points": 5,
       "sourceKinds": [
         "class"
@@ -28425,6 +28623,7 @@
       "id": "T_RUNE:_ACID_WAVE_1",
       "image": "rune__acid_wave.png",
       "name": "Rune: Acid Wave",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -28436,6 +28635,7 @@
       "id": "T_RUNE:_BITING_GALE_1",
       "image": "rune__biting_gale.png",
       "name": "Rune: Biting Gale",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -28447,6 +28647,7 @@
       "id": "T_RUNE:_BLINK_1",
       "image": "rune__controlled_phase_door.png",
       "name": "Rune: Blink",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -28458,6 +28659,7 @@
       "id": "T_RUNE:_CONTROLLED_PHASE_DOOR_1",
       "image": "rune__controlled_phase_door.png",
       "name": "Rune: Controlled Phase Door",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -28469,6 +28671,7 @@
       "id": "T_RUNE:_DISSIPATION_1",
       "image": "disperse_magic.png",
       "name": "Rune: Dissipation",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -28480,6 +28683,7 @@
       "id": "T_RUNE:_ETHEREAL_1",
       "image": "rune__invisibility.png",
       "name": "Rune: Ethereal",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -28491,6 +28695,7 @@
       "id": "T_RUNE:_FROZEN_SPEAR_1",
       "image": "rune__frozen_spear.png",
       "name": "Rune: Frozen Spear",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -28502,6 +28707,7 @@
       "id": "T_RUNE:_HEAT_BEAM_1",
       "image": "rune__heat_beam.png",
       "name": "Rune: Heat Beam",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -28513,6 +28719,7 @@
       "id": "T_RUNE:_INVISIBILITY_1",
       "image": "rune__invisibility.png",
       "name": "Rune: Invisibility",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -28524,6 +28731,7 @@
       "id": "T_RUNE:_LIGHTNING_1",
       "image": "rune__lightning.png",
       "name": "Rune: Lightning",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -28535,6 +28743,7 @@
       "id": "T_RUNE:_MANASURGE_1",
       "image": "rune__manasurge.png",
       "name": "Rune: Manasurge",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -28546,6 +28755,7 @@
       "id": "T_RUNE:_MIRROR_IMAGE_1",
       "image": "phase_shift.png",
       "name": "Rune: Mirror Image",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -28557,6 +28767,7 @@
       "id": "T_RUNE:_PHASE_DOOR_1",
       "image": "rune__phase_door.png",
       "name": "Rune: Phase Door",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -28568,6 +28779,7 @@
       "id": "T_RUNE:_PRISMATIC_1",
       "image": "ward.png",
       "name": "Rune: Prismatic",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -28579,6 +28791,7 @@
       "id": "T_RUNE:_REFLECTION_SHIELD_1",
       "image": "rune__reflection_shield.png",
       "name": "Rune: Reflection Shield",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -28590,6 +28803,7 @@
       "id": "T_RUNE:_SHATTER_AFFLICTIONS_1",
       "image": "warp_mine_away.png",
       "name": "Rune: Shatter Afflictions",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -28601,6 +28815,7 @@
       "id": "T_RUNE:_SHIELDING_1",
       "image": "rune__shielding.png",
       "name": "Rune: Shielding",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -28612,6 +28827,7 @@
       "id": "T_RUNE:_SPEED_1",
       "image": "rune__speed.png",
       "name": "Rune: Speed",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -28623,6 +28839,7 @@
       "id": "T_RUNE:_STORMSHIELD_1",
       "image": "rune__lightning.png",
       "name": "Rune: Stormshield",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -28634,6 +28851,7 @@
       "id": "T_RUNE:_TELEPORTATION_1",
       "image": "rune__teleportation.png",
       "name": "Rune: Teleportation",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -28645,6 +28863,7 @@
       "id": "T_RUNE:_VISION_1",
       "image": "rune__vision.png",
       "name": "Rune: Vision",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -28669,6 +28888,7 @@
       "id": "T_RUNE_OF_THE_RIFT_1",
       "image": "rune_of_the_rift.png",
       "name": "Rune of the Rift",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -28680,6 +28900,7 @@
       "id": "T_RUNIC_GOLEM",
       "image": "runic_golem.png",
       "name": "Runic Golem",
+      "no_unlearn_last": true,
       "points": 5,
       "sourceKinds": [
         "class"
@@ -29097,6 +29318,7 @@
       "id": "T_SELF_PERSISTENCE",
       "image": "self_persistence.png",
       "name": "Self Persistence",
+      "no_unlearn_last": true,
       "points": 5,
       "sourceKinds": [
         "class"
@@ -29576,6 +29798,7 @@
       "id": "T_SHARED_INSANITY",
       "image": "shared_insanity.png",
       "name": "Shared Insanity",
+      "no_unlearn_last": true,
       "points": 5,
       "sourceKinds": [
         "class"
@@ -29867,6 +30090,7 @@
       "id": "T_SHOCK_GRENADE",
       "image": "shock_grenade.png",
       "name": "Shock Grenade",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -29891,6 +30115,7 @@
       "id": "T_SHOOT",
       "image": "shoot.png",
       "name": "Shoot",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -30011,6 +30236,7 @@
       "id": "T_SKELETON_REASSEMBLE",
       "image": "skeleton_reassemble.png",
       "name": "Re-assemble",
+      "no_unlearn_last": true,
       "points": 5,
       "sourceKinds": [
         "race"
@@ -30076,6 +30302,7 @@
       "id": "T_SKIRMISHER_BUCKLER_EXPERTISE",
       "image": "skirmisher_buckler_expertise.png",
       "name": "Buckler Expertise",
+      "no_unlearn_last": true,
       "points": 5,
       "sourceKinds": [
         "class"
@@ -30461,6 +30688,7 @@
       "id": "T_SMITH",
       "image": "smith.png",
       "name": "Smith",
+      "no_unlearn_last": true,
       "points": 5,
       "sourceKinds": [
         "class"
@@ -30598,6 +30826,7 @@
       "id": "T_SOLIPSISM",
       "image": "solipsism.png",
       "name": "Solipsism",
+      "no_unlearn_last": true,
       "points": 5,
       "sourceKinds": [
         "class"
@@ -30637,6 +30866,7 @@
       "id": "T_SOUL_LEECH",
       "image": "soul_leech.png",
       "name": "Soul Leech",
+      "no_unlearn_last": true,
       "points": 5,
       "sourceKinds": [
         "class"
@@ -30698,6 +30928,7 @@
       "id": "T_SPACETIME_TUNING",
       "image": "spacetime_tuning.png",
       "name": "Spacetime Tuning",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -31018,6 +31249,7 @@
       "id": "T_SPRINGRAZOR_TRAP",
       "image": "springrazor_trap.png",
       "name": "Springrazor Trap",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -31309,6 +31541,7 @@
       "id": "T_STONESHIELD",
       "image": "stoneshield.png",
       "name": "Stoneshield",
+      "no_unlearn_last": true,
       "points": 5,
       "sourceKinds": [
         "class"
@@ -31450,6 +31683,7 @@
       "id": "T_STONING_POISON",
       "image": "stoning_poison.png",
       "name": "Stoning Poison",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -31557,6 +31791,7 @@
       "id": "T_STRIKING_STANCE",
       "image": "striking_stance.png",
       "name": "Striking Stance",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -32042,6 +32277,7 @@
       "id": "T_TAIL_ATTACHMENT",
       "image": "tail_attachment.png",
       "name": "Tail Attachment",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -32053,6 +32289,7 @@
       "id": "T_TAINT:_DEVOURER_1",
       "image": "taint__devourer.png",
       "name": "Taint: Devourer",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -32064,6 +32301,7 @@
       "id": "T_TAINT:_PURGING_1",
       "image": "willful_tormenter.png",
       "name": "Taint: Purging",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -32075,6 +32313,7 @@
       "id": "T_TAINT:_TELEPATHY_1",
       "image": "taint__telepathy.png",
       "name": "Taint: Telepathy",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -32182,6 +32421,7 @@
       "id": "T_TELEKINETIC_GRASP",
       "image": "telekinetic_grasp.png",
       "name": "Telekinetic Grasp",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -32243,6 +32483,7 @@
       "id": "T_TELEPORT_ANGOLWEN",
       "image": "teleport_angolwen.png",
       "name": "Teleport: Angolwen",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -32254,6 +32495,7 @@
       "id": "T_TELEPORT_KROSHKKUR",
       "image": "teleport_kroshkkur.png",
       "name": "Teleport: Kroshkkur",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -32265,6 +32507,7 @@
       "id": "T_TELEPORT_POINT_ZERO",
       "image": "teleport_point_zero.png",
       "name": "Timeport: Point Zero",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -32563,6 +32806,7 @@
       "id": "T_TF_BOWMAN",
       "image": "tf_bowman.png",
       "name": "Thought-Form: Bowman",
+      "no_unlearn_last": true,
       "points": 5,
       "sourceKinds": [],
       "tier": 1
@@ -32574,6 +32818,7 @@
       "id": "T_TF_DEFENDER",
       "image": "tf_defender.png",
       "name": "Thought-Form: Defender",
+      "no_unlearn_last": true,
       "points": 5,
       "sourceKinds": [],
       "tier": 1
@@ -32598,6 +32843,7 @@
       "id": "T_TF_WARRIOR",
       "image": "tf_warrior.png",
       "name": "Thought-Form: Warrior",
+      "no_unlearn_last": true,
       "points": 5,
       "sourceKinds": [],
       "tier": 1
@@ -32622,6 +32868,7 @@
       "id": "T_THERAPEUTICS",
       "image": "therapeutics.png",
       "name": "Therapeutics",
+      "no_unlearn_last": true,
       "points": 5,
       "sourceKinds": [
         "class"
@@ -33588,6 +33835,7 @@
       "id": "T_TRAP_MASTERY",
       "image": "trap_mastery.png",
       "name": "Trap Mastery",
+      "no_unlearn_last": true,
       "points": 5,
       "sourceKinds": [
         "class"
@@ -33601,6 +33849,7 @@
       "id": "T_TRAP_PRIMING",
       "image": "trap_priming.png",
       "name": "Trap Priming",
+      "no_unlearn_last": true,
       "points": 5,
       "sourceKinds": [
         "class"
@@ -34065,6 +34314,7 @@
       "id": "T_UNDEAD_ID",
       "image": "undead_id.png",
       "name": "Knowledge of the Past",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -34152,6 +34402,7 @@
       "id": "T_UNNATURAL_BODY",
       "image": "unnatural_body.png",
       "name": "Unnatural Body",
+      "no_unlearn_last": true,
       "points": 5,
       "sourceKinds": [
         "class"
@@ -34567,6 +34818,7 @@
       "id": "T_VOLATILE_POISON",
       "image": "volatile_poison.png",
       "name": "Volatile Poison",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -34639,6 +34891,7 @@
       "id": "T_VULNERABILITY_POISON",
       "image": "vulnerability_poison.png",
       "name": "Vulnerability Poison",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -34752,6 +35005,7 @@
       "id": "T_WARP_MINE_AWAY",
       "image": "warp_mine_away.png",
       "name": "Warp Mine Away",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -34763,6 +35017,7 @@
       "id": "T_WARP_MINE_TOWARD",
       "image": "warp_mine_toward.png",
       "name": "Warp Mine Toward",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -35224,6 +35479,7 @@
       "id": "T_WORM_THAT_WALKS",
       "image": "worm_that_walks.png",
       "name": "Worm that Walks",
+      "no_unlearn_last": true,
       "points": 5,
       "sourceKinds": [
         "class"
@@ -35313,6 +35569,7 @@
       "id": "T_WRIT_LARGE",
       "image": "writ_large.png",
       "name": "Writ Large",
+      "no_unlearn_last": true,
       "points": 5,
       "sourceKinds": [
         "race"
@@ -35326,6 +35583,7 @@
       "id": "T_WTW_DESTRUCT",
       "image": "golem_destruct.png",
       "name": "Self-destruction",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1
@@ -35350,6 +35608,7 @@
       "id": "T_YEEK_ID",
       "image": "yeek_id.png",
       "name": "Knowledge of the Way",
+      "no_unlearn_last": true,
       "points": 1,
       "sourceKinds": [],
       "tier": 1

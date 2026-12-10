@@ -100,6 +100,12 @@ async function chooseEarlyPreset(page: Page): Promise<void> {
   );
 }
 
+async function openCharacter(page: Page): Promise<void> {
+  // Wave 10: selecting a preset on Character jumps to Search.
+  await page.locator('a[href="#/character"]:visible').first().click();
+  await expect(page.getByRole("tab", { name: "Create" })).toBeVisible();
+}
+
 async function createDeterministicCharacter(page: Page): Promise<void> {
   await page.getByRole("tab", { name: "Create" }).click();
   // The combined pickers group subraces/subclasses: the option values are the
@@ -270,6 +276,7 @@ test("renaming a saved character updates the saved row and the chip", async ({
 
   await page.goto("/#/character");
   await chooseEarlyPreset(page);
+  await openCharacter(page);
   await createDeterministicCharacter(page);
   await page.getByRole("button", { name: "Save character" }).click();
   // Create is still the active subtab after creating; Saved lives behind it.
@@ -281,8 +288,8 @@ test("renaming a saved character updates the saved row and the chip", async ({
   await page.getByRole("button", { name: /^Save name for / }).click();
   await expect(page.locator(".saved-characters__entry .character-identity__name")).toHaveText("Renamed Hero");
 
-  // Opening the renamed saved row rehydrates the active character and chip.
-  await page.getByRole("button", { name: "Open Renamed Hero" }).click();
+  // Wave 10: the row action is "Use"; the identity also opens the row.
+  await page.getByRole("button", { name: "Use Renamed Hero" }).click();
   await expect(
     page.getByRole("button", { name: /Character: Renamed Hero · level 1/ }),
   ).toBeVisible();
@@ -302,6 +309,7 @@ test("vault URL import renders the stored doll layers in order", async ({ page }
 
   await page.goto("/#/character");
   await chooseEarlyPreset(page);
+  await openCharacter(page);
   // One-step import: the Import subtab takes the URL straight to a character.
   await page.getByRole("tab", { name: "Import" }).click();
   await page
@@ -334,6 +342,7 @@ test("created character avatar uses the deterministic five birth-doll layers", a
 
   await page.goto("/#/character");
   await chooseEarlyPreset(page);
+  await openCharacter(page);
   await createDeterministicCharacter(page);
 
   const layers = page.locator(".character-screen__current .character-avatar__layer");
@@ -350,7 +359,7 @@ test("created character avatar uses the deterministic five birth-doll layers", a
 });
 
 test("mock fixtures stay within the documented request body budgets", () => {
-  expect(fixtureBytes("catalog.json")).toBeLessThanOrEqual(840_698);
+  expect(fixtureBytes("catalog.json")).toBeLessThanOrEqual(852_000);
   expect(fixtureBytes("preset-late.json")).toBeLessThanOrEqual(78_478);
   const categoryBytes = fixtureBytes("preset-late-category-spell-fire.json");
   expect(categoryBytes).toBeGreaterThanOrEqual(2 * 1024);

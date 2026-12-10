@@ -7,7 +7,8 @@
 
 import { useId } from "react";
 
-import type { Snapshot } from "../../lib/types";
+import { categoryHref, talentHref } from "../../app/router";
+import type { Catalog, Snapshot } from "../../lib/types";
 import {
   formatSheetNumber,
   knownCategoryRows,
@@ -15,6 +16,7 @@ import {
 } from "./helpers";
 
 export interface TalentsPanelProps {
+  catalog?: Catalog | null;
   snapshot: Snapshot | null;
   onOpenTalents?: () => void;
 }
@@ -23,7 +25,19 @@ function formatMastery(mastery: number): string {
   return `×${formatSheetNumber(mastery)}`;
 }
 
-export function TalentsPanel({ snapshot, onOpenTalents }: TalentsPanelProps) {
+function talentName(catalog: Catalog | null, id: string): string {
+  return catalog?.talents.find((talent) => talent.id === id)?.name || id;
+}
+
+function categoryName(catalog: Catalog | null, id: string): string {
+  return catalog?.categories.find((category) => category.id === id)?.name || id;
+}
+
+export function TalentsPanel({
+  catalog = null,
+  snapshot,
+  onOpenTalents,
+}: TalentsPanelProps) {
   const headingId = useId();
   const talentHeadingId = useId();
   const categoryHeadingId = useId();
@@ -88,7 +102,7 @@ export function TalentsPanel({ snapshot, onOpenTalents }: TalentsPanelProps) {
               </caption>
               <thead>
                 <tr>
-                  <th scope="col">Talent ID</th>
+                  <th scope="col">Talent</th>
                   <th scope="col">Raw</th>
                   <th scope="col">Effective</th>
                 </tr>
@@ -97,7 +111,9 @@ export function TalentsPanel({ snapshot, onOpenTalents }: TalentsPanelProps) {
                 {talents.map((talent) => (
                   <tr key={talent.id}>
                     <th scope="row">
-                      <code>{talent.id}</code>
+                      <a href={talentHref(talent.id)} title={talent.id}>
+                        {talentName(catalog, talent.id)}
+                      </a>
                     </th>
                     <td>{formatSheetNumber(talent.raw)}</td>
                     <td>
@@ -127,7 +143,7 @@ export function TalentsPanel({ snapshot, onOpenTalents }: TalentsPanelProps) {
               </caption>
               <thead>
                 <tr>
-                  <th scope="col">Category ID</th>
+                  <th scope="col">Category</th>
                   <th scope="col">Mastery</th>
                 </tr>
               </thead>
@@ -135,7 +151,9 @@ export function TalentsPanel({ snapshot, onOpenTalents }: TalentsPanelProps) {
                 {categories.map((category) => (
                   <tr key={category.id}>
                     <th scope="row">
-                      <code>{category.id}</code>
+                      <a href={categoryHref(category.id)} title={category.id}>
+                        {categoryName(catalog, category.id)}
+                      </a>
                     </th>
                     <td>{formatMastery(category.mastery)}</td>
                   </tr>

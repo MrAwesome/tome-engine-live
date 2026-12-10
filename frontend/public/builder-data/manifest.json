@@ -1,10 +1,10 @@
 {
   "catalog": {
-    "bytes": 841122,
+    "bytes": 850077,
     "path": "catalog.json",
-    "sha256": "19f8a9be16994fe680832127336e86171d136aa1384b5514b4d46d690fc642f8"
+    "sha256": "81c84e1f71ac1c82cebcac77396d265cfc7899a0f7ea0dda2b04eba9c967de1a"
   },
-  "dataVersion": "66c026ef82172832b4609322d6e88173e3c878ae1dadc592fd0450d6f79eb489",
+  "dataVersion": "d9a47a2176ae7cd5297e7f6b6faccf43574be18cd04c123c5135aa1fa9bd2ad5",
   "engine": {
     "dlcHash": "56056ea6",
     "dlcs": [

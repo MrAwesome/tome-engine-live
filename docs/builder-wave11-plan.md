@@ -61,6 +61,8 @@ The user asked for all of the following:
 18. Try 64px talent icons in `browse-category__icon` and measure performance;
     a 32px set exists under `/home/glenn/code/tometips.github.io/img/talents/32`
     if a later pass needs it.
+19. Shrink `.talents__stepper`: remove the Back/Next controls and
+    `.talents__step-number`; keep only the four compact section tabs.
 
 ## Decisions
 
@@ -131,6 +133,11 @@ The user asked for all of the following:
   and explicit dimensions to avoid layout shift. Measure request count/bytes in
   `docs/builder-perf.md`. Do not create a 32px set in this wave; note the
   tometips 32px source as the follow-up.
+- **Compact stepper is tabs only.** The mobile/compact `.talents__stepper` keeps
+  the four Stats / Class / Generic / Details buttons but drops the numbered
+  circles, the Back/Next row, and the extra vertical stack. It is a slim
+  horizontal tab strip; desktop still hides it. Keyboard operation is unchanged
+  (the buttons stay real buttons with `aria-current`).
 - **Adept moves into the scope header.** `SearchScopeControls` accepts a
   right-side `action` node; Search passes `<AdeptToggle>`. The search input
   header keeps only the query. At mobile the action stays beside the radios or
@@ -154,6 +161,7 @@ The user asked for all of the following:
   - Context-menu contents.
   - Mechanics order/copy and effective-level label.
   - Stat rail density and `current (base)` display.
+  - Compact stepper as four tabs only (no numbers, no Back/Next).
   - Learned-tile blue state.
   - Hover-delay semantics.
   - Search left-pane icons and Adept placement.
@@ -161,20 +169,22 @@ The user asked for all of the following:
 - Accept: document review; no code command
 - Status: planned
 
-### W11.2 — Stat rail density, base values, and number formatting
+### W11.2 — Stat rail density, base values, number formatting, compact stepper
 
 - Size: M
 - Depends: W11.1
 - Parallel: no (same Talents CSS as W11.3)
 - Write: `frontend/src/features/talents/stats.ts`,
   `frontend/src/features/talents/stat-rail.tsx`,
+  `frontend/src/features/talents/talents-tab.tsx`,
   `frontend/src/features/talents/talents.css`,
   `frontend/src/features/talents/talents-tab.test.tsx`;
   add `backend/vault.py` + `backend/test_vault.py` only if the Tsugua float is
   confirmed server-side
-- Read: contract §Category advanced controls; `statViews`, `statValue`,
-  `TALENT_STATS`; current grid columns; `docs/builder-perf.md` viewport notes
-- Do not read: Search detail, backend
+- Read: contract §Category advanced controls/compact stepper; `statViews`,
+  `statValue`, `TALENT_STATS`, the current `talents__stepper` markup; current
+  grid columns; `docs/builder-perf.md` viewport notes
+- Do not read: Search detail, backend except the optional float diagnosis
 - Output:
   - Add `baseValue` to `StatView`; derive it from `doc.base.stats` (or the
     snapshot base if present). Render `{current} ({base})`; when base is absent,
@@ -190,10 +200,16 @@ The user asked for all of the following:
   - Center `.talents-level` contents (step, value, step) with
     `justify-content: center`; keep the value readable and the buttons at the
     tap target size.
+  - Shrink the compact stepper to four tabs only: delete `.talents__step-nav`
+    (Back/Next), delete `.talents__step-number` circles, remove the
+    `index + 1` step wording from the aria labels, and use one tight horizontal
+    row with reduced padding/gap. Keep `aria-current="step"` and desktop hiding.
   - Tests: base rendering, integer formatting, genuine decimal formatting,
-    six-stat order, add/remove/bounds unchanged, and centered controls class.
+    six-stat order, add/remove/bounds unchanged, centered controls class, no
+    Back/Next or step numbers, four step buttons, and `aria-current` unchanged.
 - Accept: `cd frontend && npm test -- --run`; `npm run build`
-- Status: planned
+- Status: planned; compact-stepper subset landed 2026-12-10, stat rail pending
+  W11.1
 
 ### W11.3 — Learned-tile styling and hover delay
 
@@ -438,6 +454,7 @@ The user asked for all of the following:
 
 - The stat rail is narrower, denser, centered, and shows `current (base)` with
   no spurious floats.
+- The compact stepper is four tabs only; Back/Next and step numbers are gone.
 - Learned talents use a gentle blue, including 5/5; hover delay works where a
   preview exists.
 - The right pane is a shared category/talent codex with mastery controls in

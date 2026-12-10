@@ -438,7 +438,7 @@ describe("TalentDetailPanel controls", () => {
   });
 
   it("renders serialized mechanics and sanitizes pre-rendered values", () => {
-    render(
+    const { rerender } = render(
       <TalentDetailPanel
         talent={{
           ...flame,
@@ -490,9 +490,7 @@ describe("TalentDetailPanel controls", () => {
     expect(
       within(mechanics).getByRole("list", { name: "Requirements" }),
     ).toBeInTheDocument();
-    expect(mechanics).toHaveTextContent(
-      "Normally can't be unlearned below level 1.",
-    );
+    expect(mechanics).toHaveTextContent("Normally can't be unlearned.");
 
     expect(mechanics.innerHTML).not.toContain("<script");
     expect(mechanics.querySelector(".talent-detail__mechanic dd b")).toHaveTextContent(
@@ -508,6 +506,18 @@ describe("TalentDetailPanel controls", () => {
         '.talent-detail__mechanic dd .talent-point.talent-point-2',
       ),
     ).toHaveTextContent("12");
+
+    rerender(
+      <TalentDetailPanel
+        talent={{
+          ...flame,
+          rawLevel: 0,
+          mechanics: { no_unlearn_last: true },
+        }}
+        commonMasteries={[1]}
+      />,
+    );
+    expect(screen.queryByText("Normally can't be unlearned.")).not.toBeInTheDocument();
   });
 
   it("keeps per-level requirement lines when a token cannot be parsed", () => {

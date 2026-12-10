@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const mocks = vi.hoisted(() => ({
@@ -27,7 +27,16 @@ vi.mock("../features/character/create", async (importOriginal) => {
 });
 
 vi.mock("../features/character/import", () => ({
-  CharacterImport: () => null,
+  CharacterImport: ({
+    onImport,
+  }: {
+    onImport: (doc: { id: string }) => void;
+  }) => (
+    <button type="button" onClick={() => onImport({ id: "imported" })}>
+      Import fixture
+    </button>
+  ),
+  isVaultUrl: () => false,
 }));
 
 vi.mock("../features/character/saved", () => ({
@@ -102,5 +111,30 @@ describe("legacy import entry point", () => {
       "aria-selected",
       "false",
     );
+  });
+
+  it("selects Import after a successful vault import", async () => {
+    render(<Router />);
+
+    await waitFor(() => {
+      expect(window.location.hash).toBe("#/character");
+    });
+
+    fireEvent.click(screen.getByRole("tab", { name: "Create" }));
+    expect(screen.getByRole("tab", { name: "Create" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Import fixture", hidden: true }),
+    );
+
+    await waitFor(() => {
+      expect(screen.getByRole("tab", { name: "Import" })).toHaveAttribute(
+        "aria-selected",
+        "true",
+      );
+    });
   });
 });

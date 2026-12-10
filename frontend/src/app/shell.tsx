@@ -43,7 +43,7 @@ function ShellContent() {
       </a>
       <header className="shell__header">
         <a className="shell__brand" href={`#${DEFAULT_ROUTE}`}>
-          ToME Builder
+          ToME Live
         </a>
         <nav className="shell__nav" aria-label="Main">
           {NAV_ROUTES.map((route) => {

@@ -1,25 +1,26 @@
 /**
  * Saved-character actions that need more than the list row: open, reset to the
- * original vault import, and endgamify.
+ * saved vault baseline, reload from te4.org, and endgamify.
  *
- * Contract: plan §6.3 and §7.8. Reset replaces the stored document with a fresh
- * vault import under the same UUID; endgamify appends one-way ops (level 50,
- * stats 100, modelled permanent actions, four orbs, computed level pools) and
- * never learns talents.
+ * Contract: docs/builder-contract.md §Saved vault reset and reload. Local reset
+ * only clears the stored ops/overrides/pools under the same UUID; network reload
+ * rebuilds the document from the stored vault URL. Endgamify appends one-way ops
+ * (level 50, stats 100, modelled permanent actions, four orbs, computed level
+ * pools) and never learns talents.
  */
 
-import { getVault } from "../../../lib/api";
-import {
-  loadCharacter,
-  saveCharacter,
-  type CharacterDatabase,
-  type CharacterRecord,
+import * as db from "../../../db/index";
+import type {
+  CharacterDatabase,
+  CharacterRecord,
 } from "../../../db/index";
+import { getVault } from "../../../lib/api";
 import type { CharacterDoc, CharacterOp, Stat } from "../../../lib/types";
 import { appendOp, type PermanentAction } from "../state/ops";
 import type { CharacterStore } from "../state/store";
 import type { VaultLoader } from "../import/types";
 import {
+  isVaultUrl,
   vaultToCharacterDoc,
   type VaultImportOptions,
 } from "../import/vault";
@@ -50,6 +51,14 @@ export const ENDGAME_ACTIONS: readonly PermanentAction[] = [
   "elixir_foundations",
   "elixir_brawn",
   "elixir_stoneskin",
+  "elixir_fox",
+  "elixir_avoidance",
+  "elixir_precision",
+  "elixir_mysticism",
+  "elixir_savior",
+  "elixir_mastery",
+  "elixir_explosive_force",
+  "elixir_serendipity",
   "antimagic",
   "antimagic_adept",
   "orb_undeath",
@@ -107,16 +116,79 @@ export interface SavedActionOptions {
   now?: () => string;
 }
 
-export interface ResetSavedOptions
-  extends Omit<VaultImportOptions, "now">,
-    SavedActionOptions {
-  loadVault?: VaultLoader;
-}
+export interface ResetSavedOptions extends SavedActionOptions {}
 
 export interface ResetSavedResult {
   doc: CharacterDoc;
   record: CharacterRecord;
+}
+
+export interface ReloadSavedOptions
+  extends Omit<VaultImportOptions, "id" | "now">,
+    SavedActionOptions {
+  loadVault?: VaultLoader;
+}
+
+export interface ReloadSavedResult extends ResetSavedResult {
   vault: Awaited<ReturnType<VaultLoader>>;
+}
+
+export interface ReloadCurrentOptions
+  extends Omit<VaultImportOptions, "id" | "now">,
+    SavedActionOptions {
+  /** The document to reload; defaults to the store's current document. */
+  doc?: CharacterDoc;
+  /** True when a saved row already exists for this UUID. */
+  saved?: boolean;
+  loadVault?: VaultLoader;
+}
+
+export interface ReloadCurrentResult {
+  doc: CharacterDoc;
+  vault: Awaited<ReturnType<VaultLoader>>;
+  /** Whether the reload overwrote a saved record. */
+  saved: boolean;
+}
+
+function defaults(options: SavedActionOptions): {
+  load: LoadSaved;
+  save: SaveSaved;
+  now: () => string;
+} {
+  return {
+    load:
+      options.load ??
+      ((characterId: string) =>
+        db.loadCharacter(characterId, { database: options.database })),
+    save:
+      options.save ??
+      ((doc: CharacterDoc) =>
+        db.saveCharacter(doc, { database: options.database })),
+    now: options.now ?? (() => new Date().toISOString()),
+  };
+}
+
+/** The local reset shape shared with the character chip. */
+function resetDoc(doc: CharacterDoc, now: string): CharacterDoc {
+  return {
+    ...doc,
+    origin: "vault",
+    ops: [],
+    overrides: { derived: {}, effective_levels: {}, mastery: {} },
+    pools: { mode: "computed", manual: {} },
+    meta: { ...doc.meta, updatedAt: now },
+  };
+}
+
+function requireVaultUrl(
+  doc: CharacterDoc,
+  missing: string,
+  invalid: string,
+): string {
+  const url = doc.vault?.url;
+  if (!url) throw new Error(missing);
+  if (!isVaultUrl(url)) throw new Error(invalid);
+  return url;
 }
 
 /** Load a stored record and make it the current clean document. */
@@ -125,38 +197,50 @@ export async function openSavedIntoStore(
   id: string,
   options: Pick<SavedActionOptions, "database" | "load"> = {},
 ): Promise<{ doc: CharacterDoc; record: CharacterRecord }> {
-  const load =
-    options.load ??
-    ((characterId: string) =>
-      loadCharacter(characterId, { database: options.database }));
+  const { load } = defaults(options);
   const record = await load(id);
   if (!record) throw new Error(`saved character not found: ${id}`);
   return { doc: store.load(record.doc), record };
 }
 
 /**
- * Discard edits by re-importing the saved character's original vault URL.
- * The UUID is preserved so drafts, links, and list identity stay stable.
+ * Discard edits locally by clearing ops, overrides, and manual pools under the
+ * saved character's UUID. This never contacts te4.org.
  */
 export async function resetSavedToVault(
   store: CharacterStore,
   id: string,
   options: ResetSavedOptions = {},
 ): Promise<ResetSavedResult> {
-  const { database, loadVault = getVault, now = () => new Date().toISOString() } =
-    options;
-  const load =
-    options.load ??
-    ((characterId: string) =>
-      loadCharacter(characterId, { database }));
-  const save =
-    options.save ??
-    ((doc: CharacterDoc) => saveCharacter(doc, { database }));
+  const { load, save, now } = defaults(options);
 
   const record = await load(id);
   if (!record) throw new Error(`saved character not found: ${id}`);
-  const url = record.doc.vault?.url;
-  if (!url) throw new Error("saved character has no original vault link");
+  const doc = resetDoc(record.doc, now());
+  await save(doc);
+  store.load(doc);
+  return { doc, record };
+}
+
+/**
+ * Fetch the saved character's original te4.org vault and rebuild it under the
+ * same UUID. This is the only saved-row action that contacts the network.
+ */
+export async function reloadSavedFromVault(
+  store: CharacterStore,
+  id: string,
+  options: ReloadSavedOptions = {},
+): Promise<ReloadSavedResult> {
+  const { load, save, now } = defaults(options);
+  const { loadVault = getVault } = options;
+
+  const record = await load(id);
+  if (!record) throw new Error(`saved character not found: ${id}`);
+  const url = requireVaultUrl(
+    record.doc,
+    "saved character has no original vault link",
+    "saved character has no valid te4.org vault link",
+  );
 
   const vault = await loadVault(url);
   const doc = vaultToCharacterDoc(vault, {
@@ -171,20 +255,53 @@ export async function resetSavedToVault(
   return { doc, record, vault };
 }
 
+/**
+ * Reload the current imported document from its te4.org vault.
+ *
+ * A saved record is overwritten and loaded clean. An unsaved current import is
+ * replaced in memory and stays dirty; no saved row is created.
+ */
+export async function reloadCurrentFromVault(
+  store: CharacterStore,
+  options: ReloadCurrentOptions = {},
+): Promise<ReloadCurrentResult> {
+  const { save, now } = defaults(options);
+  const { loadVault = getVault } = options;
+
+  const current = options.doc ?? store.getState().doc;
+  if (!current) throw new Error("no current character to reload");
+  const url = requireVaultUrl(
+    current,
+    "current character has no original vault link",
+    "current character has no valid te4.org vault link",
+  );
+
+  const vault = await loadVault(url);
+  const doc = vaultToCharacterDoc(vault, {
+    id: current.id,
+    name: options.name,
+    engine: options.engine,
+    categoryIdFor: options.categoryIdFor,
+    now: now(),
+  });
+
+  if (options.saved) {
+    await save(doc);
+    store.load(doc);
+    return { doc, vault, saved: true };
+  }
+
+  store.importDoc(doc, { dirty: true });
+  return { doc, vault, saved: false };
+}
+
 /** Apply endgamify to a saved character and make the result current. */
 export async function endgamifySaved(
   store: CharacterStore,
   id: string,
   options: SavedActionOptions = {},
 ): Promise<CharacterDoc> {
-  const { database, now = () => new Date().toISOString() } = options;
-  const load =
-    options.load ??
-    ((characterId: string) =>
-      loadCharacter(characterId, { database }));
-  const save =
-    options.save ??
-    ((doc: CharacterDoc) => saveCharacter(doc, { database }));
+  const { load, save, now } = defaults(options);
 
   const record = await load(id);
   if (!record) throw new Error(`saved character not found: ${id}`);

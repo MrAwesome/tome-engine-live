@@ -1,6 +1,6 @@
 # Builder performance
 
-Measured 2026-12-01/09 against ToME 1.7.6 with all four DLCs on the local
+Measured 2026-12-01/10 against ToME 1.7.6 with all four DLCs on the local
 development machine. Numbers are single-process, warm-cache samples and are
 meant as budgets/regression signals, not guarantees.
 
@@ -8,23 +8,22 @@ meant as budgets/regression signals, not guarantees.
 
 | Request | Body | gzip reference | Warm wall time | Notes |
 | --- | ---: | ---: | ---: | --- |
-| `GET /builder/catalog` | 840,698 B | 105,043 B | 106 ms | server-side catalog cache after first worker call |
+| `GET /builder/catalog` | 849,338 B | 105,034 B | 106 ms | server-side catalog cache after first worker call; Wave 10 adds 187 `no_unlearn_last` flags |
 | `GET /builder/presets/early/index.json` | 83,624 B | ~7.3 KB | 60 ms | first call; later calls are memory-cached; includes the synthetic render context |
 | `GET /builder/presets/*/category/*.json` | 2–4 KB | <1 KB | 7–14 ms cold, ~1 ms cached | worker renders one category; immutable ETag |
 | `POST /builder/snapshot` | ~6 KB | 1.3 KB | 5 ms | empty character; scales with op count |
 
-The current app bundle (Wave 9) is 549.76 KB raw / 163.85 KB gzip JavaScript
-(2,478.71 KB source map), 82.09 KB raw / 11.01 KB gzip CSS, and a 0.61 KB
-`index.html` (0.34 KB gzip), plus the static `builder-data` files. Measured
-2026-12-09 on the final Wave 9 tree; `vite build` transforms 137 modules and
-finishes in 289 ms after `tsc --noEmit`. Wave 9's Talents refinement adds
-+4.13 KB raw / +1.23 KB gzip JS and removes 1.18 KB raw / 0.13 KB gzip CSS
-versus the Wave 8 measurement (545.63 KB / 162.62 KB JS, 83.27 KB / 11.14 KB
-CSS): the six stat controls and compact mechanics cost JS while the removed
-badges, steppers, pips, headings, and pool panel shrink CSS. The six committed
-stat PNGs add 22,602 B raw outside the bundle. The measured Wave 9 build is the
-regression budget. Vite's `>500 kB` chunk warning is unchanged: no code
-splitting was added. The preset index is still small enough to fetch on every
+The current app bundle (Wave 10) is 557.74 KB raw / 165.86 KB gzip JavaScript
+(2,516.40 KB source map), 84.24 KB raw / 11.27 KB gzip CSS, and a 0.61 KB
+`index.html` (0.35 KB gzip), plus the static `builder-data` files. Measured
+2026-12-10 on the final Wave 10 tree; `vite build` transforms 139 modules and
+finishes in 314 ms after `tsc --noEmit`. Wave 10 adds +7.98 KB raw / +2.01 KB
+gzip JS and +2.15 KB raw / +0.26 KB gzip CSS versus Wave 9 (549.76 KB /
+163.85 KB JS, 82.09 KB / 11.01 KB CSS): save/recovery, reload, saved-row
+actions, sheet links, and elixir UI cost JS; the extra controls add CSS. The six
+committed stat PNGs add 22,602 B raw outside the bundle. The measured Wave 10
+build is the regression budget. Vite's `>500 kB` chunk warning is unchanged: no
+code splitting was added. The preset index is still small enough to fetch on every
 context change; category bundles are fetched only when a bucket expands or a
 talent detail opens.
 
@@ -178,8 +177,8 @@ Late-only static data measured 2026-12-03 by
 
 | Artifact | Raw | gzip | Notes |
 | --- | ---: | ---: | --- |
-| Total `frontend/public/builder-data/` | 6,206,956 B (5.92 MiB) | 1,180,851 B (1.13 MiB) | 782 files; within 8 MiB / 2 MiB budget |
-| `catalog.json` | 840,863 B | 104,609 B | matches the backend catalog reference |
+| Total `frontend/public/builder-data/` | 6,216,170 B (5.93 MiB) | 1,181,821 B (1.13 MiB) | 782 files; within 8 MiB / 2 MiB budget |
+| `catalog.json` | 850,077 B | 105,351 B | matches the backend catalog reference; includes 187 `no_unlearn_last` flags |
 | `presets/late/index.json` | 83,624 B | 7,325 B | 389 categories plus the synthetic render context |
 | `presets/late-adept/index.json` | 78,476 B | 6,971 B | 389 categories |
 | Category bundle | 2–47 KB | 904 B gzip for `spell-fire`; 6,099 B worst case | 778 bundles; 0 exceed the 15 KiB gzip fail line |
@@ -188,9 +187,9 @@ Late-only static data measured 2026-12-03 by
 Per context: 389 categories, 2,087 talent rows, 1,131 rows carry
 `masteryVariants` (2,302 variant rows). The catalog mastery distribution is 108
 single-mastery, 273 two, 8 three, and 1 four. Initial search load is manifest +
-catalog + one index = 1,096,318 B raw / 157,267 B gzip (153.6 KiB); an expanded
+catalog + one index = 1,110,679 B raw / 158,366 B gzip (154.7 KiB); an expanded
 `spell/fire` bundle is 4,843 B / 904 B gzip and the worst category stays under
-6.1 KB gzip. This exceeds the plan's 125 KiB initial-load target by ~32 KiB,
+6.1 KB gzip. This exceeds the plan's 125 KiB initial-load target by ~30 KiB,
 mostly the per-file sha256 manifest (45,690 B gzip); accepted for Wave 6A with a
 follow-up to slim the manifest (or drop category hashes from the entry point) in
 a later wave. The 8 MiB raw / 2 MiB gzip total budget still passes. Data files carry `?v=<dataVersion>`; `manifest.json` is `no-cache`.

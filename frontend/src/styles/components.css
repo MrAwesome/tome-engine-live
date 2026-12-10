@@ -21,7 +21,10 @@
 }
 
 .character-chip__value {
+  min-width: 0;
+  overflow: hidden;
   color: var(--color-text-muted);
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
@@ -162,11 +165,6 @@
   .character-chip {
     flex: 1 1 auto;
     justify-content: space-between;
-  }
-}
-
-@media (max-width: 420px) {
-  .character-chip__value {
-    display: none;
+    min-width: 0;
   }
 }

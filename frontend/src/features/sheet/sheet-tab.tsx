@@ -14,7 +14,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
 } from "react";
 
-import type { CharacterDoc, Snapshot, Stat } from "../../lib/types";
+import type { Catalog, CharacterDoc, Snapshot, Stat } from "../../lib/types";
 import { AttackPanel, DefensePanel } from "./combat-panels";
 import { EquipmentPanel } from "./equipment-panel";
 import { GeneralPanel } from "./general-panel";
@@ -30,6 +30,7 @@ export type SheetSubtab =
 
 export interface SheetTabProps {
   doc: CharacterDoc;
+  catalog?: Catalog | null;
   snapshot: Snapshot | null;
   loading?: boolean;
   error?: string | null;
@@ -67,6 +68,7 @@ function panelId(id: SheetSubtab): string {
 
 export function SheetTab({
   doc,
+  catalog = null,
   snapshot,
   loading = false,
   error = null,
@@ -102,6 +104,7 @@ export function SheetTab({
 
   const panelProps = {
     doc,
+    catalog,
     snapshot,
     onSetLevel,
     onSetStat,
@@ -217,6 +220,7 @@ export function SheetTab({
         ) : null}
         {active === "talents" ? (
           <TalentsPanel
+            catalog={catalog}
             snapshot={snapshot}
             onOpenTalents={panelProps.onOpenTalents}
           />

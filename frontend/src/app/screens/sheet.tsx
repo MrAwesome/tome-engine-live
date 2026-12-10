@@ -6,6 +6,7 @@ import { CharacterPrompt } from "./character-prompt";
 
 export function SheetScreen() {
   const {
+    catalog,
     character,
     characterStore,
     snapshot,
@@ -18,6 +19,7 @@ export function SheetScreen() {
     <section className="screen screen--wide">
       <SheetTab
         doc={character.doc}
+        catalog={catalog}
         snapshot={snapshot}
         loading={snapshotState.loading}
         error={snapshotState.error}

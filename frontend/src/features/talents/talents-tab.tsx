@@ -890,10 +890,6 @@ export function TalentsTab({
         ?.commonMasteries ?? [selectedCategory.defaultMastery])
     : [1];
 
-  const stepIndex = steps.findIndex((entry) => entry.id === step);
-  const previous = steps[Math.max(0, stepIndex - 1)];
-  const nextStep = steps[Math.min(steps.length - 1, stepIndex + 1)];
-
   const active = (panel: TalentStep) =>
     step === panel ? "true" : "false";
 
@@ -914,39 +910,19 @@ export function TalentsTab({
       </p>
       <nav className="talents__stepper" aria-label="Talents sections">
         <ol className="talents__steps">
-          {steps.map((entry, index) => (
+          {steps.map((entry) => (
             <li key={entry.id}>
               <button
                 type="button"
                 className="talents__step-button"
                 aria-current={step === entry.id ? "step" : undefined}
-                aria-label={`Step ${index + 1}: ${entry.label}`}
                 onClick={() => setStep(entry.id)}
               >
-                <span className="talents__step-number">{index + 1}</span>
                 {entry.label}
               </button>
             </li>
           ))}
         </ol>
-        <div className="talents__step-nav">
-          <button
-            type="button"
-            className="talents-button"
-            onClick={() => setStep(previous.id)}
-            disabled={stepIndex <= 0}
-          >
-            Back
-          </button>
-          <button
-            type="button"
-            className="talents-button"
-            onClick={() => setStep(nextStep.id)}
-            disabled={stepIndex >= steps.length - 1}
-          >
-            Next
-          </button>
-        </div>
       </nav>
 
       <div className="talents__grid">

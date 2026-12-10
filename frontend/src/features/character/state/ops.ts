@@ -37,6 +37,14 @@ export const DEFAULT_TOGGLES: Readonly<CharacterDoc["toggles"]> = Object.freeze(
   elixir_foundations: false,
   elixir_brawn: false,
   elixir_stoneskin: false,
+  elixir_fox: false,
+  elixir_avoidance: false,
+  elixir_precision: false,
+  elixir_mysticism: false,
+  elixir_savior: false,
+  elixir_mastery: false,
+  elixir_explosive_force: false,
+  elixir_serendipity: false,
 });
 
 export function emptyOverrides(): CharacterDoc["overrides"] {
@@ -74,6 +82,14 @@ function projectPermanentAction(
     case "elixir_foundations":
     case "elixir_brawn":
     case "elixir_stoneskin":
+    case "elixir_fox":
+    case "elixir_avoidance":
+    case "elixir_precision":
+    case "elixir_mysticism":
+    case "elixir_savior":
+    case "elixir_mastery":
+    case "elixir_explosive_force":
+    case "elixir_serendipity":
       toggles[action] = true;
       break;
     case "heart":

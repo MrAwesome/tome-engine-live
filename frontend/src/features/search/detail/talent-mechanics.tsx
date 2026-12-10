@@ -60,6 +60,10 @@ export function TalentMechanics({ talent, mastery }: TalentMechanicsProps) {
       ? resolvedMastery
       : null;
   const hasRawLevel = typeof rawLevel === "number";
+  const showUnlearn =
+    mechanics?.no_unlearn_last === true &&
+    typeof rawLevel === "number" &&
+    rawLevel > 0;
   const showEffectiveLevels = hasRawLevel && effectiveMastery !== null;
   const mechanicsClassName = [
     "talent-detail__mechanics",
@@ -77,7 +81,7 @@ export function TalentMechanics({ talent, mastery }: TalentMechanicsProps) {
     cost !== null ||
     Boolean(mechanics?.use_speed) ||
     hasRequirements ||
-    mechanics?.no_unlearn_last === true;
+    showUnlearn;
 
   if (!hasMechanics && !hasRawLevel && !showEffectiveLevels) return null;
 
@@ -167,10 +171,8 @@ export function TalentMechanics({ talent, mastery }: TalentMechanicsProps) {
         </div>
       ) : null}
 
-      {mechanics?.no_unlearn_last ? (
-        <p className="talent-detail__unlearn">
-          Normally can't be unlearned below level 1.
-        </p>
+      {showUnlearn ? (
+        <p className="talent-detail__unlearn">Normally can't be unlearned.</p>
       ) : null}
 
       {showEffectiveLevels && effectiveMastery !== null ? (

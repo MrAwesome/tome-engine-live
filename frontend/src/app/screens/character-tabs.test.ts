@@ -355,11 +355,16 @@ describe("CharacterScreen tabs", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("switches to Create after a successful import", async () => {
+  it("selects Import after a successful import", async () => {
     render(createElement(CharacterScreen));
 
     expect(
       screen.getByRole("tab", { name: "Import" }),
+    ).toHaveAttribute("aria-selected", "true");
+
+    fireEvent.click(screen.getByRole("tab", { name: "Create" }));
+    expect(
+      screen.getByRole("tab", { name: "Create" }),
     ).toHaveAttribute("aria-selected", "true");
 
     const doc = makeDoc("imported", "Imported");
@@ -373,7 +378,7 @@ describe("CharacterScreen tabs", () => {
 
     expect(decision).toBe(true);
     expect(
-      screen.getByRole("tab", { name: "Create" }),
+      screen.getByRole("tab", { name: "Import" }),
     ).toHaveAttribute("aria-selected", "true");
     expect(screenMocks.showToast).toHaveBeenCalledWith(
       "Vault character imported.",

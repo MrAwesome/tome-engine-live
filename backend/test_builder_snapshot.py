@@ -73,6 +73,14 @@ def character_doc() -> dict:
             "elixir_foundations": False,
             "elixir_brawn": False,
             "elixir_stoneskin": False,
+            "elixir_fox": False,
+            "elixir_avoidance": False,
+            "elixir_precision": False,
+            "elixir_mysticism": False,
+            "elixir_savior": False,
+            "elixir_mastery": False,
+            "elixir_explosive_force": False,
+            "elixir_serendipity": False,
         },
     }
 
@@ -159,6 +167,30 @@ class ValidationTests(unittest.TestCase):
             with self.subTest(op=op):
                 with self.assertRaises(builder_snapshot.SnapshotValidationError):
                     builder_snapshot.validate_character_doc(doc)
+
+    def test_all_twelve_elixir_actions_are_accepted(self) -> None:
+        elixirs = [
+            "elixir_focus",
+            "elixir_foundations",
+            "elixir_brawn",
+            "elixir_stoneskin",
+            "elixir_fox",
+            "elixir_avoidance",
+            "elixir_precision",
+            "elixir_mysticism",
+            "elixir_savior",
+            "elixir_mastery",
+            "elixir_explosive_force",
+            "elixir_serendipity",
+        ]
+        self.assertEqual(set(elixirs), {
+            action for action in builder_snapshot.PERMANENT_ACTIONS
+            if action.startswith("elixir_")
+        })
+        doc = copy.deepcopy(self.doc)
+        doc["ops"] = [{"op": "permanent_action", "action": action} for action in elixirs]
+        clean = builder_snapshot.validate_character_doc(doc)
+        self.assertEqual([op["action"] for op in clean["ops"]], elixirs)
 
     def test_unknown_talent_ids_are_not_rejected(self) -> None:
         doc = copy.deepcopy(self.doc)
@@ -434,6 +466,52 @@ class EngineSnapshotTests(unittest.TestCase):
         self.assertIn("ORB_UNDEATH", [
             item["id"] for item in snapshot["items"]["permanent"]
         ])
+        self.assert_flame_renders()
+
+    def test_twelve_elixirs_apply_once_and_duplicates_are_noops(self) -> None:
+        elixirs = [
+            "elixir_focus",
+            "elixir_foundations",
+            "elixir_brawn",
+            "elixir_stoneskin",
+            "elixir_fox",
+            "elixir_avoidance",
+            "elixir_precision",
+            "elixir_mysticism",
+            "elixir_savior",
+            "elixir_mastery",
+            "elixir_explosive_force",
+            "elixir_serendipity",
+        ]
+        doc = character_doc()
+        doc["ops"] = [
+            {"op": "permanent_action", "action": action}
+            for action in elixirs + elixirs
+        ]
+        service = builder_snapshot.SnapshotService(
+            self.request, permanent_items=builder_snapshot.load_permanent_items()
+        )
+        response = service.handle({"character": doc})
+        self.assertEqual(response.status, 200, response.body)
+        snapshot = response.document
+        player = snapshot["context"]["player"]
+        self.assertEqual(snapshot["pools"]["sources"]["stats"], 164)
+        self.assertEqual(snapshot["pools"]["sources"]["class"], 65)
+        self.assertEqual(snapshot["pools"]["sources"]["generic"], 46)
+        self.assertEqual(player["inc_stats"]["str"], 3)
+        self.assertEqual(player["inc_stats"]["con"], 3)
+        self.assertEqual(player["inc_stats"]["dex"], 3)
+        self.assertEqual(player["inc_stats"]["cun"], 3)
+        self.assertEqual(player["inc_stats"]["mag"], 3)
+        self.assertEqual(player["inc_stats"]["wil"], 3)
+        self.assertEqual(player["inc_stats"]["lck"], 5)
+        self.assertEqual(player["combat_armor"], 4)
+        self.assertEqual(player["combat_def"], 6)
+        self.assertEqual(player["combat_physcrit"], 4)
+        self.assertEqual(player["combat_spellcrit"], 4)
+        self.assertEqual(player["combat_physresist"], 4)
+        self.assertEqual(player["combat_spellresist"], 4)
+        self.assertEqual(player["combat_mentalresist"], 4)
         self.assert_flame_renders()
 
     def test_replay_is_deterministic_and_error_path_restores_player(self) -> None:

@@ -5,11 +5,9 @@
  * §CharacterOp; plan §6.5 and §7.4. Everything here is pure so the React tab can
  * stay a projection of one snapshot plus a callback that appends ops.
  *
- * Protection note: ToME's `no_unlearn_last` is not part of the catalog contract
- * yet. The generated fixtures therefore contain no flag, but this module reads
- * the engine spelling (`no_unlearn_last`) and the camel-case alias when a future
- * generator adds it. Plan §7.4 only protects class/race-granted last points;
- * other flagged talents stay editable with a warning.
+ * Protection: a known (`raw > 0`) talent carrying `no_unlearn_last` is never
+ * refundable. The flag is talent-level only and independent of class/race/optional
+ * source kinds; the engine does not allow lowering any point of such a talent.
  */
 
 import type {
@@ -24,17 +22,12 @@ export const MASTERY_STEP = 0.2;
 
 const MASTERY_EPSILON = 1e-9;
 
-type CatalogTalent = Catalog["talents"][number] & {
-  /** Engine spelling; optional until the catalog generator emits it. */
-  no_unlearn_last?: boolean;
-  /** Forward-compatible alias used by newer generators. */
-  noUnlearnLast?: boolean;
-};
+type CatalogTalent = Catalog["talents"][number];
 
 type CatalogCategory = Catalog["categories"][number];
 type OptionalCategory = Catalog["optionalCategories"][number];
 
-export type TalentProtection = "none" | "protected" | "warning";
+export type TalentProtection = "none" | "protected";
 export type PointDirection = "add" | "remove";
 export type TalentPool = "class" | "generic";
 export type TalentTileState =
@@ -164,39 +157,26 @@ export function formatMastery(mastery: number): string {
 }
 
 export function hasNoUnlearnLast(talent: CatalogTalent): boolean {
-  return talent.no_unlearn_last === true || talent.noUnlearnLast === true;
+  return talent.no_unlearn_last === true;
 }
 
 /**
- * Last-point protection.
+ * A known `no_unlearn_last` talent is permanently protected.
  *
- * Only raw level 1 is protected. A talent is "class/race granted" when either
- * the talent or its category carries a class/race source kind. Optional-only
- * grants remain removable, with a warning shown in the tab.
+ * Source kinds never change this: Heavy Armour Training, Solipsism, and every
+ * optional/DLC talent with the engine flag follow the same rule.
  */
 export function talentProtection(
   talent: CatalogTalent,
-  category: CatalogCategory | undefined,
+  _category: CatalogCategory | undefined,
   raw: number,
 ): TalentProtection {
-  if (raw > 1 || !hasNoUnlearnLast(talent)) return "none";
-
-  const kinds = new Set<SourceKind>([
-    ...talent.sourceKinds,
-    ...(category?.sourceKinds ?? []),
-  ]);
-  return kinds.has("class") || kinds.has("race") ? "protected" : "warning";
+  if (raw <= 0 || !hasNoUnlearnLast(talent)) return "none";
+  return "protected";
 }
 
 export function protectionMessage(protection: TalentProtection): string | null {
-  switch (protection) {
-    case "protected":
-      return "Protected: granted by your class or race.";
-    case "warning":
-      return "Normally can't be unlearned below level 1.";
-    default:
-      return null;
-  }
+  return protection === "protected" ? "Normally can't be unlearned." : null;
 }
 
 export function categoryIsKnown(

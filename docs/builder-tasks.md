@@ -9,9 +9,10 @@ mini phase) is **done 2026-12-04**; dispatch source was
 [`builder-wave6c-plan.md`](builder-wave6c-plan.md). Wave 7 (advanced display
 descriptions, P2) is **done 2026-12-06**; see §Wave 7 at the end of this board.
 Wave 9 (Talents page refinement) is **done 2026-12-09**; see §Wave 9 at the end
-of this board. Wave 10 (character lifecycle/saved vaults/permanent actions) and
-Wave 11 (shared Talents/Search detail) are **planned 2026-12-10**; their dispatch
-sources are [`builder-wave10-plan.md`](builder-wave10-plan.md) and
+of this board. Wave 10 (character lifecycle/saved vaults/permanent actions) is
+**done 2026-12-10**; Wave 11 (shared Talents/Search detail) is
+**planned 2026-12-10**. Their dispatch sources are
+[`builder-wave10-plan.md`](builder-wave10-plan.md) and
 [`builder-wave11-plan.md`](builder-wave11-plan.md).
 
 Wave 6A cards (dispatch source is the wave plan; statuses are rolled up here):
@@ -1881,24 +1882,42 @@ Known follow-ups, not blockers:
 
 # Wave 10 — Character lifecycle, saved vaults, and permanent actions
 
-Status: **planned 2026-12-10**. Dispatch source:
-[`builder-wave10-plan.md`](builder-wave10-plan.md). Do not dispatch cards from
-this board; use the wave plan.
+Status: **done 2026-12-10**. Contract frozen, all cards merged, QA and VPS sync
+complete. Dispatch source: [`builder-wave10-plan.md`](builder-wave10-plan.md).
 
 | Card | Scope | Status |
 | --- | --- | --- |
-| W10.1 | Contract freeze | planned |
-| W10.2 | Import return, mobile chip, preset→Search | planned |
-| W10.3 | Character save pill states | planned |
-| W10.4 | Saved rows: Use, identity click, layout, auto-refresh | planned |
-| W10.5 | Local saved-vault reset vs te4.org reload | planned |
-| W10.6 | Native unload guard + next-load recovery | planned |
-| W10.7 | Charsheet names and Search deep links | planned |
-| W10.8 | All twelve Brotherhood elixirs | planned |
-| W10.9 | Permanent-actions entry point | planned |
-| W10.10 | Title “ToME Live” | planned |
-| W10.11 | Unlearn semantics and catalog flag | planned |
-| W10.12 | QA gate and deploy | planned |
+| W10.1 | Contract freeze | done |
+| W10.2 | Import return, mobile chip, preset→Search | done |
+| W10.3 | Character save pill states | done |
+| W10.4 | Saved rows: Use, identity click, layout, auto-refresh | done |
+| W10.5 | Local saved-vault reset vs te4.org reload | done |
+| W10.6 | Native unload guard + next-load recovery | done |
+| W10.7 | Charsheet names and Search deep links | done |
+| W10.8 | All twelve Brotherhood elixirs | done |
+| W10.9 | Permanent-actions entry point | done |
+| W10.10 | Title “ToME Live” | done |
+| W10.11 | Unlearn semantics and catalog flag | done |
+| W10.12 | QA gate and deploy | done |
+
+Wave 10 close-out (2026-12-10):
+
+- Frontend: 571 Vitest tests in 58 files; 106 mocked e2e passed, 8 skipped
+  (114 slots; the two new screenshot tests each run in one project only).
+- Build: 557.74 KB raw / 165.86 KB gzip JS, 84.24 KB / 11.27 KB gzip CSS,
+  139 modules; catalog fixture 849,338 B / static catalog 850,077 B / 105,351 B
+  gzip; 187 talents carry `no_unlearn_last`.
+- Backend: 210 tests, 5 skipped.
+- Screenshots: `/tmp/opencode/w10-character-save-states.png`,
+  `w10-chip-mobile.png`, `w10-saved-use.png`, `w10-sheet-links.png`,
+  `w10-elixirs.png`.
+- Deployed 2026-12-10 with `scripts/sync-vps.sh`: both images built,
+  containers recreated and healthy. Last two lines:
+  `Frontend: http://10.9.0.1:6969/` and
+  `Backend:  http://10.9.0.1:6970/health`.
+- Deviations: `Catalog.talents.no_unlearn_last` is optional and omitted when
+  false; W10.8 split into backend/frontend halves. The compact-stepper subset
+  of Wave 11 landed early at the user's request.
 
 Key decisions already frozen in the plan:
 
@@ -1920,7 +1939,7 @@ Status: **planned 2026-12-10**. Dispatch source:
 | Card | Scope | Status |
 | --- | --- | --- |
 | W11.1 | Contract freeze | planned |
-| W11.2 | Stat rail density, base values, formatting | planned |
+| W11.2 | Stat rail density, base values, formatting, compact stepper | planned |
 | W11.3 | Learned-tile blue and hover delay | planned |
 | W11.4 | Mechanics order, labels, context-menu cleanup | planned |
 | W11.5a | Shared category pane + clipboard helper | planned |
@@ -1929,6 +1948,9 @@ Status: **planned 2026-12-10**. Dispatch source:
 | W11.6 | Page-native deep links and cross-page navigation | planned |
 | W11.7 | Search icons, Adept placement, icon measurement | planned |
 | W11.8 | QA gate and deploy | planned |
+
+Note: the compact-stepper subset of W11.2 landed early on 2026-12-10 (four
+tabs, no Back/Next, no step numbers). The stat-rail half still awaits W11.1.
 
 Deferred after Wave 11 (not yet cards):
 

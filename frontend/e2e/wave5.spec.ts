@@ -120,6 +120,12 @@ async function choosePreset(page: Page, label: string): Promise<void> {
   await page.getByRole("button", { name: label, exact: true }).click();
 }
 
+async function openCharacter(page: Page): Promise<void> {
+  // Wave 10: selecting a preset on Character jumps to Search.
+  await page.locator('a[href="#/character"]:visible').first().click();
+  await expect(page.getByRole("tab", { name: "Create" })).toBeVisible();
+}
+
 const chip = (page: Page) => page.locator(".character-chip__trigger");
 
 test.beforeEach(async ({ page }) => {
@@ -133,6 +139,7 @@ test("combined race and class pickers group subraces and subclasses", async ({
   const calls = trackApiCalls(page);
   await page.goto("/#/character");
   await choosePreset(page, "Early Game");
+  await openCharacter(page);
   await page.getByRole("tab", { name: "Create" }).click();
 
   const race = page.getByLabel("Race");
@@ -232,7 +239,7 @@ test("Character reopens on Import after a reload", async ({ page }) => {
   expect(count(calls, "GET", "/images/")).toBe(0);
 });
 
-test("vault URL import lands on Create in one step with one vault request", async ({
+test("vault URL import lands on Import in one step with one vault request", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
@@ -246,11 +253,14 @@ test("vault URL import lands on Create in one step with one vault request", asyn
     "aria-label",
     "Character: Debuffy · level 13",
   );
-  await expect(page.getByRole("tab", { name: "Create" })).toHaveAttribute(
+  await expect(page.getByRole("tab", { name: "Import" })).toHaveAttribute(
     "aria-selected",
     "true",
   );
-  await expect(page.locator(".character-screen__panel").filter({ hasText: "Create a character" })).toBeVisible();
+  await expect(page.getByRole("tabpanel", { name: "Import" })).toBeVisible();
+  await expect(
+    page.getByPlaceholder(IMPORT_PLACEHOLDER),
+  ).toBeVisible();
 
   expect(count(calls, "GET", "/builder/catalog")).toBe(0);
   await expectRequests(calls, "GET", "/vault", 1);

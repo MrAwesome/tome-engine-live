@@ -287,6 +287,10 @@ test("selecting a preset with a loaded character asks to replace it and confirm 
   await expect(
     page.getByRole("button", { name: "Preset: Late Game" }),
   ).toBeVisible();
+  // Wave 10: applying a preset from the chip lands on Search.
+  await expect(page.getByRole("searchbox")).toBeVisible();
+
+  await page.locator('a[href="#/character"]:visible').first().click();
   await expect(
     page.getByRole("heading", { name: "Late preset", level: 2 }),
   ).toBeVisible();

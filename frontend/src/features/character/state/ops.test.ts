@@ -16,12 +16,28 @@ import {
   appendResetCategory,
   appendSetOverride,
   appendToggle,
+  emptyToggles,
   projectCharacter,
   undoLastOp,
 } from "./ops";
 
 const FIXED_NOW = "2026-11-29T12:00:00.000Z";
 const LATER_NOW = "2026-11-29T12:05:00.000Z";
+
+const ELIXIRS = [
+  "elixir_focus",
+  "elixir_foundations",
+  "elixir_brawn",
+  "elixir_stoneskin",
+  "elixir_fox",
+  "elixir_avoidance",
+  "elixir_precision",
+  "elixir_mysticism",
+  "elixir_savior",
+  "elixir_mastery",
+  "elixir_explosive_force",
+  "elixir_serendipity",
+] as const;
 
 function baseDoc(): CharacterDoc {
   return createCharacter({
@@ -239,6 +255,23 @@ describe("toggle projection", () => {
     ).doc;
     expect(antimagic.toggles.antimagic).toBe(true);
     expect(antimagic.toggles.antimagic_adept).toBe(true);
+  });
+
+  it("defaults every elixir toggle to false", () => {
+    const toggles = emptyToggles();
+    for (const elixir of ELIXIRS) {
+      expect(toggles[elixir]).toBe(false);
+    }
+  });
+
+  it("projects every elixir permanent action", () => {
+    let doc = baseDoc();
+    for (const elixir of ELIXIRS) {
+      doc = appendPermanentAction(doc, elixir, undefined, FIXED_NOW).doc;
+    }
+    for (const elixir of ELIXIRS) {
+      expect(doc.toggles[elixir]).toBe(true);
+    }
   });
 
   it("rebuilds projections from an ops log without mutating the input", () => {

@@ -9,7 +9,8 @@
 import { useEffect, useRef, useState } from "react";
 
 import { useBuilderState } from "../app/builder-state";
-import { listCharacters, loadCharacter } from "../db";
+import { navigate, routeFromHash } from "../app/router";
+import { listCharacters, loadCharacter, saveCharacter } from "../db";
 import type { CharacterSummary } from "../db";
 import type { CharacterDoc, PresetId } from "../lib/types";
 import { CharacterAvatar } from "../features/character/avatar/avatar";
@@ -53,15 +54,26 @@ export function CharacterChip() {
   useEffect(() => {
     if (typeof indexedDB === "undefined") return undefined;
     let cancelled = false;
-    listCharacters()
-      .then((next) => {
-        if (!cancelled) setSaved(next);
-      })
-      .catch(() => {
-        // A blocked or unavailable database only hides saved rows.
-      });
+    const refresh = () => {
+      listCharacters()
+        .then((next) => {
+          if (!cancelled) setSaved(next);
+        })
+        .catch(() => {
+          // A blocked or unavailable database only hides saved rows.
+        });
+    };
+    refresh();
+    // A save/import in another tab is only visible to this one on wake.
+    window.addEventListener("focus", refresh);
+    const onVisibilityChange = () => {
+      if (document.visibilityState !== "hidden") refresh();
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
     return () => {
       cancelled = true;
+      window.removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
     };
   }, [doc?.id, character.docHash]);
 
@@ -158,8 +170,14 @@ export function CharacterChip() {
 
   const selectRow = (row: CharacterRow) => {
     if (row.kind === "preset" && row.presetId) {
-      setPreset(row.presetId);
+      const applied = setPreset(row.presetId);
       close();
+      void applied.then((ok) => {
+        if (!ok) return;
+        if (routeFromHash(window.location.hash).id !== "search") {
+          navigate("#/search");
+        }
+      });
       return;
     }
     if (row.savedId) {
@@ -190,21 +208,26 @@ export function CharacterChip() {
       .catch(() => close());
   };
 
-  const resetToVault = (row: CharacterRow) => {
-    const resetLoaded = (source: CharacterDoc) => {
-      characterStore.load(resetDoc(source, "vault"));
-      close();
-    };
+  const resetToSavedVault = (row: CharacterRow) => {
     if (row.savedId) {
       void loadCharacter(row.savedId)
-        .then((record) => {
-          if (record) resetLoaded(record.doc);
-          else close();
+        .then(async (record) => {
+          if (!record) {
+            close();
+            return;
+          }
+          const next = resetDoc(record.doc, "vault");
+          await saveCharacter(next);
+          characterStore.load(next);
+          close();
         })
         .catch(() => close());
       return;
     }
-    if (row.current && doc?.vault) resetLoaded(doc);
+    if (row.current && doc?.vault) {
+      characterStore.importDoc(resetDoc(doc, "vault"), { dirty: true });
+      close();
+    }
   };
 
   const canResetSaved = (row: CharacterRow) =>
@@ -213,7 +236,7 @@ export function CharacterChip() {
         (row.current && savedIdForDoc),
     );
 
-  const canResetVault = (row: CharacterRow) =>
+  const canResetSavedVault = (row: CharacterRow) =>
     row.kind === "imported" &&
     Boolean(row.savedId || (row.current && doc?.vault));
 
@@ -292,10 +315,10 @@ export function CharacterChip() {
                 <button
                   type="button"
                   className="character-chip__action"
-                  disabled={!canResetVault(row)}
-                  onClick={() => resetToVault(row)}
+                  disabled={!canResetSavedVault(row)}
+                  onClick={() => resetToSavedVault(row)}
                 >
-                  Reset to vault
+                  Reset to saved vault
                 </button>
               </div>
             ) : null}

@@ -2,7 +2,9 @@
 
 Status: frozen after T0.1 (2026-11-29); Wave 6A additions are backward
 compatible (2026-12-03); Wave 6B.1 adds interface copy, a derived identity
-view, and interaction rules without changing stored shapes (2026-12-03).
+view, and interaction rules without changing stored shapes (2026-12-03);
+Wave 10 adds character lifecycle, save/recovery, catalog, and copy rules
+(2026-12-10).
 
 This is the authoritative interface between the builder frontend, the Python
 API, the Lua snapshot worker, and the generated fixtures. It exists so a
@@ -59,6 +61,13 @@ sentence needs an internal term, rewrite it around what the user can do.
 | schema | “character file version” (only in a load/save error); usually omit |
 | override key | “manual value”; “custom value” |
 | composite (damage) | “combined”; “total” |
+| save pill states | “Save character”; “Save changes”; “Saved” |
+| local saved-vault reset | “Reset to saved vault for <name>” |
+| network vault reload | “Reload from te4.org vault” |
+| saved-row load | “Use” |
+| protected unlearnable talent | “Normally can't be unlearned.” |
+| unsaved recovery | “Recover unsaved changes”; “Discard” |
+| product name | “ToME Live” |
 
 Do not show field names, fixture names, stable error codes, or route internals
 in interface copy. Exact values are labelled “Set exact mastery” and “Set exact
@@ -115,6 +124,14 @@ interface CharacterDoc {
     elixir_foundations: boolean;
     elixir_brawn: boolean;
     elixir_stoneskin: boolean;
+    elixir_fox: boolean;
+    elixir_avoidance: boolean;
+    elixir_precision: boolean;
+    elixir_mysticism: boolean;
+    elixir_savior: boolean;
+    elixir_mastery: boolean;
+    elixir_explosive_force: boolean;
+    elixir_serendipity: boolean;
   };
   vault?: {
     url: string;
@@ -144,8 +161,8 @@ Rules:
 - `base` is the imported/birth-seeded state.
 - `ops` replay on top of `base` in order.
 - `toggles` is a UI projection, not the replay authority. Simple flags
-  (Christmas, ring, Adept passive fix) use a `toggle` op; Heart, elixirs,
-  Antimagic, and orbs use `permanent_action`; Adept uses
+  (Christmas, ring, Adept passive fix) use a `toggle` op; Heart, all twelve
+  elixirs, Antimagic, and orbs use `permanent_action`; Adept uses
   `learn_talent`/`unlearn_talent` for `T_ADEPT`.
 - `pools.mode = "manual"` replaces displayed remaining values only.
 - `overrides` never pretend to be engine state.
@@ -238,6 +255,9 @@ type CharacterOp =
       action:
         | "heart" | "corrupted_heart" | "corrupt_heart" | "wyrm_bile"
         | "elixir_focus" | "elixir_foundations" | "elixir_brawn" | "elixir_stoneskin"
+        | "elixir_fox" | "elixir_avoidance" | "elixir_precision" | "elixir_mysticism"
+        | "elixir_savior" | "elixir_mastery" | "elixir_explosive_force"
+        | "elixir_serendipity"
         | "antimagic" | "antimagic_adept"
         | "orb_undeath" | "orb_dragon" | "orb_elements" | "orb_destruction";
       roll?: number[] }
@@ -370,6 +390,7 @@ interface Catalog {
     generic: boolean;
     hidden: boolean;
     levelup_screen_break_line?: boolean; // ends its four-column row
+    no_unlearn_last?: boolean;      // known talent is never refundable
     sourceKinds: SourceKind[];
   }>;
   prodigies: Array<{
@@ -401,6 +422,9 @@ interface Catalog {
     id:
       | "heart" | "corrupt_heart" | "corrupted_heart" | "wyrm_bile"
       | "elixir_focus" | "elixir_foundations" | "elixir_brawn" | "elixir_stoneskin"
+      | "elixir_fox" | "elixir_avoidance" | "elixir_precision" | "elixir_mysticism"
+      | "elixir_savior" | "elixir_mastery" | "elixir_explosive_force"
+      | "elixir_serendipity"
       | "antimagic" | "antimagic_adept"
       | "orb_undeath" | "orb_dragon" | "orb_elements" | "orb_destruction";
     name: string;
@@ -432,6 +456,33 @@ when their class gate no longer matches.
 `backend/data/internal_talents.json` lists the catalog talent ids whose display
 names do not resolve. Frontends use it to filter those ids from search and
 availability without engine access.
+
+`no_unlearn_last` is absolute and never refundable; it is not a “cannot go below
+1” rule. Set `canRemove` false for any known flagged talent and show exactly
+`Normally can't be unlearned.` only when the talent's raw level is above 0. Do
+not infer this property from class/race source kinds.
+
+### Permanent actions and elixirs
+
+`permanentActions` carries the twelve Brotherhood of Alchemists elixirs below;
+`CharacterDoc.toggles` mirrors whether each has been consumed. The two
+talent-point elixirs grant their points permanently, stat increases apply to
+`inc_stats` (not `stats`), and Endgamify applies all twelve.
+
+| id | effect |
+| --- | --- |
+| `elixir_focus` | +2 class talent points |
+| `elixir_foundations` | +2 generic talent points |
+| `elixir_brawn` | Strength +3, Constitution +3 |
+| `elixir_stoneskin` | armor +4 |
+| `elixir_fox` | Dexterity +3, Cunning +3 |
+| `elixir_avoidance` | defense (`combat_def`) +6 |
+| `elixir_precision` | physical crit (`combat_physcrit`) +4 |
+| `elixir_mysticism` | Magic +3, Willpower +3 |
+| `elixir_savior` | physical, spell, and mental resist +4 (`combat_physresist`, `combat_spellresist`, `combat_mentalresist`) |
+| `elixir_mastery` | stat pool +4 |
+| `elixir_explosive_force` | spell crit (`combat_spellcrit`) +4 |
+| `elixir_serendipity` | Luck +5 |
 
 ## Preset bundles
 
@@ -538,6 +589,7 @@ Stable rules for the Wave 6B interaction work, revised by Wave 6C. Copy follows
 
 ### Navigation and landing route
 
+- The shell brand and document `<title>` are exactly `ToME Live`.
 - Search (`#/search`) is the landing route. `/`, an empty hash, and unknown
   top-level entry points resolve to Search.
 - Top-level navigation is Search, Character, Sheet, Talents, Prodigies. Import
@@ -563,6 +615,10 @@ Stable rules for the Wave 6B interaction work, revised by Wave 6C. Copy follows
   characters, created characters, and the Adept toggle. The string
   “No character” does not render anywhere in the header.
 - With a document, the trigger keeps `Character: <name> · level <n>`.
+- At narrow/mobile widths the chip value is never hidden. The trigger and value
+  are shrinkable (`min-width: 0`) with ellipsis; the `Preset:` / `Character:`
+  label may hide, but the name or preset value may not. Remove the old
+  `max-width: 420px` value-hiding rule.
 - An imported document exposes “Go to vault” in two places: the chip kebab for
   its imported row (including the current unsaved imported document), and the
   `.character-screen__current` block for the loaded document.
@@ -586,6 +642,71 @@ Stable rules for the Wave 6B interaction work, revised by Wave 6C. Copy follows
   the character.
 - Row and vault control are separately focusable; no nested links. Enter and
   Space activate the focused control.
+- A successful import selects the Character → Import tab, scrolls to the top,
+  and reports the existing toast. Import never lands on a different tab.
+
+### Character save and recovery
+
+- The save control is a pill beside the vault link. Its states and labels are
+  exact:
+  - `data-save-state="unsaved"` — no record for the document's id exists in the
+    saved table (new, imported, or a started preset). Label “Save character”;
+    accent glow or subtle shimmer.
+  - `data-save-state="dirty"` — a saved record exists and `character.dirty` is
+    true. Label “Save changes”; normal accent treatment.
+  - `data-save-state="saved"` — a saved record exists and `character.dirty` is
+    false. Label “Saved”; muted/disabled styling with `aria-disabled="true"`.
+- A saved-id lookup decides whether a record exists. The saved table is the
+  authority; do not add a boolean to `CharacterStoreState`.
+- A dirty document installs a native `beforeunload` handler. The browser owns
+  that prompt: the app cannot render the Recover/Discard dialog underneath it or
+  learn whether the user chose to leave or stay. The native prompt cannot host
+  or report a custom dialog choice.
+- On `beforeunload`/`pagehide`, write a synchronous localStorage snapshot of the
+  current document. On the next load, if that snapshot exists, show the app's
+  own dialog with “Recover unsaved changes” and “Discard”. Recover loads the
+  snapshot as a dirty document; Discard deletes it. Clear the snapshot when the
+  document is saved or explicitly discarded. Do not add an in-app route guard in
+  this wave.
+
+### Saved vault reset and reload
+
+- `Reset to saved vault for <name>` is local and never contacts the network. It
+  resets the saved document to its stored vault import by clearing `ops`,
+  `overrides`, and manual pools (the existing `resetDoc()` shape) under the same
+  UUID.
+- `Reload from te4.org vault` is the only action that contacts te4.org. It
+  fetches the stored vault URL through `GET /vault?url=…`, rebuilds the document
+  with `vaultToCharacterDoc` under the same UUID, and overwrites the
+  current/saved document after confirmation.
+- The chip's local reset is named “Reset to saved vault” for consistency.
+  “Reset to saved” (load the stored record) remains a separate chip action.
+
+### Saved characters
+
+- The saved-row default action is a button labelled exactly “Use”. The identity
+  name and background are part of the same Use target; rename, delete, and
+  duplicate remain separate explicit controls.
+- Saved-row actions stay on the right. Wide rows use a
+  `minmax(0,1fr) auto` two-column grid; long names wrap inside the identity
+  column. Stack the layout only at the narrow breakpoint.
+- There is no manual “Refresh saved characters” control. Saved lists refresh on
+  mount, after every action, and on window `focus`/`visibilitychange`; the chip
+  refreshes its saved rows on the same signals so cross-tab IndexedDB writes
+  become visible.
+
+### Charsheet known talents and categories
+
+- The Sheet receives the catalog. Known talents and known categories display
+  catalog names, falling back to the ID when a name is absent, and render as
+  `talentHref()` / `categoryHref()` links to Search. Keep the ID available in
+  the link title or accessible text.
+
+### Permanent actions
+
+- The “Permanent actions” entry point is in the Character page action row beside
+  Save and the vault link. The Prodigies page header button is removed. The
+  dialog itself is unchanged.
 
 ### Preset identity
 
@@ -612,6 +733,11 @@ Stable rules for the Wave 6B interaction work, revised by Wave 6C. Copy follows
 - Confirm uses the established replace path for unsaved work, then shows the
   preset identity with no document. Cancel keeps the current document and
   selection unchanged.
+- Preset selection returns to Search only after a confirmed application.
+  `setPreset()` returns a `Promise<boolean>`: `true` when the preset was applied
+  (including the no-document path), `false` when the replace dialog was
+  cancelled. The chip navigates to `#/search` only after `true`, and only when
+  the active route is not Search. Existing callers may ignore the promise.
 
 ### Adept semantics
 
@@ -652,7 +778,11 @@ Stable rules for the Wave 6B interaction work, revised by Wave 6C. Copy follows
 - The detail panel shows the serialized mechanics when present: use mode,
   resource cost, range, cooldown, usage speed, the `Is:` tags (not serialized
   today; omit the row until a backend field exists), requirements (`require`),
-  the current raw level, and the unlearn rules from `no_unlearn_last`.
+  the current raw level, and the unlearn rule from `no_unlearn_last`. For a
+  known (`raw > 0`) flagged talent show exactly
+  `Normally can't be unlearned.`; the property is absolute and never refundable,
+  not a level-1 floor. A raw-0 flagged talent shows no unlearn sentence. Do not
+  condition on class/race source kinds.
 - Requirements render as hyphen-prefixed groups with no visible "Requirements"
   heading, for example `- Level 8, 9, 10, 11, 12` and
   `- Willpower 28, 30, 32, 34, 36`. Effective levels render as a plain
@@ -697,7 +827,10 @@ Stable rules for the Wave 6B interaction work, revised by Wave 6C. Copy follows
   off.
 - Stat edits use `set_stat` on the `stats` field with bounds 1–100. Adding
   requires `snapshot.pools.stats > 0`; removing requires a current value above 1.
-- The compact stepper becomes Stats / Class / Generic / Details.
+- The compact stepper becomes Stats / Class / Generic / Details. It renders only
+  the four compact tab buttons: no step numbers, no Back/Next controls, and no
+  `.talents__step-nav` row. The buttons share one tighter row with reduced
+  padding; desktop still hides the stepper.
 - The default category UI is a four-column talent grid plus the category
   mastery summary. Each tile shows the talent icon and current/maximum points;
   category description, optional/campaign source text, and hidden-talent counts
@@ -964,6 +1097,24 @@ that introduces a new fixture name.
 
 ## Change log
 
+- **2026-12-10 (W10.1)** — Wave 10 interface revision: import returns to
+  Character → Import; the chip keeps its value visible at mobile widths; a
+  confirmed preset selection returns to Search. Save pill states are
+  `unsaved` (“Save character”), `dirty` (“Save changes”), and `saved` (“Saved”),
+  with existence derived from the saved table. Dirty documents use a native
+  `beforeunload` prompt plus a synchronous localStorage snapshot and a next-load
+  “Recover unsaved changes”/“Discard” dialog; the native prompt is browser-owned
+  and cannot host or report a custom choice. Local “Reset to saved vault” (no
+  network; clears `ops`, `overrides`, and manual pools under the same UUID) is
+  split from network “Reload from te4.org vault”; saved rows use “Use”, keep
+  actions right-aligned, and refresh on mount/actions/focus/visibilitychange
+  with no manual Refresh. Charsheet known talents/categories use catalog names
+  linked to Search. `no_unlearn_last` is absolute/never refundable, carried in
+  `Catalog.talents`, with `Normally can't be unlearned.` only for `raw > 0`.
+  The twelve elixirs are added to `CharacterDoc.toggles`, `CharacterOp`, and
+  `Catalog.permanentActions`; permanent actions move to the Character action
+  row, and the title is “ToME Live”. No endpoint path changed; new elixir flags
+  absent from older documents read as false.
 - **2026-12-09 (W9.1)** — Wave 9 interface revision: pane selection uses
   catalog `category.generic` alone so optional class categories stay Class;
   talents chrome drops steppers, pips, visible reasons, and badges while
