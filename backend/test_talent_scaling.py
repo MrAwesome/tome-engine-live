@@ -9508,7 +9508,7 @@ class SqrtSourceReviewTests(unittest.TestCase):
         # T_SLING_MASTERY:1 was the companion checked here; A4-COND-b reviewed
         # it.  A conditional_value slot with no review route still stays put.
         rendered = wiki.render_slot(
-            "T_SHADOW_WARRIORS", self._slot("T_SHADOW_WARRIORS:3")
+            "T_DAGGER_BLOCK", self._slot("T_DAGGER_BLOCK:0")
         )
         self.assertEqual(rendered["status"], "no_annotation")
         self.assertEqual(rendered["reason"], "conditional_value")
@@ -9752,7 +9752,7 @@ class ConditionalSourceReviewTests(unittest.TestCase):
     def test_non_target_conditional_slot_is_unchanged(self):
         # A sibling of an A4-COND-b target with no source review route.
         rendered = wiki.render_slot(
-            "T_SHADOW_WARRIORS", self._slot("T_SHADOW_WARRIORS:3")
+            "T_DAGGER_BLOCK", self._slot("T_DAGGER_BLOCK:0")
         )
         self.assertEqual(rendered["status"], "no_annotation")
         self.assertEqual(rendered["reason"], "conditional_value")
@@ -9992,7 +9992,7 @@ class RemainingConditionalSourceReviewTests(unittest.TestCase):
 
     def test_non_target_conditional_slot_is_unchanged(self):
         rendered = wiki.render_slot(
-            "T_SHADOW_WARRIORS", self._slot("T_SHADOW_WARRIORS:3")
+            "T_DAGGER_BLOCK", self._slot("T_DAGGER_BLOCK:0")
         )
         self.assertEqual(rendered["status"], "no_annotation")
         self.assertEqual(rendered["reason"], "conditional_value")
@@ -10449,6 +10449,184 @@ class CarrierSourceReviewTests(unittest.TestCase):
         self.assertEqual(
             pagegen.render_description(talent, payload["slots"]),
             "You enter an ogric wrath for {{css|Str|5|12}} turns.",
+        )
+
+
+class CompositeCarrierSourceReviewTests(unittest.TestCase):
+    """F2b-2: the four cl/ctl composite carriers from the F2b review."""
+
+    CARRIERS = {
+        "T_FEED_STRENGTHS:0": {
+            "fragment": (
+                "1 - {{cl|sqrt(Talent Level) * 14 + Mindpower * 0.15"
+                "|100|0|0|40|40}} / 100"
+            ),
+            "template": "cl",
+            "args": [
+                "sqrt(Talent Level) * 14 + Mindpower * 0.15",
+                "100",
+                "0",
+                "0",
+                "40",
+                "40",
+            ],
+            "rounding": None,
+            "source": (
+                "game/modules/tome/data/talents/cursed/dark-sustenance.lua:188-189; "
+                "game/modules/tome/data/talents/cursed/dark-sustenance.lua:191-195"
+            ),
+        },
+        "T_REALITY_SMEARING:0": {
+            "fragment": "(100 - {{ctl|80|15|65}}) / 100",
+            "template": "ctl",
+            "args": ["80", "15", "65"],
+            "rounding": None,
+            "source": (
+                "game/modules/tome/data/talents/chronomancy/flux.lua:55; "
+                "game/modules/tome/data/talents/chronomancy/flux.lua:91-96"
+            ),
+        },
+        "T_SELF_SACRIFICE:1": {
+            "fragment": "Max Life / ceil({{ctl|50|10|20}})",
+            "template": "ctl",
+            "args": ["50", "10", "20"],
+            "rounding": None,
+            "source": (
+                "game/modules/tome/data/talents/cursed/self-hatred.lua:28-30; "
+                "game/modules/tome/data/talents/cursed/self-hatred.lua:56-61"
+            ),
+        },
+        "T_SHADOW_WARRIORS:3": {
+            "fragment": "floor({{cl|sqrt(Talent Level)|100|7|1|15.65|2.23}})",
+            "template": "cl",
+            "args": ["sqrt(Talent Level)", "100", "7", "1", "15.65", "2.23"],
+            "rounding": "floor",
+            "source": (
+                "game/modules/tome/data/talents/cursed/shadows.lua:491-497; "
+                "game/modules/tome/data/talents/cursed/shadows.lua:520-526"
+            ),
+        },
+    }
+    REASONS = {
+        "T_FEED_STRENGTHS:0": "expression_unverified",
+        "T_REALITY_SMEARING:0": "expression_unverified",
+        "T_SELF_SACRIFICE:1": "expression_unverified",
+        "T_SHADOW_WARRIORS:3": "conditional_value",
+    }
+
+    @staticmethod
+    def _slot(slot_id, reason_code):
+        return {
+            "slot_id": slot_id,
+            "kind": "numeric",
+            "status": "sampled",
+            "reason_code": reason_code,
+            "transform": [],
+            "call": None,
+            "arg_values": {},
+        }
+
+    @staticmethod
+    def _row(talent_id, slot_id, fmt, token, record_text, reason, value=0.0):
+        return {
+            "talent_id": talent_id,
+            "name": talent_id,
+            "formats": {
+                "baseline": [
+                    {
+                        "ordinal": 1,
+                        "format": fmt,
+                        "args": [value],
+                        "spans": [{"token": token}],
+                    }
+                ]
+            },
+            "texts": {"baseline": {"record": record_text}},
+            "slots": [
+                {
+                    "slot_id": slot_id,
+                    "kind": "numeric",
+                    "status": "sampled",
+                    "reason_code": reason,
+                    "format_ordinal": 1,
+                    "arg_index": 1,
+                    "arg_values": {"baseline": value},
+                    "call": None,
+                    "transform": [],
+                }
+            ],
+        }
+
+    def test_map_accounts_for_exactly_the_four_targets(self):
+        self.assertEqual(
+            set(wiki.SOURCE_REVIEWED_COMPOSITE_CARRIERS), set(self.CARRIERS)
+        )
+        self.assertEqual(len(wiki.SOURCE_REVIEWED_COMPOSITE_CARRIERS), 4)
+
+    def test_each_carrier_emits_its_fragment_template_args_rounding_source(self):
+        for slot_id, expected in self.CARRIERS.items():
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    talent_id, self._slot(slot_id, self.REASONS[slot_id])
+                )
+                self.assertEqual(rendered["status"], "ok")
+                self.assertEqual(rendered["fragment"], expected["fragment"])
+                self.assertEqual(rendered["template"], expected["template"])
+                self.assertEqual(rendered["args"], expected["args"])
+                self.assertEqual(rendered["rounding"], expected["rounding"])
+                self.assertEqual(rendered["source"], expected["source"])
+                self.assertIsNone(rendered.get("literal"))
+                self.assertNotIn("<x>", rendered["fragment"])
+
+    def test_expression_carrier_also_resolves_the_pre_verify_reason(self):
+        for slot_id in (
+            "T_FEED_STRENGTHS:0",
+            "T_REALITY_SMEARING:0",
+            "T_SELF_SACRIFICE:1",
+        ):
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    talent_id, self._slot(slot_id, "no_transform_fit")
+                )
+                self.assertEqual(rendered["status"], "ok")
+                self.assertEqual(
+                    rendered["fragment"], self.CARRIERS[slot_id]["fragment"]
+                )
+
+    def test_reason_gate_fails_closed_for_unexpected_reason(self):
+        rendered = wiki.render_slot(
+            "T_FEED_STRENGTHS",
+            self._slot("T_FEED_STRENGTHS:0", "conditional_value"),
+        )
+        self.assertEqual(rendered["status"], "no_annotation")
+        self.assertEqual(rendered["reason"], "conditional_value")
+        self.assertIsNone(rendered.get("fragment"))
+        self.assertIsNone(rendered.get("source"))
+
+    def test_export_marks_carrier_and_pagegen_substitutes_it(self):
+        row = self._row(
+            "T_SHADOW_WARRIORS",
+            "T_SHADOW_WARRIORS:3",
+            "They have a %d%% chance to dominate.",
+            "20",
+            "They have a 20% chance to dominate.",
+            reason="conditional_value",
+            value=20.0,
+        )
+        payload = export.build_export([row], ["T_SHADOW_WARRIORS"])
+        talent = payload["talents"]["T_SHADOW_WARRIORS"]
+        self.assertEqual(
+            talent["description"],
+            "They have a #slot{T_SHADOW_WARRIORS:3}% chance to dominate.",
+        )
+        self.assertEqual(talent["placeholders"], 1)
+        self.assertEqual(talent["layout"], "verified")
+        self.assertEqual(
+            pagegen.render_description(talent, payload["slots"]),
+            "They have a floor({{cl|sqrt(Talent Level)|100|7|1|15.65|2.23}})% "
+            "chance to dominate.",
         )
 
 
