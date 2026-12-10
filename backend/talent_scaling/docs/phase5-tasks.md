@@ -1124,6 +1124,50 @@ Outcome (merged `0fa9927`): all 20 non-CONDITIONAL `†` rows are accounted for.
 - Follow-up: F2a exact literals, F2a-carriers, F2b composite source-read, F2c
   accessors, F2d variable text.
 
+## Card F2a — F1 exact literals
+
+Depends: F1/A4-SR-COMP merged at `0fa9927`.
+
+Target: emit the seven new source-reviewed plain literals from F1. The three
+F1 carrier slots and the three already-literal slots are not in this card.
+
+Write only:
+
+- `backend/talent_scaling/wiki.py`
+- `backend/talent_scaling/docs/phase5-triage.md` (append outcome)
+- `backend/test_talent_scaling.py`
+- scratch under `/tmp/opencode/ts5-f2a/` (not git)
+
+Do:
+
+- Add an exact source-reviewed map keyed by slot id for:
+  - `T_GESTURE_OF_MALICE:0` — `min(30, (sqrt(Talent Level) - 0.5) * 12)`
+  - `T_GOLEM_ARMOUR:1` — `Combat Training Mastery * (Raw Talent Level * 1.4 - 4.2)`
+  - `T_GOLEM_ARMOUR:2` — `Combat Training Mastery * (Raw Talent Level * 5 - 15)`
+  - `T_GOLEM_ARMOUR:3` — `Combat Training Mastery * (Raw Talent Level * 1.9 - 5.7)`
+  - `T_GOLEM_DESTRUCT:1` — `50 + 10 * Golem Level`
+  - `T_MOLTEN_METAL:0` — `10 + 7 * Talent Level`
+  - `T_SLOW_MOTION:0` — `min(90, 15 + (Dexterity / 10) * Talent Level)`
+- Apply each only while the slot's current reason is `conditional_value`; never
+  override a correlated, `ok`, or otherwise re-bucketed slot.
+- Cite the exact source line in each literal record. Use the F1 outcome table.
+- Use the A5a plain-literal channel. No new template, no `pagegen.py` or
+  `export.py` change, no engine run.
+- Tests: one literal per slot, one wrong-reason fail-closed case, and pagegen
+  substitution for one literal.
+- Project from `/tmp/opencode/ts5-a5d/combined-export` with
+  `source_root=/tmp/opencode/ts5-a7-rerun/overlay` (no engine run).
+
+Acceptance:
+
+- `python3 -m unittest discover -s backend -p 'test_talent_scaling.py'` passes.
+- Exactly seven slots move: `no_annotation 522 -> 515`, `literal 40 -> 47`;
+  `ok`, `needs_manual`, and `unsupported` unchanged.
+- Each affected page's pagegen result is reported.
+- No engine run, no wiki edit, no generated artifact in git.
+
+Return: commit hash, per-slot outcome, projected counts, and pagegen delta.
+
 ## Handoff format (10 lines maximum)
 
 ```text
