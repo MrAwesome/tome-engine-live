@@ -1233,6 +1233,51 @@ Acceptance:
 
 Return: commit hash, per-slot fragment, projected counts, pagegen delta, tests.
 
+## Card F2b-review — remaining composite source review
+
+Depends: F2a-carriers merged. Read-only source review; write only the triage
+doc. This card does not emit code.
+
+Targets (20 composite slots outside F1):
+
+- `T_DIRGE_OF_FAMINE:0`
+- `T_EMERGENCY_STEAM_PURGE:1/2`
+- `T_FEED_STRENGTHS:0`
+- `T_REALITY_SMEARING:0`
+- `T_RUINED_EARTH:0/1/2`
+- `T_SANCTUARY:0`
+- `T_SEE_THE_THREADS:0`
+- `T_SELF_SACRIFICE:1`
+- `T_SHADOW_WARRIORS:0/1/3`
+- `T_STATIC_HISTORY:0`
+- `T_TWIST_FATE:0`
+- `T_UNIFIED_BODY:0/1`
+- `T_WEAPON_OF_LIGHT:0/1`
+
+Do:
+
+- Read each engine source and record the exact displayed formula, `path:line`,
+  and the carrier: A5a literal, existing template plus literal, a named atom
+  (`Character Level`, `Spellpower`, `Mindpower`, `Max Life`, `Extension`, `PM`),
+  or a precise sampled reason.
+- Mark any input that is not fixed by a discovery context (equipment, active
+  sustains, paradox/Extension state) and do not emit a guessed substitute.
+- Reconcile `20` slots and propose emission sub-batches that keep `wiki.py`
+  writes serialized.
+- Check the triage route against source; correct any stale route.
+- No engine run, no code, no wiki edit.
+
+Acceptance:
+
+- All 20 slots accounted for individually.
+- Every exact formula has a source citation and a carrier.
+- Every sampled row names a concrete state/equipment dependency.
+- The proposed sub-batch split sums to 20.
+- Tests still pass; only the triage doc changes.
+
+Return: commit hash, exact/literal/template/sampled counts, and the sub-batch
+split.
+
 ## Handoff format (10 lines maximum)
 
 ```text
