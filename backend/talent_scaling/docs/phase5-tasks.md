@@ -2,9 +2,9 @@
 
 Status: active. P0 is merged at `e745eaf` and verified by the full base + DLC
 export. A1 triage, A5a, A2, A3a, A3b, A6, A4-TRAP, A4-TRAPb, A5c, A4-SQRT,
-A4-SR-COND, and A4-COND-a are merged. A4-COND-b is next; one Unarmed literal
-follow-up remains. Phase 4 closed at `d350b69`; phase-5 scope was set by the
-user on 2026-12-09.
+A4-SR-COND, A4-COND-a, and A4-COND-b are merged. A4-SR-COMP/A4-COMP are next;
+one Unarmed literal follow-up remains. Phase 4 closed at `d350b69`; phase-5
+scope was set by the user on 2026-12-09.
 
 Base: `talent-scaling-extraction` at `e745eaf` (P0 merged on top of `d872a87`).
 Starting point: [`phase4-page-parity.md`](phase4-page-parity.md),
@@ -695,6 +695,23 @@ Acceptance:
 
 Return: commit hash, per-slot outcome, projected counts.
 
+Outcome (merged `e4336be`): all five remaining CONDITIONAL slots are accounted
+for.
+
+- Literals: `T_MILITANT_MIND:0` `2 * Talent Level`, `T_SHADOW_WARRIORS:2`
+  `Raw Talent Level`, `T_SHADOW_WARRIORS:4` `max(3, 8 - Raw Talent Level)`,
+  `T_SLING_MASTERY:1` `floor(Talent Level / 2)`.
+- `T_ENTROPY:0` stays sampled as `state_dependent`
+  (`getExtensionModifier`/paradox/Extension).
+- Combined projection: `no_annotation 526 -> 522`, `literal 36 -> 40`; other
+  buckets unchanged. Original cohort: `27 ok / 40 literal / 50 sampled / 2
+  manual / 1 unsupported`.
+- Pagegen assembles `T_MILITANT_MIND` and `T_SLING_MASTERY`; Shadow Warriors
+  still fails closed on sampled companions; Entropy has no placeholder.
+- Tests: `380` pass, 3 skipped. No engine run, no wiki edit.
+- Follow-up: A4-COMP is the last large sampled cluster; A4-SR-COMP has 20
+  source-review rows.
+
 ## Card A5a — literal representation and deterministic `desc=` skeleton
 
 Depends: P0 merged, A1 triage. First card after A1.
@@ -1002,7 +1019,12 @@ whether publication review can start.
 - 2026-12-10: A4-COND-a merged as `ee549be`. 18 reviewed conditional slots
   emit literals; combined projection is `3154 ok / 526 no_annotation / 39
   manual / 14 unsupported / 36 literal`; cohort is `27 ok / 36 literal / 54
-  sampled / 2 manual / 1 unsupported`. Tests 371 pass. A4-COND-b is next.
+  sampled / 2 manual / 1 unsupported`. Tests 371 pass.
+- 2026-12-10: A4-COND-b merged as `e4336be`. Four more conditional literals;
+  Entropy stays `state_dependent`. Combined projection is `3154 ok / 522
+  no_annotation / 39 manual / 14 unsupported / 40 literal`; cohort is `27 ok /
+  40 literal / 50 sampled / 2 manual / 1 unsupported`. Tests 380 pass.
+  A4-SR-COMP/A4-COMP are next.
 
 ## Handoff format (10 lines maximum)
 
