@@ -994,7 +994,7 @@ SOURCE_REVIEWED_CARRIERS: dict[str, dict[str, Any]] = {
         "fragment": "(60 + {{ctspd|15|450}}) / 7",
         "template": "ctspd",
         "args": ["15", "450"],
-        "rounding": "floor",
+        "rounding": None,
         "source": (
             "game/addons/tome-cults/tome-cults/data/talents/demented/"
             "friend-of-the-worm.lua:348; "
