@@ -1,9 +1,10 @@
 # Phase 5 formula work plan
 
 Status: active, started 2026-12-10 after A5d (`3577dd8`) and the full base + DLC
-rerun. F1/A4-SR-COMP is merged at `0fa9927`; F2 is next. This is the execution
-plan for the remaining formula/content work inside phase 5, not a new phase and
-not a publication plan.
+rerun. F1/A4-SR-COMP is merged at `0fa9927` and F2a at `2b47295`;
+F2a-carriers is next. This is the execution plan for the remaining
+formula/content work inside phase 5, not a new phase and not a publication
+plan.
 
 Board: [`phase5-tasks.md`](phase5-tasks.md). Slot inventory and source routes:
 [`phase5-triage.md`](phase5-triage.md).
@@ -31,7 +32,10 @@ resolve or explicitly classify the hard tail, move behaviour notes out of
   with a recorded span now marks its span. The eight trap pages assemble.
 - F1 reviewed all 20 non-CONDITIONAL source-review rows: 13 exact/literal
   (3 carriers, 7 new literals, 3 already literal) and 7 sampled (5 equipment,
-  2 state). No formula moves yet; F2 emits them.
+  2 state).
+- F2a emitted the 7 literals. Combined projection is `3154 ok / 515
+  no_annotation / 39 needs_manual / 14 unsupported / 47 literal`; 75-page
+  pagegen is `39/75`. F2a-carriers is next.
 - Artifacts: `/tmp/opencode/ts5-a7-rerun/{base-full,combined-full,overlay}/`
   and the current projected export `/tmp/opencode/ts5-a5d/combined-export/`.
 

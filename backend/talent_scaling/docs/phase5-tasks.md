@@ -2,8 +2,9 @@
 
 Status: active. P0 is merged at `e745eaf` and verified by the full base + DLC
 export. A1 triage, A5a, A2, A3a, A3b, A6, A4-TRAP, A4-TRAPb, A5c, A4-SQRT,
-A4-SR-COND, A4-COND-a, A4-COND-b, A5d, and F1/A4-SR-COMP are merged. A4-COMP
-is next. One Unarmed literal follow-up remains. Phase 4 closed at `d350b69`;
+A4-SR-COND, A4-COND-a, A4-COND-b, A5d, F1/A4-SR-COMP, and F2a are merged.
+F2a-carriers and the rest of A4-COMP are next. One Unarmed literal follow-up
+remains. Phase 4 closed at `d350b69`;
 phase-5 scope was set by the user on 2026-12-09. The remaining formula/content
 work is planned in [`phase5-formula-plan.md`](phase5-formula-plan.md).
 
@@ -1167,6 +1168,19 @@ Acceptance:
 - No engine run, no wiki edit, no generated artifact in git.
 
 Return: commit hash, per-slot outcome, projected counts, and pagegen delta.
+
+Outcome (merged `2b47295`): the seven literals are emitted through the A5a
+channel with reason gating.
+
+- All 7 targets move `no_annotation/conditional_value -> literal`:
+  `T_GESTURE_OF_MALICE:0`, `T_GOLEM_ARMOUR:1/2/3`, `T_GOLEM_DESTRUCT:1`,
+  `T_MOLTEN_METAL:0`, `T_SLOW_MOTION:0`.
+- Combined projection: `no_annotation 522 -> 515`, `literal 40 -> 47`;
+  `ok 3154`, `needs_manual 39`, `unsupported 14` unchanged.
+- 75-page pagegen `35/75 -> 39/75`: Gesture of Malice, Golem Armour, Golem
+  Destruction, and Slow Motion assemble; Molten Metal still fails on `:1`.
+- Tests: 391 pass, 3 skipped. No engine run, no wiki edit.
+- Follow-up: F2a-carriers.
 
 ## Card F2a-carriers — F1 existing carriers
 
