@@ -717,3 +717,37 @@ A4-TRAP export `/tmp/opencode/ts5-a4-trap/combined-full`.
 `Template:Trap` must land with the optional fourth parameter before these
 fragments are published. The A6 queued edit in `docs/wiki-templates.md` now
 carries the exact duration rendering and fail-closed rules.
+
+## A5c literal placeholders outcome (2026-12-10)
+
+`export.build_description` now accepts an explicit ordinal -> argument-index
+placeholder map for slots that `wiki.render_slot` marked `status: "literal"`.
+The map is merged with the correlated-slot map, so a literal marks the exact
+same format span without duplicating the renderer's status logic.
+`build_export` renders each slot once before rebuilding the description, then
+verifies that same rendered record. `no_annotation`, `needs_manual`, and
+`unsupported` slots are never added to the map, so their description text is
+unchanged. A literal without a positive `format_ordinal`/`arg_index` stays
+unmarked and fails closed in `pagegen` as a declared slot with no placeholder.
+
+The A2 literals now reach generated `desc=`. Against the P0 combined-full
+artifact:
+
+- `T_RESOLVE:1` changed `... stamina increase by 1.00.` to
+  `... stamina increase by #slot{T_RESOLVE:1}.`; `pagegen` substitutes the
+  literal record to get `1.00` back.
+- Seven talents change: `T_EMERGENCY_STEAM_PURGE`, `T_GESTURE_OF_MALICE`,
+  `T_GOLEM_DESTRUCT`, `T_PSYCHOMETRY`, `T_RESOLVE`, `T_SELF_SACRIFICE`, and
+  `T_TIME_STOP`.
+- Total placeholders move `2932 -> 2939`; all non-literal talent records and
+  every slot record are byte-identical to the A4-TRAPb export.
+- Buckets do not move: `ok 3154`, `no_annotation 555`, `needs_manual 39`,
+  `unsupported 14`, `literal 7` across `1488` talents / `3769` slots.
+
+The seven literal talents also carry other sampled slots, so a full
+`pagegen.render_description` still fails closed on those missing placeholders;
+that is the existing pagegen policy, not an A5c regression. A small
+phase1-shaped fixture (`Regen %0.2f.` -> `Regen #slot{T_RESOLVE:1}.` -> `Regen
+1.00.`) proves the literal end-to-end path without a manual patch. No engine
+run, no wiki edit. A4-SQRT/A4-COND can now emit literals into the existing
+channel; A5c leaves no residual blocker.

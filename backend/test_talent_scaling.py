@@ -8895,5 +8895,140 @@ class SourceProvenStaticTests(unittest.TestCase):
         self.assertIsNone(wiki.render_slot("T_X", slots[0]))
 
 
+class LiteralPlaceholderExportTests(unittest.TestCase):
+    """A5c: a literal slot marks its format span in the rebuilt description."""
+
+    @staticmethod
+    def _literal_row(record="Regen 1.00.", spans=("1.00",)):
+        slot = {
+            "slot_id": "T_RESOLVE:1",
+            "kind": "numeric",
+            "status": "sampled",
+            "reason_code": "assumed_static",
+            "format_ordinal": 1,
+            "arg_index": 1,
+            "arg_values": {"baseline": 1.0},
+            "call": None,
+            "transform": [],
+        }
+        event = {
+            "ordinal": 1,
+            "format": "Regen %0.2f.",
+            "args": [1.0],
+            "spans": [{"token": token} for token in spans],
+        }
+        return {
+            "talent_id": "T_RESOLVE",
+            "name": "Resolve",
+            "formats": {"baseline": [event]},
+            "texts": {"baseline": {"record": record}},
+            "slots": [slot],
+        }
+
+    def test_literal_gets_placeholder_and_flows_through_pagegen(self):
+        payload = export.build_export([self._literal_row()], ["T_RESOLVE"])
+        talent = payload["talents"]["T_RESOLVE"]
+        self.assertEqual(talent["description"], "Regen #slot{T_RESOLVE:1}.")
+        self.assertEqual(talent["placeholders"], 1)
+        self.assertEqual(talent["layout"], "verified")
+        self.assertEqual(
+            pagegen.render_description(talent, payload["slots"]),
+            "Regen 1.00.",
+        )
+
+    def test_correlated_placeholder_is_unchanged(self):
+        row = {
+            "talent_id": "T_X",
+            "formats": {
+                "baseline": [
+                    {
+                        "ordinal": 1,
+                        "format": "Deals %d damage and %d more.",
+                        "args": [12, 3],
+                    }
+                ]
+            },
+            "slots": [
+                {
+                    "kind": "numeric",
+                    "status": "correlated",
+                    "slot_id": "T_X:0",
+                    "format_ordinal": 1,
+                    "arg_index": 1,
+                }
+            ],
+            "texts": {"baseline": {"record": "Deals 12 damage and 3 more."}},
+        }
+        without = export.build_description(row, "baseline")
+        with_empty_map = export.build_description(row, "baseline", {})
+        literal_map = {9: {1: "#slot{T_X:1}"}}
+        with_unrelated_map = export.build_description(row, "baseline", literal_map)
+        expected = "Deals #slot{T_X:0} damage and 3 more."
+        self.assertEqual(without["text"], expected)
+        self.assertEqual(with_empty_map["text"], expected)
+        self.assertEqual(with_unrelated_map["text"], expected)
+        self.assertEqual(without["placeholders"], 1)
+
+    def test_sampled_non_literal_gets_no_placeholder(self):
+        slot = {
+            "slot_id": "T_BALANCE:2",
+            "kind": "numeric",
+            "status": "sampled",
+            "reason_code": "assumed_static",
+            "format_ordinal": 1,
+            "arg_index": 1,
+            "arg_values": {"baseline": 0.0},
+            "call": None,
+            "transform": [],
+        }
+        row = {
+            "talent_id": "T_BALANCE",
+            "name": "Balance",
+            "formats": {
+                "baseline": [
+                    {
+                        "ordinal": 1,
+                        "format": "Threshold %d.",
+                        "args": [0],
+                        "spans": [{"token": "0"}],
+                    }
+                ]
+            },
+            "texts": {"baseline": {"record": "Threshold 0."}},
+            "slots": [slot],
+        }
+        payload = export.build_export([row], ["T_BALANCE"])
+        talent = payload["talents"]["T_BALANCE"]
+        self.assertEqual(payload["slots"]["T_BALANCE:2"]["status"], "no_annotation")
+        self.assertEqual(talent["description"], "Threshold 0.")
+        self.assertEqual(talent["placeholders"], 0)
+
+    def test_literal_with_missing_span_fails_closed(self):
+        payload = export.build_export(
+            [self._literal_row(record="Regen 1.00 extra.", spans=())],
+            ["T_RESOLVE"],
+        )
+        talent = payload["talents"]["T_RESOLVE"]
+        self.assertEqual(talent["layout"], "approx")
+        self.assertEqual(talent["placeholders"], 0)
+        self.assertNotIn("#slot{", talent["description"])
+        with self.assertRaises(pagegen.PageAssemblyError) as caught:
+            pagegen.render_description(talent, payload["slots"])
+        self.assertEqual(caught.exception.slot_id, "T_RESOLVE:1")
+        self.assertIn("no placeholder", caught.exception.reason)
+
+    def test_repeated_literal_export_is_identical(self):
+        first = export.build_export([self._literal_row()], ["T_RESOLVE"])
+        second = export.build_export([self._literal_row()], ["T_RESOLVE"])
+        self.assertEqual(
+            json.dumps(first, sort_keys=True),
+            json.dumps(second, sort_keys=True),
+        )
+        self.assertEqual(
+            pagegen.page_json(first["talents"]["T_RESOLVE"], first["slots"]),
+            pagegen.page_json(second["talents"]["T_RESOLVE"], second["slots"]),
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

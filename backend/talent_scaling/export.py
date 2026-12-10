@@ -3,7 +3,9 @@
 First-pass contract (decision log 2026-12-02):
 
 1. ``talent_id -> description`` with every correlated numeric span replaced by
-   ``#slot{TALENT:ordinal}``;
+   ``#slot{TALENT:ordinal}``.  A slot whose renderer status is ``literal``
+   (A5c) marks the same format span, so ``pagegen`` can substitute the proven
+   formula;
 2. ``slot_id -> {fragment, notes, call, transform, evidence}``.
 
 The description is rebuilt from the recorded format events rather than edited in
@@ -91,10 +93,44 @@ def _normalise(text: str) -> str:
     return " ".join(_TAG.sub(" ", text).split())
 
 
+def _literal_placeholders(
+    rendered_slots: Sequence[tuple[Mapping[str, Any], Mapping[str, Any]]],
+) -> dict[int, dict[int, str]]:
+    """Map a proven literal slot to its recorded format span.
+
+    Only a slot that ``wiki.render_slot`` marked ``status: "literal"`` gets a
+    placeholder.  ``no_annotation``, ``needs_manual``, and ``unsupported``
+    slots stay unmarked, so their description text is unchanged.  A literal
+    without a positive ``format_ordinal``/``arg_index`` is left unmarked; the
+    resulting missing placeholder fails closed in ``pagegen`` rather than
+    guessing a span.
+    """
+    placeholders: dict[int, dict[int, str]] = {}
+    for slot, rendered in rendered_slots:
+        if rendered.get("status") != wiki.LITERAL_STATUS:
+            continue
+        ordinal = int(slot.get("format_ordinal") or 0)
+        index = int(slot.get("arg_index") or 0)
+        if ordinal <= 0 or index <= 0:
+            continue
+        placeholders.setdefault(ordinal, {})[index] = PLACEHOLDER.format(
+            slot_id=rendered.get("slot_id")
+        )
+    return placeholders
+
+
 def build_description(
-    row: Mapping[str, Any], context_id: str
+    row: Mapping[str, Any],
+    context_id: str,
+    literal_placeholders: Mapping[int, Mapping[int, str]] | None = None,
 ) -> dict[str, Any]:
-    """Rebuild one description with placeholders and report layout confidence."""
+    """Rebuild one description with placeholders and report layout confidence.
+
+    ``literal_placeholders`` is the explicit ordinal -> argument-index map built
+    from slots that rendered as ``status: "literal"``.  It is merged with the
+    correlated-slot map below, so both kinds use the same span identity.  When
+    it is omitted or empty the output is exactly the correlated-slot rebuild.
+    """
     events = sorted(
         row.get("formats", {}).get(context_id) or [],
         key=lambda event: int(event.get("ordinal", 0)),
@@ -108,6 +144,8 @@ def build_description(
         by_ordinal.setdefault(ordinal, {})[index] = PLACEHOLDER.format(
             slot_id=slot.get("slot_id")
         )
+    for ordinal, entries in (literal_placeholders or {}).items():
+        by_ordinal.setdefault(int(ordinal), {}).update(entries)
     parts = [
         render_format(event, by_ordinal.get(int(event.get("ordinal", 0)), {}))
         for event in events
@@ -195,12 +233,22 @@ def build_export(
         talent_id = str(row.get("talent_id"))
         if wanted and talent_id not in wanted:
             continue
-        description = build_description(row, context_id)
-        slot_ids: list[str] = []
+        # Render first: a literal slot must mark its exact format span before
+        # the description is rebuilt, without duplicating the renderer's
+        # status decision.
+        rendered_slots: list[tuple[Mapping[str, Any], dict[str, Any]]] = []
         for slot in row.get("slots") or []:
             rendered = wiki.render_slot(talent_id, slot)
             if rendered is None:
                 continue
+            rendered_slots.append((slot, rendered))
+        description = build_description(
+            row,
+            context_id,
+            _literal_placeholders(rendered_slots),
+        )
+        slot_ids: list[str] = []
+        for slot, rendered in rendered_slots:
             # The sample pipeline was already context-aware.  A grid fit must
             # not override conditional or unsupported evidence, so only the
             # two reasons that mean "no call plus transform fit" may use it.
