@@ -1020,3 +1020,51 @@ talent record is byte-identical.
 
 No new wiki template, no engine run, no wiki edit, no generated artifact in
 git. A4-COMP remains the sampling batch.
+
+## Card A5d outcome: placeholders for every resolved slot (2026-12-10)
+
+`export._resolved_placeholders` replaces the A5c literal-only map. A slot gets
+`#slot{TALENT:ordinal}` when its final render/verify record has status `ok`,
+`needs_manual`, or `literal` and a positive `format_ordinal`/`arg_index`. The
+map is merged into `build_description` under the raw correlated-slot map, so a
+correlated span is never overwritten and identical spans are deduplicated.
+`no_annotation`, `unsupported`, and static/text slots stay unmarked. A missing
+span still fails closed in `pagegen` as a declared slot with no placeholder.
+
+`build_export` now runs the whole render/verify chain first
+(`render_slot` -> `verify_expression` -> `xexpr.verify_slot` ->
+`verify_x_expression`) and rebuilds the description only after the final status
+is known. This is what makes a slot recovered from sampled to `ok` mark its
+span; the earlier A5c order rebuilt before `verify_expression` and could not see
+that transition.
+
+Projected from `/tmp/opencode/ts5-a7-rerun/combined-full` with
+`source_root=/tmp/opencode/ts5-a7-rerun/overlay` (no engine run):
+
+- Buckets are unchanged: `ok 3154`, `no_annotation 522`, `needs_manual 39`,
+  `unsupported 14`, `literal 40` across `1488` talents / `3769` slots.
+- `slots.json` is byte-identical to the A4-COND-b rerun export
+  (`sha256 f30d704e5359...`); only `talents.json` moves.
+- `202` talent records gain placeholders, total `2972 -> 3247` (`+275`).
+  `199` change only `description`/`placeholders`; three also upgrade
+  `layout` `approx -> token_order` (`T_SELF_PERSISTENCE`,
+  `T_TEMPEST_OF_METAL`, `T_UNFLINCHING_RESOLVE`) because their newly marked
+  span now splices against the recorded text.
+- `T_BEAR_TRAP` has two placeholders (`:0` damage, `:1` bleeding) and
+  assembles with `(20 + {{trap|25|100|Cun}} * 10)` at both spans.
+
+75-page cohort (`audit.json` `full_pages`, truthy `page_dir`,
+`comparable_slots == 0`, `excluded_shape_slots == 0`):
+
+- `pagegen` coverage `27/75 -> 35/75`; the eight recovered pages are the seven
+  trap talents plus `T_BEAR_TRAP`.
+- Remaining `40` pages: `37` still list a sampled slot with no placeholder
+  (`50` slots: `expression_unverified 21`, `conditional_value 15`,
+  `equipment_state 7`, `state_dependent 4`, `level_scaling 1`,
+  `ambiguous_transform 1`, `character_level_atom_unavailable 1`), `2` fail on
+  a `needs_manual` fragment that still contains `<x>` (stubbed randomness /
+  no source candidate), and `1` is `unsupported` because call arguments differ
+  between discovery contexts. A5d does not convert any of these to `ok`.
+
+Tests: `387` pass, 3 skipped. No engine run, no wiki edit, no generated
+artifact in git.

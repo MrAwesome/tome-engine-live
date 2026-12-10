@@ -2,10 +2,11 @@
 
 First-pass contract (decision log 2026-12-02):
 
-1. ``talent_id -> description`` with every correlated numeric span replaced by
-   ``#slot{TALENT:ordinal}``.  A slot whose renderer status is ``literal``
-   (A5c) marks the same format span, so ``pagegen`` can substitute the proven
-   formula;
+1. ``talent_id -> description`` with every pagegen-resolved numeric span
+   replaced by ``#slot{TALENT:ordinal}``.  A slot marked ``correlated`` in the
+   record, or rendered as ``ok``, ``needs_manual``, or ``literal`` after the
+   final verification pass, marks the same format span, so ``pagegen`` can
+   substitute the proven fragment or literal;
 2. ``slot_id -> {fragment, notes, call, transform, evidence}``.
 
 The description is rebuilt from the recorded format events rather than edited in
@@ -21,7 +22,7 @@ import re
 from pathlib import Path
 from typing import Any, Iterable, Mapping, Sequence
 
-from . import wiki, xexpr
+from . import pagegen, wiki, xexpr
 
 PLACEHOLDER = "#slot{{{slot_id}}}"
 
@@ -93,28 +94,29 @@ def _normalise(text: str) -> str:
     return " ".join(_TAG.sub(" ", text).split())
 
 
-def _literal_placeholders(
+def _resolved_placeholders(
     rendered_slots: Sequence[tuple[Mapping[str, Any], Mapping[str, Any]]],
 ) -> dict[int, dict[int, str]]:
-    """Map a proven literal slot to its recorded format span.
+    """Map every pagegen-resolved slot to its recorded format span.
 
-    Only a slot that ``wiki.render_slot`` marked ``status: "literal"`` gets a
-    placeholder.  ``no_annotation``, ``needs_manual``, and ``unsupported``
-    slots stay unmarked, so their description text is unchanged.  A literal
+    A slot accepted by ``pagegen`` (``ok``, ``needs_manual``, or ``literal``)
+    gets a placeholder.  ``no_annotation``, ``unsupported``, and static/text
+    slots stay unmarked, so their description text is unchanged.  A slot
     without a positive ``format_ordinal``/``arg_index`` is left unmarked; the
     resulting missing placeholder fails closed in ``pagegen`` rather than
-    guessing a span.
+    guessing a span.  Identical spans are deduplicated; the first slot wins.
     """
+    accepted = pagegen.FRAGMENT_STATUSES | {pagegen.LITERAL_STATUS}
     placeholders: dict[int, dict[int, str]] = {}
     for slot, rendered in rendered_slots:
-        if rendered.get("status") != wiki.LITERAL_STATUS:
+        if rendered.get("status") not in accepted:
             continue
         ordinal = int(slot.get("format_ordinal") or 0)
         index = int(slot.get("arg_index") or 0)
         if ordinal <= 0 or index <= 0:
             continue
-        placeholders.setdefault(ordinal, {})[index] = PLACEHOLDER.format(
-            slot_id=rendered.get("slot_id")
+        placeholders.setdefault(ordinal, {}).setdefault(
+            index, PLACEHOLDER.format(slot_id=rendered.get("slot_id"))
         )
     return placeholders
 
@@ -127,9 +129,11 @@ def build_description(
     """Rebuild one description with placeholders and report layout confidence.
 
     ``literal_placeholders`` is the explicit ordinal -> argument-index map built
-    from slots that rendered as ``status: "literal"``.  It is merged with the
-    correlated-slot map below, so both kinds use the same span identity.  When
-    it is omitted or empty the output is exactly the correlated-slot rebuild.
+    from slots that the final render/verify pass resolved (``ok``,
+    ``needs_manual``, or ``literal``).  It is merged with the correlated-slot
+    map below, so both kinds use the same span identity.  A correlated span is
+    never overwritten.  When the map is omitted or empty the output is exactly
+    the correlated-slot rebuild.
     """
     events = sorted(
         row.get("formats", {}).get(context_id) or [],
@@ -145,7 +149,9 @@ def build_description(
             slot_id=slot.get("slot_id")
         )
     for ordinal, entries in (literal_placeholders or {}).items():
-        by_ordinal.setdefault(int(ordinal), {}).update(entries)
+        span = by_ordinal.setdefault(int(ordinal), {})
+        for index, placeholder in entries.items():
+            span.setdefault(int(index), placeholder)
     parts = [
         render_format(event, by_ordinal.get(int(event.get("ordinal", 0)), {}))
         for event in events
@@ -233,22 +239,15 @@ def build_export(
         talent_id = str(row.get("talent_id"))
         if wanted and talent_id not in wanted:
             continue
-        # Render first: a literal slot must mark its exact format span before
-        # the description is rebuilt, without duplicating the renderer's
-        # status decision.
+        # Render and verify first: a slot recovered from sampled to ``ok``
+        # (trap, composite, expression, or ``x``) must mark its exact format
+        # span, and the description must be rebuilt after the final status is
+        # known without duplicating the renderer's decision.
         rendered_slots: list[tuple[Mapping[str, Any], dict[str, Any]]] = []
         for slot in row.get("slots") or []:
             rendered = wiki.render_slot(talent_id, slot)
             if rendered is None:
                 continue
-            rendered_slots.append((slot, rendered))
-        description = build_description(
-            row,
-            context_id,
-            _literal_placeholders(rendered_slots),
-        )
-        slot_ids: list[str] = []
-        for slot, rendered in rendered_slots:
             # The sample pipeline was already context-aware.  A grid fit must
             # not override conditional or unsupported evidence, so only the
             # two reasons that mean "no call plus transform fit" may use it.
@@ -275,6 +274,14 @@ def build_export(
                 rendered = wiki.verify_x_expression(
                     talent_id, rendered, slot, row, contexts, source_root=source_root
                 )
+            rendered_slots.append((slot, rendered))
+        description = build_description(
+            row,
+            context_id,
+            _resolved_placeholders(rendered_slots),
+        )
+        slot_ids: list[str] = []
+        for _slot, rendered in rendered_slots:
             slots[rendered["slot_id"]] = rendered
             slot_ids.append(rendered["slot_id"])
         talents[talent_id] = {

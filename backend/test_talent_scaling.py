@@ -9030,6 +9030,338 @@ class LiteralPlaceholderExportTests(unittest.TestCase):
         )
 
 
+class ResolvedPlaceholderExportTests(unittest.TestCase):
+    """A5d: every pagegen-resolved slot marks its format span."""
+
+    TRAP_FORMAT = "Dealt %0.2f damage and %0.2f bleeding.%s"
+    TRAP_RECORD = "Dealt 62.79 damage and 62.79 bleeding."
+
+    @classmethod
+    def _trap_row(cls):
+        event = {
+            "ordinal": 1,
+            "format": cls.TRAP_FORMAT,
+            "args": [62.79, 62.79, ""],
+            "spans": [
+                {"arg_index": 1, "token": "62.79"},
+                {"arg_index": 2, "token": "62.79"},
+                {"arg_index": 3, "token": ""},
+            ],
+        }
+        slots = [
+            {
+                "slot_id": "T_BEAR_TRAP:0",
+                "kind": "numeric",
+                "status": "sampled",
+                "reason_code": "no_transform_fit",
+                "format_ordinal": 1,
+                "arg_index": 1,
+                "call": None,
+                "transform": None,
+            },
+            {
+                "slot_id": "T_BEAR_TRAP:1",
+                "kind": "numeric",
+                "status": "sampled",
+                "reason_code": "no_transform_fit",
+                "format_ordinal": 1,
+                "arg_index": 2,
+                "call": None,
+                "transform": None,
+            },
+            {
+                "slot_id": "T_BEAR_TRAP:2",
+                "kind": "text",
+                "status": "static",
+                "format_ordinal": 1,
+                "arg_index": 3,
+            },
+        ]
+        return {
+            "talent_id": "T_BEAR_TRAP",
+            "name": "Bear Trap",
+            "formats": {"baseline": [event]},
+            "texts": {"baseline": {"record": f"<p>{cls.TRAP_RECORD}</p>"}},
+            "slots": slots,
+        }
+
+    def test_trap_ok_slots_get_placeholders(self):
+        payload = export.build_export([self._trap_row()], ["T_BEAR_TRAP"])
+        talent = payload["talents"]["T_BEAR_TRAP"]
+        self.assertEqual(payload["slots"]["T_BEAR_TRAP:0"]["status"], "ok")
+        self.assertEqual(payload["slots"]["T_BEAR_TRAP:1"]["status"], "ok")
+        self.assertIn("#slot{T_BEAR_TRAP:0} damage", talent["description"])
+        self.assertIn("and #slot{T_BEAR_TRAP:1} bleeding", talent["description"])
+        self.assertNotIn("T_BEAR_TRAP:2", talent["description"])
+        self.assertEqual(talent["placeholders"], 2)
+        self.assertEqual(talent["layout"], "verified")
+
+    def test_bear_trap_assembles_with_trap_fragments(self):
+        payload = export.build_export([self._trap_row()], ["T_BEAR_TRAP"])
+        talent = payload["talents"]["T_BEAR_TRAP"]
+        fragment = payload["slots"]["T_BEAR_TRAP:0"]["fragment"]
+        self.assertEqual(fragment, "(20 + {{trap|25|100|Cun}} * 10)")
+        assembled = pagegen.render_description(talent, payload["slots"])
+        self.assertEqual(
+            assembled,
+            f"Dealt {fragment} damage and {fragment} bleeding.",
+        )
+        self.assertNotIn("#slot{", assembled)
+        self.assertEqual(assembled.count("{{trap|25|100|Cun}}"), 2)
+
+    @staticmethod
+    def _expression_row():
+        contexts = {
+            context_id: {
+                "context_id": context_id,
+                "effective_level": (
+                    2.0 if context_id == "baseline" else float(context_id.split("-")[1])
+                ),
+                "raw_level": (
+                    2.0 if context_id == "baseline" else float(context_id.split("-")[1])
+                ),
+                "mastery": 1.0,
+                "player": {"stats": {"str": 40}},
+                "derived": {},
+            }
+            for context_id in ("baseline", "effective-1", "effective-3", "effective-5")
+        }
+        call = {
+            "fn": "combatTalentScale",
+            "ordinal": 9,
+            "args": ["T_X", 1, 1],
+            "argc": 3,
+            "result": 1.0,
+            "caller": {"source": "@1.7.6/data/talents/test.lua", "line": 4},
+        }
+        values = {
+            "baseline": "2",
+            "effective-1": "2",
+            "effective-3": "2",
+            "effective-5": "3",
+        }
+        slot = {
+            "kind": "numeric",
+            "status": "sampled",
+            "slot_id": "T_X:0",
+            "reason_code": "no_transform_fit",
+            "arg_index": 1,
+            "format_ordinal": 1,
+            "format": "%d",
+            "values": values,
+            "arg_values": {key: int(value) for key, value in values.items()},
+            "display": {
+                "format_rounding": {key: "none" for key in values},
+                "format_rounding_summary": "none",
+                "specs": {key: "%d" for key in values},
+                "tokens": dict(values),
+                "mismatches": {},
+            },
+            "transform": None,
+            "call": None,
+        }
+        event = {
+            "ordinal": 1,
+            "format": "Value %d.",
+            "args": [2],
+            "spans": [{"token": "2"}],
+        }
+        row = {
+            "talent_id": "T_X",
+            "name": "X",
+            "formats": {"baseline": [event]},
+            "texts": {"baseline": {"record": "Value 2."}},
+            "calls": {context_id: [call] for context_id in contexts},
+            "slots": [slot],
+        }
+        return contexts, row
+
+    def test_expression_recovery_is_marked_after_verify(self):
+        contexts, row = self._expression_row()
+        payload = export.build_export([row], ["T_X"], contexts=contexts)
+        talent = payload["talents"]["T_X"]
+        self.assertEqual(payload["slots"]["T_X:0"]["status"], "ok")
+        self.assertEqual(talent["description"], "Value #slot{T_X:0}.")
+        self.assertEqual(talent["placeholders"], 1)
+        fragment = payload["slots"]["T_X:0"]["fragment"]
+        self.assertEqual(
+            pagegen.render_description(talent, payload["slots"]),
+            f"Value {fragment}.",
+        )
+
+    def test_sampled_and_unsupported_statuses_get_no_placeholder(self):
+        slot = {"format_ordinal": 1, "arg_index": 1}
+        placeholders = export._resolved_placeholders(
+            [
+                (slot, {"status": "no_annotation", "slot_id": "T_X:0"}),
+                (slot, {"status": "unsupported", "slot_id": "T_X:1"}),
+            ]
+        )
+        self.assertEqual(placeholders, {})
+
+        row = {
+            "talent_id": "T_BALANCE",
+            "name": "Balance",
+            "formats": {
+                "baseline": [
+                    {
+                        "ordinal": 1,
+                        "format": "Threshold %d.",
+                        "args": [0],
+                        "spans": [{"token": "0"}],
+                    }
+                ]
+            },
+            "texts": {"baseline": {"record": "Threshold 0."}},
+            "slots": [
+                {
+                    "slot_id": "T_BALANCE:2",
+                    "kind": "numeric",
+                    "status": "sampled",
+                    "reason_code": "conditional_value",
+                    "format_ordinal": 1,
+                    "arg_index": 1,
+                    "arg_values": {"baseline": 0.0},
+                    "call": None,
+                    "transform": [],
+                }
+            ],
+        }
+        payload = export.build_export([row], ["T_BALANCE"])
+        talent = payload["talents"]["T_BALANCE"]
+        self.assertEqual(payload["slots"]["T_BALANCE:2"]["status"], "no_annotation")
+        self.assertEqual(talent["description"], "Threshold 0.")
+        self.assertEqual(talent["placeholders"], 0)
+
+    def test_literal_and_correlated_spans_are_unchanged(self):
+        literal_row = {
+            "talent_id": "T_RESOLVE",
+            "name": "Resolve",
+            "formats": {
+                "baseline": [
+                    {
+                        "ordinal": 1,
+                        "format": "Regen %0.2f.",
+                        "args": [1.0],
+                        "spans": [{"token": "1.00"}],
+                    }
+                ]
+            },
+            "texts": {"baseline": {"record": "Regen 1.00."}},
+            "slots": [
+                {
+                    "slot_id": "T_RESOLVE:1",
+                    "kind": "numeric",
+                    "status": "sampled",
+                    "reason_code": "assumed_static",
+                    "format_ordinal": 1,
+                    "arg_index": 1,
+                    "arg_values": {"baseline": 1.0},
+                    "call": None,
+                    "transform": [],
+                }
+            ],
+        }
+        literal = export.build_export([literal_row], ["T_RESOLVE"])["talents"][
+            "T_RESOLVE"
+        ]
+        self.assertEqual(literal["description"], "Regen #slot{T_RESOLVE:1}.")
+        self.assertEqual(literal["placeholders"], 1)
+
+        correlated_row = {
+            "talent_id": "T_X",
+            "name": "X",
+            "formats": {
+                "baseline": [
+                    {
+                        "ordinal": 1,
+                        "format": "Deals %d damage and %d more.",
+                        "args": [12, 3],
+                        "spans": [{"token": "12"}, {"token": "3"}],
+                    }
+                ]
+            },
+            "texts": {"baseline": {"record": "Deals 12 damage and 3 more."}},
+            "slots": [
+                {
+                    "kind": "numeric",
+                    "status": "correlated",
+                    "slot_id": "T_X:0",
+                    "format_ordinal": 1,
+                    "arg_index": 1,
+                    "call": {
+                        "fn": "combatTalentScale",
+                        "ordinal": 1,
+                        "kind": "primitive",
+                    },
+                    "transform": ["identity"],
+                    "call_args": ["T_X", 4, 15],
+                    "call_args_stable": True,
+                }
+            ],
+        }
+        correlated_only = export.build_description(correlated_row, "baseline")
+        correlated = export.build_export([correlated_row], ["T_X"])["talents"]["T_X"]
+        self.assertEqual(correlated["description"], correlated_only["text"])
+        self.assertEqual(correlated["placeholders"], correlated_only["placeholders"])
+        self.assertEqual(correlated["description"], "Deals #slot{T_X:0} damage and 3 more.")
+
+    def test_needs_manual_with_x_still_fails_closed(self):
+        row = {
+            "talent_id": "T_MANUAL",
+            "name": "Manual",
+            "formats": {
+                "baseline": [
+                    {
+                        "ordinal": 1,
+                        "format": "Value %0.2f.",
+                        "args": [12.5],
+                        "spans": [{"token": "12.50"}],
+                    }
+                ]
+            },
+            "texts": {"baseline": {"record": "Value 12.50."}},
+            "slots": [
+                {
+                    "slot_id": "T_MANUAL:0",
+                    "kind": "numeric",
+                    "status": "correlated",
+                    "format_ordinal": 1,
+                    "arg_index": 1,
+                    "call": {
+                        "fn": "combatScale",
+                        "ordinal": 1,
+                        "kind": "primitive",
+                    },
+                    "transform": ["identity"],
+                    "call_args": [12.5, 5, 0, 40, 35],
+                    "call_args_stable": True,
+                    "arg_values": {"baseline": 12.5},
+                }
+            ],
+        }
+        payload = export.build_export([row], ["T_MANUAL"])
+        talent = payload["talents"]["T_MANUAL"]
+        self.assertEqual(payload["slots"]["T_MANUAL:0"]["status"], "needs_manual")
+        self.assertIn("#slot{T_MANUAL:0}", talent["description"])
+        with self.assertRaises(pagegen.PageAssemblyError) as caught:
+            pagegen.render_description(talent, payload["slots"])
+        self.assertEqual(caught.exception.slot_id, "T_MANUAL:0")
+        self.assertIn("<x>", caught.exception.reason)
+
+    def test_repeated_resolved_export_is_identical(self):
+        first = export.build_export([self._trap_row()], ["T_BEAR_TRAP"])
+        second = export.build_export([self._trap_row()], ["T_BEAR_TRAP"])
+        self.assertEqual(
+            json.dumps(first, sort_keys=True),
+            json.dumps(second, sort_keys=True),
+        )
+        self.assertEqual(
+            pagegen.page_json(first["talents"]["T_BEAR_TRAP"], first["slots"]),
+            pagegen.page_json(second["talents"]["T_BEAR_TRAP"], second["slots"]),
+        )
+
+
 class SqrtSourceReviewTests(unittest.TestCase):
     """A4-SQRT: source-read weapon-mastery and Psiblades literals."""
 
