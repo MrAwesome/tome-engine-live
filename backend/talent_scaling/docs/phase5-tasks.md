@@ -2,9 +2,9 @@
 
 Status: active. P0 is merged at `e745eaf` and verified by the full base + DLC
 export. A1 triage, A5a, A2, A3a, A3b, A6, A4-TRAP, A4-TRAPb, A5c, A4-SQRT,
-A4-SR-COND, A4-COND-a, A4-COND-b, A5d, F1/A4-SR-COMP, and F2a are merged.
-F2a-carriers and the rest of A4-COMP are next. One Unarmed literal follow-up
-remains. Phase 4 closed at `d350b69`;
+A4-SR-COND, A4-COND-a, A4-COND-b, A5d, F1/A4-SR-COMP, F2a, and
+F2a-carriers are merged. F2b-review and the rest of A4-COMP are next. One
+Unarmed literal follow-up remains. Phase 4 closed at `d350b69`;
 phase-5 scope was set by the user on 2026-12-09. The remaining formula/content
 work is planned in [`phase5-formula-plan.md`](phase5-formula-plan.md).
 
@@ -1232,6 +1232,21 @@ Acceptance:
 - No engine run, no wiki edit, no generated artifact in git.
 
 Return: commit hash, per-slot fragment, projected counts, pagegen delta, tests.
+
+Outcome (merged `2a5c6ef`): all three carriers emit an existing template plus
+the source-read arithmetic.
+
+- `T_ASSEMBLE:0` `max(1, Character Level + {{cs|Talent Level|-6|0.9|2|5}})`;
+  inner `cs` floor recorded.
+- `T_OGRE_WRATH:0` `{{css|Str|5|12}}`; floor recorded.
+- `T_WORM_THAT_WALKS:0` `(60 + {{ctspd|15|450}}) / 7`; no arithmetic rounding
+  (the display `%d` truncation is format metadata).
+- Combined projection: `no_annotation 515 -> 512`, `ok 3154 -> 3157`;
+  `literal 47`, `needs_manual 39`, `unsupported 14` unchanged.
+- 75-page pagegen `39/75 -> 42/75`: T_ASSEMBLE, T_OGRE_WRATH, and
+  T_WORM_THAT_WALKS assemble.
+- Tests: 396 pass, 3 skipped. No engine run, no wiki edit.
+- Follow-up: F2b-review.
 
 ## Card F2b-review — remaining composite source review
 
