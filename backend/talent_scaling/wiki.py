@@ -972,6 +972,8 @@ SOURCE_REVIEWED_CARRIERS: dict[str, dict[str, Any]] = {
         "fragment": "max(1, Character Level + {{cs|Talent Level|-6|0.9|2|5}})",
         "template": "cs",
         "args": ["Talent Level", "-6", "0.9", "2", "5"],
+        # The floor belongs to the inner {{cs}} term; the outer max(1, ...)
+        # is integer-preserving and is not a second floor.
         "rounding": "floor",
         "source": (
             "game/modules/tome/data/talents/spells/master-of-bones.lua:445; "

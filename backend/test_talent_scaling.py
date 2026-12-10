@@ -10255,11 +10255,16 @@ class CarrierSourceReviewTests(unittest.TestCase):
                 self.assertNotIn("<x>", rendered["fragment"])
 
     def test_expression_carrier_also_resolves_the_pre_verify_reason(self):
-        rendered = wiki.render_slot(
-            "T_ASSEMBLE", self._slot("T_ASSEMBLE:0", "no_transform_fit")
-        )
-        self.assertEqual(rendered["status"], "ok")
-        self.assertEqual(rendered["fragment"], self.CARRIERS["T_ASSEMBLE:0"]["fragment"])
+        for slot_id in ("T_ASSEMBLE:0", "T_WORM_THAT_WALKS:0"):
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    talent_id, self._slot(slot_id, "no_transform_fit")
+                )
+                self.assertEqual(rendered["status"], "ok")
+                self.assertEqual(
+                    rendered["fragment"], self.CARRIERS[slot_id]["fragment"]
+                )
 
     def test_reason_gate_fails_closed_for_unexpected_reason(self):
         rendered = wiki.render_slot(
