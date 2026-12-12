@@ -10963,5 +10963,168 @@ class NestedCarrierSourceReviewTests(unittest.TestCase):
         )
 
 
+class PmExtensionCarrierSourceReviewTests(unittest.TestCase):
+    """F2b-5: the three symbolic PM/Extension carriers from the F2b review."""
+
+    CARRIERS = {
+        "T_SEE_THE_THREADS:0": {
+            "fragment": (
+                "max(1, ceil(floor(floor({{cts|4|16}}) * PM) * Extension))"
+            ),
+            "template": "cts",
+            "args": ["4", "16"],
+            "rounding": None,
+            "source": (
+                "game/modules/tome/data/talents/chronomancy/chronomancy.lua:172; "
+                "game/modules/tome/data/talents/chronomancy/"
+                "chronomancy.lua:204-212; "
+                "game/modules/tome/data/talents/chronomancy/"
+                "chronomancer.lua:188-202"
+            ),
+        },
+        "T_STATIC_HISTORY:0": {
+            "fragment": (
+                "max(1, ceil(floor(floor(1 + {{cts|1|7}}) * PM) * Extension))"
+            ),
+            "template": "cts",
+            "args": ["1", "7"],
+            "rounding": None,
+            "source": (
+                "game/modules/tome/data/talents/chronomancy/stasis.lua:129; "
+                "game/modules/tome/data/talents/chronomancy/stasis.lua:137-142; "
+                "game/modules/tome/data/talents/chronomancy/"
+                "chronomancer.lua:188-202"
+            ),
+        },
+        "T_TWIST_FATE:0": {
+            "fragment": (
+                "max(1, ceil(floor(floor({{cts|1|6}}) * PM) * Extension))"
+            ),
+            "template": "cts",
+            "args": ["1", "6"],
+            "rounding": None,
+            "source": (
+                "game/modules/tome/data/talents/chronomancy/flux.lua:157; "
+                "game/modules/tome/data/talents/chronomancy/flux.lua:190-215; "
+                "game/modules/tome/data/talents/chronomancy/"
+                "chronomancer.lua:188-202"
+            ),
+        },
+    }
+
+    @staticmethod
+    def _slot(slot_id, reason_code):
+        return {
+            "slot_id": slot_id,
+            "kind": "numeric",
+            "status": "sampled",
+            "reason_code": reason_code,
+            "transform": [],
+            "call": None,
+            "arg_values": {},
+        }
+
+    @staticmethod
+    def _row(talent_id, slot_id, fmt, token, record_text, reason, value=0.0):
+        return {
+            "talent_id": talent_id,
+            "name": talent_id,
+            "formats": {
+                "baseline": [
+                    {
+                        "ordinal": 1,
+                        "format": fmt,
+                        "args": [value],
+                        "spans": [{"token": token}],
+                    }
+                ]
+            },
+            "texts": {"baseline": {"record": record_text}},
+            "slots": [
+                {
+                    "slot_id": slot_id,
+                    "kind": "numeric",
+                    "status": "sampled",
+                    "reason_code": reason,
+                    "format_ordinal": 1,
+                    "arg_index": 1,
+                    "arg_values": {"baseline": value},
+                    "call": None,
+                    "transform": [],
+                }
+            ],
+        }
+
+    def test_map_accounts_for_exactly_the_three_targets(self):
+        self.assertEqual(
+            set(wiki.SOURCE_REVIEWED_PM_EXTENSION_CARRIERS), set(self.CARRIERS)
+        )
+        self.assertEqual(len(wiki.SOURCE_REVIEWED_PM_EXTENSION_CARRIERS), 3)
+
+    def test_each_carrier_emits_its_fragment_template_args_rounding_source(self):
+        for slot_id, expected in self.CARRIERS.items():
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    talent_id, self._slot(slot_id, "expression_unverified")
+                )
+                self.assertEqual(rendered["status"], "ok")
+                self.assertEqual(rendered["fragment"], expected["fragment"])
+                self.assertEqual(rendered["template"], expected["template"])
+                self.assertEqual(rendered["args"], expected["args"])
+                self.assertEqual(rendered["rounding"], expected["rounding"])
+                self.assertEqual(rendered["source"], expected["source"])
+                self.assertIsNone(rendered.get("literal"))
+                self.assertNotIn("<x>", rendered["fragment"])
+                self.assertIn("PM", rendered["fragment"])
+                self.assertIn("Extension", rendered["fragment"])
+
+    def test_expression_carrier_also_resolves_the_pre_verify_reason(self):
+        for slot_id in self.CARRIERS:
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    talent_id, self._slot(slot_id, "no_transform_fit")
+                )
+                self.assertEqual(rendered["status"], "ok")
+                self.assertEqual(
+                    rendered["fragment"], self.CARRIERS[slot_id]["fragment"]
+                )
+
+    def test_reason_gate_fails_closed_for_unexpected_reason(self):
+        rendered = wiki.render_slot(
+            "T_TWIST_FATE",
+            self._slot("T_TWIST_FATE:0", "conditional_value"),
+        )
+        self.assertEqual(rendered["status"], "no_annotation")
+        self.assertEqual(rendered["reason"], "conditional_value")
+        self.assertIsNone(rendered.get("fragment"))
+        self.assertIsNone(rendered.get("source"))
+
+    def test_export_marks_carrier_and_pagegen_substitutes_it(self):
+        row = self._row(
+            "T_SEE_THE_THREADS",
+            "T_SEE_THE_THREADS:0",
+            "You may explore each for %d turns.",
+            "4",
+            "You may explore each for 4 turns.",
+            reason="expression_unverified",
+            value=4.0,
+        )
+        payload = export.build_export([row], ["T_SEE_THE_THREADS"])
+        talent = payload["talents"]["T_SEE_THE_THREADS"]
+        self.assertEqual(
+            talent["description"],
+            "You may explore each for #slot{T_SEE_THE_THREADS:0} turns.",
+        )
+        self.assertEqual(talent["placeholders"], 1)
+        self.assertEqual(talent["layout"], "verified")
+        self.assertEqual(
+            pagegen.render_description(talent, payload["slots"]),
+            "You may explore each for "
+            "max(1, ceil(floor(floor({{cts|4|16}}) * PM) * Extension)) turns.",
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

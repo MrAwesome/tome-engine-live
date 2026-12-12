@@ -1256,6 +1256,56 @@ SOURCE_REVIEWED_NESTED_CARRIERS: dict[str, dict[str, Any]] = {
 }
 
 
+# F2b-5 symbolic paradox-modifier / Extension carriers from the F2b review
+# (2026-12-10).  Each slot's ``getDuration`` is exactly
+# ``getExtensionModifier(t, floor(<talent-scale term>))``; the helper
+# (chronomancer.lua:188-202) floors the value times the paradox modifier,
+# rounds that up times the Extension power, then clamps at one.  The approved
+# symbolic labels ``PM`` / ``Extension`` keep the live modifier values exact
+# instead of baking the recorded 0.5 / 1 corner into the page text.  The map is
+# keyed by the exact slot id and applies only while the slot's current reason
+# matches ``from_reason``; an ``ok``, correlated, or re-bucketed slot fails
+# closed.
+SOURCE_REVIEWED_PM_EXTENSION_CARRIERS: dict[str, dict[str, Any]] = {
+    "T_SEE_THE_THREADS:0": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": "max(1, ceil(floor(floor({{cts|4|16}}) * PM) * Extension))",
+        "template": "cts",
+        "args": ["4", "16"],
+        "rounding": None,
+        "source": (
+            "game/modules/tome/data/talents/chronomancy/chronomancy.lua:172; "
+            "game/modules/tome/data/talents/chronomancy/chronomancy.lua:204-212; "
+            "game/modules/tome/data/talents/chronomancy/chronomancer.lua:188-202"
+        ),
+    },
+    "T_STATIC_HISTORY:0": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": "max(1, ceil(floor(floor(1 + {{cts|1|7}}) * PM) * Extension))",
+        "template": "cts",
+        "args": ["1", "7"],
+        "rounding": None,
+        "source": (
+            "game/modules/tome/data/talents/chronomancy/stasis.lua:129; "
+            "game/modules/tome/data/talents/chronomancy/stasis.lua:137-142; "
+            "game/modules/tome/data/talents/chronomancy/chronomancer.lua:188-202"
+        ),
+    },
+    "T_TWIST_FATE:0": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": "max(1, ceil(floor(floor({{cts|1|6}}) * PM) * Extension))",
+        "template": "cts",
+        "args": ["1", "6"],
+        "rounding": None,
+        "source": (
+            "game/modules/tome/data/talents/chronomancy/flux.lua:157; "
+            "game/modules/tome/data/talents/chronomancy/flux.lua:190-215; "
+            "game/modules/tome/data/talents/chronomancy/chronomancer.lua:188-202"
+        ),
+    },
+}
+
+
 def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | None:
     """Render one slot as a wiki fragment, or explain why it cannot be."""
     if slot.get("kind") != "numeric":
@@ -1405,6 +1455,25 @@ def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | Non
                     ],
                     "rounding": nested_carrier["rounding"],
                     "source": nested_carrier["source"],
+                    "reason": None,
+                }
+        pm_extension_carrier = SOURCE_REVIEWED_PM_EXTENSION_CARRIERS.get(slot_id)
+        if pm_extension_carrier is not None:
+            from_reason = pm_extension_carrier.get("from_reason")
+            guards = (
+                from_reason
+                if isinstance(from_reason, (list, tuple, set))
+                else (from_reason,)
+            )
+            if reason in guards:
+                return {
+                    **base,
+                    "status": "ok",
+                    "fragment": pm_extension_carrier["fragment"],
+                    "template": pm_extension_carrier["template"],
+                    "args": list(pm_extension_carrier["args"]),
+                    "rounding": pm_extension_carrier["rounding"],
+                    "source": pm_extension_carrier["source"],
                     "reason": None,
                 }
         cts_carrier = SOURCE_REVIEWED_CTS_CARRIERS.get(slot_id)

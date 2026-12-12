@@ -1448,3 +1448,38 @@ source root): `no_annotation 497 -> 495`, `ok 3166 -> 3168`; `literal` 53,
 
 Tests: 417 pass, 3 skipped; no engine run, no wiki edit, no generated artifact
 in git. Follow-up: F2b-5.
+
+## Card F2b-5 outcome (2026-12-12)
+
+Emitted the three source-reviewed symbolic `PM` / `Extension` carriers through
+the existing `cts` template channel (`SOURCE_REVIEWED_PM_EXTENSION_CARRIERS` in
+`wiki.py`); no new template, no literal channel, and no `pagegen.py` /
+`export.py` / `xexpr.py` change. The helper symbols stay in the fragment:
+`getExtensionModifier` floors the value times the paradox modifier, rounds that
+up times the Extension power, then clamps at one (`chronomancer.lua:188-202`).
+
+- `T_SEE_THE_THREADS:0` =
+  `max(1, ceil(floor(floor({{cts|4|16}}) * PM) * Extension))`,
+  `chronomancy/chronomancy.lua:172`, `:204-212`; helper
+  `chronomancer.lua:188-202`.
+- `T_STATIC_HISTORY:0` =
+  `max(1, ceil(floor(floor(1 + {{cts|1|7}}) * PM) * Extension))`,
+  `chronomancy/stasis.lua:129`, `:137-142`; helper `chronomancer.lua:188-202`.
+- `T_TWIST_FATE:0` =
+  `max(1, ceil(floor(floor({{cts|1|6}}) * PM) * Extension))`,
+  `chronomancy/flux.lua:157`, `:190-215`; helper `chronomancer.lua:188-202`.
+
+All three slots are `expression_unverified` in the rendered combined export; the
+map also accepts the raw pre-verification `no_transform_fit` spelling. Each row
+applies only while the slot's current reason matches its reviewed guard, so
+`ok`, correlated, or re-bucketed slots fail closed.
+
+Combined projection (from `combined-full` plus the `ts5-post-f2b2/overlay`
+source root): `no_annotation 495 -> 492`, `ok 3168 -> 3171`; `literal` 53,
+`needs_manual` 39, and `unsupported` 14 unchanged.
+
+75-page pagegen cohort: `52/75 -> 55/75`. See the Threads, Static History, and
+Twist Fate now assemble.
+
+Tests: 422 pass, 3 skipped; no engine run, no wiki edit, no generated artifact
+in git. Follow-up: F2c-review.
