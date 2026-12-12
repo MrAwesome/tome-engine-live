@@ -1483,3 +1483,100 @@ Twist Fate now assemble.
 
 Tests: 422 pass, 3 skipped; no engine run, no wiki edit, no generated artifact
 in git. Follow-up: F2c-review.
+
+## Card F2c-review outcome (2026-12-13)
+
+Read-only source review of the seven accessor slots outside F1. The A1 route
+text was treated as a hypothesis. Each displayed value was read from the pinned
+1.7.6 tree and checked against the four recorded contexts in
+`backend/talent_scaling/.artifacts/ts5-post-f2b2/combined-export/slots.json`
+(`baseline` TL 2, `effective-1/3/5`, player level 25, stats 40, the recorded
+power context, no equipment, no prodigy state). The four template rows and the
+two literal rows reproduce the recorded pre-format values. Lua `%d` truncates
+toward zero; every value here is non-negative, so the displayed integer is
+`floor`. The shared helper is
+`max(combatTalentMindDamage, combatTalentPhysicalDamage)`
+(`game/modules/tome/data/talents/gifts/antimagic.lua:20-21`); both damage
+helpers use `rescaleDamage((base + power) * ((sqrt(Talent Level) - 1) * 0.8 +
+1) * mod)` (`game/modules/tome/class/interface/Combat.lua:2152-2158`,
+`:1771-1777`) and `rescaleDamage(dam) = dam ^ 1.04` (`:1467-1471`).
+
+### Per-slot routes
+
+| Slot | Displayed formula | Carrier | Source | State/equipment | Decision |
+| --- | --- | --- | --- | --- | --- |
+| `T_ANTIMAGIC_SHIELD:0` | base: `floor(max({{ctmd\|20\|85}}, {{ctpd\|20\|85}}))`; if Tricky Defenses is known: `base * (1 + combatStatScale(Cun, 0.1, 0.5))` | sampled: `T_TRICKY_DEFENSES` known; no carrier emitted | `game/modules/tome/data/talents/gifts/antimagic.lua:133-138`, `:172-176`; `game/modules/tome/data/talents/uber/cun.lua:77` | yes: the known prodigy changes the multiplier | sampled |
+| `T_FEED:0` | `sqrt(Talent Level) * 2 + Mindpower * 0.02` (display `%0.1f`) | A5a literal + existing `Mindpower` atom | `game/modules/tome/data/talents/cursed/dark-sustenance.lua:32-33`, `:114-118` | no hidden state; `combatMindpower()` is the named atom | exact |
+| `T_MANA_CLASH:0` | `floor(max({{ctmd\|10\|460}}, {{ctpd\|10\|460}}))` | existing `ctmd` + `ctpd` | `game/modules/tome/data/talents/gifts/antimagic.lua:20-21`, `:194`, `:219-230` | `mindCrit` is action-only (`:207`); `info` uses raw `getDamage` | exact |
+| `T_MANA_CLASH:1` | `floor(max({{ctmd\|10\|460}}, {{ctpd\|10\|460}}) / 2)` | existing `ctmd` + `ctpd` | `game/modules/tome/data/talents/gifts/antimagic.lua:20-21`, `:194`, `:222`, `:226-230` | no crit in the display; division precedes `%d` | exact |
+| `T_MANA_CLASH:2` | `floor(max({{ctmd\|10\|460}}, {{ctpd\|10\|460}}) / 4)` | existing `ctmd` + `ctpd` | `game/modules/tome/data/talents/gifts/antimagic.lua:20-21`, `:194`, `:223-224`, `:226-230` | `negative` equals `positive`; only `positive` is passed to `tformat` | exact |
+| `T_RESOLVE:0` | `floor(5 + max({{ctmd\|15\|30}}, {{ctpd\|15\|30}}))` | existing `ctmd` + `ctpd` | `game/modules/tome/data/talents/gifts/antimagic.lua:31`, `:49-57` | `mindCrit` is applied only when the effect is set (`:41`), not in `info` (`:50`) | exact |
+| `T_UNARMED_MASTERY:1` | `0.5 * Character Level` (display `%0.1f`) | A5a literal using the approved `Character Level` label | `game/modules/tome/data/talents/techniques/unarmed-training.lua:73` | character level only; `%0.1f` | exact |
+
+### Specific checks
+
+- **Antimagic Shield.** `getMax` calls
+  `combatTalentPhysicalMindDamage(self, t, 20, 85)` and multiplies by
+  `1 + callTalent(T_TRICKY_DEFENSES, "shieldmult")` only when the prodigy is
+  known (`game/modules/tome/data/talents/gifts/antimagic.lua:133-138`).
+  `shieldmult` is `combatStatScale("cun", 0.1, 0.5)`
+  (`game/modules/tome/data/talents/uber/cun.lua:77`). The recorded contexts
+  have no Tricky Defenses and match the base branch exactly. A single emitted
+  formula cannot cover both branches: the base formula is exact only without
+  the prodigy, and there is no approved conditional atom or note contract for
+  the other branch. Decision: **sampled**, dependency `T_TRICKY_DEFENSES known`.
+  The base branch may become variable text only after a note/conditional
+  representation is approved.
+- **Mana Clash.** `info` computes `mana = base`, `vim = base / 2`,
+  `positive = base / 4`, `negative = base / 4`, then passes
+  `tformat(mana, vim, positive, is_adept)`
+  (`game/modules/tome/data/talents/gifts/antimagic.lua:219-230`).
+  Slot 0 is mana, slot 1 is vim, and slot 2 is the shared positive/negative
+  value; `negative` is computed but not separately displayed. The `%d`
+  formatting makes the displayed values `floor(base)`, `floor(base / 2)`, and
+  `floor(base / 4)`, not `floor(base) / 2`. The action applies `mindCrit` at
+  `:207`, but `info` calls the raw `getDamage` at `:220`, so the display carries
+  no crit factor.
+- **Resolve.** `getResist` is `5 + combatTalentPhysicalMindDamage(self, t, 15,
+  30)` (`game/modules/tome/data/talents/gifts/antimagic.lua:31`). `info` calls
+  it directly (`:50`) and formats with `%d` (`:53`, `:57`), so the displayed
+  resistance is pre-crit. The
+  "bonus resistance can be a mental crit" sentence is static prose: the actual
+  effect applies `mindCrit(t.getResist(self, t))` at `:41`, after the display
+  value is chosen. No crit multiplier belongs in the slot formula.
+- **Feed.** `getHateGain` is `sqrt(getTalentLevel(t)) * 2 +
+  combatMindpower() * 0.02`
+  (`game/modules/tome/data/talents/cursed/dark-sustenance.lua:32-33`),
+  formatted
+  `%0.1f` at `:116-118`. `Mindpower` is the existing atom used by
+  `T_FEED_STRENGTHS:0`; no equipment-specific branch is present.
+- **Unarmed Mastery.** The second `tformat` argument is `self.level * 0.5`
+  (`game/modules/tome/data/talents/techniques/unarmed-training.lua:73`),
+  formatted `%0.1f`. The user approved
+  the plain `Character Level` label on 2026-12-10, so the literal is
+  `0.5 * Character Level`.
+
+### Reconciliation and emission split
+
+Seven slots: **6 exact** (4 existing-template rows + 2 A5a literals) and
+**1 sampled** (Antimagic Shield, dependency `T_TRICKY_DEFENSES known`). The
+split sums to 7:
+
+1. **F2c-1, `max(ctmd, ctpd)` accessor carriers (4):** `T_MANA_CLASH:0/1/2`
+   and `T_RESOLVE:0`. Add a source-reviewed carrier map keyed by exact slot id,
+   preserving both template calls in the fragment (`ctmd` and `ctpd`, each with
+   its own `base`/`max` arguments) and the outer `floor`.
+2. **F2c-2, accessor literals (2):** `T_FEED:0` and
+   `T_UNARMED_MASTERY:1`, through the A5a plain-literal channel with the
+   `Mindpower` and `Character Level` labels. No new template.
+3. **F2c-3, conditional Antimagic Shield (1):** `T_ANTIMAGIC_SHIELD:0` remains
+   sampled with the precise prodigy dependency; no emission. If the user
+   approves a variable-text note, this row can fold into F2c-1 with the base
+   formula plus the multiplier note.
+
+Projected from the current combined export, emitting F2c-1 and F2c-2 moves four
+slots `no_annotation -> ok` and two slots `no_annotation -> literal`:
+`no_annotation 492 -> 486`, `ok 3171 -> 3175`, `literal 53 -> 55`; the
+`needs_manual 39` and `unsupported 14` buckets are unchanged. The four affected
+pages (Mana Clash, Resolve, Feed, Unarmed Mastery) have no other unresolved
+slots. Antimagic Shield remains blocked by its single sampled slot.
