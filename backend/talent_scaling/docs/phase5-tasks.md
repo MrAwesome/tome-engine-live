@@ -3,8 +3,8 @@
 Status: active. P0 is merged at `e745eaf` and verified by the full base + DLC
 export. A1 triage, A5a, A2, A3a, A3b, A6, A4-TRAP, A4-TRAPb, A5c, A4-SQRT,
 A4-SR-COND, A4-COND-a, A4-COND-b, A5d, F1/A4-SR-COMP, F2a,
-F2a-carriers, F2b-review, F2b-1, F2b-2, F2b-3, and F2b-4 are merged. F2b-5 and
-F2c-review are next. User decisions for Character Level, PM/Extension, Unarmed,
+F2a-carriers, F2b-review, F2b-1, F2b-2, F2b-3, F2b-4, and F2b-5 are merged.
+F2c-review is next. User decisions for Character Level, PM/Extension, Unarmed,
 anomaly randomness, and Shaloren Speed are resolved. Phase 4 closed at `d350b69`;
 phase-5 scope was set by the user on 2026-12-09. The remaining formula/content
 work is planned in [`phase5-formula-plan.md`](phase5-formula-plan.md).
@@ -1625,6 +1625,17 @@ Acceptance:
 - No engine run, no wiki edit, no generated artifact in git.
 
 Return: commit hash, per-slot fragment, counts, pagegen delta, tests.
+
+Outcome (merged `26172aa`): three PM/Extension fragments emitted.
+
+- `T_SEE_THE_THREADS:0`, `T_STATIC_HISTORY:0`, `T_TWIST_FATE:0` move
+  `no_annotation -> ok`.
+- Combined projection: `no_annotation 495 -> 492`, `ok 3168 -> 3171`;
+  `literal 53`, `needs_manual 39`, `unsupported 14` unchanged.
+- 75-page pagegen `52/75 -> 55/75`: See the Threads, Static History, and Twist
+  Fate assemble.
+- Tests: 422 pass, 3 skipped. No engine run, no wiki edit.
+- Follow-up: F2c-review.
 
 ## Card F2c-review — accessor source review
 
