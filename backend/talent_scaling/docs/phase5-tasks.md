@@ -39,6 +39,14 @@ Full engine rerun checkpoint (2026-12-10, branch `656b633`):
 `/tmp/opencode/ts5-a7-rerun/overlay/`, and projected exports
 `/tmp/opencode/ts5-a7-rerun/{base-export,combined-export}/`. Both runs had 0
 failures; `phase1.jsonl` hashes match P0 exactly.
+
+2026-12-12 artifact refresh: a host restart wiped `/tmp/opencode`. The current
+durable corpus is `backend/talent_scaling/.artifacts/ts5-post-f2b2/`; both full
+runs again had 0 failures, and the combined projection reconciles at `3161 ok /
+502 no_annotation / 39 needs_manual / 14 unsupported / 53 literal` over
+`1488` talents / `3769` slots. Use this tree for all new cards; `/tmp/opencode`
+paths below are historical.
+
 Playbook: [`orchestrator.md`](orchestrator.md).
 
 This board belongs to the talent-scaling subproject. Do not use the builder
@@ -1490,8 +1498,8 @@ Do:
 - Do not change `pagegen.py`, `export.py`, `xexpr.py`, or other maps.
 - Tests: each fragment/template/args/rounding/source, one wrong-reason
   fail-closed case, one pagegen substitution, one export placeholder.
-- Project from `/tmp/opencode/ts5-a5d/combined-export` with
-  `source_root=/tmp/opencode/ts5-a7-rerun/overlay`.
+- Project from `backend/talent_scaling/.artifacts/ts5-post-f2b2/combined-export`
+  with `source_root=backend/talent_scaling/.artifacts/ts5-post-f2b2/overlay`.
 
 Acceptance:
 
@@ -1533,8 +1541,8 @@ Do:
 - Do not change `pagegen.py`, `export.py`, `xexpr.py`, or other maps.
 - Tests: each fragment/template/args/rounding/source, one wrong-reason
   fail-closed case, one pagegen substitution, one export placeholder.
-- Project from `/tmp/opencode/ts5-a5d/combined-export` with
-  `source_root=/tmp/opencode/ts5-a7-rerun/overlay`.
+- Project from `backend/talent_scaling/.artifacts/ts5-post-f2b2/combined-export`
+  with `source_root=backend/talent_scaling/.artifacts/ts5-post-f2b2/overlay`.
 
 Acceptance:
 
@@ -1584,8 +1592,8 @@ Do:
 - Do not change `pagegen.py`, `export.py`, `xexpr.py`, or other maps.
 - Tests: each fragment/template/args/source, one wrong-reason fail-closed case,
   one pagegen substitution, one export placeholder.
-- Project from `/tmp/opencode/ts5-a5d/combined-export` with
-  `source_root=/tmp/opencode/ts5-a7-rerun/overlay`.
+- Project from `backend/talent_scaling/.artifacts/ts5-post-f2b2/combined-export`
+  with `source_root=backend/talent_scaling/.artifacts/ts5-post-f2b2/overlay`.
 
 Acceptance:
 

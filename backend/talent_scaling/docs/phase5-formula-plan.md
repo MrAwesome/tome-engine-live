@@ -42,8 +42,11 @@ resolve or explicitly classify the hard tail, move behaviour notes out of
 - F2b-1 emitted the 6 plain literals; F2b-2 emitted 4 `cl`/`ctl` carriers.
   Combined projection is `3161 ok / 502 no_annotation / 39 needs_manual / 14
   unsupported / 53 literal`; 75-page pagegen is `48/75`. F2b-3 is next.
-- Artifacts: `/tmp/opencode/ts5-a7-rerun/{base-full,combined-full,overlay}/`
-  and the current projected export `/tmp/opencode/ts5-a5d/combined-export/`.
+- Artifacts: the 2026-12-12 host restart wiped `/tmp/opencode`. The current
+  durable corpus is `backend/talent_scaling/.artifacts/ts5-post-f2b2/`
+  (`base-full`, `combined-full`, `overlay`, `base-export`, `combined-export`).
+  Both full runs had 0 failures; combined `phase1.jsonl` hash
+  `79a92e66e60c819a3ecc8ef0a47ad55b5fa8ea9f0acbe268cd8bd3266da2b11e`.
 
 The remaining `50` sampled target slots break down as
 `expression_unverified 21`, `conditional_value 15`, `equipment_state 7`,
@@ -246,7 +249,7 @@ from pathlib import Path
 sys.path.insert(0, "backend")
 from talent_scaling import pagegen
 
-export_dir = Path("/tmp/opencode/ts5-a5d/combined-export")
+export_dir = Path("backend/talent_scaling/.artifacts/ts5-post-f2b2/combined-export")
 talents = json.loads((export_dir / "talents.json").read_text())
 slots = json.loads((export_dir / "slots.json").read_text())
 audit = json.loads(Path("/tmp/opencode/ts5-p0/audit.json").read_text())["full_pages"]
