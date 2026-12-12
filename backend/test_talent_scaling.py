@@ -10815,5 +10815,153 @@ class CtsCarrierSourceReviewTests(unittest.TestCase):
         )
 
 
+class NestedCarrierSourceReviewTests(unittest.TestCase):
+    """F2b-4: the two nested cts + ctstd carriers from the F2b review."""
+
+    CARRIERS = {
+        "T_UNIFIED_BODY:0": {
+            "fragment": "ceil({{cts|1.5|7.5|0.75}} + {{ctstd|Cun|2|10}})",
+            "template": ["cts", "ctstd"],
+            "args": [
+                ["1.5", "7.5", "0.75"],
+                ["Cun", "2", "10"],
+            ],
+            "rounding": "ceil",
+            "source": (
+                "game/modules/tome/data/talents/techniques/"
+                "unarmed-training.lua:83; "
+                "game/modules/tome/data/talents/techniques/"
+                "unarmed-training.lua:94-97"
+            ),
+        },
+        "T_UNIFIED_BODY:1": {
+            "fragment": "ceil({{cts|1.5|7.5|0.75}} + {{ctstd|Dex|5|25}})",
+            "template": ["cts", "ctstd"],
+            "args": [
+                ["1.5", "7.5", "0.75"],
+                ["Dex", "5", "25"],
+            ],
+            "rounding": "ceil",
+            "source": (
+                "game/modules/tome/data/talents/techniques/"
+                "unarmed-training.lua:84; "
+                "game/modules/tome/data/talents/techniques/"
+                "unarmed-training.lua:94-97"
+            ),
+        },
+    }
+
+    @staticmethod
+    def _slot(slot_id, reason_code):
+        return {
+            "slot_id": slot_id,
+            "kind": "numeric",
+            "status": "sampled",
+            "reason_code": reason_code,
+            "transform": [],
+            "call": None,
+            "arg_values": {},
+        }
+
+    @staticmethod
+    def _row(talent_id, slot_id, fmt, token, record_text, reason, value=0.0):
+        return {
+            "talent_id": talent_id,
+            "name": talent_id,
+            "formats": {
+                "baseline": [
+                    {
+                        "ordinal": 1,
+                        "format": fmt,
+                        "args": [value],
+                        "spans": [{"token": token}],
+                    }
+                ]
+            },
+            "texts": {"baseline": {"record": record_text}},
+            "slots": [
+                {
+                    "slot_id": slot_id,
+                    "kind": "numeric",
+                    "status": "sampled",
+                    "reason_code": reason,
+                    "format_ordinal": 1,
+                    "arg_index": 1,
+                    "arg_values": {"baseline": value},
+                    "call": None,
+                    "transform": [],
+                }
+            ],
+        }
+
+    def test_map_accounts_for_exactly_the_two_targets(self):
+        self.assertEqual(
+            set(wiki.SOURCE_REVIEWED_NESTED_CARRIERS), set(self.CARRIERS)
+        )
+        self.assertEqual(len(wiki.SOURCE_REVIEWED_NESTED_CARRIERS), 2)
+
+    def test_each_carrier_emits_its_fragment_template_args_rounding_source(self):
+        for slot_id, expected in self.CARRIERS.items():
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    talent_id, self._slot(slot_id, "expression_unverified")
+                )
+                self.assertEqual(rendered["status"], "ok")
+                self.assertEqual(rendered["fragment"], expected["fragment"])
+                self.assertEqual(rendered["template"], expected["template"])
+                self.assertEqual(rendered["args"], expected["args"])
+                self.assertEqual(rendered["rounding"], expected["rounding"])
+                self.assertEqual(rendered["source"], expected["source"])
+                self.assertIsNone(rendered.get("literal"))
+                self.assertNotIn("<x>", rendered["fragment"])
+
+    def test_expression_carrier_also_resolves_the_pre_verify_reason(self):
+        for slot_id in self.CARRIERS:
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    talent_id, self._slot(slot_id, "no_transform_fit")
+                )
+                self.assertEqual(rendered["status"], "ok")
+                self.assertEqual(
+                    rendered["fragment"], self.CARRIERS[slot_id]["fragment"]
+                )
+
+    def test_reason_gate_fails_closed_for_unexpected_reason(self):
+        rendered = wiki.render_slot(
+            "T_UNIFIED_BODY",
+            self._slot("T_UNIFIED_BODY:0", "conditional_value"),
+        )
+        self.assertEqual(rendered["status"], "no_annotation")
+        self.assertEqual(rendered["reason"], "conditional_value")
+        self.assertIsNone(rendered.get("fragment"))
+        self.assertIsNone(rendered.get("source"))
+
+    def test_export_marks_carrier_and_pagegen_substitutes_it(self):
+        row = self._row(
+            "T_UNIFIED_BODY",
+            "T_UNIFIED_BODY:0",
+            "Increases your Strength by %d based on Cunning.",
+            "6",
+            "Increases your Strength by 6 based on Cunning.",
+            reason="expression_unverified",
+            value=6.0,
+        )
+        payload = export.build_export([row], ["T_UNIFIED_BODY"])
+        talent = payload["talents"]["T_UNIFIED_BODY"]
+        self.assertEqual(
+            talent["description"],
+            "Increases your Strength by #slot{T_UNIFIED_BODY:0} based on Cunning.",
+        )
+        self.assertEqual(talent["placeholders"], 1)
+        self.assertEqual(talent["layout"], "verified")
+        self.assertEqual(
+            pagegen.render_description(talent, payload["slots"]),
+            "Increases your Strength by "
+            "ceil({{cts|1.5|7.5|0.75}} + {{ctstd|Cun|2|10}}) based on Cunning.",
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

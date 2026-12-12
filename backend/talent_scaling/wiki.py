@@ -1213,6 +1213,49 @@ SOURCE_REVIEWED_CTS_CARRIERS: dict[str, dict[str, Any]] = {
 }
 
 
+# F2b-4 nested ``cts`` + ``ctstd`` carriers from the F2b review (2026-12-10).
+# Both slots are the display value of a ``math.ceil`` wrapper around a
+# talent-scale term plus a stat-damage term, so the fragment keeps the two
+# existing wiki templates and the surrounding ``ceil``.  The map is keyed by
+# the exact slot id and applies only while the slot's current reason matches
+# ``from_reason``; an ``ok``, correlated, or re-bucketed slot fails closed.
+#
+# The rows are ``expression_unverified`` in the rendered combined export; the
+# raw discovery rows still spell that pre-resolution reason
+# ``no_transform_fit`` (``verify_expression`` renames it only after a failed
+# context-only search), so both spellings are accepted for these exact ids.
+SOURCE_REVIEWED_NESTED_CARRIERS: dict[str, dict[str, Any]] = {
+    "T_UNIFIED_BODY:0": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": "ceil({{cts|1.5|7.5|0.75}} + {{ctstd|Cun|2|10}})",
+        "template": ["cts", "ctstd"],
+        "args": [
+            ["1.5", "7.5", "0.75"],
+            ["Cun", "2", "10"],
+        ],
+        "rounding": "ceil",
+        "source": (
+            "game/modules/tome/data/talents/techniques/unarmed-training.lua:83; "
+            "game/modules/tome/data/talents/techniques/unarmed-training.lua:94-97"
+        ),
+    },
+    "T_UNIFIED_BODY:1": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": "ceil({{cts|1.5|7.5|0.75}} + {{ctstd|Dex|5|25}})",
+        "template": ["cts", "ctstd"],
+        "args": [
+            ["1.5", "7.5", "0.75"],
+            ["Dex", "5", "25"],
+        ],
+        "rounding": "ceil",
+        "source": (
+            "game/modules/tome/data/talents/techniques/unarmed-training.lua:84; "
+            "game/modules/tome/data/talents/techniques/unarmed-training.lua:94-97"
+        ),
+    },
+}
+
+
 def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | None:
     """Render one slot as a wiki fragment, or explain why it cannot be."""
     if slot.get("kind") != "numeric":
@@ -1337,6 +1380,31 @@ def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | Non
                     "args": list(composite_carrier["args"]),
                     "rounding": composite_carrier["rounding"],
                     "source": composite_carrier["source"],
+                    "reason": None,
+                }
+        nested_carrier = SOURCE_REVIEWED_NESTED_CARRIERS.get(slot_id)
+        if nested_carrier is not None:
+            from_reason = nested_carrier.get("from_reason")
+            guards = (
+                from_reason
+                if isinstance(from_reason, (list, tuple, set))
+                else (from_reason,)
+            )
+            if reason in guards:
+                template = nested_carrier["template"]
+                args = nested_carrier["args"]
+                return {
+                    **base,
+                    "status": "ok",
+                    "fragment": nested_carrier["fragment"],
+                    "template": (
+                        list(template) if isinstance(template, list) else template
+                    ),
+                    "args": [
+                        list(item) if isinstance(item, list) else item for item in args
+                    ],
+                    "rounding": nested_carrier["rounding"],
+                    "source": nested_carrier["source"],
                     "reason": None,
                 }
         cts_carrier = SOURCE_REVIEWED_CTS_CARRIERS.get(slot_id)

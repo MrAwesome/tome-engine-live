@@ -1419,3 +1419,32 @@ Purge, and Weapon of Light now assemble.
 
 Tests: 412 pass, 3 skipped; no engine run, no wiki edit, no generated artifact
 in git. Follow-up: F2b-4.
+
+## Card F2b-4 outcome (2026-12-12)
+
+Emitted the two source-reviewed nested `cts` + `ctstd` carriers through the
+existing-template channel (`SOURCE_REVIEWED_NESTED_CARRIERS` in `wiki.py`); no
+new template and no `pagegen.py` / `export.py` / `xexpr.py` change. Each row
+lists both template names in `template` and each template's parameters in
+`args`.
+
+- `T_UNIFIED_BODY:0` =
+  `ceil({{cts|1.5|7.5|0.75}} + {{ctstd|Cun|2|10}})`,
+  `techniques/unarmed-training.lua:83`, `:94-97`.
+- `T_UNIFIED_BODY:1` =
+  `ceil({{cts|1.5|7.5|0.75}} + {{ctstd|Dex|5|25}})`,
+  `unarmed-training.lua:84`, `:94-97`.
+
+Both slots are `expression_unverified` in the rendered combined export; the map
+also accepts the raw pre-verification `no_transform_fit` spelling. Each row
+applies only while the slot's current reason matches its reviewed guard, so
+`ok`, correlated, or re-bucketed slots fail closed.
+
+Combined projection (from `combined-full` plus the `ts5-post-f2b2/overlay`
+source root): `no_annotation 497 -> 495`, `ok 3166 -> 3168`; `literal` 53,
+`needs_manual` 39, and `unsupported` 14 unchanged.
+
+75-page pagegen cohort: `51/75 -> 52/75`. Unified Body now assembles.
+
+Tests: 417 pass, 3 skipped; no engine run, no wiki edit, no generated artifact
+in git. Follow-up: F2b-5.
