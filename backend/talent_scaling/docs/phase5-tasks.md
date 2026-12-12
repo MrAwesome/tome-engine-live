@@ -1598,6 +1598,39 @@ Acceptance:
 
 Return: commit hash, per-slot fragment, counts, pagegen delta, tests.
 
+## Card F2c-review — accessor source review
+
+Depends: F2b-5 merged. Read-only source review; write only the triage doc.
+
+Targets (7 accessor slots outside F1):
+
+- `T_ANTIMAGIC_SHIELD:0`
+- `T_FEED:0`
+- `T_MANA_CLASH:0/1/2`
+- `T_RESOLVE:0`
+- `T_UNARMED_MASTERY:1`
+
+Do:
+
+- Read each engine source and record the exact displayed formula, `path:line`,
+  carrier, and whether any state/equipment input changes the display.
+- Check specifically: Antimagic Shield's `T_TRICKY_DEFENSES` multiplier, Mana
+  Clash's `mindCrit` action vs `info` display, Resolve's crit note, Feed's
+  Mindpower atom, and Unarmed's approved `0.5 * Character Level`.
+- Do not emit a formula that depends on an unrecorded state; mark it sampled
+  with the precise dependency.
+- Reconcile exactly 7 slots and propose the emission split.
+- No engine run, no code, no wiki edit.
+
+Acceptance:
+
+- All 7 slots accounted for individually.
+- Every exact formula has a source citation and a carrier.
+- Every sampled row names a concrete dependency.
+- Tests still pass; only the triage doc changes.
+
+Return: commit hash, exact/template/literal/sampled counts, and the split.
+
 ## Handoff format (10 lines maximum)
 
 ```text
