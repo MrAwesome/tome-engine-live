@@ -3,9 +3,9 @@
 Status: active. P0 is merged at `e745eaf` and verified by the full base + DLC
 export. A1 triage, A5a, A2, A3a, A3b, A6, A4-TRAP, A4-TRAPb, A5c, A4-SQRT,
 A4-SR-COND, A4-COND-a, A4-COND-b, A5d, F1/A4-SR-COMP, F2a,
-F2a-carriers, F2b-review, and F2b-1 are merged. F2b-2 and the rest of A4-COMP
-are next. User decisions for Character Level, PM/Extension, Unarmed, anomaly
-randomness, and Shaloren Speed are resolved. Phase 4 closed at `d350b69`;
+F2a-carriers, F2b-review, F2b-1, and F2b-2 are merged. F2b-3 and the rest of
+A4-COMP are next. User decisions for Character Level, PM/Extension, Unarmed,
+anomaly randomness, and Shaloren Speed are resolved. Phase 4 closed at `d350b69`;
 phase-5 scope was set by the user on 2026-12-09. The remaining formula/content
 work is planned in [`phase5-formula-plan.md`](phase5-formula-plan.md).
 
@@ -1430,6 +1430,170 @@ Acceptance:
   and `unsupported` unchanged.
 - 75-page pagegen `44/75 -> 48/75`: Feed Strengths, Reality Smearing, Self
   Sacrifice, and Shadow Warriors assemble.
+- No engine run, no wiki edit, no generated artifact in git.
+
+Return: commit hash, per-slot fragment, counts, pagegen delta, tests.
+
+Outcome (merged `6377364`): four `cl`/`ctl` composite carriers emitted.
+
+- `T_FEED_STRENGTHS:0`, `T_REALITY_SMEARING:0`, `T_SELF_SACRIFICE:1`, and
+  `T_SHADOW_WARRIORS:3` move `no_annotation -> ok`.
+- Combined projection: `no_annotation 506 -> 502`, `ok 3157 -> 3161`;
+  `literal 53`, `needs_manual 39`, `unsupported 14` unchanged; placeholders
+  `3263 -> 3267`.
+- 75-page pagegen `44/75 -> 48/75`: Feed Strengths, Reality Smearing, Self
+  Sacrifice, and Shadow Warriors assemble.
+- Tests: 407 pass, 3 skipped. No engine run, no wiki edit.
+- Follow-up: F2b-3.
+
+## Card F2b-3 — cts/ctstmd composite carriers
+
+Depends: F2b-2 merged.
+
+Target: emit the five `cts`/`ctstmd` composite carriers from the F2b review.
+
+Write only:
+
+- `backend/talent_scaling/wiki.py`
+- `backend/talent_scaling/docs/phase5-triage.md` (append outcome)
+- `backend/test_talent_scaling.py`
+- scratch under `/tmp/opencode/ts5-f2b-3/` (not git)
+
+Do:
+
+- Add a source-reviewed carrier map keyed by slot id:
+  - `T_DIRGE_OF_FAMINE:0` —
+    `floor({{cts|2|6|0.75}} * sqrt(Character Level))`; template `cts`,
+    args `["2","6","0.75"]`, rounding `floor`;
+    source `celestial/dirge.lua:63`, `:87-90`; guard
+    `expression_unverified` plus raw `no_transform_fit`.
+  - `T_EMERGENCY_STEAM_PURGE:1` —
+    `{{ctstmd|20|330}} * ({{cs|min(Steam, 50)|15|0|50|50|1}} / 50)`;
+    templates `ctstmd` + `cs`, rounding `None`;
+    source `steam/engineering.lua:30-31`, `:50-54`; guard
+    `expression_unverified` plus raw `no_transform_fit`.
+  - `T_EMERGENCY_STEAM_PURGE:2` —
+    `floor({{cts|2|4.5}} * {{cs|min(Steam, 50)|15|0|50|50|1}} / 50)`;
+    templates `cts` + `cs`, rounding `floor`;
+    source `engineering.lua:30`, `:32`, `:54`; guard `expression_unverified`
+    plus raw `no_transform_fit`.
+  - `T_WEAPON_OF_LIGHT:0` —
+    `7 + Spellpower * 0.092 * {{cts|1|7}}`; template `cts`, rounding `None`;
+    source `celestial/combat.lua:72`, `:108-115`; guard
+    `expression_unverified` plus raw `no_transform_fit`.
+  - `T_WEAPON_OF_LIGHT:1` —
+    `floor(7 + Spellpower * 0.092 * {{cts|1|7}})`; template `cts`, rounding
+    `floor`; source `celestial/combat.lua:72-74`, `:108-115`; guard
+    `expression_unverified` plus raw `no_transform_fit`.
+- Return `status: ok` with fragment/template/args/rounding/source. Do not use
+  the literal channel for these template slots.
+- Do not change `pagegen.py`, `export.py`, `xexpr.py`, or other maps.
+- Tests: each fragment/template/args/rounding/source, one wrong-reason
+  fail-closed case, one pagegen substitution, one export placeholder.
+- Project from `/tmp/opencode/ts5-a5d/combined-export` with
+  `source_root=/tmp/opencode/ts5-a7-rerun/overlay`.
+
+Acceptance:
+
+- `python3 -m unittest discover -s backend -p 'test_talent_scaling.py'` passes.
+- `no_annotation 502 -> 497`, `ok 3161 -> 3166`; `literal 53`, `needs_manual
+  39`, `unsupported 14` unchanged.
+- 75-page pagegen `48/75 -> 51/75`: Dirge of Famine, Emergency Steam Purge, and
+  Weapon of Light assemble.
+- No engine run, no wiki edit, no generated artifact in git.
+
+Return: commit hash, per-slot fragment, counts, pagegen delta, tests.
+
+## Card F2b-4 — nested cts/ctstd carriers
+
+Depends: F2b-3 merged.
+
+Target: emit the two nested `cts` + `ctstd` carriers from the F2b review.
+
+Write only:
+
+- `backend/talent_scaling/wiki.py`
+- `backend/talent_scaling/docs/phase5-triage.md` (append outcome)
+- `backend/test_talent_scaling.py`
+- scratch under `/tmp/opencode/ts5-f2b-4/` (not git)
+
+Do:
+
+- Add a source-reviewed carrier map keyed by slot id:
+  - `T_UNIFIED_BODY:0` —
+    `ceil({{cts|1.5|7.5|0.75}} + {{ctstd|Cun|2|10}})`; templates `cts` +
+    `ctstd`, rounding `ceil`; source `techniques/unarmed-training.lua:83`,
+    `:94-97`; guard `expression_unverified` plus raw `no_transform_fit`.
+  - `T_UNIFIED_BODY:1` —
+    `ceil({{cts|1.5|7.5|0.75}} + {{ctstd|Dex|5|25}})`; templates `cts` +
+    `ctstd`, rounding `ceil`; source `unarmed-training.lua:84`, `:94-97`;
+    guard `expression_unverified` plus raw `no_transform_fit`.
+- Return `status: ok` with fragment/template/args/rounding/source. Do not use
+  the literal channel for these template slots.
+- Do not change `pagegen.py`, `export.py`, `xexpr.py`, or other maps.
+- Tests: each fragment/template/args/rounding/source, one wrong-reason
+  fail-closed case, one pagegen substitution, one export placeholder.
+- Project from `/tmp/opencode/ts5-a5d/combined-export` with
+  `source_root=/tmp/opencode/ts5-a7-rerun/overlay`.
+
+Acceptance:
+
+- `python3 -m unittest discover -s backend -p 'test_talent_scaling.py'` passes.
+- `no_annotation 497 -> 495`, `ok 3166 -> 3168`; `literal 53`, `needs_manual
+  39`, `unsupported 14` unchanged.
+- 75-page pagegen `51/75 -> 52/75`: Unified Body assembles.
+- No engine run, no wiki edit, no generated artifact in git.
+
+Return: commit hash, per-slot fragment, counts, pagegen delta, tests.
+
+## Card F2b-5 — PM/Extension carriers
+
+Depends: F2b-4 merged.
+
+Target: emit the three approved symbolic PM/Extension fragments from the F2b
+review.
+
+Write only:
+
+- `backend/talent_scaling/wiki.py`
+- `backend/talent_scaling/docs/phase5-triage.md` (append outcome)
+- `backend/test_talent_scaling.py`
+- scratch under `/tmp/opencode/ts5-f2b-5/` (not git)
+
+Do:
+
+- Add a source-reviewed carrier map keyed by slot id:
+  - `T_SEE_THE_THREADS:0` —
+    `max(1, ceil(floor(floor({{cts|4|16}}) * PM) * Extension))`;
+    template `cts`, rounding `None`; source
+    `chronomancy/chronomancy.lua:172`, `:204-212`; helper
+    `chronomancy/chronomancer.lua:188-202`; guard `expression_unverified` plus
+    raw `no_transform_fit`.
+  - `T_STATIC_HISTORY:0` —
+    `max(1, ceil(floor(floor(1 + {{cts|1|7}}) * PM) * Extension))`;
+    template `cts`, rounding `None`; source `chronomancy/stasis.lua:129`,
+    `:137-142`; helper `chronomancer.lua:188-202`; guard
+    `expression_unverified` plus raw `no_transform_fit`.
+  - `T_TWIST_FATE:0` —
+    `max(1, ceil(floor(floor({{cts|1|6}}) * PM) * Extension))`;
+    template `cts`, rounding `None`; source `chronomancy/flux.lua:157`,
+    `:190-215`; helper `chronomancer.lua:188-202`; guard
+    `expression_unverified` plus raw `no_transform_fit`.
+- Return `status: ok` with fragment/template/args/rounding/source. Do not use
+  the literal channel; the helper symbols stay in the fragment.
+- Do not change `pagegen.py`, `export.py`, `xexpr.py`, or other maps.
+- Tests: each fragment/template/args/source, one wrong-reason fail-closed case,
+  one pagegen substitution, one export placeholder.
+- Project from `/tmp/opencode/ts5-a5d/combined-export` with
+  `source_root=/tmp/opencode/ts5-a7-rerun/overlay`.
+
+Acceptance:
+
+- `python3 -m unittest discover -s backend -p 'test_talent_scaling.py'` passes.
+- `no_annotation 495 -> 492`, `ok 3168 -> 3171`; `literal 53`, `needs_manual
+  39`, `unsupported 14` unchanged.
+- 75-page pagegen `52/75 -> 55/75`: See the Threads, Static History, and Twist
+  Fate assemble.
 - No engine run, no wiki edit, no generated artifact in git.
 
 Return: commit hash, per-slot fragment, counts, pagegen delta, tests.
