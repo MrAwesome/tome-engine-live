@@ -281,6 +281,8 @@ export interface CharacterTalentRequest {
   raw_level?: number;
   show_points?: boolean;
   adept?: boolean;
+  /** Display name for the `show_points` tooltip; defaults to "current character". */
+  character_name?: string;
 }
 
 export interface TalentBatchItem {

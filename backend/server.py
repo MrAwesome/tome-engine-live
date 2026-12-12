@@ -421,9 +421,9 @@ def _talent_options(item: dict, defaults: dict, path: str, adept: bool = False) 
     }
 
 
-def _context_key(player: dict, derived: dict) -> str:
+def _context_key(player: dict, derived: dict, character_name: str = "") -> str:
     canonical = json.dumps(
-        {"player": player, "derived": derived},
+        {"player": player, "derived": derived, "character_name": character_name},
         sort_keys=True,
         separators=(",", ":"),
         allow_nan=False,
@@ -433,7 +433,16 @@ def _context_key(player: dict, derived: dict) -> str:
 
 def _prepare_character_request(payload: dict, single_id: str | None = None) -> dict:
     payload = _as_mapping(payload, "request body")
-    allowed = {"player", "derived", "mastery", "effective_level", "raw_level", "show_points", "adept"}
+    allowed = {
+        "player",
+        "derived",
+        "mastery",
+        "effective_level",
+        "raw_level",
+        "show_points",
+        "adept",
+        "character_name",
+    }
     if single_id is None:
         allowed.add("talents")
     unknown = set(payload) - allowed
@@ -447,6 +456,12 @@ def _prepare_character_request(payload: dict, single_id: str | None = None) -> d
     adept = payload.get("adept", False)
     if not isinstance(adept, bool):
         raise RequestError("adept must be a boolean")
+
+    character_name = _bounded_text(
+        payload.get("character_name", ""),
+        "character_name",
+        MAX_TEXT_LENGTH,
+    )
 
     player = _normalize_player(payload.get("player"))
     derived = _normalize_derived(payload.get("derived"))
@@ -477,7 +492,8 @@ def _prepare_character_request(payload: dict, single_id: str | None = None) -> d
     return {
         "player": player,
         "derived": derived,
-        "context_key": _context_key(player, derived),
+        "context_key": _context_key(player, derived, character_name),
+        "character_name": character_name,
         "show_points": show_points,
         "adept": adept,
         "talents": talents,

@@ -87,7 +87,8 @@ async function choose(page: Page, value: string): Promise<void> {
 async function chooseLate(page: Page): Promise<void> {
   await page.locator(".character-chip__trigger").click();
   await page.getByRole("button", { name: "Late Game", exact: true }).click();
-  await expect(page.locator(".browse__summary")).toContainText("late");
+  const browse = page.getByRole("region", { name: "Category browser" });
+  await expect(browse).toHaveAttribute("data-preset", "late");
 }
 
 /**
@@ -154,7 +155,9 @@ test("Late and Late-Adept search boots, browses, filters, and resolves results f
   await expect(page.locator('.search-filters input[value="available"]')).toBeDisabled();
 
   await page.locator(".search-adept input").check();
-  await expect(page.locator(".browse__summary")).toContainText("late · Adept");
+  await expect(
+    page.getByRole("region", { name: "Category browser" }),
+  ).toHaveAttribute("data-adept", "true");
   await expectRequest(
     calls,
     "GET",
@@ -222,7 +225,9 @@ test("Early and Mid use backend presets while healthy; down shows switch-to-Late
   await expectRequest(calls, "GET", "/builder/presets/mid/index.json");
   await page.locator(".character-chip__trigger").click();
   await page.getByRole("button", { name: "Late Game", exact: true }).click();
-  await expect(page.locator(".browse__summary")).toContainText("late");
+  await expect(
+    page.getByRole("region", { name: "Category browser" }),
+  ).toHaveAttribute("data-preset", "late");
   expectNoRequests(calls, "/builder-data/presets/early");
   expectNoRequests(calls, "/builder-data/presets/mid");
 });
@@ -245,7 +250,9 @@ test("a down backend offers switch-to-Late for Early and fetches no backend pres
   expectNoRequests(calls, "/builder/presets");
 
   await page.getByRole("button", { name: "Switch to Late Game" }).click();
-  await expect(page.locator(".browse__summary")).toContainText("late");
+  await expect(
+    page.getByRole("region", { name: "Category browser" }),
+  ).toHaveAttribute("data-preset", "late");
   await expectRequest(calls, "GET", "/builder-data/presets/late/index.json");
   expectNoRequests(calls, "/builder/presets");
 });
@@ -415,7 +422,9 @@ test("an engine mismatch keeps search usable and disables character screens", as
     page.getByText("This character tool needs a matching game version.").first(),
   ).toBeVisible();
   await chooseLate(page);
-  await expect(page.locator(".browse__summary")).toContainText("late");
+  await expect(
+    page.getByRole("region", { name: "Category browser" }),
+  ).toHaveAttribute("data-preset", "late");
 
   await page.goto("/#/character");
   await expect(

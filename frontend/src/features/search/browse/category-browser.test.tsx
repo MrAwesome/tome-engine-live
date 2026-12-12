@@ -194,6 +194,68 @@ describe("CategoryBrowser", () => {
     );
   });
 
+  it("reveals a deep-linked category without an initialExpanded list", async () => {
+    const loadCategory = vi.fn<BrowseCategoryLoader>(async () => ({
+      status: "ready",
+      data: lateFire,
+    }));
+
+    renderBrowser({
+      viewportHeight: 200,
+      loadCategory,
+      revealCategoryId: "spell/fire",
+    });
+
+    // spell/fire is below the initial virtualised window; the reveal must both
+    // expand it and move the window so the category header is visible.
+    expect(
+      await screen.findByTestId("browse-talent-T_FLAME"),
+    ).toBeInTheDocument();
+    expect(screen.getByTestId("browse-category-spell/fire")).toHaveAttribute(
+      "aria-expanded",
+      "true",
+    );
+  });
+
+  it("re-reveals the same category when its reveal version changes", async () => {
+    const loadCategory = vi.fn<BrowseCategoryLoader>(async () => ({
+      status: "ready",
+      data: lateFire,
+    }));
+    const view = renderBrowser({
+      viewportHeight: 200,
+      loadCategory,
+      revealCategoryId: "spell/fire",
+      revealVersion: 0,
+    });
+
+    const category = await screen.findByTestId("browse-category-spell/fire");
+    await waitFor(() => expect(category).toHaveAttribute("aria-expanded", "true"));
+    fireEvent.click(category);
+    await waitFor(() =>
+      expect(category).toHaveAttribute("aria-expanded", "false"),
+    );
+
+    view.rerender(
+      <CategoryBrowser
+        catalog={catalog}
+        index={lateIndex}
+        context="late"
+        loadCategory={loadCategory}
+        viewportHeight={200}
+        revealCategoryId="spell/fire"
+        revealVersion={1}
+      />,
+    );
+
+    await waitFor(() =>
+      expect(category).toHaveAttribute("aria-expanded", "true"),
+    );
+    expect(
+      await screen.findByTestId("browse-talent-T_FLAME"),
+    ).toBeInTheDocument();
+  });
+
   it("shows character raw talent levels instead of the preset bundle levels", async () => {
     const loadCategory = vi.fn<BrowseCategoryLoader>(async () => ({
       status: "ready",

@@ -4,7 +4,8 @@
  * Contract: `docs/builder-contract.md` §Category advanced controls.
  * Fine pointers: left click adds, right click removes, Enter/Space add,
  * Delete/Backspace remove. Coarse pointers: tap selects the stat detail and the
- * footer `+` adds. Hover/focus selects the stat detail.
+ * footer `+` adds. Hover previews after the configured delay; keyboard focus
+ * selects immediately.
  */
 
 import type { KeyboardEvent, MouseEvent } from "react";
@@ -21,6 +22,9 @@ export interface StatRailProps {
   onRemove: (stat: TalentStat) => void;
   onSelect: (stat: TalentStat) => void;
   onFocusSelect: (stat: TalentStat) => void;
+  /** Delayed pointer preview. Falls back to immediate selection when absent. */
+  onHoverStart?: (stat: TalentStat) => void;
+  onHoverEnd?: () => void;
 }
 
 function safeId(value: string): string {
@@ -35,6 +39,8 @@ export function StatRail({
   onRemove,
   onSelect,
   onFocusSelect,
+  onHoverStart,
+  onHoverEnd,
 }: StatRailProps) {
   const handleContextMenu = (event: MouseEvent<HTMLLIElement>) => {
     if (!hoverPointerMatches()) return;
@@ -69,7 +75,10 @@ export function StatRail({
             data-selected={selected ? "true" : undefined}
             onContextMenu={handleContextMenu}
             onKeyDown={handleKeyDown}
-            onMouseEnter={() => onFocusSelect(stat.id)}
+            onMouseEnter={() =>
+              onHoverStart ? onHoverStart(stat.id) : onFocusSelect(stat.id)
+            }
+            onMouseLeave={onHoverEnd}
           >
             <button
               type="button"
@@ -94,7 +103,6 @@ export function StatRail({
                 onAdd(stat.id);
               }}
               onFocus={() => onFocusSelect(stat.id)}
-              onMouseEnter={() => onFocusSelect(stat.id)}
               onKeyDown={(event) => {
                 if (event.key !== "Enter" && event.key !== " ") return;
                 event.preventDefault();

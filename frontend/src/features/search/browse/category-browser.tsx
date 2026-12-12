@@ -77,6 +77,18 @@ export interface CategoryBrowserProps {
   /** Optional click-through from an expanded preset talent to the detail panel. */
   onSelectTalent?: (talentId: string, categoryId: string) => void;
   /**
+   * Category to reveal in the scroller. Deep links use this instead of setting
+   * the DOM offset from outside; the browser owns the virtualised scroll state.
+   */
+  revealCategoryId?: string | null;
+  /**
+   * Bumped when the same category should be revealed again, e.g. after the
+   * user scrolled away or collapsed it.
+   */
+  revealVersion?: number;
+  /** Scroll offset restored from a history entry on Back. */
+  restoreScrollTop?: number | null;
+  /**
    * Raw character talent levels keyed by talent id. When supplied, Browse shows
    * the character's levels instead of the preset bundle's maxed placeholders.
    */
@@ -185,6 +197,9 @@ export function CategoryBrowser({
   iconUrl,
   onCategoryToggle,
   onSelectTalent,
+  revealCategoryId,
+  revealVersion = 0,
+  restoreScrollTop,
   talentLevels,
 }: CategoryBrowserProps) {
   const tree = useMemo(() => buildBrowseTree(catalog, index), [catalog, index]);
@@ -210,6 +225,7 @@ export function CategoryBrowser({
   const loaderRef = useRef<BrowseCategoryLoader>(loadCategory);
   const inFlightRef = useRef<Set<string>>(new Set());
   const focusRequestRef = useRef<string | null>(null);
+  const revealedRef = useRef<string | null>(null);
 
   const viewportPx = viewportHeight ?? measuredHeight;
 
@@ -326,13 +342,82 @@ export function CategoryBrowser({
     button?.focus();
   }, [activeCategoryId, scrollTop]);
 
-  const rows = buildBrowseRows(tree, { expanded, bodies, context });
+  const rows = useMemo(
+    () => buildBrowseRows(tree, { expanded, bodies, context }),
+    [tree, expanded, bodies, context],
+  );
   const totalHeight = browseTotalHeight(rows);
   const windowStart = Math.max(0, scrollTop - OVERSCAN);
   const windowEnd = scrollTop + viewportPx + OVERSCAN;
   const visibleRows = rows.filter(
     (row) => row.top + row.height > windowStart && row.top < windowEnd,
   );
+
+  useEffect(() => {
+    if (!revealCategoryId) return;
+    setExpanded((previous) => {
+      if (previous.has(revealCategoryId)) return previous;
+      const next = new Set(previous);
+      next.add(revealCategoryId);
+      return next;
+    });
+  }, [revealCategoryId, revealVersion]);
+
+  // Reveal a deep-linked category by moving the virtualised window to its top.
+  // Search used to write `scroller.scrollTop` directly, but a StrictMode effect
+  // replay could reset it to this component's initial zero offset before the
+  // native scroll event was handled. Keeping the target in component state makes
+  // the reveal survive that replay.
+  useEffect(() => {
+    if (!revealCategoryId) {
+      revealedRef.current = null;
+      return;
+    }
+
+    const revealKey = `${revealCategoryId}\u0000${revealVersion}`;
+    if (revealedRef.current === revealKey) return;
+
+    const categoryRow = rows.find(
+      (row): row is Extract<BrowseRow, { kind: "category" }> =>
+        row.kind === "category" && row.category.id === revealCategoryId,
+    );
+    if (!categoryRow) return;
+
+    const bodyRow = rows.find(
+      (row): row is Extract<BrowseRow, { kind: "body" }> =>
+        row.kind === "body" && row.categoryId === revealCategoryId,
+    );
+    if (
+      !expanded.has(revealCategoryId) ||
+      bodyRow?.body.status === "loading"
+    ) {
+      // The expanded body changes the content height. Place the category now,
+      // then recompute once the bundle lands so the final clamp is accurate.
+      const provisionalMax = Math.max(0, totalHeight - viewportPx);
+      setScrollTop(
+        Math.min(provisionalMax, Math.max(0, categoryRow.top - TYPE_ROW_HEIGHT)),
+      );
+      return;
+    }
+
+    revealedRef.current = revealKey;
+    const maximum = Math.max(0, totalHeight - viewportPx);
+    setScrollTop(
+      Math.min(maximum, Math.max(0, categoryRow.top - TYPE_ROW_HEIGHT)),
+    );
+  }, [
+    revealCategoryId,
+    revealVersion,
+    rows,
+    totalHeight,
+    viewportPx,
+    expanded,
+  ]);
+
+  useEffect(() => {
+    if (restoreScrollTop === null || restoreScrollTop === undefined) return;
+    setScrollTop(Math.max(0, restoreScrollTop));
+  }, [restoreScrollTop]);
 
   const resolvedActiveId = categoryOrder.some(
     (category) => category.id === activeCategoryId,
@@ -429,15 +514,13 @@ export function CategoryBrowser({
   };
 
   return (
-    <section className="browse" role="region" aria-label="Category browser">
-      <div className="browse__header">
-        <h2 className="browse__title">Categories</h2>
-        <p className="browse__summary">
-          {categoryOrder.length} categories · {index.preset}
-          {index.adept ? " · Adept" : ""}
-        </p>
-      </div>
-
+    <section
+      className="browse"
+      role="region"
+      aria-label="Category browser"
+      data-preset={index.preset}
+      data-adept={index.adept ? "true" : "false"}
+    >
       <p className="visually-hidden" id={keyboardHintId}>
         Use the up and down arrow keys to move between categories, then Enter or
         Space to expand the focused category.
@@ -604,7 +687,7 @@ export function CategoryBrowser({
                                 {content}
                               </button>
                             ) : (
-                              content
+                              <span className="browse-talent__row">{content}</span>
                             )}
                           </li>
                         );

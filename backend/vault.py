@@ -1323,7 +1323,11 @@ def parse_vault_html(html_text: str, *, url: str = "") -> VaultSheet:
         if not values:
             warn(f"could not read stat {row[0].text!r}")
             continue
-        stats[key] = values[0]
+        # Vault stats arrive as raw ``getStr()``-style floats.  Curse power
+        # (Dark Gifts) and a few multiplicative talents make the underlying
+        # values genuinely fractional, but the game prints them with ``%d``,
+        # so display and import them truncated to match the in-game sheet.
+        stats[key] = int(values[0])
     if stats:
         player["stats"] = stats
 

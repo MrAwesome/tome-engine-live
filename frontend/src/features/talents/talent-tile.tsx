@@ -72,8 +72,6 @@ export function TalentTile({
   const domId = safeId(talent.id);
   const addReasonId = `talent-add-reason-${domId}`;
   const addReason = talent.addBlockedReason;
-  const removeReason =
-    talent.protection !== "none" ? talent.protectionMessage : null;
   const coarse = touch;
   // Maxed is a learned state, not a warning. The planner still exposes
   // `maxed`; the tile keeps that logic out of the visual language.
@@ -110,7 +108,6 @@ export function TalentTile({
       data-testid={`talents-talent-${talent.id}`}
       data-state={visualState}
       data-learned={learned ? "true" : undefined}
-      data-protected={talent.protection === "protected" ? "true" : undefined}
       data-selected={selected ? "true" : undefined}
       onContextMenu={handleContextMenu}
       onKeyDown={handleTileKeyDown}
@@ -183,14 +180,6 @@ export function TalentTile({
           data-testid={`talent-blocked-${talent.id}`}
         >
           {addReason}
-        </span>
-      ) : null}
-      {removeReason ? (
-        <span
-          className={`talents-tile__note talents-tile__note--${talent.protection}`}
-          data-testid={`talent-protected-${talent.id}`}
-        >
-          {removeReason}
         </span>
       ) : null}
     </li>

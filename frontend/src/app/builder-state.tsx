@@ -38,7 +38,7 @@ import type {
 } from "../data/presets";
 import { staticData, staticPresetBundles } from "../data/static";
 import { showToast } from "../components/toast/toast";
-import { saveCharacter } from "../db";
+import { loadCharacter, saveCharacter } from "../db";
 import { startAutosave } from "../features/character/persistence";
 import {
   clearUnsavedSnapshot,
@@ -49,6 +49,7 @@ import {
 } from "../features/character/persistence/unsaved";
 import {
   createCharacterStore,
+  projectCharacter,
   type CharacterStore,
   type CharacterStoreState,
 } from "../features/character/state";
@@ -124,6 +125,12 @@ export interface BuilderStateValue {
   loadPresetCategory: typeof presetBundles.loadCategory;
   character: CharacterStoreState;
   characterStore: CharacterStore;
+  /** Save the current document and clear its dirty flag. */
+  saveCurrentCharacter: () => Promise<boolean>;
+  /** Discard unsaved edits back to the saved record or document start. */
+  revertCurrentCharacter: () => Promise<boolean>;
+  /** Increments after a save/revert so saved-id lookups can refresh. */
+  savedRevision: number;
   snapshot: Snapshot | null;
   snapshotState: AsyncState;
   snapshotStale: boolean;
@@ -158,6 +165,20 @@ function backendDownResult(
   error: { error: string; code: string },
 ): PresetCategoryLoadResult {
   return { status: "backend-down", context, error };
+}
+
+/**
+ * Return a document to its creation/import baseline for Revert. Saved records
+ * are reloaded instead; this path only handles documents that were never saved.
+ * Seed ops (for example a preset's `T_ADEPT`) survive.
+ */
+function resetToDocumentStart(doc: CharacterDoc, seedOpCount: number): CharacterDoc {
+  const seedCount = Math.max(0, Math.min(seedOpCount, doc.ops.length));
+  return projectCharacter({
+    ...doc,
+    ops: doc.ops.slice(0, seedCount),
+    meta: { ...doc.meta, updatedAt: new Date().toISOString() },
+  });
 }
 
 export function BuilderProvider({
@@ -208,6 +229,7 @@ export function BuilderProvider({
     characterStore.getState(),
   );
   const [replaceSaving, setReplaceSaving] = useState(false);
+  const [savedRevision, setSavedRevision] = useState(0);
   const [unsavedSnapshot, setUnsavedSnapshot] =
     useState<UnsavedSnapshot | null>(null);
   const replace = useReplaceCharacterPrompt();
@@ -448,6 +470,49 @@ export function BuilderProvider({
 
   const doc = character.doc;
 
+  const saveCurrentCharacter = useCallback(async (): Promise<boolean> => {
+    if (!doc) return false;
+    try {
+      await saveCharacter(doc);
+      characterStore.markSaved();
+      setSavedRevision((value) => value + 1);
+      showToast("Character saved.", { tone: "success" });
+      return true;
+    } catch (error) {
+      showToast(
+        error instanceof Error ? error.message : "Could not save this character.",
+        { tone: "error" },
+      );
+      return false;
+    }
+  }, [doc, characterStore]);
+
+  const revertCurrentCharacter = useCallback(async (): Promise<boolean> => {
+    if (!doc) return false;
+    try {
+      const record = await loadCharacter(doc.id);
+      if (record) {
+        characterStore.load(record.doc);
+      } else {
+        characterStore.importDoc(
+          resetToDocumentStart(doc, characterStore.getState().seedOpCount),
+          { dirty: false },
+        );
+      }
+      setSavedRevision((value) => value + 1);
+      showToast("Reverted unsaved changes.", { tone: "success" });
+      return true;
+    } catch (error) {
+      showToast(
+        error instanceof Error
+          ? error.message
+          : "Could not revert this character.",
+        { tone: "error" },
+      );
+      return false;
+    }
+  }, [doc, characterStore]);
+
   /**
    * A loaded character's real `T_ADEPT` state. Base talents and the op log both
    * count; the preset `adept` flag is irrelevant once a document exists.
@@ -685,6 +750,9 @@ export function BuilderProvider({
       loadPresetCategory,
       character,
       characterStore,
+      saveCurrentCharacter,
+      revertCurrentCharacter,
+      savedRevision,
       snapshot,
       snapshotState,
       snapshotStale: snapshotIsStale,
@@ -715,6 +783,9 @@ export function BuilderProvider({
       loadPresetCategory,
       character,
       characterStore,
+      saveCurrentCharacter,
+      revertCurrentCharacter,
+      savedRevision,
       snapshot,
       snapshotState,
       snapshotIsStale,

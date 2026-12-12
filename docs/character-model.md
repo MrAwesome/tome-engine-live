@@ -251,6 +251,13 @@ engine values when accuracy matters.
   start at the vault values instead of engine recomputations
   (`frontend/src/features/character/import/vault.ts:vaultToCharacterDoc`,
   `frontend/src/features/character/state/vault-derived.ts`).
+- Primary stats can be genuinely fractional even though the game prints them as
+  integers: `PlayerDumpJSON.lua` dumps raw `getStr()` values, and Dark Gifts
+  raises curse power by a fractional `combatTalentScale` amount
+  (`data/talents/cursed/cursed-aura.lua:curseBonusLevel`), which curse stat
+  bonuses such as `getStrChange = level` inherit
+  (`data/timed_effects/other.lua:CURSE_OF_CORPSES`). The parser truncates stats
+  to match the sheet's `%d` display (`backend/vault.py:parse_vault_html`).
 
 ## Renderer integration
 
@@ -264,7 +271,8 @@ touched field on exit.
 - `player.getStat` and `player.combat*` use `derived` first, then engine
   computation, then a baseline.
 - Cache keys include talent id, raw/effective level, mastery, `show_points`,
-  `adept`, and the Python `context_key` hash of canonical `player`/`derived`.
+  `adept`, `character_name`, and the Python `context_key` hash of canonical
+  `player`/`derived`.
   Any new field must be included in both the whitelist and the cache key.
 - Restore touched fields on error paths too.
 
@@ -290,6 +298,8 @@ equipment). A new UI feature may need engine bootstrap changes in
   (`game/modules/tome/class/Actor.lua:5131`); the UI tooltip calls it
   "This talent can alter the world in a permanent way; as such, you can never
   unlearn it once known." (`game/modules/tome/dialogs/LevelupDialog.lua:983`).
+  The builder still permits refunds for planning; the flag only drives the
+  informational mechanics copy.
   Heavy Armour Training and Solipsism both set it
   (`data/talents/techniques/combat-training.lua:43`,
   `data/talents/psionic/solipsism.lua:26`); there is no category-level flag.

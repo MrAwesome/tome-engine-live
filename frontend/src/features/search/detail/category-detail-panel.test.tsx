@@ -68,6 +68,63 @@ describe("CategoryDetailPanel", () => {
     ).toHaveTextContent("T_TIER3");
   });
 
+  it("keeps the category header visible for the first talent", () => {
+    const view = render(
+      <div className="search-screen__detail">
+        <CategoryDetailPanel
+          categoryId="spell/fire"
+          categoryName="Fire"
+          talents={[talent("T_TIER1", 1), talent("T_TIER2", 2)]}
+        />
+      </div>,
+    );
+    const pane = view.container.querySelector<HTMLElement>(
+      ".search-screen__detail",
+    );
+    expect(pane).not.toBeNull();
+    let scrollTop = 500;
+    Object.defineProperty(pane!, "scrollTop", {
+      configurable: true,
+      get: () => scrollTop,
+      set: (value: number) => {
+        scrollTop = value;
+      },
+    });
+
+    view.rerender(
+      <div className="search-screen__detail">
+        <CategoryDetailPanel
+          categoryId="spell/fire"
+          categoryName="Fire"
+          activeTalentId="T_TIER1"
+          talents={[talent("T_TIER1", 1), talent("T_TIER2", 2)]}
+        />
+      </div>,
+    );
+
+    expect(pane!.scrollTop).toBe(0);
+  });
+
+  it("activates the category heading when a focus callback is provided", () => {
+    const onFocusCategory = vi.fn();
+    render(
+      <CategoryDetailPanel
+        categoryId="spell/fire"
+        categoryName="Fire"
+        categoryType="Spell"
+        talents={[talent("T_TIER1", 1)]}
+        onFocusCategory={onFocusCategory}
+      />,
+    );
+
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "Show Fire category in the Browse list",
+      }),
+    );
+    expect(onFocusCategory).toHaveBeenCalledTimes(1);
+  });
+
   it("sorts talents by tier with unknown tiers last", () => {
     render(
       <CategoryDetailPanel

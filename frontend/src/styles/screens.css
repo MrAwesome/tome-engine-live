@@ -71,6 +71,8 @@
 }
 
 .search-screen__body {
+  --search-pane-height: clamp(20rem, 68vh, 44rem);
+
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
@@ -84,6 +86,31 @@
 .search-screen__results,
 .search-screen__detail {
   min-width: 0;
+}
+
+.search-screen__detail {
+  height: var(--search-pane-height);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--color-bg-sunken);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+/* The shared category pane supplies its own spacing, so the outer scroll pane
+   owns only the chrome. This keeps Search aligned with Browse's scroller. */
+.search-screen__detail > .talent-detail {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+
+.search-screen__detail > .talent-detail__placeholder {
+  padding: var(--space-4);
+}
+
+.search-screen__back {
+  margin: var(--space-3);
 }
 
 .screen__status,
@@ -102,6 +129,12 @@
 @media (max-width: 900px) {
   .search-screen__body[data-has-detail="true"] {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 40rem) {
+  .search-screen__body {
+    --search-pane-height: clamp(16rem, 60vh, 44rem);
   }
 }
 

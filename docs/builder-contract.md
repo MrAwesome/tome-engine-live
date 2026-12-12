@@ -394,7 +394,7 @@ interface Catalog {
     generic: boolean;
     hidden: boolean;
     levelup_screen_break_line?: boolean; // ends its four-column row
-    no_unlearn_last?: boolean;      // known talent is never refundable
+    no_unlearn_last?: boolean;      // engine: known talent not refundable in-game
     sourceKinds: SourceKind[];
   }>;
   prodigies: Array<{
@@ -461,10 +461,14 @@ when their class gate no longer matches.
 names do not resolve. Frontends use it to filter those ids from search and
 availability without engine access.
 
-`no_unlearn_last` is absolute and never refundable; it is not a “cannot go below
-1” rule. Set `canRemove` false for any known flagged talent and show exactly
-`Normally can't be unlearned.` only when the talent's raw level is above 0. Do
-not infer this property from class/race source kinds.
+`no_unlearn_last` is an engine restriction, not a builder restriction: the
+game cannot refund any point of a known flagged talent, but the builder must
+allow it so users can plan alternate builds. It is not a “cannot go below 1”
+rule. Set `canRemove` from the remaining points alone. Show exactly
+`Normally can't be unlearned.` only in the detail panel's mechanics when the
+talent's raw level is above 0. Do not repeat that sentence (or mark the icon
+red) under the talent tile. Do not infer this property from class/race source
+kinds.
 
 ### Permanent actions and elixirs
 
@@ -631,6 +635,12 @@ Stable rules for the Wave 6B interaction work, revised by Wave 6C. Copy follows
 - Direct entry to a talent or category selects it after the catalog/snapshot
   loads. Unknown ids/paths show a clear not-found state without crashing.
   Back/forward works; hovering never pushes a history entry.
+- A deep-linked talent opens its expanded category in the Browse scroller with
+  the category header visible. Clicking a talent inside Browse must not move
+  that scroller: the row is already in view. Opening the first talent in a
+  category keeps the category header visible at the top of the detail pane.
+- The category name in the detail pane is a button that reveals and expands
+  that category in Browse, so the user can recover its position in the list.
 
 ### Character chip and current character
 
@@ -682,6 +692,14 @@ Stable rules for the Wave 6B interaction work, revised by Wave 6C. Copy follows
     false. Label “Saved”; muted/disabled styling with `aria-disabled="true"`.
 - A saved-id lookup decides whether a record exists. The saved table is the
   authority; do not add a boolean to `CharacterStoreState`.
+- The header places small `Save` and `Revert` buttons immediately left of the
+  character chip whenever a document is loaded with `character.dirty` true.
+  They disappear when it becomes clean. Save persists the current document and
+  uses the same toast as the Character page. Revert reloads the saved record when
+  one exists; otherwise it restores the creation/import baseline (clearing ops,
+  overrides, and manual pools while preserving seed ops such as a preset's
+  `T_ADEPT`). Both actions increment a shared save revision so the Character
+  page's saved-id lookup refreshes without adding a saved flag to the store.
 - A dirty document installs a native `beforeunload` handler. The browser owns
   that prompt: the app cannot render the Recover/Discard dialog underneath it or
   learn whether the user chose to leave or stay. The native prompt cannot host
@@ -806,8 +824,9 @@ Stable rules for the Wave 6B interaction work, revised by Wave 6C. Copy follows
   today; omit the row until a backend field exists), requirements (`require`),
   the current raw level, and the unlearn rule from `no_unlearn_last`. For a
   known (`raw > 0`) flagged talent show exactly
-  `Normally can't be unlearned.`; the property is absolute and never refundable,
-  not a level-1 floor. A raw-0 flagged talent shows no unlearn sentence. Do not
+  `Normally can't be unlearned.`; describe the in-game restriction without
+  disabling the builder's refund controls. It is not a level-1 floor. A raw-0
+  flagged talent shows no unlearn sentence. Do not
   condition on class/race source kinds.
 - Requirements render as hyphen-prefixed groups with no visible "Requirements"
   heading, for example `- Level 8, 9, 10, 11, 12` and
@@ -818,6 +837,9 @@ Stable rules for the Wave 6B interaction work, revised by Wave 6C. Copy follows
 - `range`, `cooldown`, and `cost` are pre-rendered HTML under `show_points`;
   sanitize them like the description. Effective levels for raw 1–5 are computed
   from `mastery` and the Adept flag, not fetched.
+- The `acronym.talent-points` tooltip names the current character or preset
+  (`character_name`) instead of the generic “current character” whenever one is
+  available.
 - These mechanics are a frontend display change only: no backend or schema
   change accompanies them.
 
@@ -863,9 +885,10 @@ Stable rules for the Wave 6B interaction work, revised by Wave 6C. Copy follows
   live in the category header tooltip or the detail panel, not the grid body.
 - Desktop pointer: left click a tile adds one raw point; right click removes
   one. A blocked action changes nothing and announces its reason (maximum
-  reached, protected by `no_unlearn_last`, category not learned, or no points
-  left in the class/generic pool). Clicking the talent name opens the detail
-  panel. Hover may preview but must not issue a description request per hover.
+  reached, category not learned, or no points left in the class/generic pool).
+  `no_unlearn_last` never blocks a builder refund. Clicking the talent name
+  opens the detail panel. Hover may preview but must not issue a description
+  request per hover.
 - Coarse pointer: a tile tap opens the detail panel. Add/remove happens through
   the detail panel's level control and through the tile footer `+`; right-click
   and `contextmenu` removal are disabled unless `matchMedia("(hover: hover)")`
@@ -915,21 +938,23 @@ Stable rules for the Wave 6B interaction work, revised by Wave 6C. Copy follows
   44px touch targets. At 761px and 1280px the tab fills the viewport and panels
   scroll internally.
 - Stat values render as `current (base)` from `doc.base.stats` (or the snapshot
-  base). When base is absent, render current only. Integral values never show
-  `.0`; a genuine fraction stays visible and is not silently rounded. A current
-  value equal to base still shows the parentheses.
+  base). When base is absent, render current only. Stats always render as
+  integers: imported fractional values (curse power, multiplicative talents)
+  are truncated to match the game sheet's `%d` display. A current value equal
+  to base still shows the parentheses.
 - `.talents-level` contents are centered while the value stays readable and the
   step buttons keep their tap-target size.
 - A learned tile is any talent with `raw > 0`, including 5/5, and uses a gentle
-  blue border. The gold/accent maxed border is removed. Zero, disabled,
-  unaffordable, and `no_unlearn_last`-protected states stay distinct, as do
-  selection and keyboard focus.
-- `settings.hoverDelayMs` delays mouse-enter talent previews. Keyboard focus and
-  click are immediate. Cancel a pending preview on leave, click, unmount, and
-  selection change. Hover never issues a description request per mouse event.
-  Where Search has no single-talent preview, either wire a delayed highlight or
-  update the Options copy so the setting does not imply a preview that does not
-  exist.
+  blue border. The gold/accent maxed border is removed. Zero, disabled, and
+  unaffordable states stay distinct, as do selection and keyboard focus.
+  `no_unlearn_last` does not add a tile note or red border, and never blocks
+  unlearning; only the detail mechanics explain it.
+- `settings.hoverDelayMs` delays mouse-enter talent and stat previews.
+  Keyboard focus and click are immediate. Cancel a pending preview on leave,
+  click, unmount, and selection change. Hover never issues a description
+  request per mouse event. Where Search has no single-talent preview, either
+  wire a delayed highlight or update the Options copy so the setting does not
+  imply a preview that does not exist.
 - Mechanics render in this order: current raw level; hyphen-prefixed
   requirement groups; `Effective talent level:` followed by the comma-separated
   values; then mode, cost, range, cooldown, usage speed, and the unlearn note.
@@ -1223,8 +1248,9 @@ that introduces a new fixture name.
   split from network “Reload from te4.org vault”; saved rows use “Use”, keep
   actions right-aligned, and refresh on mount/actions/focus/visibilitychange
   with no manual Refresh. Charsheet known talents/categories use catalog names
-  linked to Search. `no_unlearn_last` is absolute/never refundable, carried in
-  `Catalog.talents`, with `Normally can't be unlearned.` only for `raw > 0`.
+  linked to Search. `no_unlearn_last` is carried in `Catalog.talents` as an
+  in-game restriction; the builder still allows refunds, with
+  `Normally can't be unlearned.` only for `raw > 0`.
   The twelve elixirs are added to `CharacterDoc.toggles`, `CharacterOp`, and
   `Catalog.permanentActions`; permanent actions move to the Character action
   row, and the title is “ToME Live”. No endpoint path changed; new elixir flags

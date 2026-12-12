@@ -260,15 +260,20 @@ test("Wave 11 Talents desktop layout, stat rail, learned and protected tiles", a
   await expect(learned).toHaveAttribute("data-state", "learned");
   await expect(learned.locator(".talents-tile__points")).toHaveText("5/5");
 
-  // A known `no_unlearn_last` talent keeps the protected state and mark.
+  // A known `no_unlearn_last` talent keeps its protection logically, but the
+  // tile shows no note and no red border; the detail mechanics own the copy.
   const protectedTile = page.getByTestId("talents-talent-T_ARMOUR_TRAINING");
   await expect(protectedTile).toHaveAttribute("data-learned", "true");
-  await expect(protectedTile).toHaveAttribute("data-protected", "true");
+  await expect(protectedTile).not.toHaveAttribute("data-protected");
   // 5/5 is a learned state even when the talent is protected.
   await expect(protectedTile).toHaveAttribute("data-state", "learned");
   await expect(
     page.getByTestId("talent-protected-T_ARMOUR_TRAINING"),
-  ).toHaveText("Normally can't be unlearned.");
+  ).toHaveCount(0);
+  const protectedBorder = await protectedTile
+    .locator(".talents-tile__icon-button")
+    .evaluate((node) => getComputedStyle(node).borderColor);
+  expect(protectedBorder).not.toBe("rgb(255, 125, 125)");
 
   // Level controls are centered while the step buttons stay full size.
   const controls = page.getByTestId("talents-level-controls");

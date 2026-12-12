@@ -334,7 +334,9 @@ def _scrape_expected(html_text: str) -> dict:
         key = _STAT_LABELS.get(_label(row[0]))
         value = _number(row[1])
         if key is not None and value is not None:
-            stats[key] = value
+            # Stats can be genuinely fractional in the raw JSON (fractional
+            # curse power), but the sheet and importer display them with `%d`.
+            stats[key] = int(value)
     if stats:
         player["stats"] = stats
 

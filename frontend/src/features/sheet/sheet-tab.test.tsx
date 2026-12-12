@@ -274,6 +274,27 @@ describe("SheetTab stats", () => {
     fireEvent.blur(strength);
     expect(onSetStat).toHaveBeenCalledWith("str", 100, "stats");
   });
+
+  it("shows imported fractional stats as integers", () => {
+    const fractionalSnapshot: Snapshot = {
+      ...snapshot,
+      context: {
+        ...snapshot.context,
+        player: {
+          ...snapshot.context.player,
+          stats: {
+            ...(snapshot.context.player.stats as Record<string, number>),
+            dex: 67.545467261064,
+          },
+        },
+      },
+    };
+
+    render(<SheetTab doc={makeDoc()} snapshot={fractionalSnapshot} />);
+
+    const dexterity = screen.getByRole("spinbutton", { name: "Dexterity" });
+    expect(dexterity).toHaveValue(67);
+  });
 });
 
 describe("SheetTab known talent and category links", () => {

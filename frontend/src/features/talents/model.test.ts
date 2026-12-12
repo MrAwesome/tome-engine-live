@@ -50,7 +50,7 @@ function snapshotWithKnown(raw: Record<string, number>): Snapshot {
 }
 
 describe("talentProtection", () => {
-  it("protects Heavy Armour Training and Solipsism at any known level", () => {
+  it("keeps no_unlearn_last informational while allowing refunds", () => {
     const flaggedCatalog = catalogWithFlags();
     const board = buildTalentBoard(
       flaggedCatalog,
@@ -63,7 +63,7 @@ describe("talentProtection", () => {
       expect(view).toBeDefined();
       expect(view.protection).toBe("protected");
       expect(view.protectionMessage).toBe("Normally can't be unlearned.");
-      expect(view.canRemove).toBe(false);
+      expect(view.canRemove).toBe(true);
     }
   });
 

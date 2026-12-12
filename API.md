@@ -269,6 +269,7 @@ talents.
 | `raw_level` | number | both | Default raw talent points. `0` to `1000`. |
 | `show_points` | boolean | both | Character mode only. Render descriptions for talent levels 1–5 instead of one fixed level. Default `false`. |
 | `adept` | boolean | both | Character mode only. Apply the Adept prodigy: `+1.5` raw talent levels (`all_talents_bonus_level`). Default `false`. |
+| `character_name` | string | both | Character mode only. Display name used in the `show_points` tooltip. Defaults to “current character”. |
 
 For `POST /talents`, `mastery`, `effective_level`, and `raw_level` at the top
 level are defaults for entries that omit them. Each `talents[]` entry overrides
@@ -278,7 +279,7 @@ With `show_points: true`, the character stats and powers stay fixed while the
 talent level varies from 1 to 5. Differing values are returned as
 `span.talent-point` elements inside an `acronym.talent-points`, one class per
 point level (`talent-point-1` … `talent-point-5`); its `title` describes the
-talent levels and mastery used.
+talent levels and mastery used, plus the `character_name` when supplied.
 
 `adept: true` adds `1.5 * mastery` to the resolved effective level and sets
 `player.all_talents_bonus_level` for referenced talents. When `effective_level`

@@ -116,21 +116,13 @@ function readStats(
 }
 
 /**
- * Format a stat for display without binary floating-point noise. ToME stores
- * some imported stats as genuine fractions (for example `13.5`), so the value
- * is not rounded to an integer. Values that are integral within a tiny epsilon
- * lose their `.0`, and longer fractions collapse only their representation
- * noise (`13.500000000000002` -> `13.5`).
+ * Format a stat for display. Stats are integers in the game's character sheet
+ * (`%d` truncates the raw float), so imported fractional values such as
+ * `13.5` display as `13` here too.
  */
 export function formatStatNumber(value: number): string {
   if (!Number.isFinite(value)) return "0";
-
-  const nearestInteger = Math.round(value);
-  if (Math.abs(value - nearestInteger) <= 1e-9) {
-    return String(nearestInteger);
-  }
-
-  return String(Number(value.toPrecision(12)));
+  return String(Math.trunc(value));
 }
 
 /** Mirror the sheet's stat precedence without importing across features. */
@@ -140,11 +132,11 @@ export function statValue(
   stat: TalentStat,
 ): number {
   const fromSnapshot = readNumber(readStats(snapshot?.context.player), stat);
-  if (fromSnapshot !== null) return fromSnapshot;
+  if (fromSnapshot !== null) return Math.trunc(fromSnapshot);
 
   const fromBase = doc.base.stats[stat];
   if (typeof fromBase === "number" && Number.isFinite(fromBase)) {
-    return fromBase;
+    return Math.trunc(fromBase);
   }
   return 0;
 }
@@ -155,7 +147,9 @@ export function baseStatValue(
   stat: TalentStat,
 ): number | null {
   const value = doc.base.stats[stat];
-  return typeof value === "number" && Number.isFinite(value) ? value : null;
+  return typeof value === "number" && Number.isFinite(value)
+    ? Math.trunc(value)
+    : null;
 }
 
 export function statDefinition(stat: TalentStat): StatDefinition {

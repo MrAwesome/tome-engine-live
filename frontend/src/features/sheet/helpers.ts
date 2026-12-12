@@ -442,12 +442,15 @@ export function statValue(
     : undefined;
   const fromSnapshot = snapshotRecord?.[stat];
   if (typeof fromSnapshot === "number" && Number.isFinite(fromSnapshot)) {
-    return fromSnapshot;
+    // Vault stats are raw floats (fractional curse power, multiplicative
+    // talents). The game's sheet truncates them with `%d`, so the builder
+    // shows and edits integers only.
+    return Math.trunc(fromSnapshot);
   }
 
   const fromBase = doc.base[field][stat];
   if (typeof fromBase === "number" && Number.isFinite(fromBase)) {
-    return fromBase;
+    return Math.trunc(fromBase);
   }
   return field === "stats" && stat === "lck" ? 50 : 0;
 }

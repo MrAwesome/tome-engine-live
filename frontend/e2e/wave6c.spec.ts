@@ -247,6 +247,18 @@ test("Late Start from this preset creates level 50 with 100 in each core stat", 
     page.locator(".character-screen__current .character-identity__line"),
   ).toHaveText("Level 50 · Cornac Adventurer");
 
+  // Unsaved changes expose compact header actions immediately left of the chip.
+  const quickActions = page.getByRole("group", { name: "Unsaved changes" });
+  await expect(quickActions).toBeVisible();
+  await expect(
+    quickActions.getByRole("button", { name: "Save" }),
+  ).toBeVisible();
+  await expect(
+    quickActions.getByRole("button", { name: "Revert" }),
+  ).toBeVisible();
+  await quickActions.getByRole("button", { name: "Save" }).click();
+  await expect(quickActions).toHaveCount(0);
+
   await expect
     .poll(() => snapshotBodies.length, { timeout: 10_000 })
     .toBeGreaterThan(0);

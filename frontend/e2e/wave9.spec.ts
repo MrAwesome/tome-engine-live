@@ -295,7 +295,7 @@ test("stat rail follows game order and edits stats", async ({ page }, testInfo) 
   // W11: integral values render as `current (base)` from the imported vault.
   const baseStats: Record<string, string> = {
     str: "19",
-    dex: "13.5",
+    dex: "13",
     con: "12",
     mag: "20",
     wil: "39",

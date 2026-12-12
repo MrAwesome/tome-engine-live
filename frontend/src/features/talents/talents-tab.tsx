@@ -95,7 +95,7 @@ export interface TalentsTabProps {
   /** Maps a catalog `image` file name to a URL. Defaults to `/images/talents`. */
   iconUrl?: (image: string) => string;
   initialStep?: TalentStep;
-  /** Delay before pointer hover previews a talent; keyboard focus is immediate. */
+  /** Delay before pointer hover previews a talent or stat; focus is immediate. */
   hoverDelayMs?: number;
   /** Deep-link target from `#/talents/talent/<id>`. */
   initialTalentId?: string | null;
@@ -687,9 +687,7 @@ function TalentLevelControls({
   const removeReasonId = `${hintId}-remove`;
   const addReason = talent.addBlockedReason;
   const removeReason =
-    talent.raw <= 0
-      ? "This talent has no points to remove."
-      : talent.protectionMessage;
+    talent.raw <= 0 ? "This talent has no points to remove." : null;
 
   return (
     <div
@@ -805,7 +803,7 @@ export function TalentsTab({
   useEffect(() => clearHoverTimer, [clearHoverTimer]);
   useEffect(() => {
     clearHoverTimer();
-  }, [selectedTalentId, hoverDelayMs, clearHoverTimer]);
+  }, [selectedTalentId, selectedStatId, hoverDelayMs, clearHoverTimer]);
 
   const selectedTalent = selectedTalentId
     ? board.talentById[selectedTalentId]
@@ -915,6 +913,7 @@ export function TalentsTab({
       effective_level: selectedTalent.effective,
       show_points: true,
       adept,
+      character_name: (doc.name?.trim() || "Unnamed character").slice(0, 100),
     })
       .then((response) => {
         if (cancelled) return;
@@ -1001,10 +1000,26 @@ export function TalentsTab({
   };
 
   const focusStat = (stat: TalentStat) => {
+    clearHoverTimer();
     setMissingDeepLink(null);
     setSelectedStatId(stat);
     setSelectedTalentId(null);
     setSelectedCategoryId(null);
+  };
+
+  const scheduleStatHover = (stat: TalentStat) => {
+    clearHoverTimer();
+    if (hoverDelayMs <= 0) {
+      focusStat(stat);
+      return;
+    }
+    hoverTimer.current = setTimeout(() => {
+      hoverTimer.current = null;
+      setMissingDeepLink(null);
+      setSelectedStatId(stat);
+      setSelectedTalentId(null);
+      setSelectedCategoryId(null);
+    }, hoverDelayMs);
   };
 
   const selectStat = (stat: TalentStat) => {
@@ -1107,7 +1122,6 @@ export function TalentsTab({
       return;
     }
 
-    if (selectedTalent.protection === "protected") return;
     onOp({ op: "set_talent", id: selectedTalent.id, raw: target });
   };
 
@@ -1247,6 +1261,8 @@ export function TalentsTab({
             onRemove={removeStat}
             onSelect={selectStat}
             onFocusSelect={focusStat}
+            onHoverStart={scheduleStatHover}
+            onHoverEnd={clearHoverTimer}
           />
         </section>
 

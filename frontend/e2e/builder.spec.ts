@@ -18,8 +18,9 @@ test("preset browsing works without a character and Adept swaps the bundle", asy
   await choosePreset(page, "Early Game");
 
   await expect(page.getByRole("searchbox")).toBeVisible();
-  await expect(page.getByRole("region", { name: "Category browser" })).toBeVisible();
-  await expect(page.locator(".browse__summary")).toContainText("early");
+  const browse = page.getByRole("region", { name: "Category browser" });
+  await expect(browse).toBeVisible();
+  await expect(browse).toHaveAttribute("data-preset", "early");
 
   await page.locator(".character-chip__trigger").click();
   await expect(page.getByRole("group", { name: "Presets" })).toBeVisible();
@@ -34,18 +35,21 @@ test("preset browsing works without a character and Adept swaps the bundle", asy
     .getByRole("checkbox", { name: "Adept" })
     .check();
   await adeptIndex;
-  await expect(page.locator(".browse__summary")).toContainText("early · Adept");
+  await expect(browse).toHaveAttribute("data-preset", "early");
+  await expect(browse).toHaveAttribute("data-adept", "true");
 
   // Both static Late indexes are preloaded on boot.
   await page.getByRole("button", { name: "Late Game", exact: true }).click();
-  await expect(page.locator(".browse__summary")).toContainText("late · Adept");
+  await expect(browse).toHaveAttribute("data-preset", "late");
+  await expect(browse).toHaveAttribute("data-adept", "true");
 });
 
 test("the Search Adept toggle swaps the preset bundle", async ({ page }) => {
   await page.goto("/#/search");
   await choosePreset(page, "Early Game");
 
-  await expect(page.locator(".browse__summary")).toContainText("early");
+  const browse = page.getByRole("region", { name: "Category browser" });
+  await expect(browse).toHaveAttribute("data-preset", "early");
 
   const adeptToggle = page
     .locator(".search-adept")
@@ -56,7 +60,8 @@ test("the Search Adept toggle swaps the preset bundle", async ({ page }) => {
   await adeptToggle.check();
   await adeptIndex;
 
-  await expect(page.locator(".browse__summary")).toContainText("early · Adept");
+  await expect(browse).toHaveAttribute("data-preset", "early");
+  await expect(browse).toHaveAttribute("data-adept", "true");
   await expect(adeptToggle).toBeChecked();
 
   await page.locator(".character-chip__trigger").click();

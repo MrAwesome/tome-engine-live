@@ -2,6 +2,7 @@ import { useCallback, useState } from "react";
 
 import { BottomTabs } from "../components/bottom-tabs";
 import { CharacterChip } from "../components/character-chip";
+import { CharacterQuickActions } from "../components/character-quick-actions";
 import { OptionsModal } from "../components/options-modal";
 import { showToast, ToastHost } from "../components/toast/toast";
 import { BuilderProvider, useBuilderState } from "./builder-state";
@@ -66,6 +67,7 @@ function ShellContent() {
           })}
         </nav>
         <div className="shell__controls">
+          <CharacterQuickActions />
           <CharacterChip />
           <button
             type="button"

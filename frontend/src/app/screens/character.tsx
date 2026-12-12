@@ -66,6 +66,7 @@ export function CharacterScreen() {
     snapshotState,
     snapshotStale,
     backendStatus,
+    savedRevision: sharedSavedRevision,
   } = useBuilderState();
   const [savedRevision, setSavedRevision] = useState(0);
   const [savedIds, setSavedIds] = useState<ReadonlySet<string>>(
@@ -140,7 +141,7 @@ export function CharacterScreen() {
     return () => {
       cancelled = true;
     };
-  }, [character.doc?.id, savedRevision]);
+  }, [character.doc?.id, savedRevision, sharedSavedRevision]);
 
   useEffect(() => {
     setReloadConfirm(false);

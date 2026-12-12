@@ -215,6 +215,15 @@ test("desktop split view shows results and detail side by side", async ({ page }
   expect(detailBox).not.toBeNull();
   expect(resultsBox!.width).toBeGreaterThan(0);
   expect(detailBox!.x).toBeGreaterThanOrEqual(resultsBox!.x + resultsBox!.width - 1);
+
+  // Browse and the shared category pane are equal-height, independently
+  // scrolling panes.
+  const browse = page.locator(".browse__scroller");
+  const browseBox = await browse.boundingBox();
+  expect(browseBox).not.toBeNull();
+  expect(Math.abs(browseBox!.height - detailBox!.height)).toBeLessThan(2);
+  await expect(browse).toHaveCSS("overflow-y", "auto");
+  await expect(detail).toHaveCSS("overflow-y", "auto");
 });
 
 test("mobile viewport shows one pane with a back-to-results action", async ({

@@ -155,7 +155,10 @@ spoilers = {
         if self.active.mastery then
             msg[#msg+1] = ('talent mastery %.2f'):format(self.active.mastery)
         end
-        if self.character then msg[#msg+1] = 'current character' end
+        if self.character then
+            local name = tostring(self.character.character_name or ''):match('^%s*(.-)%s*$')
+            msg[#msg+1] = (name and name ~= '') and name or 'current character'
+        end
         return table.concat(msg, '&#10;')
     end,
 
@@ -297,6 +300,7 @@ local function apply_character(req)
         player = fields,
         derived = req.derived or {},
         context_key = req.context_key or '',
+        character_name = req.character_name or '',
         show_points = req.show_points and true or false,
         adept = req.adept and true or false,
     }
@@ -1328,6 +1332,7 @@ local function describe_internal(id, opts)
                 id, tostring(mastery), tostring(effective_level), tostring(raw_level),
                 opts.show_points and 'points' or 'single',
                 opts.adept and 'adept' or 'normal',
+                opts.character_name or '',
                 opts.context_key,
             }, '|')
         end
@@ -1409,7 +1414,7 @@ function M.describe(id, mastery_or_opts)
     end
 
     local restore = nil
-    if opts.player or opts.derived or opts.context_key or opts.effective_level or opts.raw_level or opts.show_points or opts.adept then
+    if opts.player or opts.derived or opts.context_key or opts.effective_level or opts.raw_level or opts.show_points or opts.adept or opts.character_name then
         restore = apply_character(opts)
     end
 
@@ -1431,6 +1436,7 @@ function M.describe_many(req)
                 raw_level = item.raw_level,
                 show_points = req.show_points,
                 adept = req.adept,
+                character_name = req.character_name,
                 context_key = req.context_key,
             }
             local talent, render_err = describe_internal(id, opts)

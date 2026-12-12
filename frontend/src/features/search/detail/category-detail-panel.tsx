@@ -39,6 +39,8 @@ export interface CategoryDetailPanelProps {
   talentActions?: (talent: DetailTalent) => readonly ContextMenuAction[];
   /** Activate a talent name, e.g. to open it in the detail pane. */
   onSelectTalent?: (talent: DetailTalent) => void;
+  /** Reveal and expand this category in the Browse list. */
+  onFocusCategory?: () => void;
   className?: string;
 }
 
@@ -70,6 +72,7 @@ export function CategoryDetailPanel({
   categoryActions,
   talentActions,
   onSelectTalent,
+  onFocusCategory,
   className,
 }: CategoryDetailPanelProps) {
   const activeRef = useRef<HTMLElement | null>(null);
@@ -85,8 +88,26 @@ export function CategoryDetailPanel({
     mastery !== undefined ? `×${formatMastery(mastery)}` : null;
 
   useEffect(() => {
-    activeRef.current?.scrollIntoView?.({ block: "nearest" });
-  }, [activeTalentId]);
+    const active = activeRef.current;
+    if (!active) return;
+
+    // The first talent sits directly under the category header. Scrolling it to
+    // the top would hide that header, so show the top of the pane instead.
+    const activeIndex = sorted.findIndex(
+      (talent) => talent.id === activeTalentId,
+    );
+    if (activeIndex === 0) {
+      const pane = active.closest<HTMLElement>(".search-screen__detail");
+      if (pane) {
+        pane.scrollTop = 0;
+        return;
+      }
+    }
+
+    active.scrollIntoView?.({ block: "nearest" });
+    // The active talent can arrive after this pane's first render (descriptions
+    // load asynchronously), so re-run when the talent list first populates.
+  }, [activeTalentId, sorted.length]);
 
   return (
     <aside
@@ -104,7 +125,20 @@ export function CategoryDetailPanel({
       <header className="talent-category__header category-detail__header">
         <div className="category-detail__heading">
           <div className="category-detail__heading-main">
-            <h2 className="talent-category__count">{heading}</h2>
+            <h2 className="talent-category__count">
+              {onFocusCategory ? (
+                <button
+                  type="button"
+                  className="category-detail__category-link"
+                  aria-label={`Show ${categoryName} category in the Browse list`}
+                  onClick={onFocusCategory}
+                >
+                  {heading}
+                </button>
+              ) : (
+                heading
+              )}
+            </h2>
           </div>
 
           {masteryLabel || masteryControl || hasCategoryActions ? (

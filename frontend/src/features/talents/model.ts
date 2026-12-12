@@ -5,9 +5,10 @@
  * §CharacterOp; plan §6.5 and §7.4. Everything here is pure so the React tab can
  * stay a projection of one snapshot plus a callback that appends ops.
  *
- * Protection: a known (`raw > 0`) talent carrying `no_unlearn_last` is never
- * refundable. The flag is talent-level only and independent of class/race/optional
- * source kinds; the engine does not allow lowering any point of such a talent.
+ * Protection: a known (`raw > 0`) talent carrying `no_unlearn_last` is
+ * informational only. The engine cannot refund it in-game, but the builder
+ * allows unlearning so users can plan alternate builds; the mechanics panel
+ * explains the in-game restriction.
  */
 
 import type {
@@ -34,7 +35,6 @@ export type TalentTileState =
   | "zero"
   | "learned"
   | "maxed"
-  | "protected"
   | "unaffordable";
 
 export interface TalentView {
@@ -161,10 +161,10 @@ export function hasNoUnlearnLast(talent: CatalogTalent): boolean {
 }
 
 /**
- * A known `no_unlearn_last` talent is permanently protected.
- *
- * Source kinds never change this: Heavy Armour Training, Solipsism, and every
- * optional/DLC talent with the engine flag follow the same rule.
+ * A known `no_unlearn_last` talent carries the informational in-game
+ * restriction. Source kinds never change this: Heavy Armour Training,
+ * Solipsism, and every optional/DLC talent with the engine flag follow the same
+ * rule.
  */
 export function talentProtection(
   talent: CatalogTalent,
@@ -452,10 +452,9 @@ export function visibleTalents(category: CategoryView): TalentView[] {
   return category.talents.filter((talent) => !talent.hidden || talent.raw > 0);
 }
 
-/** Visual state for one grid tile. Blocked removal wins over passive styling. */
+/** Visual state for one grid tile. Blocked addition wins over passive styling. */
 export function talentTileState(talent: TalentView): TalentTileState {
   if (talent.points > 0 && talent.raw >= talent.points) return "maxed";
-  if (talent.protection === "protected") return "protected";
   if (talent.categoryKnown && talent.raw < talent.points && !talent.canAdd) {
     return "unaffordable";
   }
@@ -503,13 +502,6 @@ export function planTalentPoint(
       op: null,
       nextRaw: 0,
       reason: "This talent has no points to remove.",
-    };
-  }
-  if (talent.protection === "protected") {
-    return {
-      op: null,
-      nextRaw: talent.raw,
-      reason: talent.protectionMessage,
     };
   }
 

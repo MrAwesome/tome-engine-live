@@ -348,7 +348,7 @@ class VaultParserTests(unittest.TestCase):
             {
                 "stats": {
                     "str": 19,
-                    "dex": 13.5,
+                    "dex": 13,
                     "con": 12,
                     "mag": 20,
                     "wil": 39,
@@ -417,7 +417,7 @@ class VaultParserTests(unittest.TestCase):
     def test_stats_resources_and_speeds(self):
         self.assertEqual(
             self.sheet.player["stats"],
-            {"str": 19, "dex": 13.5, "con": 12, "mag": 20, "wil": 39, "cun": 22},
+            {"str": 19, "dex": 13, "con": 12, "mag": 20, "wil": 39, "cun": 22},
         )
         self.assertEqual(self.sheet.player["life"], 436)
         self.assertEqual(self.sheet.player["max_life"], 500)

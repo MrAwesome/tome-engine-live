@@ -453,11 +453,6 @@
   color: var(--color-text-muted);
 }
 
-.talents-tile[data-state="protected"] .talents-tile__icon-button,
-.talents-tile[data-protected="true"] .talents-tile__icon-button {
-  border-color: var(--color-danger);
-}
-
 .talents-tile[data-state="unaffordable"] .talents-tile__icon {
   opacity: 0.55;
 }
@@ -568,11 +563,6 @@
   border-left: 2px solid;
   font-size: var(--text-xs);
   line-height: 1.2;
-}
-
-.talents-tile__note--protected {
-  color: var(--color-danger);
-  border-color: var(--color-danger);
 }
 
 .talents-tile__note--warning {

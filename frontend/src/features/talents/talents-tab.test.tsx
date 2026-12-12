@@ -440,7 +440,7 @@ describe("TalentsTab", () => {
     expect(icon?.getAttribute("src")).toBe("/images/talents/armour_training.png");
   });
 
-  it("protects the last point of a class-granted no_unlearn_last talent", () => {
+  it("allows refunding the last point of a no_unlearn_last talent", () => {
     const onOp = vi.fn();
     renderTab({
       catalog: catalogWithNoUnlearnLast(TALENT_ID),
@@ -448,25 +448,28 @@ describe("TalentsTab", () => {
       onOp,
     });
 
-    expect(screen.getByTestId(`talent-protected-${TALENT_ID}`)).toHaveTextContent(
-      "Normally can't be unlearned.",
-    );
+    expect(
+      screen.queryByTestId(`talent-protected-${TALENT_ID}`),
+    ).not.toBeInTheDocument();
 
     fireEvent.click(
       screen.getByRole("button", { name: `Show ${TALENT_NAME} details` }),
     );
     const remove = screen.getByTestId("talents-level-minus");
-    expect(remove).toBeDisabled();
-    expect(remove).toHaveAccessibleDescription("Normally can't be unlearned.");
+    expect(remove).toBeEnabled();
+    expect(remove).not.toHaveAccessibleDescription(
+      "Normally can't be unlearned.",
+    );
 
     fireEvent.keyDown(screen.getByTestId(`talents-talent-${TALENT_ID}`), {
       key: "Delete",
     });
-    expect(onOp).not.toHaveBeenCalled();
-    expect(screen.getByTestId("talents-announcement")).toHaveTextContent(
-      "Normally can't be unlearned.",
-    );
+    expect(onOp).toHaveBeenLastCalledWith({
+      op: "unlearn_talent",
+      id: TALENT_ID,
+    });
 
+    onOp.mockClear();
     fireEvent.click(screen.getByTestId(`talent-tile-${TALENT_ID}`));
     expect(onOp).toHaveBeenLastCalledWith({
       op: "set_talent",
@@ -475,7 +478,7 @@ describe("TalentsTab", () => {
     });
   });
 
-  it("keeps the protected marker on a maxed 5/5 learned tile", () => {
+  it("does not add a protected marker to a maxed 5/5 learned tile", () => {
     renderTab({
       catalog: catalogWithNoUnlearnLast(TALENT_ID),
       snapshot: withTalentLevels({ [TALENT_ID]: TALENT_POINTS }),
@@ -484,14 +487,13 @@ describe("TalentsTab", () => {
     const tile = screen.getByTestId(`talents-talent-${TALENT_ID}`);
     expect(tile).toHaveAttribute("data-state", "learned");
     expect(tile).toHaveAttribute("data-learned", "true");
-    expect(tile).toHaveAttribute("data-protected", "true");
     expect(tile).not.toHaveAttribute("data-state", "maxed");
-    expect(screen.getByTestId(`talent-protected-${TALENT_ID}`)).toHaveTextContent(
-      "Normally can't be unlearned.",
-    );
+    expect(
+      screen.queryByTestId(`talent-protected-${TALENT_ID}`),
+    ).not.toBeInTheDocument();
   });
 
-  it("protects optional-only known flagged talents without a warning tier", () => {
+  it("allows unlearning optional-only known flagged talents", () => {
     const onOp = vi.fn();
     renderTab({
       catalog: catalogWithOptionalOnlyNoUnlearnLast(TALENT_ID),
@@ -499,15 +501,17 @@ describe("TalentsTab", () => {
       onOp,
     });
 
-    const note = screen.getByTestId(`talent-protected-${TALENT_ID}`);
-    expect(note).toHaveTextContent("Normally can't be unlearned.");
-    expect(note).not.toHaveClass("talents-sr-only");
-    expect(note).toHaveClass("talents-tile__note--protected");
+    expect(
+      screen.queryByTestId(`talent-protected-${TALENT_ID}`),
+    ).not.toBeInTheDocument();
 
     fireEvent.keyDown(screen.getByTestId(`talents-talent-${TALENT_ID}`), {
       key: "Delete",
     });
-    expect(onOp).not.toHaveBeenCalled();
+    expect(onOp).toHaveBeenLastCalledWith({
+      op: "unlearn_talent",
+      id: TALENT_ID,
+    });
   });
 
   it("shows only known categories, without hide-unknown or granted controls", () => {
@@ -1415,12 +1419,13 @@ describe("TalentsTab", () => {
     expect(screen.getByTestId("talents-level-plus")).toBeEnabled();
   });
 
-  it("marks protected last points as disabled in the detail controls", () => {
+  it("enables protected last points in the detail controls", () => {
     stubPointer({ hover: true });
+    const onOp = vi.fn();
     renderTab({
       catalog: catalogWithNoUnlearnLast(TALENT_ID),
       snapshot: withTalentLevels({ [TALENT_ID]: 1 }),
-      onOp: vi.fn(),
+      onOp,
     });
 
     fireEvent.click(
@@ -1428,8 +1433,17 @@ describe("TalentsTab", () => {
     );
 
     const minus = screen.getByTestId("talents-level-minus");
-    expect(minus).toBeDisabled();
-    expect(minus).toHaveAccessibleDescription("Normally can't be unlearned.");
+    expect(minus).toBeEnabled();
+    expect(minus).not.toHaveAccessibleDescription(
+      "Normally can't be unlearned.",
+    );
+
+    fireEvent.click(minus);
+    expect(onOp).toHaveBeenLastCalledWith({
+      op: "set_talent",
+      id: TALENT_ID,
+      raw: 0,
+    });
   });
 
   it("drops detail pips and visible reasons but keeps the screen-reader reason", () => {
@@ -1556,21 +1570,21 @@ describe("TalentsTab", () => {
     expect(value.textContent).not.toContain(".0");
   });
 
-  it("keeps genuine decimal stat values visible", () => {
+  it("truncates genuine fractional stat values to integers", () => {
     renderTab({
       snapshot: withContextStats({ dex: 13.5, cun: 14.25 }),
       doc: withBaseStats({ dex: 13.5, cun: 14.25 }),
     });
 
     expect(screen.getByTestId("stat-value-dex")).toHaveTextContent(
-      "13.5 (13.5)",
+      "13 (13)",
     );
     expect(screen.getByTestId("stat-value-cun")).toHaveTextContent(
-      "14.25 (14.25)",
+      "14 (14)",
     );
   });
 
-  it("strips binary floating-point noise without hiding real fractions", () => {
+  it("truncates binary floating-point noise", () => {
     renderTab({
       snapshot: withContextStats({
         str: 13.000000000000002,
@@ -1584,13 +1598,13 @@ describe("TalentsTab", () => {
       "000000000",
     );
     expect(screen.getByTestId("stat-value-dex")).toHaveTextContent(
-      "13.5 (13.5)",
+      "13 (13)",
     );
   });
 
   it("centers the level controls around the readable value", () => {
     stubPointer({ hover: true });
-    renderTab({ snapshot: withContextStats({ str: 20 }) });
+    renderTab({ snapshot: withContextStats({ str: 20 }), hoverDelayMs: 0 });
 
     fireEvent.mouseEnter(screen.getByTestId("stat-tile-str"));
 
@@ -1797,9 +1811,9 @@ describe("TalentsTab", () => {
     expect(tile).toHaveAttribute("data-selected", "true");
   });
 
-  it("selects the stat detail on hover and focus without changing its value", () => {
+  it("selects the stat detail on immediate hover and focus without changing its value", () => {
     const onOp = vi.fn();
-    renderTab({ snapshot: withContextStats({ str: 20 }), onOp });
+    renderTab({ snapshot: withContextStats({ str: 20 }), onOp, hoverDelayMs: 0 });
 
     fireEvent.mouseEnter(screen.getByTestId("stat-tile-str"));
     expect(
@@ -1815,6 +1829,51 @@ describe("TalentsTab", () => {
       /Dexterity defines your character's ability/,
     );
     expect(onOp).not.toHaveBeenCalled();
+  });
+
+  it("waits for the hover delay before previewing a stat and cancels on leave", () => {
+    vi.useFakeTimers();
+    stubPointer({ hover: true });
+    const onOp = vi.fn();
+    renderTab({
+      snapshot: withContextStats({ str: 20 }),
+      onOp,
+      hoverDelayMs: 200,
+    });
+
+    fireEvent.mouseEnter(screen.getByTestId("stat-tile-str"));
+    expect(
+      screen.queryByRole("region", { name: "Stat details" }),
+    ).not.toBeInTheDocument();
+
+    act(() => vi.advanceTimersByTime(199));
+    expect(
+      screen.queryByRole("region", { name: "Stat details" }),
+    ).not.toBeInTheDocument();
+
+    act(() => vi.advanceTimersByTime(1));
+    expect(
+      screen.getByRole("region", { name: "Stat details" }),
+    ).toBeInTheDocument();
+    expect(screen.getByTestId("stat-level-controls")).toHaveTextContent("20");
+
+    fireEvent.mouseLeave(screen.getByTestId("stat-row-str"));
+    fireEvent.mouseEnter(screen.getByTestId("stat-row-dex"));
+    fireEvent.mouseLeave(screen.getByTestId("stat-row-dex"));
+    act(() => vi.advanceTimersByTime(200));
+
+    expect(screen.getByTestId("stat-level-controls")).toHaveTextContent("20");
+    expect(onOp).not.toHaveBeenCalled();
+  });
+
+  it("selects a stat immediately on keyboard focus with a hover delay", () => {
+    vi.useFakeTimers();
+    renderTab({ snapshot: withContextStats({ str: 20 }), hoverDelayMs: 500 });
+
+    fireEvent.focus(screen.getByTestId("stat-tile-str"));
+
+    expect(screen.getByTestId("stat-level-controls")).toHaveTextContent("20");
+    expect(vi.getTimerCount()).toBe(0);
   });
 
   it("opens the stat detail on a coarse tap and adds from the footer +", () => {
@@ -1857,7 +1916,7 @@ describe("TalentsTab", () => {
 
   it("returns to talent detail when a talent is selected from a stat", () => {
     stubPointer({ hover: true });
-    renderTab();
+    renderTab({ hoverDelayMs: 0 });
 
     fireEvent.mouseEnter(screen.getByTestId("stat-tile-str"));
     expect(screen.getByTestId("stat-level-controls")).toBeInTheDocument();
@@ -1965,7 +2024,7 @@ describe("TalentsTab", () => {
   });
 
   it("clears the category pane when a stat is selected or previewed", () => {
-    renderTab();
+    renderTab({ hoverDelayMs: 0 });
 
     fireEvent.click(
       screen.getByTestId(`talents-category-name-${CATEGORY_ID}`),

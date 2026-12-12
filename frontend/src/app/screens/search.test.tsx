@@ -454,6 +454,7 @@ describe("Search detail context keying", () => {
         raw_level: 0,
         show_points: true,
         adept: false,
+        character_name: "Late Game",
         player: { level: 50 },
         derived: { spellpower: 100 },
       }),
