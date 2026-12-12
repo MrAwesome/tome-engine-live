@@ -1382,3 +1382,40 @@ Self Sacrifice, and Shadow Warriors now assemble.
 
 Tests: 407 pass, 3 skipped; no engine run, no wiki edit, no generated artifact
 in git. Follow-up: F2b-3.
+
+## Card F2b-3 outcome (2026-12-12)
+
+Emitted the five source-reviewed `cts`/`ctstmd` composite carriers through the
+existing-template channel (`SOURCE_REVIEWED_CTS_CARRIERS` in `wiki.py`); no new
+template and no `pagegen.py` / `export.py` / `xexpr.py` change. Where two
+templates appear, the record lists both names in `template` and each template's
+parameters in `args`.
+
+- `T_DIRGE_OF_FAMINE:0` =
+  `floor({{cts|2|6|0.75}} * sqrt(Character Level))`, `dirge.lua:63`, `:87-90`.
+- `T_EMERGENCY_STEAM_PURGE:1` =
+  `{{ctstmd|20|330}} * ({{cs|min(Steam, 50)|15|0|50|50|1}} / 50)`,
+  `steam/engineering.lua:30-31`, `:50-54`.
+- `T_EMERGENCY_STEAM_PURGE:2` =
+  `floor({{cts|2|4.5}} * {{cs|min(Steam, 50)|15|0|50|50|1}} / 50)`,
+  `engineering.lua:30`, `:32`, `:54`.
+- `T_WEAPON_OF_LIGHT:0` = `7 + Spellpower * 0.092 * {{cts|1|7}}`,
+  `celestial/combat.lua:72`, `:108-115`.
+- `T_WEAPON_OF_LIGHT:1` =
+  `floor(7 + Spellpower * 0.092 * {{cts|1|7}})`,
+  `celestial/combat.lua:72-74`, `:108-115`.
+
+All five slots are `expression_unverified` in the rendered combined export; the
+map also accepts the raw pre-verification `no_transform_fit` spelling. Each row
+applies only while the slot's current reason matches its reviewed guard, so
+`ok`, correlated, or re-bucketed slots fail closed.
+
+Combined projection (from `combined-full` plus the `ts5-post-f2b2/overlay`
+source root): `no_annotation 502 -> 497`, `ok 3161 -> 3166`; `literal` 53,
+`needs_manual` 39, and `unsupported` 14 unchanged.
+
+75-page pagegen cohort: `48/75 -> 51/75`. Dirge of Famine, Emergency Steam
+Purge, and Weapon of Light now assemble.
+
+Tests: 412 pass, 3 skipped; no engine run, no wiki edit, no generated artifact
+in git. Follow-up: F2b-4.

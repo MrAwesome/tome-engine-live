@@ -1123,6 +1123,96 @@ SOURCE_REVIEWED_COMPOSITE_CARRIERS: dict[str, dict[str, Any]] = {
 }
 
 
+# F2b-3 ``cts``/``ctstmd`` composite carriers from the F2b review (2026-12-10).
+# Five talent-local display formulas that wrap one or two existing wiki templates
+# in extra arithmetic; the fragment keeps every template call and the surrounding
+# expression, so pagegen substitutes the whole resolved text unchanged.  The map
+# is keyed by the exact slot id and applies only while the slot's current reason
+# matches ``from_reason``; an ``ok``, correlated, or re-bucketed slot fails
+# closed.  Where two templates appear, ``template`` lists both names and ``args``
+# lists each template's parameters in order.
+#
+# The three expression rows are ``expression_unverified`` in the rendered
+# combined export; the raw discovery rows still spell that pre-resolution reason
+# ``no_transform_fit`` (``verify_expression`` renames it only after a failed
+# context-only search), so both spellings are accepted for those exact ids.
+SOURCE_REVIEWED_CTS_CARRIERS: dict[str, dict[str, Any]] = {
+    "T_DIRGE_OF_FAMINE:0": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": "floor({{cts|2|6|0.75}} * sqrt(Character Level))",
+        "template": "cts",
+        "args": ["2", "6", "0.75"],
+        "rounding": "floor",
+        "source": (
+            "game/modules/tome/data/talents/celestial/dirge.lua:63; "
+            "game/modules/tome/data/talents/celestial/dirge.lua:87-90"
+        ),
+    },
+    "T_EMERGENCY_STEAM_PURGE:1": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": (
+            "{{ctstmd|20|330}} * "
+            "({{cs|min(Steam, 50)|15|0|50|50|1}} / 50)"
+        ),
+        "template": ["ctstmd", "cs"],
+        "args": [
+            ["20", "330"],
+            ["min(Steam, 50)", "15", "0", "50", "50", "1"],
+        ],
+        "rounding": None,
+        "source": (
+            "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+            "engineering.lua:30-31; "
+            "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+            "engineering.lua:50-54"
+        ),
+    },
+    "T_EMERGENCY_STEAM_PURGE:2": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": (
+            "floor({{cts|2|4.5}} * "
+            "{{cs|min(Steam, 50)|15|0|50|50|1}} / 50)"
+        ),
+        "template": ["cts", "cs"],
+        "args": [
+            ["2", "4.5"],
+            ["min(Steam, 50)", "15", "0", "50", "50", "1"],
+        ],
+        "rounding": "floor",
+        "source": (
+            "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+            "engineering.lua:30; "
+            "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+            "engineering.lua:32; "
+            "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+            "engineering.lua:54"
+        ),
+    },
+    "T_WEAPON_OF_LIGHT:0": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": "7 + Spellpower * 0.092 * {{cts|1|7}}",
+        "template": "cts",
+        "args": ["1", "7"],
+        "rounding": None,
+        "source": (
+            "game/modules/tome/data/talents/celestial/combat.lua:72; "
+            "game/modules/tome/data/talents/celestial/combat.lua:108-115"
+        ),
+    },
+    "T_WEAPON_OF_LIGHT:1": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": "floor(7 + Spellpower * 0.092 * {{cts|1|7}})",
+        "template": "cts",
+        "args": ["1", "7"],
+        "rounding": "floor",
+        "source": (
+            "game/modules/tome/data/talents/celestial/combat.lua:72-74; "
+            "game/modules/tome/data/talents/celestial/combat.lua:108-115"
+        ),
+    },
+}
+
+
 def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | None:
     """Render one slot as a wiki fragment, or explain why it cannot be."""
     if slot.get("kind") != "numeric":
@@ -1247,6 +1337,31 @@ def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | Non
                     "args": list(composite_carrier["args"]),
                     "rounding": composite_carrier["rounding"],
                     "source": composite_carrier["source"],
+                    "reason": None,
+                }
+        cts_carrier = SOURCE_REVIEWED_CTS_CARRIERS.get(slot_id)
+        if cts_carrier is not None:
+            from_reason = cts_carrier.get("from_reason")
+            guards = (
+                from_reason
+                if isinstance(from_reason, (list, tuple, set))
+                else (from_reason,)
+            )
+            if reason in guards:
+                template = cts_carrier["template"]
+                args = cts_carrier["args"]
+                return {
+                    **base,
+                    "status": "ok",
+                    "fragment": cts_carrier["fragment"],
+                    "template": (
+                        list(template) if isinstance(template, list) else template
+                    ),
+                    "args": [
+                        list(item) if isinstance(item, list) else item for item in args
+                    ],
+                    "rounding": cts_carrier["rounding"],
+                    "source": cts_carrier["source"],
                     "reason": None,
                 }
         sqrt_review = SOURCE_REVIEWED_SQRT.get(slot_id)

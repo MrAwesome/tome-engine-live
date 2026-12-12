@@ -10630,5 +10630,190 @@ class CompositeCarrierSourceReviewTests(unittest.TestCase):
         )
 
 
+class CtsCarrierSourceReviewTests(unittest.TestCase):
+    """F2b-3: the five cts/ctstmd composite carriers from the F2b review."""
+
+    CARRIERS = {
+        "T_DIRGE_OF_FAMINE:0": {
+            "fragment": "floor({{cts|2|6|0.75}} * sqrt(Character Level))",
+            "template": "cts",
+            "args": ["2", "6", "0.75"],
+            "rounding": "floor",
+            "source": (
+                "game/modules/tome/data/talents/celestial/dirge.lua:63; "
+                "game/modules/tome/data/talents/celestial/dirge.lua:87-90"
+            ),
+        },
+        "T_EMERGENCY_STEAM_PURGE:1": {
+            "fragment": (
+                "{{ctstmd|20|330}} * "
+                "({{cs|min(Steam, 50)|15|0|50|50|1}} / 50)"
+            ),
+            "template": ["ctstmd", "cs"],
+            "args": [
+                ["20", "330"],
+                ["min(Steam, 50)", "15", "0", "50", "50", "1"],
+            ],
+            "rounding": None,
+            "source": (
+                "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                "engineering.lua:30-31; "
+                "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                "engineering.lua:50-54"
+            ),
+        },
+        "T_EMERGENCY_STEAM_PURGE:2": {
+            "fragment": (
+                "floor({{cts|2|4.5}} * "
+                "{{cs|min(Steam, 50)|15|0|50|50|1}} / 50)"
+            ),
+            "template": ["cts", "cs"],
+            "args": [
+                ["2", "4.5"],
+                ["min(Steam, 50)", "15", "0", "50", "50", "1"],
+            ],
+            "rounding": "floor",
+            "source": (
+                "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                "engineering.lua:30; "
+                "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                "engineering.lua:32; "
+                "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                "engineering.lua:54"
+            ),
+        },
+        "T_WEAPON_OF_LIGHT:0": {
+            "fragment": "7 + Spellpower * 0.092 * {{cts|1|7}}",
+            "template": "cts",
+            "args": ["1", "7"],
+            "rounding": None,
+            "source": (
+                "game/modules/tome/data/talents/celestial/combat.lua:72; "
+                "game/modules/tome/data/talents/celestial/combat.lua:108-115"
+            ),
+        },
+        "T_WEAPON_OF_LIGHT:1": {
+            "fragment": "floor(7 + Spellpower * 0.092 * {{cts|1|7}})",
+            "template": "cts",
+            "args": ["1", "7"],
+            "rounding": "floor",
+            "source": (
+                "game/modules/tome/data/talents/celestial/combat.lua:72-74; "
+                "game/modules/tome/data/talents/celestial/combat.lua:108-115"
+            ),
+        },
+    }
+
+    @staticmethod
+    def _slot(slot_id, reason_code):
+        return {
+            "slot_id": slot_id,
+            "kind": "numeric",
+            "status": "sampled",
+            "reason_code": reason_code,
+            "transform": [],
+            "call": None,
+            "arg_values": {},
+        }
+
+    @staticmethod
+    def _row(talent_id, slot_id, fmt, token, record_text, reason, value=0.0):
+        return {
+            "talent_id": talent_id,
+            "name": talent_id,
+            "formats": {
+                "baseline": [
+                    {
+                        "ordinal": 1,
+                        "format": fmt,
+                        "args": [value],
+                        "spans": [{"token": token}],
+                    }
+                ]
+            },
+            "texts": {"baseline": {"record": record_text}},
+            "slots": [
+                {
+                    "slot_id": slot_id,
+                    "kind": "numeric",
+                    "status": "sampled",
+                    "reason_code": reason,
+                    "format_ordinal": 1,
+                    "arg_index": 1,
+                    "arg_values": {"baseline": value},
+                    "call": None,
+                    "transform": [],
+                }
+            ],
+        }
+
+    def test_map_accounts_for_exactly_the_five_targets(self):
+        self.assertEqual(
+            set(wiki.SOURCE_REVIEWED_CTS_CARRIERS), set(self.CARRIERS)
+        )
+        self.assertEqual(len(wiki.SOURCE_REVIEWED_CTS_CARRIERS), 5)
+
+    def test_each_carrier_emits_its_fragment_template_args_rounding_source(self):
+        for slot_id, expected in self.CARRIERS.items():
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    talent_id, self._slot(slot_id, "expression_unverified")
+                )
+                self.assertEqual(rendered["status"], "ok")
+                self.assertEqual(rendered["fragment"], expected["fragment"])
+                self.assertEqual(rendered["template"], expected["template"])
+                self.assertEqual(rendered["args"], expected["args"])
+                self.assertEqual(rendered["rounding"], expected["rounding"])
+                self.assertEqual(rendered["source"], expected["source"])
+                self.assertIsNone(rendered.get("literal"))
+                self.assertNotIn("<x>", rendered["fragment"])
+
+    def test_expression_carrier_also_resolves_the_pre_verify_reason(self):
+        for slot_id in self.CARRIERS:
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    talent_id, self._slot(slot_id, "no_transform_fit")
+                )
+                self.assertEqual(rendered["status"], "ok")
+                self.assertEqual(
+                    rendered["fragment"], self.CARRIERS[slot_id]["fragment"]
+                )
+
+    def test_reason_gate_fails_closed_for_unexpected_reason(self):
+        rendered = wiki.render_slot(
+            "T_WEAPON_OF_LIGHT",
+            self._slot("T_WEAPON_OF_LIGHT:0", "conditional_value"),
+        )
+        self.assertEqual(rendered["status"], "no_annotation")
+        self.assertEqual(rendered["reason"], "conditional_value")
+        self.assertIsNone(rendered.get("fragment"))
+        self.assertIsNone(rendered.get("source"))
+
+    def test_export_marks_carrier_and_pagegen_substitutes_it(self):
+        row = self._row(
+            "T_WEAPON_OF_LIGHT",
+            "T_WEAPON_OF_LIGHT:1",
+            "It will do %d light damage.",
+            "20",
+            "It will do 20 light damage.",
+            reason="expression_unverified",
+            value=20.0,
+        )
+        payload = export.build_export([row], ["T_WEAPON_OF_LIGHT"])
+        talent = payload["talents"]["T_WEAPON_OF_LIGHT"]
+        self.assertEqual(
+            talent["description"],
+            "It will do #slot{T_WEAPON_OF_LIGHT:1} light damage.",
+        )
+        self.assertEqual(talent["placeholders"], 1)
+        self.assertEqual(talent["layout"], "verified")
+        self.assertEqual(
+            pagegen.render_description(talent, payload["slots"]),
+            "It will do floor(7 + Spellpower * 0.092 * {{cts|1|7}}) light damage.",
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
