@@ -3,9 +3,9 @@
 Status: active, started 2026-12-10 after A5d (`3577dd8`) and the full base + DLC
 rerun. F1/A4-SR-COMP is merged at `0fa9927`, F2a at `2b47295`,
 F2a-carriers at `2a5c6ef`, F2b-review at `7ef95a0`, F2b-1 at `bb735df`,
-F2b-2 at `6377364`, and F2b-3 at `ef76851`; F2b-4 is next. This is the execution
-plan for the remaining formula/content work inside phase 5, not a new phase and
-not a publication plan.
+F2b-2 at `6377364`, F2b-3 at `ef76851`, and F2b-4 at `72b7425`; F2b-5 is next.
+This is the execution plan for the remaining formula/content work inside phase
+5, not a new phase and not a publication plan.
 
 Board: [`phase5-tasks.md`](phase5-tasks.md). Slot inventory and source routes:
 [`phase5-triage.md`](phase5-triage.md).
@@ -40,9 +40,9 @@ resolve or explicitly classify the hard tail, move behaviour notes out of
 - F2b-review resolved all 20 remaining composite slots as exact: 6 literals,
   11 template carriers, and 3 symbolic PM/Extension fragments.
 - F2b-1 emitted the 6 plain literals; F2b-2 emitted 4 `cl`/`ctl` carriers;
-  F2b-3 emitted 5 `cts`/`ctstmd` carriers. Combined projection is `3166 ok /
-  497 no_annotation / 39 needs_manual / 14 unsupported / 53 literal`; 75-page
-  pagegen is `51/75`. F2b-4 is next.
+  F2b-3 emitted 5 `cts`/`ctstmd` carriers; F2b-4 emitted 2 nested carriers.
+  Combined projection is `3168 ok / 495 no_annotation / 39 needs_manual / 14
+  unsupported / 53 literal`; 75-page pagegen is `52/75`. F2b-5 is next.
 - Artifacts: the 2026-12-12 host restart wiped `/tmp/opencode`. The current
   durable corpus is `backend/talent_scaling/.artifacts/ts5-post-f2b2/`
   (`base-full`, `combined-full`, `overlay`, `base-export`, `combined-export`).
