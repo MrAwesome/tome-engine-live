@@ -1347,3 +1347,38 @@ next F2b-2 carrier item.
 
 Tests: 402 pass, 3 skipped; no engine run, no wiki edit, no generated artifact
 in git. Follow-up: F2b-2.
+
+## Card F2b-2 outcome (2026-12-10)
+
+Emitted the four source-reviewed `cl`/`ctl` composite carriers through the
+existing-template channel (`SOURCE_REVIEWED_COMPOSITE_CARRIERS` in `wiki.py`);
+no new template and no `pagegen.py` / `export.py` change.
+
+- `T_FEED_STRENGTHS:0` =
+  `1 - {{cl|sqrt(Talent Level) * 14 + Mindpower * 0.15|100|0|0|40|40}} / 100`,
+  `dark-sustenance.lua:188-189`, `:191-195`.
+- `T_REALITY_SMEARING:0` = `(100 - {{ctl|80|15|65}}) / 100`,
+  `flux.lua:55`, `:91-96`.
+- `T_SELF_SACRIFICE:1` = `Max Life / ceil({{ctl|50|10|20}})`,
+  `self-hatred.lua:28-30`, `:56-61`.
+- `T_SHADOW_WARRIORS:3` =
+  `floor({{cl|sqrt(Talent Level)|100|7|1|15.65|2.23}})`,
+  `shadows.lua:491-497`, `:520-526`.
+
+The three expression rows accept both the rendered `expression_unverified`
+reason and the raw pre-verification `no_transform_fit`; Shadow Warriors `:3`
+is gated by the engine's `getTalentLevelRaw(t) > 0` branch and keeps
+`conditional_value`. Each row applies only while the slot's current reason
+matches its reviewed guard, so `ok`, correlated, or re-bucketed slots fail
+closed.
+
+Combined projection (from `combined-full` plus the `ts5-a7-rerun/overlay`
+source root): `no_annotation 506 -> 502`, `ok 3157 -> 3161`; `literal` 53,
+`needs_manual` 39, and `unsupported` 14 unchanged. Placeholders
+`3263 -> 3267`.
+
+75-page pagegen cohort: `44/75 -> 48/75`. Feed Strengths, Reality Smearing,
+Self Sacrifice, and Shadow Warriors now assemble.
+
+Tests: 407 pass, 3 skipped; no engine run, no wiki edit, no generated artifact
+in git. Follow-up: F2b-3.

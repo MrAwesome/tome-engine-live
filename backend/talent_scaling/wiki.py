@@ -1059,6 +1059,70 @@ SOURCE_REVIEWED_CARRIERS: dict[str, dict[str, Any]] = {
 }
 
 
+# F2b-2 composite ``cl``/``ctl`` carriers from the F2b review (2026-12-10).
+# These four slots are talent-local display formulas that wrap an existing wiki
+# template in extra arithmetic, so the template is kept and the surrounding
+# expression is emitted as the fragment.  The map is keyed by the exact slot id
+# and applies only while the slot's current reason matches ``from_reason``; an
+# ``ok``, correlated, or re-bucketed slot is never overridden.
+#
+# The three expression rows are ``expression_unverified`` in the rendered
+# combined export.  Raw discovery rows still spell that pre-resolution reason
+# ``no_transform_fit`` (``verify_expression`` renames it after a failed
+# context-only search), so both spellings are accepted for those exact ids.
+# ``T_SHADOW_WARRIORS:3`` is gated by the engine's ``getTalentLevelRaw(t) > 0``
+# branch, which the discovery grid records as ``conditional_value``.
+SOURCE_REVIEWED_COMPOSITE_CARRIERS: dict[str, dict[str, Any]] = {
+    "T_FEED_STRENGTHS:0": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": (
+            "1 - {{cl|sqrt(Talent Level) * 14 + Mindpower * 0.15"
+            "|100|0|0|40|40}} / 100"
+        ),
+        "template": "cl",
+        "args": ["sqrt(Talent Level) * 14 + Mindpower * 0.15", "100", "0", "0", "40", "40"],
+        "rounding": None,
+        "source": (
+            "game/modules/tome/data/talents/cursed/dark-sustenance.lua:188-189; "
+            "game/modules/tome/data/talents/cursed/dark-sustenance.lua:191-195"
+        ),
+    },
+    "T_REALITY_SMEARING:0": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": "(100 - {{ctl|80|15|65}}) / 100",
+        "template": "ctl",
+        "args": ["80", "15", "65"],
+        "rounding": None,
+        "source": (
+            "game/modules/tome/data/talents/chronomancy/flux.lua:55; "
+            "game/modules/tome/data/talents/chronomancy/flux.lua:91-96"
+        ),
+    },
+    "T_SELF_SACRIFICE:1": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": "Max Life / ceil({{ctl|50|10|20}})",
+        "template": "ctl",
+        "args": ["50", "10", "20"],
+        "rounding": None,
+        "source": (
+            "game/modules/tome/data/talents/cursed/self-hatred.lua:28-30; "
+            "game/modules/tome/data/talents/cursed/self-hatred.lua:56-61"
+        ),
+    },
+    "T_SHADOW_WARRIORS:3": {
+        "from_reason": "conditional_value",
+        "fragment": "floor({{cl|sqrt(Talent Level)|100|7|1|15.65|2.23}})",
+        "template": "cl",
+        "args": ["sqrt(Talent Level)", "100", "7", "1", "15.65", "2.23"],
+        "rounding": "floor",
+        "source": (
+            "game/modules/tome/data/talents/cursed/shadows.lua:491-497; "
+            "game/modules/tome/data/talents/cursed/shadows.lua:520-526"
+        ),
+    },
+}
+
+
 def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | None:
     """Render one slot as a wiki fragment, or explain why it cannot be."""
     if slot.get("kind") != "numeric":
@@ -1164,6 +1228,25 @@ def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | Non
                     "args": list(carrier_review["args"]),
                     "rounding": carrier_review["rounding"],
                     "source": carrier_review["source"],
+                    "reason": None,
+                }
+        composite_carrier = SOURCE_REVIEWED_COMPOSITE_CARRIERS.get(slot_id)
+        if composite_carrier is not None:
+            from_reason = composite_carrier.get("from_reason")
+            guards = (
+                from_reason
+                if isinstance(from_reason, (list, tuple, set))
+                else (from_reason,)
+            )
+            if reason in guards:
+                return {
+                    **base,
+                    "status": "ok",
+                    "fragment": composite_carrier["fragment"],
+                    "template": composite_carrier["template"],
+                    "args": list(composite_carrier["args"]),
+                    "rounding": composite_carrier["rounding"],
+                    "source": composite_carrier["source"],
                     "reason": None,
                 }
         sqrt_review = SOURCE_REVIEWED_SQRT.get(slot_id)
