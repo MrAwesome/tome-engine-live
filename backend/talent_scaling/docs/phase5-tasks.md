@@ -3,9 +3,9 @@
 Status: active. P0 is merged at `e745eaf` and verified by the full base + DLC
 export. A1 triage, A5a, A2, A3a, A3b, A6, A4-TRAP, A4-TRAPb, A5c, A4-SQRT,
 A4-SR-COND, A4-COND-a, A4-COND-b, A5d, F1/A4-SR-COMP, F2a,
-F2a-carriers, F2b-review, F2b-1, and F2b-2 are merged. F2b-3 and the rest of
-A4-COMP are next. User decisions for Character Level, PM/Extension, Unarmed,
-anomaly randomness, and Shaloren Speed are resolved. Phase 4 closed at `d350b69`;
+F2a-carriers, F2b-review, F2b-1, F2b-2, and F2b-3 are merged. F2b-4 and the
+rest of A4-COMP are next. User decisions for Character Level, PM/Extension,
+Unarmed, anomaly randomness, and Shaloren Speed are resolved. Phase 4 closed at `d350b69`;
 phase-5 scope was set by the user on 2026-12-09. The remaining formula/content
 work is planned in [`phase5-formula-plan.md`](phase5-formula-plan.md).
 
@@ -1511,6 +1511,17 @@ Acceptance:
 - No engine run, no wiki edit, no generated artifact in git.
 
 Return: commit hash, per-slot fragment, counts, pagegen delta, tests.
+
+Outcome (merged `ef76851`): five `cts`/`ctstmd` composite carriers emitted.
+
+- `T_DIRGE_OF_FAMINE:0`, `T_EMERGENCY_STEAM_PURGE:1/2`, and
+  `T_WEAPON_OF_LIGHT:0/1` move `no_annotation -> ok`.
+- Combined projection: `no_annotation 502 -> 497`, `ok 3161 -> 3166`;
+  `literal 53`, `needs_manual 39`, `unsupported 14` unchanged.
+- 75-page pagegen `48/75 -> 51/75`: Dirge of Famine, Emergency Steam Purge, and
+  Weapon of Light assemble.
+- Tests: 412 pass, 3 skipped. No engine run, no wiki edit.
+- Follow-up: F2b-4.
 
 ## Card F2b-4 — nested cts/ctstd carriers
 
