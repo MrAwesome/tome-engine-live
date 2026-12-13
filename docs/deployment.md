@@ -177,12 +177,14 @@ scripts/deploy-fly-test.sh --create
 pushes the image, deploys one machine, and waits for `/health`. It requires
 `flyctl` and `docker buildx`; authenticate once with `flyctl auth login`.
 `fly.toml` holds the app, region, 1GB VM, always-warm setting, and `/health`
-check. It sets `auto_stop_machines = false`; Fly's idle autostop stopped the
-single test machine after about five minutes, and the restart window made the
-frontend show `Backend offline`. Keep autostop off for a single-machine test.
-Changing the flag in `fly.toml` requires a deploy (`flyctl deploy`) to update
-the app-level proxy config; a machine-level `flyctl machine update` is not
-enough. Verify with `flyctl config show --app tome-live`.
+check. It sets `auto_stop_machines = false`, but Fly's **Free plan without a
+credit card still stops every Machine after 5 minutes of continuous runtime**,
+even if the machine is busy or autostop is disabled. That stop/start window is
+why the frontend can show `Backend offline`. Add a card or upgrade the
+organization to Pay As You Go for continuous operation. Changing the flag in
+`fly.toml` also requires `flyctl deploy` to update the app-level proxy config;
+a machine-level `flyctl machine update` is not enough. Verify with
+`flyctl config show --app tome-live`.
 
 Operate it with:
 

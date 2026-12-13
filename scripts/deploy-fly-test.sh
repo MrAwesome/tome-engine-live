@@ -3,6 +3,9 @@
 #
 # The image contains ToME + DLC source, so it is pushed to the private Fly
 # registry. Fly is x86; cross-builds default to linux/amd64.
+#
+# Fly's Free plan without a credit card stops every Machine after 5 minutes of
+# runtime. Add a card or upgrade to Pay As You Go for continuous operation.
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

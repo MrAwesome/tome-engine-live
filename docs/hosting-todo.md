@@ -18,9 +18,11 @@ character-specific work.
 - DLC source must stay private. Rendered descriptions and public game data are
   fine to serve from a CDN.
 - GitHub Pages is HTTPS, so the backend must be HTTPS. CORS is already `*`.
-- A single Fly machine with idle autostop will stop after a few minutes and
-  restart on the next request. That restart window produces
-  `Backend offline`; keep `auto_stop_machines = false` for the test.
+- Fly's Free plan **without a credit card stops each Machine after 5 minutes
+  of continuous runtime**, even if it is busy or autostop is disabled. That
+  stop/start window produces `Backend offline` and a ~4s cold start. Add a
+  card or upgrade to Pay As You Go for the test; autostop off alone is not
+  enough.
 - No persistent server state is required. In-memory description caches are
   disposable.
 
@@ -62,6 +64,9 @@ Fallbacks if Fly deployment is awkward:
   `auto_stop_machines = "stop"`, `min_machines_running = 1`.
 - [x] Confirm `flyctl` and `docker buildx` work on the build host.
 - [x] Confirm `TOME_ROOT` and `DOLL_IMAGES_DIR` point at the full tree.
+- [ ] Add a card to the Fly organization or upgrade to Pay As You Go. The
+  no-card Free plan stops every Machine after 5 minutes; autostop settings
+  cannot override that.
 
 ### 1.2 Add deployment files and scripts
 
@@ -187,13 +192,17 @@ Operations:
 - Verified: 1,845 talents, all four DLCs, all six preset indexes, talent
   detail, character create/save/reload, vault import, Talents/Charsheet/
   Prodigies, mobile 360x640, no console/page errors
-- Incident: Fly autostop stopped the only machine after about five minutes;
-  the restart window left the UI showing `Backend offline`. The app-level
-  proxy config still had autostop on after a machine-level update. Fixed with
-  `flyctl deploy` using `auto_stop_machines = false`; verify with
-  `flyctl config show --app tome-live`.
+- Incident: the machine stopped every 5 minutes. The Fly organization is on
+  the Free plan with no card, and Fly stops each Machine after 5 minutes of
+  continuous runtime regardless of autostop. The restart window left the UI
+  showing `Backend offline`. Autostop is now off and the app config is
+  correct, but the 5-minute cap remains until a card is added or the
+  organization moves to Pay As You Go.
 - Known issue: six placeholder talent image names have no PNG; see 1.5
-- Cost: pending; expected about $6–8/month before egress
+- Billing: Fly Free plan, no card, $1 starter credit; the no-card plan caps
+  each Machine at 5 minutes of continuous runtime
+- Cost: pending; about $6.70/month for the 1GB iad machine before egress
+  after adding a card
 
 ## Phase 2 — Static-first preset coverage
 

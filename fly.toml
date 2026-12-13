@@ -13,8 +13,9 @@ primary_region = "iad"
 [http_service]
   internal_port = 8000
   force_https = true
-  # Keep the only test machine warm. Do not autostop it: Fly's idle stop/start
-  # made the health probe fail and left the UI in "Backend offline".
+  # Keep the only test machine warm. Autostop is off, but the Fly Free plan
+  # without a credit card still stops every Machine after 5 minutes of runtime.
+  # Add a card or upgrade to Pay As You Go for continuous operation.
   auto_stop_machines = false
   auto_start_machines = true
   min_machines_running = 1
