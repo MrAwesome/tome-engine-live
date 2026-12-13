@@ -8724,7 +8724,7 @@ class SourceProvenStaticTests(unittest.TestCase):
         "T_DEFILING_TOUCH:1": (
             "(1 - combatTalentLimit(max(1, Talent Level - 4), 0, 0.95, "
             "0.55)) * 100",
-            "game/modules/tome/data/talents/cursed/cursed-aura.lua:31; "
+            "game/modules/tome/data/talents/cursed/cursed-aura.lua:42-43; "
             "game/modules/tome/data/talents/cursed/cursed-aura.lua:274",
         ),
     }
@@ -12354,7 +12354,7 @@ class F4LastSixPagesTests(unittest.TestCase):
         "(1 - combatTalentLimit(max(1, Talent Level - 4), 0, 0.95, 0.55)) * 100"
     )
     DEFILING_SOURCE = (
-        "game/modules/tome/data/talents/cursed/cursed-aura.lua:31; "
+        "game/modules/tome/data/talents/cursed/cursed-aura.lua:42-43; "
         "game/modules/tome/data/talents/cursed/cursed-aura.lua:274"
     )
 

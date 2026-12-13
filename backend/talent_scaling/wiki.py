@@ -537,7 +537,7 @@ SOURCE_PROVEN_STATIC: dict[str, dict[str, Any]] = {
                 "0.55)) * 100"
             ),
             "source": (
-                "game/modules/tome/data/talents/cursed/cursed-aura.lua:31; "
+                "game/modules/tome/data/talents/cursed/cursed-aura.lua:42-43; "
                 "game/modules/tome/data/talents/cursed/cursed-aura.lua:274"
             ),
         },
@@ -689,10 +689,12 @@ SOURCE_REVIEWED_SQRT: dict[str, dict[str, Any]] = {
 # read the remaining five (``T_ENTROPY:0``, ``T_MILITANT_MIND:0``,
 # ``T_SHADOW_WARRIORS:2/4``, ``T_SLING_MASTERY:1``).  Twenty-two are direct
 # talent-local display formulas with no recorded call, so they use the A5a
-# literal channel.  ``T_BALANCE:2`` stays sampled via its ``SOURCE_PROVEN_STATIC``
-# reason.  F4 (2026-12-14) removes the ``T_ENTROPY:0`` reason blocker so its
-# exact PM/Extension carrier can resolve it instead.  This map never overrides a
-# correlated slot and only applies while the slot's current reason matches
+# literal channel.  ``T_BALANCE:2`` reaches its reviewed variable text through
+# its ``SOURCE_PROVEN_STATIC`` reason; Time Stop and Entropy are resolved by the
+# PM/Extension carriers above.  F4 (2026-12-14) removed the ``T_ENTROPY:0``
+# reason blocker so its exact PM/Extension carrier could resolve it.  This map
+# never overrides a correlated slot and only applies while the slot's current
+# reason matches
 # ``from_reason`` (default ``conditional_value``), so a re-bucketed slot fails
 # closed.  No new template is introduced.  F2c-2 adds ``T_FEED:0`` from the
 # 2026-12-13 accessor review and ``T_UNARMED_MASTERY:1``, which guards the
