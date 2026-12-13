@@ -42,19 +42,20 @@ resolve or explicitly classify the hard tail, move behaviour notes out of
   11 template carriers, and 3 symbolic PM/Extension fragments.
 - F2b-1 emitted the 6 plain literals; F2b-2 emitted 4 `cl`/`ctl` carriers;
   F2b-3 emitted 5 `cts`/`ctstmd` carriers; F2b-4 emitted 2 nested carriers;
-  F2b-5 emitted 3 PM/Extension fragments. Combined projection is `3171 ok /
-  492 no_annotation / 39 needs_manual / 14 unsupported / 53 literal`; 75-page
-  pagegen is `55/75`. F2c-review is next.
+  F2b-5 emitted 3 PM/Extension fragments. F2c-review resolved the 7 accessor
+  slots; F2c-1 emitted 5 `max(ctmd, ctpd)` carriers and F2c-2 emitted 2
+  literals. Combined projection is `3176 ok / 485 no_annotation / 39
+  needs_manual / 14 unsupported / 55 literal`; 75-page pagegen is `60/75`.
+  F2d variable text is next.
 - Artifacts: the 2026-12-12 host restart wiped `/tmp/opencode`. The current
   durable corpus is `backend/talent_scaling/.artifacts/ts5-post-f2b2/`
   (`base-full`, `combined-full`, `overlay`, `base-export`, `combined-export`).
   Both full runs had 0 failures; combined `phase1.jsonl` hash
   `79a92e66e60c819a3ecc8ef0a47ad55b5fa8ea9f0acbe268cd8bd3266da2b11e`.
 
-The remaining `50` sampled target slots break down as
-`expression_unverified 21`, `conditional_value 15`, `equipment_state 7`,
-`state_dependent 4`, `level_scaling 1`, `ambiguous_transform 1`, and
-`character_level_atom_unavailable 1`.
+The remaining `43` sampled target slots break down as
+`expression_unverified 16`, `conditional_value 14`, `equipment_state 7`,
+`state_dependent 4`, `level_scaling 1`, and `ambiguous_transform 1`.
 
 ## Scope
 
@@ -132,8 +133,12 @@ disjoint sub-batches:
    formula.
 3. **F2c - remaining accessors.** The `7` accessor slots outside F1:
    Antimagic Shield, Feed, Mana Clash `0/1/2`, Resolve, and Unarmed Mastery
-   `1`. Unarmed Mastery `1` is approved as `0.5 * Character Level`; the other
-   six are template carriers or literal atoms.
+   `1`. Unarmed Mastery `1` is approved as `0.5 * Character Level`; Feed is a
+   square-root literal. Antimagic Shield is the exact base formula
+   `floor(max(ctmd(20,85), ctpd(20,85)))` plus a preserved note for the
+   `T_TRICKY_DEFENSES` multiplier (user decision 2026-12-13). Mana Clash
+   `0/1/2` and Resolve are template carriers. Emission split: `5` template
+   carriers plus `2` literals.
 4. **F2d - variable text.** The `7` F1 sampled slots
    (`T_LIFE_SUPPORT:0/1`, `T_MOLTEN_METAL:1`, `T_PSYCHOMETRY:2`,
    `T_PUSH_KICK:0`, `T_SHOCKWAVE_BOMB:0`, `T_THROW_BOMB:0`) use the approved
@@ -229,9 +234,12 @@ The formula work is ready for final human review only when:
    existing `T_TIME_STOP:0`/`T_ENTROPY:0` rows.
 5. **Unarmed character-level atom — resolved 2026-12-10.** Emit
    `0.5 * Character Level` through the plain-literal channel.
-6. **Trap template timing — open.** The generated text is ready, but publication
+6. **Antimagic note contract — resolved 2026-12-13.** Emit the exact base
+   formula and keep the `T_TRICKY_DEFENSES` multiplier in a note outside
+   `desc=`; the slot stays `ok`, not sampled and not variable text.
+7. **Trap template timing — open.** The generated text is ready, but publication
    is blocked until `Template:Trap` exists.
-7. **Cohort boundary — open.** This plan closes the 75 mapped pages only. The
+8. **Cohort boundary — open.** This plan closes the 75 mapped pages only. The
    broader `343`-page gap is a separate decision.
 
 ## Measurement

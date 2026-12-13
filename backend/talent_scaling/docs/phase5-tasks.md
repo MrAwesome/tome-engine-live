@@ -3,8 +3,9 @@
 Status: active. P0 is merged at `e745eaf` and verified by the full base + DLC
 export. A1 triage, A5a, A2, A3a, A3b, A6, A4-TRAP, A4-TRAPb, A5c, A4-SQRT,
 A4-SR-COND, A4-COND-a, A4-COND-b, A5d, F1/A4-SR-COMP, F2a,
-F2a-carriers, F2b-review, F2b-1, F2b-2, F2b-3, F2b-4, and F2b-5 are merged.
-F2c-review is next. User decisions for Character Level, PM/Extension, Unarmed,
+F2a-carriers, F2b-review, F2b-1, F2b-2, F2b-3, F2b-4, F2b-5, F2c-review,
+F2c-1, and F2c-2 are merged. F2d variable text is next. User decisions for
+Character Level, PM/Extension, Unarmed,
 anomaly randomness, and Shaloren Speed are resolved. Phase 4 closed at `d350b69`;
 phase-5 scope was set by the user on 2026-12-09. The remaining formula/content
 work is planned in [`phase5-formula-plan.md`](phase5-formula-plan.md).
@@ -44,8 +45,10 @@ failures; `phase1.jsonl` hashes match P0 exactly.
 durable corpus is `backend/talent_scaling/.artifacts/ts5-post-f2b2/`; both full
 runs again had 0 failures, and the combined projection reconciles at `3161 ok /
 502 no_annotation / 39 needs_manual / 14 unsupported / 53 literal` over
-`1488` talents / `3769` slots. Use this tree for all new cards; `/tmp/opencode`
-paths below are historical.
+`1488` talents / `3769` slots. Projected at the F2c merge (`9450a23`) the same
+corpus gives `3176 ok / 485 no_annotation / 39 needs_manual / 14 unsupported /
+55 literal`, with 75-page pagegen at `60/75`. Use this tree for all new cards;
+`/tmp/opencode` paths below are historical.
 
 Playbook: [`orchestrator.md`](orchestrator.md).
 
@@ -84,6 +87,9 @@ task board or dispatch `builder-*` children.
   `100 * combatStatScale(max(Dexterity, Magic), 0.1, 0.476)` as an exact
   literal; the unsupported verdict is stale argument aggregation, not
   randomness.
+- **Antimagic Shield approved (2026-12-13).** Emit the exact base formula
+  `floor(max(ctmd(20,85), ctpd(20,85)))` plus a preserved note for the
+  `T_TRICKY_DEFENSES` multiplier; not variable text, not sampled.
 - **Do not publish or edit wiki pages from this repo.** Generated pages and
   artifacts stay private until a separate publication step.
 - **Full-detail export is required.** Summary export drops per-context calls.
@@ -1669,6 +1675,57 @@ Acceptance:
 - Tests still pass; only the triage doc changes.
 
 Return: commit hash, exact/template/literal/sampled counts, and the split.
+
+Outcome (merged `79d3eaa`): 7 exact, 0 sampled. Five existing-template rows
+(`T_ANTIMAGIC_SHIELD:0`, `T_MANA_CLASH:0/1/2`, `T_RESOLVE:0`) and two A5a
+literals (`T_FEED:0`, `T_UNARMED_MASTERY:1`). Antimagic Shield is the exact
+base formula plus a preserved note for the `T_TRICKY_DEFENSES` multiplier (user
+decision 2026-12-13); not variable text and not sampled. Tests 422 pass, 3
+skipped. Full slot routes are in
+[`phase5-triage.md`](phase5-triage.md#card-f2c-review-outcome-2026-12-13).
+
+## Card F2c-1 — `max(ctmd, ctpd)` accessor carriers
+
+Depends: F2c-review merged at `79d3eaa`.
+
+Target: emit the five source-reviewed carriers `T_ANTIMAGIC_SHIELD:0`,
+`T_MANA_CLASH:0/1/2`, and `T_RESOLVE:0` through a new exact-slot carrier map.
+Keep both `ctmd`/`ctpd` calls and the outer `floor`; divide Mana Clash inside
+the floor. Antimagic Shield's multiplier note stays in slot `notes`, outside
+`fragment`/`desc=`. Fail closed on any other reason. Write only `wiki.py` and
+`test_talent_scaling.py`.
+
+Acceptance: tests pass; five slots `no_annotation -> ok` with no other bucket
+movement; pagegen `55/75 -> 58/75` (Antimagic Shield, Mana Clash, Resolve).
+
+Outcome (merged `f817ddd`): five carriers emitted.
+- Combined projection: `ok 3171 -> 3176`, `no_annotation 492 -> 487`;
+  `literal 53`, `needs_manual 39`, `unsupported 14` unchanged.
+- 75-page pagegen `55/75 -> 58/75`.
+- Antimagic Shield note carries `1 + combatStatScale(Cun, 0.1, 0.5)` and the
+  `antimagic.lua:133-138` + `uber/cun.lua:77` refs; fragment stays base-only.
+- Tests: 428 pass, 3 skipped. No engine run, no wiki edit.
+
+## Card F2c-2 — accessor literals
+
+Depends: F2c-1 merged at `f817ddd`.
+
+Target: emit `T_FEED:0` (`sqrt(Talent Level) * 2 + Mindpower * 0.02`) and
+`T_UNARMED_MASTERY:1` (`0.5 * Character Level`) through the reviewed literal
+channel; remove the stale A4-SQRT blocker and its outdated comment. Guard the
+Unarmed entry on both `character_level_atom_unavailable` and
+`conditional_value`. Write only `wiki.py` and `test_talent_scaling.py`.
+
+Acceptance: tests pass; two slots `no_annotation -> literal` with no other
+bucket movement; pagegen `58/75 -> 60/75` (Feed, Unarmed Mastery).
+
+Outcome (merged `9450a23`): both literals emitted.
+- Combined projection: `no_annotation 487 -> 485`, `literal 53 -> 55`;
+  `ok 3176`, `needs_manual 39`, `unsupported 14` unchanged.
+- 75-page pagegen `58/75 -> 60/75`.
+- `SOURCE_REVIEWED_SQRT` now has 11 rows; other literals unchanged.
+- Tests: 433 pass, 3 skipped. No engine run, no wiki edit.
+- Follow-up: F2d variable text (7 equipment/state slots), then F3 hard tail.
 
 ## Handoff format (10 lines maximum)
 

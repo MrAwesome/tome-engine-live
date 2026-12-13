@@ -343,6 +343,16 @@ answers are recorded in the decision log. What remains:
 
 ## Decision log
 
+### 2026-12-13
+
+- Antimagic Shield is emitted as its exact base formula
+  `floor(max(combatTalentMindDamage, combatTalentPhysicalDamage))` plus a
+  preserved note. The note records that the base is exact without the
+  `T_TRICKY_DEFENSES` prodigy and that the prodigy multiplies it by
+  `1 + combatStatScale(Cun, 0.1, 0.5)` (`antimagic.lua:133-138`;
+  `uber/cun.lua:77`). The note stays outside `desc=`; the slot is not sampled
+  and not variable text.
+
 ### 2026-12-10
 
 - F1 source review (`docs/phase5-triage.md`, `## Card F1 outcome`) resolved 13
