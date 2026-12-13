@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
-# Build, push, and deploy the self-contained backend image to Fly.io.
+# Rebuild the self-contained backend base image and deploy it to Fly.io.
 #
+# Ordinary source changes use scripts/deploy-live.sh, which appends a small
+# layer to the existing base and needs no Docker daemon. Use this script when
+# the ToME/DLC tree, doll images, or backend/Dockerfile.selfhosted change.
 # The image contains ToME + DLC source, so it is pushed to the private Fly
 # registry. Fly is x86; cross-builds default to linux/amd64.
 #
@@ -14,7 +17,15 @@ FLY_REGION="${FLY_REGION:-iad}"
 FLY_ORG="${FLY_ORG:-personal}"
 FLY_IMAGE="${FLY_IMAGE:-registry.fly.io/$FLY_APP:latest}"
 FLY_BASE_IMAGE="${FLY_BASE_IMAGE:-${FLY_IMAGE%:*}:backend}"
-FLYCTL="${FLYCTL:-flyctl}"
+if [[ -z "${FLYCTL:-}" ]]; then
+    if command -v flyctl >/dev/null 2>&1; then
+        FLYCTL="$(command -v flyctl)"
+    elif [[ -x "$HOME/.fly/bin/flyctl" ]]; then
+        FLYCTL="$HOME/.fly/bin/flyctl"
+    else
+        FLYCTL="flyctl"
+    fi
+fi
 TOME_ROOT="${TOME_ROOT:-$HOME/t-engine4}"
 DOLL_IMAGES_DIR="${DOLL_IMAGES_DIR:-$REPO_ROOT/backend/.runtime/images}"
 FRONTEND_DIR="${FRONTEND_DIR:-$REPO_ROOT/frontend/dist}"

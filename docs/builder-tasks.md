@@ -15,6 +15,10 @@ of this board. Wave 10 (character lifecycle/saved vaults/permanent actions) is
 [`builder-wave10-plan.md`](builder-wave10-plan.md) and
 [`builder-wave11-plan.md`](builder-wave11-plan.md).
 
+> Historical wave close-outs below sometimes mention `scripts/sync-vps.sh` and
+> the old WireGuard VPS. That deployment is retired; the current live deploy is
+> `scripts/deploy-live.sh` (Fly + Pages). Keep the historical notes as written.
+
 Wave 6A cards (dispatch source is the wave plan; statuses are rolled up here):
 
 | Card | Scope | Status |

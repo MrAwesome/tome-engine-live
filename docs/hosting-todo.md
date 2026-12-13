@@ -13,8 +13,9 @@ character-specific work.
 
 - Self-contained backend image is about 1.35GB with ToME 1.7.6 + four DLCs.
 - One Lua worker is a full engine VM; `TOME_WORKERS=1` is the safe default.
-- Cold start is short once the image is cached (about 3s in the VPS test), but
-  a 1.35GB image makes scale-to-zero less attractive for interactive use.
+- Cold start is short once the image is cached (about 3s in the earlier VPS
+  test), but a 1.35GB image makes scale-to-zero less attractive for interactive
+  use.
 - DLC source must stay private. Rendered descriptions and public game data are
   fine to serve from a CDN.
 - GitHub Pages is HTTPS, so the backend must be HTTPS. CORS is already `*`.
@@ -34,6 +35,7 @@ character-specific work.
 - [x] Pick the first test host: **Fly.io**.
 - [x] Pick the test region: `iad` (Ashburn).
 - [x] Pick the app name: `tome-live`.
+- [x] Retire the WireGuard VPS deployment; Fly + Pages is the only live target.
 - [ ] Pick a test window and cleanup date.
 - [ ] Set a monthly cost ceiling for the test.
 
@@ -61,7 +63,7 @@ Fallbacks if Fly deployment is awkward:
 - [x] Choose region: `iad`.
 - [x] Start with 1GB RAM; raise only if metrics show OOM or swapping.
 - [x] Keep the machine warm for the test:
-  `auto_stop_machines = "stop"`, `min_machines_running = 1`.
+  `auto_stop_machines = false`, `min_machines_running = 1`.
 - [x] Confirm `flyctl` and `docker buildx` work on the build host.
 - [x] Confirm `TOME_ROOT` and `DOLL_IMAGES_DIR` point at the full tree.
 - [ ] Add a card to the Fly organization or upgrade to Pay As You Go. The
@@ -88,6 +90,10 @@ Fallbacks if Fly deployment is awkward:
   - Tag and push to `registry.fly.io/<app>`.
   - Deploy the prebuilt image.
   - Wait for `/health`.
+- [x] Add `scripts/deploy-live.sh` as the default runtime deploy: append the
+  working-tree backend and frontend to the existing Fly base with `crane`,
+  deploy Fly, and publish Pages without a local Docker daemon.
+- [x] Add `scripts/ensure-crane.sh` for the cached `crane` binary.
 - [x] Document required inputs:
   `FLY_APP`, `FLY_REGION`, `TOME_ROOT`, `DOLL_IMAGES_DIR`, `FRONTEND_DIR`,
   `PLATFORM`.
@@ -183,6 +189,7 @@ Operations:
 
 - Backend URL: <https://tome-live.fly.dev/>
 - Pages URL: <https://mrawesome.github.io/tome-live/>
+- VPS: retired; the `za` `/srv/tome-live` stack and its images were removed
 - App: `tome-live`
 - Region: `iad`
 - Machine: one `shared-cpu-1x`, 1024MB, autostop off
@@ -313,8 +320,8 @@ Do not start here. One warm origin is enough for a small global audience.
 
 ## Cross-cutting checklist
 
-- [ ] Update `docs/deployment.md` with the test topology and actual commands.
-- [ ] Update `README.md` and `docs/README.md` links when phases land.
+- [x] Update `docs/deployment.md` with the test topology and actual commands.
+- [x] Update `README.md` and `docs/README.md` links when phases land.
 - [ ] Keep `docs/builder-contract.md` and `docs/builder-perf.md` current.
 - [ ] Keep the image private; never publish DLC source.
 - [ ] Add rate limiting before a wide public launch.
@@ -324,17 +331,21 @@ Do not start here. One warm origin is enough for a small global audience.
 
 ## References
 
-- [`deployment.md`](deployment.md) — current VPS, Pages, and self-contained
-  image details.
+- [`deployment.md`](deployment.md) — current Fly + Pages flow and
+  self-contained image details.
 - [`../backend/Dockerfile.selfhosted`](../backend/Dockerfile.selfhosted) —
   portable image.
 - [`../backend/Dockerfile.fly`](../backend/Dockerfile.fly) — same-origin
   frontend overlay for the Fly test.
 - [`../fly.toml`](../fly.toml) — Fly app, VM, health check, and env.
-- [`../scripts/deploy-fly-test.sh`](../scripts/deploy-fly-test.sh) — build,
-  push, deploy, and health-wait helper.
+- [`../scripts/deploy-live.sh`](../scripts/deploy-live.sh) — default Fly +
+  Pages deploy for runtime changes.
+- [`../scripts/deploy-fly-test.sh`](../scripts/deploy-fly-test.sh) — rebuild
+  the self-contained base image with Docker/buildx.
 - [`../scripts/deploy-pages.sh`](../scripts/deploy-pages.sh) — build and
   publish the static frontend to the separate Pages repo.
+- [`../scripts/ensure-crane.sh`](../scripts/ensure-crane.sh) — cached `crane`
+  installer for daemonless layer appends.
 - [`../scripts/build-backend-image.sh`](../scripts/build-backend-image.sh) —
   image builder with BuildKit named contexts.
 - [`../.github/workflows/pages.yml`](../.github/workflows/pages.yml) — Pages

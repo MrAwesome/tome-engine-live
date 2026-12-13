@@ -44,23 +44,37 @@ tasks.
   of reading whole files. End with the ≤10-line handoff format from the task
   board.
 
-## VPS sync
+## Live deployment
 
-The live deployment runs on the VPS configured in the gitignored `.env`
-(`VPS_HOST`, `VPS_DIR=/srv/tome-live`, frontend `:6969`, backend `:6970`; both
-bound to the WireGuard address `10.9.0.1`). Provision it once with
-`scripts/setup-vps.sh`; that script uploads the ToME tree, generates doll
-images, installs Docker Compose v2 if needed, opens the ports to
-`ALLOW_CIDR`, and starts the stack.
+The live test is Fly + Pages:
 
-When a task changes `frontend/`, `backend/`, the Dockerfiles, or the Compose
-file in a way that would change the behavior of the live site, the final action
-is to run `scripts/sync-vps.sh`. If it succeeds, print the last two lines of its
-output. This rule does not apply to the talent scaling extraction subproject,
-which is not part of the runtime service.
+* Backend and same-origin fallback: Fly app `tome-live` in `iad`, private image
+  `registry.fly.io/tome-live:latest`.
+* Primary frontend: <https://mrawesome.github.io/tome-live/>, published from
+  the separate `~/mrawesome.github.io` checkout.
 
-Running a sync rebuilds both images and restarts the containers on the VPS, so
-do not run it for documentation-only, test-only, or fixture-only changes.
+When a task changes runtime behavior — `frontend/`, backend runtime code,
+committed builder/static data, `fly.toml`, or a deploy script — the final
+action is:
+
+```sh
+scripts/deploy-live.sh
+```
+
+It builds the Fly frontend, appends the working-tree backend and frontend to
+the existing Fly base image with `crane`, deploys the app, publishes Pages, and
+restores the same-origin `frontend/dist`. It needs `flyctl`, Node, and Git, but
+no local Docker daemon. If it succeeds, print the last two lines of its output.
+
+Do not run it for documentation-only, test-only, fixture-only, or talent
+scaling extraction changes. The overlay path does not rebuild the base image;
+if the ToME/DLC tree, doll images, or a base-image Dockerfile
+(`backend/Dockerfile.selfhosted` or `.fly`) change, first rebuild the base with
+`scripts/deploy-fly-test.sh` on a Docker/buildx host.
+
+The Fly organization is on the no-card Free plan until a card is added, so
+Machines stop after 5 minutes of continuous runtime. Deploys still work, but
+idle visitors see a cold start.
 
 ## Run
 
@@ -72,7 +86,7 @@ cd backend
 ```
 
 The same command serves the repository's ToME working tree on the dev machine.
-VPS deployment uses the Compose stack instead; see
+The live test uses Fly + Pages; see
 [`docs/deployment.md`](docs/deployment.md).
 
 Local overrides:
@@ -307,8 +321,7 @@ long tail up to tens of ms. Cached lookups are much faster.
   old `tometips` `versions.lua`.
 - Addon name/version and ToME version are discovered from source files; changing
   the tarball layout may require updating `discover_addons()`.
-- `scripts/init-codespace.sh` and `scripts/sync-codespace.sh` are legacy and no
-  longer the primary deployment path; use the VPS scripts instead.
-- Docker publishes only on `BIND_ADDR` (`10.9.0.1`). Clients must be on the
-  WireGuard subnet; `http://10.9.0.1:6969/` is the frontend and
-  `http://10.9.0.1:6970/` is the API.
+- `scripts/init-codespace.sh` and `scripts/sync-codespace.sh` are legacy; use
+  `scripts/deploy-live.sh` for the live test.
+- The no-card Fly Free plan stops the machine after 5 minutes; see
+  `docs/deployment.md` for the card/Pay As You Go note.

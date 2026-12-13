@@ -21,58 +21,36 @@ renders talent descriptions on demand.
   orchestrator playbook.
 - [`docs/interesting-statistics.md`](docs/interesting-statistics.md) —
   generated ToME content/mastery statistics.
-- [`docs/deployment.md`](docs/deployment.md) — VPS, GitHub Pages, and
+- [`docs/deployment.md`](docs/deployment.md) — Fly, GitHub Pages, and
   self-contained backend image topologies.
 - [`docs/hosting-todo.md`](docs/hosting-todo.md) — phased hosting and
   distribution todo, starting with a northern-hemisphere test deployment.
 
-## VPS deployment
+## Live deployment
 
-The live site runs on `vpn2.gleesus.net` under `/srv/tome-live`. Constants live
-in the gitignored `.env` (copy `.env.example` if setting up a new checkout):
+The live test has two pieces:
 
-| Setting | Default | Purpose |
-| --- | --- | --- |
-| `VPS_HOST` / `VPS_SSH_USER` | `vpn2.gleesus.net` / `glenn` | SSH target |
-| `VPS_DIR` | `/srv/tome-live` | Remote checkout, compose project, and ToME tree |
-| `BIND_ADDR` | `10.9.0.1` | WireGuard address Docker publishes on |
-| `ALLOW_CIDR` | `10.9.0.0/24` | UFW source range allowed to reach the ports |
-| `FRONTEND_PORT` | `6969` | Static frontend (nginx container) |
-| `BACKEND_PORT` | `6970` | API and doll images (Python container) |
-| `TOME_TARBALL` | `~/te4-plus-dlc.tar.zstd` | Source uploaded by the one-time setup |
+- Backend and same-origin fallback: <https://tome-live.fly.dev/>
+- Primary frontend: <https://mrawesome.github.io/tome-live/>
 
-Provision the VPS once:
+The default deploy for runtime changes is:
 
 ```sh
-scripts/setup-vps.sh
+scripts/deploy-live.sh
 ```
 
-The script copies the checkout, uploads and extracts the ToME tarball into
-`/srv/tome-live/t-engine4` if it is missing, generates the backend doll images,
-installs Docker Compose v2 when absent, adds UFW rules for the two ports, builds
-both images, and waits for `/health` and `/healthz`. Use `--skip-tome`,
-`--skip-images`, `--skip-firewall`, `--no-start`, or `--dry-run` as needed.
-The uploaded tarball is removed after extraction unless `KEEP_TARBALL=1`.
+It builds the Fly frontend, appends the working-tree backend and frontend to
+the existing Fly base image with `crane`, deploys the app, publishes Pages, and
+restores `frontend/dist` for same-origin local use. It needs `flyctl`, Node, and
+Git, but no local Docker daemon. If it succeeds, print its last two lines.
 
-Mirror the working tree (including uncommitted and untracked source), rebuild
-both images, and restart the stack:
+The overlay path does not rebuild the base image. If the ToME/DLC tree, doll
+images, or a base-image Dockerfile changes, first rebuild the base with
+`scripts/deploy-fly-test.sh` on a Docker/buildx host. The Fly Free plan without
+a card still stops Machines after 5 minutes; add a card or upgrade to Pay As You
+Go for continuous uptime.
 
-```sh
-scripts/sync-vps.sh
-```
-
-`sync-vps.sh` preserves the remote ToME tree, doll images, and `.env`; it uses
-`rsync --delete` for the source checkout. Use `--no-build`, `--no-restart`, or
-`--dry-run` to change what it does. The site is then:
-
-- frontend: <http://10.9.0.1:6969/>
-- backend: <http://10.9.0.1:6970/health>
-
-Both ports are published only on `BIND_ADDR`; clients outside the WireGuard
-subnet cannot reach them. Character avatars use the backend origin, and the API
-allows cross-origin requests from the frontend origin.
-
-Local development still uses the direct runner:
+Local development uses the direct runner:
 
 ```sh
 cd backend
@@ -82,8 +60,7 @@ cd backend
 `start.sh` installs LuaJIT and LPeg if needed, then runs the API on
 `0.0.0.0:8000`. Build the frontend with `cd frontend && npm run build` to have
 `server.py` serve it at `/`. The legacy Codespace scripts remain at
-`scripts/init-codespace.sh` and `scripts/sync-codespace.sh` but are no longer
-the deployment path.
+`scripts/init-codespace.sh` and `scripts/sync-codespace.sh`.
 
 For a portable backend container with the ToME tree and doll layers baked in
 (no bind mounts), build `backend/Dockerfile.selfhosted`:
@@ -97,17 +74,6 @@ Set `TOME_ROOT` / `DOLL_IMAGES_DIR` if they are not `~/t-engine4` and
 `backend/.runtime/images`. See
 [`docs/deployment.md`](docs/deployment.md#self-contained-backend-image) for
 registry, architecture, HTTPS, and GitHub Pages details.
-
-## Public test deployment
-
-The public test frontend runs at <https://mrawesome.github.io/tome-live/> and
-calls the Fly backend at <https://tome-live.fly.dev/>. The same-origin Fly app
-also serves the builder as a fallback.
-
-Build and publish the Pages frontend with `scripts/deploy-pages.sh --push`.
-Build and deploy the backend with `scripts/deploy-fly-test.sh`; see
-[`docs/deployment.md`](docs/deployment.md#flyio-test-deployment) for the
-commands, private-registry note, and cleanup step.
 
 ## Builder frontend
 
@@ -140,9 +106,8 @@ files / 167.8 MiB and is not part of the frontend build. Refresh tracked icons
 with `npm run sync:talent-icons` and both sets with `npm run sync:images`;
 `--check` stays strict when the engine is absent. There is deliberately no
 `predev` hook: the doll sync hashes about 20k files and would slow every dev
-start. See [`docs/deployment.md`](docs/deployment.md) for the VPS Compose
-topology, the optional Pages build, and the
-`VITE_API_BASE`/`VITE_IMAGE_BASE`/base-path settings.
+start. See [`docs/deployment.md`](docs/deployment.md) for the Fly/Pages
+topology and the `VITE_API_BASE`/`VITE_IMAGE_BASE`/base-path settings.
 
 `server.py` serves `frontend/dist` when present. Build the builder once before
 relying on `http://localhost:8000/`.
