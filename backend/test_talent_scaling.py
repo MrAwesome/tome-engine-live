@@ -9412,8 +9412,6 @@ class SqrtSourceReviewTests(unittest.TestCase):
         ),
     }
 
-    SAMPLED = {"T_UNARMED_MASTERY:1": "character_level_atom_unavailable"}
-
     @staticmethod
     def _slot(slot_id, reason_code="conditional_value"):
         return {
@@ -9456,13 +9454,10 @@ class SqrtSourceReviewTests(unittest.TestCase):
             "slots": [slot],
         }
 
-    def test_all_twelve_targets_are_accounted_for(self):
-        self.assertEqual(
-            set(wiki.SOURCE_REVIEWED_SQRT),
-            set(self.LITERALS) | set(self.SAMPLED),
-        )
+    def test_all_eleven_targets_are_accounted_for(self):
+        self.assertEqual(set(wiki.SOURCE_REVIEWED_SQRT), set(self.LITERALS))
         self.assertEqual(len(self.LITERALS), 11)
-        self.assertEqual(len(self.SAMPLED), 1)
+        self.assertEqual(len(wiki.SOURCE_REVIEWED_SQRT), 11)
 
     def test_each_target_emits_its_source_formula(self):
         for slot_id, (text, source) in self.LITERALS.items():
@@ -9495,14 +9490,6 @@ class SqrtSourceReviewTests(unittest.TestCase):
             self.assertNotIn("}}", text, slot_id)
             self.assertNotIn("<x>", text, slot_id)
             self.assertNotIn("#slot{", text, slot_id)
-
-    def test_unarmed_character_level_stays_sampled(self):
-        rendered = wiki.render_slot(
-            "T_UNARMED_MASTERY", self._slot("T_UNARMED_MASTERY:1")
-        )
-        self.assertEqual(rendered["status"], "no_annotation")
-        self.assertEqual(rendered["reason"], self.SAMPLED["T_UNARMED_MASTERY:1"])
-        self.assertIn("unarmed-training.lua:73", rendered["reason_detail"])
 
     def test_unreviewed_conditional_slot_is_unchanged(self):
         # T_SLING_MASTERY:1 was the companion checked here; A4-COND-b reviewed
@@ -9687,8 +9674,9 @@ class ConditionalSourceReviewTests(unittest.TestCase):
             for slot_id, review in mapped.items()
             if "literal" in review
         }
-        # A4-COND-b appends four literals and one sampled reason.
-        self.assertEqual(len(mapped), 23)
+        # A4-COND-b appends four literals and one sampled reason; F2c-2 adds
+        # T_FEED:0 and the reason-guarded T_UNARMED_MASTERY:1.
+        self.assertEqual(len(mapped), 25)
         self.assertTrue(set(self.LITERALS) <= literal_ids)
         self.assertEqual(len(self.LITERALS) + len(self.SAMPLED), 20)
         for slot_id, reason in self.SAMPLED.items():
@@ -9880,7 +9868,8 @@ class RemainingConditionalSourceReviewTests(unittest.TestCase):
     def test_all_five_targets_are_accounted_for(self):
         mapped = wiki.SOURCE_REVIEWED_CONDITIONAL
         self.assertEqual(len(self.LITERALS) + len(self.SAMPLED), 5)
-        self.assertEqual(len(mapped), 23)
+        # F2c-2 adds T_FEED:0 and the guarded T_UNARMED_MASTERY:1.
+        self.assertEqual(len(mapped), 25)
         for slot_id, (text, source) in self.LITERALS.items():
             self.assertEqual(
                 mapped[slot_id]["literal"],
@@ -11355,6 +11344,197 @@ class F2cCarrierSourceReviewTests(unittest.TestCase):
                 self.assertEqual(
                     pagegen.render_description(talent, payload["slots"]),
                     case["fmt"].replace("%d", expected["fragment"]),
+                )
+
+
+class F2cLiteralSourceReviewTests(unittest.TestCase):
+    """F2c-2: Feed and Unarmed Mastery accessor literals."""
+
+    LITERALS = {
+        "T_FEED:0": (
+            "sqrt(Talent Level) * 2 + Mindpower * 0.02",
+            "game/modules/tome/data/talents/cursed/dark-sustenance.lua:32-33",
+            "conditional_value",
+        ),
+        "T_UNARMED_MASTERY:1": (
+            "0.5 * Character Level",
+            "game/modules/tome/data/talents/techniques/unarmed-training.lua:73",
+            "character_level_atom_unavailable",
+        ),
+    }
+
+    PAGE_CASES = {
+        "T_FEED:0": {
+            "fmt": "Draws %0.1f hate per turn.",
+            "text": "Draws 3.6 hate per turn.",
+            "value": 3.6,
+            "token": "3.6",
+        },
+        "T_UNARMED_MASTERY:1": {
+            "fmt": "Physical power bonus: %0.1f.",
+            "text": "Physical power bonus: 12.5.",
+            "value": 12.5,
+            "token": "12.5",
+        },
+    }
+
+    @staticmethod
+    def _slot(slot_id, reason_code):
+        return {
+            "slot_id": slot_id,
+            "kind": "numeric",
+            "status": "sampled",
+            "reason_code": reason_code,
+            "transform": [],
+            "call": None,
+            "arg_values": {},
+        }
+
+    @staticmethod
+    def _row(talent_id, slot_id, fmt, token, record_text, value, reason):
+        return {
+            "talent_id": talent_id,
+            "name": talent_id,
+            "formats": {
+                "baseline": [
+                    {
+                        "ordinal": 1,
+                        "format": fmt,
+                        "args": [value],
+                        "spans": [{"token": token}],
+                    }
+                ]
+            },
+            "texts": {"baseline": {"record": record_text}},
+            "slots": [
+                {
+                    "slot_id": slot_id,
+                    "kind": "numeric",
+                    "status": "sampled",
+                    "reason_code": reason,
+                    "format_ordinal": 1,
+                    "arg_index": 1,
+                    "arg_values": {"baseline": value},
+                    "call": None,
+                    "transform": [],
+                }
+            ],
+        }
+
+    def test_both_slots_emit_their_exact_literal(self):
+        for slot_id, (text, source, reason) in self.LITERALS.items():
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    talent_id, self._slot(slot_id, reason)
+                )
+                self.assertEqual(rendered["status"], "literal")
+                self.assertEqual(
+                    rendered["literal"], {"text": text, "source": source}
+                )
+                self.assertIsNone(rendered["fragment"])
+                self.assertIsNone(rendered["template"])
+                self.assertIsNone(rendered["reason"])
+                self.assertNotIn("{{", text)
+                self.assertNotIn("}}", text)
+
+    def test_unarmed_slot_no_longer_hits_the_sqrt_blocker(self):
+        self.assertNotIn("T_UNARMED_MASTERY:1", wiki.SOURCE_REVIEWED_SQRT)
+        for reason in (
+            "character_level_atom_unavailable",
+            "conditional_value",
+        ):
+            with self.subTest(reason=reason):
+                rendered = wiki.render_slot(
+                    "T_UNARMED_MASTERY",
+                    self._slot("T_UNARMED_MASTERY:1", reason),
+                )
+                self.assertEqual(rendered["status"], "literal")
+                self.assertIsNone(rendered.get("reason_detail"))
+                self.assertNotEqual(rendered.get("reason"), reason)
+
+    def test_each_entry_fails_closed_for_a_different_reason(self):
+        wrong = {
+            "T_FEED:0": "assumed_static",
+            "T_UNARMED_MASTERY:1": "assumed_static",
+        }
+        for slot_id, reason in wrong.items():
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    talent_id, self._slot(slot_id, reason)
+                )
+                self.assertEqual(rendered["status"], "no_annotation")
+                self.assertEqual(rendered["reason"], reason)
+                self.assertIsNone(rendered.get("literal"))
+
+    def test_feed_conditional_entry_and_unarmed_guard_are_present(self):
+        feed = wiki.SOURCE_REVIEWED_CONDITIONAL["T_FEED:0"]
+        self.assertEqual(
+            feed["literal"],
+            {
+                "text": "sqrt(Talent Level) * 2 + Mindpower * 0.02",
+                "source": (
+                    "game/modules/tome/data/talents/cursed/"
+                    "dark-sustenance.lua:32-33"
+                ),
+            },
+        )
+        unarmed = wiki.SOURCE_REVIEWED_CONDITIONAL["T_UNARMED_MASTERY:1"]
+        self.assertEqual(
+            set(unarmed["from_reason"]),
+            {"character_level_atom_unavailable", "conditional_value"},
+        )
+        self.assertEqual(unarmed["literal"]["text"], "0.5 * Character Level")
+
+    def test_existing_sqrt_literals_and_reasons_are_unchanged(self):
+        expected = {
+            "T_WEAPONS_MASTERY:0": "100 * sqrt(Talent Level / 5) / 1.5",
+            "T_KNIFE_MASTERY:0": "100 * sqrt(Talent Level / 5) / 1.5",
+            "T_SLING_MASTERY:0": "100 * sqrt(Talent Level / 5) / 1.5",
+            "T_STAFF_MASTERY:0": "100 * sqrt(Talent Level / 5) / 1.5",
+            "T_UNARMED_MASTERY:0": "100 * sqrt(Talent Level / 5) / 1.5",
+            "T_STRENGTH_OF_PURPOSE:0": "100 * sqrt(Talent Level / 5) / 1.5",
+            "T_STEAMSAW_MASTERY:0": "100 * sqrt(Talent Level / 5) / 1.5",
+            "T_PSIBLADES:0": "1.076 + 0.324 * sqrt(Talent Level)",
+            "T_PSIBLADES:1": "0.65 + 0.51 * sqrt(Talent Level)",
+            "T_PSIBLADES:2": "1.076 + 0.324 * sqrt(Talent Level)",
+            "T_PSIBLADES:3": "100 * sqrt(Talent Level / 5) / 1.5",
+        }
+        self.assertEqual(set(wiki.SOURCE_REVIEWED_SQRT), set(expected))
+        for slot_id, text in expected.items():
+            self.assertEqual(
+                wiki.SOURCE_REVIEWED_SQRT[slot_id]["literal"]["text"], text
+            )
+            self.assertNotIn("reason", wiki.SOURCE_REVIEWED_SQRT[slot_id])
+
+    def test_export_marks_literal_and_pagegen_assembles_each_page(self):
+        for slot_id, (text, _source, reason) in self.LITERALS.items():
+            case = self.PAGE_CASES[slot_id]
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                row = self._row(
+                    talent_id,
+                    slot_id,
+                    case["fmt"],
+                    case["token"],
+                    case["text"],
+                    case["value"],
+                    reason,
+                )
+                payload = export.build_export([row], [talent_id])
+                talent = payload["talents"][talent_id]
+                self.assertEqual(talent["layout"], "verified")
+                self.assertEqual(talent["placeholders"], 1)
+                self.assertEqual(
+                    talent["description"],
+                    case["fmt"].replace(
+                        "%0.1f", "#slot{" + slot_id + "}"
+                    ),
+                )
+                self.assertEqual(
+                    pagegen.render_description(talent, payload["slots"]),
+                    case["fmt"].replace("%0.1f", text),
                 )
 
 

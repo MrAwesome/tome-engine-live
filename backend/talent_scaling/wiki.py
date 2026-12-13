@@ -598,7 +598,7 @@ SOURCE_PROVEN_STATIC: dict[str, dict[str, Any]] = {
 }
 
 
-# A4-SQRT source review (2026-12-10).  The twelve weapon-mastery and Psiblades
+# A4-SQRT source review (2026-12-10).  The eleven weapon-mastery and Psiblades
 # slots are all ``conditional_value`` in the discovery grid because the getter
 # lives on the talent table rather than in a recorded call.  Reading the source
 # gives the displayed formula exactly: ``getPercentInc = sqrt(getTalentLevel/5)
@@ -606,9 +606,10 @@ SOURCE_PROVEN_STATIC: dict[str, dict[str, Any]] = {
 # the sling/staff/unarmed/guardian/butchery peers), while Psiblades prints four
 # separate fields (``gifts/mindstar-mastery.lua:37-41,74``).  As with
 # ``SOURCE_PROVEN_STATIC``, the review is keyed by the exact slot id and never
-# overrides a correlated slot.  ``T_UNARMED_MASTERY:1`` is ``self.level * 0.5``
-# but the literal channel has no approved character-level label, so it stays
-# sampled with a precise reason rather than baking the baseline level.
+# overrides a correlated slot.  ``T_UNARMED_MASTERY:1`` (``self.level * 0.5``)
+# is no longer sampled here: the 2026-12-10 decision approved the plain
+# ``Character Level`` label, so F2c-2 emits it through the reviewed conditional
+# literal channel.
 SOURCE_REVIEWED_SQRT: dict[str, dict[str, Any]] = {
     "T_WEAPONS_MASTERY:0": {
         "literal": {
@@ -679,17 +680,6 @@ SOURCE_REVIEWED_SQRT: dict[str, dict[str, Any]] = {
             "source": "game/modules/tome/data/talents/gifts/mindstar-mastery.lua:41",
         },
     },
-    "T_UNARMED_MASTERY:1": {
-        "reason": "character_level_atom_unavailable",
-        "detail": (
-            "value is self.level * 0.5 "
-            "(game/modules/tome/data/talents/techniques/unarmed-training.lua:73); "
-            "the project registers its level input as Player Level for "
-            "x-expressions (backend/talent_scaling/expr.py:232), and the "
-            "literal channel has no approved character-level label, so the "
-            "baseline 12.5 is not baked into the page"
-        ),
-    },
 }
 
 
@@ -703,7 +693,11 @@ SOURCE_REVIEWED_SQRT: dict[str, dict[str, Any]] = {
 # sampled with precise reasons.  This map never overrides a correlated slot and
 # only applies while the slot's current reason matches ``from_reason`` (default
 # ``conditional_value``), so a re-bucketed slot fails closed.  No new template is
-# introduced.
+# introduced.  F2c-2 adds ``T_FEED:0`` from the 2026-12-13 accessor review and
+# ``T_UNARMED_MASTERY:1``, which guards the A4-SQRT blocker reason
+# ``character_level_atom_unavailable`` plus the current ``conditional_value``
+# discovery reason now that the plain ``Character Level`` label is approved
+# (2026-12-10 decision).
 SOURCE_REVIEWED_CONDITIONAL: dict[str, dict[str, Any]] = {
     "T_BALANCE:0": {
         "literal": {
@@ -855,6 +849,12 @@ SOURCE_REVIEWED_CONDITIONAL: dict[str, dict[str, Any]] = {
             ),
         },
     },
+    "T_FEED:0": {
+        "literal": {
+            "text": "sqrt(Talent Level) * 2 + Mindpower * 0.02",
+            "source": "game/modules/tome/data/talents/cursed/dark-sustenance.lua:32-33",
+        },
+    },
     "T_PSYCHOMETRY:0": {
         "literal": {
             "text": "1.1539 * Talent Level",
@@ -886,6 +886,21 @@ SOURCE_REVIEWED_CONDITIONAL: dict[str, dict[str, Any]] = {
                 "game/modules/tome/data/talents/techniques/"
                 "battle-tactics.lua:52"
             ),
+        },
+    },
+    "T_UNARMED_MASTERY:1": {
+        # ``self.level * 0.5`` at ``unarmed-training.lua:73`` (display
+        # ``%0.1f`` at :74-75).  The A4-SQRT blocker named
+        # ``character_level_atom_unavailable``; the current discovery row
+        # spells the same gap ``conditional_value``.  Guard both exact
+        # reasons so a re-bucketed or correlated slot stays closed.
+        "from_reason": (
+            "character_level_atom_unavailable",
+            "conditional_value",
+        ),
+        "literal": {
+            "text": "0.5 * Character Level",
+            "source": "game/modules/tome/data/talents/techniques/unarmed-training.lua:73",
         },
     },
     "T_VILE_POISONS:0": {
@@ -1454,9 +1469,18 @@ def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | Non
     if slot.get("status") != "correlated":
         reason = slot.get("reason_code") or slot.get("reason_detail")
         conditional_review = SOURCE_REVIEWED_CONDITIONAL.get(slot_id)
-        if conditional_review is not None and reason == conditional_review.get(
-            "from_reason", "conditional_value"
-        ):
+        if conditional_review is not None:
+            from_reason = conditional_review.get(
+                "from_reason", "conditional_value"
+            )
+            guards = (
+                from_reason
+                if isinstance(from_reason, (list, tuple, set))
+                else (from_reason,)
+            )
+        else:
+            guards = ()
+        if conditional_review is not None and reason in guards:
             literal = conditional_review.get("literal")
             if literal is None:
                 return {
