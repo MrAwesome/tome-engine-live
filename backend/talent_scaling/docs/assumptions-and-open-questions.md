@@ -343,6 +343,27 @@ answers are recorded in the decision log. What remains:
 
 ## Decision log
 
+### 2026-12-14
+
+- F2d variable text channel: equipment/state slots emit descriptive plain text
+  per slot (`status: "variable"`), never a new wiki template and never a guessed
+  number. The exact dependency and `path:line` stay in the slot `notes`, outside
+  `desc=`. Pagegen rejects template markup, `<x>`, and `#slot` in the text.
+- F3 anomalies: `T_ANOMALY_DISPLACEMENT_SHIELD:0` and
+  `T_ANOMALY_FLAWED_DESIGN:1` use that variable channel with text
+  `a randomized value`; the note records the stubbed `rng.avg` dependency.
+  `T_SHALOREN_SPEED:0` emits the approved exact literal
+  `100 * combatStatScale(max(Dexterity, Magic), 0.1, 0.476)`.
+- F4 last six pages: `T_TIME_STOP:0` and `T_ENTROPY:0` use the approved
+  PM/Extension fragments `max(1, ceil(floor(floor(inner) * PM) * Extension))`
+  with `ctl|4|1|3` and `cts|1|7`; `T_DEFILING_TOUCH:1` is the exact literal
+  `(1 - combatTalentLimit(max(1, Talent Level - 4), 0, 0.95, 0.55)) * 100`
+  (`cursed-aura.lua:42-43,274`); `T_BALANCE:2`, `T_BLOCK:0`, and
+  `T_DIG_OBJECT:0` use the variable channel.
+- The 75-page cohort now assembles `75/75` with no unresolved cohort slots;
+  combined projection is `ok 3178 / no_annotation 472 / literal 57 /
+  needs_manual 37 / unsupported 13 / variable 12` over 3769.
+
 ### 2026-12-13
 
 - Antimagic Shield is emitted as its exact base formula

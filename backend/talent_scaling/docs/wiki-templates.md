@@ -1,7 +1,7 @@
 # Wiki scaling templates
 
 Status: reference, verified 2026-12-02 against the live wiki.
-Last updated: 2026-12-10
+Last updated: 2026-12-14
 
 Source pages: <https://te4.org/wiki/Scaling> (oldid 19032) plus each
 `Template:` page fetched with `?action=raw` on 2026-12-02. The raw fetch is the
@@ -497,14 +497,50 @@ record plus its `slots.json` records:
   unchanged.  A fragment that still contains `<x>` or a `#slot{...}` marker
   fails closed.
 - `status` `literal`: `literal.text` is inserted as plain text.
+- `status` `variable`: `variable.text` is inserted as plain text.
 - A missing slot (a placeholder with no record), a sampled
   (`no_annotation`) or `unsupported` slot, a literal without text/source, or a
-  literal containing template markup raises `pagegen.PageAssemblyError` with
-  `slot_id` and `reason`.  Nothing is deleted silently.
+  literal/variable containing template markup raises
+  `pagegen.PageAssemblyError` with `slot_id` and `reason`.  Nothing is deleted
+  silently.
 - `assemble_page()` returns `{talent_id, name, desc, slots}` where `slots`
   records the representation used, in first-appearance order; `page_json()`
   produces byte-identical JSON for repeated runs.  `desc` is the only field
   intended for the wiki page.
+
+## Variable text channel (F2d)
+
+Equipment- and state-dependent slots that cannot be expressed as an exact
+formula are emitted as descriptive plain text plus a preserved note, never as a
+new wiki template and never as a guessed number.  The slot record has its own
+status and a nested variable object:
+
+```json
+{
+  "slot_id": "T_SHOCKWAVE_BOMB:0",
+  "status": "variable",
+  "variable": {
+    "text": "gem-dependent",
+    "source": "data/talents/spells/explosives.lua:291-293"
+  }
+}
+```
+
+- `status` is exactly `variable`; it is distinct from `ok`, `literal`,
+  `needs_manual`, `no_annotation`, and `unsupported`.
+- `variable.text` is display text, chosen per slot so it reads in the
+  surrounding sentence.  It must not contain `{{`/`}}` template markup, a
+  `#slot{...}` placeholder, or `<x>`.
+- The exact dependency and its `path:line` citations stay in the slot `notes`,
+  outside `desc=`.
+- Pagegen inserts the text verbatim; it does not reinterpret or fit it.
+
+## Note channel
+
+Notes are `source_reviewed` records carried on the slot, not in `desc=`.  The
+wiki page assembly keeps them for the later notes migration; pagegen ignores
+them.  A note has `text`, `kind`, `source: "source_reviewed"`, and a
+`source_ref` with the engine `path:line`.
 
 ## Fetching reference pages
 

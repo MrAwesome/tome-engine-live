@@ -1,19 +1,21 @@
 # Phase 5 formula work plan
 
-Status: active, started 2026-12-10 after A5d (`3577dd8`) and the full base + DLC
-rerun. F1/A4-SR-COMP is merged at `0fa9927`, F2a at `2b47295`,
-F2a-carriers at `2a5c6ef`, F2b-review at `7ef95a0`, F2b-1 at `bb735df`,
-F2b-2 at `6377364`, F2b-3 at `ef76851`, F2b-4 at `72b7425`, and F2b-5 at
-`26172aa`; F2c-review is next. This is the execution plan for the remaining
-formula/content work inside phase 5, not a new phase and not a publication
-plan.
+Status: content work complete 2026-12-14. F1/A4-SR-COMP is merged at
+`0fa9927`, F2a at `2b47295`, F2a-carriers at `2a5c6ef`, F2b-review at
+`7ef95a0`, F2b-1 at `bb735df`, F2b-2 at `6377364`, F2b-3 at `ef76851`, F2b-4
+at `72b7425`, F2b-5 at `26172aa`, F2c-review at `79d3eaa`, F2c-1 at `f817ddd`,
+F2c-2 at `9450a23`, F2d at `92337cf`, F3 at `fa4cc8a`, and F4 at `9af0e1b`
+plus the citation fix `6a4a50a`. All 75 cohort pages assemble. Remaining phase-5
+work is the notes migration (F5) and the final QA/page-parity pass (F6), not
+formula recovery. This is the execution plan for the remaining formula/content
+work inside phase 5, not a new phase and not a publication plan.
 
 Board: [`phase5-tasks.md`](phase5-tasks.md). Slot inventory and source routes:
 [`phase5-triage.md`](phase5-triage.md).
 
 ## Purpose
 
-Close the remaining 40 target pages so every one of the 75 mapped pages has a
+Close the remaining target pages so every one of the 75 mapped pages has a
 deterministic, engine-grounded `desc=` ready for human review.
 
 The engine and export pipeline are in place. The remaining work is content:
@@ -46,16 +48,25 @@ resolve or explicitly classify the hard tail, move behaviour notes out of
   slots; F2c-1 emitted 5 `max(ctmd, ctpd)` carriers and F2c-2 emitted 2
   literals. Combined projection is `3176 ok / 485 no_annotation / 39
   needs_manual / 14 unsupported / 55 literal`; 75-page pagegen is `60/75`.
-  F2d variable text is next.
+- F2d added the variable-text channel and resolved the 7 equipment/state slots;
+  F3 resolved the two anomalies as variable text and Shaloren Speed as its
+  exact literal; F4 closed the last six pages (Time Stop/Entropy
+  PM/Extension, Defiling Touch literal, Balance/Block/Dig variable). Combined
+  projection is `3178 ok / 472 no_annotation / 37 needs_manual / 13
+  unsupported / 57 literal / 12 variable`; 75-page pagegen is `75/75`, and the
+  120-slot cohort has no unresolved slot.
+- Next: F5 notes migration, then F6 final base + DLC QA, pagegen, `trap`
+  parity, and closeout. Publication remains blocked on `Template:Trap`.
 - Artifacts: the 2026-12-12 host restart wiped `/tmp/opencode`. The current
   durable corpus is `backend/talent_scaling/.artifacts/ts5-post-f2b2/`
   (`base-full`, `combined-full`, `overlay`, `base-export`, `combined-export`).
   Both full runs had 0 failures; combined `phase1.jsonl` hash
   `79a92e66e60c819a3ecc8ef0a47ad55b5fa8ea9f0acbe268cd8bd3266da2b11e`.
 
-The remaining `43` sampled target slots break down as
-`expression_unverified 16`, `conditional_value 14`, `equipment_state 7`,
-`state_dependent 4`, `level_scaling 1`, and `ambiguous_transform 1`.
+The 120-slot, 75-page cohort is fully resolved: no `no_annotation`,
+`needs_manual`, or `unsupported` slot remains on a cohort page. The broader
+`343`-page gap outside the cohort is a separate decision and still contains
+sampled slots.
 
 ## Scope
 
@@ -142,7 +153,9 @@ disjoint sub-batches:
 4. **F2d - variable text.** The `7` F1 sampled slots
    (`T_LIFE_SUPPORT:0/1`, `T_MOLTEN_METAL:1`, `T_PSYCHOMETRY:2`,
    `T_PUSH_KICK:0`, `T_SHOCKWAVE_BOMB:0`, `T_THROW_BOMB:0`) use the approved
-   variable-text-plus-note representation, not a numeric formula.
+   variable-text-plus-note representation, not a numeric formula. Merged at
+   `92337cf`: the channel adds `status: "variable"`, descriptive plain text,
+   and a preserved note; pagegen accepts it and export marks its placeholder.
 
 Every card reports the affected pages and whether pagegen now assembles them.
 Regression check: non-target slots and the existing `ok`/literal buckets do not
@@ -162,13 +175,24 @@ Three target pages cannot be closed by ordinary formula recovery:
   `100 * combatStatScale(max(Dexterity, Magic), 0.1, 0.476)` (source
   `misc/races.lua:173`, `Combat.lua:1574-1589`).
 
-F3 must not invent a distribution or bake a discovery-context value.
+F3 must not invent a distribution or bake a discovery-context value. Merged at
+`fa4cc8a`.
 
-### F4 - Unarmed literal (resolved, folded into F2c)
+### F4 - Last six pages
 
-`T_UNARMED_MASTERY:1` is approved as the plain literal
-`0.5 * Character Level`. It is emitted with the other F2c accessors; no separate
-card is needed.
+The 75-page cohort still had six pages after F3, one slot each. Merged at
+`9af0e1b` (citation fix `6a4a50a`):
+
+- `T_TIME_STOP:0` and `T_ENTROPY:0` use the approved PM/Extension fragments
+  `max(1, ceil(floor(floor(inner) * PM) * Extension))` with `ctl|4|1|3` and
+  `cts|1|7`.
+- `T_DEFILING_TOUCH:1` uses the exact literal
+  `(1 - combatTalentLimit(max(1, Talent Level - 4), 0, 0.95, 0.55)) * 100`
+  (`cursed-aura.lua:42-43,274`).
+- `T_BALANCE:2`, `T_BLOCK:0`, and `T_DIG_OBJECT:0` use the variable channel.
+
+The earlier F4 label for Unarmed Mastery is obsolete: that literal was folded
+into F2c-2 (`9450a23`).
 
 ### F5 - Notes migration (A5b)
 

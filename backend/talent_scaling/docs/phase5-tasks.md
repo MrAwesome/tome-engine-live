@@ -4,9 +4,11 @@ Status: active. P0 is merged at `e745eaf` and verified by the full base + DLC
 export. A1 triage, A5a, A2, A3a, A3b, A6, A4-TRAP, A4-TRAPb, A5c, A4-SQRT,
 A4-SR-COND, A4-COND-a, A4-COND-b, A5d, F1/A4-SR-COMP, F2a,
 F2a-carriers, F2b-review, F2b-1, F2b-2, F2b-3, F2b-4, F2b-5, F2c-review,
-F2c-1, and F2c-2 are merged. F2d variable text is next. User decisions for
+F2c-1, F2c-2, F2d, F3, and F4 are merged. All 75 cohort pages assemble; F5 notes
+migration and F6 QA/parity/closeout remain. User decisions for
 Character Level, PM/Extension, Unarmed,
-anomaly randomness, and Shaloren Speed are resolved. Phase 4 closed at `d350b69`;
+anomaly randomness, Shaloren Speed, and variable text are resolved. Phase 4
+closed at `d350b69`;
 phase-5 scope was set by the user on 2026-12-09. The remaining formula/content
 work is planned in [`phase5-formula-plan.md`](phase5-formula-plan.md).
 
@@ -45,10 +47,10 @@ failures; `phase1.jsonl` hashes match P0 exactly.
 durable corpus is `backend/talent_scaling/.artifacts/ts5-post-f2b2/`; both full
 runs again had 0 failures, and the combined projection reconciles at `3161 ok /
 502 no_annotation / 39 needs_manual / 14 unsupported / 53 literal` over
-`1488` talents / `3769` slots. Projected at the F2c merge (`9450a23`) the same
-corpus gives `3176 ok / 485 no_annotation / 39 needs_manual / 14 unsupported /
-55 literal`, with 75-page pagegen at `60/75`. Use this tree for all new cards;
-`/tmp/opencode` paths below are historical.
+`1488` talents / `3769` slots. Projected at the F4 merge (`6a4a50a`) the same
+corpus gives `3178 ok / 472 no_annotation / 37 needs_manual / 13 unsupported /
+57 literal / 12 variable`, with 75-page pagegen at `75/75`. Use this tree for
+all new cards; `/tmp/opencode` paths below are historical.
 
 Playbook: [`orchestrator.md`](orchestrator.md).
 
@@ -1726,6 +1728,70 @@ Outcome (merged `9450a23`): both literals emitted.
 - `SOURCE_REVIEWED_SQRT` now has 11 rows; other literals unchanged.
 - Tests: 433 pass, 3 skipped. No engine run, no wiki edit.
 - Follow-up: F2d variable text (7 equipment/state slots), then F3 hard tail.
+
+## Card F2d — variable-text channel
+
+Depends: F2c-2 merged at `9450a23`.
+
+Target: add `status: "variable"` as a resolved representation (descriptive plain
+text per slot, no new wiki template), accept it in `pagegen.py`, mark its span
+in `export.py`, and emit the 7 F1 equipment/state slots. The exact dependency
+plus `path:line` stays in the slot `notes`, outside `desc=`. Write only
+`wiki.py`, `pagegen.py`, `export.py`, `test_talent_scaling.py`.
+
+Acceptance: tests pass; 7 slots `no_annotation -> variable`; pagegen
+`60/75 -> 66/75` (Life Support, Molten Metal, Psychometry, Push Kick,
+Shockwave Bomb, Throw Bomb).
+
+Outcome (merged `92337cf`): channel + 7 rows emitted.
+- Texts: Life Support `inscription-dependent` (0/1), Molten Metal
+  `stack-dependent`, Psychometry `the total material level of worn objects`,
+  Push Kick `stance-dependent`, Shockwave/Throw Bomb `gem-dependent`.
+- Combined projection: `no_annotation 485 -> 478`, `variable +7`; other buckets
+  unchanged.
+- 75-page pagegen `60/75 -> 66/75`. Tests: 442 run, 3 skipped. No engine run,
+  no wiki edit.
+
+## Card F3 — hard tail
+
+Depends: F2d merged at `92337cf`.
+
+Target: two anomaly slots use the variable channel (`a randomized value`; note
+records `rng.avg` stubbing and its `path:line`); `T_SHALOREN_SPEED:0` uses the
+approved exact literal `100 * combatStatScale(max(Dexterity, Magic), 0.1,
+0.476)`. Allow the reviewed maps to reach the exact ids even though raw
+discovery marks them `correlated`, without changing any other correlated slot.
+Write only `wiki.py` and `test_talent_scaling.py`.
+
+Acceptance: tests pass; `needs_manual 39 -> 37`, `unsupported 14 -> 13`,
+`literal 55 -> 56`, `variable 7 -> 9`; pagegen `66/75 -> 69/75`.
+
+Outcome (merged `fa4cc8a`): all three slots emitted; bucket line exactly as
+above; pagegen `69/75`; tests 450 run, 3 skipped. No engine run, no wiki edit.
+
+## Card F4 — last six pages
+
+Depends: F3 merged at `fa4cc8a`.
+
+Target: close the six remaining cohort pages. Time Stop and Entropy use the
+approved PM/Extension fragments; Defiling Touch uses its exact literal; Balance,
+Block, and Dig use the variable channel. Remove the obsolete Entropy/Time Stop
+blockers. Write only `wiki.py` and `test_talent_scaling.py`.
+
+Acceptance: tests pass; `ok 3176 -> 3178`, `no_annotation 478 -> 472`, `literal
+56 -> 57`, `variable 9 -> 12`; pagegen `69/75 -> 75/75`.
+
+Outcome (merged `9af0e1b`, citation fix `6a4a50a`):
+- Time Stop `max(1, ceil(floor(floor({{ctl|4|1|3}}) * PM) * Extension))`;
+  Entropy `max(1, ceil(floor(floor({{cts|1|7}}) * PM) * Extension))`.
+- Defiling Touch literal `(1 - combatTalentLimit(max(1, Talent Level - 4), 0,
+  0.95, 0.55)) * 100`, source `cursed-aura.lua:42-43,274`.
+- Balance `the accumulated solipsism threshold`; Block `a shield-dependent
+  amount`; Dig `a number of turns set by the best available digger`.
+- Combined projection `3178 ok / 472 no_annotation / 37 needs_manual / 13
+  unsupported / 57 literal / 12 variable`; pagegen `75/75`; tests 457 run,
+  3 skipped. No engine run, no wiki edit.
+- Follow-up: F5 notes migration, then F6 final QA/parity/closeout.
 
 ## Handoff format (10 lines maximum)
 
