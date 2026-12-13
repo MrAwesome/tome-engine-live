@@ -458,13 +458,17 @@ def _notes(slot: Mapping[str, Any]) -> list[dict[str, Any]]:
     return notes
 
 
-# A2 source review (2026-12-09).  The phase-5 discovery grid left these 18
+# A2 source review (2026-12-09).  The phase-5 discovery grid left these
 # slots ``assumed_static``.  Reading the talent source separates a true
 # constant from a value that depends on equipment, learned state, or talent
 # level.  A literal is the rendered display value (for example ``1.00`` for a
 # ``%0.2f`` directive), not a template fragment.  The review applies only to
 # the exact slot id and only while the slot is still ``assumed_static``, so a
-# future correlated or differently-sampled slot is never overridden.
+# future correlated or differently-sampled slot is never overridden.  F4
+# (2026-12-14) replaces the Defiling Touch level-scaling reason with its exact
+# literal and promotes Time Stop to the PM/Extension carrier below.  The
+# Balance/Block/Dig reason-only rows anchor the reviewed variable text and still
+# carry no literal.
 SOURCE_PROVEN_STATIC: dict[str, dict[str, Any]] = {
     # Source-proven constants: a literal return, fixed radius, or fixed duration.
     "T_EMERGENCY_STEAM_PURGE:0": {
@@ -527,12 +531,16 @@ SOURCE_PROVEN_STATIC: dict[str, dict[str, Any]] = {
         ),
     },
     "T_DEFILING_TOUCH:1": {
-        "reason": "level_scaling",
-        "detail": (
-            "curse penalty scales with getTalentLevel above level 5 "
-            "(game/modules/tome/data/talents/cursed/cursed-aura.lua:42-43; "
-            "displayed at :274)"
-        ),
+        "literal": {
+            "text": (
+                "(1 - combatTalentLimit(max(1, Talent Level - 4), 0, 0.95, "
+                "0.55)) * 100"
+            ),
+            "source": (
+                "game/modules/tome/data/talents/cursed/cursed-aura.lua:31; "
+                "game/modules/tome/data/talents/cursed/cursed-aura.lua:274"
+            ),
+        },
     },
     "T_DIG_OBJECT:0": {
         "reason": "equipment_state",
@@ -586,14 +594,6 @@ SOURCE_PROVEN_STATIC: dict[str, dict[str, Any]] = {
             "damage is 1 only without an alchemist gem; with ammo it uses the "
             "gem power and Spellpower "
             "(game/modules/tome/data/talents/spells/explosives.lua:140-143)"
-        ),
-    },
-    "T_TIME_STOP:0": {
-        "reason": "state_dependent",
-        "detail": (
-            "duration is wrapped by getExtensionModifier, so the Extension "
-            "state changes the displayed turns "
-            "(game/modules/tome/data/talents/chronomancy/speed-control.lua:102)"
         ),
     },
 }
@@ -685,20 +685,20 @@ SOURCE_REVIEWED_SQRT: dict[str, dict[str, Any]] = {
 
 
 # A4-COND-a/A4-COND-b source review (2026-12-10).  All twenty-five CONDITIONAL
-# rows are now read.  A4-COND-a covered the twenty A4-SR-COND rows; A4-COND-b
+# rows were read.  A4-COND-a covered the twenty A4-SR-COND rows; A4-COND-b
 # read the remaining five (``T_ENTROPY:0``, ``T_MILITANT_MIND:0``,
 # ``T_SHADOW_WARRIORS:2/4``, ``T_SLING_MASTERY:1``).  Twenty-two are direct
 # talent-local display formulas with no recorded call, so they use the A5a
-# literal channel.  Three state-dependent rows (``T_BALANCE:2`` and
-# ``T_TIME_STOP:0`` in ``SOURCE_PROVEN_STATIC`` plus ``T_ENTROPY:0`` here) stay
-# sampled with precise reasons.  This map never overrides a correlated slot and
-# only applies while the slot's current reason matches ``from_reason`` (default
-# ``conditional_value``), so a re-bucketed slot fails closed.  No new template is
-# introduced.  F2c-2 adds ``T_FEED:0`` from the 2026-12-13 accessor review and
-# ``T_UNARMED_MASTERY:1``, which guards the A4-SQRT blocker reason
-# ``character_level_atom_unavailable`` plus the current ``conditional_value``
-# discovery reason now that the plain ``Character Level`` label is approved
-# (2026-12-10 decision).
+# literal channel.  ``T_BALANCE:2`` stays sampled via its ``SOURCE_PROVEN_STATIC``
+# reason.  F4 (2026-12-14) removes the ``T_ENTROPY:0`` reason blocker so its
+# exact PM/Extension carrier can resolve it instead.  This map never overrides a
+# correlated slot and only applies while the slot's current reason matches
+# ``from_reason`` (default ``conditional_value``), so a re-bucketed slot fails
+# closed.  No new template is introduced.  F2c-2 adds ``T_FEED:0`` from the
+# 2026-12-13 accessor review and ``T_UNARMED_MASTERY:1``, which guards the
+# A4-SQRT blocker reason ``character_level_atom_unavailable`` plus the current
+# ``conditional_value`` discovery reason now that the plain ``Character Level``
+# label is approved (2026-12-10 decision).
 SOURCE_REVIEWED_CONDITIONAL: dict[str, dict[str, Any]] = {
     "T_BALANCE:0": {
         "literal": {
@@ -759,25 +759,6 @@ SOURCE_REVIEWED_CONDITIONAL: dict[str, dict[str, Any]] = {
             "text": "max(0, 7 - floor(Talent Level))",
             "source": "game/modules/tome/data/talents/psionic/dreaming.lua:152",
         },
-    },
-    # ``getDuration`` wraps the talent-level curve in ``getExtensionModifier``,
-    # which mostly rounds the duration down by the current paradox modifier and
-    # then rounds it up by the Extension talent power when Extension is assigned
-    # to Entropy (chronomancer.lua:188-203).  Neither input is a talent-local
-    # constant, so the slot stays sampled with that reason instead of a literal.
-    "T_ENTROPY:0": {
-        # The recorded pre-verification reason; ``expression_unverified`` is
-        # only the post-export spelling of the same unfitted argument.
-        "from_reason": "no_transform_fit",
-        "reason": "state_dependent",
-        "detail": (
-            "duration is getExtensionModifier(t, floor(combatTalentScale(t,1,7))), "
-            "which scales with the current paradox modifier and with the Extension "
-            "talent power when Extension is assigned to Entropy "
-            "(game/modules/tome/data/talents/chronomancy/chronomancer.lua:188-203; "
-            "call site game/modules/tome/data/talents/chronomancy/energy.lua:176; "
-            "displayed at :197)"
-        ),
     },
     "T_GOLEM_PORTAL:0": {
         "literal": {
@@ -1408,7 +1389,8 @@ SOURCE_REVIEWED_F2C_CARRIERS: dict[str, dict[str, Any]] = {
 
 
 # F2b-5 symbolic paradox-modifier / Extension carriers from the F2b review
-# (2026-12-10).  Each slot's ``getDuration`` is exactly
+# (2026-12-10), extended by F4 (2026-12-14) with Time Stop and Entropy.  Each
+# slot's ``getDuration`` is exactly
 # ``getExtensionModifier(t, floor(<talent-scale term>))``; the helper
 # (chronomancer.lua:188-202) floors the value times the paradox modifier,
 # rounds that up times the Extension power, then clamps at one.  The approved
@@ -1454,17 +1436,46 @@ SOURCE_REVIEWED_PM_EXTENSION_CARRIERS: dict[str, dict[str, Any]] = {
             "game/modules/tome/data/talents/chronomancy/chronomancer.lua:188-202"
         ),
     },
+    # F4: Time Stop's duration is
+    # ``getExtensionModifier(t, floor(combatTalentLimit(t, 4, 1, 3)))`` and
+    # Entropy's is ``getExtensionModifier(t, floor(combatTalentScale(t, 1, 7)))``.
+    # The inner terms stay in the existing ``ctl`` / ``cts`` templates; the
+    # helper's PM and Extension multipliers stay symbolic.
+    "T_TIME_STOP:0": {
+        "from_reason": "assumed_static",
+        "fragment": "max(1, ceil(floor(floor({{ctl|4|1|3}}) * PM) * Extension))",
+        "template": "ctl",
+        "args": ["4", "1", "3"],
+        "rounding": None,
+        "source": (
+            "game/modules/tome/data/talents/chronomancy/speed-control.lua:102; "
+            "game/modules/tome/data/talents/chronomancy/chronomancer.lua:188-202"
+        ),
+    },
+    "T_ENTROPY:0": {
+        "from_reason": "no_transform_fit",
+        "fragment": "max(1, ceil(floor(floor({{cts|1|7}}) * PM) * Extension))",
+        "template": "cts",
+        "args": ["1", "7"],
+        "rounding": None,
+        "source": (
+            "game/modules/tome/data/talents/chronomancy/energy.lua:176; "
+            "game/modules/tome/data/talents/chronomancy/chronomancer.lua:188-202"
+        ),
+    },
 }
 
 
-# F2d variable text (2026-12-13).  The seven equipment/state slots below cannot
-# be expressed as a fixed formula: the displayed value changes with the worn
-# inscription, active Molten Points, material levels, the active stance, or the
-# loaded alchemist gem.  User decision 2026-12-13: emit descriptive plain text
-# per slot and keep the exact dependency plus ``path:line`` in the preserved
-# note, outside ``desc=``; no new wiki template.  As with the other reviewed
-# maps, a row applies only while the slot's current reason matches
-# ``from_reason`` and never overrides a correlated or already-resolved slot.
+# F2d variable text (2026-12-13), extended by F3 and F4 (2026-12-14).  The
+# equipment/state slots below cannot be expressed as a fixed formula: the
+# displayed value changes with the worn inscription, active Molten Points,
+# material levels, the active stance, the loaded alchemist gem, the accumulated
+# solipsism threshold, the equipped shield, or the best available digger.  User
+# decision 2026-12-13: emit descriptive plain text per slot and keep the exact
+# dependency plus ``path:line`` in the preserved note, outside ``desc=``; no new
+# wiki template.  As with the other reviewed maps, a row applies only while the
+# slot's current reason matches ``from_reason`` and never overrides a correlated
+# or already-resolved slot.
 SOURCE_REVIEWED_VARIABLE: dict[str, dict[str, Any]] = {
     "T_LIFE_SUPPORT:0": {
         "from_reason": "equipment_state",
@@ -1652,6 +1663,81 @@ SOURCE_REVIEWED_VARIABLE: dict[str, dict[str, Any]] = {
                 "source_ref": (
                     "game/modules/tome/data/talents/spells/"
                     "explosives.lua:140-143"
+                ),
+            }
+        ],
+    },
+    # F4 tail (2026-12-14).  These three rows stay reason-only in
+    # ``SOURCE_PROVEN_STATIC`` so the variable guard can translate their
+    # ``assumed_static`` discovery reason into the precise state/equipment reason
+    # here.  They carry descriptive text only; no formula and no literal.
+    "T_BALANCE:2": {
+        "from_reason": "state_dependent",
+        "variable": {
+            "text": "the accumulated solipsism threshold",
+            "source": (
+                "game/modules/tome/data/talents/psionic/solipsism.lua:44,78,101"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The threshold accumulates from learning Solipsism/Balance "
+                    "and is not a fixed talent-local constant "
+                    "(game/modules/tome/data/talents/psionic/"
+                    "solipsism.lua:44,78,101)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/psionic/"
+                    "solipsism.lua:44,78,101"
+                ),
+            }
+        ],
+    },
+    "T_BLOCK:0": {
+        "from_reason": "equipment_state",
+        "variable": {
+            "text": "a shield-dependent amount",
+            "source": "game/modules/tome/data/talents/misc/objects.lua:276",
+        },
+        "notes": [
+            {
+                "text": (
+                    "The block value is combatShieldBlock() from the equipped "
+                    "shield (game/modules/tome/data/talents/misc/objects.lua:276)."
+                ),
+                "kind": "equipment_state",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/misc/objects.lua:276"
+                ),
+            }
+        ],
+    },
+    "T_DIG_OBJECT:0": {
+        "from_reason": "equipment_state",
+        "variable": {
+            "text": "a number of turns set by the best available digger",
+            "source": (
+                "game/modules/tome/data/talents/misc/objects.lua:496-500,539"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The duration comes from the best digger in your inventory, "
+                    "with a fallback of 100 "
+                    "(game/modules/tome/data/talents/misc/objects.lua:496-500,539)."
+                ),
+                "kind": "equipment_state",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/misc/objects.lua:496-500,539"
                 ),
             }
         ],

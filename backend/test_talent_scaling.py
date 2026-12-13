@@ -8721,12 +8721,17 @@ class SourceProvenStaticTests(unittest.TestCase):
             "100",
             "game/modules/tome/data/talents/chronomancy/speed-control.lua:101",
         ),
+        "T_DEFILING_TOUCH:1": (
+            "(1 - combatTalentLimit(max(1, Talent Level - 4), 0, 0.95, "
+            "0.55)) * 100",
+            "game/modules/tome/data/talents/cursed/cursed-aura.lua:31; "
+            "game/modules/tome/data/talents/cursed/cursed-aura.lua:274",
+        ),
     }
 
     REASONS = {
         "T_BALANCE:2": "state_dependent",
         "T_BLOCK:0": "equipment_state",
-        "T_DEFILING_TOUCH:1": "level_scaling",
         "T_DIG_OBJECT:0": "equipment_state",
         "T_PUSH_KICK:0": "state_dependent",
         "T_PSYCHOMETRY:2": "equipment_state",
@@ -8734,7 +8739,6 @@ class SourceProvenStaticTests(unittest.TestCase):
         "T_LIFE_SUPPORT:1": "equipment_state",
         "T_SHOCKWAVE_BOMB:0": "equipment_state",
         "T_THROW_BOMB:0": "equipment_state",
-        "T_TIME_STOP:0": "state_dependent",
     }
 
     @staticmethod
@@ -8749,10 +8753,10 @@ class SourceProvenStaticTests(unittest.TestCase):
             "arg_values": {},
         }
 
-    def test_all_eighteen_targets_are_accounted_for(self):
+    def test_all_seventeen_targets_are_accounted_for(self):
         self.assertEqual(set(wiki.SOURCE_PROVEN_STATIC), set(self.LITERALS) | set(self.REASONS))
-        self.assertEqual(len(self.LITERALS), 7)
-        self.assertEqual(len(self.REASONS), 11)
+        self.assertEqual(len(self.LITERALS), 8)
+        self.assertEqual(len(self.REASONS), 9)
 
     def test_source_proven_constant_emits_literal(self):
         for slot_id, (text, source) in self.LITERALS.items():
@@ -8846,7 +8850,7 @@ class SourceProvenStaticTests(unittest.TestCase):
             },
         )
 
-    def test_export_keeps_dynamic_target_sampled(self):
+    def test_export_emits_the_reviewed_variable_target(self):
         slot = {
             "slot_id": "T_BALANCE:2",
             "kind": "numeric",
@@ -8876,8 +8880,11 @@ class SourceProvenStaticTests(unittest.TestCase):
         }
         payload = export.build_export([row], ["T_BALANCE"])
         rendered = payload["slots"]["T_BALANCE:2"]
-        self.assertEqual(rendered["status"], "no_annotation")
-        self.assertEqual(rendered["reason"], "state_dependent")
+        self.assertEqual(rendered["status"], "variable")
+        self.assertEqual(
+            rendered["variable"]["text"], "the accumulated solipsism threshold"
+        )
+        self.assertIsNone(rendered["reason"])
 
     def test_unreviewed_assumed_static_is_unchanged(self):
         rendered = wiki.render_slot("T_X", self._slot("T_X:0"))
@@ -8977,7 +8984,7 @@ class LiteralPlaceholderExportTests(unittest.TestCase):
         self.assertEqual(with_unrelated_map["text"], expected)
         self.assertEqual(without["placeholders"], 1)
 
-    def test_sampled_non_literal_gets_no_placeholder(self):
+    def test_sampled_variable_gets_a_placeholder(self):
         slot = {
             "slot_id": "T_BALANCE:2",
             "kind": "numeric",
@@ -9007,9 +9014,11 @@ class LiteralPlaceholderExportTests(unittest.TestCase):
         }
         payload = export.build_export([row], ["T_BALANCE"])
         talent = payload["talents"]["T_BALANCE"]
-        self.assertEqual(payload["slots"]["T_BALANCE:2"]["status"], "no_annotation")
-        self.assertEqual(talent["description"], "Threshold 0.")
-        self.assertEqual(talent["placeholders"], 0)
+        self.assertEqual(payload["slots"]["T_BALANCE:2"]["status"], "variable")
+        self.assertEqual(
+            talent["description"], "Threshold #slot{T_BALANCE:2}."
+        )
+        self.assertEqual(talent["placeholders"], 1)
 
     def test_literal_with_missing_span_fails_closed(self):
         payload = export.build_export(
@@ -9629,8 +9638,9 @@ class ConditionalSourceReviewTests(unittest.TestCase):
 
     SAMPLED = {
         "T_BALANCE:2": "state_dependent",
-        "T_TIME_STOP:0": "state_dependent",
     }
+
+    PM_RESOLVED = {"T_TIME_STOP:0"}
 
     @staticmethod
     def _slot(slot_id, reason_code="conditional_value"):
@@ -9684,13 +9694,17 @@ class ConditionalSourceReviewTests(unittest.TestCase):
         }
         # A4-COND-b appends four literals and one sampled reason; F2c-2 adds
         # T_FEED:0 and the reason-guarded T_UNARMED_MASTERY:1.
-        self.assertEqual(len(mapped), 25)
+        self.assertEqual(len(mapped), 24)
         self.assertTrue(set(self.LITERALS) <= literal_ids)
-        self.assertEqual(len(self.LITERALS) + len(self.SAMPLED), 20)
+        self.assertEqual(
+            len(self.LITERALS) + len(self.SAMPLED) + len(self.PM_RESOLVED), 20
+        )
         for slot_id, reason in self.SAMPLED.items():
             self.assertEqual(
                 wiki.SOURCE_PROVEN_STATIC[slot_id]["reason"], reason
             )
+        for slot_id in self.PM_RESOLVED:
+            self.assertIn(slot_id, wiki.SOURCE_REVIEWED_PM_EXTENSION_CARRIERS)
 
     def test_each_literal_emits_its_source_formula(self):
         for slot_id, (text, source) in self.LITERALS.items():
@@ -9731,19 +9745,16 @@ class ConditionalSourceReviewTests(unittest.TestCase):
             rendered["literal"]["text"], self.LITERALS["T_BLOOM_HEAL:0"][0]
         )
 
-    def test_sampled_conditional_slots_keep_their_reasons(self):
+    def test_sampled_conditional_slot_uses_the_reviewed_variable_text(self):
         balance = wiki.render_slot(
             "T_BALANCE", self._slot("T_BALANCE:2", "assumed_static")
         )
-        self.assertEqual(balance["status"], "no_annotation")
-        self.assertEqual(balance["reason"], self.SAMPLED["T_BALANCE:2"])
-        self.assertIn("solipsism.lua:44,78", balance["reason_detail"])
-        time_stop = wiki.render_slot(
-            "T_TIME_STOP", self._slot("T_TIME_STOP:0", "assumed_static")
+        self.assertEqual(balance["status"], "variable")
+        self.assertEqual(
+            balance["variable"]["text"], "the accumulated solipsism threshold"
         )
-        self.assertEqual(time_stop["status"], "no_annotation")
-        self.assertEqual(time_stop["reason"], self.SAMPLED["T_TIME_STOP:0"])
-        self.assertIn("speed-control.lua:102", time_stop["reason_detail"])
+        self.assertIn("solipsism.lua:44,78", balance["notes"][0]["source_ref"])
+        self.assertIsNone(balance["reason"])
 
     def test_non_target_conditional_slot_is_unchanged(self):
         # A sibling of an A4-COND-b target with no source review route.
@@ -9814,12 +9825,11 @@ class RemainingConditionalSourceReviewTests(unittest.TestCase):
         ),
     }
 
-    SAMPLED = {
-        "T_ENTROPY:0": (
-            "state_dependent",
-            "no_transform_fit",
-            "chronomancy/chronomancer.lua:188-203",
-        ),
+    ENTROPY = {
+        "fragment": "max(1, ceil(floor(floor({{cts|1|7}}) * PM) * Extension))",
+        "template": "cts",
+        "args": ["1", "7"],
+        "from_reason": "no_transform_fit",
     }
 
     @staticmethod
@@ -9875,21 +9885,22 @@ class RemainingConditionalSourceReviewTests(unittest.TestCase):
 
     def test_all_five_targets_are_accounted_for(self):
         mapped = wiki.SOURCE_REVIEWED_CONDITIONAL
-        self.assertEqual(len(self.LITERALS) + len(self.SAMPLED), 5)
-        # F2c-2 adds T_FEED:0 and the guarded T_UNARMED_MASTERY:1.
-        self.assertEqual(len(mapped), 25)
+        self.assertEqual(len(self.LITERALS) + 1, 5)
+        # F2c-2 adds T_FEED:0 and the guarded T_UNARMED_MASTERY:1; F4 moves
+        # T_ENTROPY:0 out of the conditional map and into the PM/Extension map.
+        self.assertEqual(len(mapped), 24)
         for slot_id, (text, source) in self.LITERALS.items():
             self.assertEqual(
                 mapped[slot_id]["literal"],
                 {"text": text, "source": source},
                 slot_id,
             )
-        entropy = mapped["T_ENTROPY:0"]
-        self.assertNotIn("literal", entropy)
-        self.assertEqual(entropy["reason"], self.SAMPLED["T_ENTROPY:0"][0])
-        self.assertEqual(
-            entropy["from_reason"], self.SAMPLED["T_ENTROPY:0"][1]
-        )
+        self.assertNotIn("T_ENTROPY:0", mapped)
+        entropy = wiki.SOURCE_REVIEWED_PM_EXTENSION_CARRIERS["T_ENTROPY:0"]
+        self.assertEqual(entropy["fragment"], self.ENTROPY["fragment"])
+        self.assertEqual(entropy["template"], self.ENTROPY["template"])
+        self.assertEqual(entropy["args"], self.ENTROPY["args"])
+        self.assertEqual(entropy["from_reason"], self.ENTROPY["from_reason"])
 
     def test_each_literal_emits_its_source_formula(self):
         for slot_id, (text, source) in self.LITERALS.items():
@@ -9936,17 +9947,18 @@ class RemainingConditionalSourceReviewTests(unittest.TestCase):
         )
         self.assertNotIn("sqrt", rendered["literal"]["text"])
 
-    def test_entropy_duration_stays_sampled_with_precise_reason(self):
+    def test_entropy_duration_uses_the_pm_extension_carrier(self):
         rendered = wiki.render_slot(
             "T_ENTROPY", self._slot("T_ENTROPY:0", "no_transform_fit")
         )
-        self.assertEqual(rendered["status"], "no_annotation")
+        self.assertEqual(rendered["status"], "ok")
         self.assertIsNone(rendered.get("literal"))
-        self.assertEqual(rendered["reason"], "state_dependent")
-        detail = rendered["reason_detail"]
-        self.assertIn(self.SAMPLED["T_ENTROPY:0"][2], detail)
-        self.assertIn("energy.lua:176", detail)
-        self.assertIn("paradox", detail)
+        self.assertEqual(rendered["fragment"], self.ENTROPY["fragment"])
+        self.assertEqual(rendered["template"], self.ENTROPY["template"])
+        self.assertEqual(rendered["args"], self.ENTROPY["args"])
+        self.assertIsNone(rendered["reason"])
+        self.assertIn("energy.lua:176", rendered["source"])
+        self.assertIn("chronomancer.lua:188-202", rendered["source"])
 
     def test_reason_gate_fails_closed_for_unexpected_reason(self):
         militant = wiki.render_slot(
@@ -9996,7 +10008,7 @@ class RemainingConditionalSourceReviewTests(unittest.TestCase):
         self.assertIsNone(rendered.get("literal"))
 
 
-    def test_sampled_entropy_duration_gets_no_placeholder(self):
+    def test_entropy_duration_gets_a_pm_extension_placeholder(self):
         row = self._row(
             "T_ENTROPY",
             "T_ENTROPY:0",
@@ -10009,12 +10021,17 @@ class RemainingConditionalSourceReviewTests(unittest.TestCase):
         payload = export.build_export([row], ["T_ENTROPY"])
         talent = payload["talents"]["T_ENTROPY"]
         slot = payload["slots"]["T_ENTROPY:0"]
-        self.assertEqual(slot["status"], "no_annotation")
-        self.assertEqual(slot["reason"], "state_dependent")
+        self.assertEqual(slot["status"], "ok")
+        self.assertIsNone(slot["reason"])
         self.assertEqual(
-            talent["description"], "Each turn, for the next 3 turns."
+            talent["description"],
+            "Each turn, for the next #slot{T_ENTROPY:0} turns.",
         )
-        self.assertEqual(talent["placeholders"], 0)
+        self.assertEqual(talent["placeholders"], 1)
+        self.assertEqual(
+            pagegen.render_description(talent, payload["slots"]),
+            "Each turn, for the next " + self.ENTROPY["fragment"] + " turns.",
+        )
 
 
 class ExactLiteralSourceReviewTests(unittest.TestCase):
@@ -11055,11 +11072,14 @@ class PmExtensionCarrierSourceReviewTests(unittest.TestCase):
             ],
         }
 
-    def test_map_accounts_for_exactly_the_three_targets(self):
-        self.assertEqual(
-            set(wiki.SOURCE_REVIEWED_PM_EXTENSION_CARRIERS), set(self.CARRIERS)
+    def test_map_accounts_for_the_three_f2b5_targets_and_f4_additions(self):
+        self.assertTrue(
+            set(self.CARRIERS)
+            <= set(wiki.SOURCE_REVIEWED_PM_EXTENSION_CARRIERS)
         )
-        self.assertEqual(len(wiki.SOURCE_REVIEWED_PM_EXTENSION_CARRIERS), 3)
+        self.assertEqual(len(wiki.SOURCE_REVIEWED_PM_EXTENSION_CARRIERS), 5)
+        self.assertIn("T_TIME_STOP:0", wiki.SOURCE_REVIEWED_PM_EXTENSION_CARRIERS)
+        self.assertIn("T_ENTROPY:0", wiki.SOURCE_REVIEWED_PM_EXTENSION_CARRIERS)
 
     def test_each_carrier_emits_its_fragment_template_args_rounding_source(self):
         for slot_id, expected in self.CARRIERS.items():
@@ -11658,6 +11678,43 @@ class F2dVariableTextTests(unittest.TestCase):
                 "explosives.lua:140-143)."
             ),
         },
+        "T_BALANCE:2": {
+            "reasons": ("state_dependent",),
+            "text": "the accumulated solipsism threshold",
+            "source": (
+                "game/modules/tome/data/talents/psionic/solipsism.lua:44,78,101"
+            ),
+            "kind": "state_dependent",
+            "note": (
+                "The threshold accumulates from learning Solipsism/Balance and "
+                "is not a fixed talent-local constant "
+                "(game/modules/tome/data/talents/psionic/"
+                "solipsism.lua:44,78,101)."
+            ),
+        },
+        "T_BLOCK:0": {
+            "reasons": ("equipment_state",),
+            "text": "a shield-dependent amount",
+            "source": "game/modules/tome/data/talents/misc/objects.lua:276",
+            "kind": "equipment_state",
+            "note": (
+                "The block value is combatShieldBlock() from the equipped "
+                "shield (game/modules/tome/data/talents/misc/objects.lua:276)."
+            ),
+        },
+        "T_DIG_OBJECT:0": {
+            "reasons": ("equipment_state",),
+            "text": "a number of turns set by the best available digger",
+            "source": (
+                "game/modules/tome/data/talents/misc/objects.lua:496-500,539"
+            ),
+            "kind": "equipment_state",
+            "note": (
+                "The duration comes from the best digger in your inventory, "
+                "with a fallback of 100 "
+                "(game/modules/tome/data/talents/misc/objects.lua:496-500,539)."
+            ),
+        },
     }
 
     WRONG_REASON = {
@@ -11668,6 +11725,9 @@ class F2dVariableTextTests(unittest.TestCase):
         "T_PUSH_KICK:0": "conditional_value",
         "T_SHOCKWAVE_BOMB:0": "conditional_value",
         "T_THROW_BOMB:0": "conditional_value",
+        "T_BALANCE:2": "conditional_value",
+        "T_BLOCK:0": "conditional_value",
+        "T_DIG_OBJECT:0": "conditional_value",
     }
 
     @staticmethod
@@ -11693,7 +11753,7 @@ class F2dVariableTextTests(unittest.TestCase):
             "transform": [],
         }
 
-    def test_reviewed_map_has_the_nine_rows(self):
+    def test_reviewed_map_has_the_twelve_rows(self):
         self.assertEqual(
             set(wiki.SOURCE_REVIEWED_VARIABLE),
             set(self.SLOTS)
@@ -11702,6 +11762,7 @@ class F2dVariableTextTests(unittest.TestCase):
                 "T_ANOMALY_FLAWED_DESIGN:1",
             },
         )
+        self.assertEqual(len(wiki.SOURCE_REVIEWED_VARIABLE), 12)
 
     def test_each_slot_emits_its_reviewed_variable_text_and_note(self):
         for slot_id, case in self.SLOTS.items():
@@ -12251,6 +12312,309 @@ class F3HardTailTests(unittest.TestCase):
         self.assertEqual(
             gesture["literal"]["text"],
             "min(30, (sqrt(Talent Level) - 0.5) * 12)",
+        )
+
+
+class F4LastSixPagesTests(unittest.TestCase):
+    """F4: close the six remaining sampled target pages."""
+
+    PM = {
+        "T_TIME_STOP:0": {
+            "reason": "assumed_static",
+            "fragment": (
+                "max(1, ceil(floor(floor({{ctl|4|1|3}}) * PM) * Extension))"
+            ),
+            "template": "ctl",
+            "args": ["4", "1", "3"],
+            "rounding": None,
+            "source": (
+                "game/modules/tome/data/talents/chronomancy/"
+                "speed-control.lua:102; "
+                "game/modules/tome/data/talents/chronomancy/"
+                "chronomancer.lua:188-202"
+            ),
+        },
+        "T_ENTROPY:0": {
+            "reason": "no_transform_fit",
+            "fragment": (
+                "max(1, ceil(floor(floor({{cts|1|7}}) * PM) * Extension))"
+            ),
+            "template": "cts",
+            "args": ["1", "7"],
+            "rounding": None,
+            "source": (
+                "game/modules/tome/data/talents/chronomancy/energy.lua:176; "
+                "game/modules/tome/data/talents/chronomancy/"
+                "chronomancer.lua:188-202"
+            ),
+        },
+    }
+
+    DEFILING_TEXT = (
+        "(1 - combatTalentLimit(max(1, Talent Level - 4), 0, 0.95, 0.55)) * 100"
+    )
+    DEFILING_SOURCE = (
+        "game/modules/tome/data/talents/cursed/cursed-aura.lua:31; "
+        "game/modules/tome/data/talents/cursed/cursed-aura.lua:274"
+    )
+
+    VARIABLES = {
+        "T_BALANCE:2": {
+            "reason": "state_dependent",
+            "text": "the accumulated solipsism threshold",
+            "source": (
+                "game/modules/tome/data/talents/psionic/solipsism.lua:44,78,101"
+            ),
+            "kind": "state_dependent",
+            "note": (
+                "The threshold accumulates from learning Solipsism/Balance and "
+                "is not a fixed talent-local constant "
+                "(game/modules/tome/data/talents/psionic/"
+                "solipsism.lua:44,78,101)."
+            ),
+        },
+        "T_BLOCK:0": {
+            "reason": "equipment_state",
+            "text": "a shield-dependent amount",
+            "source": "game/modules/tome/data/talents/misc/objects.lua:276",
+            "kind": "equipment_state",
+            "note": (
+                "The block value is combatShieldBlock() from the equipped "
+                "shield (game/modules/tome/data/talents/misc/objects.lua:276)."
+            ),
+        },
+        "T_DIG_OBJECT:0": {
+            "reason": "equipment_state",
+            "text": "a number of turns set by the best available digger",
+            "source": (
+                "game/modules/tome/data/talents/misc/objects.lua:496-500,539"
+            ),
+            "kind": "equipment_state",
+            "note": (
+                "The duration comes from the best digger in your inventory, "
+                "with a fallback of 100 "
+                "(game/modules/tome/data/talents/misc/objects.lua:496-500,539)."
+            ),
+        },
+    }
+
+    @staticmethod
+    def _slot(slot_id, reason, status="sampled", call_fn=None):
+        slot = {
+            "slot_id": slot_id,
+            "kind": "numeric",
+            "status": status,
+            "reason_code": reason,
+            "transform": [],
+            "call": None,
+            "arg_values": {},
+        }
+        if call_fn is not None:
+            slot["call"] = {"fn": call_fn, "kind": "observation"}
+            slot["arg_values"] = {"effective-1": 1.0, "effective-5": 5.0}
+        return slot
+
+    def test_pm_extension_rows_emit_exact_fragments(self):
+        for slot_id, expected in self.PM.items():
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    talent_id, self._slot(slot_id, expected["reason"])
+                )
+                self.assertEqual(rendered["status"], "ok")
+                self.assertEqual(rendered["fragment"], expected["fragment"])
+                self.assertEqual(rendered["template"], expected["template"])
+                self.assertEqual(rendered["args"], expected["args"])
+                self.assertEqual(rendered["rounding"], expected["rounding"])
+                self.assertEqual(rendered["source"], expected["source"])
+                self.assertIsNone(rendered.get("literal"))
+                self.assertIsNone(rendered.get("reason"))
+
+    def test_defiling_touch_emits_the_exact_literal(self):
+        rendered = wiki.render_slot(
+            "T_DEFILING_TOUCH",
+            self._slot("T_DEFILING_TOUCH:1", "assumed_static"),
+        )
+        self.assertEqual(rendered["status"], "literal")
+        self.assertEqual(
+            rendered["literal"],
+            {"text": self.DEFILING_TEXT, "source": self.DEFILING_SOURCE},
+        )
+        self.assertIsNone(rendered.get("fragment"))
+        self.assertIsNone(rendered.get("reason"))
+
+    def test_variable_rows_emit_text_note_and_source(self):
+        for slot_id, expected in self.VARIABLES.items():
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    talent_id, self._slot(slot_id, expected["reason"])
+                )
+                self.assertEqual(rendered["status"], "variable")
+                self.assertEqual(
+                    rendered["variable"],
+                    {"text": expected["text"], "source": expected["source"]},
+                )
+                self.assertEqual(rendered["source"], expected["source"])
+                self.assertIsNone(rendered["fragment"])
+                self.assertIsNone(rendered["literal"])
+                self.assertIsNone(rendered["reason"])
+                self.assertEqual(len(rendered["notes"]), 1)
+                note = rendered["notes"][0]
+                self.assertEqual(note["text"], expected["note"])
+                self.assertEqual(note["kind"], expected["kind"])
+                self.assertEqual(note["source"], "source_reviewed")
+                self.assertEqual(note["source_ref"], expected["source"])
+
+    def test_each_new_row_fails_closed_for_a_foreign_reason(self):
+        foreign_pm = {
+            "T_TIME_STOP:0": "conditional_value",
+            "T_ENTROPY:0": "expression_unverified",
+        }
+        for slot_id, reason in foreign_pm.items():
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    talent_id, self._slot(slot_id, reason)
+                )
+                self.assertEqual(rendered["status"], "no_annotation")
+                self.assertEqual(rendered["reason"], reason)
+                self.assertIsNone(rendered.get("fragment"))
+        rendered = wiki.render_slot(
+            "T_DEFILING_TOUCH",
+            self._slot("T_DEFILING_TOUCH:1", "conditional_value"),
+        )
+        self.assertEqual(rendered["status"], "no_annotation")
+        self.assertIsNone(rendered.get("literal"))
+        foreign_variable = {
+            "T_BALANCE:2": "conditional_value",
+            "T_BLOCK:0": "state_dependent",
+            "T_DIG_OBJECT:0": "state_dependent",
+        }
+        for slot_id, reason in foreign_variable.items():
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    talent_id, self._slot(slot_id, reason)
+                )
+                self.assertNotEqual(rendered["status"], "variable")
+                self.assertNotIn("variable", rendered)
+
+    def test_review_rows_do_not_override_correlated_slots(self):
+        for slot_id in list(self.PM) + ["T_DEFILING_TOUCH:1"] + list(
+            self.VARIABLES
+        ):
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    talent_id,
+                    self._slot(
+                        slot_id,
+                        None,
+                        status="correlated",
+                        call_fn="getTalentLevel",
+                    ),
+                )
+                self.assertEqual(rendered["status"], "ok")
+                self.assertIsNotNone(rendered["fragment"])
+                self.assertNotIn("variable", rendered)
+                self.assertIsNone(rendered.get("literal"))
+
+    def test_pagegen_assembles_all_six_affected_pages(self):
+        pages = {
+            "T_BALANCE": (
+                "Learning this talent also increases your solipsism threshold "
+                "by 10% (currently #slot{T_BALANCE:2}%).",
+                "T_BALANCE:2",
+                "currently the accumulated solipsism threshold%",
+            ),
+            "T_BLOCK": (
+                "Reducing all non-Mind damage by #slot{T_BLOCK:0}.",
+                "T_BLOCK:0",
+                "damage by a shield-dependent amount.",
+            ),
+            "T_DEFILING_TOUCH": (
+                "Curses have #slot{T_DEFILING_TOUCH:1}% reduction.",
+                "T_DEFILING_TOUCH:1",
+                self.DEFILING_TEXT + "% reduction",
+            ),
+            "T_DIG_OBJECT": (
+                "Digging takes #slot{T_DIG_OBJECT:0} turns.",
+                "T_DIG_OBJECT:0",
+                "takes a number of turns set by the best available digger "
+                "turns",
+            ),
+            "T_ENTROPY": (
+                "Each turn, for the next #slot{T_ENTROPY:0} turns.",
+                "T_ENTROPY:0",
+                self.PM["T_ENTROPY:0"]["fragment"] + " turns",
+            ),
+            "T_TIME_STOP": (
+                "Gain #slot{T_TIME_STOP:0} turns.  During this time your "
+                "damage will be reduced by #slot{T_TIME_STOP:1}%.",
+                "T_TIME_STOP:0",
+                self.PM["T_TIME_STOP:0"]["fragment"] + " turns",
+            ),
+        }
+        reasons = {
+            slot_id: case["reason"] for slot_id, case in self.PM.items()
+        }
+        reasons.update(
+            {slot_id: case["reason"] for slot_id, case in self.VARIABLES.items()}
+        )
+        reasons["T_DEFILING_TOUCH:1"] = "assumed_static"
+        reasons["T_TIME_STOP:1"] = "assumed_static"
+        for talent_id, (description, slot_id, expected) in pages.items():
+            with self.subTest(talent=talent_id):
+                slots = {
+                    slot_id: wiki.render_slot(
+                        talent_id, self._slot(slot_id, reasons[slot_id])
+                    )
+                }
+                if talent_id == "T_TIME_STOP":
+                    slots["T_TIME_STOP:1"] = wiki.render_slot(
+                        talent_id,
+                        self._slot("T_TIME_STOP:1", "assumed_static"),
+                    )
+                text = pagegen.render_description(
+                    {"talent_id": talent_id, "description": description},
+                    slots,
+                )
+                self.assertIn(expected, text)
+                self.assertNotIn("#slot{", text)
+
+    def test_existing_f2d_f3_and_prior_pm_rows_are_unchanged(self):
+        life = wiki.render_slot(
+            "T_LIFE_SUPPORT",
+            self._slot("T_LIFE_SUPPORT:0", "equipment_state"),
+        )
+        self.assertEqual(life["status"], "variable")
+        self.assertEqual(life["variable"]["text"], "inscription-dependent")
+        anomaly = wiki.render_slot(
+            "T_ANOMALY_DISPLACEMENT_SHIELD",
+            self._slot(
+                "T_ANOMALY_DISPLACEMENT_SHIELD:0", "stubbed_randomness"
+            ),
+        )
+        self.assertEqual(anomaly["status"], "variable")
+        self.assertEqual(anomaly["variable"]["text"], "a randomized value")
+        self.assertEqual(
+            wiki.SOURCE_REVIEWED_PM_EXTENSION_CARRIERS["T_TWIST_FATE:0"][
+                "fragment"
+            ],
+            "max(1, ceil(floor(floor({{cts|1|6}}) * PM) * Extension))",
+        )
+        self.assertEqual(
+            wiki.SOURCE_REVIEWED_PM_EXTENSION_CARRIERS["T_SEE_THE_THREADS:0"][
+                "fragment"
+            ],
+            "max(1, ceil(floor(floor({{cts|4|16}}) * PM) * Extension))",
+        )
+        self.assertEqual(
+            wiki.SOURCE_REVIEWED_PM_EXTENSION_CARRIERS["T_STATIC_HISTORY:0"][
+                "fragment"
+            ],
+            "max(1, ceil(floor(floor(1 + {{cts|1|7}}) * PM) * Extension))",
         )
 
 
