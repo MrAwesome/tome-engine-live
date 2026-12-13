@@ -1439,6 +1439,208 @@ SOURCE_REVIEWED_PM_EXTENSION_CARRIERS: dict[str, dict[str, Any]] = {
 }
 
 
+# F2d variable text (2026-12-13).  The seven equipment/state slots below cannot
+# be expressed as a fixed formula: the displayed value changes with the worn
+# inscription, active Molten Points, material levels, the active stance, or the
+# loaded alchemist gem.  User decision 2026-12-13: emit descriptive plain text
+# per slot and keep the exact dependency plus ``path:line`` in the preserved
+# note, outside ``desc=``; no new wiki template.  As with the other reviewed
+# maps, a row applies only while the slot's current reason matches
+# ``from_reason`` and never overrides a correlated or already-resolved slot.
+SOURCE_REVIEWED_VARIABLE: dict[str, dict[str, Any]] = {
+    "T_LIFE_SUPPORT:0": {
+        "from_reason": "equipment_state",
+        "variable": {
+            "text": "inscription-dependent",
+            "source": (
+                "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                "other.lua:115-117"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "Efficiency comes from the equipped inscription's power "
+                    "plus inc_stat "
+                    "(game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                    "other.lua:115-117)."
+                ),
+                "kind": "equipment_state",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                    "other.lua:115-117"
+                ),
+            }
+        ],
+    },
+    "T_LIFE_SUPPORT:1": {
+        "from_reason": "equipment_state",
+        "variable": {
+            "text": "inscription-dependent",
+            "source": (
+                "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                "other.lua:115-117"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "Cooldown modifier comes from the equipped inscription "
+                    "(game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                    "other.lua:115-117)."
+                ),
+                "kind": "equipment_state",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                    "other.lua:115-117"
+                ),
+            }
+        ],
+    },
+    "T_MOLTEN_METAL:1": {
+        "from_reason": ("conditional_value", "state_dependent"),
+        "variable": {
+            "text": "stack-dependent",
+            "source": (
+                "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                "furnace.lua:62,69-72,97"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The current reduction efficiency depends on active "
+                    "Molten Points (up to 10), which are removed on rest or "
+                    "run; the displayed value is state-dependent, not a fixed "
+                    "formula "
+                    "(game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                    "furnace.lua:62,69-72,97)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                    "furnace.lua:62,69-72,97"
+                ),
+            }
+        ],
+    },
+    "T_PSYCHOMETRY:2": {
+        "from_reason": "equipment_state",
+        "variable": {
+            "text": "the total material level of worn objects",
+            "source": (
+                "game/modules/tome/data/talents/psionic/mentalism.lua:30-41"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The current bonus sums the material level of qualifying "
+                    "worn objects "
+                    "(game/modules/tome/data/talents/psionic/mentalism.lua:30-41)."
+                ),
+                "kind": "equipment_state",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/psionic/mentalism.lua:30-41"
+                ),
+            }
+        ],
+    },
+    "T_PUSH_KICK:0": {
+        "from_reason": "state_dependent",
+        "variable": {
+            "text": "stance-dependent",
+            "source": (
+                "game/modules/tome/data/talents/techniques/"
+                "unarmed-discipline.lua:39; "
+                "game/modules/tome/data/talents/techniques/techniques.lua:272-279"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "Damage adds getStrikingStyle(), which changes while "
+                    "Striking Stance is active "
+                    "(game/modules/tome/data/talents/techniques/"
+                    "unarmed-discipline.lua:39; "
+                    "game/modules/tome/data/talents/techniques/"
+                    "techniques.lua:272-279)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/techniques/"
+                    "unarmed-discipline.lua:39; "
+                    "game/modules/tome/data/talents/techniques/"
+                    "techniques.lua:272-279"
+                ),
+            }
+        ],
+    },
+    "T_SHOCKWAVE_BOMB:0": {
+        "from_reason": "equipment_state",
+        "variable": {
+            "text": "gem-dependent",
+            "source": (
+                "game/modules/tome/data/talents/spells/explosives.lua:291-293"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "Damage is 1 only without an alchemist gem; with ammo it "
+                    "uses the gem power and Spellpower "
+                    "(game/modules/tome/data/talents/spells/"
+                    "explosives.lua:291-293)."
+                ),
+                "kind": "equipment_state",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/spells/"
+                    "explosives.lua:291-293"
+                ),
+            }
+        ],
+    },
+    "T_THROW_BOMB:0": {
+        "from_reason": "equipment_state",
+        "variable": {
+            "text": "gem-dependent",
+            "source": (
+                "game/modules/tome/data/talents/spells/explosives.lua:140-143"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "Damage is 1 only without an alchemist gem; with ammo it "
+                    "uses the gem power and Spellpower "
+                    "(game/modules/tome/data/talents/spells/"
+                    "explosives.lua:140-143)."
+                ),
+                "kind": "equipment_state",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/spells/"
+                    "explosives.lua:140-143"
+                ),
+            }
+        ],
+    },
+}
+
+
 def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | None:
     """Render one slot as a wiki fragment, or explain why it cannot be."""
     if slot.get("kind") != "numeric":
@@ -1668,6 +1870,40 @@ def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | Non
                     "source": f2c_carrier["source"],
                     "notes": base["notes"]
                     + list(f2c_carrier.get("notes") or []),
+                    "reason": None,
+                }
+        # ``SOURCE_PROVEN_STATIC`` reclassifies an ``assumed_static`` slot to
+        # its precise dynamic reason (``equipment_state`` / ``state_dependent``)
+        # without a fragment.  The F2d guard runs against that resolved reason,
+        # so those seven rows match while a literal static review still wins.
+        variable_reason = reason
+        static_review = SOURCE_PROVEN_STATIC.get(slot_id)
+        if (
+            static_review is not None
+            and reason == "assumed_static"
+            and static_review.get("literal") is None
+        ):
+            variable_reason = static_review.get("reason")
+        variable_review = SOURCE_REVIEWED_VARIABLE.get(slot_id)
+        if variable_review is not None:
+            from_reason = variable_review.get("from_reason")
+            guards = (
+                from_reason
+                if isinstance(from_reason, (list, tuple, set))
+                else (from_reason,)
+            )
+            if variable_reason in guards:
+                return {
+                    **base,
+                    "status": "variable",
+                    "fragment": None,
+                    "template": None,
+                    "args": None,
+                    "literal": None,
+                    "variable": dict(variable_review["variable"]),
+                    "source": variable_review["variable"]["source"],
+                    "notes": base["notes"]
+                    + list(variable_review.get("notes") or []),
                     "reason": None,
                 }
         sqrt_review = SOURCE_REVIEWED_SQRT.get(slot_id)

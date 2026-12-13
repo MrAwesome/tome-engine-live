@@ -5,7 +5,7 @@ references.  The description already carries ``#slot{TALENT:ordinal}``
 placeholders (``export.py``); this module only substitutes the resolved value
 for each placeholder.  It never copies wiki prose and never fits a formula.
 
-Two resolved representations are accepted:
+Three resolved representations are accepted:
 
 ``fragment``
     An ordinary slot whose ``status`` is ``ok`` or ``needs_manual``.  Its
@@ -30,6 +30,24 @@ Two resolved representations are accepted:
     from sampled/unresolved slots, and template markup is forbidden inside the
     text so a literal cannot masquerade as an existing template fragment.
 
+``variable``
+    A source-reviewed equipment/state dependency rendered as descriptive plain
+    text, never as a new wiki template::
+
+        {
+          "slot_id": "T_SHOCKWAVE_BOMB:0",
+          "status": "variable",
+          "variable": {
+            "text": "gem-dependent",
+            "source": "data/talents/spells/explosives.lua:291-293"
+          }
+        }
+
+    ``variable.text`` is display text; ``variable.source`` is the engine
+    ``path:line`` citation the reviewer used, and the precise dependency stays
+    in the slot notes outside ``desc=``.  Template markup, ``<x>``, and
+    ``#slot`` placeholders are rejected inside the text.
+
 Everything else fails closed with :class:`PageAssemblyError`: a placeholder
 without a slot, a slot without a fragment, a sampled or unsupported slot, a
 literal without text or source, or a leftover unresolved placeholder.
@@ -44,6 +62,7 @@ from typing import Any, Mapping
 PLACEHOLDER_RE = re.compile(r"#slot\{([^{}]+)\}")
 UNRESOLVED_MARKER = "<x>"
 LITERAL_STATUS = "literal"
+VARIABLE_STATUS = "variable"
 FRAGMENT_STATUSES = frozenset({"ok", "needs_manual"})
 SAMPLED_STATUSES = frozenset({"no_annotation", "unsupported"})
 
@@ -95,6 +114,24 @@ def _literal_text(slot_id: str, slot: Mapping[str, Any]) -> tuple[str, str]:
     return text, source
 
 
+def _variable_text(slot_id: str, slot: Mapping[str, Any]) -> dict[str, Any]:
+    variable = slot.get("variable")
+    if not isinstance(variable, Mapping):
+        raise PageAssemblyError(slot_id, "variable slot has no variable record")
+    text = variable.get("text")
+    if not isinstance(text, str) or not text.strip():
+        raise PageAssemblyError(slot_id, "variable has no text")
+    if "{{" in text or "}}" in text:
+        raise PageAssemblyError(
+            slot_id, "variable text contains wiki template markup"
+        )
+    if UNRESOLVED_MARKER in text:
+        raise PageAssemblyError(slot_id, "variable text contains <x>")
+    if PLACEHOLDER_RE.search(text):
+        raise PageAssemblyError(slot_id, "variable text contains a #slot placeholder")
+    return {"slot_id": slot_id, "kind": "variable", "text": text}
+
+
 def _resolve_slot(
     talent_id: str, slot_id: str, slots: Mapping[str, Mapping[str, Any]]
 ) -> dict[str, Any]:
@@ -112,6 +149,8 @@ def _resolve_slot(
             "text": text,
             "source": source,
         }
+    if status == VARIABLE_STATUS:
+        return _variable_text(slot_id, slot)
     if status in FRAGMENT_STATUSES:
         return {
             "slot_id": slot_id,

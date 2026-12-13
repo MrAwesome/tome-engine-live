@@ -8769,6 +8769,14 @@ class SourceProvenStaticTests(unittest.TestCase):
         for slot_id, reason in self.REASONS.items():
             talent_id = slot_id.split(":", 1)[0]
             rendered = wiki.render_slot(talent_id, self._slot(slot_id))
+            if slot_id in wiki.SOURCE_REVIEWED_VARIABLE:
+                # F2d emits the reviewed equipment/state rows as variable text;
+                # their precise reason and citation move to the slot note.
+                self.assertEqual(rendered["status"], "variable", slot_id)
+                self.assertIsNone(rendered["reason"], slot_id)
+                self.assertEqual(rendered["notes"][0]["kind"], reason, slot_id)
+                self.assertTrue(rendered["notes"][0]["source_ref"], slot_id)
+                continue
             self.assertEqual(rendered["status"], "no_annotation", slot_id)
             self.assertEqual(rendered["reason"], reason, slot_id)
             self.assertTrue(rendered["reason_detail"], slot_id)
@@ -11536,6 +11544,347 @@ class F2cLiteralSourceReviewTests(unittest.TestCase):
                     pagegen.render_description(talent, payload["slots"]),
                     case["fmt"].replace("%0.1f", text),
                 )
+
+
+class F2dVariableTextTests(unittest.TestCase):
+    """F2d: descriptive plain text for the seven equipment/state slots."""
+
+    SLOTS = {
+        "T_LIFE_SUPPORT:0": {
+            "reasons": ("equipment_state",),
+            "text": "inscription-dependent",
+            "source": (
+                "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                "other.lua:115-117"
+            ),
+            "kind": "equipment_state",
+            "note": (
+                "Efficiency comes from the equipped inscription's power plus "
+                "inc_stat "
+                "(game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                "other.lua:115-117)."
+            ),
+        },
+        "T_LIFE_SUPPORT:1": {
+            "reasons": ("equipment_state",),
+            "text": "inscription-dependent",
+            "source": (
+                "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                "other.lua:115-117"
+            ),
+            "kind": "equipment_state",
+            "note": (
+                "Cooldown modifier comes from the equipped inscription "
+                "(game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                "other.lua:115-117)."
+            ),
+        },
+        "T_MOLTEN_METAL:1": {
+            "reasons": ("conditional_value", "state_dependent"),
+            "text": "stack-dependent",
+            "source": (
+                "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                "furnace.lua:62,69-72,97"
+            ),
+            "kind": "state_dependent",
+            "note": (
+                "The current reduction efficiency depends on active Molten "
+                "Points (up to 10), which are removed on rest or run; the "
+                "displayed value is state-dependent, not a fixed formula "
+                "(game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                "furnace.lua:62,69-72,97)."
+            ),
+        },
+        "T_PSYCHOMETRY:2": {
+            "reasons": ("equipment_state",),
+            "text": "the total material level of worn objects",
+            "source": (
+                "game/modules/tome/data/talents/psionic/mentalism.lua:30-41"
+            ),
+            "kind": "equipment_state",
+            "note": (
+                "The current bonus sums the material level of qualifying worn "
+                "objects "
+                "(game/modules/tome/data/talents/psionic/mentalism.lua:30-41)."
+            ),
+        },
+        "T_PUSH_KICK:0": {
+            "reasons": ("state_dependent",),
+            "text": "stance-dependent",
+            "source": (
+                "game/modules/tome/data/talents/techniques/"
+                "unarmed-discipline.lua:39; "
+                "game/modules/tome/data/talents/techniques/"
+                "techniques.lua:272-279"
+            ),
+            "kind": "state_dependent",
+            "note": (
+                "Damage adds getStrikingStyle(), which changes while Striking "
+                "Stance is active "
+                "(game/modules/tome/data/talents/techniques/"
+                "unarmed-discipline.lua:39; "
+                "game/modules/tome/data/talents/techniques/"
+                "techniques.lua:272-279)."
+            ),
+        },
+        "T_SHOCKWAVE_BOMB:0": {
+            "reasons": ("equipment_state",),
+            "text": "gem-dependent",
+            "source": (
+                "game/modules/tome/data/talents/spells/explosives.lua:291-293"
+            ),
+            "kind": "equipment_state",
+            "note": (
+                "Damage is 1 only without an alchemist gem; with ammo it uses "
+                "the gem power and Spellpower "
+                "(game/modules/tome/data/talents/spells/"
+                "explosives.lua:291-293)."
+            ),
+        },
+        "T_THROW_BOMB:0": {
+            "reasons": ("equipment_state",),
+            "text": "gem-dependent",
+            "source": (
+                "game/modules/tome/data/talents/spells/explosives.lua:140-143"
+            ),
+            "kind": "equipment_state",
+            "note": (
+                "Damage is 1 only without an alchemist gem; with ammo it uses "
+                "the gem power and Spellpower "
+                "(game/modules/tome/data/talents/spells/"
+                "explosives.lua:140-143)."
+            ),
+        },
+    }
+
+    WRONG_REASON = {
+        "T_LIFE_SUPPORT:0": "conditional_value",
+        "T_LIFE_SUPPORT:1": "conditional_value",
+        "T_MOLTEN_METAL:1": "assumed_static",
+        "T_PSYCHOMETRY:2": "conditional_value",
+        "T_PUSH_KICK:0": "conditional_value",
+        "T_SHOCKWAVE_BOMB:0": "conditional_value",
+        "T_THROW_BOMB:0": "conditional_value",
+    }
+
+    @staticmethod
+    def _slot(slot_id, reason, status="sampled"):
+        return {
+            "slot_id": slot_id,
+            "kind": "numeric",
+            "status": status,
+            "reason_code": reason,
+            "transform": [],
+            "call": None,
+            "arg_values": {},
+        }
+
+    @staticmethod
+    def _correlated(slot_id):
+        return {
+            "slot_id": slot_id,
+            "kind": "numeric",
+            "status": "correlated",
+            "call": {"fn": "getTalentLevel", "kind": "observation"},
+            "arg_values": {"effective-1": 1.0, "effective-5": 5.0},
+            "transform": [],
+        }
+
+    def test_reviewed_map_has_the_seven_equipment_state_rows(self):
+        self.assertEqual(
+            set(wiki.SOURCE_REVIEWED_VARIABLE), set(self.SLOTS)
+        )
+
+    def test_each_slot_emits_its_reviewed_variable_text_and_note(self):
+        for slot_id, case in self.SLOTS.items():
+            talent_id = slot_id.split(":", 1)[0]
+            for reason in case["reasons"]:
+                with self.subTest(slot=slot_id, reason=reason):
+                    rendered = wiki.render_slot(
+                        talent_id, self._slot(slot_id, reason)
+                    )
+                    self.assertEqual(rendered["status"], "variable")
+                    self.assertEqual(
+                        rendered["variable"],
+                        {"text": case["text"], "source": case["source"]},
+                    )
+                    self.assertEqual(rendered["source"], case["source"])
+                    self.assertIsNone(rendered["fragment"])
+                    self.assertIsNone(rendered["literal"])
+                    self.assertIsNone(rendered["template"])
+                    self.assertIsNone(rendered["reason"])
+                    self.assertEqual(len(rendered["notes"]), 1)
+                    note = rendered["notes"][0]
+                    self.assertEqual(note["text"], case["note"])
+                    self.assertEqual(note["kind"], case["kind"])
+                    self.assertEqual(note["source"], "source_reviewed")
+                    self.assertEqual(note["source_ref"], case["source"])
+                    self.assertNotIn("{{", case["text"])
+                    self.assertNotIn("}}", case["text"])
+
+    def test_each_row_fails_closed_for_a_foreign_reason(self):
+        for slot_id, reason in self.WRONG_REASON.items():
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    talent_id, self._slot(slot_id, reason)
+                )
+                self.assertEqual(rendered["status"], "no_annotation")
+                self.assertEqual(rendered["reason"], reason)
+                self.assertNotIn("variable", rendered)
+
+    def test_static_review_reason_is_the_variable_guard(self):
+        for slot_id, case in self.SLOTS.items():
+            if case["reasons"] == ("conditional_value", "state_dependent"):
+                continue
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    talent_id, self._slot(slot_id, "assumed_static")
+                )
+                self.assertEqual(rendered["status"], "variable")
+                self.assertEqual(rendered["variable"]["text"], case["text"])
+
+    def test_review_never_overrides_a_correlated_slot(self):
+        for slot_id in self.SLOTS:
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    talent_id, self._correlated(slot_id)
+                )
+                self.assertEqual(rendered["status"], "ok")
+                self.assertIsNotNone(rendered["fragment"])
+                self.assertNotEqual(rendered["status"], "variable")
+                self.assertNotIn("variable", rendered)
+
+    def test_pagegen_substitutes_the_plain_text_for_each_slot(self):
+        for slot_id, case in self.SLOTS.items():
+            with self.subTest(slot=slot_id):
+                talent = {
+                    "talent_id": slot_id.split(":", 1)[0],
+                    "description": f"Value #slot{{{slot_id}}}.",
+                }
+                slots = {
+                    slot_id: {
+                        "slot_id": slot_id,
+                        "status": "variable",
+                        "variable": {
+                            "text": case["text"],
+                            "source": case["source"],
+                        },
+                    }
+                }
+                self.assertEqual(
+                    pagegen.render_description(talent, slots),
+                    f"Value {case['text']}.",
+                )
+                page = pagegen.assemble_page(talent, slots)
+                self.assertEqual(page["slots"][0]["kind"], "variable")
+                self.assertEqual(page["slots"][0]["text"], case["text"])
+
+    def test_variable_text_rejects_template_markup_x_and_placeholders(self):
+        for bad in ("{{cts|1|4}}", "<x>", "#slot{T_X:0}"):
+            with self.subTest(text=bad):
+                talent = {
+                    "talent_id": "T_X",
+                    "description": "Value #slot{T_X:0}.",
+                }
+                slots = {
+                    "T_X:0": {
+                        "slot_id": "T_X:0",
+                        "status": "variable",
+                        "variable": {
+                            "text": bad,
+                            "source": "data/talents/sample.lua:1",
+                        },
+                    }
+                }
+                with self.assertRaises(pagegen.PageAssemblyError) as caught:
+                    pagegen.render_description(talent, slots)
+                self.assertEqual(caught.exception.slot_id, "T_X:0")
+
+    def test_export_marks_the_variable_span_and_pagegen_assembles(self):
+        row = {
+            "talent_id": "T_LIFE_SUPPORT",
+            "name": "Life Support",
+            "formats": {
+                "baseline": [
+                    {
+                        "ordinal": 1,
+                        "format": "Efficiency %d%%.",
+                        "args": [0],
+                        "spans": [{"token": "0"}],
+                    }
+                ]
+            },
+            "texts": {"baseline": {"record": "Efficiency 0%."}},
+            "slots": [
+                {
+                    "slot_id": "T_LIFE_SUPPORT:0",
+                    "kind": "numeric",
+                    "status": "sampled",
+                    "reason_code": "equipment_state",
+                    "format_ordinal": 1,
+                    "arg_index": 1,
+                    "arg_values": {"baseline": 0},
+                    "call": None,
+                    "transform": [],
+                }
+            ],
+        }
+        payload = export.build_export([row], ["T_LIFE_SUPPORT"])
+        talent = payload["talents"]["T_LIFE_SUPPORT"]
+        self.assertEqual(talent["layout"], "verified")
+        self.assertEqual(talent["placeholders"], 1)
+        self.assertEqual(
+            talent["description"],
+            "Efficiency #slot{T_LIFE_SUPPORT:0}%.",
+        )
+        self.assertEqual(
+            payload["slots"]["T_LIFE_SUPPORT:0"]["status"], "variable"
+        )
+        self.assertEqual(
+            pagegen.render_description(talent, payload["slots"]),
+            "Efficiency inscription-dependent%.",
+        )
+
+    def test_existing_status_buckets_are_unchanged(self):
+        self.assertNotIn(pagegen.VARIABLE_STATUS, pagegen.SAMPLED_STATUSES)
+        self.assertNotIn("variable", pagegen.FRAGMENT_STATUSES)
+        self.assertEqual(
+            pagegen.SAMPLED_STATUSES,
+            frozenset({"no_annotation", "unsupported"}),
+        )
+        literal = pagegen._resolve_slot(
+            "T_X",
+            "T_X:0",
+            {
+                "T_X:0": {
+                    "slot_id": "T_X:0",
+                    "status": "literal",
+                    "literal": {
+                        "text": "2",
+                        "source": "data/talents/sample.lua:1",
+                    },
+                }
+            },
+        )
+        self.assertEqual(literal["kind"], "literal")
+        ok = pagegen._resolve_slot(
+            "T_X",
+            "T_X:0",
+            {"T_X:0": {"slot_id": "T_X:0", "status": "ok", "fragment": "{{cts|1|4}}"}},
+        )
+        self.assertEqual(ok["kind"], "fragment")
+        sampled = {
+            "T_X:0": {
+                "slot_id": "T_X:0",
+                "status": "no_annotation",
+                "reason": "equipment_state",
+            }
+        }
+        with self.assertRaises(pagegen.PageAssemblyError):
+            pagegen._resolve_slot("T_X", "T_X:0", sampled)
 
 
 if __name__ == "__main__":

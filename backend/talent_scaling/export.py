@@ -4,9 +4,10 @@ First-pass contract (decision log 2026-12-02):
 
 1. ``talent_id -> description`` with every pagegen-resolved numeric span
    replaced by ``#slot{TALENT:ordinal}``.  A slot marked ``correlated`` in the
-   record, or rendered as ``ok``, ``needs_manual``, or ``literal`` after the
-   final verification pass, marks the same format span, so ``pagegen`` can
-   substitute the proven fragment or literal;
+   record, or rendered as ``ok``, ``needs_manual``, ``literal``, or
+   ``variable`` after the final verification pass, marks the same format
+   span, so ``pagegen`` can substitute the proven fragment, literal, or
+   descriptive variable text;
 2. ``slot_id -> {fragment, notes, call, transform, evidence}``.
 
 The description is rebuilt from the recorded format events rather than edited in
@@ -99,14 +100,17 @@ def _resolved_placeholders(
 ) -> dict[int, dict[int, str]]:
     """Map every pagegen-resolved slot to its recorded format span.
 
-    A slot accepted by ``pagegen`` (``ok``, ``needs_manual``, or ``literal``)
-    gets a placeholder.  ``no_annotation``, ``unsupported``, and static/text
-    slots stay unmarked, so their description text is unchanged.  A slot
-    without a positive ``format_ordinal``/``arg_index`` is left unmarked; the
-    resulting missing placeholder fails closed in ``pagegen`` rather than
+    A slot accepted by ``pagegen`` (``ok``, ``needs_manual``, ``literal``, or
+    ``variable``) gets a placeholder.  ``no_annotation``, ``unsupported``, and
+    static/text slots stay unmarked, so their description text is unchanged.
+    A slot without a positive ``format_ordinal``/``arg_index`` is left unmarked;
+    the resulting missing placeholder fails closed in ``pagegen`` rather than
     guessing a span.  Identical spans are deduplicated; the first slot wins.
     """
-    accepted = pagegen.FRAGMENT_STATUSES | {pagegen.LITERAL_STATUS}
+    accepted = pagegen.FRAGMENT_STATUSES | {
+        pagegen.LITERAL_STATUS,
+        pagegen.VARIABLE_STATUS,
+    }
     placeholders: dict[int, dict[int, str]] = {}
     for slot, rendered in rendered_slots:
         if rendered.get("status") not in accepted:
@@ -130,10 +134,10 @@ def build_description(
 
     ``literal_placeholders`` is the explicit ordinal -> argument-index map built
     from slots that the final render/verify pass resolved (``ok``,
-    ``needs_manual``, or ``literal``).  It is merged with the correlated-slot
-    map below, so both kinds use the same span identity.  A correlated span is
-    never overwritten.  When the map is omitted or empty the output is exactly
-    the correlated-slot rebuild.
+    ``needs_manual``, ``literal``, or ``variable``).  It is merged with the
+    correlated-slot map below, so both kinds use the same span identity.  A
+    correlated span is never overwritten.  When the map is omitted or empty the
+    output is exactly the correlated-slot rebuild.
     """
     events = sorted(
         row.get("formats", {}).get(context_id) or [],
