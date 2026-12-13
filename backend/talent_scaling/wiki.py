@@ -1256,6 +1256,124 @@ SOURCE_REVIEWED_NESTED_CARRIERS: dict[str, dict[str, Any]] = {
 }
 
 
+# F2c-1 ``max(ctmd, ctpd)`` accessor carriers from the F2c review
+# (2026-12-13).  Antimagic Shield, Mana Clash, and Resolve all display the
+# shared ``combatTalentPhysicalMindDamage`` helper, which is
+# ``max(combatTalentMindDamage(t, b, s), combatTalentPhysicalDamage(t, b, s))``
+# (``gifts/antimagic.lua:20-21``).  Both damage helpers rescale non-linearly
+# with talent level (``class/interface/Combat.lua:2152-2158``, ``:1771-1777``,
+# ``:1467-1471``), so the fragment preserves both existing wiki template calls
+# plus the outer ``floor`` that Lua ``%d`` truncation performs on the recorded
+# non-negative values.  The map is keyed by the exact slot id and applies only
+# while the slot's current reason matches ``from_reason``; an ``ok``,
+# correlated, or re-bucketed slot fails closed.
+#
+# The rows are ``expression_unverified`` in the rendered combined export; the
+# raw discovery rows still spell that pre-resolution reason
+# ``no_transform_fit`` (``verify_expression`` renames it only after a failed
+# context-only search), so both spellings are accepted for these exact ids.
+#
+# Antimagic Shield's ``getMax`` multiplies by ``1 + shieldmult`` only when the
+# ``T_TRICKY_DEFENSES`` prodigy is known (``gifts/antimagic.lua:133-138``);
+# ``shieldmult`` is ``combatStatScale("cun", 0.1, 0.5)`` (``uber/cun.lua:77``).
+# The recorded contexts have no prodigy, so the fragment is the exact base
+# value and the multiplier stays in ``notes`` rather than ``fragment``/``desc=``.
+SOURCE_REVIEWED_F2C_CARRIERS: dict[str, dict[str, Any]] = {
+    "T_ANTIMAGIC_SHIELD:0": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": "floor(max({{ctmd|20|85}}, {{ctpd|20|85}}))",
+        "template": ["ctmd", "ctpd"],
+        "args": [
+            ["20", "85"],
+            ["20", "85"],
+        ],
+        "rounding": "floor",
+        "source": (
+            "game/modules/tome/data/talents/gifts/antimagic.lua:20-21; "
+            "game/modules/tome/data/talents/gifts/antimagic.lua:133-138; "
+            "game/modules/tome/data/talents/uber/cun.lua:77"
+        ),
+        "notes": [
+            {
+                "text": (
+                    "Base value is exact without the `T_TRICKY_DEFENSES` "
+                    "prodigy; if it is known, multiply by "
+                    "`1 + combatStatScale(Cun, 0.1, 0.5)`."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/gifts/antimagic.lua:133-138; "
+                    "game/modules/tome/data/talents/uber/cun.lua:77"
+                ),
+            }
+        ],
+    },
+    "T_MANA_CLASH:0": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": "floor(max({{ctmd|10|460}}, {{ctpd|10|460}}))",
+        "template": ["ctmd", "ctpd"],
+        "args": [
+            ["10", "460"],
+            ["10", "460"],
+        ],
+        "rounding": "floor",
+        "source": (
+            "game/modules/tome/data/talents/gifts/antimagic.lua:20-21; "
+            "game/modules/tome/data/talents/gifts/antimagic.lua:194; "
+            "game/modules/tome/data/talents/gifts/antimagic.lua:219-230"
+        ),
+    },
+    "T_MANA_CLASH:1": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": "floor(max({{ctmd|10|460}}, {{ctpd|10|460}}) / 2)",
+        "template": ["ctmd", "ctpd"],
+        "args": [
+            ["10", "460"],
+            ["10", "460"],
+        ],
+        "rounding": "floor",
+        "source": (
+            "game/modules/tome/data/talents/gifts/antimagic.lua:20-21; "
+            "game/modules/tome/data/talents/gifts/antimagic.lua:194; "
+            "game/modules/tome/data/talents/gifts/antimagic.lua:222; "
+            "game/modules/tome/data/talents/gifts/antimagic.lua:226-230"
+        ),
+    },
+    "T_MANA_CLASH:2": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": "floor(max({{ctmd|10|460}}, {{ctpd|10|460}}) / 4)",
+        "template": ["ctmd", "ctpd"],
+        "args": [
+            ["10", "460"],
+            ["10", "460"],
+        ],
+        "rounding": "floor",
+        "source": (
+            "game/modules/tome/data/talents/gifts/antimagic.lua:20-21; "
+            "game/modules/tome/data/talents/gifts/antimagic.lua:194; "
+            "game/modules/tome/data/talents/gifts/antimagic.lua:223-224; "
+            "game/modules/tome/data/talents/gifts/antimagic.lua:226-230"
+        ),
+    },
+    "T_RESOLVE:0": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": "floor(5 + max({{ctmd|15|30}}, {{ctpd|15|30}}))",
+        "template": ["ctmd", "ctpd"],
+        "args": [
+            ["15", "30"],
+            ["15", "30"],
+        ],
+        "rounding": "floor",
+        "source": (
+            "game/modules/tome/data/talents/gifts/antimagic.lua:31; "
+            "game/modules/tome/data/talents/gifts/antimagic.lua:49-57"
+        ),
+    },
+}
+
+
 # F2b-5 symbolic paradox-modifier / Extension carriers from the F2b review
 # (2026-12-10).  Each slot's ``getDuration`` is exactly
 # ``getExtensionModifier(t, floor(<talent-scale term>))``; the helper
@@ -1499,6 +1617,33 @@ def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | Non
                     ],
                     "rounding": cts_carrier["rounding"],
                     "source": cts_carrier["source"],
+                    "reason": None,
+                }
+        f2c_carrier = SOURCE_REVIEWED_F2C_CARRIERS.get(slot_id)
+        if f2c_carrier is not None:
+            from_reason = f2c_carrier.get("from_reason")
+            guards = (
+                from_reason
+                if isinstance(from_reason, (list, tuple, set))
+                else (from_reason,)
+            )
+            if reason in guards:
+                template = f2c_carrier["template"]
+                args = f2c_carrier["args"]
+                return {
+                    **base,
+                    "status": "ok",
+                    "fragment": f2c_carrier["fragment"],
+                    "template": (
+                        list(template) if isinstance(template, list) else template
+                    ),
+                    "args": [
+                        list(item) if isinstance(item, list) else item for item in args
+                    ],
+                    "rounding": f2c_carrier["rounding"],
+                    "source": f2c_carrier["source"],
+                    "notes": base["notes"]
+                    + list(f2c_carrier.get("notes") or []),
                     "reason": None,
                 }
         sqrt_review = SOURCE_REVIEWED_SQRT.get(slot_id)

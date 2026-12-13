@@ -11126,5 +11126,237 @@ class PmExtensionCarrierSourceReviewTests(unittest.TestCase):
         )
 
 
+class F2cCarrierSourceReviewTests(unittest.TestCase):
+    """F2c-1: the five ``max(ctmd, ctpd)`` carriers from the F2c review."""
+
+    CARRIERS = {
+        "T_ANTIMAGIC_SHIELD:0": {
+            "fragment": "floor(max({{ctmd|20|85}}, {{ctpd|20|85}}))",
+            "template": ["ctmd", "ctpd"],
+            "args": [["20", "85"], ["20", "85"]],
+            "rounding": "floor",
+            "source": (
+                "game/modules/tome/data/talents/gifts/antimagic.lua:20-21; "
+                "game/modules/tome/data/talents/gifts/antimagic.lua:133-138; "
+                "game/modules/tome/data/talents/uber/cun.lua:77"
+            ),
+        },
+        "T_MANA_CLASH:0": {
+            "fragment": "floor(max({{ctmd|10|460}}, {{ctpd|10|460}}))",
+            "template": ["ctmd", "ctpd"],
+            "args": [["10", "460"], ["10", "460"]],
+            "rounding": "floor",
+            "source": (
+                "game/modules/tome/data/talents/gifts/antimagic.lua:20-21; "
+                "game/modules/tome/data/talents/gifts/antimagic.lua:194; "
+                "game/modules/tome/data/talents/gifts/antimagic.lua:219-230"
+            ),
+        },
+        "T_MANA_CLASH:1": {
+            "fragment": "floor(max({{ctmd|10|460}}, {{ctpd|10|460}}) / 2)",
+            "template": ["ctmd", "ctpd"],
+            "args": [["10", "460"], ["10", "460"]],
+            "rounding": "floor",
+            "source": (
+                "game/modules/tome/data/talents/gifts/antimagic.lua:20-21; "
+                "game/modules/tome/data/talents/gifts/antimagic.lua:194; "
+                "game/modules/tome/data/talents/gifts/antimagic.lua:222; "
+                "game/modules/tome/data/talents/gifts/antimagic.lua:226-230"
+            ),
+        },
+        "T_MANA_CLASH:2": {
+            "fragment": "floor(max({{ctmd|10|460}}, {{ctpd|10|460}}) / 4)",
+            "template": ["ctmd", "ctpd"],
+            "args": [["10", "460"], ["10", "460"]],
+            "rounding": "floor",
+            "source": (
+                "game/modules/tome/data/talents/gifts/antimagic.lua:20-21; "
+                "game/modules/tome/data/talents/gifts/antimagic.lua:194; "
+                "game/modules/tome/data/talents/gifts/antimagic.lua:223-224; "
+                "game/modules/tome/data/talents/gifts/antimagic.lua:226-230"
+            ),
+        },
+        "T_RESOLVE:0": {
+            "fragment": "floor(5 + max({{ctmd|15|30}}, {{ctpd|15|30}}))",
+            "template": ["ctmd", "ctpd"],
+            "args": [["15", "30"], ["15", "30"]],
+            "rounding": "floor",
+            "source": (
+                "game/modules/tome/data/talents/gifts/antimagic.lua:31; "
+                "game/modules/tome/data/talents/gifts/antimagic.lua:49-57"
+            ),
+        },
+    }
+
+    PAGE_CASES = {
+        "T_ANTIMAGIC_SHIELD:0": {
+            "fmt": "Your shield absorbs up to %d damage.",
+            "text": "Your shield absorbs up to 38 damage.",
+            "value": 38.0,
+            "token": "38",
+        },
+        "T_MANA_CLASH:0": {
+            "fmt": "You drain %d mana.",
+            "text": "You drain 206 mana.",
+            "value": 206.0,
+            "token": "206",
+        },
+        "T_MANA_CLASH:1": {
+            "fmt": "You drain %d vim.",
+            "text": "You drain 103 vim.",
+            "value": 103.0,
+            "token": "103",
+        },
+        "T_MANA_CLASH:2": {
+            "fmt": "You drain %d positive energy.",
+            "text": "You drain 51 positive energy.",
+            "value": 51.0,
+            "token": "51",
+        },
+        "T_RESOLVE:0": {
+            "fmt": "You gain %d resistance.",
+            "text": "You gain 42 resistance.",
+            "value": 42.0,
+            "token": "42",
+        },
+    }
+
+    @staticmethod
+    def _slot(slot_id, reason_code):
+        return {
+            "slot_id": slot_id,
+            "kind": "numeric",
+            "status": "sampled",
+            "reason_code": reason_code,
+            "transform": [],
+            "call": None,
+            "arg_values": {},
+        }
+
+    @staticmethod
+    def _row(talent_id, slot_id, fmt, token, record_text, value, reason):
+        return {
+            "talent_id": talent_id,
+            "name": talent_id,
+            "formats": {
+                "baseline": [
+                    {
+                        "ordinal": 1,
+                        "format": fmt,
+                        "args": [value],
+                        "spans": [{"token": token}],
+                    }
+                ]
+            },
+            "texts": {"baseline": {"record": record_text}},
+            "slots": [
+                {
+                    "slot_id": slot_id,
+                    "kind": "numeric",
+                    "status": "sampled",
+                    "reason_code": reason,
+                    "format_ordinal": 1,
+                    "arg_index": 1,
+                    "arg_values": {"baseline": value},
+                    "call": None,
+                    "transform": [],
+                }
+            ],
+        }
+
+    def test_map_accounts_for_exactly_the_five_targets(self):
+        self.assertEqual(
+            set(wiki.SOURCE_REVIEWED_F2C_CARRIERS), set(self.CARRIERS)
+        )
+        self.assertEqual(len(wiki.SOURCE_REVIEWED_F2C_CARRIERS), 5)
+
+    def test_each_carrier_emits_its_fragment_template_args_rounding_source(self):
+        for slot_id, expected in self.CARRIERS.items():
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    talent_id, self._slot(slot_id, "expression_unverified")
+                )
+                self.assertEqual(rendered["status"], "ok")
+                self.assertEqual(rendered["fragment"], expected["fragment"])
+                self.assertEqual(rendered["template"], expected["template"])
+                self.assertEqual(rendered["args"], expected["args"])
+                self.assertEqual(rendered["rounding"], expected["rounding"])
+                self.assertEqual(rendered["source"], expected["source"])
+                self.assertIsNone(rendered.get("literal"))
+                self.assertNotIn("<x>", rendered["fragment"])
+
+    def test_raw_discovery_reason_also_resolves(self):
+        for slot_id in self.CARRIERS:
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    talent_id, self._slot(slot_id, "no_transform_fit")
+                )
+                self.assertEqual(rendered["status"], "ok")
+                self.assertEqual(
+                    rendered["fragment"], self.CARRIERS[slot_id]["fragment"]
+                )
+
+    def test_antimagic_prodigy_multiplier_stays_in_notes_not_fragment(self):
+        rendered = wiki.render_slot(
+            "T_ANTIMAGIC_SHIELD",
+            self._slot("T_ANTIMAGIC_SHIELD:0", "expression_unverified"),
+        )
+        self.assertEqual(rendered["status"], "ok")
+        self.assertNotIn("T_TRICKY_DEFENSES", rendered["fragment"])
+        self.assertNotIn("combatStatScale", rendered["fragment"])
+        notes = rendered["notes"]
+        self.assertEqual(len(notes), 1)
+        note = notes[0]
+        self.assertEqual(note["kind"], "state_dependent")
+        self.assertEqual(note["source"], "source_reviewed")
+        self.assertIn("T_TRICKY_DEFENSES", note["text"])
+        self.assertIn("1 + combatStatScale(Cun, 0.1, 0.5)", note["text"])
+        self.assertIn("uber/cun.lua:77", note["source_ref"])
+        self.assertIn("antimagic.lua:133-138", note["source_ref"])
+
+    def test_reason_gate_fails_closed_for_unexpected_reason(self):
+        for slot_id in self.CARRIERS:
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    talent_id, self._slot(slot_id, "conditional_value")
+                )
+                self.assertEqual(rendered["status"], "no_annotation")
+                self.assertEqual(rendered["reason"], "conditional_value")
+                self.assertIsNone(rendered.get("fragment"))
+                self.assertIsNone(rendered.get("source"))
+
+    def test_export_marks_carrier_and_pagegen_substitutes_each_page(self):
+        for slot_id, expected in self.CARRIERS.items():
+            case = self.PAGE_CASES[slot_id]
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                row = self._row(
+                    talent_id,
+                    slot_id,
+                    case["fmt"],
+                    case["token"],
+                    case["text"],
+                    case["value"],
+                    "expression_unverified",
+                )
+                payload = export.build_export([row], [talent_id])
+                talent = payload["talents"][talent_id]
+                self.assertEqual(talent["layout"], "verified")
+                self.assertEqual(talent["placeholders"], 1)
+                self.assertEqual(
+                    talent["description"],
+                    case["fmt"].replace(
+                        "%d", "#slot{" + slot_id + "}"
+                    ),
+                )
+                self.assertEqual(
+                    pagegen.render_description(talent, payload["slots"]),
+                    case["fmt"].replace("%d", expected["fragment"]),
+                )
+
+
 if __name__ == "__main__":
     unittest.main()
