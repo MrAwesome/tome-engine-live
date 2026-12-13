@@ -1,0 +1,46 @@
+# Self-contained backend image: ToME sources and generated doll layers are
+# baked in, so the container needs no bind mounts. Build it with
+# scripts/build-backend-image.sh (or pass the named BuildKit contexts
+# `tome=<ToME root>` and `dolls=<doll image dir>` yourself).
+FROM python:3.12-slim-bookworm
+
+ARG TOME_VERSION=1.7.6
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    TOME_ROOT=/opt/t-engine4 \
+    TOME_VERSION=${TOME_VERSION} \
+    TOME_WORKERS=1 \
+    PORT=8000 \
+    DOLL_IMAGES_DIR=/app/backend/.runtime/images
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates luajit lua-lpeg \
+    && rm -rf /var/lib/apt/lists/* \
+    && luajit -e 'require "lpeg"' \
+    && useradd --system --create-home --uid 10001 tome
+
+WORKDIR /app/backend
+
+COPY --chown=tome:tome . /app/backend
+
+# Engine, base module, third-party Lua, and the installed DLC addons. These are
+# the paths prepare_runtime() symlinks into /app/backend/.runtime at startup.
+COPY --from=tome --chown=tome:tome game/engines/default /opt/t-engine4/game/engines/default
+COPY --from=tome --chown=tome:tome game/modules/tome /opt/t-engine4/game/modules/tome
+COPY --from=tome --chown=tome:tome game/thirdparty /opt/t-engine4/game/thirdparty
+COPY --from=tome --chown=tome:tome game/addons /opt/t-engine4/game/addons
+
+# Generated doll layers are backend-served at /images/gfx-*.
+COPY --from=dolls --chown=tome:tome . /app/backend/.runtime/images
+
+RUN chown -R tome:tome /app/backend/.runtime
+
+USER tome
+
+EXPOSE 8000
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=180s --retries=5 \
+    CMD python3 -c "import os, urllib.request; urllib.request.urlopen('http://127.0.0.1:%s/health' % os.environ.get('PORT', '8000'), timeout=4)" || exit 1
+
+CMD ["python3", "server.py"]

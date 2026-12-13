@@ -104,10 +104,53 @@ python3 scripts/sync-images.py --player-only --dest "$DOLL_IMAGES_DIR"
 The full set is about 20,505 files / 167.8 MiB. It is not part of the frontend
 build and is not committed.
 
+## Self-contained backend image
+
+`backend/Dockerfile.selfhosted` bakes the ToME tree and generated doll layers
+into the image. That includes the engine, the base ToME module, and every
+installed DLC/addon directory under `game/addons` (`tome-ashes-urhrok`,
+`tome-cults`, `tome-orcs`, `tome-possessors`). The resulting container needs no
+bind mounts, so it can run on any Docker host, including a public HTTPS host
+behind a GitHub Pages frontend.
+
+```sh
+TOME_ROOT=~/t-engine4 \
+DOLL_IMAGES_DIR=./backend/.runtime/images \
+scripts/build-backend-image.sh --tag ghcr.io/<user>/tome-live-backend:latest
+
+docker run --rm -p 8000:8000 ghcr.io/<user>/tome-live-backend:latest
+```
+
+The script passes the ToME tree and doll directory as BuildKit named contexts
+(`tome` and `dolls`), so the normal backend context stays small. Options:
+`--output backend.tar` writes an image tar instead of loading it; `--platform`
+sets the target architecture; `--no-cache` rebuilds. `TAG`/`--tag`,
+`TOME_ROOT`, `DOLL_IMAGES_DIR`, and `TOME_VERSION` are documented by
+`scripts/build-backend-image.sh --help`. Buildx is required; install the Docker
+CLI plugin on hosts where `docker buildx` is unavailable.
+
+With ToME 1.7.6 and all four DLCs, the built image is about 1.35GB. A test
+container with no mounts reached a healthy `/health` in roughly three seconds
+and reported 1,845 talents and all four DLCs.
+
+Runtime environment is the same as the direct runner: `PORT` (default `8000`),
+`TOME_WORKERS` (default `1`, each worker is a full engine VM), and
+`CHARACTERS_TIMEOUT`. `TOME_ROOT` and `DOLL_IMAGES_DIR` already point at the
+baked-in paths. The container runs as UID 10001 and includes a `/health`
+healthcheck. Allow several hundred MB to a few GB of memory and expect a slow
+first start while the engine loads.
+
+For a public GitHub Pages frontend, build Pages with `VITE_API_BASE` and
+`VITE_IMAGE_BASE` set to the public HTTPS backend origin. The backend sends
+`Access-Control-Allow-Origin: *` for API and doll-image requests. Pages is
+HTTPS, so the backend must be HTTPS too; terminate TLS at a reverse proxy or the
+hosting platform.
+
 ## Optional: GitHub Pages frontend + hosted backend
 
 This topology is not the current deployment. It remains available if a public,
-static frontend is wanted later.
+static frontend is wanted later. Use the self-contained image above as the
+backend.
 
 `.github/workflows/pages.yml` builds `frontend/dist` with `npm ci && npm run
 build` and deploys it with `actions/deploy-pages`. It needs no ToME tree.
@@ -158,9 +201,10 @@ while it is healthy.
 ## Container details
 
 The backend image is `python:3.12-slim-bookworm` plus `luajit` and `lua-lpeg`.
-The Python service is stdlib-only. The image does not bundle ToME sources or
-doll layers; Compose bind-mounts both. This keeps the image small and makes the
-source tree replaceable without rebuilding.
+The Python service is stdlib-only. `backend/Dockerfile` is the VPS image: it does
+not bundle ToME sources or doll layers, and Compose bind-mounts both. This keeps
+the image small and makes the source tree replaceable without rebuilding.
+`backend/Dockerfile.selfhosted` is the portable variant and bakes both in.
 
 The frontend image is `node:22-bookworm-slim` for `npm ci && tsc && vite build`,
 then `nginx:1.27-alpine` for serving. The build intentionally skips the

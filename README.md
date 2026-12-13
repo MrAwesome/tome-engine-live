@@ -81,6 +81,19 @@ cd backend
 `scripts/init-codespace.sh` and `scripts/sync-codespace.sh` but are no longer
 the deployment path.
 
+For a portable backend container with the ToME tree and doll layers baked in
+(no bind mounts), build `backend/Dockerfile.selfhosted`:
+
+```sh
+scripts/build-backend-image.sh --tag tome-live-backend:selfhosted
+docker run --rm -p 8000:8000 tome-live-backend:selfhosted
+```
+
+Set `TOME_ROOT` / `DOLL_IMAGES_DIR` if they are not `~/t-engine4` and
+`backend/.runtime/images`. See
+[`docs/deployment.md`](docs/deployment.md#self-contained-backend-image) for
+registry, architecture, HTTPS, and GitHub Pages details.
+
 ## Builder frontend
 
 `frontend/` is the React + Vite + TypeScript character builder. Search is the
