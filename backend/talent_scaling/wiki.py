@@ -33,6 +33,7 @@ from typing import Any, Mapping, Sequence
 
 from . import expr as expr_module
 from . import record as record_module
+from . import xexpr as xexpr_module
 
 # ``call.fn`` -> template name.  One engine function, one template; the wiki
 # documents exactly these fourteen.
@@ -917,8 +918,9 @@ SOURCE_REVIEWED_CONDITIONAL: dict[str, dict[str, Any]] = {
 # talent-local display formula with no recorded call.  The F1 review read the
 # exact expression, so the value is emitted through the A5a plain-literal
 # channel with the F1 source line.  The map is keyed by the exact slot id and
-# applies only while the slot's current reason is still ``conditional_value``,
-# so a correlated, ``ok``, or re-bucketed slot is never overridden.  No new
+# applies only while the slot's current reason matches its guard (normally
+# ``conditional_value``; the F3 Shaloren row uses ``unsupported``), so a
+# correlated, ``ok``, or re-bucketed slot is never overridden.  No new
 # template is introduced.
 SOURCE_REVIEWED_EXACT_LITERALS: dict[str, dict[str, Any]] = {
     "T_GESTURE_OF_MALICE:0": {
@@ -964,6 +966,22 @@ SOURCE_REVIEWED_EXACT_LITERALS: dict[str, dict[str, Any]] = {
             "text": "min(90, 15 + (Dexterity / 10) * Talent Level)",
             "source": (
                 "game/modules/tome/data/talents/techniques/field-control.lua:130"
+            ),
+        },
+    },
+    # F3 hard tail (2026-12-13).  The slot is ``correlated`` in the discovery
+    # grid, but the generic template rejects its unstable first argument; the
+    # user decision 2026-12-10 is the exact source-read literal, not a sampled
+    # discovery-context value.
+    "T_SHALOREN_SPEED:0": {
+        "from_reason": "unsupported",
+        "literal": {
+            "text": (
+                "100 * combatStatScale(max(Dexterity, Magic), 0.1, 0.476)"
+            ),
+            "source": (
+                "game/modules/tome/data/talents/misc/races.lua:173; "
+                "game/modules/tome/class/interface/Combat.lua:1574-1589"
             ),
         },
     },
@@ -1638,6 +1656,68 @@ SOURCE_REVIEWED_VARIABLE: dict[str, dict[str, Any]] = {
             }
         ],
     },
+    # F3 hard tail (2026-12-13).  The inner ``combatScale`` x is deterministic,
+    # but the displayed value is the stubbed ``rng.avg`` result, so only
+    # descriptive text and the preserved note are emitted; no formula and no
+    # distribution claim.
+    "T_ANOMALY_DISPLACEMENT_SHIELD:0": {
+        "from_reason": "stubbed_randomness",
+        "variable": {
+            "text": "a randomized value",
+            "source": (
+                "game/modules/tome/data/talents/chronomancy/"
+                "anomalies.lua:28-31,272"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The value is drawn from stubbed randomness; "
+                    "getAnomalyDamage wraps the deterministic combatScale "
+                    "result in rng.avg(dam / 3, dam, 3), so it is not a fixed "
+                    "formula "
+                    "(game/modules/tome/data/talents/chronomancy/"
+                    "anomalies.lua:28-31,272)."
+                ),
+                "kind": "stubbed_randomness",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/chronomancy/"
+                    "anomalies.lua:28-31,272"
+                ),
+            }
+        ],
+    },
+    "T_ANOMALY_FLAWED_DESIGN:1": {
+        "from_reason": "stubbed_randomness",
+        "variable": {
+            "text": "a randomized value",
+            "source": (
+                "game/modules/tome/data/talents/chronomancy/"
+                "anomalies.lua:39-42,1356"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The value is drawn from stubbed randomness; "
+                    "getAnomalyEffectPower wraps the deterministic combatScale "
+                    "result in ceil(rng.avg(dam / 2, dam, 3)), so it is not a "
+                    "fixed formula "
+                    "(game/modules/tome/data/talents/chronomancy/"
+                    "anomalies.lua:39-42,1356)."
+                ),
+                "kind": "stubbed_randomness",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/chronomancy/"
+                    "anomalies.lua:39-42,1356"
+                ),
+            }
+        ],
+    },
 }
 
 
@@ -1668,8 +1748,41 @@ def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | Non
     trap = _trap_slot(talent_id, slot)
     if trap is not None:
         return {**base, **trap}
-    if slot.get("status") != "correlated":
+    # F3 hard tail (2026-12-13).  Both rows start ``correlated`` in the
+    # discovery grid, but the generic path cannot display them: the anomaly
+    # slot is the closed stubbed-randomness set ``xexpr`` already names
+    # (xexpr.py:92-106), and the Shaloren call arguments are unstable, which
+    # the generic path reports as ``unsupported`` (wiki.py:2015-2023).
+    # Supply the reviewed guard reason only for those exact shapes; every
+    # other correlated slot keeps its old path.
+    reviewed_correlated = False
+    reviewed_reason = None
+    if (
+        slot.get("status") == "correlated"
+        and not (slot.get("reason_code") or slot.get("reason_detail"))
+    ):
+        anomaly = SOURCE_REVIEWED_VARIABLE.get(slot_id)
+        exact_review = SOURCE_REVIEWED_EXACT_LITERALS.get(slot_id)
+        call_fn = str((slot.get("call") or {}).get("fn") or "")
+        if (
+            anomaly is not None
+            and anomaly.get("from_reason") == "stubbed_randomness"
+            and slot_id in xexpr_module.STUBBED_RANDOMNESS_X_SLOTS
+            and call_fn in ("combatScale", "combatLimit")
+        ):
+            reviewed_reason = "stubbed_randomness"
+            reviewed_correlated = True
+        elif (
+            exact_review is not None
+            and exact_review.get("from_reason") == "unsupported"
+            and call_fn == "combatStatScale"
+        ):
+            reviewed_reason = "unsupported"
+            reviewed_correlated = True
+    if slot.get("status") != "correlated" or reviewed_correlated:
         reason = slot.get("reason_code") or slot.get("reason_detail")
+        if reviewed_correlated:
+            reason = reviewed_reason
         conditional_review = SOURCE_REVIEWED_CONDITIONAL.get(slot_id)
         if conditional_review is not None:
             from_reason = conditional_review.get(

@@ -10094,9 +10094,12 @@ class ExactLiteralSourceReviewTests(unittest.TestCase):
             ],
         }
 
-    def test_map_accounts_for_exactly_the_seven_targets(self):
-        self.assertEqual(set(wiki.SOURCE_REVIEWED_EXACT_LITERALS), set(self.LITERALS))
-        self.assertEqual(len(wiki.SOURCE_REVIEWED_EXACT_LITERALS), 7)
+    def test_map_accounts_for_exactly_the_eight_targets(self):
+        self.assertEqual(
+            set(wiki.SOURCE_REVIEWED_EXACT_LITERALS),
+            set(self.LITERALS) | {"T_SHALOREN_SPEED:0"},
+        )
+        self.assertEqual(len(wiki.SOURCE_REVIEWED_EXACT_LITERALS), 8)
 
     def test_each_literal_emits_its_text_and_source(self):
         for slot_id, (text, source) in self.LITERALS.items():
@@ -11690,9 +11693,14 @@ class F2dVariableTextTests(unittest.TestCase):
             "transform": [],
         }
 
-    def test_reviewed_map_has_the_seven_equipment_state_rows(self):
+    def test_reviewed_map_has_the_nine_rows(self):
         self.assertEqual(
-            set(wiki.SOURCE_REVIEWED_VARIABLE), set(self.SLOTS)
+            set(wiki.SOURCE_REVIEWED_VARIABLE),
+            set(self.SLOTS)
+            | {
+                "T_ANOMALY_DISPLACEMENT_SHIELD:0",
+                "T_ANOMALY_FLAWED_DESIGN:1",
+            },
         )
 
     def test_each_slot_emits_its_reviewed_variable_text_and_note(self):
@@ -11885,6 +11893,365 @@ class F2dVariableTextTests(unittest.TestCase):
         }
         with self.assertRaises(pagegen.PageAssemblyError):
             pagegen._resolve_slot("T_X", "T_X:0", sampled)
+
+class F3HardTailTests(unittest.TestCase):
+    """F3: the two stubbed-randomness anomalies and Shaloren Speed."""
+
+    ANOMALIES = {
+        "T_ANOMALY_DISPLACEMENT_SHIELD:0": {
+            "source": (
+                "game/modules/tome/data/talents/chronomancy/"
+                "anomalies.lua:28-31,272"
+            ),
+            "note": (
+                "The value is drawn from stubbed randomness; "
+                "getAnomalyDamage wraps the deterministic combatScale result in "
+                "rng.avg(dam / 3, dam, 3), so it is not a fixed formula "
+                "(game/modules/tome/data/talents/chronomancy/"
+                "anomalies.lua:28-31,272)."
+            ),
+        },
+        "T_ANOMALY_FLAWED_DESIGN:1": {
+            "source": (
+                "game/modules/tome/data/talents/chronomancy/"
+                "anomalies.lua:39-42,1356"
+            ),
+            "note": (
+                "The value is drawn from stubbed randomness; "
+                "getAnomalyEffectPower wraps the deterministic combatScale "
+                "result in ceil(rng.avg(dam / 2, dam, 3)), so it is not a fixed "
+                "formula (game/modules/tome/data/talents/chronomancy/"
+                "anomalies.lua:39-42,1356)."
+            ),
+        },
+    }
+
+    SHALOREN_SLOT = "T_SHALOREN_SPEED:0"
+    SHALOREN_TEXT = (
+        "100 * combatStatScale(max(Dexterity, Magic), 0.1, 0.476)"
+    )
+    SHALOREN_SOURCE = (
+        "game/modules/tome/data/talents/misc/races.lua:173; "
+        "game/modules/tome/class/interface/Combat.lua:1574-1589"
+    )
+
+    @staticmethod
+    def _slot(slot_id, reason=None, status="sampled", call_fn="combatScale"):
+        slot = {
+            "slot_id": slot_id,
+            "kind": "numeric",
+            "status": status,
+            "reason_code": reason,
+            "transform": [],
+            "call": {"fn": call_fn, "kind": "primitive"},
+            "arg_values": {},
+        }
+        if status == "correlated":
+            slot.update(
+                {
+                    "call_args": [40, 0.1, 0.476],
+                    "call_args_stable": False,
+                    "call_args_unstable": [0],
+                }
+            )
+        return slot
+
+    def test_anomalies_emit_variable_text_and_the_verbatim_note(self):
+        for slot_id, case in self.ANOMALIES.items():
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    talent_id, self._slot(slot_id, "stubbed_randomness")
+                )
+                self.assertEqual(rendered["status"], "variable")
+                self.assertEqual(
+                    rendered["variable"],
+                    {"text": "a randomized value", "source": case["source"]},
+                )
+                self.assertEqual(rendered["source"], case["source"])
+                self.assertIsNone(rendered["fragment"])
+                self.assertIsNone(rendered["literal"])
+                self.assertIsNone(rendered["template"])
+                self.assertIsNone(rendered["reason"])
+                self.assertEqual(len(rendered["notes"]), 1)
+                note = rendered["notes"][0]
+                self.assertEqual(note["text"], case["note"])
+                self.assertEqual(note["kind"], "stubbed_randomness")
+                self.assertIsNone(note["evidence"])
+                self.assertEqual(note["source"], "source_reviewed")
+                self.assertEqual(note["source_ref"], case["source"])
+                self.assertNotIn("{{", rendered["variable"]["text"])
+                self.assertNotIn("<x>", rendered["variable"]["text"])
+
+    def test_correlated_anomaly_slots_reach_the_variable_review(self):
+        for slot_id in self.ANOMALIES:
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    talent_id,
+                    self._slot(slot_id, status="correlated"),
+                )
+                self.assertEqual(rendered["status"], "variable")
+                self.assertEqual(
+                    rendered["variable"]["text"], "a randomized value"
+                )
+
+    def test_shaloren_speed_emits_the_exact_literal(self):
+        rendered = wiki.render_slot(
+            "T_SHALOREN_SPEED",
+            self._slot(
+                self.SHALOREN_SLOT,
+                "unsupported",
+                call_fn="combatStatScale",
+            ),
+        )
+        self.assertEqual(rendered["status"], "literal")
+        self.assertIsNone(rendered["fragment"])
+        self.assertIsNone(rendered["template"])
+        self.assertIsNone(rendered["reason"])
+        self.assertEqual(
+            rendered["literal"],
+            {"text": self.SHALOREN_TEXT, "source": self.SHALOREN_SOURCE},
+        )
+        self.assertNotIn("{{", self.SHALOREN_TEXT)
+        self.assertNotIn("<x>", self.SHALOREN_TEXT)
+
+    def test_correlated_shaloren_slot_reaches_the_literal_review(self):
+        rendered = wiki.render_slot(
+            "T_SHALOREN_SPEED",
+            self._slot(
+                self.SHALOREN_SLOT,
+                status="correlated",
+                call_fn="combatStatScale",
+            ),
+        )
+        self.assertEqual(rendered["status"], "literal")
+        self.assertEqual(
+            rendered["literal"],
+            {"text": self.SHALOREN_TEXT, "source": self.SHALOREN_SOURCE},
+        )
+
+    def test_each_new_row_fails_closed_for_a_foreign_reason(self):
+        for slot_id in self.ANOMALIES:
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    talent_id, self._slot(slot_id, "equipment_state")
+                )
+                self.assertNotEqual(rendered["status"], "variable")
+                self.assertNotIn("variable", rendered)
+        rendered = wiki.render_slot(
+            "T_SHALOREN_SPEED",
+            self._slot(
+                self.SHALOREN_SLOT,
+                "conditional_value",
+                call_fn="combatStatScale",
+            ),
+        )
+        self.assertNotEqual(rendered["status"], "literal")
+        self.assertIsNone(rendered.get("literal"))
+
+    def test_review_rows_do_not_override_correlated_slots(self):
+        for slot_id in list(self.ANOMALIES) + [self.SHALOREN_SLOT]:
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                observed = {
+                    "slot_id": slot_id,
+                    "kind": "numeric",
+                    "status": "correlated",
+                    "call": {"fn": "getTalentLevel", "kind": "observation"},
+                    "arg_values": {"effective-1": 1.0, "effective-5": 5.0},
+                    "transform": [],
+                }
+                rendered = wiki.render_slot(talent_id, observed)
+                self.assertEqual(rendered["status"], "ok")
+                self.assertIsNotNone(rendered["fragment"])
+                self.assertNotIn("variable", rendered)
+                self.assertIsNone(rendered.get("literal"))
+
+    def test_export_pages_assemble_the_three_hard_tail_slots(self):
+        displacement = {
+            "talent_id": "T_ANOMALY_DISPLACEMENT_SHIELD",
+            "name": "Displacement Shield",
+            "formats": {
+                "baseline": [
+                    {
+                        "ordinal": 1,
+                        "format": "Once the maximum damage (%d) is absorbed.",
+                        "args": [83],
+                        "spans": [{"token": "83"}],
+                    }
+                ]
+            },
+            "texts": {
+                "baseline": {
+                    "record": "Once the maximum damage (83) is absorbed."
+                }
+            },
+            "slots": [
+                {
+                    "slot_id": "T_ANOMALY_DISPLACEMENT_SHIELD:0",
+                    "kind": "numeric",
+                    "status": "correlated",
+                    "format_ordinal": 1,
+                    "arg_index": 1,
+                    "arg_values": {"baseline": 83.0},
+                    "call": {"fn": "combatScale", "kind": "primitive", "ordinal": 1},
+                    "transform": ["scale:4/3"],
+                }
+            ],
+        }
+        flawed = {
+            "talent_id": "T_ANOMALY_FLAWED_DESIGN",
+            "name": "Flawed Design",
+            "formats": {
+                "baseline": [
+                    {
+                        "ordinal": 1,
+                        "format": (
+                            "Reduces the resistances of up to five targets in "
+                            "a ball of radius %d by %d%%."
+                        ),
+                        "args": [14, 14],
+                        "spans": [{"token": "14"}, {"token": "14"}],
+                    }
+                ]
+            },
+            "texts": {
+                "baseline": {
+                    "record": (
+                        "Reduces the resistances of up to five targets in "
+                        "a ball of radius 14 by 14%."
+                    )
+                }
+            },
+            "slots": [
+                {
+                    "slot_id": "T_ANOMALY_FLAWED_DESIGN:0",
+                    "kind": "numeric",
+                    "status": "correlated",
+                    "format_ordinal": 1,
+                    "arg_index": 1,
+                    "arg_values": {"effective-1": 1.0, "effective-5": 5.0},
+                    "call": {"fn": "getTalentLevel", "kind": "observation"},
+                    "transform": [],
+                },
+                {
+                    "slot_id": "T_ANOMALY_FLAWED_DESIGN:1",
+                    "kind": "numeric",
+                    "status": "correlated",
+                    "format_ordinal": 1,
+                    "arg_index": 2,
+                    "arg_values": {"baseline": 14.0},
+                    "call": {"fn": "combatScale", "kind": "primitive", "ordinal": 2},
+                    "transform": ["scale:3/4", "ceil"],
+                },
+            ],
+        }
+        shaloren = {
+            "talent_id": "T_SHALOREN_SPEED",
+            "name": "Shaloren Speed",
+            "formats": {
+                "baseline": [
+                    {
+                        "ordinal": 1,
+                        "format": (
+                            "Call upon the grace of the Eternals to increase "
+                            "your global speed by %d%% for 5 turns."
+                        ),
+                        "args": [27],
+                        "spans": [{"token": "27"}],
+                    }
+                ]
+            },
+            "texts": {
+                "baseline": {
+                    "record": (
+                        "Call upon the grace of the Eternals to increase "
+                        "your global speed by 27% for 5 turns."
+                    )
+                }
+            },
+            "slots": [
+                {
+                    "slot_id": "T_SHALOREN_SPEED:0",
+                    "kind": "numeric",
+                    "status": "correlated",
+                    "format_ordinal": 1,
+                    "arg_index": 1,
+                    "arg_values": {"baseline": 27.389071113592344},
+                    "call": {
+                        "fn": "combatStatScale",
+                        "kind": "primitive",
+                        "ordinal": 1,
+                    },
+                    "transform": ["mul100"],
+                    "call_args": [40, 0.1, 0.476],
+                    "call_args_stable": False,
+                    "call_args_unstable": [0],
+                }
+            ],
+        }
+        payload = export.build_export(
+            [displacement, flawed, shaloren],
+            [
+                "T_ANOMALY_DISPLACEMENT_SHIELD",
+                "T_ANOMALY_FLAWED_DESIGN",
+                "T_SHALOREN_SPEED",
+            ],
+        )
+        self.assertEqual(
+            payload["slots"]["T_ANOMALY_DISPLACEMENT_SHIELD:0"]["status"],
+            "variable",
+        )
+        self.assertEqual(
+            payload["slots"]["T_ANOMALY_FLAWED_DESIGN:1"]["status"],
+            "variable",
+        )
+        self.assertEqual(
+            payload["slots"]["T_SHALOREN_SPEED:0"]["status"], "literal"
+        )
+        displacement_desc = pagegen.render_description(
+            payload["talents"]["T_ANOMALY_DISPLACEMENT_SHIELD"],
+            payload["slots"],
+        )
+        self.assertEqual(
+            displacement_desc,
+            "Once the maximum damage (a randomized value) is absorbed.",
+        )
+        flawed_desc = pagegen.render_description(
+            payload["talents"]["T_ANOMALY_FLAWED_DESIGN"],
+            payload["slots"],
+        )
+        self.assertIn("by a randomized value%", flawed_desc)
+        self.assertNotIn("#slot{", flawed_desc)
+        shaloren_desc = pagegen.render_description(
+            payload["talents"]["T_SHALOREN_SPEED"],
+            payload["slots"],
+        )
+        self.assertIn(
+            "by " + self.SHALOREN_TEXT + "% for 5 turns",
+            shaloren_desc,
+        )
+
+    def test_existing_f2d_variable_rows_and_literals_are_unchanged(self):
+        life = wiki.render_slot(
+            "T_LIFE_SUPPORT",
+            self._slot("T_LIFE_SUPPORT:0", "equipment_state"),
+        )
+        self.assertEqual(life["status"], "variable")
+        self.assertEqual(
+            life["variable"]["text"], "inscription-dependent"
+        )
+        gesture = wiki.render_slot(
+            "T_GESTURE_OF_MALICE",
+            self._slot("T_GESTURE_OF_MALICE:0", "conditional_value"),
+        )
+        self.assertEqual(gesture["status"], "literal")
+        self.assertEqual(
+            gesture["literal"]["text"],
+            "min(30, (sqrt(Talent Level) - 0.5) * 12)",
+        )
 
 
 if __name__ == "__main__":
