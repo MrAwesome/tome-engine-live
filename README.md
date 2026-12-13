@@ -21,6 +21,10 @@ renders talent descriptions on demand.
   orchestrator playbook.
 - [`docs/interesting-statistics.md`](docs/interesting-statistics.md) —
   generated ToME content/mastery statistics.
+- [`docs/deployment.md`](docs/deployment.md) — VPS, GitHub Pages, and
+  self-contained backend image topologies.
+- [`docs/hosting-todo.md`](docs/hosting-todo.md) — phased hosting and
+  distribution todo, starting with a northern-hemisphere test deployment.
 
 ## VPS deployment
 
@@ -93,6 +97,17 @@ Set `TOME_ROOT` / `DOLL_IMAGES_DIR` if they are not `~/t-engine4` and
 `backend/.runtime/images`. See
 [`docs/deployment.md`](docs/deployment.md#self-contained-backend-image) for
 registry, architecture, HTTPS, and GitHub Pages details.
+
+## Public test deployment
+
+The public test frontend runs at <https://mrawesome.github.io/tome-live/> and
+calls the Fly backend at <https://tome-live.fly.dev/>. The same-origin Fly app
+also serves the builder as a fallback.
+
+Build and publish the Pages frontend with `scripts/deploy-pages.sh --push`.
+Build and deploy the backend with `scripts/deploy-fly-test.sh`; see
+[`docs/deployment.md`](docs/deployment.md#flyio-test-deployment) for the
+commands, private-registry note, and cleanup step.
 
 ## Builder frontend
 

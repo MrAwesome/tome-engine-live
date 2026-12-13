@@ -1,0 +1,37 @@
+# Fly.io test deployment for the self-contained backend image.
+#
+# Build and push the image with scripts/deploy-fly-test.sh. The final image
+# overlays frontend/dist on the self-contained backend, so the app serves the
+# builder and API from one origin. The app name is global on Fly; change it
+# here and in the deploy environment if it is taken.
+app = "tome-live"
+primary_region = "iad"
+
+[build]
+  image = "registry.fly.io/tome-live:latest"
+
+[http_service]
+  internal_port = 8000
+  force_https = true
+  # Keep the only test machine warm. Do not autostop it: Fly's idle stop/start
+  # made the health probe fail and left the UI in "Backend offline".
+  auto_stop_machines = false
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [[http_service.checks]]
+    grace_period = "30s"
+    interval = "15s"
+    method = "GET"
+    path = "/health"
+    timeout = "5s"
+
+[[vm]]
+  memory = "1gb"
+  cpu_kind = "shared"
+  cpus = 1
+
+[env]
+  PORT = "8000"
+  TOME_WORKERS = "1"
+  FRONTEND_DIR = "/app/frontend/dist"

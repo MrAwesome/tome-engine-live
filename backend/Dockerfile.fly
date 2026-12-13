@@ -1,0 +1,7 @@
+# Same-origin Fly test image: the self-contained backend plus the built
+# frontend. Build the base image with scripts/build-backend-image.sh, then
+# build this overlay with frontend/dist as the build context.
+ARG BASE_IMAGE=registry.fly.io/tome-live:backend
+FROM ${BASE_IMAGE}
+
+COPY --chown=tome:tome . /app/frontend/dist

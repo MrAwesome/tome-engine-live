@@ -1,8 +1,9 @@
 name: Deploy builder to GitHub Pages
 
+# The current test frontend is published to MrAwesome/mrawesome.github.io
+# with scripts/deploy-pages.sh. Keep this workflow manual until the main
+# repository's Pages site is intentionally enabled.
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:

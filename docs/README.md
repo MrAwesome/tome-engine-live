@@ -23,6 +23,10 @@
   content/mastery statistics (`backend/scan_stats.py --check`).
 - [`builder-perf.md`](builder-perf.md) — builder performance budgets and the
   measured preset/catalog checks.
+- [`deployment.md`](deployment.md) — current VPS, GitHub Pages, and
+  self-contained backend image topologies.
+- [`hosting-todo.md`](hosting-todo.md) — phased hosting/distribution todo,
+  starting with a northern-hemisphere test deployment.
 
 Root docs:
 

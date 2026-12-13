@@ -1,5 +1,8 @@
 # Deployment
 
+See [`hosting-todo.md`](hosting-todo.md) for the phased hosting and distribution
+plan, including the first northern-hemisphere test deployment.
+
 Wave 6A splits the builder into two deployables:
 
 1. **Static frontend** (`frontend/dist`): the app, talent/class icons, and the
@@ -145,6 +148,78 @@ For a public GitHub Pages frontend, build Pages with `VITE_API_BASE` and
 `Access-Control-Allow-Origin: *` for API and doll-image requests. Pages is
 HTTPS, so the backend must be HTTPS too; terminate TLS at a reverse proxy or the
 hosting platform.
+
+## Fly.io test deployment
+
+A public same-origin test deployment runs at
+<https://tome-live.fly.dev/>. It serves the builder and API from one Fly app,
+so it needs no GitHub Pages setup and no CORS. The app is `tome-live` in
+`iad`, with one always-on 1GB shared-CPU machine.
+
+The image is the self-contained backend plus the built frontend. The frontend
+is overlaid with `backend/Dockerfile.fly`; the final image is pushed to the
+private Fly registry because it contains the DLC sources.
+
+```sh
+# Build the same-origin frontend first (Node required).
+cd frontend
+VITE_BASE_PATH=/ VITE_API_BASE= VITE_IMAGE_BASE= npm run build
+
+# On a host with Docker, buildx, the ToME tree, and doll images:
+cd ..
+TOME_ROOT=~/code/t-engine4 \
+DOLL_IMAGES_DIR=backend/.runtime/images \
+FLY_APP=tome-live FLY_REGION=iad \
+scripts/deploy-fly-test.sh --create
+```
+
+`scripts/deploy-fly-test.sh` builds the backend, builds the frontend overlay,
+pushes the image, deploys one machine, and waits for `/health`. It requires
+`flyctl` and `docker buildx`; authenticate once with `flyctl auth login`.
+`fly.toml` holds the app, region, 1GB VM, always-warm setting, and `/health`
+check. It sets `auto_stop_machines = false`; Fly's idle autostop stopped the
+single test machine after about five minutes, and the restart window made the
+frontend show `Backend offline`. Keep autostop off for a single-machine test.
+Changing the flag in `fly.toml` requires a deploy (`flyctl deploy`) to update
+the app-level proxy config; a machine-level `flyctl machine update` is not
+enough. Verify with `flyctl config show --app tome-live`.
+
+Operate it with:
+
+```sh
+flyctl status --app tome-live
+flyctl logs --app tome-live
+flyctl ssh console --app tome-live
+```
+
+Remove the test when done:
+
+```sh
+flyctl apps destroy tome-live
+```
+
+### Pages frontend
+
+The static test frontend is also published to
+<https://mrawesome.github.io/tome-live/>. It uses the Fly app for the API and
+doll images, so only static files hit Pages. Build and publish it with:
+
+```sh
+scripts/deploy-pages.sh --push
+```
+
+The script builds with:
+
+```text
+VITE_BASE_PATH=/tome-live/
+VITE_API_BASE=https://tome-live.fly.dev
+VITE_IMAGE_BASE=https://tome-live.fly.dev
+```
+
+and rsyncs `frontend/dist` into the `tome-live/` directory of the separate
+`mrawesome.github.io` checkout (`PAGES_REPO`, default
+`~/mrawesome.github.io`). The main repository's Pages workflow is manual-only;
+it is not the current test site.
 
 ## Optional: GitHub Pages frontend + hosted backend
 
