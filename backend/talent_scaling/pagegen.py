@@ -72,7 +72,7 @@ LITERAL_STATUS = "literal"
 VARIABLE_STATUS = "variable"
 FRAGMENT_STATUSES = frozenset({"ok", "needs_manual"})
 SAMPLED_STATUSES = frozenset({"no_annotation", "unsupported"})
-NOTES_HEADING = "===Notes==="
+NOTES_HEADING_RE = re.compile(r"^(={2,4})\s*Notes\s*\1\s*$")
 
 
 class PageAssemblyError(ValueError):
@@ -91,22 +91,27 @@ class PageAssemblyError(ValueError):
 def notes_section(page_text: str) -> str | None:
     """Return the wiki page's existing ``===Notes===`` section verbatim.
 
-    The returned text starts at the ``===Notes===`` heading and stops before
-    the next level-2 or level-3 heading (a line starting with ``==`` or
-    ``===``), if any.  Its content is never stripped or rewritten.  ``None``
-    means the page has no notes section yet.
+    The returned text starts at the notes heading (``==Notes==`` through
+    ``=== Notes ===``) and stops before the next heading or page footer (a line
+    starting with ``==``, ``<noinclude``, or ``[[Category:``), if any.  Its
+    content is never stripped or rewritten.  ``None`` means the page has no
+    notes section yet.
     """
     lines = page_text.splitlines(keepends=True)
     start = None
     for index, line in enumerate(lines):
-        if line.rstrip("\r\n").strip() == NOTES_HEADING:
+        if NOTES_HEADING_RE.match(line.rstrip("\r\n").strip()):
             start = index
             break
     if start is None:
         return None
     end = len(lines)
     for index in range(start + 1, len(lines)):
-        if lines[index].startswith("=="):
+        stripped = lines[index].strip()
+        if stripped.startswith("==") or stripped.startswith("<noinclude"):
+            end = index
+            break
+        if stripped.startswith("[[Category:"):
             end = index
             break
     return "".join(lines[start:end])
@@ -251,7 +256,10 @@ def _collect_notes(
         for note in slot.get("notes") or []:
             if not isinstance(note, Mapping):
                 continue
-            key = (note.get("text"), note.get("source_ref"))
+            text = note.get("text")
+            if not isinstance(text, str) or not text.strip():
+                continue
+            key = (text, note.get("source_ref"))
             if key in seen:
                 continue
             seen.add(key)

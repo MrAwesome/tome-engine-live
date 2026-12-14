@@ -8772,6 +8772,67 @@ class PageAssemblyTests(unittest.TestCase):
         )
         self.assertIsNone(pagegen.notes_section("{{Ability box}}\nNo notes.\n"))
 
+    def test_textless_notes_are_skipped(self):
+        talent = {
+            "talent_id": "T_X",
+            "description": "Value #slot{T_X:0}.",
+        }
+        slots = {
+            "T_X:0": {
+                "slot_id": "T_X:0",
+                "status": "ok",
+                "fragment": "{{cts|1|4}}",
+                "notes": [
+                    {"source_ref": "game/modules/tome/data/talents/x.lua:1"},
+                    {"text": "   ", "source_ref": "x.lua:2"},
+                    {
+                        "text": "Kept note.",
+                        "source_ref": "game/modules/tome/data/talents/x.lua:3",
+                    },
+                ],
+            }
+        }
+        page = pagegen.assemble_page(talent, slots)
+        self.assertEqual(
+            page["notes"],
+            [
+                {
+                    "text": "Kept note.",
+                    "source_ref": "game/modules/tome/data/talents/x.lua:3",
+                }
+            ],
+        )
+
+    def test_notes_section_accepts_heading_variants(self):
+        for heading in ("==Notes==", "===Notes===", "== Notes ==", "=== Notes ==="):
+            with self.subTest(heading=heading):
+                page_text = f"{heading}\n* Note body.\n==Next==\n* Other.\n"
+                self.assertEqual(
+                    pagegen.notes_section(page_text), f"{heading}\n* Note body.\n"
+                )
+
+    def test_notes_section_stops_before_noinclude_footer(self):
+        page_text = (
+            "{{Ability box}}\n"
+            "===Notes===\n"
+            "* Block note about resistances.\n"
+            "<noinclude>[[Category: Embers of Rage]]</noinclude>\n"
+        )
+        self.assertEqual(
+            pagegen.notes_section(page_text),
+            "===Notes===\n* Block note about resistances.\n",
+        )
+
+    def test_notes_section_stops_before_category_footer(self):
+        page_text = (
+            "== Notes ==\n"
+            "* Kept note.\n"
+            "[[Category: Embers of Rage]]\n"
+        )
+        self.assertEqual(
+            pagegen.notes_section(page_text), "== Notes ==\n* Kept note.\n"
+        )
+
     def test_existing_notes_are_carried_verbatim_and_not_duplicated(self):
         existing = "===Notes===\n* Keep [[Coral Spray]]'s note.\n** Nested detail.\n"
         talent = {
