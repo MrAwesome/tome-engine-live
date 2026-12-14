@@ -8688,6 +8688,123 @@ class PageAssemblyTests(unittest.TestCase):
         self.assertEqual(caught.exception.slot_id, "T_X:0")
         self.assertIn("no placeholder", caught.exception.reason)
 
+    @staticmethod
+    def _reviewed_balance_slot():
+        reviewed = wiki.SOURCE_REVIEWED_VARIABLE["T_BALANCE:2"]
+        return {
+            "slot_id": "T_BALANCE:2",
+            "status": "variable",
+            "variable": reviewed["variable"],
+            "notes": list(reviewed["notes"]),
+        }
+
+    def test_reviewed_slot_notes_stay_out_of_desc(self):
+        talent = {
+            "talent_id": "T_BALANCE",
+            "name": "Balance",
+            "description": "Threshold #slot{T_BALANCE:2}.",
+        }
+        slots = {"T_BALANCE:2": self._reviewed_balance_slot()}
+        page = pagegen.assemble_page(talent, slots)
+        expected = wiki.SOURCE_REVIEWED_VARIABLE["T_BALANCE:2"]["notes"][0]
+        self.assertEqual(page["notes"], [expected])
+        self.assertEqual(page["notes"][0]["source_ref"], expected["source_ref"])
+        self.assertEqual(
+            page["desc"], "Threshold the accumulated solipsism threshold."
+        )
+        self.assertNotIn(expected["text"], page["desc"])
+        self.assertIsNone(page["existing_notes"])
+
+    def test_duplicate_notes_are_deduplicated_and_distinct_notes_kept(self):
+        duplicate = {
+            "text": "Reviewed condition.",
+            "kind": "state_dependent",
+            "source": "source_reviewed",
+            "source_ref": "game/modules/tome/data/talents/x.lua:1",
+        }
+        distinct = {
+            "text": "A second reviewed condition.",
+            "kind": "equipment_state",
+            "source": "source_reviewed",
+            "source_ref": "game/modules/tome/data/talents/x.lua:2",
+        }
+        talent = {
+            "talent_id": "T_X",
+            "description": "First #slot{T_X:0}, second #slot{T_X:1}.",
+        }
+        slots = {
+            "T_X:0": {
+                "slot_id": "T_X:0",
+                "status": "ok",
+                "fragment": "{{cts|1|4}}",
+                "notes": [duplicate],
+            },
+            "T_X:1": {
+                "slot_id": "T_X:1",
+                "status": "ok",
+                "fragment": "{{cts|2|6}}",
+                "notes": [dict(duplicate), distinct],
+            },
+        }
+        page = pagegen.assemble_page(talent, slots)
+        self.assertEqual(page["notes"], [duplicate, distinct])
+
+    def test_notes_section_is_verbatim_and_stops_at_the_next_heading(self):
+        page_text = (
+            "{{Ability box}}\n"
+            "===Notes===\n"
+            "* Keep [[Coral Spray]]'s note.\n"
+            "** Nested detail.\n"
+            "==See also==\n"
+            "* Unrelated.\n"
+        )
+        self.assertEqual(
+            pagegen.notes_section(page_text),
+            "===Notes===\n* Keep [[Coral Spray]]'s note.\n** Nested detail.\n",
+        )
+        self.assertEqual(
+            pagegen.notes_section("===Notes===\n* Ending note"),
+            "===Notes===\n* Ending note",
+        )
+        self.assertEqual(
+            pagegen.notes_section("===Notes===\na\n===Sub===\nb\n"),
+            "===Notes===\na\n",
+        )
+        self.assertIsNone(pagegen.notes_section("{{Ability box}}\nNo notes.\n"))
+
+    def test_existing_notes_are_carried_verbatim_and_not_duplicated(self):
+        existing = "===Notes===\n* Keep [[Coral Spray]]'s note.\n** Nested detail.\n"
+        talent = {
+            "talent_id": "T_BALANCE",
+            "description": "Threshold #slot{T_BALANCE:2}.",
+        }
+        slots = {"T_BALANCE:2": self._reviewed_balance_slot()}
+        page = pagegen.assemble_page(talent, slots, existing_notes=existing)
+        self.assertEqual(page["existing_notes"], existing)
+        self.assertNotIn("Coral Spray", page["desc"])
+        self.assertNotIn("Coral Spray", json.dumps(page["notes"]))
+
+    def test_page_json_with_notes_is_byte_identical_and_missing_slot_closes(self):
+        talent = {
+            "talent_id": "T_BALANCE",
+            "description": "Threshold #slot{T_BALANCE:2}.",
+        }
+        slots = {"T_BALANCE:2": self._reviewed_balance_slot()}
+        first = pagegen.page_json(talent, slots)
+        second = pagegen.page_json(talent, slots)
+        self.assertEqual(first.encode("utf-8"), second.encode("utf-8"))
+        parsed = json.loads(first)
+        self.assertEqual(
+            parsed["notes"],
+            wiki.SOURCE_REVIEWED_VARIABLE["T_BALANCE:2"]["notes"],
+        )
+        self.assertNotIn(parsed["notes"][0]["text"], parsed["desc"])
+        with self.assertRaises(pagegen.PageAssemblyError) as caught:
+            pagegen.page_json(
+                {"talent_id": "T_X", "description": "Value #slot{T_X:9}."}, {}
+            )
+        self.assertEqual(caught.exception.slot_id, "T_X:9")
+
 
 class SourceProvenStaticTests(unittest.TestCase):
     """A2: source-proven static literals and precise dynamic reasons."""

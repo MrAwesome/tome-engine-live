@@ -537,10 +537,18 @@ status and a nested variable object:
 
 ## Note channel
 
-Notes are `source_reviewed` records carried on the slot, not in `desc=`.  The
-wiki page assembly keeps them for the later notes migration; pagegen ignores
-them.  A note has `text`, `kind`, `source: "source_reviewed"`, and a
+Notes are `source_reviewed` records carried on the slot, never in generated
+`desc=`.  A note has `text`, `kind`, `source: "source_reviewed"`, and a
 `source_ref` with the engine `path:line`.
+
+`pagegen.assemble_page()` emits a separate `notes` list from the reviewed
+notes on the resolved slots actually used in the description.  Notes are in
+first-appearance order, carried as-is, and deduplicated by
+`(text, source_ref)`; `desc=` gains no note text.  An existing wiki
+`===Notes===` section is preserved verbatim in `existing_notes` (heading
+through the end of the section, stopping before the next `==`/`===` heading),
+or `None` when the page has none.  `pagegen.notes_section(page_text)` extracts
+that block from a cached page.
 
 ## Fetching reference pages
 

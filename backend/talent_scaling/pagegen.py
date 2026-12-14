@@ -51,6 +51,13 @@ Three resolved representations are accepted:
 Everything else fails closed with :class:`PageAssemblyError`: a placeholder
 without a slot, a slot without a fragment, a sampled or unsupported slot, a
 literal without text or source, or a leftover unresolved placeholder.
+
+Notes are separate from ``desc=``.  A resolved slot may carry reviewed
+``notes`` records; :func:`assemble_page` aggregates them from the slots actually
+used in the description, in first-appearance order, deduplicated by
+``(text, source_ref)``.  Those notes never enter the rendered description.  An
+existing ``===Notes===`` section on the wiki page is preserved verbatim in the
+``existing_notes`` field instead of being merged into ``desc=``.
 """
 
 from __future__ import annotations
@@ -65,6 +72,7 @@ LITERAL_STATUS = "literal"
 VARIABLE_STATUS = "variable"
 FRAGMENT_STATUSES = frozenset({"ok", "needs_manual"})
 SAMPLED_STATUSES = frozenset({"no_annotation", "unsupported"})
+NOTES_HEADING = "===Notes==="
 
 
 class PageAssemblyError(ValueError):
@@ -78,6 +86,30 @@ class PageAssemblyError(ValueError):
         self.slot_id = slot_id
         self.reason = reason
         super().__init__(f"{slot_id}: {reason}")
+
+
+def notes_section(page_text: str) -> str | None:
+    """Return the wiki page's existing ``===Notes===`` section verbatim.
+
+    The returned text starts at the ``===Notes===`` heading and stops before
+    the next level-2 or level-3 heading (a line starting with ``==`` or
+    ``===``), if any.  Its content is never stripped or rewritten.  ``None``
+    means the page has no notes section yet.
+    """
+    lines = page_text.splitlines(keepends=True)
+    start = None
+    for index, line in enumerate(lines):
+        if line.rstrip("\r\n").strip() == NOTES_HEADING:
+            start = index
+            break
+    if start is None:
+        return None
+    end = len(lines)
+    for index in range(start + 1, len(lines)):
+        if lines[index].startswith("=="):
+            end = index
+            break
+    return "".join(lines[start:end])
 
 
 def _fragment_text(slot_id: str, slot: Mapping[str, Any]) -> str:
@@ -201,6 +233,32 @@ def _render(
     return rendered, used
 
 
+def _collect_notes(
+    used: list[dict[str, Any]], slots: Mapping[str, Mapping[str, Any]]
+) -> list[dict[str, Any]]:
+    """Aggregate reviewed slot notes in first-appearance order.
+
+    Only slots actually substituted into the description contribute.  A note
+    is carried as-is; duplicates are removed by ``(text, source_ref)`` so the
+    same reviewed condition is not repeated from two slots.
+    """
+    notes: list[dict[str, Any]] = []
+    seen: set[tuple[Any, Any]] = set()
+    for resolved in used:
+        slot = slots.get(resolved["slot_id"])
+        if not isinstance(slot, Mapping):
+            continue
+        for note in slot.get("notes") or []:
+            if not isinstance(note, Mapping):
+                continue
+            key = (note.get("text"), note.get("source_ref"))
+            if key in seen:
+                continue
+            seen.add(key)
+            notes.append(note)
+    return notes
+
+
 def render_description(
     talent: Mapping[str, Any], slots: Mapping[str, Mapping[str, Any]]
 ) -> str:
@@ -215,12 +273,17 @@ def render_description(
 
 
 def assemble_page(
-    talent: Mapping[str, Any], slots: Mapping[str, Mapping[str, Any]]
+    talent: Mapping[str, Any],
+    slots: Mapping[str, Mapping[str, Any]],
+    existing_notes: str | None = None,
 ) -> dict[str, Any]:
     """Build the deterministic page record: desc plus the representation used.
 
     ``slots`` is ordered by first appearance in the description, which makes
-    both the rendered text and its audit trail stable across runs.
+    both the rendered text and its audit trail stable across runs.  Reviewed
+    slot notes are returned separately in ``notes``; ``desc`` never gains note
+    text.  ``existing_notes`` carries an existing wiki ``===Notes===`` section
+    verbatim, or ``None`` when the page has none.
     """
     talent_id = str(talent.get("talent_id") or "<unknown>")
     rendered, used = _render(talent, slots)
@@ -229,6 +292,8 @@ def assemble_page(
         "name": talent.get("name"),
         "desc": rendered,
         "slots": used,
+        "notes": _collect_notes(used, slots),
+        "existing_notes": existing_notes,
     }
 
 
