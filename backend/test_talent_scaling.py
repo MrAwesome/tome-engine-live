@@ -8784,6 +8784,20 @@ class PageAssemblyTests(unittest.TestCase):
         self.assertNotIn("Coral Spray", page["desc"])
         self.assertNotIn("Coral Spray", json.dumps(page["notes"]))
 
+    def test_page_json_carries_existing_notes_verbatim(self):
+        existing = "===Notes===\n* Keep [[Coral Spray]]'s note.\n** Nested detail.\n"
+        talent = {
+            "talent_id": "T_BALANCE",
+            "description": "Threshold #slot{T_BALANCE:2}.",
+        }
+        slots = {"T_BALANCE:2": self._reviewed_balance_slot()}
+        first = pagegen.page_json(talent, slots, existing_notes=existing)
+        second = pagegen.page_json(talent, slots, existing_notes=existing)
+        self.assertEqual(first.encode("utf-8"), second.encode("utf-8"))
+        parsed = json.loads(first)
+        self.assertEqual(parsed["existing_notes"], existing)
+        self.assertNotIn("Coral Spray", parsed["desc"])
+
     def test_page_json_with_notes_is_byte_identical_and_missing_slot_closes(self):
         talent = {
             "talent_id": "T_BALANCE",

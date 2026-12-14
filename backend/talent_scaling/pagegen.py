@@ -298,12 +298,14 @@ def assemble_page(
 
 
 def page_json(
-    talent: Mapping[str, Any], slots: Mapping[str, Mapping[str, Any]]
+    talent: Mapping[str, Any],
+    slots: Mapping[str, Mapping[str, Any]],
+    existing_notes: str | None = None,
 ) -> str:
     """Serialize :func:`assemble_page` deterministically for review artifacts."""
     return (
         json.dumps(
-            assemble_page(talent, slots),
+            assemble_page(talent, slots, existing_notes=existing_notes),
             indent=2,
             sort_keys=True,
             ensure_ascii=False,
