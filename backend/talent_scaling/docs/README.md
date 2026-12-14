@@ -37,5 +37,11 @@ not part of the runtime service or the character builder.
 - [`phase5-report.md`](phase5-report.md) — phase-5 closeout: final base + DLC
   extraction, 75/75 pagegen, parity audit with `trap`, artifacts/hashes, and
   remaining gaps.
+- [`phase6-plan.md`](phase6-plan.md) — phase-6 plan for the easiest-first
+  cohort v2: work classes, decisions, card targets, and measurement path.
+- [`phase6-tasks.md`](phase6-tasks.md) — phase-6 task board for the
+  talent-scaling orchestrator.
+- [`phase6-triage.md`](phase6-triage.md) — cohort-v2 per-slot source triage
+  and routing.
 
 Project instructions: [`../AGENTS.md`](../AGENTS.md).

@@ -6,7 +6,10 @@ Companion to [`orchestrator-guidelines.md`](../../../docs/orchestrator-guideline
 (generic context-hygiene and delegation rules; read that once). The selectable
 OpenCode primary agent lives at
 `.opencode/agents/talent-scaling-orchestrator.md`. The current board is
-[`phase5-tasks.md`](phase5-tasks.md); the phase-4 board and audit are
+[`phase6-tasks.md`](phase6-tasks.md), with plan
+[`phase6-plan.md`](phase6-plan.md) and triage
+[`phase6-triage.md`](phase6-triage.md). Phase 5 is closed in
+[`phase5-report.md`](phase5-report.md); the phase-4 board and audit are
 [`phase4-tasks.md`](phase4-tasks.md) and
 [`phase4-page-parity.md`](phase4-page-parity.md).
 
