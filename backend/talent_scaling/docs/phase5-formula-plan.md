@@ -5,11 +5,12 @@ Status: content work complete 2026-12-14. F1/A4-SR-COMP is merged at
 `7ef95a0`, F2b-1 at `bb735df`, F2b-2 at `6377364`, F2b-3 at `ef76851`, F2b-4
 at `72b7425`, F2b-5 at `26172aa`, F2c-review at `79d3eaa`, F2c-1 at `f817ddd`,
 F2c-2 at `9450a23`, F2d at `92337cf`, F3 at `fa4cc8a`, F4 at `9af0e1b`
-plus the citation fix `6a4a50a`, and F5 at `dddcc47`. All 75 cohort pages
-assemble with notes separated from `desc=`. Remaining phase-5 work is the final
-QA/page-parity closeout (F6), not formula recovery. This is the execution plan
-for the remaining formula/content work inside phase 5, not a new phase and not a
-publication plan.
+plus the citation fix `6a4a50a`, F5 at `dddcc47`, and F6 closeout (report
+`phase5-report.md`). All 75 cohort pages assemble with notes separated from
+`desc=`; the final extraction has 0 failures and parity is re-audited with
+`trap`. Publication is blocked on `Template:Trap` and a publication decision.
+This is the execution plan for the remaining formula/content work inside phase
+5, not a new phase and not a publication plan.
 
 Board: [`phase5-tasks.md`](phase5-tasks.md). Slot inventory and source routes:
 [`phase5-triage.md`](phase5-triage.md).
@@ -214,6 +215,13 @@ byte-identical to the parent. No prose diffing.
 - Refresh `/tmp/wikidiff.diff`.
 - Tests and deterministic byte checks.
 - Closeout report and review packet.
+
+Complete 2026-12-14; report [`phase5-report.md`](phase5-report.md). Base and
+combined extractions both had 0 failures and their `phase1.jsonl` hashes match
+the prior corpus. Pagegen is `75/75`. The parity re-audit (with `trap`) gives
+1,231 comparable pages, 656 zero-mismatch, 575 mismatch, 1,098 instances;
+`trap` contributes 14, all template-choice. Publication remains blocked on
+`Template:Trap`.
 
 ## Order and dependencies
 

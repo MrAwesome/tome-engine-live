@@ -4,10 +4,11 @@ Status: active. P0 is merged at `e745eaf` and verified by the full base + DLC
 export. A1 triage, A5a, A2, A3a, A3b, A6, A4-TRAP, A4-TRAPb, A5c, A4-SQRT,
 A4-SR-COND, A4-COND-a, A4-COND-b, A5d, F1/A4-SR-COMP, F2a,
 F2a-carriers, F2b-review, F2b-1, F2b-2, F2b-3, F2b-4, F2b-5, F2c-review,
-F2c-1, F2c-2, F2d, F3, F4, and F5 are merged. All 75 cohort pages assemble
-with notes separated from `desc=`; F6 QA/parity/closeout remains. User decisions
-for Character Level, PM/Extension, Unarmed, anomaly randomness, Shaloren Speed,
-variable text, and the notes rule are resolved. Phase 4 closed at `d350b69`;
+F2c-1, F2c-2, F2d, F3, F4, F5, and F6 are complete. All 75 cohort pages
+assemble with notes separated from `desc=`; publication is blocked on
+`Template:Trap` and a publication decision. User decisions for Character Level,
+PM/Extension, Unarmed, anomaly randomness, Shaloren Speed, variable text, and the
+notes rule are resolved. Phase 4 closed at `d350b69`;
 phase-5 scope was set by the user on 2026-12-09. The remaining formula/content
 work is planned in [`phase5-formula-plan.md`](phase5-formula-plan.md).
 
@@ -1816,6 +1817,34 @@ Outcome (merged `2f0a58f`, fixes `337b130` and `dddcc47`):
   the footer; Antimagic Shield has none).
 - Tests: 467 run, 3 skipped. No engine run, no wiki edit, no committed pages.
 - Follow-up: F6 final base + DLC QA, pagegen, `trap` parity, and closeout.
+
+## Card F6 — final QA, parity, and closeout
+
+Depends: F2-F5 merged.
+
+Target: one full base-only and one full base + DLC extraction on the final
+code; project with the correct source roots; reconcile buckets; pagegen all 75
+pages; re-audit page parity with `trap` added; refresh `/tmp/wikidiff.diff`;
+write the closeout report. Write `phase5-report.md`, triage appendix, README,
+and the orchestrator current-board pointer only.
+
+Acceptance: all 75 pages accounted for; 0 extraction failures; base subset
+clean; 75/75 pagegen; parity counts reconcile; no wiki edit, publication, or
+committed artifact.
+
+Outcome (2026-12-14): complete. Report:
+[`phase5-report.md`](phase5-report.md).
+- Base 1,041 candidates / 0 failed; combined 1,489 / 0 failed; both
+  `phase1.jsonl` hashes match `ts5-post-f2b2`.
+- Combined buckets `3178 / 472 / 37 / 13 / 57 / 12`; base `2259 / 315 / 36 /
+  13 / 47 / 9`; base subset 2,679/2,679 with 0 diffs.
+- Pagegen 75/75; cohort 120 = 51 ok / 57 literal / 12 variable.
+- Parity (with `trap`): 1,231 comparable pages, 656 zero-mismatch, 575
+  mismatch, 1,098 instances; classes 137 stale / 706 template-choice / 40
+  formula / 215 unknown-version; trap 14, all template-choice.
+- `/tmp/wikidiff.diff`: 75 sections, 74 changed. Audit sha256
+  `38e73408e94d0cf8e7af3b07f33a405eba3f0d605ceffbd6b5134ffa69587f7e`.
+- Publication still blocked on `Template:Trap`; no wiki edit, no push.
 
 ## Handoff format (10 lines maximum)
 

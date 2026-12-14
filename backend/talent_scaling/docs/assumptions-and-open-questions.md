@@ -345,6 +345,16 @@ answers are recorded in the decision log. What remains:
 
 ### 2026-12-14
 
+- F6 closeout: fresh base + DLC extraction both had 0 failures, and their
+  `phase1.jsonl` hashes match `ts5-post-f2b2` exactly, so the extractor did not
+  drift. Combined projection is `3178 ok / 472 no_annotation / 37 needs_manual
+  / 13 unsupported / 57 literal / 12 variable`; pagegen is `75/75`; base is a
+  clean subset. The parity re-audit with `trap` covers 1,231 comparable pages:
+  656 zero-mismatch, 575 mismatch (137 stale / 706 template-choice / 40
+  formula / 215 unknown-version); `trap` is 14, all template-choice. The
+  zero-mismatch drop versus B4 reflects newly comparable generated slots on
+  stale cached pages, not extractor regression. Report:
+  `docs/phase5-report.md`.
 - F5 notes rule: generated `desc=` is engine text only. `assemble_page` emits a
   separate `notes` list from the reviewed notes on the slots actually used,
   first-appearance order, deduplicated by `(text, source_ref)`. An existing wiki

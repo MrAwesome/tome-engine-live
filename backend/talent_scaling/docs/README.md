@@ -34,5 +34,8 @@ not part of the runtime service or the character builder.
 - [`phase5-formula-plan.md`](phase5-formula-plan.md) — execution plan for the
   remaining phase-5 formula/content work: source review, A4-COMP emission,
   hard-tail decisions, notes migration, and final QA.
+- [`phase5-report.md`](phase5-report.md) — phase-5 closeout: final base + DLC
+  extraction, 75/75 pagegen, parity audit with `trap`, artifacts/hashes, and
+  remaining gaps.
 
 Project instructions: [`../AGENTS.md`](../AGENTS.md).
