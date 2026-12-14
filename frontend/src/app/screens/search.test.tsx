@@ -599,6 +599,42 @@ describe("Search detail context keying", () => {
     ).toBeInTheDocument();
   });
 
+  it("opens a category result with its first talent selected and reveals the category", async () => {
+    installAdvancedFetch();
+    window.location.hash = "#/search";
+
+    render(
+      <BuilderProvider initialPreset="late">
+        <SearchScreen />
+      </BuilderProvider>,
+    );
+
+    const searchbox = await screen.findByRole("searchbox");
+    fireEvent.change(searchbox, { target: { value: "fire" } });
+    const categoryButtons = await screen.findAllByRole("button", {
+      name: "Open category Fire",
+    });
+    fireEvent.click(categoryButtons[0]);
+
+    const categoryButton = await screen.findByTestId(
+      "browse-category-spell/fire",
+    );
+    await waitFor(() =>
+      expect(categoryButton).toHaveAttribute("aria-expanded", "true"),
+    );
+    expect(categoryButton).toHaveAttribute("tabindex", "0");
+
+    const activeSection = await waitFor(() => {
+      const node = document.querySelector(
+        '.talent-category__talent[data-active="true"]',
+      );
+      expect(node).not.toBeNull();
+      return node;
+    });
+    expect(activeSection).toHaveTextContent("Flame");
+    expect(window.location.hash).toBe("#/search/category/spell/fire");
+  });
+
   it("renders the catalog category description in the shared pane", async () => {
     installAdvancedFetch();
 
@@ -758,5 +794,85 @@ describe("Search detail context keying", () => {
 
     expect(await screen.findByText("Adept description")).toBeInTheDocument();
     expect(screen.queryByText("Normal description")).not.toBeInTheDocument();
+  });
+});
+
+describe("Search keyboard navigation", () => {
+  it("moves from the query box into the results and back", async () => {
+    installAdvancedFetch();
+
+    render(
+      <BuilderProvider initialPreset="late">
+        <SearchScreen />
+      </BuilderProvider>,
+    );
+
+    const searchbox = await screen.findByRole("searchbox");
+    fireEvent.change(searchbox, { target: { value: "flame" } });
+
+    let row: HTMLElement | null = null;
+    await waitFor(() => {
+      row = document.querySelector<HTMLElement>(".results__row-main");
+      expect(row).not.toBeNull();
+    });
+
+    fireEvent.keyDown(searchbox, { key: "ArrowDown" });
+    expect(document.activeElement).toBe(row);
+
+    fireEvent.keyDown(document.activeElement as HTMLElement, {
+      key: "ArrowUp",
+    });
+    expect(document.activeElement).toBe(searchbox);
+  });
+
+  it("returns to the query box from Browse when the query is empty", async () => {
+    installAdvancedFetch();
+
+    render(
+      <BuilderProvider initialPreset="late">
+        <SearchScreen />
+      </BuilderProvider>,
+    );
+
+    const searchbox = await screen.findByRole("searchbox");
+    await screen.findByTestId("browse-scroller");
+
+    fireEvent.keyDown(searchbox, { key: "ArrowDown" });
+    const first = document.activeElement as HTMLElement;
+    expect(first).not.toBe(searchbox);
+    expect(first.closest(".browse__scroller")).not.toBeNull();
+
+    fireEvent.keyDown(first, { key: "ArrowUp" });
+    expect(document.activeElement).toBe(searchbox);
+  });
+});
+
+describe("Search browse stability", () => {
+  it("keeps the mounted Browse tree when a talent is clicked", async () => {
+    window.location.hash = "#/search";
+    installAdvancedFetch();
+
+    render(
+      <BuilderProvider initialPreset="late">
+        <SearchScreen />
+      </BuilderProvider>,
+    );
+
+    fireEvent.click(await screen.findByTestId("browse-category-spell/fire"));
+    await screen.findByTestId("browse-talent-T_FLAME");
+
+    const scroller = screen.getByTestId("browse-scroller");
+    scroller.scrollTop = 500;
+    const talent = screen
+      .getByTestId("browse-talent-T_FLAME")
+      .querySelector<HTMLButtonElement>(".browse-talent__open");
+    expect(talent).not.toBeNull();
+
+    fireEvent.click(talent!);
+
+    // The old key remounted the tree on the first talent click, which reset the
+    // virtualised scroll offset and flashed the list back to the top.
+    expect(screen.getByTestId("browse-scroller")).toBe(scroller);
+    expect(scroller.scrollTop).toBe(500);
   });
 });

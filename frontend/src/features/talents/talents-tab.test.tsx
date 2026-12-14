@@ -669,19 +669,23 @@ describe("TalentsTab", () => {
     expect(learn).toBeDisabled();
   });
 
-  it("disables Learn category at a zero category pool and explains why", () => {
+  it("learns a category with a zero or negative category pool", () => {
     const onOp = vi.fn();
     renderTab({ snapshot: withPools({ category: 0 }), onOp });
 
     fireEvent.click(screen.getByTestId("talents-unlearned-toggle-class"));
     const learn = screen.getByTestId(`talents-learn-${OPTIONAL_CATEGORY_ID}`);
 
-    expect(learn).toBeDisabled();
-    expect(learn).toHaveAccessibleDescription(/No category points left/i);
-    expect(learn.parentElement).toHaveTextContent("No category points left.");
+    expect(learn).toBeEnabled();
+    expect(learn).not.toHaveAccessibleDescription();
+    expect(learn.parentElement).not.toHaveTextContent("No category points left.");
 
     fireEvent.click(learn);
-    expect(onOp).not.toHaveBeenCalled();
+    expect(onOp).toHaveBeenLastCalledWith({
+      op: "learn_category",
+      id: OPTIONAL_CATEGORY_ID,
+    });
+    expect(learn).toBeDisabled();
   });
 
   it("moves a learned category out of the unlearned list and into the grid", () => {
@@ -1038,7 +1042,8 @@ describe("TalentsTab", () => {
     });
   });
 
-  it("marks 5/5 as learned and keeps unaffordable tiles distinct", () => {
+  it("marks 5/5 as learned and spends from a negative pool", () => {
+    stubPointer({ hover: true });
     const onOp = vi.fn();
     const view = renderTab({
       snapshot: withTalentLevels({ [TALENT_ID]: TALENT_POINTS }),
@@ -1063,47 +1068,39 @@ describe("TalentsTab", () => {
     view.rerender(
       <TalentsTab
         catalog={catalog}
-        snapshot={withPools({ class: 0, generic: 0 })}
+        snapshot={withPools({ class: -3, generic: -4 })}
         doc={doc}
         onOp={onOp}
       />,
     );
 
-    expect(screen.getByTestId(`talents-talent-${TALENT_ID}`)).toHaveAttribute(
-      "data-state",
-      "unaffordable",
-    );
-    expect(screen.getByTestId(`talent-blocked-${TALENT_ID}`)).toHaveTextContent(
-      /No generic points left in the pool/i,
-    );
+    const tile = screen.getByTestId(`talents-talent-${TALENT_ID}`);
+    expect(tile).toHaveAttribute("data-state", "zero");
+    expect(screen.queryByTestId(`talent-blocked-${TALENT_ID}`)).toBeNull();
 
-    onOp.mockClear();
     fireEvent.click(screen.getByTestId(`talent-tile-${TALENT_ID}`));
-    expect(onOp).not.toHaveBeenCalled();
-    expect(screen.getByTestId("talents-announcement")).toHaveTextContent(
-      /No generic points left in the pool/i,
-    );
+    expect(onOp).toHaveBeenLastCalledWith({
+      op: "learn_talent",
+      id: TALENT_ID,
+      level: 1,
+    });
   });
 
-  it("keeps the tile add action and detail controls reachable and state-aware", () => {
+  it("keeps talent add controls usable at a zero pool", () => {
     stubPointer({ hover: true });
     renderTab({ snapshot: withPools({ class: 0, generic: 0 }) });
 
     const tile = screen.getByTestId(`talent-tile-${TALENT_ID}`);
-    expect(tile).toHaveAttribute("aria-disabled", "true");
-    expect(tile).toHaveAccessibleDescription(
-      /No generic points left in the pool/i,
-    );
+    expect(tile).toHaveAttribute("aria-disabled", "false");
+    expect(tile).not.toHaveAccessibleDescription();
 
     fireEvent.click(
       screen.getByRole("button", { name: `Show ${TALENT_NAME} details` }),
     );
 
     const plus = screen.getByTestId("talents-level-plus");
-    expect(plus).toBeDisabled();
-    expect(plus).toHaveAccessibleDescription(
-      /No generic points left in the pool/i,
-    );
+    expect(plus).toBeEnabled();
+    expect(plus).not.toHaveAccessibleDescription();
     expect(screen.getByTestId("talents-level-minus")).toBeDisabled();
   });
 
@@ -1549,6 +1546,18 @@ describe("TalentsTab", () => {
     expect(screen.getByTestId("stat-value-dex")).toHaveTextContent("9 (9)");
   });
 
+  it("prefers the vault's parenthesised base stats over the imported current stats", () => {
+    renderTab({
+      snapshot: withContextStats({ str: 20 }),
+      doc: {
+        ...doc,
+        base: { ...doc.base, stats: { str: 20 }, base_stats: { str: 7 } },
+      },
+    });
+
+    expect(screen.getByTestId("stat-value-str")).toHaveTextContent("20 (7)");
+  });
+
   it("renders current and base together even when they are equal", () => {
     renderTab({
       snapshot: withContextStats({ str: 20, dex: 14 }),
@@ -1678,7 +1687,7 @@ describe("TalentsTab", () => {
     });
   });
 
-  it("blocks stat adds at 100 or a zero pool and removes at 1 with announced reasons", () => {
+  it("blocks stat adds at 100 and spends at a zero or negative pool", () => {
     stubPointer({ hover: true });
     const onOp = vi.fn();
     const view = renderTab({
@@ -1703,11 +1712,32 @@ describe("TalentsTab", () => {
     );
 
     fireEvent.click(tile);
-    expect(onOp).not.toHaveBeenCalled();
-    expect(screen.getByTestId("talents-announcement")).toHaveTextContent(
-      /No stat points left/i,
+    expect(onOp).toHaveBeenLastCalledWith({
+      op: "set_stat",
+      stat: "str",
+      value: 21,
+      field: "stats",
+    });
+
+    onOp.mockClear();
+    view.rerender(
+      <TalentsTab
+        catalog={catalog}
+        snapshot={withContextStatsAndPools({ str: 20 }, { stats: -4 })}
+        doc={doc}
+        onOp={onOp}
+      />,
     );
 
+    fireEvent.click(tile);
+    expect(onOp).toHaveBeenLastCalledWith({
+      op: "set_stat",
+      stat: "str",
+      value: 21,
+      field: "stats",
+    });
+
+    onOp.mockClear();
     view.rerender(
       <TalentsTab
         catalog={catalog}

@@ -58,6 +58,13 @@ _NUMBER_RE = re.compile(
     r"[+-]?\s*(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?"
 )
 
+# The primary-stat cells print the current sheet value followed by the raw
+# actor stat: ``19 (base 19)``.  Only the parenthesised number is the base.
+_BASE_STAT_RE = re.compile(
+    r"\(\s*base\s+([+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+))",
+    re.IGNORECASE,
+)
+
 # Talent rows use a raw-points cell such as ``0/5`` and a tooltip containing
 # ``Effective talent level: 0.0``.  Category rows instead use a bare mastery
 # value (``1.30``).
@@ -1158,13 +1165,16 @@ def _base_fields(
     talents: Iterable[dict],
     categories: Iterable[dict],
     stats: dict | None = None,
+    base_stats: dict | None = None,
     healing_factor: int | float | None = None,
 ) -> dict:
     """Build the imported CharacterDoc ``base`` seed from parsed vault rows.
 
     Vault data is lossy: equipment and training are already folded into the
     displayed stats and are not re-imported as separate item state.  Mastery is
-    copied verbatim; the builder must not recompute or correct it.  Healing
+    copied verbatim; the builder must not recompute or correct it.  ``base_stats``
+    keeps the sheet's parenthesised ``(base N)`` values for display; ``stats``
+    stays the imported current-stat anchor used by the snapshot replay.  Healing
     factor is a raw actor field used by regeneration and healing talents, so it
     belongs in ``base`` rather than the derived display anchor.
     """
@@ -1190,6 +1200,7 @@ def _base_fields(
 
     result = {
         "stats": dict(stats or {}),
+        "base_stats": dict(base_stats or {}),
         "inc_stats": {},
         "talents": talents_base,
         "talents_types": categories_base,
@@ -1312,6 +1323,7 @@ def parse_vault_html(html_text: str, *, url: str = "") -> VaultSheet:
 
     # Primary stats -------------------------------------------------------
     stats: dict = {}
+    base_stats: dict = {}
     for row in _rows(sections, "primary stats"):
         if not row:
             continue
@@ -1319,7 +1331,8 @@ def parse_vault_html(html_text: str, *, url: str = "") -> VaultSheet:
         if key is None:
             warn(f"ignored unknown stat: {row[0].text!r}")
             continue
-        values = _numbers(_cell_text(row, 1))
+        text = _cell_text(row, 1)
+        values = _numbers(text)
         if not values:
             warn(f"could not read stat {row[0].text!r}")
             continue
@@ -1328,6 +1341,12 @@ def parse_vault_html(html_text: str, *, url: str = "") -> VaultSheet:
         # values genuinely fractional, but the game prints them with ``%d``,
         # so display and import them truncated to match the in-game sheet.
         stats[key] = int(values[0])
+        base_match = _BASE_STAT_RE.search(text)
+        if base_match is not None:
+            try:
+                base_stats[key] = int(float(base_match.group(1)))
+            except ValueError:
+                pass
     if stats:
         player["stats"] = stats
 
@@ -1532,6 +1551,7 @@ def parse_vault_html(html_text: str, *, url: str = "") -> VaultSheet:
         talents,
         talent_categories,
         player.get("stats"),
+        base_stats,
         player.get("healing_factor"),
     )
 

@@ -33,6 +33,14 @@ describe("vaultToCharacterDoc", () => {
     });
     expect(doc.level).toBe(13);
     expect(doc.base.stats).toEqual(vault.player.stats);
+    expect(doc.base.base_stats).toEqual({
+      str: 19,
+      dex: 10,
+      con: 11,
+      mag: 14,
+      wil: 34,
+      cun: 20,
+    });
     expect(doc.base.healing_factor).toBeCloseTo(1.0191526171258);
     expect(doc.base.talents).toMatchObject({
       T_FIRE_BREATH: 2,

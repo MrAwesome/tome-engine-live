@@ -53,8 +53,6 @@ function LearnCategoryButton({
   resetToken?: unknown;
   onLearn: (category: CategoryView) => void;
 }) {
-  const reasonId = useId();
-  const blocked = categoryPoints < 1;
   const [pending, setPending] = useState(false);
   const pendingRef = useRef(false);
 
@@ -67,7 +65,7 @@ function LearnCategoryButton({
   }, [categoryPoints, resetToken]);
 
   const learn = () => {
-    if (blocked || pendingRef.current) return;
+    if (pendingRef.current) return;
     pendingRef.current = true;
     setPending(true);
     onLearn(category);
@@ -80,17 +78,11 @@ function LearnCategoryButton({
         className="talents-button talents-unlearned__learn-button"
         data-testid={`talents-learn-${category.id}`}
         aria-label={`Learn ${category.name} category`}
-        aria-describedby={blocked ? reasonId : undefined}
-        disabled={blocked || pending}
+        disabled={pending}
         onClick={learn}
       >
         Learn category
       </button>
-      {blocked ? (
-        <p id={reasonId} className="talents-unlearned__reason">
-          No category points left.
-        </p>
-      ) : null}
     </div>
   );
 }

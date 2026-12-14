@@ -9,6 +9,7 @@ import {
   learnProdigyOp,
   plainProdigyText,
   prodigyCost,
+  prodigyCostBadge,
   prodigyCostLabel,
   prodigyView,
   slotsForLevel,
@@ -132,6 +133,11 @@ describe("prodigy cost and ops", () => {
     expect(prodigyCostLabel(ADEPT_PRODIGY, "preset")).toBe("Preset bundle");
   });
 
+  it("omits the implied one-point badge but keeps unusual costs", () => {
+    expect(prodigyCostBadge("T_FALLEN", "character")).toBeNull();
+    expect(prodigyCostBadge(ADEPT_PRODIGY, "preset")).toBe("Preset bundle");
+  });
+
   it("learns and forgets Adept with the normal talent ops, never a toggle", () => {
     expect(learnProdigyOp(ADEPT_PRODIGY)).toEqual({
       op: "learn_talent",
@@ -216,7 +222,17 @@ describe("prodigyView", () => {
     expect(view?.slots.paidCount).toBe(1);
     expect(view?.known).toEqual([ADEPT_PRODIGY]);
     expect(view?.remaining).toBe(0);
-    expect(view?.canLearn).toBe(false);
+    expect(view?.canLearn).toBe(true);
+  });
+
+  it("keeps a negative snapshot prodigy pool learnable", () => {
+    const overspent: Snapshot = {
+      ...snapshot,
+      prodigies: { ...snapshot.prodigies, known: [ADEPT_PRODIGY], points: -1 },
+    };
+    const view = prodigyView({ snapshot: overspent });
+    expect(view?.remaining).toBe(-1);
+    expect(view?.canLearn).toBe(true);
   });
 
   it("gives Christmas one extra estimated point", () => {

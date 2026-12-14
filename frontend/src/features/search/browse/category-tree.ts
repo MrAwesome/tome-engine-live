@@ -209,6 +209,14 @@ export function buildBrowseTree(
 
     const meta = catalogCategories.get(entry.id);
     const type = entry.type || meta?.type || "other";
+    // Engine-declared placeholder types (for example `cunning/stealth-base`)
+    // have no talents and would only open an empty bucket.
+    const indexTalentCount = Math.max(
+      0,
+      entry.talentCount ?? meta?.talentIds.length ?? 0,
+    );
+    if (indexTalentCount === 0) continue;
+
     const hiddenTalents = (meta?.talentIds ?? []).filter(
       (id) => !isSearchTalentVisible({ id, categoryId: entry.id }, options),
     ).length;
@@ -218,10 +226,7 @@ export function buildBrowseTree(
       type,
       generic: entry.generic || meta?.generic || false,
       description: meta?.description ?? "",
-      talentCount: Math.max(
-        0,
-        (entry.talentCount ?? meta?.talentIds.length ?? 0) - hiddenTalents,
-      ),
+      talentCount: Math.max(0, indexTalentCount - hiddenTalents),
       sourceKinds: meta?.sourceKinds ?? [],
       commonMasteries: meta?.commonMasteries ?? [1.0],
       minLevel: meta?.min_lev,

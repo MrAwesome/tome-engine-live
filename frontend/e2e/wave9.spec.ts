@@ -295,11 +295,11 @@ test("stat rail follows game order and edits stats", async ({ page }, testInfo) 
   // W11: integral values render as `current (base)` from the imported vault.
   const baseStats: Record<string, string> = {
     str: "19",
-    dex: "13",
-    con: "12",
-    mag: "20",
-    wil: "39",
-    cun: "22",
+    dex: "10",
+    con: "11",
+    mag: "14",
+    wil: "34",
+    cun: "20",
   };
   for (const stat of STAT_ORDER) {
     await expect(page.getByTestId(`stat-value-${stat}`)).toHaveText(

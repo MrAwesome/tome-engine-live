@@ -792,9 +792,10 @@ Stable rules for the Wave 6B interaction work, revised by Wave 6C. Copy follows
 - With a character loaded, Adept learns or unlearns the real `T_ADEPT` prodigy
   through `learn_talent`/`unlearn_talent` under the normal prodigy rules and
   point cost. `toggles.adept` remains a projection (see §CharacterDoc).
-- If the character cannot take or drop Adept (unknown, invalid, or unaffordable),
-  disable the control and show a short reason such as “Not enough prodigy
-  points”. Never simulate a bonus level on a loaded character.
+- If the character cannot take or drop Adept (unknown or invalid), disable the
+  control and show a short reason. Prodigy point estimates never block a learn:
+  the snapshot may report a negative total after the op. Never simulate a bonus
+  level on a loaded character.
 - A context change must never show stale description values. The open detail is
   keyed by talent ID plus the active preset/document context; when Adept
   changes the context, the previous detail is not rendered as if it belonged to
@@ -873,8 +874,13 @@ Stable rules for the Wave 6B interaction work, revised by Wave 6C. Copy follows
   the detail panel to talent detail.
 - The six stat controls have hidden accessible names; visible labels remain
   off.
-- Stat edits use `set_stat` on the `stats` field with bounds 1–100. Adding
-  requires `snapshot.pools.stats > 0`; removing requires a current value above 1.
+- Stat edits use `set_stat` on the `stats` field with bounds 1–100. Point-pool
+  estimates never block stat investment: adding is allowed even when
+  `snapshot.pools.stats` is zero or negative, and removing requires a current
+  value above 1.
+- Pool totals are estimates only. Category, talent, stat, and prodigy actions
+  may take a pool negative; never disable or refuse an action solely because a
+  computed remaining-point count is below one.
 - The compact stepper becomes Stats / Class / Generic / Details. It renders only
   the four compact tab buttons: no step numbers, no Back/Next controls, and no
   `.talents__step-nav` row. The buttons share one tighter row with reduced
@@ -885,7 +891,8 @@ Stable rules for the Wave 6B interaction work, revised by Wave 6C. Copy follows
   live in the category header tooltip or the detail panel, not the grid body.
 - Desktop pointer: left click a tile adds one raw point; right click removes
   one. A blocked action changes nothing and announces its reason (maximum
-  reached, category not learned, or no points left in the class/generic pool).
+  reached or category not learned). Pool estimates never block; they may go
+  negative.
   `no_unlearn_last` never blocks a builder refund. Clicking the talent name
   opens the detail panel. Hover may preview but must not issue a description
   request per hover.
@@ -937,11 +944,12 @@ Stable rules for the Wave 6B interaction work, revised by Wave 6C. Copy follows
   their space and the description column grows. Mobile keeps the 3×2 rail and
   44px touch targets. At 761px and 1280px the tab fills the viewport and panels
   scroll internally.
-- Stat values render as `current (base)` from `doc.base.stats` (or the snapshot
-  base). When base is absent, render current only. Stats always render as
-  integers: imported fractional values (curse power, multiplicative talents)
-  are truncated to match the game sheet's `%d` display. A current value equal
-  to base still shows the parentheses.
+- Stat values render as `current (base)` from `doc.base.base_stats` when the
+  vault supplied the sheet's `(base N)` suffix, otherwise `doc.base.stats` (or
+  the snapshot base) is the fallback. When base is absent, render current only.
+  Stats always render as integers: imported fractional values (curse power,
+  multiplicative talents) are truncated to match the game sheet's `%d` display.
+  A current value equal to base still shows the parentheses.
 - `.talents-level` contents are centered while the value stays readable and the
   step buttons keep their tap-target size.
 - A learned tile is any talent with `raw > 0`, including 5/5, and uses a gentle
@@ -1120,6 +1128,9 @@ character: {
 }
 base?: {
   stats: Partial<Record<Stat, number>>;
+  // The vault sheet's parenthesised `(base N)` values. `stats` stays the
+  // imported display anchor; `base_stats` is display-only.
+  base_stats?: Partial<Record<Stat, number>>;
   inc_stats: Partial<Record<Stat, number>>;
   talents: Record<string, number>;
   // Vault display names until the importer remaps them to category IDs.

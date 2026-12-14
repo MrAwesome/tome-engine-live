@@ -13,6 +13,7 @@ import {
   categoryMatchesScope,
   filterCategoriesForScope,
   filterTalentsForScope,
+  hasTalentDisplayName,
   preferredSourceKind,
   talentMatchesScope,
 } from "./availability";
@@ -380,6 +381,21 @@ describe("buildSearchAvailability", () => {
       ).length,
     );
     expect(categoryMatchesScope(availability, "spell/fire")).toBe(true);
+  });
+});
+
+describe("hasTalentDisplayName", () => {
+  it("rejects preset talents that fall back to the raw engine id", () => {
+    expect(
+      hasTalentDisplayName({ id: "T_FLAME", name: "Flame" }),
+    ).toBe(true);
+    expect(
+      hasTalentDisplayName({
+        id: "T_SHERTUL_FORTRESS_BEAM",
+        name: "T_SHERTUL_FORTRESS_BEAM",
+      }),
+    ).toBe(false);
+    expect(hasTalentDisplayName({ id: "T_YEEK_ID" })).toBe(false);
   });
 });
 

@@ -26,7 +26,15 @@ export function makeCategoryIdResolver(catalog: Catalog | null): CategoryIdResol
   if (!catalog) return () => undefined;
 
   const index = new Map<string, string>();
-  for (const category of catalog.categories) {
+  // Display labels can be shared by an engine placeholder type and the real
+  // category (`cunning/stealth-base` and `cunning/stealth` are both "stealth").
+  // Let the categories that actually hold talents claim those labels first.
+  const ordered = [...catalog.categories].sort((left, right) => {
+    const leftHasTalents = (left.talentIds?.length ?? 0) > 0 ? 1 : 0;
+    const rightHasTalents = (right.talentIds?.length ?? 0) > 0 ? 1 : 0;
+    return rightHasTalents - leftHasTalents;
+  });
+  for (const category of ordered) {
     const candidates = [
       category.id,
       `${category.type} / ${category.name}`,

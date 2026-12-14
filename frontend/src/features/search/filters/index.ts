@@ -14,6 +14,7 @@ export {
   categoryMatchesScope,
   filterCategoriesForScope,
   filterTalentsForScope,
+  hasTalentDisplayName,
   preferredSourceKind,
   sourceKindRank,
   talentMatchesScope,

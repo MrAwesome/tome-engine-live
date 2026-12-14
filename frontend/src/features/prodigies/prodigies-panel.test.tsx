@@ -67,6 +67,17 @@ describe("ProdigiesPanel", () => {
     expect(screen.getByRole("heading", { name: "magic", level: 3 })).toBeInTheDocument();
   });
 
+  it("pluralises group counts as prodigies", () => {
+    renderPanel();
+
+    const magic = screen
+      .getByRole("heading", { name: "magic", level: 3 })
+      .closest(".prodigies__group");
+    expect(magic).not.toBeNull();
+    expect(within(magic as HTMLElement).getByText("13 prodigies")).toBeInTheDocument();
+    expect(screen.queryByText(/prodigys/)).not.toBeInTheDocument();
+  });
+
   it("adds the Christmas point without changing the snapshot spend", () => {
     renderPanel({ snapshot: withSlots({ christmas: true }) });
 
@@ -100,7 +111,8 @@ describe("ProdigiesPanel", () => {
     renderPanel({ onOperation });
 
     const fallen = prodigyRow("Fallen (Class Evolution)");
-    expect(within(fallen).getByText("1 prodigy point")).toBeInTheDocument();
+    // The ordinary one-point cost is implied, so no badge is rendered.
+    expect(within(fallen).queryByText("1 prodigy point")).not.toBeInTheDocument();
     fireEvent.click(
       within(fallen).getByRole("button", { name: "Learn Fallen (Class Evolution)" }),
     );
@@ -131,7 +143,7 @@ describe("ProdigiesPanel", () => {
     expect(screen.getByText(/Start this preset to learn or forget/)).toBeInTheDocument();
   });
 
-  it("keeps unaffordable non-Adept prodigies disabled without a points hint", () => {
+  it("allows non-Adept prodigies when the point estimate is zero", () => {
     renderPanel({
       snapshot: withSlots(
         { level25: false, level42: false },
@@ -143,7 +155,7 @@ describe("ProdigiesPanel", () => {
     const learn = within(fallen).getByRole("button", {
       name: "Learn Fallen (Class Evolution)",
     });
-    expect(learn).toBeDisabled();
+    expect(learn).toBeEnabled();
     expect(learn).not.toHaveAttribute("title");
     expect(
       screen.queryByText("Not enough prodigy points."),

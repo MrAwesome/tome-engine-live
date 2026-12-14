@@ -1044,7 +1044,7 @@ export function TalentsTab({
     talent: TalentView,
     direction: "add" | "remove",
   ): boolean => {
-    const plan = planTalentPoint(talent, direction, snapshot.pools);
+    const plan = planTalentPoint(talent, direction);
     if (!plan.op) {
       setAnnouncement(plan.reason);
       return false;

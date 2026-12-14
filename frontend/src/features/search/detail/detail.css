@@ -82,6 +82,11 @@
   text-align: left;
 }
 
+/* Catalog category names are lowercase; match Browse's display casing. */
+.category-detail__category-link {
+  text-transform: capitalize;
+}
+
 .category-detail__talent-link:hover,
 .category-detail__category-link:hover {
   background: none;

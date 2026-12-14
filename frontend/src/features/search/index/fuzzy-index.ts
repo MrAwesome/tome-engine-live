@@ -235,15 +235,27 @@ export class FuzzySearchIndex {
 
   constructor(catalog: Catalog) {
     this.talentCount = catalog.talents.length;
-    this.categoryCount = catalog.categories.length;
 
     const categoriesById = new Map(
       catalog.categories.map((category) => [category.id, category]),
+    );
+    const talentCategoryIds = new Set(
+      catalog.talents.map((talent) => talent.categoryId),
     );
 
     const entries: IndexEntry[] = [];
 
     for (const category of catalog.categories) {
+      // Engine placeholder types (`cunning/stealth-base`, `chronomancy/paradox`,
+      // ...) list no talents. A category hit that opens an empty pane only
+      // wastes a result slot.
+      if (
+        category.talentIds.length === 0 &&
+        !talentCategoryIds.has(category.id)
+      ) {
+        continue;
+      }
+
       const fields = [
         createField("name", category.name),
         createField("id", category.id),
@@ -258,6 +270,10 @@ export class FuzzySearchIndex {
         fields,
       });
     }
+
+    this.categoryCount = entries.filter(
+      (entry) => entry.kind === "category",
+    ).length;
 
     for (const talent of catalog.talents) {
       const category = categoriesById.get(talent.categoryId);

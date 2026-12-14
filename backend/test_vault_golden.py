@@ -37,6 +37,7 @@ _NAME_RE = re.compile(
     r"^(?P<name>.+?)\s+the\s+level\s+[0-9]+\b", re.IGNORECASE
 )
 _GAME_VERSION_RE = re.compile(r"\b[0-9]+\.[0-9]+(?:\.[0-9]+)?\b")
+_BASE_STAT_RE = re.compile(r"\(\s*base\s+([+-]?[0-9]+(?:\.[0-9]+)?)", re.IGNORECASE)
 
 _STAT_LABELS = {
     "strength": "str",
@@ -328,6 +329,7 @@ def _scrape_expected(html_text: str) -> dict:
         player["descriptor"] = descriptor
 
     stats: dict = {}
+    base_stats: dict = {}
     for row in _section_rows(sections, "Primary Stats"):
         if len(row) < 2:
             continue
@@ -337,6 +339,9 @@ def _scrape_expected(html_text: str) -> dict:
             # Stats can be genuinely fractional in the raw JSON (fractional
             # curse power), but the sheet and importer display them with `%d`.
             stats[key] = int(value)
+            base_match = _BASE_STAT_RE.search(row[1])
+            if base_match is not None:
+                base_stats[key] = int(float(base_match.group(1)))
     if stats:
         player["stats"] = stats
 
@@ -470,6 +475,7 @@ def _scrape_expected(html_text: str) -> dict:
         "name": name_match.group("name").strip() if name_match else raw_label,
         "raw_label": raw_label,
         "player": player,
+        "base_stats": base_stats,
         "derived": derived,
         "descriptor": descriptor,
         "metadata": metadata,
@@ -529,6 +535,11 @@ class VaultGoldenTests(unittest.TestCase):
                     response["base"]["stats"],
                     expected["player"].get("stats", {}),
                     "imported base stats differ from the vault sheet",
+                )
+                self.assertEqual(
+                    response["base"]["base_stats"],
+                    expected["base_stats"],
+                    "imported parenthesised base stats differ from the vault sheet",
                 )
 
                 # ``combat_dam`` is the equipment contribution used to

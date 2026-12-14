@@ -34,6 +34,11 @@
   box-sizing: border-box;
 }
 
+/* The focus ring sits outside the row bounds; keep it above the next row. */
+.browse__row:focus-within {
+  z-index: 1;
+}
+
 .browse-type {
   display: flex;
   align-items: center;

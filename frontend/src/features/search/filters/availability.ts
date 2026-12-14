@@ -332,6 +332,19 @@ export function isSearchCategoryVisible(
   return options.includeAdvanced === true || !isAdvancedCategory(categoryId);
 }
 
+/**
+ * Preset bundles fall back to the raw engine id for internal talents that have
+ * no user-facing name. Those rows render as `T_*` labels with no useful
+ * description, so preset talent lists skip them.
+ */
+export function hasTalentDisplayName(talent: {
+  id: string;
+  name?: string;
+}): boolean {
+  const name = talent.name?.trim();
+  return Boolean(name) && name !== talent.id;
+}
+
 export function isSearchTalentVisible(
   talent: { id: string; categoryId: string },
   options: VisibilityOptions = {},

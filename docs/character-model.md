@@ -138,7 +138,9 @@ Per level gained:
 - Prodigy point at levels 25 and 42.
 - Level 50: `+10` stat points, `+3` class points, `+3` generic points.
 - Learning a category or raising its mastery by 0.2 each spends one category
-  point (`game/modules/tome/dialogs/LevelupDialog.lua`, `learnType`).
+  point (`game/modules/tome/dialogs/LevelupDialog.lua`, `learnType`). The
+  builder treats pool totals as estimates and never refuses a purchase because
+  a remaining category, talent, stat, or prodigy count is zero or negative.
 
 Overrides:
 
@@ -258,6 +260,11 @@ engine values when accuracy matters.
   bonuses such as `getStrChange = level` inherit
   (`data/timed_effects/other.lua:CURSE_OF_CORPSES`). The parser truncates stats
   to match the sheet's `%d` display (`backend/vault.py:parse_vault_html`).
+- Vault primary-stat cells read `current (base N)`. `base.stats` stays the
+  current display/replay anchor; the parenthesised value is imported separately
+  into `base.base_stats` and shown by the Talents stat rail
+  (`backend/vault.py:_BASE_STAT_RE`,
+  `frontend/src/features/talents/stats.ts:baseStatValue`).
 
 ## Renderer integration
 

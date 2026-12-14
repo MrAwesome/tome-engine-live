@@ -354,6 +354,14 @@ class VaultParserTests(unittest.TestCase):
                     "wil": 39,
                     "cun": 22,
                 },
+                "base_stats": {
+                    "str": 19,
+                    "dex": 10,
+                    "con": 11,
+                    "mag": 14,
+                    "wil": 34,
+                    "cun": 20,
+                },
                 "inc_stats": {},
                 "talents": {
                     "T_FIRE_BREATH": 2,
@@ -811,6 +819,10 @@ class VaultResponseTests(unittest.TestCase):
         self.assertFalse(response["character"]["undead"])
         self.assertFalse(response["character"]["antimagic_adept"])
         self.assertEqual(response["base"]["talents"]["T_FIRE_BREATH"], 2)
+        self.assertEqual(
+            response["base"]["base_stats"],
+            {"str": 19, "dex": 10, "con": 11, "mag": 14, "wil": 34, "cun": 20},
+        )
         self.assertTrue(response["talent_categories"][0]["known"])
         self.assertEqual(
             response["talent_categories"][0]["talents"][0]["id"],

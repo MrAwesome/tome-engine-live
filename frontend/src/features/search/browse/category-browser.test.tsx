@@ -66,6 +66,28 @@ describe("buildBrowseTree", () => {
     expect(rows.some((row) => row.kind === "body")).toBe(false);
   });
 
+  it("skips index categories that declare no talents", () => {
+    const indexWithEmpty: PresetIndex = {
+      ...lateIndex,
+      categories: [
+        ...lateIndex.categories,
+        {
+          id: "cunning/stealth-base",
+          name: "stealth",
+          type: "cunning",
+          generic: false,
+          talentCount: 0,
+          bundle: "category/cunning-stealth-base.json",
+        },
+      ],
+    };
+
+    const ids = flattenCategories(buildBrowseTree(catalog, indexWithEmpty)).map(
+      (category) => category.id,
+    );
+    expect(ids).not.toContain("cunning/stealth-base");
+  });
+
   it("hides advanced families by default and restores them for advanced search", () => {
     const hiddenIds = [
       "misc/objects",
@@ -284,6 +306,42 @@ describe("CategoryBrowser", () => {
     );
   });
 
+  it("hides preset talents whose display name is the raw engine id", async () => {
+    const named = lateFire.talents[0];
+    const preset: PresetCategory = {
+      ...lateFire,
+      category: {
+        ...lateFire.category,
+        id: "base/race",
+        name: "race",
+        type: "base",
+        talentIds: ["T_YEEK_ID", "T_SHERTUL_FORTRESS_BEAM"],
+      },
+      talents: [
+        { ...named, id: "T_YEEK_ID", name: "Knowledge of the Way" },
+        {
+          ...named,
+          id: "T_SHERTUL_FORTRESS_BEAM",
+          name: "T_SHERTUL_FORTRESS_BEAM",
+        },
+      ],
+    };
+    const loadCategory = vi.fn<BrowseCategoryLoader>(async () => ({
+      status: "ready",
+      data: preset,
+    }));
+
+    renderBrowser({ viewportHeight: 100_000, loadCategory });
+    fireEvent.click(screen.getByTestId("browse-category-base/race"));
+
+    expect(
+      await screen.findByTestId("browse-talent-T_YEEK_ID"),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByTestId("browse-talent-T_SHERTUL_FORTRESS_BEAM"),
+    ).not.toBeInTheDocument();
+  });
+
   it("renders optional and class source badges", () => {
     const optionalCategory = flattenCategories(
       buildBrowseTree(catalog, lateIndex),
@@ -379,5 +437,49 @@ describe("CategoryBrowser", () => {
 
     expect(flame.querySelector(".browse-talent__level")).toBeNull();
     expect(flame.querySelector(".browse-talent__mastery")).not.toBeNull();
+  });
+
+  it("moves arrow-key focus through open talents and keeps clicks selected", async () => {
+    const loadCategory = vi.fn<BrowseCategoryLoader>(async () => ({
+      status: "ready",
+      data: lateFire,
+    }));
+    const onSelectTalent = vi.fn();
+
+    renderBrowser({
+      viewportHeight: 100_000,
+      loadCategory,
+      onSelectTalent,
+    });
+
+    const categoryButton = screen.getByTestId("browse-category-spell/fire");
+    // Clicking a category expands it and selects it for arrow navigation.
+    fireEvent.click(categoryButton);
+    expect(categoryButton).toHaveAttribute("tabindex", "0");
+
+    const firstTalent = (await screen.findByTestId("browse-talent-T_FIREFLASH"))
+      .querySelector<HTMLButtonElement>(".browse-talent__open");
+    expect(firstTalent).not.toBeNull();
+
+    fireEvent.keyDown(categoryButton, { key: "ArrowDown" });
+    await waitFor(() => expect(document.activeElement).toBe(firstTalent));
+
+    // Clicking a talent selects it too, so the next arrow steps from there.
+    const flame = screen
+      .getByTestId("browse-talent-T_FLAME")
+      .querySelector<HTMLButtonElement>(".browse-talent__open");
+    expect(flame).not.toBeNull();
+    fireEvent.click(flame!);
+    expect(flame).toHaveAttribute("tabindex", "0");
+    expect(onSelectTalent).toHaveBeenCalledWith("T_FLAME", "spell/fire");
+
+    fireEvent.keyDown(flame!, { key: "ArrowDown" });
+    await waitFor(() =>
+      expect(document.activeElement).toBe(
+        screen
+          .getByTestId("browse-talent-T_FLAMESHOCK")
+          .querySelector(".browse-talent__open"),
+      ),
+    );
   });
 });

@@ -31,7 +31,8 @@ import type {
   SourceKind,
 } from "../../../lib/types";
 import {
-  CATEGORY_ROW_HEIGHT,
+  BODY_PADDING,
+  TALENT_ROW_HEIGHT,
   TYPE_ROW_HEIGHT,
   browseTotalHeight,
   buildBrowseRows,
@@ -44,6 +45,7 @@ import {
   type BrowseIcon,
   type BrowseRow,
 } from "./category-tree";
+import { hasTalentDisplayName } from "../filters/availability";
 import "./browse.css";
 
 export interface BrowseCategoryLoadResult {
@@ -97,6 +99,61 @@ export interface CategoryBrowserProps {
 
 const DEFAULT_VIEWPORT_HEIGHT = 640;
 const OVERSCAN = 220;
+
+function categoryNavKey(categoryId: string): string {
+  return `category:${categoryId}`;
+}
+
+function talentNavKey(talentId: string): string {
+  return `talent:${talentId}`;
+}
+
+/** One arrow-key stop: a category header or a talent row in an open body. */
+type BrowseNavItem =
+  | {
+      key: string;
+      kind: "category";
+      categoryId: string;
+      top: number;
+      height: number;
+    }
+  | {
+      key: string;
+      kind: "talent";
+      categoryId: string;
+      talentId: string;
+      top: number;
+      height: number;
+    };
+
+function buildNavItems(rows: readonly BrowseRow[]): BrowseNavItem[] {
+  const items: BrowseNavItem[] = [];
+
+  for (const row of rows) {
+    if (row.kind === "category") {
+      items.push({
+        key: categoryNavKey(row.category.id),
+        kind: "category",
+        categoryId: row.category.id,
+        top: row.top,
+        height: row.height,
+      });
+    } else if (row.kind === "body" && row.body.status === "ready") {
+      row.body.talents.forEach((talent, index) => {
+        items.push({
+          key: talentNavKey(talent.id),
+          kind: "talent",
+          categoryId: row.categoryId,
+          talentId: talent.id,
+          top: row.top + BODY_PADDING + index * TALENT_ROW_HEIGHT,
+          height: TALENT_ROW_HEIGHT,
+        });
+      });
+    }
+  }
+
+  return items;
+}
 
 function bodyDomId(categoryId: string): string {
   return `browse-body-${categoryId.replace(/[^a-zA-Z0-9_-]+/g, "-")}`;
@@ -215,9 +272,16 @@ export function CategoryBrowser({
   const [bodies, setBodies] = useState<BrowseBodyMap>({});
   const [measuredHeight, setMeasuredHeight] = useState(DEFAULT_VIEWPORT_HEIGHT);
   const [scrollTop, setScrollTop] = useState(0);
-  const [activeCategoryId, setActiveCategoryId] = useState<string | undefined>(
-    categoryOrder[0]?.id,
+  const [activeKey, setActiveKey] = useState<string | undefined>(() =>
+    categoryOrder[0] ? categoryNavKey(categoryOrder[0].id) : undefined,
   );
+
+  const rows = useMemo(
+    () => buildBrowseRows(tree, { expanded, bodies, context }),
+    [tree, expanded, bodies, context],
+  );
+  const navItems = useMemo(() => buildNavItems(rows), [rows]);
+  const totalHeight = browseTotalHeight(rows);
 
   const scrollerRef = useRef<HTMLDivElement | null>(null);
   const keyboardHintId = useId();
@@ -263,7 +327,10 @@ export function CategoryBrowser({
         .then((result) => {
           const body: BrowseBodyState =
             result.status === "ready" && result.data
-              ? { status: "ready", talents: result.data.talents }
+              ? {
+                  status: "ready",
+                  talents: result.data.talents.filter(hasTalentDisplayName),
+                }
               : {
                   status: "error",
                   message: result.error?.error ?? `Could not load ${categoryId}.`,
@@ -298,11 +365,12 @@ export function CategoryBrowser({
   }, [context, expanded, startLoad]);
 
   useEffect(() => {
-    setActiveCategoryId((current) => {
-      if (current && categoryById.has(current)) return current;
-      return categoryOrder[0]?.id;
-    });
-  }, [categoryById, categoryOrder]);
+    setActiveKey((current) =>
+      current && navItems.some((item) => item.key === current)
+        ? current
+        : navItems[0]?.key,
+    );
+  }, [navItems]);
 
   useEffect(() => {
     const element = scrollerRef.current;
@@ -336,17 +404,13 @@ export function CategoryBrowser({
     focusRequestRef.current = null;
 
     const scroller = scrollerRef.current;
-    const button = scroller?.querySelector<HTMLButtonElement>(
-      `[data-category-id="${requested}"]`,
-    );
-    button?.focus();
-  }, [activeCategoryId, scrollTop]);
+    if (!scroller) return;
+    const target = Array.from(
+      scroller.querySelectorAll<HTMLElement>("[data-nav-key]"),
+    ).find((element) => element.dataset.navKey === requested);
+    target?.focus();
+  }, [activeKey, scrollTop]);
 
-  const rows = useMemo(
-    () => buildBrowseRows(tree, { expanded, bodies, context }),
-    [tree, expanded, bodies, context],
-  );
-  const totalHeight = browseTotalHeight(rows);
   const windowStart = Math.max(0, scrollTop - OVERSCAN);
   const windowEnd = scrollTop + viewportPx + OVERSCAN;
   const visibleRows = rows.filter(
@@ -355,6 +419,7 @@ export function CategoryBrowser({
 
   useEffect(() => {
     if (!revealCategoryId) return;
+    setActiveKey(categoryNavKey(revealCategoryId));
     setExpanded((previous) => {
       if (previous.has(revealCategoryId)) return previous;
       const next = new Set(previous);
@@ -419,11 +484,9 @@ export function CategoryBrowser({
     setScrollTop(Math.max(0, restoreScrollTop));
   }, [restoreScrollTop]);
 
-  const resolvedActiveId = categoryOrder.some(
-    (category) => category.id === activeCategoryId,
-  )
-    ? activeCategoryId
-    : categoryOrder[0]?.id;
+  const resolvedActiveKey = navItems.some((item) => item.key === activeKey)
+    ? activeKey
+    : navItems[0]?.key;
 
   const toggleCategory = (categoryId: string) => {
     const willExpand = !expanded.has(categoryId);
@@ -436,7 +499,7 @@ export function CategoryBrowser({
       }
       return next;
     });
-    setActiveCategoryId(categoryId);
+    setActiveKey(categoryNavKey(categoryId));
     onCategoryToggle?.(categoryId, willExpand);
   };
 
@@ -444,22 +507,17 @@ export function CategoryBrowser({
     startLoad(context, categoryId, true);
   };
 
-  const moveActiveTo = (categoryId: string) => {
-    const target = rows.find(
-      (row): row is Extract<BrowseRow, { kind: "category" }> =>
-        row.kind === "category" && row.category.id === categoryId,
-    );
-    setActiveCategoryId(categoryId);
-    focusRequestRef.current = categoryId;
-    if (!target) return;
+  const moveActiveTo = (item: BrowseNavItem) => {
+    setActiveKey(item.key);
+    focusRequestRef.current = item.key;
 
-    const targetBottom = target.top + target.height;
+    const targetBottom = item.top + item.height;
     const outsideWindow =
-      target.top < scrollTop + 4 || targetBottom > scrollTop + viewportPx - 4;
+      item.top < scrollTop + 4 || targetBottom > scrollTop + viewportPx - 4;
     if (!outsideWindow) return;
 
     const maximum = Math.max(0, totalHeight - viewportPx);
-    setScrollTop(Math.min(maximum, Math.max(0, target.top - TYPE_ROW_HEIGHT)));
+    setScrollTop(Math.min(maximum, Math.max(0, item.top - TYPE_ROW_HEIGHT)));
   };
 
   const handleKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
@@ -475,18 +533,18 @@ export function CategoryBrowser({
     ]);
     if (!navigationKeys.has(event.key)) return;
 
-    const currentIndex = categoryOrder.findIndex(
-      (category) => category.id === resolvedActiveId,
+    const currentIndex = navItems.findIndex(
+      (item) => item.key === resolvedActiveKey,
     );
     if (currentIndex < 0) return;
 
     event.preventDefault();
-    const pageSize = Math.max(1, Math.floor(viewportPx / CATEGORY_ROW_HEIGHT));
+    const pageSize = Math.max(1, Math.floor(viewportPx / TALENT_ROW_HEIGHT));
     let nextIndex = currentIndex;
 
     switch (event.key) {
       case "ArrowDown":
-        nextIndex = Math.min(categoryOrder.length - 1, currentIndex + 1);
+        nextIndex = Math.min(navItems.length - 1, currentIndex + 1);
         break;
       case "ArrowUp":
         nextIndex = Math.max(0, currentIndex - 1);
@@ -495,18 +553,18 @@ export function CategoryBrowser({
         nextIndex = 0;
         break;
       case "End":
-        nextIndex = categoryOrder.length - 1;
+        nextIndex = navItems.length - 1;
         break;
       case "PageDown":
-        nextIndex = Math.min(categoryOrder.length - 1, currentIndex + pageSize);
+        nextIndex = Math.min(navItems.length - 1, currentIndex + pageSize);
         break;
       case "PageUp":
         nextIndex = Math.max(0, currentIndex - pageSize);
         break;
     }
 
-    const next = categoryOrder[nextIndex];
-    if (next) moveActiveTo(next.id);
+    const next = navItems[nextIndex];
+    if (next) moveActiveTo(next);
   };
 
   const handleScroll = (event: ReactUIEvent<HTMLDivElement>) => {
@@ -522,8 +580,8 @@ export function CategoryBrowser({
       data-adept={index.adept ? "true" : "false"}
     >
       <p className="visually-hidden" id={keyboardHintId}>
-        Use the up and down arrow keys to move between categories, then Enter or
-        Space to expand the focused category.
+        Use the up and down arrow keys to move between categories and visible
+        talents. Enter or Space expands a category or opens a talent.
       </p>
 
       {categoryOrder.length === 0 ? (
@@ -581,9 +639,12 @@ export function CategoryBrowser({
                       aria-controls={isExpanded ? bodyDomId(category.id) : undefined}
                       aria-label={`${category.name}, ${category.talentCount} talents${sourceSummary}`}
                       data-category-id={category.id}
+                      data-nav-key={categoryNavKey(category.id)}
                       data-testid={`browse-category-${category.id}`}
-                      tabIndex={resolvedActiveId === category.id ? 0 : -1}
-                      onFocus={() => setActiveCategoryId(category.id)}
+                      tabIndex={
+                        resolvedActiveKey === categoryNavKey(category.id) ? 0 : -1
+                      }
+                      onFocus={() => setActiveKey(categoryNavKey(category.id))}
                       onClick={() => toggleCategory(category.id)}
                     >
                       <span className="browse-category__chevron" aria-hidden="true">
@@ -641,7 +702,7 @@ export function CategoryBrowser({
                     </div>
                   ) : row.body.talents.length === 0 ? (
                     <p className="browse-category__status">
-                      No talents in this preset.
+                      No talents available in this category.
                     </p>
                   ) : (
                     <ul role="list" className="browse-talents">
@@ -680,9 +741,19 @@ export function CategoryBrowser({
                                 type="button"
                                 className="browse-talent__open"
                                 aria-label={`Open ${talent.name}`}
-                                onClick={() =>
-                                  onSelectTalent(talent.id, row.categoryId)
+                                data-nav-key={talentNavKey(talent.id)}
+                                tabIndex={
+                                  resolvedActiveKey === talentNavKey(talent.id)
+                                    ? 0
+                                    : -1
                                 }
+                                onFocus={() =>
+                                  setActiveKey(talentNavKey(talent.id))
+                                }
+                                onClick={() => {
+                                  setActiveKey(talentNavKey(talent.id));
+                                  onSelectTalent(talent.id, row.categoryId);
+                                }}
                               >
                                 {content}
                               </button>

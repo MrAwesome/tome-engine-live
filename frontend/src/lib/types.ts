@@ -38,6 +38,8 @@ export interface CharacterDoc {
   level: number;
   base: {
     stats: Partial<Record<Stat, number>>;
+    /** Stat value inside the vault sheet's `(base N)` suffix. */
+    base_stats?: Partial<Record<Stat, number>>;
     inc_stats: Partial<Record<Stat, number>>;
     talents: Record<string, number>;  // raw levels
     talents_types: Record<string, { known: boolean; mastery: number }>;

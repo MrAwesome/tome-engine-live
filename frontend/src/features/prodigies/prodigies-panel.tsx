@@ -22,7 +22,7 @@ import {
   forgetProdigyOp,
   learnProdigyOp,
   plainProdigyText,
-  prodigyCostLabel,
+  prodigyCostBadge,
   prodigyView,
   type ProdigyMode,
   type ProdigyView,
@@ -115,12 +115,10 @@ function ProdigyRow({
     ? "Writhing Ring slot"
     : isAdeptProdigy(prodigy.id) && mode === "preset"
       ? "Included in preset"
-      : prodigyCostLabel(prodigy.id, mode);
-  // Adept is an explicit override: users commonly want to preview its effect
-  // on talents before the character has a spare prodigy point. It may push the
-  // proxy point count negative.
-  const canLearn =
-    !known && !ring && (view.canLearn || isAdeptProdigy(prodigy.id));
+      : prodigyCostBadge(prodigy.id, mode);
+  // Pool estimates never block the learn action; the snapshot may still end up
+  // reporting a negative point total after the op.
+  const canLearn = !known && !ring;
   const grantedTalents = prodigy.grantedTalents ?? [];
   const grantedCategories = prodigy.grantedCategories ?? [];
 
@@ -139,7 +137,9 @@ function ProdigyRow({
             </span>
           ) : null}
           {known ? <span className="prodigies__badge">Known</span> : null}
-          <span className="prodigies__badge prodigies__badge--cost">{cost}</span>
+          {cost ? (
+            <span className="prodigies__badge prodigies__badge--cost">{cost}</span>
+          ) : null}
         </span>
       </div>
 
@@ -311,8 +311,8 @@ export function ProdigiesPanel({
                   {group.name}
                 </h3>
                 <span className="prodigies__group-count">
-                  {group.items.length} prodigy
-                  {group.items.length === 1 ? "" : "s"}
+                  {group.items.length}{" "}
+                  {group.items.length === 1 ? "prodigy" : "prodigies"}
                 </span>
               </header>
               <ul className="prodigies__list" role="list">

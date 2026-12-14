@@ -189,6 +189,66 @@ export function categoryIsKnown(
   return doc.base.talents_types[categoryId]?.known ?? false;
 }
 
+/**
+ * Vault imports used the catalog display label to resolve category names. When
+ * two engine categories share a label, the first catalog entry (an empty
+ * placeholder such as `cunning/stealth-base`) could claim it. Copy that
+ * knowledge onto the category that actually owns the talents so previously
+ * imported characters still show their known categories.
+ */
+function aliasPlaceholderKnowledge(
+  catalog: Catalog,
+  snapshot: Snapshot,
+  doc: CharacterDoc,
+): { snapshot: Snapshot; doc: CharacterDoc } {
+  const categoriesById = new Map(
+    catalog.categories.map((category) => [category.id, category]),
+  );
+  const knownIds = new Set<string>();
+  for (const [id, entry] of Object.entries(snapshot.known.categories)) {
+    if (entry.known) knownIds.add(id);
+  }
+  for (const [id, entry] of Object.entries(doc.base.talents_types)) {
+    if (entry?.known) knownIds.add(id);
+  }
+
+  const aliases = new Map<string, string>();
+  for (const id of knownIds) {
+    const category = categoriesById.get(id);
+    if (!category || category.talentIds.length > 0) continue;
+    const canonical = catalog.categories.find(
+      (candidate) =>
+        candidate.id !== id &&
+        candidate.type === category.type &&
+        candidate.name === category.name &&
+        candidate.talentIds.length > 0,
+    );
+    if (canonical) aliases.set(canonical.id, id);
+  }
+  if (aliases.size === 0) return { snapshot, doc };
+
+  const categories = { ...snapshot.known.categories };
+  const types = { ...doc.base.talents_types };
+  for (const [canonicalId, placeholderId] of aliases) {
+    const snapshotAlias = categories[placeholderId];
+    const baseAlias = types[placeholderId];
+    if (!categories[canonicalId] && (snapshotAlias || baseAlias)) {
+      categories[canonicalId] = {
+        known: true,
+        mastery: snapshotAlias?.mastery ?? baseAlias?.mastery ?? 1,
+      };
+    }
+    if (!types[canonicalId] && baseAlias) {
+      types[canonicalId] = baseAlias;
+    }
+  }
+
+  return {
+    snapshot: { ...snapshot, known: { ...snapshot.known, categories } },
+    doc: { ...doc, base: { ...doc.base, talents_types: types } },
+  };
+}
+
 function currentMastery(
   snapshot: Snapshot,
   doc: CharacterDoc,
@@ -276,8 +336,8 @@ function buildTalentViews(
 
     // Derive both capabilities from the same planner the tab uses, so the tile
     // state, the disabled controls, and the click handler never disagree.
-    const addPlan = planTalentPoint(view, "add", snapshot.pools);
-    const removePlan = planTalentPoint(view, "remove", snapshot.pools);
+    const addPlan = planTalentPoint(view, "add");
+    const removePlan = planTalentPoint(view, "remove");
     view.canAdd = addPlan.op !== null;
     view.addBlockedReason = addPlan.reason;
     view.canRemove = removePlan.op !== null;
@@ -364,6 +424,9 @@ export function buildTalentBoard(
   snapshot: Snapshot,
   doc: CharacterDoc,
 ): TalentBoard {
+  const knowledge = aliasPlaceholderKnowledge(catalog, snapshot, doc);
+  snapshot = knowledge.snapshot;
+  doc = knowledge.doc;
   const talentsById = new Map<string, CatalogTalent>(
     catalog.talents.map((talent) => [talent.id, talent as CatalogTalent]),
   );
@@ -399,6 +462,9 @@ export function buildTalentBoard(
       talentsById,
       catalog.talents as CatalogTalent[],
     );
+    // Engine placeholder types (`cunning/stealth-base`, `chronomancy/paradox`,
+    // ...) declare no talents. Showing them would only add an empty card.
+    if (view.talents.length === 0) continue;
     remember(view);
 
     if (view.known) {
@@ -423,6 +489,7 @@ export function buildTalentBoard(
       talentsById,
       catalog.talents as CatalogTalent[],
     );
+    if (view.talents.length === 0) continue;
     remember(view);
     if (view.known) {
       known.push(view);
@@ -464,7 +531,6 @@ export function talentTileState(talent: TalentView): TalentTileState {
 export function planTalentPoint(
   talent: TalentView,
   direction: PointDirection,
-  pools?: Pick<Snapshot["pools"], TalentPool>,
 ): TalentPointPlan {
   if (direction === "add") {
     if (!talent.categoryKnown) {
@@ -479,13 +545,6 @@ export function planTalentPoint(
         op: null,
         nextRaw: talent.raw,
         reason: `This talent is already at its maximum of ${talent.points} points.`,
-      };
-    }
-    if (pools && pools[talent.pool] < 1) {
-      return {
-        op: null,
-        nextRaw: talent.raw,
-        reason: `No ${talent.pool} points left in the pool.`,
       };
     }
 

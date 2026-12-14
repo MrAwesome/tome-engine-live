@@ -38,6 +38,7 @@ const STAT_IDS: readonly Stat[] = [
 
 interface VaultBaseSource {
   stats?: Record<string, unknown>;
+  base_stats?: Record<string, unknown>;
   inc_stats?: Record<string, unknown>;
   talents?: Record<string, unknown>;
   talents_types?: Record<string, unknown>;
@@ -181,6 +182,7 @@ export function vaultToCharacterDoc(
     Object.keys(baseStats).length > 0
       ? baseStats
       : statRecord(player.stats);
+  const baseStatValues = statRecord(baseSource.base_stats);
   const incStats = statRecord(baseSource.inc_stats);
   const healingFactor =
     numberValue(baseSource, "healing_factor") ??
@@ -253,6 +255,9 @@ export function vaultToCharacterDoc(
       1,
     base: {
       stats,
+      ...(Object.keys(baseStatValues).length > 0
+        ? { base_stats: baseStatValues }
+        : {}),
       inc_stats: incStats,
       talents: levels,
       talents_types: types,

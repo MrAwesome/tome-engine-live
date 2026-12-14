@@ -49,6 +49,37 @@ function snapshotWithKnown(raw: Record<string, number>): Snapshot {
   };
 }
 
+describe("buildTalentBoard", () => {
+  it("omits engine placeholder categories that hold no talents", () => {
+    const board = buildTalentBoard(catalog, snapshot, doc);
+
+    expect(board.categoryById["cunning/stealth-base"]).toBeUndefined();
+    expect(board.categoryById["chronomancy/paradox"]).toBeUndefined();
+    expect(board.categoryById["cunning/stealth"]).toBeDefined();
+  });
+
+  it("moves placeholder knowledge onto the category that owns the talents", () => {
+    const aliased = {
+      ...snapshot,
+      known: {
+        ...snapshot.known,
+        categories: {
+          ...snapshot.known.categories,
+          "cunning/stealth-base": { known: true, mastery: 1.3 },
+        },
+      },
+    };
+    const board = buildTalentBoard(catalog, aliased, doc);
+
+    expect(board.categoryById["cunning/stealth"]).toBeDefined();
+    expect(board.categoryById["cunning/stealth"].known).toBe(true);
+    expect(board.categoryById["cunning/stealth"].mastery).toBeCloseTo(1.3);
+    expect(board.known.map((category) => category.id)).toContain(
+      "cunning/stealth",
+    );
+  });
+});
+
 describe("talentProtection", () => {
   it("keeps no_unlearn_last informational while allowing refunds", () => {
     const flaggedCatalog = catalogWithFlags();

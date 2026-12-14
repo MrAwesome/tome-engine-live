@@ -210,6 +210,9 @@ talents.
 - `player.healing_factor` is also copied to `base.healing_factor` so the
   builder replay and later talent descriptions keep the imported healing
   multiplier. It stays a raw actor field rather than a derived value.
+- `base.stats` keeps the imported current primary stats; the parenthesised
+  `(base N)` values from the same cells are copied to `base.base_stats` for
+  display only.
 - `icon_layers` lists the vault `div.chardoll` images in display order,
   translated to local `/images/gfx-*` paths; absolute te4.org URLs and unsafe
   paths are dropped.

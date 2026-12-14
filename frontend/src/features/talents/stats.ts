@@ -3,8 +3,9 @@
  *
  * Contract: `docs/builder-contract.md` §Category advanced controls. Values are
  * read from the snapshot with the same `player.stats` → `doc.base.stats`
- * fallback the sheet uses. This module stays local so the tab does not import
- * another feature.
+ * fallback the sheet uses. The parenthesised base prefers the vault sheet's
+ * `(base N)` suffix in `doc.base.base_stats`. This module stays local so the
+ * tab does not import another feature.
  */
 
 import type {
@@ -146,6 +147,10 @@ export function baseStatValue(
   doc: CharacterDoc,
   stat: TalentStat,
 ): number | null {
+  const importedBase = doc.base.base_stats?.[stat];
+  if (typeof importedBase === "number" && Number.isFinite(importedBase)) {
+    return Math.trunc(importedBase);
+  }
   const value = doc.base.stats[stat];
   return typeof value === "number" && Number.isFinite(value)
     ? Math.trunc(value)
@@ -173,13 +178,6 @@ export function planStatChange(
         op: null,
         value,
         reason: `${definition.label} is already at its maximum of ${STAT_MAX}.`,
-      };
-    }
-    if ((snapshot?.pools.stats ?? 0) < 1) {
-      return {
-        op: null,
-        value,
-        reason: "No stat points left in the pool.",
       };
     }
 

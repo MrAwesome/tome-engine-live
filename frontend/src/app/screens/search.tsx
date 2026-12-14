@@ -13,7 +13,14 @@
  * keeps both panes mounted and hides one so scroll state survives Back.
  */
 
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import {
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent as ReactKeyboardEvent,
+} from "react";
 
 import { useBuilderState } from "../builder-state";
 import { makeCategoryIdResolver } from "../category-lookup";
@@ -48,6 +55,7 @@ import {
   SearchScopeControls,
   buildSearchAvailability,
   categoryMatchesScope,
+  hasTalentDisplayName,
   talentMatchesScope,
   useSearchScope,
 } from "../../features/search/filters";
@@ -113,6 +121,30 @@ function isBackendFailure(error: unknown): boolean {
   return BACKEND_FAILURE_CODES.has(normalizeApiError(error).code);
 }
 
+/** Buttons the results pane exposes to arrow-key navigation, in DOM order. */
+const RESULT_ENTRY_SELECTOR = ".results__row-main, .results__category";
+const RESULT_FOCUSABLE_SELECTOR =
+  'button:not([disabled]), a[href], input:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+function visibleFocusables(
+  container: HTMLElement,
+  selector: string,
+): HTMLElement[] {
+  return Array.from(
+    container.querySelectorAll<HTMLElement>(selector),
+  ).filter((element) => !element.closest("[hidden]"));
+}
+
+function resultFocusables(container: HTMLElement | null): HTMLElement[] {
+  if (!container) return [];
+  // Prefer the actual search entries: a grouped header's "Open category" button
+  // precedes its rows but should not be what the first ArrowDown lands on.
+  const entries = visibleFocusables(container, RESULT_ENTRY_SELECTOR);
+  return entries.length > 0
+    ? entries
+    : visibleFocusables(container, RESULT_FOCUSABLE_SELECTOR);
+}
+
 function categoryName(catalog: Catalog | null, categoryId: string): string {
   return (
     catalog?.categories.find((category) => category.id === categoryId)?.name ??
@@ -158,6 +190,30 @@ function hitFromCatalog(catalog: Catalog, talentId: string): SearchHit | null {
   };
 }
 
+/**
+ * The talent a category opens to. The detail pane sorts by tier, so the lowest
+ * tier is the first visible section. Unnamed internal talents never reach the
+ * catalog, so they cannot be selected here.
+ */
+function firstTalentHitForCategory(
+  catalog: Catalog | null,
+  categoryId: string,
+): SearchHit | null {
+  if (!catalog) return null;
+  const category = catalog.categories.find((entry) => entry.id === categoryId);
+  const ids = new Set(category?.talentIds ?? []);
+  const candidates = catalog.talents.filter(
+    (talent) => talent.categoryId === categoryId || ids.has(talent.id),
+  );
+  const first = candidates.sort((left, right) => {
+    const tier =
+      (left.tier ?? Number.POSITIVE_INFINITY) -
+      (right.tier ?? Number.POSITIVE_INFINITY);
+    return tier !== 0 ? tier : left.name.localeCompare(right.name);
+  })[0];
+  return first ? hitFromCatalog(catalog, first.id) : null;
+}
+
 function detailFromPreset(
   catalog: Catalog | null,
   categoryId: string,
@@ -197,9 +253,9 @@ async function loadPresetCategoryDetail(
 ): Promise<DetailTalent[]> {
   const result = await loadCategory(context, categoryId);
   if (result.status !== "ready") return [];
-  return result.data.talents.map((talent) =>
-    detailFromPreset(catalog, categoryId, talent),
-  );
+  return result.data.talents
+    .filter(hasTalentDisplayName)
+    .map((talent) => detailFromPreset(catalog, categoryId, talent));
 }
 
 /**
@@ -627,7 +683,12 @@ export function SearchScreen() {
 
       setNotFound(null);
       setQuery("");
-      setSelected(null);
+      // A category result opens with its first talent selected. Keep that
+      // selection through the history entry the click just pushed; a direct
+      // category deep link still starts on the category pane.
+      setSelected((current) =>
+        current?.categoryId === categoryId ? current : null,
+      );
       setDetailView(null);
       setBrowseCategoryId(categoryId);
       setBrowseTalentId(null);
@@ -718,12 +779,13 @@ export function SearchScreen() {
 
   const openCategory = (categoryId: string) => {
     rememberListScroll(query.trim() ? "results" : "browse");
+    const first = firstTalentHitForCategory(catalog, categoryId);
     setNotFound(null);
     setQuery("");
-    setSelected(null);
+    setSelected(first);
     setDetailView(null);
     setBrowseCategoryId(categoryId);
-    setBrowseTalentId(null);
+    setBrowseTalentId(first?.id ?? null);
     focusBrowseCategory(categoryId);
     pushEntry(categoryHref(categoryId));
   };
@@ -972,6 +1034,71 @@ export function SearchScreen() {
     !detailMatches &&
     panelTalents.length === 0;
 
+  /** ArrowDown in the query box enters the result list at the first row. */
+  const onSearchKeyDown = (event: ReactKeyboardEvent<HTMLInputElement>) => {
+    if (
+      event.key !== "ArrowDown" ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey
+    ) {
+      return;
+    }
+    const container = resultsRef.current;
+    // Browse marks the clicked/arrow-selected row with a roving tabindex, so
+    // entering the list lands on that row instead of the first visible one.
+    const selected = container?.querySelector<HTMLElement>(
+      '[data-nav-key][tabindex="0"]',
+    );
+    const target =
+      selected && !selected.closest("[hidden]")
+        ? selected
+        : resultFocusables(container)[0];
+    if (!target) return;
+    event.preventDefault();
+    target.focus();
+  };
+
+  /**
+   * Arrow keys step through the rendered results. Nested lists (Browse, a
+   * result's category link) handle their own keys first and mark the event, so
+   * this only moves focus when the active element is one of these buttons.
+   */
+  const onResultsKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (event.defaultPrevented) return;
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+    if (event.key !== "ArrowDown" && event.key !== "ArrowUp") return;
+
+    const items = resultFocusables(event.currentTarget);
+    const index = items.indexOf(document.activeElement as HTMLElement);
+    if (index < 0) return;
+
+    const down = event.key === "ArrowDown";
+    const next = items[index + (down ? 1 : -1)];
+    if (next) {
+      event.preventDefault();
+      next.focus();
+    }
+  };
+
+  /**
+   * Browse consumes ArrowUp itself, so leaving the first entry for the query box
+   * has to run before the nested list sees the key. This also covers an empty
+   * query box, where the results pane is showing Browse instead of hits.
+   */
+  const onResultsKeyDownCapture = (
+    event: ReactKeyboardEvent<HTMLDivElement>,
+  ) => {
+    if (event.key !== "ArrowUp") return;
+    if (event.altKey || event.ctrlKey || event.metaKey) return;
+
+    const [first] = resultFocusables(event.currentTarget);
+    if (!first || first !== document.activeElement) return;
+    event.preventDefault();
+    event.stopPropagation();
+    inputRef.current?.focus();
+  };
+
   return (
     <section className="screen search-screen" aria-label="Search">
       <header className="screen__header search-screen__header">
@@ -986,6 +1113,7 @@ export function SearchScreen() {
               placeholder="Try fire, T_FLAME, or spell/fire"
               autoComplete="off"
               onChange={(event) => updateQuery(event.currentTarget.value)}
+              onKeyDown={onSearchKeyDown}
             />
           </div>
         </div>
@@ -1022,6 +1150,8 @@ export function SearchScreen() {
             className="search-screen__results"
             data-testid="search-results"
             hidden={compact && detailVisible}
+            onKeyDownCapture={onResultsKeyDownCapture}
+            onKeyDown={onResultsKeyDown}
           >
             {contextUnavailable ? (
               <div className="screen__prompt" data-testid="preset-unavailable">
@@ -1046,7 +1176,6 @@ export function SearchScreen() {
             ) : presetIndex && visibleIndex && visibleCatalog.categories.length > 0 ? (
               <div ref={browseRef}>
                 <CategoryBrowser
-                  key={browseCategoryId ? `category:${browseCategoryId}` : "all"}
                   catalog={visibleCatalog}
                   index={visibleIndex}
                   context={presetContext}

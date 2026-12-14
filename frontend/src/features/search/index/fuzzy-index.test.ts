@@ -49,10 +49,22 @@ describe("FuzzySearchIndex", () => {
     const elapsed = performance.now() - started;
 
     expect(index.talentCount).toBe(1845);
-    expect(index.categoryCount).toBe(catalog.categories.length);
+    const categoriesWithTalents = catalog.categories.filter(
+      (category) =>
+        category.talentIds.length > 0 ||
+        catalog.talents.some((talent) => talent.categoryId === category.id),
+    );
+    expect(index.categoryCount).toBe(categoriesWithTalents.length);
 
     // Generous headroom for slow CI machines while still catching O(n^2) work.
     expect(elapsed).toBeLessThan(100);
+  });
+
+  it("does not index categories that list no talents", () => {
+    const index = buildFixtureIndex();
+    const hits = index.search("stealth-base", { limit: 20 });
+
+    expect(hits.some((hit) => hit.id === "cunning/stealth-base")).toBe(false);
   });
 
   it("matches talent names and talent IDs for `firebreath`", () => {
@@ -145,7 +157,11 @@ describe("FuzzyWorkerController", () => {
     expect(controller.handle({ type: "build", catalog })).toEqual({
       type: "indexed",
       talentCount: 1845,
-      categoryCount: catalog.categories.length,
+      categoryCount: catalog.categories.filter(
+        (category) =>
+          category.talentIds.length > 0 ||
+          catalog.talents.some((talent) => talent.categoryId === category.id),
+      ).length,
     });
 
     const response = controller.handle({

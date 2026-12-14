@@ -3,6 +3,14 @@
     "Test Addon 1.2.3"
   ],
   "base": {
+    "base_stats": {
+      "con": 11,
+      "cun": 20,
+      "dex": 10,
+      "mag": 14,
+      "str": 19,
+      "wil": 34
+    },
     "healing_factor": 1.0191526171258,
     "inc_stats": {},
     "permanent_items": [],
