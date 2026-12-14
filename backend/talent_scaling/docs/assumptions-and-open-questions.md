@@ -343,6 +343,22 @@ answers are recorded in the decision log. What remains:
 
 ## Decision log
 
+### 2026-12-15
+
+- Started phase 6 easiest-first cohort v2: 75 mapped failing pages with one
+  blocking slot each (157 slots, 75 blockers), selected deterministically by
+  total slots then talent id. Manifest: `fixtures/cohort-v2.json`; triage:
+  `docs/phase6-triage.md`; plan/board: `docs/phase6-plan.md`,
+  `docs/phase6-tasks.md`. Work classes: 29 static literals, 10 exact plain
+  literals, 29 existing-template carriers, 6 variable rows, 1 nested-format
+  artifact (`T_AETHER_AVATAR:0` excluded from declared slots, not annotated).
+- D1 approved: `T_TAKE_DOWN:1` uses the exact formula with the `Unarmed
+  Mastery` talent-level label. D2: Device Mastery exact base formula + note
+  for `disarm_bonus`. D3: Spinning Backhand exact plain literal, no nested
+  template in `{{cs}}` x. D4: exclude Aether Avatar nested-format slot.
+- `T_AETHER_AVATAR:0` is a nested `getSpellsList` tformat `%d` inside the outer
+  `%s`; it has no top-level span and is not a wiki scaling slot.
+
 ### 2026-12-14
 
 - F6 closeout: fresh base + DLC extraction both had 0 failures, and their

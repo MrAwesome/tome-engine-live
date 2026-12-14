@@ -79,11 +79,10 @@ Repeated causes:
 
 ## Decisions
 
-- **D1 (needs user confirmation before P6-4)** — `T_TAKE_DOWN:1`: approved-style
-  exact formula uses the `Unarmed Mastery` talent-level atom:
-  `floor({{ctpd|10|400}} * (1 + sqrt(Talent Level of Unarmed Mastery / 5) / 1.5))`.
-  Recommended label is **`Unarmed Mastery`** (analogous to the approved
-  `Character Level` label). If declined, the fallback is variable text.
+- **D1 (approved 2026-12-15)** — `T_TAKE_DOWN:1` uses the exact formula
+  `floor({{ctpd|10|400}} * (1 + sqrt(Talent Level of Unarmed Mastery / 5) / 1.5))`
+  with the approved **`Unarmed Mastery`** talent-level label (analogous to the
+  approved `Character Level` label).
 - **D2 (recommended rule)** — `T_DEVICE_MASTERY:1`: emit the exact base formula
   with the existing `cs` template/note for the additive `disarm_bonus` state
   modifier, following the approved Antimagic Shield exact-base-plus-note

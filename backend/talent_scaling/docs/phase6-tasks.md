@@ -35,10 +35,9 @@ The exact snippet is in `phase6-plan.md` under "Measurement path".
 
 ## Decisions and gates
 
-- **Gate G0 — D1 user confirmation before P6-4.**
-  Confirm `T_TAKE_DOWN:1` uses the `Unarmed Mastery` talent-level label with
-  the exact formula in the triage row. If declined, use variable text + note
-  and record the bucket difference.
+- **D1 — approved 2026-12-15.** `T_TAKE_DOWN:1` uses the `Unarmed Mastery`
+  talent-level label with the exact formula in the triage row; P6-4 no longer
+  waits on a decision gate.
 - **D2 rule** — `T_DEVICE_MASTERY:1`: exact base formula + note for additive
   `disarm_bonus` (Antimagic Shield precedent).
 - **D3 rule** — `T_SPINNING_BACKHAND:1`: exact plain literal (no nested
@@ -138,7 +137,7 @@ Acceptance: tests pass; `ok 3178→3193`, `no_annotation 434→420`,
 
 ## Card P6-4 — special, PM, trap, and decision carriers (14 slots)
 
-Depends: P6-3 and gate G0 (confirm D1).
+Depends: P6-3. D1–D3 decisions are fixed (D1 approved 2026-12-15).
 
 Target: emit the special rows, including the PM/Extension rows, trap-template
 extension, and D1–D3 decisions. Read: triage rows for the 14 slots; existing
@@ -157,8 +156,7 @@ Required routes:
   Clock; PM + `cts`: Weapon Folding.
 - Trap: Disarming Trap `10 + {{trap|25|100|Cun}} * 30`; Gravitic Trap
   `10 + {{trap|25|100|Mag}} * 10`.
-- D1 `T_TAKE_DOWN:1`: exact carrier with the approved `Unarmed Mastery` atom
-  (or approved fallback variable).
+- D1 `T_TAKE_DOWN:1`: exact carrier with the approved `Unarmed Mastery` atom.
 - D2 `T_DEVICE_MASTERY:1`: exact base formula + `disarm_bonus` note.
 - D3 `T_SPINNING_BACKHAND:1`: plain literal exact formula, no nested template.
 - `T_CRUSHING_HOLD:1`: piecewise Talent Level >= 5 condition; verify exact
@@ -170,8 +168,9 @@ Write only: `wiki.py`, `test_talent_scaling.py` (+ optional triage outcome).
 
 Acceptance (recommended decisions): tests pass; `ok 3193→3206`,
 `literal 96→97`, `no_annotation 420→408`, `needs_manual 36→34`; cohort
-`54→68`; all pagegen `1188→1202`. If D1/D2/D3 is decided differently, report
-the measured bucket delta and do not force these numbers. Commit:
+`54→68`; all pagegen `1188→1202`. D1 is approved; if a D2/D3 review changes an
+emission route, report the measured bucket delta and do not force these
+numbers. Commit:
 `feat(talent-scaling): emit cohort v2 special carriers`.
 
 ## Card P6-5 — variable-text state rows (6 slots)

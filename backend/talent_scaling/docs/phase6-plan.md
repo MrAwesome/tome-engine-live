@@ -60,10 +60,10 @@ Out of scope:
 
 ## Decisions and rules
 
-- **D1 — needs user confirmation before P6-4.** `T_TAKE_DOWN:1` uses the exact
-  formula `floor({{ctpd|10|400}} * (1 + sqrt(Talent Level of Unarmed Mastery / 5) / 1.5))`.
-  Recommended label is `Unarmed Mastery` (analogous to approved
-  `Character Level`). Fallback if declined: variable text + note.
+- **D1 — approved 2026-12-15.** `T_TAKE_DOWN:1` uses the exact carrier
+  `floor({{ctpd|10|400}} * (1 + sqrt(Talent Level of Unarmed Mastery / 5) / 1.5))`
+  with the approved `Unarmed Mastery` talent-level label (analogous to
+  approved `Character Level`).
 - **D2 — Antimagic precedent.** `T_DEVICE_MASTERY:1` emits the exact base
   formula with a note for the additive `disarm_bonus` state modifier, rather
   than replacing the base formula with variable text.
@@ -115,8 +115,8 @@ Recommended decisions assumed (D1 exact carrier, D3 plain literal):
 
 All-talent pagegen target: `1134/1488 → 1209/1488`. Remaining mapped failing
 pages stay 228; total failing talents stay 279 (228 mapped + 51 unmapped).
-If D1 or D2 chooses variable text, or D3 keeps a compliant carrier, the board
-records the measured bucket delta instead of forcing the recommended table.
+If D2 chooses variable text, or D3 keeps a compliant carrier, the board records
+the measured bucket delta instead of forcing the recommended table.
 
 ## Measurement path
 
