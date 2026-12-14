@@ -4,11 +4,10 @@ Status: active. P0 is merged at `e745eaf` and verified by the full base + DLC
 export. A1 triage, A5a, A2, A3a, A3b, A6, A4-TRAP, A4-TRAPb, A5c, A4-SQRT,
 A4-SR-COND, A4-COND-a, A4-COND-b, A5d, F1/A4-SR-COMP, F2a,
 F2a-carriers, F2b-review, F2b-1, F2b-2, F2b-3, F2b-4, F2b-5, F2c-review,
-F2c-1, F2c-2, F2d, F3, and F4 are merged. All 75 cohort pages assemble; F5 notes
-migration and F6 QA/parity/closeout remain. User decisions for
-Character Level, PM/Extension, Unarmed,
-anomaly randomness, Shaloren Speed, and variable text are resolved. Phase 4
-closed at `d350b69`;
+F2c-1, F2c-2, F2d, F3, F4, and F5 are merged. All 75 cohort pages assemble
+with notes separated from `desc=`; F6 QA/parity/closeout remains. User decisions
+for Character Level, PM/Extension, Unarmed, anomaly randomness, Shaloren Speed,
+variable text, and the notes rule are resolved. Phase 4 closed at `d350b69`;
 phase-5 scope was set by the user on 2026-12-09. The remaining formula/content
 work is planned in [`phase5-formula-plan.md`](phase5-formula-plan.md).
 
@@ -1792,6 +1791,31 @@ Outcome (merged `9af0e1b`, citation fix `6a4a50a`):
   unsupported / 57 literal / 12 variable`; pagegen `75/75`; tests 457 run,
   3 skipped. No engine run, no wiki edit.
 - Follow-up: F5 notes migration, then F6 final QA/parity/closeout.
+
+## Card F5 — notes migration
+
+Depends: F4 merged at `6a4a50a`.
+
+Target: generated `desc=` carries engine text only. Reviewed slot notes are
+aggregated into a separate page `notes` field, first-appearance order and
+deduplicated by `(text, source_ref)`. An existing wiki `===Notes===` section is
+preserved verbatim in `existing_notes`; no prose diffing. Write only
+`pagegen.py`, `test_talent_scaling.py`, and `wiki-templates.md`.
+
+Acceptance: tests pass; pagegen `75/75`; projection unchanged; all 75 `desc`
+byte-identical to parent; notes appear only in the new fields; a Block sample
+keeps its notes section and excludes the page footer.
+
+Outcome (merged `2f0a58f`, fixes `337b130` and `dddcc47`):
+- `assemble_page`/`page_json` return `notes` and `existing_notes`; `desc` is
+  unchanged.
+- 12 pages gain notes (13 records); no note text appears in `desc`.
+- Notes heading parser accepts `==Notes==` through `=== Notes ===` and stops at
+  the next heading, `<noinclude`, or `[[Category:` footer.
+- Sample: `/tmp/opencode/ts5-f5/samples.json` (Block section preserved without
+  the footer; Antimagic Shield has none).
+- Tests: 467 run, 3 skipped. No engine run, no wiki edit, no committed pages.
+- Follow-up: F6 final base + DLC QA, pagegen, `trap` parity, and closeout.
 
 ## Handoff format (10 lines maximum)
 

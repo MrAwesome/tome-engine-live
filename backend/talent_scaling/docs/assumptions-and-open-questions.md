@@ -345,6 +345,12 @@ answers are recorded in the decision log. What remains:
 
 ### 2026-12-14
 
+- F5 notes rule: generated `desc=` is engine text only. `assemble_page` emits a
+  separate `notes` list from the reviewed notes on the slots actually used,
+  first-appearance order, deduplicated by `(text, source_ref)`. An existing wiki
+  `===Notes===` section is preserved verbatim in `existing_notes`, stopping at
+  the next heading, `<noinclude`, or `[[Category:` footer. No prose diffing of
+  the current `desc=`.
 - F2d variable text channel: equipment/state slots emit descriptive plain text
   per slot (`status: "variable"`), never a new wiki template and never a guessed
   number. The exact dependency and `path:line` stay in the slot `notes`, outside

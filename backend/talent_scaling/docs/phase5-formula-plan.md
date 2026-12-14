@@ -4,11 +4,12 @@ Status: content work complete 2026-12-14. F1/A4-SR-COMP is merged at
 `0fa9927`, F2a at `2b47295`, F2a-carriers at `2a5c6ef`, F2b-review at
 `7ef95a0`, F2b-1 at `bb735df`, F2b-2 at `6377364`, F2b-3 at `ef76851`, F2b-4
 at `72b7425`, F2b-5 at `26172aa`, F2c-review at `79d3eaa`, F2c-1 at `f817ddd`,
-F2c-2 at `9450a23`, F2d at `92337cf`, F3 at `fa4cc8a`, and F4 at `9af0e1b`
-plus the citation fix `6a4a50a`. All 75 cohort pages assemble. Remaining phase-5
-work is the notes migration (F5) and the final QA/page-parity pass (F6), not
-formula recovery. This is the execution plan for the remaining formula/content
-work inside phase 5, not a new phase and not a publication plan.
+F2c-2 at `9450a23`, F2d at `92337cf`, F3 at `fa4cc8a`, F4 at `9af0e1b`
+plus the citation fix `6a4a50a`, and F5 at `dddcc47`. All 75 cohort pages
+assemble with notes separated from `desc=`. Remaining phase-5 work is the final
+QA/page-parity closeout (F6), not formula recovery. This is the execution plan
+for the remaining formula/content work inside phase 5, not a new phase and not a
+publication plan.
 
 Board: [`phase5-tasks.md`](phase5-tasks.md). Slot inventory and source routes:
 [`phase5-triage.md`](phase5-triage.md).
@@ -199,6 +200,11 @@ into F2c-2 (`9450a23`).
 Move behaviour notes out of wiki `desc=` into a separate preserved field or
 section. Generated `desc=` must contain scaling text only. No note may be lost
 or duplicated. This is required before final human review.
+
+Merged at `dddcc47` (base `2f0a58f`, passthrough `337b130`, parser fix
+`dddcc47`): `assemble_page`/`page_json` return a deduplicated `notes` list from
+the used slots and an `existing_notes` string preserved verbatim; `desc` is
+byte-identical to the parent. No prose diffing.
 
 ### F6 - QA, parity, and closeout (A7)
 
