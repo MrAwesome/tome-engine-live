@@ -63,9 +63,6 @@ export function StatRail({
         const addReasonId = `stat-add-reason-${domId}`;
         const selected = selectedStatId === stat.id;
         const current = formatStatNumber(stat.value);
-        const base =
-          stat.baseValue === null ? null : formatStatNumber(stat.baseValue);
-        const display = base === null ? current : `${current} (${base})`;
         return (
           <li
             key={stat.id}
@@ -120,10 +117,10 @@ export function StatRail({
             <span
               className="talents-stat__value"
               data-testid={`stat-value-${stat.id}`}
-              title={display}
+              title={current}
               aria-hidden="true"
             >
-              {display}
+              {current}
             </span>
 
             {touch ? (

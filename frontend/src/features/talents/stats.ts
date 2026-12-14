@@ -3,9 +3,8 @@
  *
  * Contract: `docs/builder-contract.md` §Category advanced controls. Values are
  * read from the snapshot with the same `player.stats` → `doc.base.stats`
- * fallback the sheet uses. The parenthesised base prefers the vault sheet's
- * `(base N)` suffix in `doc.base.base_stats`. This module stays local so the
- * tab does not import another feature.
+ * fallback the sheet uses. The imported base value is resolved but not shown.
+ * This module stays local so the tab does not import another feature.
  */
 
 import type {
@@ -77,7 +76,6 @@ export const TALENT_STATS: readonly StatDefinition[] = [
 ];
 
 export const STAT_MIN = 1;
-export const STAT_MAX = 100;
 
 const STAT_BY_ID = new Map<TalentStat, StatDefinition>(
   TALENT_STATS.map((stat) => [stat.id, stat] as const),
@@ -85,7 +83,10 @@ const STAT_BY_ID = new Map<TalentStat, StatDefinition>(
 
 export interface StatView extends StatDefinition {
   value: number;
-  /** Imported base value, or `null` when the document has no base stat. */
+  /**
+   * Imported base value, or `null` when the document has no base stat.
+   * Currently not shown in the rail; retained for a later display pass.
+   */
   baseValue: number | null;
   canAdd: boolean;
   canRemove: boolean;
@@ -173,15 +174,9 @@ export function planStatChange(
   const value = statValue(doc, snapshot, stat);
 
   if (direction === "add") {
-    if (value >= STAT_MAX) {
-      return {
-        op: null,
-        value,
-        reason: `${definition.label} is already at its maximum of ${STAT_MAX}.`,
-      };
-    }
-
-    const next = Math.min(STAT_MAX, value + 1);
+    // No upper bound: the game's level-up caps are level-dependent, and imported
+    // or modded sheets can exceed 100. Only the 1-point floor is enforced.
+    const next = value + 1;
     return {
       op: { op: "set_stat", stat, value: next, field: "stats" },
       value: next,

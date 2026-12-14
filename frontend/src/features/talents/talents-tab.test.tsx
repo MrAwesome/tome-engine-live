@@ -1536,17 +1536,17 @@ describe("TalentsTab", () => {
     );
   });
 
-  it("reads stat values from the snapshot with the doc base fallback and shows both", () => {
+  it("reads stat values from the snapshot with the doc base fallback", () => {
     renderTab({
       snapshot: withContextStats({ str: 20 }),
       doc: withBaseStats({ str: 7, dex: 9 }),
     });
 
-    expect(screen.getByTestId("stat-value-str")).toHaveTextContent("20 (7)");
-    expect(screen.getByTestId("stat-value-dex")).toHaveTextContent("9 (9)");
+    expect(screen.getByTestId("stat-value-str")).toHaveTextContent("20");
+    expect(screen.getByTestId("stat-value-dex")).toHaveTextContent("9");
   });
 
-  it("prefers the vault's parenthesised base stats over the imported current stats", () => {
+  it("hides the imported base value in the rail", () => {
     renderTab({
       snapshot: withContextStats({ str: 20 }),
       doc: {
@@ -1555,17 +1555,19 @@ describe("TalentsTab", () => {
       },
     });
 
-    expect(screen.getByTestId("stat-value-str")).toHaveTextContent("20 (7)");
+    const value = screen.getByTestId("stat-value-str");
+    expect(value).toHaveTextContent("20");
+    expect(value.textContent).not.toContain("(");
   });
 
-  it("renders current and base together even when they are equal", () => {
+  it("renders current only when it equals the base", () => {
     renderTab({
       snapshot: withContextStats({ str: 20, dex: 14 }),
       doc: withBaseStats({ str: 20, dex: 12 }),
     });
 
-    expect(screen.getByTestId("stat-value-str")).toHaveTextContent("20 (20)");
-    expect(screen.getByTestId("stat-value-dex")).toHaveTextContent("14 (12)");
+    expect(screen.getByTestId("stat-value-str")).toHaveTextContent("20");
+    expect(screen.getByTestId("stat-value-dex")).toHaveTextContent("14");
   });
 
   it("formats integral stat values without a trailing .0", () => {
@@ -1575,7 +1577,7 @@ describe("TalentsTab", () => {
     });
 
     const value = screen.getByTestId("stat-value-con");
-    expect(value).toHaveTextContent("13 (13)");
+    expect(value).toHaveTextContent("13");
     expect(value.textContent).not.toContain(".0");
   });
 
@@ -1585,12 +1587,8 @@ describe("TalentsTab", () => {
       doc: withBaseStats({ dex: 13.5, cun: 14.25 }),
     });
 
-    expect(screen.getByTestId("stat-value-dex")).toHaveTextContent(
-      "13 (13)",
-    );
-    expect(screen.getByTestId("stat-value-cun")).toHaveTextContent(
-      "14 (14)",
-    );
+    expect(screen.getByTestId("stat-value-dex")).toHaveTextContent("13");
+    expect(screen.getByTestId("stat-value-cun")).toHaveTextContent("14");
   });
 
   it("truncates binary floating-point noise", () => {
@@ -1602,13 +1600,11 @@ describe("TalentsTab", () => {
       doc: withBaseStats({ str: 13, dex: 13.5 }),
     });
 
-    expect(screen.getByTestId("stat-value-str")).toHaveTextContent("13 (13)");
+    expect(screen.getByTestId("stat-value-str")).toHaveTextContent("13");
     expect(screen.getByTestId("stat-value-str").textContent).not.toContain(
       "000000000",
     );
-    expect(screen.getByTestId("stat-value-dex")).toHaveTextContent(
-      "13 (13)",
-    );
+    expect(screen.getByTestId("stat-value-dex")).toHaveTextContent("13");
   });
 
   it("centers the level controls around the readable value", () => {
@@ -1687,7 +1683,7 @@ describe("TalentsTab", () => {
     });
   });
 
-  it("blocks stat adds at 100 and spends at a zero or negative pool", () => {
+  it("allows stat adds above 100 and spends at a zero or negative pool", () => {
     stubPointer({ hover: true });
     const onOp = vi.fn();
     const view = renderTab({
@@ -1697,15 +1693,18 @@ describe("TalentsTab", () => {
 
     const tile = screen.getByTestId("stat-tile-str");
     fireEvent.click(tile);
-    expect(onOp).not.toHaveBeenCalled();
-    expect(screen.getByTestId("talents-announcement")).toHaveTextContent(
-      /maximum/i,
-    );
+    expect(onOp).toHaveBeenLastCalledWith({
+      op: "set_stat",
+      stat: "str",
+      value: 101,
+      field: "stats",
+    });
 
+    onOp.mockClear();
     view.rerender(
       <TalentsTab
         catalog={catalog}
-        snapshot={withContextStatsAndPools({ str: 20 }, { stats: 0 })}
+        snapshot={withContextStatsAndPools({ str: 100 }, { stats: 0 })}
         doc={doc}
         onOp={onOp}
       />,
@@ -1715,7 +1714,7 @@ describe("TalentsTab", () => {
     expect(onOp).toHaveBeenLastCalledWith({
       op: "set_stat",
       stat: "str",
-      value: 21,
+      value: 101,
       field: "stats",
     });
 

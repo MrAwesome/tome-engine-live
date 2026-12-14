@@ -874,10 +874,10 @@ Stable rules for the Wave 6B interaction work, revised by Wave 6C. Copy follows
   the detail panel to talent detail.
 - The six stat controls have hidden accessible names; visible labels remain
   off.
-- Stat edits use `set_stat` on the `stats` field with bounds 1–100. Point-pool
-  estimates never block stat investment: adding is allowed even when
-  `snapshot.pools.stats` is zero or negative, and removing requires a current
-  value above 1.
+- Stat edit controls use `set_stat` on the `stats` field with only a 1-point
+  floor; there is no UI upper bound of 100. Point-pool estimates never block
+  stat investment: adding is allowed even when `snapshot.pools.stats` is zero or
+  negative, and removing requires a current value above 1.
 - Pool totals are estimates only. Category, talent, stat, and prodigy actions
   may take a pool negative; never disable or refuse an action solely because a
   computed remaining-point count is below one.
@@ -944,12 +944,10 @@ Stable rules for the Wave 6B interaction work, revised by Wave 6C. Copy follows
   their space and the description column grows. Mobile keeps the 3×2 rail and
   44px touch targets. At 761px and 1280px the tab fills the viewport and panels
   scroll internally.
-- Stat values render as `current (base)` from `doc.base.base_stats` when the
-  vault supplied the sheet's `(base N)` suffix, otherwise `doc.base.stats` (or
-  the snapshot base) is the fallback. When base is absent, render current only.
-  Stats always render as integers: imported fractional values (curse power,
-  multiplicative talents) are truncated to match the game sheet's `%d` display.
-  A current value equal to base still shows the parentheses.
+- Stat values render as the current integer value only. The imported base value
+  is resolved but intentionally hidden for now. Stats always render as integers:
+  imported fractional values (curse power, multiplicative talents) are truncated
+  to match the game sheet's `%d` display.
 - `.talents-level` contents are centered while the value stays readable and the
   step buttons keep their tap-target size.
 - A learned tile is any talent with `raw > 0`, including 5/5, and uses a gentle
@@ -1240,8 +1238,8 @@ that introduces a new fixture name.
   in character mode and no mastery/level radios in the talent context menu.
   Mechanics order is current raw level, requirement groups, “Effective talent
   level:”, then the rest; the standalone effective line is removed. The
-  desktop stat rail is ~9.5–10.5rem with `current (base)` values, integral
-  values without `.0`, and centered level controls. Learned tiles (`raw > 0`,
+  desktop stat rail is ~9.5–10.5rem with current integer values (no base
+  parentheses), integral values without `.0`, and centered level controls. Learned tiles (`raw > 0`,
   including 5/5) use gentle blue instead of gold, and hover previews honor
   `hoverDelayMs`. The compact stepper is four tabs only. Search adds talent
   icons to Browse rows, keeps 64px category icons, and moves Adept into the
