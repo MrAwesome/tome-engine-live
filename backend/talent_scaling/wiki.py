@@ -845,6 +845,64 @@ SOURCE_PROVEN_STATIC: dict[str, dict[str, Any]] = {
             "(game/modules/tome/data/talents/spells/explosives.lua:140-143)"
         ),
     },
+    # Phase 6 cohort v2 variable-text rows (P6-5, 2026-12-15).  These six
+    # slots are ``assumed_static`` in the discovery grid; translate that reason
+    # to the precise state dependency so the variable guard below matches.
+    "T_BARRIER:0": {
+        "reason": "state_dependent",
+        "detail": (
+            "duration is getDuration() plus the actor's shield_dur attribute "
+            "via getShieldDuration() "
+            "(game/modules/tome/data/talents/celestial/light.lua:105,111-116; "
+            "game/modules/tome/class/Actor.lua:8423-8425)"
+        ),
+    },
+    "T_BONE_ARMOUR:1": {
+        "reason": "state_dependent",
+        "detail": (
+            "duration is getDuration() plus the actor's shield_dur attribute "
+            "via getShieldDuration() "
+            "(game/modules/tome/data/talents/undeads/skeleton.lua:47-49,54-57; "
+            "game/modules/tome/class/Actor.lua:8423-8425)"
+        ),
+    },
+    "T_FORCEFIELD:1": {
+        "reason": "state_dependent",
+        "detail": (
+            "drain is max_psi * forcefield_timer / 20 while active and 0.0 "
+            "when inactive "
+            "(game/modules/tome/data/talents/psionic/"
+            "absorption.lua:352-354,387-391)"
+        ),
+    },
+    "T_FURNACE_VENT:1": {
+        "reason": "state_dependent",
+        "detail": (
+            "damage is the 10-Molten-Point damage times active Molten Point "
+            "stacks / 10 "
+            "(game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+            "furnace.lua:120,137-145)"
+        ),
+    },
+    "T_SHED_SKIN:0": {
+        "reason": "state_dependent",
+        "detail": (
+            "duration is getDuration() plus the actor's shield_dur attribute "
+            "via getShieldDuration() "
+            "(game/addons/tome-cults/tome-cults/data/talents/demented/"
+            "horrific-body.lua:32,50-53; "
+            "game/modules/tome/class/Actor.lua:8423-8425)"
+        ),
+    },
+    "T_AGILE_GUNNER:2": {
+        "reason": "state_dependent",
+        "detail": (
+            "current bonus is min(visible foes in radius, getMax) * 20 while "
+            "the sustain is active and 0 when inactive "
+            "(game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+            "elusiveness.lua:65-83,93-99)"
+        ),
+    },
 }
 
 
@@ -2618,6 +2676,180 @@ SOURCE_REVIEWED_VARIABLE: dict[str, dict[str, Any]] = {
                 "source_ref": (
                     "game/modules/tome/data/talents/chronomancy/"
                     "anomalies.lua:39-42,1356"
+                ),
+            }
+        ],
+    },
+    # Cohort v2 variable-text tail (P6-5, 2026-12-15).  These six slots stay
+    # reason-guarded; their discovery ``assumed_static`` reason is translated
+    # through ``SOURCE_PROVEN_STATIC`` to ``state_dependent`` above.
+    "T_BARRIER:0": {
+        "from_reason": "state_dependent",
+        "variable": {
+            "text": "a shield-duration-dependent number of",
+            "source": (
+                "game/modules/tome/data/talents/celestial/light.lua:105,111-116; "
+                "game/modules/tome/class/Actor.lua:8423-8425"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The displayed duration is getShieldDuration(getDuration()), "
+                    "i.e. 10 plus the actor's shield_dur attribute "
+                    "(game/modules/tome/data/talents/celestial/"
+                    "light.lua:105,111-116; "
+                    "game/modules/tome/class/Actor.lua:8423-8425)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/celestial/"
+                    "light.lua:105,111-116; "
+                    "game/modules/tome/class/Actor.lua:8423-8425"
+                ),
+            }
+        ],
+    },
+    "T_BONE_ARMOUR:1": {
+        "from_reason": "state_dependent",
+        "variable": {
+            "text": "a shield-duration-dependent number of",
+            "source": (
+                "game/modules/tome/data/talents/undeads/"
+                "skeleton.lua:47-49,54-57; "
+                "game/modules/tome/class/Actor.lua:8423-8425"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The displayed duration is getShieldDuration(getDuration()), "
+                    "i.e. 10 plus the actor's shield_dur attribute "
+                    "(game/modules/tome/data/talents/undeads/"
+                    "skeleton.lua:47-49,54-57; "
+                    "game/modules/tome/class/Actor.lua:8423-8425)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/undeads/"
+                    "skeleton.lua:47-49,54-57; "
+                    "game/modules/tome/class/Actor.lua:8423-8425"
+                ),
+            }
+        ],
+    },
+    "T_FORCEFIELD:1": {
+        "from_reason": "state_dependent",
+        "variable": {
+            "text": "active-state-dependent",
+            "source": (
+                "game/modules/tome/data/talents/psionic/"
+                "absorption.lua:352-354,387-391"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The drain is max_psi * forcefield_timer / 20 while the "
+                    "sustain is active and 0.0 when inactive "
+                    "(game/modules/tome/data/talents/psionic/"
+                    "absorption.lua:352-354,387-391)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/psionic/"
+                    "absorption.lua:352-354,387-391"
+                ),
+            }
+        ],
+    },
+    "T_FURNACE_VENT:1": {
+        "from_reason": "state_dependent",
+        "variable": {
+            "text": "stack-dependent",
+            "source": (
+                "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                "furnace.lua:120,137-145"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The displayed damage is the 10-Molten-Point damage times "
+                    "active Molten Point stacks / 10, or 0 without the effect "
+                    "(game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                    "furnace.lua:120,137-145)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                    "furnace.lua:120,137-145"
+                ),
+            }
+        ],
+    },
+    "T_SHED_SKIN:0": {
+        "from_reason": "state_dependent",
+        "variable": {
+            "text": "a shield-duration-dependent number of",
+            "source": (
+                "game/addons/tome-cults/tome-cults/data/talents/demented/"
+                "horrific-body.lua:32,50-53; "
+                "game/modules/tome/class/Actor.lua:8423-8425"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The displayed duration is getShieldDuration(getDuration()), "
+                    "i.e. 7 plus the actor's shield_dur attribute "
+                    "(game/addons/tome-cults/tome-cults/data/talents/demented/"
+                    "horrific-body.lua:32,50-53; "
+                    "game/modules/tome/class/Actor.lua:8423-8425)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/addons/tome-cults/tome-cults/data/talents/demented/"
+                    "horrific-body.lua:32,50-53; "
+                    "game/modules/tome/class/Actor.lua:8423-8425"
+                ),
+            }
+        ],
+    },
+    "T_AGILE_GUNNER:2": {
+        "from_reason": "state_dependent",
+        "variable": {
+            "text": "sustain-and-foe-dependent",
+            "source": (
+                "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                "elusiveness.lua:65-83,93-99"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The current bonus is min(visible foes in radius, getMax) "
+                    "* 20 while the sustain is active and 0 when inactive; "
+                    "getMax is floor(combatTalentScale(t, 3, 8)) "
+                    "(game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                    "elusiveness.lua:65-83,93-99)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                    "elusiveness.lua:65-83,93-99"
                 ),
             }
         ],

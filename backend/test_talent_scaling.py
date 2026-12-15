@@ -8934,6 +8934,12 @@ class SourceProvenStaticTests(unittest.TestCase):
         "T_LIFE_SUPPORT:1": "equipment_state",
         "T_SHOCKWAVE_BOMB:0": "equipment_state",
         "T_THROW_BOMB:0": "equipment_state",
+        "T_BARRIER:0": "state_dependent",
+        "T_BONE_ARMOUR:1": "state_dependent",
+        "T_FORCEFIELD:1": "state_dependent",
+        "T_FURNACE_VENT:1": "state_dependent",
+        "T_SHED_SKIN:0": "state_dependent",
+        "T_AGILE_GUNNER:2": "state_dependent",
     }
 
     # Phase 6 cohort v2 static literals (P6-1, 2026-12-15).
@@ -9077,7 +9083,7 @@ class SourceProvenStaticTests(unittest.TestCase):
         )
         self.assertEqual(len(self.LITERALS), 8)
         self.assertEqual(len(self.COHORT_V2_LITERALS), 29)
-        self.assertEqual(len(self.REASONS), 9)
+        self.assertEqual(len(self.REASONS), 15)
 
     def test_source_proven_constant_emits_literal(self):
         for slot_id, (text, source) in self.LITERALS.items():
@@ -13144,16 +13150,22 @@ class F2dVariableTextTests(unittest.TestCase):
             "transform": [],
         }
 
-    def test_reviewed_map_has_the_twelve_rows(self):
+    def test_reviewed_map_has_the_reviewed_rows(self):
         self.assertEqual(
             set(wiki.SOURCE_REVIEWED_VARIABLE),
             set(self.SLOTS)
             | {
                 "T_ANOMALY_DISPLACEMENT_SHIELD:0",
                 "T_ANOMALY_FLAWED_DESIGN:1",
+                "T_BARRIER:0",
+                "T_BONE_ARMOUR:1",
+                "T_FORCEFIELD:1",
+                "T_FURNACE_VENT:1",
+                "T_SHED_SKIN:0",
+                "T_AGILE_GUNNER:2",
             },
         )
-        self.assertEqual(len(wiki.SOURCE_REVIEWED_VARIABLE), 12)
+        self.assertEqual(len(wiki.SOURCE_REVIEWED_VARIABLE), 18)
 
     def test_each_slot_emits_its_reviewed_variable_text_and_note(self):
         for slot_id, case in self.SLOTS.items():
@@ -14007,6 +14019,223 @@ class F4LastSixPagesTests(unittest.TestCase):
             ],
             "max(1, ceil(floor(floor(1 + {{cts|1|7}}) * PM) * Extension))",
         )
+
+
+class Phase6VariableTextTests(unittest.TestCase):
+    """P6-5: the six cohort v2 variable-text rows."""
+
+    VARIABLES = {
+        "T_BARRIER:0": {
+            "reason": "state_dependent",
+            "text": "a shield-duration-dependent number of",
+            "source": (
+                "game/modules/tome/data/talents/celestial/light.lua:105,111-116; "
+                "game/modules/tome/class/Actor.lua:8423-8425"
+            ),
+            "note": (
+                "The displayed duration is getShieldDuration(getDuration()), "
+                "i.e. 10 plus the actor's shield_dur attribute "
+                "(game/modules/tome/data/talents/celestial/"
+                "light.lua:105,111-116; "
+                "game/modules/tome/class/Actor.lua:8423-8425)."
+            ),
+            "description": (
+                "lasts for up to #slot{T_BARRIER:0} turns."
+            ),
+        },
+        "T_BONE_ARMOUR:1": {
+            "reason": "state_dependent",
+            "text": "a shield-duration-dependent number of",
+            "source": (
+                "game/modules/tome/data/talents/undeads/"
+                "skeleton.lua:47-49,54-57; "
+                "game/modules/tome/class/Actor.lua:8423-8425"
+            ),
+            "note": (
+                "The displayed duration is getShieldDuration(getDuration()), "
+                "i.e. 10 plus the actor's shield_dur attribute "
+                "(game/modules/tome/data/talents/undeads/"
+                "skeleton.lua:47-49,54-57; "
+                "game/modules/tome/class/Actor.lua:8423-8425)."
+            ),
+            "description": "Lasts for #slot{T_BONE_ARMOUR:1} turns.",
+        },
+        "T_FORCEFIELD:1": {
+            "reason": "state_dependent",
+            "text": "active-state-dependent",
+            "source": (
+                "game/modules/tome/data/talents/psionic/"
+                "absorption.lua:352-354,387-391"
+            ),
+            "note": (
+                "The drain is max_psi * forcefield_timer / 20 while the "
+                "sustain is active and 0.0 when inactive "
+                "(game/modules/tome/data/talents/psionic/"
+                "absorption.lua:352-354,387-391)."
+            ),
+            "description": "Current drain rate: #slot{T_FORCEFIELD:1} psi/turn.",
+        },
+        "T_FURNACE_VENT:1": {
+            "reason": "state_dependent",
+            "text": "stack-dependent",
+            "source": (
+                "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                "furnace.lua:120,137-145"
+            ),
+            "note": (
+                "The displayed damage is the 10-Molten-Point damage times "
+                "active Molten Point stacks / 10, or 0 without the effect "
+                "(game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                "furnace.lua:120,137-145)."
+            ),
+            "description": "Blast (currently #slot{T_FURNACE_VENT:1}).",
+        },
+        "T_SHED_SKIN:0": {
+            "reason": "state_dependent",
+            "text": "a shield-duration-dependent number of",
+            "source": (
+                "game/addons/tome-cults/tome-cults/data/talents/demented/"
+                "horrific-body.lua:32,50-53; "
+                "game/modules/tome/class/Actor.lua:8423-8425"
+            ),
+            "note": (
+                "The displayed duration is getShieldDuration(getDuration()), "
+                "i.e. 7 plus the actor's shield_dur attribute "
+                "(game/addons/tome-cults/tome-cults/data/talents/demented/"
+                "horrific-body.lua:32,50-53; "
+                "game/modules/tome/class/Actor.lua:8423-8425)."
+            ),
+            "description": (
+                "act as a damage shield for #slot{T_SHED_SKIN:0} turns."
+            ),
+        },
+        "T_AGILE_GUNNER:2": {
+            "reason": "state_dependent",
+            "text": "sustain-and-foe-dependent",
+            "source": (
+                "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                "elusiveness.lua:65-83,93-99"
+            ),
+            "note": (
+                "The current bonus is min(visible foes in radius, getMax) "
+                "* 20 while the sustain is active and 0 when inactive; "
+                "getMax is floor(combatTalentScale(t, 3, 8)) "
+                "(game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                "elusiveness.lua:65-83,93-99)."
+            ),
+            "description": "Current bonus: #slot{T_AGILE_GUNNER:2}%.",
+        },
+    }
+
+    @staticmethod
+    def _slot(slot_id, reason, status="sampled"):
+        return {
+            "slot_id": slot_id,
+            "kind": "numeric",
+            "status": status,
+            "reason_code": reason,
+            "transform": [],
+            "call": None,
+            "arg_values": {},
+        }
+
+    def test_each_row_emits_text_note_and_source(self):
+        for slot_id, expected in self.VARIABLES.items():
+            talent_id = slot_id.split(":", 1)[0]
+            for reason in ("assumed_static", expected["reason"]):
+                with self.subTest(slot=slot_id, reason=reason):
+                    rendered = wiki.render_slot(
+                        talent_id, self._slot(slot_id, reason)
+                    )
+                    self.assertEqual(rendered["status"], "variable")
+                    self.assertEqual(
+                        rendered["variable"],
+                        {"text": expected["text"], "source": expected["source"]},
+                    )
+                    self.assertEqual(rendered["source"], expected["source"])
+                    self.assertIsNone(rendered["fragment"])
+                    self.assertIsNone(rendered["literal"])
+                    self.assertIsNone(rendered["template"])
+                    self.assertIsNone(rendered["reason"])
+                    self.assertEqual(len(rendered["notes"]), 1)
+                    note = rendered["notes"][0]
+                    self.assertEqual(note["text"], expected["note"])
+                    self.assertEqual(note["kind"], "state_dependent")
+                    self.assertEqual(note["source"], "source_reviewed")
+                    self.assertEqual(note["source_ref"], expected["source"])
+                    self.assertIn(expected["source"], note["text"])
+
+    def test_plain_text_constraints_and_note_separation(self):
+        for slot_id, expected in self.VARIABLES.items():
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                text = expected["text"]
+                for bad in ("{{", "}}", "<x>", "#slot"):
+                    self.assertNotIn(bad, text)
+                rendered = wiki.render_slot(
+                    talent_id, self._slot(slot_id, "assumed_static")
+                )
+                page_text = pagegen.render_description(
+                    {
+                        "talent_id": talent_id,
+                        "description": expected["description"],
+                    },
+                    {slot_id: rendered},
+                )
+                self.assertEqual(
+                    page_text,
+                    expected["description"].replace(
+                        f"#slot{{{slot_id}}}", text
+                    ),
+                )
+                self.assertNotIn(expected["note"], page_text)
+                self.assertNotIn(expected["source"], page_text)
+                self.assertNotIn("#slot", page_text)
+
+    def test_each_row_fails_closed_for_foreign_reasons(self):
+        for slot_id in self.VARIABLES:
+            talent_id = slot_id.split(":", 1)[0]
+            for reason in ("conditional_value", "equipment_state",
+                           "expression_unverified"):
+                with self.subTest(slot=slot_id, reason=reason):
+                    rendered = wiki.render_slot(
+                        talent_id, self._slot(slot_id, reason)
+                    )
+                    self.assertEqual(rendered["status"], "no_annotation")
+                    self.assertEqual(rendered["reason"], reason)
+                    self.assertNotIn("variable", rendered)
+                    self.assertIsNone(rendered.get("fragment"))
+                    self.assertIsNone(rendered.get("literal"))
+        unknown = wiki.render_slot(
+            "T_BARRIER", self._slot("T_BARRIER:9", "state_dependent")
+        )
+        self.assertNotIn("variable", unknown)
+
+    def test_existing_variable_rows_are_unchanged(self):
+        for slot_id, reason, text in (
+            (
+                "T_LIFE_SUPPORT:0",
+                "equipment_state",
+                "inscription-dependent",
+            ),
+            ("T_MOLTEN_METAL:1", "conditional_value", "stack-dependent"),
+            (
+                "T_BALANCE:2",
+                "state_dependent",
+                "the accumulated solipsism threshold",
+            ),
+            (
+                "T_ANOMALY_DISPLACEMENT_SHIELD:0",
+                "stubbed_randomness",
+                "a randomized value",
+            ),
+        ):
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    slot_id.split(":", 1)[0], self._slot(slot_id, reason)
+                )
+                self.assertEqual(rendered["status"], "variable")
+                self.assertEqual(rendered["variable"]["text"], text)
 
 
 if __name__ == "__main__":
