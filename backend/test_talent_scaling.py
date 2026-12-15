@@ -11330,7 +11330,7 @@ class Phase6SpecialSourceReviewTests(unittest.TestCase):
         },
         "T_CRUSHING_HOLD:1": {
             "reason": "expression_unverified",
-            "fragment": "trunc({{ctpd|0.05|0.45}} * 100)",
+            "fragment": "Talent Level >= 5 ? trunc({{ctpd|0.05|0.45}} * 100) : 0",
             "template": "ctpd",
             "args": ["0.05", "0.45"],
             "rounding": "floor",

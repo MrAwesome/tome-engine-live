@@ -2033,7 +2033,7 @@ SOURCE_REVIEWED_COHORT_V2_CARRIERS: dict[str, dict[str, Any]] = {
     },
     "T_CRUSHING_HOLD:1": {
         "from_reason": ("expression_unverified", "no_transform_fit"),
-        "fragment": "trunc({{ctpd|0.05|0.45}} * 100)",
+        "fragment": "Talent Level >= 5 ? trunc({{ctpd|0.05|0.45}} * 100) : 0",
         "template": "ctpd",
         "args": ["0.05", "0.45"],
         "rounding": "floor",
