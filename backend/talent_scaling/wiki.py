@@ -1755,6 +1755,245 @@ SOURCE_REVIEWED_F2C_CARRIERS: dict[str, dict[str, Any]] = {
 }
 
 
+# Phase 6 cohort v2 routine existing-template carriers (P6-3, 2026-12-15).
+# Every row keeps the existing wiki template(s) and adds only the talent-local
+# arithmetic around them.  The map is keyed by the exact slot id and applies
+# only while the slot's current reason matches ``from_reason``; an ``ok``,
+# correlated, or re-bucketed slot fails closed.  Expression rows accept both
+# the rendered ``expression_unverified`` reason and the raw pre-verification
+# ``no_transform_fit`` spelling.  ``T_DARK_TORRENT:1`` is the correlated
+# unstable-``combatScale`` slot whose ``x`` is the sum of the four referenced
+# raw talent levels (``darkness.lua:140-153,430-435``); its raw and rendered
+# spellings are ``no_transform_fit`` / ``no_source_candidate``.
+#
+# ``T_MECHARACHNID:0`` uses ``combatTalentSteamDamage`` verified at
+# ``tome-orcs/superload/mod/class/interface/Combat.lua:100-105`` (the same
+# Steampower/rescaleDamage shape as the existing ``ctstmd`` template).
+# ``T_SOLAR_WIND:1`` uses ``getSlowFromSpeed`` verified inline at
+# ``celestial/sol.lua:120``.  ``T_ARCANE_POWER:1`` keeps the sustained
+# ``display_resist`` snapshot in ``notes`` rather than in ``desc=``.
+SOURCE_REVIEWED_COHORT_V2_CARRIERS: dict[str, dict[str, Any]] = {
+    "T_ARCANE_CUNNING:1": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": "trunc(Cunning * {{cts|20|40|0.75}} / 100)",
+        "template": "cts",
+        "args": ["20", "40", "0.75"],
+        "rounding": "floor",
+        "source": (
+            "game/modules/tome/data/talents/techniques/"
+            "magical-combat.lua:190,191-195"
+        ),
+    },
+    "T_ARCANE_POWER:1": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": "trunc(5 + {{ctspd|10|500}} / 18)",
+        "template": "ctspd",
+        "args": ["10", "500"],
+        "rounding": "floor",
+        "source": (
+            "game/modules/tome/data/talents/spells/arcane.lua:83,99-102"
+        ),
+        "notes": [
+            {
+                "text": (
+                    "While Arcane Power is sustained, the displayed arcane "
+                    "resistance uses the `display_resist` value snapshotted "
+                    "at activation (`self.sustain_talents[t.id].display_resist`) "
+                    "rather than recomputing it from current Spellpower."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/spells/arcane.lua:87-88,99-102"
+                ),
+            }
+        ],
+    },
+    "T_AUGMENT_DESPAIR:1": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": "max({{ctspd|15|120}}, {{ctmd|15|120}})",
+        "template": ["ctspd", "ctmd"],
+        "args": [
+            ["15", "120"],
+            ["15", "120"],
+        ],
+        "rounding": None,
+        "source": (
+            "game/addons/tome-cults/tome-cults/data/talents/demented/"
+            "scourge-drake.lua:120,146-149"
+        ),
+    },
+    "T_DARK_TORRENT:1": {
+        "from_reason": ("no_source_candidate", "no_transform_fit"),
+        "fragment": (
+            "{{cs|Raw Talent Level of Creeping Darkness"
+            " + Raw Talent Level of Dark Vision"
+            " + Raw Talent Level of Dark Torrent"
+            " + Raw Talent Level of Dark Tendrils|5|1|40|20}}"
+        ),
+        "template": "cs",
+        "args": [
+            (
+                "Raw Talent Level of Creeping Darkness"
+                " + Raw Talent Level of Dark Vision"
+                " + Raw Talent Level of Dark Torrent"
+                " + Raw Talent Level of Dark Tendrils"
+            ),
+            "5",
+            "1",
+            "40",
+            "20",
+        ],
+        "rounding": None,
+        "source": (
+            "game/modules/tome/data/talents/cursed/darkness.lua:140-153,430-435"
+        ),
+    },
+    "T_FATEBREAKER:1": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": "floor({{cts|5|20}} + {{ctspd|20|350}} / 100)",
+        "template": ["cts", "ctspd"],
+        "args": [
+            ["5", "20"],
+            ["20", "350"],
+        ],
+        "rounding": "floor",
+        "source": (
+            "game/addons/tome-cults/tome-cults/data/talents/demented/"
+            "calamity.lua:140,155-156"
+        ),
+    },
+    "T_FROM_BELOW_IT_DEVOURS:0": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": "floor({{css|Con|70|800}} * (1 + Talent Level / 5))",
+        "template": "css",
+        "args": ["Con", "70", "800"],
+        "rounding": "floor",
+        "source": (
+            "game/addons/tome-cults/tome-cults/data/talents/misc/"
+            "races.lua:109,173-176"
+        ),
+    },
+    "T_INFECTIOUS_MIASMA:0": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": "max({{ctspd|15|40}}, {{ctmd|15|40}})",
+        "template": ["ctspd", "ctmd"],
+        "args": [
+            ["15", "40"],
+            ["15", "40"],
+        ],
+        "rounding": None,
+        "source": (
+            "game/addons/tome-orcs/tome-orcs/data/talents/spells/"
+            "undead-drake.lua:78,100-102"
+        ),
+    },
+    "T_MECHARACHNID:0": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": "floor((60 + {{ctstmd|15|450}}) / 7)",
+        "template": "ctstmd",
+        "args": ["15", "450"],
+        "rounding": "floor",
+        "source": (
+            "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+            "mecharachnid.lua:417,485-488; "
+            "game/addons/tome-orcs/tome-orcs/superload/mod/class/interface/"
+            "Combat.lua:100-105"
+        ),
+    },
+    "T_RAZE:0": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": "max({{ctspd|10|20}}, {{ctmd|10|20}})",
+        "template": ["ctspd", "ctmd"],
+        "args": [
+            ["10", "20"],
+            ["10", "20"],
+        ],
+        "rounding": None,
+        "source": (
+            "game/addons/tome-orcs/tome-orcs/data/talents/spells/"
+            "undead-drake.lua:29,55-58"
+        ),
+    },
+    "T_SHADOW_CUNNING:1": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": "trunc(Cunning * {{cts|20|40|0.75}} / 100)",
+        "template": "cts",
+        "args": ["20", "40", "0.75"],
+        "rounding": "floor",
+        "source": (
+            "game/modules/tome/data/talents/cunning/shadow-magic.lua:65-70"
+        ),
+    },
+    "T_SHADOW_FEED:0": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": "{{ctl|1|0.45|0.8}} * (1 + {{cts|2.2|15}} / 100)",
+        "template": ["ctl", "cts"],
+        "args": [
+            ["1", "0.45", "0.8"],
+            ["2.2", "15"],
+        ],
+        "rounding": None,
+        "source": (
+            "game/modules/tome/data/talents/cunning/shadow-magic.lua:84-85,101-105"
+        ),
+    },
+    "T_SMOKE_BOMB:1": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": (
+            "ceil(floor({{cs|0.03 * Spellpower * Talent Level|2|0|10|8}}) / 3)"
+        ),
+        "template": "cs",
+        "args": ["0.03 * Spellpower * Talent Level", "2", "0", "10", "8"],
+        "rounding": "ceil",
+        "source": (
+            "game/modules/tome/data/talents/spells/fire-alchemy.lua:61,107-112"
+        ),
+    },
+    "T_SOLAR_WIND:1": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": (
+            "floor(100 - 100 / (2 - 1 / (1 + {{ctspd|20|120}} / 100)))"
+        ),
+        "template": "ctspd",
+        "args": ["20", "120"],
+        "rounding": "floor",
+        "source": (
+            "game/addons/tome-orcs/tome-orcs/data/talents/celestial/"
+            "sol.lua:119-121,135-139"
+        ),
+    },
+    "T_AMPLIFICATION:2": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": (
+            "100 * {{cl|Character Level|0|0.5|1|0.2|50}}"
+            " * (1 + {{cts|0.15|0.5|0.75}})"
+        ),
+        "template": ["cl", "cts"],
+        "args": [
+            ["Character Level", "0", "0.5", "1", "0.2", "50"],
+            ["0.15", "0.5", "0.75"],
+        ],
+        "rounding": None,
+        "source": (
+            "game/modules/tome/data/talents/psionic/feedback.lua:70-73,87-92; "
+            "game/modules/tome/data/talents/misc/misc.lua:112-116"
+        ),
+    },
+    "T_AEGIS:2": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": "100 / (20 + {{ctspd|1|40}})",
+        "template": "ctspd",
+        "args": ["1", "40"],
+        "rounding": None,
+        "source": (
+            "game/modules/tome/data/talents/spells/aegis.lua:134,171-178"
+        ),
+    },
+}
+
+
 # F2b-5 symbolic paradox-modifier / Extension carriers from the F2b review
 # (2026-12-10), extended by F4 (2026-12-14) with Time Stop and Entropy.  Each
 # slot's ``getDuration`` is exactly
@@ -2216,6 +2455,7 @@ def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | Non
     ):
         anomaly = SOURCE_REVIEWED_VARIABLE.get(slot_id)
         exact_review = SOURCE_REVIEWED_EXACT_LITERALS.get(slot_id)
+        cohort_carrier = SOURCE_REVIEWED_COHORT_V2_CARRIERS.get(slot_id)
         call_fn = str((slot.get("call") or {}).get("fn") or "")
         if (
             anomaly is not None
@@ -2250,6 +2490,20 @@ def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | Non
                 reviewed_reason = (
                     "call arguments differ between discovery contexts"
                 )
+                reviewed_correlated = True
+        elif (
+            cohort_carrier is not None
+            and call_fn == "combatScale"
+            and slot.get("call_args_stable") is False
+        ):
+            from_reason = cohort_carrier.get("from_reason")
+            guards = (
+                from_reason
+                if isinstance(from_reason, (list, tuple, set))
+                else (from_reason,)
+            )
+            if "no_source_candidate" in guards:
+                reviewed_reason = "no_source_candidate"
                 reviewed_correlated = True
     if slot.get("status") != "correlated" or reviewed_correlated:
         reason = slot.get("reason_code") or slot.get("reason_detail")
@@ -2460,6 +2714,33 @@ def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | Non
                     "source": f2c_carrier["source"],
                     "notes": base["notes"]
                     + list(f2c_carrier.get("notes") or []),
+                    "reason": None,
+                }
+        cohort_carrier = SOURCE_REVIEWED_COHORT_V2_CARRIERS.get(slot_id)
+        if cohort_carrier is not None:
+            from_reason = cohort_carrier.get("from_reason")
+            guards = (
+                from_reason
+                if isinstance(from_reason, (list, tuple, set))
+                else (from_reason,)
+            )
+            if reason in guards:
+                template = cohort_carrier["template"]
+                args = cohort_carrier["args"]
+                return {
+                    **base,
+                    "status": "ok",
+                    "fragment": cohort_carrier["fragment"],
+                    "template": (
+                        list(template) if isinstance(template, list) else template
+                    ),
+                    "args": [
+                        list(item) if isinstance(item, list) else item for item in args
+                    ],
+                    "rounding": cohort_carrier["rounding"],
+                    "source": cohort_carrier["source"],
+                    "notes": base["notes"]
+                    + list(cohort_carrier.get("notes") or []),
                     "reason": None,
                 }
         # ``SOURCE_PROVEN_STATIC`` reclassifies an ``assumed_static`` slot to

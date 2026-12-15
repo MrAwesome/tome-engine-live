@@ -10855,6 +10855,421 @@ class CompositeLiteralSourceReviewTests(unittest.TestCase):
         )
 
 
+class Phase6RoutineCarrierSourceReviewTests(unittest.TestCase):
+    """P6-3: the 15 routine existing-template carriers from cohort v2."""
+
+    CARRIERS = {
+        "T_ARCANE_CUNNING:1": {
+            "fragment": "trunc(Cunning * {{cts|20|40|0.75}} / 100)",
+            "template": "cts",
+            "args": ["20", "40", "0.75"],
+            "rounding": "floor",
+            "source": (
+                "game/modules/tome/data/talents/techniques/"
+                "magical-combat.lua:190,191-195"
+            ),
+        },
+        "T_ARCANE_POWER:1": {
+            "fragment": "trunc(5 + {{ctspd|10|500}} / 18)",
+            "template": "ctspd",
+            "args": ["10", "500"],
+            "rounding": "floor",
+            "source": (
+                "game/modules/tome/data/talents/spells/arcane.lua:83,99-102"
+            ),
+        },
+        "T_AUGMENT_DESPAIR:1": {
+            "fragment": "max({{ctspd|15|120}}, {{ctmd|15|120}})",
+            "template": ["ctspd", "ctmd"],
+            "args": [["15", "120"], ["15", "120"]],
+            "rounding": None,
+            "source": (
+                "game/addons/tome-cults/tome-cults/data/talents/demented/"
+                "scourge-drake.lua:120,146-149"
+            ),
+        },
+        "T_DARK_TORRENT:1": {
+            "fragment": (
+                "{{cs|Raw Talent Level of Creeping Darkness"
+                " + Raw Talent Level of Dark Vision"
+                " + Raw Talent Level of Dark Torrent"
+                " + Raw Talent Level of Dark Tendrils|5|1|40|20}}"
+            ),
+            "template": "cs",
+            "args": [
+                (
+                    "Raw Talent Level of Creeping Darkness"
+                    " + Raw Talent Level of Dark Vision"
+                    " + Raw Talent Level of Dark Torrent"
+                    " + Raw Talent Level of Dark Tendrils"
+                ),
+                "5",
+                "1",
+                "40",
+                "20",
+            ],
+            "rounding": None,
+            "source": (
+                "game/modules/tome/data/talents/cursed/"
+                "darkness.lua:140-153,430-435"
+            ),
+        },
+        "T_FATEBREAKER:1": {
+            "fragment": "floor({{cts|5|20}} + {{ctspd|20|350}} / 100)",
+            "template": ["cts", "ctspd"],
+            "args": [["5", "20"], ["20", "350"]],
+            "rounding": "floor",
+            "source": (
+                "game/addons/tome-cults/tome-cults/data/talents/demented/"
+                "calamity.lua:140,155-156"
+            ),
+        },
+        "T_FROM_BELOW_IT_DEVOURS:0": {
+            "fragment": "floor({{css|Con|70|800}} * (1 + Talent Level / 5))",
+            "template": "css",
+            "args": ["Con", "70", "800"],
+            "rounding": "floor",
+            "source": (
+                "game/addons/tome-cults/tome-cults/data/talents/misc/"
+                "races.lua:109,173-176"
+            ),
+        },
+        "T_INFECTIOUS_MIASMA:0": {
+            "fragment": "max({{ctspd|15|40}}, {{ctmd|15|40}})",
+            "template": ["ctspd", "ctmd"],
+            "args": [["15", "40"], ["15", "40"]],
+            "rounding": None,
+            "source": (
+                "game/addons/tome-orcs/tome-orcs/data/talents/spells/"
+                "undead-drake.lua:78,100-102"
+            ),
+        },
+        "T_MECHARACHNID:0": {
+            "fragment": "floor((60 + {{ctstmd|15|450}}) / 7)",
+            "template": "ctstmd",
+            "args": ["15", "450"],
+            "rounding": "floor",
+            "source": (
+                "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                "mecharachnid.lua:417,485-488; "
+                "game/addons/tome-orcs/tome-orcs/superload/mod/class/interface/"
+                "Combat.lua:100-105"
+            ),
+        },
+        "T_RAZE:0": {
+            "fragment": "max({{ctspd|10|20}}, {{ctmd|10|20}})",
+            "template": ["ctspd", "ctmd"],
+            "args": [["10", "20"], ["10", "20"]],
+            "rounding": None,
+            "source": (
+                "game/addons/tome-orcs/tome-orcs/data/talents/spells/"
+                "undead-drake.lua:29,55-58"
+            ),
+        },
+        "T_SHADOW_CUNNING:1": {
+            "fragment": "trunc(Cunning * {{cts|20|40|0.75}} / 100)",
+            "template": "cts",
+            "args": ["20", "40", "0.75"],
+            "rounding": "floor",
+            "source": (
+                "game/modules/tome/data/talents/cunning/shadow-magic.lua:65-70"
+            ),
+        },
+        "T_SHADOW_FEED:0": {
+            "fragment": "{{ctl|1|0.45|0.8}} * (1 + {{cts|2.2|15}} / 100)",
+            "template": ["ctl", "cts"],
+            "args": [["1", "0.45", "0.8"], ["2.2", "15"]],
+            "rounding": None,
+            "source": (
+                "game/modules/tome/data/talents/cunning/"
+                "shadow-magic.lua:84-85,101-105"
+            ),
+        },
+        "T_SMOKE_BOMB:1": {
+            "fragment": (
+                "ceil(floor({{cs|0.03 * Spellpower * Talent Level|2|0|10|8}}) / 3)"
+            ),
+            "template": "cs",
+            "args": ["0.03 * Spellpower * Talent Level", "2", "0", "10", "8"],
+            "rounding": "ceil",
+            "source": (
+                "game/modules/tome/data/talents/spells/fire-alchemy.lua:61,107-112"
+            ),
+        },
+        "T_SOLAR_WIND:1": {
+            "fragment": (
+                "floor(100 - 100 / (2 - 1 / (1 + {{ctspd|20|120}} / 100)))"
+            ),
+            "template": "ctspd",
+            "args": ["20", "120"],
+            "rounding": "floor",
+            "source": (
+                "game/addons/tome-orcs/tome-orcs/data/talents/celestial/"
+                "sol.lua:119-121,135-139"
+            ),
+        },
+        "T_AMPLIFICATION:2": {
+            "fragment": (
+                "100 * {{cl|Character Level|0|0.5|1|0.2|50}}"
+                " * (1 + {{cts|0.15|0.5|0.75}})"
+            ),
+            "template": ["cl", "cts"],
+            "args": [
+                ["Character Level", "0", "0.5", "1", "0.2", "50"],
+                ["0.15", "0.5", "0.75"],
+            ],
+            "rounding": None,
+            "source": (
+                "game/modules/tome/data/talents/psionic/feedback.lua:70-73,87-92; "
+                "game/modules/tome/data/talents/misc/misc.lua:112-116"
+            ),
+        },
+        "T_AEGIS:2": {
+            "fragment": "100 / (20 + {{ctspd|1|40}})",
+            "template": "ctspd",
+            "args": ["1", "40"],
+            "rounding": None,
+            "source": (
+                "game/modules/tome/data/talents/spells/aegis.lua:134,171-178"
+            ),
+        },
+    }
+
+    @staticmethod
+    def _slot(slot_id, reason_code):
+        return {
+            "slot_id": slot_id,
+            "kind": "numeric",
+            "status": "sampled",
+            "reason_code": reason_code,
+            "transform": [],
+            "call": None,
+            "arg_values": {},
+        }
+
+    @staticmethod
+    def _row(talent_id, slot_id):
+        return {
+            "talent_id": talent_id,
+            "name": talent_id,
+            "formats": {
+                "baseline": [
+                    {
+                        "ordinal": 1,
+                        "format": "Value is %d.",
+                        "args": [1.0],
+                        "spans": [{"token": "1"}],
+                    }
+                ]
+            },
+            "texts": {
+                "baseline": {"record": "Value is 1."}
+            },
+            "slots": [
+                {
+                    "slot_id": slot_id,
+                    "kind": "numeric",
+                    "status": "sampled",
+                    "reason_code": "no_transform_fit",
+                    "format_ordinal": 1,
+                    "arg_index": 1,
+                    "arg_values": {"baseline": 1.0},
+                    "call": None,
+                    "transform": [],
+                }
+            ],
+        }
+
+    def test_map_accounts_for_exactly_the_fifteen_targets(self):
+        self.assertEqual(
+            set(wiki.SOURCE_REVIEWED_COHORT_V2_CARRIERS),
+            set(self.CARRIERS),
+        )
+        self.assertEqual(len(wiki.SOURCE_REVIEWED_COHORT_V2_CARRIERS), 15)
+        existing = (
+            set(wiki.SOURCE_REVIEWED_CARRIERS)
+            | set(wiki.SOURCE_REVIEWED_COMPOSITE_CARRIERS)
+            | set(wiki.SOURCE_REVIEWED_CTS_CARRIERS)
+            | set(wiki.SOURCE_REVIEWED_NESTED_CARRIERS)
+            | set(wiki.SOURCE_REVIEWED_F2C_CARRIERS)
+        )
+        self.assertFalse(set(self.CARRIERS) & existing)
+
+    def test_each_carrier_emits_its_fragment_template_args_rounding_source(self):
+        for slot_id, expected in self.CARRIERS.items():
+            talent_id = slot_id.split(":", 1)[0]
+            reason = (
+                "no_source_candidate"
+                if slot_id == "T_DARK_TORRENT:1"
+                else "expression_unverified"
+            )
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    talent_id, self._slot(slot_id, reason)
+                )
+                self.assertEqual(rendered["status"], "ok")
+                self.assertEqual(rendered["fragment"], expected["fragment"])
+                self.assertEqual(rendered["template"], expected["template"])
+                self.assertEqual(rendered["args"], expected["args"])
+                self.assertEqual(rendered["rounding"], expected["rounding"])
+                self.assertEqual(rendered["source"], expected["source"])
+                self.assertIsNone(rendered.get("literal"))
+                self.assertNotIn("<x>", rendered["fragment"])
+
+    def test_pre_verify_reason_also_resolves_every_carrier(self):
+        for slot_id in self.CARRIERS:
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    talent_id,
+                    self._slot(slot_id, "no_transform_fit"),
+                )
+                self.assertEqual(rendered["status"], "ok")
+                self.assertEqual(
+                    rendered["fragment"], self.CARRIERS[slot_id]["fragment"]
+                )
+
+    def test_foreign_reason_fails_closed_for_every_carrier(self):
+        for slot_id in self.CARRIERS:
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    talent_id,
+                    self._slot(slot_id, "conditional_value"),
+                )
+                self.assertEqual(rendered["status"], "no_annotation")
+                self.assertEqual(rendered["reason"], "conditional_value")
+                self.assertIsNone(rendered.get("fragment"))
+                self.assertIsNone(rendered.get("source"))
+
+    def test_exact_slot_id_is_required_for_every_carrier(self):
+        for slot_id in self.CARRIERS:
+            talent_id = slot_id.split(":", 1)[0]
+            reason = (
+                "no_source_candidate"
+                if slot_id == "T_DARK_TORRENT:1"
+                else "expression_unverified"
+            )
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    talent_id,
+                    self._slot(talent_id + ":9", reason),
+                )
+                self.assertEqual(rendered["status"], "no_annotation")
+                self.assertIsNone(rendered.get("fragment"))
+                self.assertIsNone(rendered.get("source"))
+
+    def test_dark_torrent_correlated_unstable_call_emits_carrier(self):
+        slot = {
+            "slot_id": "T_DARK_TORRENT:1",
+            "kind": "numeric",
+            "status": "correlated",
+            "call": {"fn": "combatScale", "kind": "primitive", "ordinal": 2},
+            "call_args": [2, 5, 1, 40, 20],
+            "call_args_stable": False,
+            "call_args_unstable": [0],
+            "transform": ["identity"],
+            "arg_values": {},
+        }
+        rendered = wiki.render_slot("T_DARK_TORRENT", slot)
+        self.assertEqual(rendered["status"], "ok")
+        self.assertEqual(
+            rendered["fragment"], self.CARRIERS["T_DARK_TORRENT:1"]["fragment"]
+        )
+
+    def test_dark_torrent_stable_call_does_not_use_reviewed_carrier(self):
+        slot = {
+            "slot_id": "T_DARK_TORRENT:1",
+            "kind": "numeric",
+            "status": "correlated",
+            "call": {"fn": "combatScale", "kind": "primitive", "ordinal": 2},
+            "call_args": [2, 5, 1, 40, 20],
+            "call_args_stable": True,
+            "transform": ["identity"],
+            "arg_values": {},
+        }
+        rendered = wiki.render_slot("T_DARK_TORRENT", slot)
+        self.assertNotEqual(rendered["status"], "ok")
+        self.assertIn("<x>", rendered.get("fragment") or "")
+
+    def test_arcane_power_sustained_snapshot_note_stays_out_of_fragment(self):
+        rendered = wiki.render_slot(
+            "T_ARCANE_POWER",
+            self._slot("T_ARCANE_POWER:1", "expression_unverified"),
+        )
+        self.assertEqual(rendered["status"], "ok")
+        self.assertNotIn("display_resist", rendered["fragment"])
+        notes = rendered["notes"]
+        self.assertEqual(len(notes), 1)
+        note = notes[0]
+        self.assertEqual(note["kind"], "state_dependent")
+        self.assertEqual(note["source"], "source_reviewed")
+        self.assertIn("display_resist", note["text"])
+        self.assertIn("arcane.lua:87-88", note["source_ref"])
+
+    def test_existing_ok_siblings_and_prior_carriers_are_unchanged(self):
+        arcane = wiki.render_slot(
+            "T_ARCANE_CUNNING",
+            {
+                "slot_id": "T_ARCANE_CUNNING:0",
+                "kind": "numeric",
+                "status": "correlated",
+                "call": {
+                    "fn": "combatTalentScale",
+                    "kind": "primitive",
+                    "ordinal": 1,
+                },
+                "call_args": ["T_ARCANE_CUNNING", 20, 40, 0.75],
+                "call_args_stable": True,
+                "transform": ["identity"],
+                "arg_values": {},
+            },
+        )
+        self.assertEqual(arcane["status"], "ok")
+        self.assertEqual(arcane["fragment"], "{{cts|20|40|0.75}}")
+        torrent = wiki.render_slot(
+            "T_DARK_TORRENT",
+            {
+                "slot_id": "T_DARK_TORRENT:0",
+                "kind": "numeric",
+                "status": "correlated",
+                "call": {
+                    "fn": "combatTalentMindDamage",
+                    "kind": "primitive",
+                    "ordinal": 1,
+                },
+                "call_args": ["T_DARK_TORRENT", 0, 280],
+                "call_args_stable": True,
+                "transform": ["identity"],
+                "arg_values": {},
+            },
+        )
+        self.assertEqual(torrent["status"], "ok")
+        self.assertEqual(torrent["fragment"], "{{ctmd|0|280}}")
+        self.assertEqual(len(wiki.SOURCE_REVIEWED_CARRIERS), 3)
+        self.assertEqual(len(wiki.SOURCE_REVIEWED_COMPOSITE_CARRIERS), 4)
+        self.assertEqual(len(wiki.SOURCE_REVIEWED_CTS_CARRIERS), 5)
+        self.assertEqual(len(wiki.SOURCE_REVIEWED_NESTED_CARRIERS), 2)
+        self.assertEqual(len(wiki.SOURCE_REVIEWED_F2C_CARRIERS), 5)
+
+    def test_export_marks_carrier_and_pagegen_substitutes_each_page(self):
+        for slot_id, expected in self.CARRIERS.items():
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                row = self._row(talent_id, slot_id)
+                payload = export.build_export([row], [talent_id])
+                talent = payload["talents"][talent_id]
+                self.assertEqual(talent["layout"], "verified")
+                self.assertEqual(talent["placeholders"], 1)
+                self.assertEqual(
+                    talent["description"], f"Value is #slot{{{slot_id}}}."
+                )
+                self.assertEqual(
+                    pagegen.render_description(talent, payload["slots"]),
+                    f"Value is {expected['fragment']}.",
+                )
+
+
 class CarrierSourceReviewTests(unittest.TestCase):
     """F2a-carriers: the three F1 slots that keep an existing wiki template."""
 
