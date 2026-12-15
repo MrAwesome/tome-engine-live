@@ -14238,5 +14238,122 @@ class Phase6VariableTextTests(unittest.TestCase):
                 self.assertEqual(rendered["variable"]["text"], text)
 
 
+
+class Phase6NestedFormatArtifactTests(unittest.TestCase):
+    """P6-6: D4 excludes the nested getSpellsList tformat artifact slot."""
+
+    RECORD = (
+        "<p>Infuse your body with untethered aether forces for 6 turns.</p>"
+        "<ul><li>At level 1: Aether Avatar</li></ul>"
+    )
+
+    def _nested_row(self, talent_id="T_AETHER_AVATAR"):
+        nested = "At level 1: #AQUAMARINE#Aether Avatar#LAST#"
+        return {
+            "talent_id": talent_id,
+            "name": "Aether Avatar" if talent_id == "T_AETHER_AVATAR" else "Other",
+            "formats": {
+                "baseline": [
+                    {
+                        "ordinal": 1,
+                        "format": "At level %d: #AQUAMARINE#%s#LAST#",
+                        "args": [1, "Aether Avatar"],
+                        "args_exact": ["1", False],
+                        "spans": [
+                            {"arg_index": 1, "token": "1", "unique": True},
+                            {
+                                "arg_index": 2,
+                                "token": "Aether Avatar",
+                                "unique": False,
+                            },
+                        ],
+                    },
+                    {
+                        "ordinal": 2,
+                        "format": (
+                            "Infuse your body with untethered aether forces for "
+                            "%d turns.\n<ul><li>%s</li></ul>"
+                        ),
+                        "args": [6, nested],
+                        "args_exact": ["6", False],
+                        "spans": [
+                            {"arg_index": 1, "token": "6", "unique": True},
+                            {"arg_index": 2, "token": nested, "unique": False},
+                        ],
+                    },
+                ]
+            },
+            "texts": {"baseline": {"record": self.RECORD}},
+            "slots": [
+                {
+                    "slot_id": f"{talent_id}:0",
+                    "kind": "numeric",
+                    "status": "sampled",
+                    "reason_code": "assumed_static",
+                    "format_ordinal": 1,
+                    "arg_index": 1,
+                    "arg_values": {"baseline": 1},
+                    "call": None,
+                    "transform": None,
+                }
+            ],
+        }
+
+    def test_nested_format_artifact_is_excluded_with_recorded_reason(self):
+        row = self._nested_row()
+        payload = export.build_export([row], ["T_AETHER_AVATAR"])
+        talent = payload["talents"]["T_AETHER_AVATAR"]
+        self.assertNotIn("T_AETHER_AVATAR:0", payload["slots"])
+        self.assertEqual(talent["slots"], [])
+        self.assertEqual(talent["description"], self.RECORD)
+        self.assertNotIn("#slot{", talent["description"])
+        self.assertEqual(
+            talent["excluded_slots"],
+            [
+                {
+                    "slot_id": "T_AETHER_AVATAR:0",
+                    "reason": "nested_format_artifact",
+                    "detail": (
+                        "nested getSpellsList tformat level number "
+                        "('At level %d: %s') inside the outer %s; no top-level "
+                        "description span"
+                    ),
+                    "source": (
+                        "game/modules/tome/data/talents/spells/aether.lua:"
+                        "222-245,256-264"
+                    ),
+                }
+            ],
+        )
+        self.assertEqual(
+            pagegen.render_description(talent, payload["slots"]),
+            self.RECORD,
+        )
+        # The raw extractor row stays private and unmodified.
+        self.assertEqual(row["slots"][0]["slot_id"], "T_AETHER_AVATAR:0")
+
+    def test_other_nested_format_slot_still_fails_closed(self):
+        row = self._nested_row("T_OTHER")
+        payload = export.build_export([row], ["T_OTHER"])
+        talent = payload["talents"]["T_OTHER"]
+        self.assertEqual(payload["slots"]["T_OTHER:0"]["status"], "no_annotation")
+        self.assertEqual(talent["slots"], ["T_OTHER:0"])
+        self.assertNotIn("excluded_slots", talent)
+        with self.assertRaises(pagegen.PageAssemblyError) as caught:
+            pagegen.render_description(talent, payload["slots"])
+        self.assertEqual(caught.exception.slot_id, "T_OTHER:0")
+        self.assertIn("no placeholder", caught.exception.reason)
+
+    def test_missing_slot_reference_still_fails_closed(self):
+        talent = {
+            "talent_id": "T_AETHER_AVATAR",
+            "description": "At level #slot{T_AETHER_AVATAR:0}.",
+        }
+        with self.assertRaises(pagegen.PageAssemblyError) as caught:
+            pagegen.render_description(talent, {})
+        self.assertEqual(caught.exception.slot_id, "T_AETHER_AVATAR:0")
+        self.assertIn("missing slot", caught.exception.reason)
+
+
 if __name__ == "__main__":
     unittest.main()

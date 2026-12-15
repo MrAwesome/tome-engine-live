@@ -189,3 +189,12 @@ with `export.build_export(..., source_root=overlay)`; no engine rerun is needed.
 Pagegen over the 75 ids in `fixtures/cohort-v2.json` is the cohort metric.
 Recommended final target is 75/75 pages (74 annotated slots + 1 excluded
 nested-format artifact), with all-talent pagegen `1209/1488`.
+
+## P6-6 outcome (2026-12-15)
+
+`T_AETHER_AVATAR:0` is excluded from exported/declared slots with
+`reason=nested_format_artifact` recorded in
+`talents["T_AETHER_AVATAR"]["excluded_slots"]`; its description text is
+unchanged and the raw extractor row stays private. Projection over 3,768 slots:
+`3206 ok / 401 no_annotation / 34 needs_manual / 12 unsupported / 97 literal /
+18 variable`; cohort `75/75`; all pagegen `1209/1488`.

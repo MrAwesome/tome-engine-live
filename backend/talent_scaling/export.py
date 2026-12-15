@@ -27,6 +27,23 @@ from . import pagegen, wiki, xexpr
 
 PLACEHOLDER = "#slot{{{slot_id}}}"
 
+# D4 (phase-6 plan): a nested ``getSpellsList`` tformat is captured as its own
+# format event, but its ``%d`` level has no top-level description span in the
+# outer ``%s``.  Exclude the exact artifact slot from the exported/declared
+# slots with an explicit reason; never guess a literal or variable value.
+ARTIFACT_SLOT_EXCLUSIONS: dict[str, dict[str, str]] = {
+    "T_AETHER_AVATAR:0": {
+        "reason": "nested_format_artifact",
+        "detail": (
+            "nested getSpellsList tformat level number ('At level %d: %s') "
+            "inside the outer %s; no top-level description span"
+        ),
+        "source": (
+            "game/modules/tome/data/talents/spells/aether.lua:222-245,256-264"
+        ),
+    }
+}
+
 _TOKEN = re.compile(
     r"%(?P<flags>[-+ 0#]*)(?P<width>\d*)(?:\.(?P<prec>\d+))?"
     r"(?P<conv>[diouxXeEfgGscq%])"
@@ -145,6 +162,8 @@ def build_description(
     )
     by_ordinal: dict[int, dict[int, str]] = {}
     for slot in row.get("slots") or []:
+        if str(slot.get("slot_id") or "") in ARTIFACT_SLOT_EXCLUSIONS:
+            continue
         if slot.get("kind") != "numeric" or slot.get("status") != "correlated":
             continue
         ordinal = int(slot.get("format_ordinal", 0))
@@ -248,7 +267,20 @@ def build_export(
         # span, and the description must be rebuilt after the final status is
         # known without duplicating the renderer's decision.
         rendered_slots: list[tuple[Mapping[str, Any], dict[str, Any]]] = []
+        excluded_slots: list[dict[str, str]] = []
         for slot in row.get("slots") or []:
+            slot_id = str(slot.get("slot_id") or "")
+            exclusion = ARTIFACT_SLOT_EXCLUSIONS.get(slot_id)
+            if exclusion is not None:
+                excluded_slots.append(
+                    {
+                        "slot_id": slot_id,
+                        "reason": exclusion["reason"],
+                        "detail": exclusion["detail"],
+                        "source": exclusion["source"],
+                    }
+                )
+                continue
             rendered = wiki.render_slot(talent_id, slot)
             if rendered is None:
                 continue
@@ -298,6 +330,8 @@ def build_export(
             "description": description["text"],
             "slots": slot_ids,
         }
+        if excluded_slots:
+            talents[talent_id]["excluded_slots"] = excluded_slots
     return {
         "context": context_id,
         "talents": talents,
