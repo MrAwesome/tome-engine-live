@@ -4687,6 +4687,8 @@ class TrapSlotRecoveryTests(unittest.TestCase):
         "T_NIGHTSHADE_TRAP:0": "(20 + {{trap|25|100|Cun}} * 35)",
         "T_NIGHTSHADE_TRAP:1": "((20 + {{trap|25|100|Cun}} * 35) / 10)",
         "T_POISON_GAS_TRAP:0": "(10 + {{trap|25|100|Cun}} * 25)",
+        "T_DISARMING_TRAP:0": "(10 + {{trap|25|100|Cun}} * 30)",
+        "T_GRAVITIC_TRAP:0": "(10 + {{trap|25|100|Mag}} * 10)",
     }
 
     @staticmethod
@@ -4731,7 +4733,8 @@ class TrapSlotRecoveryTests(unittest.TestCase):
                 self.assertEqual(rendered["status"], "ok")
                 self.assertEqual(rendered["template"], "trap")
                 self.assertEqual(rendered["fragment"], expected)
-                self.assertEqual(rendered["args"], ["25", "100", "Cun"])
+                stat = "Mag" if slot_id == "T_GRAVITIC_TRAP:0" else "Cun"
+                self.assertEqual(rendered["args"], ["25", "100", stat])
                 self.assertEqual(rendered["source"], wiki.TRAP_EFFECTIVENESS_SOURCE)
                 self.assertEqual(
                     rendered["local_source"], wiki.TRAP_SLOTS[slot_id]["source"]
@@ -4800,7 +4803,7 @@ class TrapSlotRecoveryTests(unittest.TestCase):
     def test_all_fourteen_trap_slots_are_ok(self):
         expected = dict(self.EXPECTED)
         expected["T_FLASH_BANG_TRAP:1"] = "{{trap|25|100|Cun|duration}}"
-        self.assertEqual(len(expected), 14)
+        self.assertEqual(len(expected), 16)
         for slot_id, fragment in expected.items():
             talent_id = slot_id.split(":", 1)[0]
             with self.subTest(slot=slot_id):
@@ -10468,12 +10471,19 @@ class ExactLiteralSourceReviewTests(unittest.TestCase):
             "6 + 0.6 * max(Willpower, Constitution)",
             "game/modules/tome/data/talents/misc/races.lua:321,327-329",
         ),
+        "T_SPINNING_BACKHAND:1": (
+            "100 * combatScale(ceil(2 + combatTalentScale(t, 2.2, 4.3))"
+            " - 1, 0.15, 1, 0.50, 5)",
+            "game/modules/tome/data/talents/techniques/"
+            "pugilism.lua:167-168,257-262",
+        ),
     }
     COHORT_V2_REASONS = {
         "T_DYNAMIC_RECHARGE:1": "assumed_static",
         "T_ELDRITCH_BLOW:0": (
             "call arguments differ between discovery contexts"
         ),
+        "T_SPINNING_BACKHAND:1": "unverified_x",
     }
 
     @staticmethod
@@ -10526,7 +10536,7 @@ class ExactLiteralSourceReviewTests(unittest.TestCase):
             | {"T_SHALOREN_SPEED:0"}
             | set(self.COHORT_V2_LITERALS),
         )
-        self.assertEqual(len(wiki.SOURCE_REVIEWED_EXACT_LITERALS), 18)
+        self.assertEqual(len(wiki.SOURCE_REVIEWED_EXACT_LITERALS), 19)
 
     def test_each_literal_emits_its_text_and_source(self):
         for slot_id, (text, source) in self.LITERALS.items():
@@ -11081,11 +11091,19 @@ class Phase6RoutineCarrierSourceReviewTests(unittest.TestCase):
         }
 
     def test_map_accounts_for_exactly_the_fifteen_targets(self):
+        p64 = {
+            "T_BERSERKER:1",
+            "T_BERSERKER_RAGE:1",
+            "T_CRUSHING_HOLD:1",
+            "T_DEVICE_MASTERY:1",
+            "T_MIND_INJECTION:1",
+            "T_TAKE_DOWN:1",
+        }
         self.assertEqual(
             set(wiki.SOURCE_REVIEWED_COHORT_V2_CARRIERS),
-            set(self.CARRIERS),
+            set(self.CARRIERS) | p64,
         )
-        self.assertEqual(len(wiki.SOURCE_REVIEWED_COHORT_V2_CARRIERS), 15)
+        self.assertEqual(len(wiki.SOURCE_REVIEWED_COHORT_V2_CARRIERS), 21)
         existing = (
             set(wiki.SOURCE_REVIEWED_CARRIERS)
             | set(wiki.SOURCE_REVIEWED_COMPOSITE_CARRIERS)
@@ -11267,6 +11285,427 @@ class Phase6RoutineCarrierSourceReviewTests(unittest.TestCase):
                 self.assertEqual(
                     pagegen.render_description(talent, payload["slots"]),
                     f"Value is {expected['fragment']}.",
+                )
+
+
+class Phase6SpecialSourceReviewTests(unittest.TestCase):
+    """P6-4: the 14 special, PM, trap, and decision carriers from cohort v2."""
+
+    CARRIERS = {
+        "T_BERSERKER:1": {
+            "reason": "expression_unverified",
+            "fragment": "{{cs|0.07 * Str * Talent Level|5|0|40|35}}",
+            "template": "cs",
+            "args": ["0.07 * Str * Talent Level", "5", "0", "40", "35"],
+            "rounding": "floor",
+            "source": (
+                "game/modules/tome/data/talents/techniques/2hweapon.lua:72,101-105"
+            ),
+        },
+        "T_BERSERKER_RAGE:1": {
+            "reason": "expression_unverified",
+            "fragment": "{{cs|0.07 * Str * Talent Level|5|0|40|35}}",
+            "template": "cs",
+            "args": ["0.07 * Str * Talent Level", "5", "0", "40", "35"],
+            "rounding": "floor",
+            "source": (
+                "game/modules/tome/data/talents/techniques/"
+                "strength-of-the-berserker.lua:71,137-142"
+            ),
+        },
+        "T_CELERITY:1": {
+            "reason": "assumed_static",
+            "fragment": (
+                "max(1, ceil(floor(floor({{cts|1|2}}) * PM) * Extension))"
+            ),
+            "template": "cts",
+            "args": ["1", "2"],
+            "rounding": None,
+            "source": (
+                "game/modules/tome/data/talents/chronomancy/"
+                "speed-control.lua:27,36-39; "
+                "game/modules/tome/data/talents/chronomancy/"
+                "chronomancer.lua:188-202"
+            ),
+        },
+        "T_CRUSHING_HOLD:1": {
+            "reason": "expression_unverified",
+            "fragment": "trunc({{ctpd|0.05|0.45}} * 100)",
+            "template": "ctpd",
+            "args": ["0.05", "0.45"],
+            "rounding": "floor",
+            "source": (
+                "game/modules/tome/data/talents/techniques/"
+                "grappling.lua:120-126,140-148"
+            ),
+        },
+        "T_DEVICE_MASTERY:1": {
+            "reason": "unverified_x",
+            "fragment": (
+                "floor(max(0, {{cs|0.25 * Cunning * Talent Level"
+                "|10|3.75|90|125|0.25}}))"
+            ),
+            "template": "cs",
+            "args": [
+                "0.25 * Cunning * Talent Level",
+                "10",
+                "3.75",
+                "90",
+                "125",
+                "0.25",
+            ],
+            "rounding": "floor",
+            "source": (
+                "game/modules/tome/data/talents/cunning/survival.lua:63-69,70-73"
+            ),
+        },
+        "T_MIND_INJECTION:1": {
+            "reason": "expression_unverified",
+            "fragment": "floor(140 - {{ctl|60|5|45}})",
+            "template": "ctl",
+            "args": ["60", "5", "45"],
+            "rounding": "floor",
+            "source": (
+                "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                "thoughts-of-iron.lua:175,203-204"
+            ),
+        },
+        "T_TAKE_DOWN:1": {
+            "reason": "expression_unverified",
+            "fragment": (
+                "floor({{ctpd|10|400}} * "
+                "(1 + sqrt(Talent Level of Unarmed Mastery / 5) / 1.5))"
+            ),
+            "template": "ctpd",
+            "args": ["10", "400"],
+            "rounding": "floor",
+            "source": (
+                "game/modules/tome/data/talents/techniques/"
+                "grappling.lua:166,239-244; "
+                "game/modules/tome/data/talents/techniques/"
+                "techniques.lua:282-286"
+            ),
+        },
+        "T_TIME_DILATION:1": {
+            "reason": "assumed_static",
+            "fragment": (
+                "max(1, ceil(floor(floor({{cts|1|2}}) * PM) * Extension))"
+            ),
+            "template": "cts",
+            "args": ["1", "2"],
+            "rounding": None,
+            "source": (
+                "game/modules/tome/data/talents/chronomancy/"
+                "speed-control.lua:50,59-63; "
+                "game/modules/tome/data/talents/chronomancy/"
+                "chronomancer.lua:188-203"
+            ),
+        },
+        "T_TIME_SKIP:1": {
+            "reason": "expression_unverified",
+            "fragment": (
+                "max(1, ceil(floor((2 + ceil({{cts|0.3|2.3}})) * PM) * Extension))"
+            ),
+            "template": "cts",
+            "args": ["0.3", "2.3"],
+            "rounding": None,
+            "source": (
+                "game/modules/tome/data/talents/chronomancy/"
+                "timetravel.lua:134,215-219; "
+                "game/modules/tome/data/talents/chronomancy/"
+                "chronomancer.lua:188-203"
+            ),
+        },
+        "T_TURN_BACK_THE_CLOCK:1": {
+            "reason": "expression_unverified",
+            "fragment": "2 + ceil({{ctspd|15|150|PM}} / 15)",
+            "template": "ctspd",
+            "args": ["15", "150", "PM"],
+            "rounding": "ceil",
+            "source": (
+                "game/modules/tome/data/talents/chronomancy/"
+                "age-manipulation.lua:32-33,44-48"
+            ),
+        },
+        "T_WEAPON_FOLDING:0": {
+            "reason": "expression_unverified",
+            "fragment": "7 + Spellpower * PM * 0.092 * {{cts|1|7}}",
+            "template": "cts",
+            "args": ["1", "7"],
+            "rounding": None,
+            "source": (
+                "game/modules/tome/data/talents/chronomancy/"
+                "temporal-combat.lua:200,214-219; "
+                "game/modules/tome/data/talents/chronomancy/"
+                "chronomancer.lua:173-185"
+            ),
+        },
+    }
+
+    TRAPS = {
+        "T_DISARMING_TRAP:0": ("(10 + {{trap|25|100|Cun}} * 30)", "Cun"),
+        "T_GRAVITIC_TRAP:0": ("(10 + {{trap|25|100|Mag}} * 10)", "Mag"),
+    }
+
+    LITERAL_TEXT = (
+        "100 * combatScale(ceil(2 + combatTalentScale(t, 2.2, 4.3))"
+        " - 1, 0.15, 1, 0.50, 5)"
+    )
+    LITERAL_SOURCE = (
+        "game/modules/tome/data/talents/techniques/pugilism.lua:167-168,257-262"
+    )
+
+    @staticmethod
+    def _slot(slot_id, reason_code, status="sampled"):
+        return {
+            "slot_id": slot_id,
+            "kind": "numeric",
+            "status": status,
+            "reason_code": reason_code,
+            "transform": [],
+            "call": None,
+            "arg_values": {},
+        }
+
+    @staticmethod
+    def _row(talent_id, slot_id, reason):
+        return {
+            "talent_id": talent_id,
+            "name": talent_id,
+            "formats": {
+                "baseline": [
+                    {
+                        "ordinal": 1,
+                        "format": "Value is %d.",
+                        "args": [1.0],
+                        "spans": [{"token": "1"}],
+                    }
+                ]
+            },
+            "texts": {"baseline": {"record": "Value is 1."}},
+            "slots": [
+                {
+                    "slot_id": slot_id,
+                    "kind": "numeric",
+                    "status": "sampled",
+                    "reason_code": reason,
+                    "format_ordinal": 1,
+                    "arg_index": 1,
+                    "arg_values": {"baseline": 1.0},
+                    "call": None,
+                    "transform": [],
+                }
+            ],
+        }
+
+    def test_each_carrier_emits_fragment_template_args_rounding_source(self):
+        for slot_id, expected in self.CARRIERS.items():
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    talent_id, self._slot(slot_id, expected["reason"])
+                )
+                self.assertEqual(rendered["status"], "ok")
+                self.assertEqual(rendered["fragment"], expected["fragment"])
+                self.assertEqual(rendered["template"], expected["template"])
+                self.assertEqual(rendered["args"], expected["args"])
+                self.assertEqual(rendered["rounding"], expected["rounding"])
+                self.assertEqual(rendered["source"], expected["source"])
+                self.assertIsNone(rendered.get("literal"))
+                self.assertNotIn("<x>", rendered["fragment"])
+
+    def test_pre_verify_reason_resolves_expression_carriers(self):
+        for slot_id, expected in self.CARRIERS.items():
+            if expected["reason"] != "expression_unverified":
+                continue
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    talent_id, self._slot(slot_id, "no_transform_fit")
+                )
+                self.assertEqual(rendered["status"], "ok")
+                self.assertEqual(rendered["fragment"], expected["fragment"])
+
+    def test_spinning_backhand_plain_literal_emits_text_and_source(self):
+        rendered = wiki.render_slot(
+            "T_SPINNING_BACKHAND",
+            self._slot("T_SPINNING_BACKHAND:1", "unverified_x"),
+        )
+        self.assertEqual(rendered["status"], "literal")
+        self.assertIsNone(rendered.get("fragment"))
+        self.assertEqual(
+            rendered["literal"],
+            {"text": self.LITERAL_TEXT, "source": self.LITERAL_SOURCE},
+        )
+        self.assertNotIn("{{", rendered["literal"]["text"])
+        self.assertNotIn("}}", rendered["literal"]["text"])
+
+    def test_spinning_backhand_correlated_unstable_call_emits_literal(self):
+        slot = {
+            "slot_id": "T_SPINNING_BACKHAND:1",
+            "kind": "numeric",
+            "status": "correlated",
+            "call": {"fn": "combatScale", "kind": "primitive", "ordinal": 3},
+            "call_args": [4, 0.15, 1, 0.5, 5],
+            "call_args_stable": False,
+            "call_args_unstable": [0],
+            "transform": ["mul100"],
+            "arg_values": {},
+        }
+        rendered = wiki.render_slot("T_SPINNING_BACKHAND", slot)
+        self.assertEqual(rendered["status"], "literal")
+        self.assertEqual(
+            rendered["literal"],
+            {"text": self.LITERAL_TEXT, "source": self.LITERAL_SOURCE},
+        )
+
+    def test_spinning_backhand_stable_call_fails_closed(self):
+        slot = {
+            "slot_id": "T_SPINNING_BACKHAND:1",
+            "kind": "numeric",
+            "status": "correlated",
+            "call": {"fn": "combatScale", "kind": "primitive", "ordinal": 3},
+            "call_args": [4, 0.15, 1, 0.5, 5],
+            "call_args_stable": True,
+            "transform": ["mul100"],
+            "arg_values": {},
+        }
+        rendered = wiki.render_slot("T_SPINNING_BACKHAND", slot)
+        self.assertNotEqual(rendered["status"], "literal")
+        self.assertIsNone(rendered.get("literal"))
+
+    def test_device_mastery_correlated_unstable_call_emits_carrier(self):
+        slot = {
+            "slot_id": "T_DEVICE_MASTERY:1",
+            "kind": "numeric",
+            "status": "correlated",
+            "call": {"fn": "combatScale", "kind": "primitive", "ordinal": 2},
+            "call_args": [20, 10, 3.75, 90, 125, 0.25],
+            "call_args_stable": False,
+            "call_args_unstable": [0],
+            "transform": ["identity"],
+            "arg_values": {},
+        }
+        rendered = wiki.render_slot("T_DEVICE_MASTERY", slot)
+        self.assertEqual(rendered["status"], "ok")
+        self.assertEqual(
+            rendered["fragment"], self.CARRIERS["T_DEVICE_MASTERY:1"]["fragment"]
+        )
+
+    def test_device_mastery_stable_call_does_not_use_reviewed_carrier(self):
+        slot = {
+            "slot_id": "T_DEVICE_MASTERY:1",
+            "kind": "numeric",
+            "status": "correlated",
+            "call": {"fn": "combatScale", "kind": "primitive", "ordinal": 2},
+            "call_args": [20, 10, 3.75, 90, 125, 0.25],
+            "call_args_stable": True,
+            "transform": ["identity"],
+            "arg_values": {},
+        }
+        rendered = wiki.render_slot("T_DEVICE_MASTERY", slot)
+        self.assertNotEqual(rendered["status"], "ok")
+
+    def test_trap_rows_reuse_trap_contract_and_carry_mastery_note(self):
+        for slot_id, (fragment, stat) in self.TRAPS.items():
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    talent_id,
+                    self._slot(slot_id, "expression_unverified"),
+                )
+                self.assertEqual(rendered["status"], "ok")
+                self.assertEqual(rendered["template"], "trap")
+                self.assertEqual(rendered["fragment"], fragment)
+                self.assertEqual(rendered["args"], ["25", "100", stat])
+                self.assertEqual(
+                    rendered["source"], wiki.TRAP_EFFECTIVENESS_SOURCE
+                )
+                self.assertEqual(
+                    rendered["local_source"], wiki.TRAP_SLOTS[slot_id]["source"]
+                )
+                notes = rendered["notes"]
+                self.assertEqual(len(notes), 1)
+                self.assertIn("Trap Priming", notes[0]["text"])
+                self.assertIn("12/60", notes[0]["text"])
+                self.assertEqual(notes[0]["kind"], "state_dependent")
+
+    def test_notes_stay_out_of_fragments(self):
+        expected = {
+            "T_CRUSHING_HOLD:1": ("Talent Level 5", "expression_unverified"),
+            "T_DEVICE_MASTERY:1": ("disarm_bonus", "unverified_x"),
+            "T_WEAPON_FOLDING:0": ("T_EMPOWER", "expression_unverified"),
+        }
+        for slot_id, (needle, reason) in expected.items():
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    talent_id, self._slot(slot_id, reason)
+                )
+                self.assertEqual(len(rendered["notes"]), 1)
+                note = rendered["notes"][0]
+                self.assertIn(needle, note["text"])
+                self.assertNotIn(needle, rendered["fragment"])
+                self.assertEqual(note["source"], "source_reviewed")
+                self.assertEqual(note["kind"], "state_dependent")
+
+    def test_foreign_reason_fails_closed_for_every_new_row(self):
+        all_rows = list(self.CARRIERS) + list(self.TRAPS) + [
+            "T_SPINNING_BACKHAND:1"
+        ]
+        for slot_id in all_rows:
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    talent_id, self._slot(slot_id, "conditional_value")
+                )
+                self.assertEqual(rendered["status"], "no_annotation")
+                self.assertEqual(rendered["reason"], "conditional_value")
+                self.assertIsNone(rendered.get("fragment"))
+                self.assertIsNone(rendered.get("source"))
+                self.assertIsNone(rendered.get("literal"))
+
+    def test_exact_slot_id_is_required_for_every_new_row(self):
+        all_rows = (
+            list(self.CARRIERS)
+            + list(self.TRAPS)
+            + ["T_SPINNING_BACKHAND:1"]
+        )
+        for slot_id in all_rows:
+            talent_id = slot_id.split(":", 1)[0]
+            reason = self.CARRIERS.get(
+                slot_id, {"reason": "expression_unverified"}
+            )["reason"]
+            if slot_id == "T_SPINNING_BACKHAND:1":
+                reason = "unverified_x"
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    talent_id, self._slot(talent_id + ":9", reason)
+                )
+                self.assertEqual(rendered["status"], "no_annotation")
+                self.assertIsNone(rendered.get("fragment"))
+                self.assertIsNone(rendered.get("source"))
+                self.assertIsNone(rendered.get("literal"))
+
+    def test_export_and_pagegen_substitute_all_fourteen_rows(self):
+        cases = {}
+        for slot_id, expected in self.CARRIERS.items():
+            cases[slot_id] = (expected["reason"], expected["fragment"])
+        for slot_id, (fragment, _stat) in self.TRAPS.items():
+            cases[slot_id] = ("expression_unverified", fragment)
+        cases["T_SPINNING_BACKHAND:1"] = ("unverified_x", self.LITERAL_TEXT)
+        for slot_id, (reason, expected_text) in cases.items():
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                row = self._row(talent_id, slot_id, reason)
+                payload = export.build_export([row], [talent_id])
+                talent = payload["talents"][talent_id]
+                self.assertEqual(
+                    talent["description"], f"Value is #slot{{{slot_id}}}."
+                )
+                self.assertEqual(
+                    pagegen.render_description(talent, payload["slots"]),
+                    f"Value is {expected_text}.",
                 )
 
 
@@ -12029,7 +12468,7 @@ class PmExtensionCarrierSourceReviewTests(unittest.TestCase):
             set(self.CARRIERS)
             <= set(wiki.SOURCE_REVIEWED_PM_EXTENSION_CARRIERS)
         )
-        self.assertEqual(len(wiki.SOURCE_REVIEWED_PM_EXTENSION_CARRIERS), 5)
+        self.assertEqual(len(wiki.SOURCE_REVIEWED_PM_EXTENSION_CARRIERS), 10)
         self.assertIn("T_TIME_STOP:0", wiki.SOURCE_REVIEWED_PM_EXTENSION_CARRIERS)
         self.assertIn("T_ENTROPY:0", wiki.SOURCE_REVIEWED_PM_EXTENSION_CARRIERS)
 

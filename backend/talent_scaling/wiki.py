@@ -1333,6 +1333,24 @@ SOURCE_REVIEWED_EXACT_LITERALS: dict[str, dict[str, Any]] = {
             ),
         },
     },
+    # Phase 6 cohort v2 special row (P6-4, 2026-12-15), D3: Spinning Backhand
+    # is an unstable-argument ``combatScale`` slot whose exact source formula
+    # (``pugilism.lua:167-168,257-262``) nests ``combatTalentScale`` inside the
+    # ``cs`` x input.  The plain-literal channel spells the engine helpers
+    # directly so no wiki template is nested inside the ``{{cs}}`` x parameter.
+    "T_SPINNING_BACKHAND:1": {
+        "from_reason": "unverified_x",
+        "literal": {
+            "text": (
+                "100 * combatScale(ceil(2 + combatTalentScale(t, 2.2, 4.3))"
+                " - 1, 0.15, 1, 0.50, 5)"
+            ),
+            "source": (
+                "game/modules/tome/data/talents/techniques/"
+                "pugilism.lua:167-168,257-262"
+            ),
+        },
+    },
 }
 
 
@@ -1991,6 +2009,111 @@ SOURCE_REVIEWED_COHORT_V2_CARRIERS: dict[str, dict[str, Any]] = {
             "game/modules/tome/data/talents/spells/aegis.lua:134,171-178"
         ),
     },
+    # Phase 6 cohort v2 special rows (P6-4, 2026-12-15).
+    "T_BERSERKER:1": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": "{{cs|0.07 * Str * Talent Level|5|0|40|35}}",
+        "template": "cs",
+        "args": ["0.07 * Str * Talent Level", "5", "0", "40", "35"],
+        "rounding": "floor",
+        "source": (
+            "game/modules/tome/data/talents/techniques/2hweapon.lua:72,101-105"
+        ),
+    },
+    "T_BERSERKER_RAGE:1": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": "{{cs|0.07 * Str * Talent Level|5|0|40|35}}",
+        "template": "cs",
+        "args": ["0.07 * Str * Talent Level", "5", "0", "40", "35"],
+        "rounding": "floor",
+        "source": (
+            "game/modules/tome/data/talents/techniques/"
+            "strength-of-the-berserker.lua:71,137-142"
+        ),
+    },
+    "T_CRUSHING_HOLD:1": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": "trunc({{ctpd|0.05|0.45}} * 100)",
+        "template": "ctpd",
+        "args": ["0.05", "0.45"],
+        "rounding": "floor",
+        "source": (
+            "game/modules/tome/data/talents/techniques/grappling.lua:120-126,140-148"
+        ),
+        "notes": [
+            {
+                "text": (
+                    "The slowdown is 0 below Talent Level 5 and equals "
+                    "`trunc(combatTalentPhysicalDamage(t, 0.05, 0.45) * 100)` "
+                    "at Talent Level 5 or higher "
+                    "(game/modules/tome/data/talents/techniques/"
+                    "grappling.lua:122-126)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/techniques/"
+                    "grappling.lua:122-126"
+                ),
+            }
+        ],
+    },
+    "T_DEVICE_MASTERY:1": {
+        "from_reason": "unverified_x",
+        "fragment": (
+            "floor(max(0, {{cs|0.25 * Cunning * Talent Level"
+            "|10|3.75|90|125|0.25}}))"
+        ),
+        "template": "cs",
+        "args": ["0.25 * Cunning * Talent Level", "10", "3.75", "90", "125", "0.25"],
+        "rounding": "floor",
+        "source": (
+            "game/modules/tome/data/talents/cunning/survival.lua:63-69,70-73"
+        ),
+        "notes": [
+            {
+                "text": (
+                    "The base disarm power is exact without the additive "
+                    "`disarm_bonus` attribute; the displayed value adds "
+                    "`self:attr(\"disarm_bonus\") or 0` "
+                    "(game/modules/tome/data/talents/cunning/survival.lua:64)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/cunning/"
+                    "survival.lua:63-69"
+                ),
+            }
+        ],
+    },
+    "T_MIND_INJECTION:1": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": "floor(140 - {{ctl|60|5|45}})",
+        "template": "ctl",
+        "args": ["60", "5", "45"],
+        "rounding": "floor",
+        "source": (
+            "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+            "thoughts-of-iron.lua:175,203-204"
+        ),
+    },
+    "T_TAKE_DOWN:1": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": (
+            "floor({{ctpd|10|400}} * "
+            "(1 + sqrt(Talent Level of Unarmed Mastery / 5) / 1.5))"
+        ),
+        "template": "ctpd",
+        "args": ["10", "400"],
+        "rounding": "floor",
+        "source": (
+            "game/modules/tome/data/talents/techniques/grappling.lua:166,239-244; "
+            "game/modules/tome/data/talents/techniques/techniques.lua:282-286"
+        ),
+    },
 }
 
 
@@ -2068,6 +2191,95 @@ SOURCE_REVIEWED_PM_EXTENSION_CARRIERS: dict[str, dict[str, Any]] = {
             "game/modules/tome/data/talents/chronomancy/energy.lua:176; "
             "game/modules/tome/data/talents/chronomancy/chronomancer.lua:188-202"
         ),
+    },
+    # Phase 6 cohort v2 special PM / Extension rows (P6-4, 2026-12-15).
+    "T_CELERITY:1": {
+        "from_reason": "assumed_static",
+        "fragment": "max(1, ceil(floor(floor({{cts|1|2}}) * PM) * Extension))",
+        "template": "cts",
+        "args": ["1", "2"],
+        "rounding": None,
+        "source": (
+            "game/modules/tome/data/talents/chronomancy/"
+            "speed-control.lua:27,36-39; "
+            "game/modules/tome/data/talents/chronomancy/"
+            "chronomancer.lua:188-202"
+        ),
+    },
+    "T_TIME_DILATION:1": {
+        "from_reason": "assumed_static",
+        "fragment": "max(1, ceil(floor(floor({{cts|1|2}}) * PM) * Extension))",
+        "template": "cts",
+        "args": ["1", "2"],
+        "rounding": None,
+        "source": (
+            "game/modules/tome/data/talents/chronomancy/"
+            "speed-control.lua:50,59-63; "
+            "game/modules/tome/data/talents/chronomancy/"
+            "chronomancer.lua:188-203"
+        ),
+    },
+    "T_TIME_SKIP:1": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": (
+            "max(1, ceil(floor((2 + ceil({{cts|0.3|2.3}})) * PM) * Extension))"
+        ),
+        "template": "cts",
+        "args": ["0.3", "2.3"],
+        "rounding": None,
+        "source": (
+            "game/modules/tome/data/talents/chronomancy/"
+            "timetravel.lua:134,215-219; "
+            "game/modules/tome/data/talents/chronomancy/"
+            "chronomancer.lua:188-203"
+        ),
+    },
+    "T_TURN_BACK_THE_CLOCK:1": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": "2 + ceil({{ctspd|15|150|PM}} / 15)",
+        "template": "ctspd",
+        "args": ["15", "150", "PM"],
+        "rounding": "ceil",
+        "source": (
+            "game/modules/tome/data/talents/chronomancy/"
+            "age-manipulation.lua:32-33,44-48"
+        ),
+    },
+    "T_WEAPON_FOLDING:0": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": "7 + Spellpower * PM * 0.092 * {{cts|1|7}}",
+        "template": "cts",
+        "args": ["1", "7"],
+        "rounding": None,
+        "source": (
+            "game/modules/tome/data/talents/chronomancy/"
+            "temporal-combat.lua:200,214-219; "
+            "game/modules/tome/data/talents/chronomancy/"
+            "chronomancer.lua:173-185"
+        ),
+        "notes": [
+            {
+                "text": (
+                    "The base value uses the Paradox Modifier `PM`. If the "
+                    "`T_EMPOWER` sustain is active on Weapon Folding, "
+                    "`getParadoxSpellpower` adds Empower's power "
+                    "(`combatTalentLimit(t, 1, 0.125, 0.55)`) to `PM` "
+                    "(game/modules/tome/data/talents/chronomancy/"
+                    "chronomancer.lua:173-184; "
+                    "game/modules/tome/data/talents/chronomancy/"
+                    "spellbinding.lua:23-33)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/chronomancy/"
+                    "chronomancer.lua:173-185; "
+                    "game/modules/tome/data/talents/chronomancy/"
+                    "spellbinding.lua:23-33"
+                ),
+            }
+        ],
     },
 }
 
@@ -2439,7 +2651,11 @@ def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | Non
     # Unknown ids keep the old reason and never reach the template.
     trap = _trap_slot(talent_id, slot)
     if trap is not None:
-        return {**base, **trap}
+        trap_notes = trap.get("notes")
+        result = {**base, **trap}
+        if trap_notes:
+            result["notes"] = base["notes"] + list(trap_notes)
+        return result
     # F3 hard tail (2026-12-13).  Both rows start ``correlated`` in the
     # discovery grid, but the generic path cannot display them: the anomaly
     # slot is the closed stubbed-randomness set ``xexpr`` already names
@@ -2492,6 +2708,20 @@ def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | Non
                 )
                 reviewed_correlated = True
         elif (
+            exact_review is not None
+            and call_fn == "combatScale"
+            and slot.get("call_args_stable") is False
+        ):
+            from_reason = exact_review.get("from_reason")
+            guards = (
+                from_reason
+                if isinstance(from_reason, (list, tuple, set))
+                else (from_reason,)
+            )
+            if "unverified_x" in guards:
+                reviewed_reason = "unverified_x"
+                reviewed_correlated = True
+        elif (
             cohort_carrier is not None
             and call_fn == "combatScale"
             and slot.get("call_args_stable") is False
@@ -2502,9 +2732,11 @@ def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | Non
                 if isinstance(from_reason, (list, tuple, set))
                 else (from_reason,)
             )
-            if "no_source_candidate" in guards:
-                reviewed_reason = "no_source_candidate"
-                reviewed_correlated = True
+            for candidate_reason in ("no_source_candidate", "unverified_x"):
+                if candidate_reason in guards:
+                    reviewed_reason = candidate_reason
+                    reviewed_correlated = True
+                    break
     if slot.get("status") != "correlated" or reviewed_correlated:
         reason = slot.get("reason_code") or slot.get("reason_detail")
         if reviewed_correlated:
@@ -2662,6 +2894,8 @@ def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | Non
                     "args": list(pm_extension_carrier["args"]),
                     "rounding": pm_extension_carrier["rounding"],
                     "source": pm_extension_carrier["source"],
+                    "notes": base["notes"]
+                    + list(pm_extension_carrier.get("notes") or []),
                     "reason": None,
                 }
         cts_carrier = SOURCE_REVIEWED_CTS_CARRIERS.get(slot_id)
@@ -3263,6 +3497,68 @@ TRAP_SLOTS: dict[str, dict[str, Any]] = {
         "rounding": None,
         "source": "game/modules/tome/data/talents/cunning/traps.lua:1407",
     },
+    # Phase 6 cohort v2 trap-template extension (P6-4, 2026-12-15).
+    "T_DISARMING_TRAP:0": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "mastery_low": 25,
+        "mastery_high": 100,
+        "stat": "cun",
+        "coefficient": 30,
+        "offset": 10,
+        "divisor": 1,
+        "rounding": None,
+        "source": (
+            "game/modules/tome/data/talents/cunning/traps.lua:1013,1051-1053"
+        ),
+        "notes": [
+            {
+                "text": (
+                    "When Trap Priming is the controlling trap mastery talent "
+                    "(Trap Priming procs or `turn_procs.trap_mastery_tid`), "
+                    "the mastery endpoints are 12/60 instead of Trap Mastery's "
+                    "25/100 (game/modules/tome/data/talents/cunning/"
+                    "traps.lua:97-105,564,777)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/cunning/traps.lua:97-105,564,777"
+                ),
+            }
+        ],
+    },
+    "T_GRAVITIC_TRAP:0": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "mastery_low": 25,
+        "mastery_high": 100,
+        "stat": "mag",
+        "coefficient": 10,
+        "offset": 10,
+        "divisor": 1,
+        "rounding": None,
+        "source": (
+            "game/modules/tome/data/talents/cunning/"
+            "traps.lua:102-106,1667,1763-1767"
+        ),
+        "notes": [
+            {
+                "text": (
+                    "When Trap Priming is the controlling trap mastery talent "
+                    "(Trap Priming procs or `turn_procs.trap_mastery_tid`), "
+                    "the mastery endpoints are 12/60 instead of Trap Mastery's "
+                    "25/100 (game/modules/tome/data/talents/cunning/"
+                    "traps.lua:97-105,564,777)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/cunning/traps.lua:97-105,564,777"
+                ),
+            }
+        ],
+    },
 }
 
 # The fourteenth slot is the Flash Bang duration.  A4-TRAPb extends the trap
@@ -3344,6 +3640,16 @@ def _trap_slot(
     spec = TRAP_SLOTS.get(slot_id)
     if spec is None:
         return None
+    from_reason = spec.get("from_reason")
+    if from_reason is not None:
+        guards = (
+            from_reason
+            if isinstance(from_reason, (list, tuple, set))
+            else (from_reason,)
+        )
+        slot_reason = slot.get("reason_code") or slot.get("reason_detail")
+        if slot_reason not in guards:
+            return None
     problem = _trap_spec_problem(spec)
     if problem is not None:
         return _trap_failure(problem)
@@ -3362,6 +3668,9 @@ def _trap_slot(
     display_source = spec.get("display_source")
     if display_source is not None:
         result["local_display_source"] = display_source
+    notes = spec.get("notes")
+    if notes:
+        result["notes"] = list(notes)
     return result
 
 
