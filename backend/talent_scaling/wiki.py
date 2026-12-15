@@ -513,6 +513,255 @@ SOURCE_PROVEN_STATIC: dict[str, dict[str, Any]] = {
             "source": "game/modules/tome/data/talents/chronomancy/speed-control.lua:101",
         },
     },
+    # Phase 6 cohort v2 static literals (P6-1, 2026-12-15).  Each row is a
+    # source-proven constant; the shared guard below still requires the exact
+    # slot id plus ``assumed_static``, so foreign reasons fail closed.
+    "T_ANARCHIC_WALK:0": {
+        "literal": {
+            "text": "8",
+            "source": (
+                "game/addons/tome-cults/tome-cults/data/talents/demented/"
+                "beyond-sanity.lua:66,93-95"
+            ),
+        },
+    },
+    "T_ARROW_STITCHING:1": {
+        "literal": {
+            "text": "50",
+            "source": (
+                "game/modules/tome/data/talents/chronomancy/"
+                "bow-threading.lua:34,117-124"
+            ),
+        },
+    },
+    "T_BACKLASH:0": {
+        "literal": {
+            "text": "10",
+            "source": (
+                "game/modules/tome/data/talents/psionic/"
+                "discharge.lua:148,176-181"
+            ),
+        },
+    },
+    "T_BLADE_FLURRY:1": {
+        "literal": {
+            "text": "100",
+            "source": (
+                "game/modules/tome/data/talents/cunning/"
+                "lethality.lua:101,137-139"
+            ),
+        },
+    },
+    "T_CONTINGENCY:1": {
+        "literal": {
+            "text": "50",
+            "source": (
+                "game/modules/tome/data/talents/chronomancy/"
+                "chronomancy.lua:88,151-160"
+            ),
+        },
+    },
+    "T_CONTROLLED_CHAOS:1": {
+        "literal": {
+            "text": "10",
+            "source": (
+                "game/addons/tome-cults/tome-cults/data/talents/demented/"
+                "beyond-sanity.lua:148,157-161"
+            ),
+        },
+    },
+    "T_DARK_REIGN:0": {
+        "literal": {
+            "text": "20",
+            "source": (
+                "game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/talents/"
+                "corruptions/doom-covenant.lua:29,47-53"
+            ),
+        },
+    },
+    "T_DAUNTING_PRESENCE:0": {
+        "literal": {
+            "text": "6",
+            "source": (
+                "game/modules/tome/data/talents/techniques/"
+                "conditioning.lua:109,133-139"
+            ),
+        },
+    },
+    "T_DEFILED_BLOOD:0": {
+        "literal": {
+            "text": "10",
+            "source": (
+                "game/addons/tome-cults/tome-cults/data/talents/demented/"
+                "horrific-body.lua:138,154-159"
+            ),
+        },
+    },
+    "T_DESTROY_MAGIC:0": {
+        "literal": {
+            "text": "8",
+            "source": "game/modules/tome/data/talents/misc/objects.lua:385,429-432",
+        },
+    },
+    "T_DIRGE_OF_PESTILENCE:1": {
+        "literal": {
+            "text": "5",
+            "source": (
+                "game/modules/tome/data/talents/celestial/"
+                "dirge.lua:163,205-208"
+            ),
+        },
+    },
+    "T_GHOUL:1": {
+        "literal": {
+            "text": "50",
+            "source": "game/modules/tome/data/talents/undeads/ghoul.lua:27,35-36",
+        },
+    },
+    "T_GLACIAL_VAPOUR:1": {
+        "literal": {
+            "text": "8",
+            "source": "game/modules/tome/data/talents/spells/water.lua:87,108-112",
+        },
+    },
+    "T_HEALING_INVERSION:0": {
+        "literal": {
+            "text": "4",
+            "source": (
+                "game/modules/tome/data/talents/corruptions/"
+                "vile-life.lua:136,155-157"
+            ),
+        },
+    },
+    "T_HOPE_WANES:0": {
+        "literal": {
+            "text": "8",
+            "source": (
+                "game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/talents/"
+                "corruptions/oppression.lua:226-228,247-248"
+            ),
+        },
+    },
+    "T_HURRICANE_THROW:1": {
+        "literal": {
+            "text": "1",
+            "source": (
+                "game/modules/tome/data/talents/techniques/"
+                "grappling.lua:263-265,337-339"
+            ),
+        },
+    },
+    "T_ICE_CLAW:1": {
+        "literal": {
+            "text": "3",
+            "source": "game/modules/tome/data/talents/gifts/cold-drake.lua:31,71-75",
+        },
+    },
+    "T_MIND_LINK:1": {
+        "literal": {
+            "text": "14",
+            "source": (
+                "game/modules/tome/data/talents/psionic/"
+                "mentalism.lua:241,290-295"
+            ),
+        },
+    },
+    "T_MIRROR_WALL:0": {
+        "literal": {
+            "text": "3",
+            "source": (
+                "game/addons/tome-orcs/tome-orcs/data/talents/celestial/"
+                "reflection.lua:148-149,246-250"
+            ),
+        },
+    },
+    "T_RECKLESS_STRIKE:1": {
+        "literal": {
+            "text": "25",
+            "source": (
+                "game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/talents/"
+                "corruptions/brutality.lua:140,188"
+            ),
+        },
+    },
+    "T_RETHREAD:1": {
+        "literal": {
+            "text": "3",
+            "source": (
+                "game/modules/tome/data/talents/chronomancy/"
+                "timeline-threading.lua:38,113-116"
+            ),
+        },
+    },
+    "T_ROCKET_POD:0": {
+        "literal": {
+            "text": "2",
+            "source": (
+                "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                "artillery.lua:35,81-82"
+            ),
+        },
+    },
+    "T_ROCKSWALLOW:0": {
+        "literal": {
+            "text": "20",
+            "source": (
+                "game/modules/tome/data/talents/gifts/"
+                "earthen-vines.lua:149,174-177"
+            ),
+        },
+    },
+    "T_ROCKWALK:0": {
+        "literal": {
+            "text": "20",
+            "source": (
+                "game/modules/tome/data/talents/gifts/"
+                "earthen-vines.lua:103,134-137"
+            ),
+        },
+    },
+    "T_STARSCAPE:0": {
+        "literal": {
+            "text": "8",
+            "source": (
+                "game/addons/tome-orcs/tome-orcs/data/talents/celestial/"
+                "void.lua:166,180-185"
+            ),
+        },
+    },
+    "T_TEMPEST_OF_METAL:0": {
+        "literal": {
+            "text": "30",
+            "source": (
+                "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                "butchery.lua:84,101-106"
+            ),
+        },
+    },
+    "T_VILE_TRANSPLANT:1": {
+        "literal": {
+            "text": "18",
+            "source": (
+                "game/modules/tome/data/talents/corruptions/"
+                "vile-life.lua:175,211-215"
+            ),
+        },
+    },
+    "T_WING_BUFFET:0": {
+        "literal": {
+            "text": "3",
+            "source": "game/modules/tome/data/talents/gifts/fire-drake.lua:41,76-82",
+        },
+    },
+    "T_ATROPHY:1": {
+        "literal": {
+            "text": "10",
+            "source": (
+                "game/addons/tome-cults/tome-cults/data/talents/demented/"
+                "chronophage.lua:37,129-132"
+            ),
+        },
+    },
     # Dynamic/equipment/state-dependent slots: stay sampled with a precise
     # reason instead of a guessed literal.
     "T_BALANCE:2": {
