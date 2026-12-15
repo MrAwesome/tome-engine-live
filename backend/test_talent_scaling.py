@@ -10890,10 +10890,10 @@ class Phase6RoutineCarrierSourceReviewTests(unittest.TestCase):
         },
         "T_DARK_TORRENT:1": {
             "fragment": (
-                "{{cs|Raw Talent Level of Creeping Darkness"
+                "floor({{cs|Raw Talent Level of Creeping Darkness"
                 " + Raw Talent Level of Dark Vision"
                 " + Raw Talent Level of Dark Torrent"
-                " + Raw Talent Level of Dark Tendrils|5|1|40|20}}"
+                " + Raw Talent Level of Dark Tendrils|5|1|40|20}})"
             ),
             "template": "cs",
             "args": [
@@ -10908,7 +10908,7 @@ class Phase6RoutineCarrierSourceReviewTests(unittest.TestCase):
                 "40",
                 "20",
             ],
-            "rounding": None,
+            "rounding": "floor",
             "source": (
                 "game/modules/tome/data/talents/cursed/"
                 "darkness.lua:140-153,430-435"

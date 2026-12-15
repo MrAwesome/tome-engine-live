@@ -1827,10 +1827,10 @@ SOURCE_REVIEWED_COHORT_V2_CARRIERS: dict[str, dict[str, Any]] = {
     "T_DARK_TORRENT:1": {
         "from_reason": ("no_source_candidate", "no_transform_fit"),
         "fragment": (
-            "{{cs|Raw Talent Level of Creeping Darkness"
+            "floor({{cs|Raw Talent Level of Creeping Darkness"
             " + Raw Talent Level of Dark Vision"
             " + Raw Talent Level of Dark Torrent"
-            " + Raw Talent Level of Dark Tendrils|5|1|40|20}}"
+            " + Raw Talent Level of Dark Tendrils|5|1|40|20}})"
         ),
         "template": "cs",
         "args": [
@@ -1845,7 +1845,7 @@ SOURCE_REVIEWED_COHORT_V2_CARRIERS: dict[str, dict[str, Any]] = {
             "40",
             "20",
         ],
-        "rounding": None,
+        "rounding": "floor",
         "source": (
             "game/modules/tome/data/talents/cursed/darkness.lua:140-153,430-435"
         ),
