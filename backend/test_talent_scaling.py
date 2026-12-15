@@ -10417,6 +10417,65 @@ class ExactLiteralSourceReviewTests(unittest.TestCase):
         ),
     }
 
+    # Phase 6 cohort v2 exact plain literals (P6-2, 2026-12-15).
+    COHORT_V2_LITERALS = {
+        "T_BOW_MASTERY:0": (
+            "100 * sqrt(Talent Level / 5) / 1.5",
+            "game/modules/tome/data/talents/techniques/bow.lua:27,34-39",
+        ),
+        "T_SKIRMISHER_SLING_SUPREMACY:0": (
+            "100 * sqrt(Talent Level / 5) / 1.5",
+            "game/modules/tome/data/talents/techniques/"
+            "skirmisher-slings.lua:26,33-38",
+        ),
+        "T_STEAMGUN_MASTERY:0": (
+            "100 * sqrt(Talent Level / 5) / 1.5",
+            "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+            "gunner-training.lua:28,35-40",
+        ),
+        "T_AUTOLOADER:2": (
+            "100 * sqrt(Talent Level / 5) / 1.5",
+            "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+            "gadgets.lua:32,54-65",
+        ),
+        "T_CLOAK_GESTURE:0": (
+            "floor(Talent Level / 2) * 2 + 3",
+            "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+            "avoidance.lua:59,113-117",
+        ),
+        "T_DYNAMIC_RECHARGE:1": (
+            "Talent Level <= 6 ? 1 : 2",
+            "game/modules/tome/data/talents/spells/"
+            "energy-alchemy.lua:57,73-76",
+        ),
+        "T_ELDRITCH_BLOW:0": (
+            "floor(100 * combatTalentWeaponDamage(t, 0.6, "
+            "(100 + combatTalentSpellDamage(t, 50, 300)) / 100))",
+            "game/modules/tome/data/talents/spells/"
+            "eldritch-shield.lua:43,62",
+        ),
+        "T_PULSE_DETONATOR:1": (
+            "floor(Talent Level / 2) * 2 + 1",
+            "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+            "automation.lua:29,48-50",
+        ),
+        "T_SHARED_INSANITY:1": (
+            "floor(Raw Talent Level / 2)",
+            "game/addons/tome-cults/tome-cults/data/talents/demented/"
+            "friend-of-the-worm.lua:528,544-548",
+        ),
+        "T_THALOREN_WRATH:0": (
+            "6 + 0.6 * max(Willpower, Constitution)",
+            "game/modules/tome/data/talents/misc/races.lua:321,327-329",
+        ),
+    }
+    COHORT_V2_REASONS = {
+        "T_DYNAMIC_RECHARGE:1": "assumed_static",
+        "T_ELDRITCH_BLOW:0": (
+            "call arguments differ between discovery contexts"
+        ),
+    }
+
     @staticmethod
     def _slot(slot_id, reason_code="conditional_value"):
         return {
@@ -10460,12 +10519,14 @@ class ExactLiteralSourceReviewTests(unittest.TestCase):
             ],
         }
 
-    def test_map_accounts_for_exactly_the_eight_targets(self):
+    def test_map_accounts_for_exactly_the_reviewed_targets(self):
         self.assertEqual(
             set(wiki.SOURCE_REVIEWED_EXACT_LITERALS),
-            set(self.LITERALS) | {"T_SHALOREN_SPEED:0"},
+            set(self.LITERALS)
+            | {"T_SHALOREN_SPEED:0"}
+            | set(self.COHORT_V2_LITERALS),
         )
-        self.assertEqual(len(wiki.SOURCE_REVIEWED_EXACT_LITERALS), 8)
+        self.assertEqual(len(wiki.SOURCE_REVIEWED_EXACT_LITERALS), 18)
 
     def test_each_literal_emits_its_text_and_source(self):
         for slot_id, (text, source) in self.LITERALS.items():
@@ -10490,6 +10551,133 @@ class ExactLiteralSourceReviewTests(unittest.TestCase):
         self.assertEqual(rendered["status"], "no_annotation")
         self.assertEqual(rendered["reason"], "assumed_static")
         self.assertIsNone(rendered.get("literal"))
+
+    def test_cohort_v2_exact_literal_emits_text_and_source(self):
+        for slot_id, (text, source) in self.COHORT_V2_LITERALS.items():
+            talent_id = slot_id.split(":", 1)[0]
+            reason = self.COHORT_V2_REASONS.get(
+                slot_id, "expression_unverified"
+            )
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    talent_id, self._slot(slot_id, reason)
+                )
+                self.assertEqual(rendered["status"], "literal")
+                self.assertIsNone(rendered["template"])
+                self.assertIsNone(rendered["fragment"])
+                self.assertEqual(
+                    rendered["literal"], {"text": text, "source": source}
+                )
+                self.assertNotIn("{{", text)
+                self.assertNotIn("}}", text)
+                self.assertNotIn("<x>", text)
+                self.assertNotIn("#slot{", text)
+
+    def test_cohort_v2_exact_literal_pre_verify_reason_resolves(self):
+        for slot_id in (
+            "T_BOW_MASTERY:0",
+            "T_SKIRMISHER_SLING_SUPREMACY:0",
+            "T_STEAMGUN_MASTERY:0",
+            "T_AUTOLOADER:2",
+            "T_CLOAK_GESTURE:0",
+            "T_PULSE_DETONATOR:1",
+            "T_SHARED_INSANITY:1",
+            "T_THALOREN_WRATH:0",
+        ):
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    talent_id, self._slot(slot_id, "no_transform_fit")
+                )
+                self.assertEqual(rendered["status"], "literal")
+                self.assertEqual(
+                    rendered["literal"]["text"],
+                    self.COHORT_V2_LITERALS[slot_id][0],
+                )
+
+    def test_cohort_v2_exact_literal_foreign_reason_fails_closed(self):
+        for slot_id in self.COHORT_V2_LITERALS:
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    talent_id, self._slot(slot_id, "conditional_value")
+                )
+                self.assertEqual(rendered["status"], "no_annotation")
+                self.assertEqual(rendered["reason"], "conditional_value")
+                self.assertIsNone(rendered.get("literal"))
+
+    def test_cohort_v2_exact_literal_requires_exact_slot_id(self):
+        rendered = wiki.render_slot(
+            "T_BOW_MASTERY",
+            self._slot("T_BOW_MASTERY:1", "expression_unverified"),
+        )
+        self.assertEqual(rendered["status"], "no_annotation")
+        self.assertEqual(rendered["reason"], "expression_unverified")
+        self.assertIsNone(rendered.get("literal"))
+
+    def test_cohort_v2_eldritch_blow_correlated_unstable_call_emits(self):
+        slot = {
+            "slot_id": "T_ELDRITCH_BLOW:0",
+            "kind": "numeric",
+            "status": "correlated",
+            "call": {
+                "fn": "combatTalentWeaponDamage",
+                "kind": "primitive",
+            },
+            "call_args": ["T_ELDRITCH_BLOW", 0.6, 2.6285],
+            "call_args_stable": False,
+            "call_args_unstable": [2],
+            "transform": ["mul100"],
+            "arg_values": {},
+        }
+        rendered = wiki.render_slot("T_ELDRITCH_BLOW", slot)
+        self.assertEqual(rendered["status"], "literal")
+        self.assertEqual(
+            rendered["literal"],
+            {
+                "text": self.COHORT_V2_LITERALS["T_ELDRITCH_BLOW:0"][0],
+                "source": self.COHORT_V2_LITERALS["T_ELDRITCH_BLOW:0"][1],
+            },
+        )
+
+    def test_cohort_v2_eldritch_blow_stable_call_fails_closed(self):
+        slot = {
+            "slot_id": "T_ELDRITCH_BLOW:0",
+            "kind": "numeric",
+            "status": "correlated",
+            "call": {
+                "fn": "combatTalentWeaponDamage",
+                "kind": "primitive",
+            },
+            "call_args": ["T_ELDRITCH_BLOW", 0.6, 2.6285],
+            "call_args_stable": True,
+            "transform": ["mul100"],
+            "arg_values": {},
+        }
+        rendered = wiki.render_slot("T_ELDRITCH_BLOW", slot)
+        self.assertNotEqual(rendered["status"], "literal")
+        self.assertIsNone(rendered.get("literal"))
+
+    def test_existing_exact_literal_rows_are_unchanged(self):
+        gesture = wiki.render_slot(
+            "T_GESTURE_OF_MALICE",
+            self._slot("T_GESTURE_OF_MALICE:0", "conditional_value"),
+        )
+        self.assertEqual(
+            gesture["literal"],
+            {
+                "text": self.LITERALS["T_GESTURE_OF_MALICE:0"][0],
+                "source": self.LITERALS["T_GESTURE_OF_MALICE:0"][1],
+            },
+        )
+        shaloren = wiki.render_slot(
+            "T_SHALOREN_SPEED",
+            self._slot("T_SHALOREN_SPEED:0", "unsupported"),
+        )
+        self.assertEqual(
+            shaloren["literal"]["text"],
+            "100 * combatStatScale(max(Dexterity, Magic), 0.1, 0.476)",
+        )
 
     def test_export_marks_molten_metal_literal_and_pagegen_substitutes_it(self):
         row = self._row(

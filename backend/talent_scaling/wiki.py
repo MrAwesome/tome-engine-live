@@ -1217,6 +1217,122 @@ SOURCE_REVIEWED_EXACT_LITERALS: dict[str, dict[str, Any]] = {
             ),
         },
     },
+    # Phase 6 cohort v2 exact plain literals (P6-2, 2026-12-15).  Each row is
+    # an exact closed formula from the cited source, emitted through the
+    # plain-literal channel with an exact-id and reason guard so foreign
+    # reasons fail closed.  Discovered ``expression_unverified`` slots still
+    # spell the pre-verification reason ``no_transform_fit`` in raw rows, so
+    # both spellings are accepted for those exact ids.  ``T_ELDRITCH_BLOW:0``
+    # is the unstable-argument ``combatTalentWeaponDamage`` call whose source
+    # formula is exact: ``eldritch-shield.lua:43,62`` calls
+    # ``combatTalentWeaponDamage(t, 0.6, (100 + combatTalentSpellDamage(t,
+    # 50, 300)) / 100)`` and formats ``100 * ...`` with ``%d%%`` (truncate).
+    # ``T_DYNAMIC_RECHARGE:1`` is the closed piecewise constant from
+    # ``energy-alchemy.lua:57,73-76``.
+    "T_BOW_MASTERY:0": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "literal": {
+            "text": "100 * sqrt(Talent Level / 5) / 1.5",
+            "source": (
+                "game/modules/tome/data/talents/techniques/bow.lua:27,34-39"
+            ),
+        },
+    },
+    "T_SKIRMISHER_SLING_SUPREMACY:0": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "literal": {
+            "text": "100 * sqrt(Talent Level / 5) / 1.5",
+            "source": (
+                "game/modules/tome/data/talents/techniques/"
+                "skirmisher-slings.lua:26,33-38"
+            ),
+        },
+    },
+    "T_STEAMGUN_MASTERY:0": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "literal": {
+            "text": "100 * sqrt(Talent Level / 5) / 1.5",
+            "source": (
+                "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                "gunner-training.lua:28,35-40"
+            ),
+        },
+    },
+    "T_AUTOLOADER:2": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "literal": {
+            "text": "100 * sqrt(Talent Level / 5) / 1.5",
+            "source": (
+                "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                "gadgets.lua:32,54-65"
+            ),
+        },
+    },
+    "T_CLOAK_GESTURE:0": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "literal": {
+            "text": "floor(Talent Level / 2) * 2 + 3",
+            "source": (
+                "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                "avoidance.lua:59,113-117"
+            ),
+        },
+    },
+    "T_DYNAMIC_RECHARGE:1": {
+        "from_reason": "assumed_static",
+        "literal": {
+            "text": "Talent Level <= 6 ? 1 : 2",
+            "source": (
+                "game/modules/tome/data/talents/spells/"
+                "energy-alchemy.lua:57,73-76"
+            ),
+        },
+    },
+    "T_ELDRITCH_BLOW:0": {
+        "from_reason": (
+            "unsupported",
+            "call arguments differ between discovery contexts",
+        ),
+        "literal": {
+            "text": (
+                "floor(100 * combatTalentWeaponDamage(t, 0.6, "
+                "(100 + combatTalentSpellDamage(t, 50, 300)) / 100))"
+            ),
+            "source": (
+                "game/modules/tome/data/talents/spells/"
+                "eldritch-shield.lua:43,62"
+            ),
+        },
+    },
+    "T_PULSE_DETONATOR:1": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "literal": {
+            "text": "floor(Talent Level / 2) * 2 + 1",
+            "source": (
+                "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                "automation.lua:29,48-50"
+            ),
+        },
+    },
+    "T_SHARED_INSANITY:1": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "literal": {
+            "text": "floor(Raw Talent Level / 2)",
+            "source": (
+                "game/addons/tome-cults/tome-cults/data/talents/demented/"
+                "friend-of-the-worm.lua:528,544-548"
+            ),
+        },
+    },
+    "T_THALOREN_WRATH:0": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "literal": {
+            "text": "6 + 0.6 * max(Willpower, Constitution)",
+            "source": (
+                "game/modules/tome/data/talents/misc/races.lua:321,327-329"
+            ),
+        },
+    },
 }
 
 
@@ -2109,13 +2225,32 @@ def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | Non
         ):
             reviewed_reason = "stubbed_randomness"
             reviewed_correlated = True
+        elif exact_review is not None and call_fn == "combatStatScale":
+            from_reason = exact_review.get("from_reason")
+            guards = (
+                from_reason
+                if isinstance(from_reason, (list, tuple, set))
+                else (from_reason,)
+            )
+            if "unsupported" in guards:
+                reviewed_reason = "unsupported"
+                reviewed_correlated = True
         elif (
             exact_review is not None
-            and exact_review.get("from_reason") == "unsupported"
-            and call_fn == "combatStatScale"
+            and call_fn == "combatTalentWeaponDamage"
+            and slot.get("call_args_stable") is False
         ):
-            reviewed_reason = "unsupported"
-            reviewed_correlated = True
+            from_reason = exact_review.get("from_reason")
+            guards = (
+                from_reason
+                if isinstance(from_reason, (list, tuple, set))
+                else (from_reason,)
+            )
+            if "call arguments differ between discovery contexts" in guards:
+                reviewed_reason = (
+                    "call arguments differ between discovery contexts"
+                )
+                reviewed_correlated = True
     if slot.get("status") != "correlated" or reviewed_correlated:
         reason = slot.get("reason_code") or slot.get("reason_detail")
         if reviewed_correlated:
@@ -2154,20 +2289,25 @@ def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | Non
                 "reason": None,
             }
         exact_review = SOURCE_REVIEWED_EXACT_LITERALS.get(slot_id)
-        if exact_review is not None and reason == exact_review.get(
-            "from_reason", "conditional_value"
-        ):
-            literal = exact_review.get("literal")
-            if literal is not None:
-                return {
-                    **base,
-                    "status": LITERAL_STATUS,
-                    "fragment": None,
-                    "template": None,
-                    "args": None,
-                    "literal": dict(literal),
-                    "reason": None,
-                }
+        if exact_review is not None:
+            from_reason = exact_review.get("from_reason", "conditional_value")
+            guards = (
+                from_reason
+                if isinstance(from_reason, (list, tuple, set))
+                else (from_reason,)
+            )
+            if reason in guards:
+                literal = exact_review.get("literal")
+                if literal is not None:
+                    return {
+                        **base,
+                        "status": LITERAL_STATUS,
+                        "fragment": None,
+                        "template": None,
+                        "args": None,
+                        "literal": dict(literal),
+                        "reason": None,
+                    }
         composite_review = SOURCE_REVIEWED_COMPOSITE_LITERALS.get(slot_id)
         if composite_review is not None:
             from_reason = composite_review.get("from_reason", "conditional_value")
