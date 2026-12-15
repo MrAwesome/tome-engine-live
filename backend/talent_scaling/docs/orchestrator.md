@@ -111,10 +111,10 @@ Before dispatch, verify:
 Dispatch prompt:
 
 ```text
-You are implementing <card-id> from backend/talent_scaling/docs/phase3-tasks.md.
+You are implementing <card-id> from the current phase task board.
 Read only:
-- backend/talent_scaling/docs/phase3-tasks.md (card <id>)
-- backend/talent_scaling/docs/phase3-plan.md (<workstream/card> detail)
+- backend/talent_scaling/docs/<phase>-tasks.md (card <id>)
+- backend/talent_scaling/docs/<phase>-plan.md (<workstream/card> detail)
 - <source paths/symbols named in the card>
 - <artifact or fixture paths>
 Do not read: the full proposal, the builder plan, other cards, unrelated docs.
