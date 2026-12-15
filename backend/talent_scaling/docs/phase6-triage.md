@@ -1,8 +1,9 @@
 # Phase 6 cohort-v2 triage
 
-Status: read-only source triage for the next 75-page cohort. No code, wiki page,
-engine run, or tracked artifact was changed by this triage. Computed from the
-final phase-5 artifacts under `backend/talent_scaling/.artifacts/ts5-f6/` and
+Status: complete, closed 2026-12-15; source triage plus closeout outcomes.
+The original triage was read-only; the phase-6 cards then implemented its
+routes. No wiki page, engine run, or tracked artifact was changed. Computed
+from the final phase-5 artifacts under `backend/talent_scaling/.artifacts/ts5-f6/` and
 the pinned source at `/home/glenn/code/t-engine4-worktrees/tome-1.7.6` plus the
 installed 1.7.4 DLC trees under `/home/glenn/code/t-engine4/game/addons/`.
 
@@ -198,3 +199,13 @@ nested-format artifact), with all-talent pagegen `1209/1488`.
 unchanged and the raw extractor row stays private. Projection over 3,768 slots:
 `3206 ok / 401 no_annotation / 34 needs_manual / 12 unsupported / 97 literal /
 18 variable`; cohort `75/75`; all pagegen `1209/1488`.
+
+## Phase 6 outcome (2026-12-15)
+
+All cohort-v2 routes are implemented: 74 annotated slots plus the one excluded
+nested-format artifact. Final combined projection over `ts5-f6`:
+`3206 ok / 401 no_annotation / 34 needs_manual / 12 unsupported / 97 literal /
+18 variable` over `3768` slots; cohort pagegen `75/75`; all-talent pagegen
+`1209/1488`. D1, D2, and D3 were emitted as recommended; D4 is recorded above
+and in `phase6-report.md`. Remaining gaps: 228 mapped failing pages / 375
+blocking slots and 51 unmapped failing talents.

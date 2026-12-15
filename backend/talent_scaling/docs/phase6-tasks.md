@@ -1,6 +1,7 @@
 # Phase 6 task board: easiest-first cohort v2
 
-Status: active, created 2026-12-15. Phase 5 is closed (`phase5-report.md`).
+Status: complete, closed 2026-12-15 (`phase6-report.md`). Created 2026-12-15.
+Phase 5 is closed (`phase5-report.md`).
 Base: `talent-scaling-extraction` branch tip containing this board (on top of
 `0eb6adc`). Use the current branch tip for worktrees.
 
@@ -49,7 +50,7 @@ The exact snippet is in `phase6-plan.md` under "Measurement path".
 - **No prose diffing.** Notes stay in `notes`/`existing_notes`, never in
   `desc=`; variable rows use descriptive plain text per slot.
 
-## Card P6-1 — static-proven literals (29 slots)
+## Card P6-1 — static-proven literals (29 slots) — **done**
 
 Depends: phase-6 docs committed.
 
@@ -81,7 +82,7 @@ Acceptance: tests pass; buckets `no_annotation 472→443`, `literal 57→86`
 `1134→1163`; no tracked artifacts. Commit once:
 `feat(talent-scaling): emit cohort v2 static literals`.
 
-## Card P6-2 — exact plain literals (10 slots)
+## Card P6-2 — exact plain literals (10 slots) — **done**
 
 Depends: P6-1.
 
@@ -108,7 +109,7 @@ Acceptance: tests pass; `unsupported 13→12`, `no_annotation 443→434`,
 `literal 86→96`; cohort `29→39`; all pagegen `1163→1173`. Commit:
 `feat(talent-scaling): emit cohort v2 exact literals`.
 
-## Card P6-3 — routine existing-template carriers (15 slots)
+## Card P6-3 — routine existing-template carriers (15 slots) — **done**
 
 Depends: P6-2.
 
@@ -135,7 +136,7 @@ Acceptance: tests pass; `ok 3178→3193`, `no_annotation 434→420`,
 `needs_manual 37→36`; cohort `39→54`; all pagegen `1173→1188`. Commit:
 `feat(talent-scaling): emit cohort v2 routine carriers`.
 
-## Card P6-4 — special, PM, trap, and decision carriers (14 slots)
+## Card P6-4 — special, PM, trap, and decision carriers (14 slots) — **done**
 
 Depends: P6-3. D1–D3 decisions are fixed (D1 approved 2026-12-15).
 
@@ -173,7 +174,7 @@ emission route, report the measured bucket delta and do not force these
 numbers. Commit:
 `feat(talent-scaling): emit cohort v2 special carriers`.
 
-## Card P6-5 — variable-text state rows (6 slots)
+## Card P6-5 — variable-text state rows (6 slots) — **done**
 
 Depends: P6-4.
 
@@ -197,7 +198,7 @@ Acceptance: tests pass; `no_annotation 408→402`, `variable 12→18`; cohort
 `68→74`; all pagegen `1202→1208`; no note text enters `desc=`. Commit:
 `feat(talent-scaling): emit cohort v2 variable rows`.
 
-## Card P6-6 — nested-format artifact exclusion (1 slot)
+## Card P6-6 — nested-format artifact exclusion (1 slot) — **done**
 
 Depends: P6-5.
 
@@ -224,7 +225,7 @@ fail-closed test; only `T_AETHER_AVATAR:0` leaves the exported/declared slots
 pagegen `1208→1209`; no other slot/status/description drift. Commit:
 `fix(talent-scaling): exclude nested format artifact slot`.
 
-## Card P6-7 — cohort-v2 QA and closeout
+## Card P6-7 — cohort-v2 QA and closeout — **done**
 
 Depends: P6-1 through P6-6 merged.
 
@@ -247,6 +248,17 @@ Acceptance: final buckets reconcile over 3,768 slots; cohort `75/75`; all
 pagegen `1209/1488`; tests pass; no tracked artifacts; pinned tree clean; report
 written. Commit:
 `docs(talent-scaling): close phase 6 cohort v2`.
+
+## Card outcomes (2026-12-15)
+
+All cards complete and merged. Final combined projection over `ts5-f6`:
+`3,206 ok / 401 no_annotation / 34 needs_manual / 12 unsupported / 97 literal /
+18 variable` over `3,768` slots; cohort v2 pagegen `75/75`; all-talent pagegen
+`1,209/1,488`; base `2,678` slots and `845/1,040` pagegen. D1–D4 were taken as
+recorded above (D4 excludes `T_AETHER_AVATAR:0` with
+`nested_format_artifact`). Remaining: 228 mapped failing pages / 375 blocking
+slots and 51 unmapped failing talents. Card commits and fixes are listed in
+[`phase6-report.md`](phase6-report.md).
 
 ## Handoff format (10 lines maximum)
 

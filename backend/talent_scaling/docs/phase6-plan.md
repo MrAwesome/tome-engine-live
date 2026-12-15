@@ -1,8 +1,9 @@
 # Phase 6 plan: easiest-first cohort v2
 
-Status: active, created 2026-12-15 after phase 5 closed at `0eb6adc` and was
-pushed. Base for all phase-6 cards is the `talent-scaling-extraction` branch
-tip containing this plan and board (on top of `0eb6adc`).
+Status: complete, closed 2026-12-15 in [`phase6-report.md`](phase6-report.md).
+Created after phase 5 closed at `0eb6adc` and was pushed. Base for all phase-6
+cards was the `talent-scaling-extraction` branch tip containing this plan and
+board (on top of `0eb6adc`).
 
 Board: [`phase6-tasks.md`](phase6-tasks.md). Triage:
 [`phase6-triage.md`](phase6-triage.md). Cohort manifest:
@@ -175,3 +176,13 @@ No card runs the engine. The pinned tree stays clean and untouched.
 
 All emission cards edit `wiki.py` and the same test file, so they are serial.
 No parallel writing of `wiki.py`.
+
+## Closeout
+
+All cards P6-1 through P6-6 merged and P6-7 closed on 2026-12-15. Final
+combined projection: `3,768` slots = `3,206 ok / 401 no_annotation / 34
+needs_manual / 12 unsupported / 97 literal / 18 variable`; cohort v2 pagegen
+`75/75`; all-talent pagegen `1,209/1,488`. Base projection: `2,678` slots and
+pagegen `845/1,040`. Remaining: 228 mapped failing pages / 375 blocking slots
+and 51 unmapped failing talents. Commits, decisions, hashes, and commands are
+in [`phase6-report.md`](phase6-report.md).
