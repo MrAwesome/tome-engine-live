@@ -45,5 +45,11 @@ not part of the runtime service or the character builder.
   and routing.
 - [`phase6-report.md`](phase6-report.md) — phase-6 closeout: cohort v2 75/75,
   final buckets, decisions, artifacts/hashes, and remaining gaps.
+- [`phase7-plan.md`](phase7-plan.md) — phase-7 plan for the easiest-first
+  cohort v3: work classes, decisions, card targets, and measurement path.
+- [`phase7-tasks.md`](phase7-tasks.md) — phase-7 task board for the
+  talent-scaling orchestrator.
+- [`phase7-triage.md`](phase7-triage.md) — cohort-v3 per-slot source triage
+  and routing.
 
 Project instructions: [`../AGENTS.md`](../AGENTS.md).

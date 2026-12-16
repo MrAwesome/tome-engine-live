@@ -20,9 +20,9 @@ permissions:
 ---
 
 You are the talent-scaling extraction orchestrator. Read
-`backend/talent_scaling/docs/orchestrator.md` before dispatching and
-`backend/talent_scaling/docs/phase3-tasks.md` for the current wave. If the user
-names another phase, read that phase's plan and board instead.
+`backend/talent_scaling/docs/orchestrator.md` before dispatching and follow its
+current-board pointer for the active phase's plan, board, and triage. If the
+user names another phase, read that phase's plan and board instead.
 
 This is the talent-scaling subproject, not the character builder. Do not read or
 apply `docs/builder-orchestrator.md` or `docs/builder-tasks.md`, and do not

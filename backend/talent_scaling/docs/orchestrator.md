@@ -5,13 +5,17 @@ Status: active.
 Companion to [`orchestrator-guidelines.md`](../../../docs/orchestrator-guidelines.md)
 (generic context-hygiene and delegation rules; read that once). The selectable
 OpenCode primary agent lives at
-`.opencode/agents/talent-scaling-orchestrator.md`. The phase-6 board is complete
+`.opencode/agents/talent-scaling-orchestrator.md`. The current active board is
+phase 7: [`phase7-tasks.md`](phase7-tasks.md), with plan
+[`phase7-plan.md`](phase7-plan.md), triage
+[`phase7-triage.md`](phase7-triage.md), and cohort manifest
+[`../fixtures/cohort-v3.json`](../fixtures/cohort-v3.json). Phase 6 is complete
 and closed in [`phase6-report.md`](phase6-report.md):
-[`phase6-tasks.md`](phase6-tasks.md), with plan
-[`phase6-plan.md`](phase6-plan.md) and triage
-[`phase6-triage.md`](phase6-triage.md). No next-phase board is active yet.
-Phase 5 is closed in [`phase5-report.md`](phase5-report.md); the phase-4 board
-and audit are [`phase4-tasks.md`](phase4-tasks.md) and
+[`phase6-tasks.md`](phase6-tasks.md), plan
+[`phase6-plan.md`](phase6-plan.md), and triage
+[`phase6-triage.md`](phase6-triage.md). Phase 5 is closed in
+[`phase5-report.md`](phase5-report.md); the phase-4 board and audit are
+[`phase4-tasks.md`](phase4-tasks.md) and
 [`phase4-page-parity.md`](phase4-page-parity.md).
 
 This is the talent-scaling extraction subproject, not the character builder.
