@@ -2540,6 +2540,184 @@ SOURCE_REVIEWED_COHORT_V2_CARRIERS: dict[str, dict[str, Any]] = {
 }
 
 
+# Phase 7 cohort v3 routine existing-template carriers (P7-3, 2026-12-16).
+# Every row keeps the existing wiki template(s) plus only the talent-local
+# arithmetic around them.  The map is keyed by the exact slot id and applies
+# only while the slot's current reason matches ``from_reason``; an ``ok``,
+# correlated, or re-bucketed slot fails closed.  Expression rows accept both
+# the rendered ``expression_unverified`` reason and the raw pre-verification
+# ``no_transform_fit`` spelling.  ``T_BULLSEYE:2`` is the ``ambiguous_call``
+# cooldown-reduction term (``archery.lua:672,701-706``).
+# ``T_DARK_TENDRILS:2`` reuses the exact ``T_DARK_TORRENT:1`` fragment over the
+# same sum of four raw talent levels (``darkness.lua:140-153,473-478``); its raw
+# and rendered spellings are ``no_transform_fit`` / ``no_source_candidate``.
+# The four summon durations keep the documented ``Resilience`` symbol
+# (``summon-augmentation.lua:135``) rather than baking the recorded ``-1``
+# corner.  ``T_STOP:2`` reuses the existing PM/Extension clamp
+# (``chronomancer.lua:188-202``).
+SOURCE_REVIEWED_COHORT_V3_CARRIERS: dict[str, dict[str, Any]] = {
+    "T_BIOFEEDBACK:3": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": (
+            "10 * min(1, {{ctl|0.1|0.85|0.5}})"
+            " * {{cs|Willpower * Talent Level|0|0|2.5|500|0.75}}"
+        ),
+        "template": ["ctl", "cs"],
+        "args": [
+            ["0.1", "0.85", "0.5"],
+            ["Willpower * Talent Level", "0", "0", "2.5", "500", "0.75"],
+        ],
+        "rounding": None,
+        "source": (
+            "game/modules/tome/data/talents/psionic/feedback.lua:27-36; "
+            "game/modules/tome/class/interface/Combat.lua:1505-1511,1606-1621"
+        ),
+    },
+    "T_BULLSEYE:2": {
+        "from_reason": "ambiguous_call",
+        "fragment": "floor({{ctl|5|2|4.5}})",
+        "template": "ctl",
+        "args": ["5", "2", "4.5"],
+        "rounding": "floor",
+        "source": (
+            "game/modules/tome/data/talents/techniques/archery.lua:672,701-706"
+        ),
+    },
+    "T_CALL_OF_THE_CRYPT:1": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": "max(1, Character Level + {{cs|Talent Level|-6|0.9|2|5}})",
+        "template": "cs",
+        "args": ["Talent Level", "-6", "0.9", "2", "5"],
+        "rounding": "floor",
+        "source": (
+            "game/modules/tome/data/talents/spells/master-of-bones.lua:"
+            "180-212,278-285"
+        ),
+    },
+    "T_DARK_TENDRILS:2": {
+        "from_reason": ("no_source_candidate", "no_transform_fit"),
+        "fragment": (
+            "floor({{cs|Raw Talent Level of Creeping Darkness"
+            " + Raw Talent Level of Dark Vision"
+            " + Raw Talent Level of Dark Torrent"
+            " + Raw Talent Level of Dark Tendrils|5|1|40|20}})"
+        ),
+        "template": "cs",
+        "args": [
+            (
+                "Raw Talent Level of Creeping Darkness"
+                " + Raw Talent Level of Dark Vision"
+                " + Raw Talent Level of Dark Torrent"
+                " + Raw Talent Level of Dark Tendrils"
+            ),
+            "5",
+            "1",
+            "40",
+            "20",
+        ],
+        "rounding": "floor",
+        "source": (
+            "game/modules/tome/data/talents/cursed/darkness.lua:140-153,473-478"
+        ),
+    },
+    "T_DIRGE_ACOLYTE:0": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": "floor({{cts|2|6|0.75}} * sqrt(Character Level))",
+        "template": "cts",
+        "args": ["2", "6", "0.75"],
+        "rounding": "floor",
+        "source": (
+            "game/modules/tome/data/talents/celestial/dirge.lua:63,248-260"
+        ),
+    },
+    "T_FIRE_DRAKE:0": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": "floor({{cs|Talent Level|2|0|7|5}}) + Resilience",
+        "template": "cs",
+        "args": ["Talent Level", "2", "0", "7", "5"],
+        "rounding": "floor",
+        "source": (
+            "game/modules/tome/data/talents/gifts/summon-distance.lua:822,896-902; "
+            "game/modules/tome/data/talents/gifts/summon-augmentation.lua:135"
+        ),
+    },
+    "T_HYDRA:0": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": "floor({{cs|Talent Level|5|0|10|5}}) + Resilience",
+        "template": "cs",
+        "args": ["Talent Level", "5", "0", "10", "5"],
+        "rounding": "floor",
+        "source": (
+            "game/modules/tome/data/talents/gifts/summon-distance.lua:543,617-623; "
+            "game/modules/tome/data/talents/gifts/summon-augmentation.lua:135"
+        ),
+    },
+    "T_JELLY:0": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": "floor({{cs|Talent Level|5|0|10|5}}) + Resilience",
+        "template": "cs",
+        "args": ["Talent Level", "5", "0", "10", "5"],
+        "rounding": "floor",
+        "source": (
+            "game/modules/tome/data/talents/gifts/summon-melee.lua:219,296-302; "
+            "game/modules/tome/data/talents/gifts/summon-augmentation.lua:135"
+        ),
+    },
+    "T_STOP:2": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": "max(1, ceil(floor(ceil({{cts|2.3|4.3}}) * PM) * Extension))",
+        "template": "cts",
+        "args": ["2.3", "4.3"],
+        "rounding": None,
+        "source": (
+            "game/modules/tome/data/talents/chronomancy/stasis.lua:87,112-118; "
+            "game/modules/tome/data/talents/chronomancy/chronomancer.lua:188-202"
+        ),
+    },
+    "T_TAKE_A_BITE:0": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": (
+            "max({{css|Str|50|150}}, {{css|Dex|50|150}},"
+            " {{css|Mag|50|150}})"
+        ),
+        "template": ["css", "css", "css"],
+        "args": [
+            ["Str", "50", "150"],
+            ["Dex", "50", "150"],
+            ["Mag", "50", "150"],
+        ],
+        "rounding": None,
+        "source": (
+            "game/addons/tome-cults/tome-cults/data/talents/misc/"
+            "races.lua:381,407-412; "
+            "game/modules/tome/class/interface/Combat.lua:1574-1594"
+        ),
+    },
+    "T_TRAP_LAUNCHER:1": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": "(1 - {{cl|Talent Level|0.5|1|0|0.8|5}}) * 100",
+        "template": "cl",
+        "args": ["Talent Level", "0.5", "1", "0", "0.8", "5"],
+        "rounding": None,
+        "source": (
+            "game/modules/tome/data/talents/cunning/traps.lua:762-766; "
+            "game/modules/tome/class/interface/Combat.lua:1521-1534"
+        ),
+    },
+    "T_TURTLE:0": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": "floor({{cs|Talent Level|5|0|10|5}}) + Resilience",
+        "template": "cs",
+        "args": ["Talent Level", "5", "0", "10", "5"],
+        "rounding": "floor",
+        "source": (
+            "game/modules/tome/data/talents/gifts/summon-utility.lua:119,207-213; "
+            "game/modules/tome/data/talents/gifts/summon-augmentation.lua:135"
+        ),
+    },
+}
+
+
 # F2b-5 symbolic paradox-modifier / Extension carriers from the F2b review
 # (2026-12-10), extended by F4 (2026-12-14) with Time Stop and Entropy.  Each
 # slot's ``getDuration`` is exactly
@@ -3268,7 +3446,10 @@ def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | Non
     ):
         anomaly = SOURCE_REVIEWED_VARIABLE.get(slot_id)
         exact_review = SOURCE_REVIEWED_EXACT_LITERALS.get(slot_id)
-        cohort_carrier = SOURCE_REVIEWED_COHORT_V2_CARRIERS.get(slot_id)
+        cohort_carrier = (
+            SOURCE_REVIEWED_COHORT_V2_CARRIERS.get(slot_id)
+            or SOURCE_REVIEWED_COHORT_V3_CARRIERS.get(slot_id)
+        )
         call_fn = str((slot.get("call") or {}).get("fn") or "")
         if (
             anomaly is not None
@@ -3561,7 +3742,10 @@ def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | Non
                     + list(f2c_carrier.get("notes") or []),
                     "reason": None,
                 }
-        cohort_carrier = SOURCE_REVIEWED_COHORT_V2_CARRIERS.get(slot_id)
+        cohort_carrier = (
+            SOURCE_REVIEWED_COHORT_V2_CARRIERS.get(slot_id)
+            or SOURCE_REVIEWED_COHORT_V3_CARRIERS.get(slot_id)
+        )
         if cohort_carrier is not None:
             from_reason = cohort_carrier.get("from_reason")
             guards = (
