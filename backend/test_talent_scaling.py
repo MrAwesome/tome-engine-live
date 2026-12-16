@@ -15212,6 +15212,136 @@ class Phase6NestedFormatArtifactTests(unittest.TestCase):
         self.assertIn("missing slot", caught.exception.reason)
 
 
+class Phase7ConditionalFragmentArtifactTests(unittest.TestCase):
+    """P7-6: D4 excludes Stealth's baseline-absent conditional fragment."""
+
+    RECORD = (
+        "Enters stealth mode (power 36, based on Cunning), making you "
+        "harder to detect.\nYou cannot enter stealth if there are foes in "
+        "sight within range 8."
+    )
+    TEXT_RECORD = (
+        "<p>Enters stealth mode (power 36, based on Cunning), making you "
+        "harder to detect.</p><p>You cannot enter stealth if there are foes "
+        "in sight within range 8.</p>"
+    )
+
+    def _stealth_row(self, talent_id="T_STEALTH"):
+        return {
+            "talent_id": talent_id,
+            "name": "Stealth" if talent_id == "T_STEALTH" else "Other",
+            "formats": {
+                "baseline": [
+                    {
+                        "ordinal": 1,
+                        "format": (
+                            "Enters stealth mode (power %d, based on Cunning), "
+                            "making you harder to detect.\nYou cannot enter "
+                            "stealth if there are foes in sight within range "
+                            "%d%s."
+                        ),
+                        "args": [36, 8, ""],
+                        "args_exact": ["36", "8", False],
+                        "spans": [
+                            {"arg_index": 1, "token": "36", "unique": True},
+                            {"arg_index": 2, "token": "8", "unique": True},
+                            {
+                                "arg_index": 3,
+                                "token": "",
+                                "unique": False,
+                            },
+                        ],
+                    }
+                ]
+            },
+            "texts": {"baseline": {"record": self.TEXT_RECORD}},
+            "slots": [
+                {
+                    "slot_id": f"{talent_id}:0",
+                    "kind": "numeric",
+                    "status": "sampled",
+                    "reason_code": "conditional_fragment",
+                    "reason_detail": (
+                        "numeric span only appears outside the baseline "
+                        "description"
+                    ),
+                    "format": " (range %d in an unlit grid)",
+                    "format_ordinal": 0,
+                    "arg_index": 1,
+                    "arg_values": {
+                        f"{talent_id}:ref-T_SOOTHING_DARKNESS-5": 4
+                    },
+                    "call": None,
+                    "transform": None,
+                }
+            ],
+        }
+
+    def test_conditional_fragment_artifact_is_excluded_with_recorded_reason(self):
+        row = self._stealth_row()
+        payload = export.build_export([row], ["T_STEALTH"])
+        talent = payload["talents"]["T_STEALTH"]
+        self.assertNotIn("T_STEALTH:0", payload["slots"])
+        self.assertEqual(talent["slots"], [])
+        self.assertEqual(talent["description"], self.RECORD)
+        self.assertNotIn("#slot{", talent["description"])
+        self.assertEqual(
+            talent["excluded_slots"],
+            [
+                {
+                    "slot_id": "T_STEALTH:0",
+                    "reason": "conditional_fragment_artifact",
+                    "detail": (
+                        "baseline-absent nested optional range clause "
+                        "(' (range %d in an unlit grid)') inside the outer %s; "
+                        "only appears when Soothing Darkness reduces the "
+                        "detection radius"
+                    ),
+                    "source": (
+                        "game/modules/tome/data/talents/cunning/stealth.lua:"
+                        "41-47,141-153,187-190; "
+                        "game/engines/default/engine/interface/"
+                        "ActorTalents.lua:85"
+                    ),
+                }
+            ],
+        )
+        self.assertEqual(
+            pagegen.render_description(talent, payload["slots"]),
+            self.RECORD,
+        )
+        # The raw extractor row stays private and unmodified.
+        self.assertEqual(row["slots"][0]["slot_id"], "T_STEALTH:0")
+        self.assertEqual(
+            row["slots"][0]["reason_code"], "conditional_fragment"
+        )
+
+    def test_other_conditional_fragment_slot_still_fails_closed(self):
+        row = self._stealth_row("T_OTHER")
+        payload = export.build_export([row], ["T_OTHER"])
+        talent = payload["talents"]["T_OTHER"]
+        self.assertEqual(payload["slots"]["T_OTHER:0"]["status"], "no_annotation")
+        self.assertEqual(talent["slots"], ["T_OTHER:0"])
+        self.assertNotIn("excluded_slots", talent)
+        with self.assertRaises(pagegen.PageAssemblyError) as caught:
+            pagegen.render_description(talent, payload["slots"])
+        self.assertEqual(caught.exception.slot_id, "T_OTHER:0")
+        self.assertIn("no placeholder", caught.exception.reason)
+
+    def test_excluded_artifact_placeholder_still_fails_closed(self):
+        talent = {
+            "talent_id": "T_STEALTH",
+            "description": (
+                "You cannot enter stealth within range "
+                "#slot{T_STEALTH:0}."
+            ),
+        }
+        with self.assertRaises(pagegen.PageAssemblyError) as caught:
+            pagegen.render_description(talent, {})
+        self.assertEqual(caught.exception.slot_id, "T_STEALTH:0")
+        self.assertIn("missing slot", caught.exception.reason)
+
+
 class Phase7SpecialSourceReviewTests(unittest.TestCase):
     """P7-4: the four special/decision carriers and Slumber base+note rows."""
 

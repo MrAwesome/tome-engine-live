@@ -31,6 +31,9 @@ PLACEHOLDER = "#slot{{{slot_id}}}"
 # format event, but its ``%d`` level has no top-level description span in the
 # outer ``%s``.  Exclude the exact artifact slot from the exported/declared
 # slots with an explicit reason; never guess a literal or variable value.
+# D4 (phase-7 plan): Stealth's optional ``" (range %d in an unlit grid)"``
+# nested clause is baseline-absent (``conditional_fragment``), not a top-level
+# scaling slot; exclude that exact slot with the same fail-closed contract.
 ARTIFACT_SLOT_EXCLUSIONS: dict[str, dict[str, str]] = {
     "T_AETHER_AVATAR:0": {
         "reason": "nested_format_artifact",
@@ -41,7 +44,20 @@ ARTIFACT_SLOT_EXCLUSIONS: dict[str, dict[str, str]] = {
         "source": (
             "game/modules/tome/data/talents/spells/aether.lua:222-245,256-264"
         ),
-    }
+    },
+    "T_STEALTH:0": {
+        "reason": "conditional_fragment_artifact",
+        "detail": (
+            "baseline-absent nested optional range clause "
+            "(' (range %d in an unlit grid)') inside the outer %s; "
+            "only appears when Soothing Darkness reduces the detection radius"
+        ),
+        "source": (
+            "game/modules/tome/data/talents/cunning/stealth.lua:41-47,"
+            "141-153,187-190; "
+            "game/engines/default/engine/interface/ActorTalents.lua:85"
+        ),
+    },
 }
 
 _TOKEN = re.compile(

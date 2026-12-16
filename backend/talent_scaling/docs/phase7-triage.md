@@ -240,3 +240,15 @@ state/equipment-dependent, emitted as variable text rather than a guessed
 literal. Measured over the frozen `ts5-f6` projection: `variable` 18→30,
 `no_annotation` 342→331, `unsupported` 11→10; cohort `62/75→74/75`; all pagegen
 `1271→1283/1488`.
+
+## Card P7-6 outcome
+
+2026-12-16: excluded `T_STEALTH:0` via `ARTIFACT_SLOT_EXCLUSIONS` with reason
+`conditional_fragment_artifact` and source
+`game/modules/tome/data/talents/cunning/stealth.lua:41-47,141-153,187-190;
+game/engines/default/engine/interface/ActorTalents.lua:85`, leaving the raw
+extractor record private and the description unchanged except no placeholder.
+Measured over the frozen `ts5-f6` projection: total slots `3768→3767`,
+`no_annotation` `331→330`; other buckets unchanged; cohort `74/75→75/75`; all
+pagegen `1283→1284/1488`. Pagegen missing-slot/missing-placeholder strictness
+unchanged.
