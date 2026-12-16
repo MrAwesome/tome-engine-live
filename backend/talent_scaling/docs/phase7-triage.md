@@ -221,3 +221,22 @@ cohort `57/75→62/75`; all pagegen `1266→1271/1488`. D1–D3 confirmed from
 `tireless-combatant.lua:101-103,121-129` + `Combat.lua:1277-1284,1505-1510`;
 `mobility.lua:303-305,354-364` + `Combat.lua:1277-1284,1521-1534,1606-1621`;
 `traps.lua:82-85,102-106,763,777,817-850`; `slumber.lua:33-38,72-78,108`.
+
+## Card P7-5 outcome
+
+2026-12-16: emitted the 12 state/equipment-dependent rows in
+`SOURCE_REVIEWED_VARIABLE` with exact-id/reason guards and preserved notes
+outside `desc=`: golem state (`acid-alchemy.lua:58,65-72`,
+`frost-alchemy.lua:58,65-72`), psiblade multiplier
+(`mindstar-mastery.lua:20-26,142-149,199-203`), shield duration/block
+(`void.lua:153,172-178` + `Actor.lua:8423-8425`;
+`doom-shield.lua:36-40,78-85` + `Combat.lua:2575-2600`), combo points
+(`unarmed-discipline.lua:138,140,150-154`), mind crit (`gestures.lua:248-252` +
+`Combat.lua:1894-1903`), fixedart attr (`races.lua:40,89-95`), spellpower
+(`possession.lua:167-168,217-233` + `Combat.lua:1467-1471,1544-1565,1822-1827`),
+gold (`races.lua:515-525`), and headgear (`thuggery.lua:35-48,71-78` +
+`Combat.lua:1467-1471`); `T_SKULLCRACKER:0` is unsupported but
+state/equipment-dependent, emitted as variable text rather than a guessed
+literal. Measured over the frozen `ts5-f6` projection: `variable` 18→30,
+`no_annotation` 342→331, `unsupported` 11→10; cohort `62/75→74/75`; all pagegen
+`1271→1283/1488`.

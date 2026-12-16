@@ -1248,6 +1248,102 @@ SOURCE_PROVEN_STATIC: dict[str, dict[str, Any]] = {
             "elusiveness.lua:65-83,93-99)"
         ),
     },
+    # Phase 7 cohort v3 variable-text rows (P7-5, 2026-12-16).  These ten
+    # slots are ``assumed_static`` in the discovery grid; translate that reason
+    # to the precise state/equipment dependency so the variable guard matches.
+    "T_BREATH_CONTROL:2": {
+        "reason": "state_dependent",
+        "detail": (
+            "current block value is getBlock(t) * getCombo(), depending on "
+            "physical power and active combo points "
+            "(game/modules/tome/data/talents/techniques/"
+            "unarmed-discipline.lua:138,140,150-154)"
+        ),
+    },
+    "T_CAUSTIC_GOLEM:2": {
+        "reason": "state_dependent",
+        "detail": (
+            "damage uses the existing alchemy golem's damDesc(ACID, getDamage) "
+            "and is 0 without a golem "
+            "(game/modules/tome/data/talents/spells/"
+            "acid-alchemy.lua:58,65-72)"
+        ),
+    },
+    "T_GESTURE_OF_POWER:2": {
+        "reason": "state_dependent",
+        "detail": (
+            "current chance is bounded combatMindCrit() from stats, gear, and "
+            "the Gesture of Power bonus "
+            "(game/modules/tome/data/talents/cursed/gestures.lua:248-252; "
+            "game/modules/tome/class/interface/Combat.lua:1894-1903)"
+        ),
+    },
+    "T_HASTE_OF_THE_DOOMED:0": {
+        "reason": "state_dependent",
+        "detail": (
+            "range is 4, or 5 when the control_haste_doom fixedart attr is "
+            "set (game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/"
+            "talents/misc/races.lua:40,89-95)"
+        ),
+    },
+    "T_ICE_ARMOUR:2": {
+        "reason": "state_dependent",
+        "detail": (
+            "damage uses the existing alchemy golem's damDesc(COLD, getDamage) "
+            "and is 0 without a golem "
+            "(game/modules/tome/data/talents/spells/"
+            "frost-alchemy.lua:58,65-72)"
+        ),
+    },
+    "T_LEAVES_TIDE:2": {
+        "reason": "equipment_state",
+        "detail": (
+            "multiplier is get_mindstar_power_mult(self, 40): 1 without "
+            "psiblades else 1 + 0.02 * (main.dam + off.dam) "
+            "(game/modules/tome/data/talents/gifts/"
+            "mindstar-mastery.lua:20-26,142-149)"
+        ),
+    },
+    "T_NATURE_S_EQUILIBRIUM:2": {
+        "reason": "equipment_state",
+        "detail": (
+            "multiplier is get_mindstar_power_mult(self, 40): 1 without "
+            "psiblades else 1 + 0.02 * (main.dam + off.dam) "
+            "(game/modules/tome/data/talents/gifts/"
+            "mindstar-mastery.lua:20-26,199-203)"
+        ),
+    },
+    "T_NULLMAIL:2": {
+        "reason": "state_dependent",
+        "detail": (
+            "duration is getShieldDuration(4), i.e. 4 plus the actor's "
+            "shield_dur attribute "
+            "(game/addons/tome-cults/tome-cults/data/talents/demented/"
+            "void.lua:153,172-178; "
+            "game/modules/tome/class/Actor.lua:8423-8425)"
+        ),
+    },
+    "T_OSMOSIS_SHIELD:1": {
+        "reason": "equipment_state",
+        "detail": (
+            "absorb is 5 + combatShieldBlock() * combatTalentLimit(t, 50, 15, "
+            "40) / 100 and returns 0 only when combatShieldBlock() is nil (no "
+            "equipped shield/combat block); a numeric block value of 0 is "
+            "truthy in Lua and gives 5 + 0 = 5, so baseline 5 has block 0 "
+            "with an equipped shield/combat block "
+            "(game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/talents/"
+            "corruptions/doom-shield.lua:36-40,78-85; "
+            "game/modules/tome/class/interface/Combat.lua:2575-2600)"
+        ),
+    },
+    "T_POWER_IS_MONEY:2": {
+        "reason": "state_dependent",
+        "detail": (
+            "current saves are bound(money / getGold, 0, getMaxSaves), with "
+            "getGold = combatTalentLimit(t, 40, 85, 60, false, 1.0) "
+            "(game/modules/tome/data/talents/misc/races.lua:515-525)"
+        ),
+    },
 }
 
 
@@ -3504,6 +3600,387 @@ SOURCE_REVIEWED_VARIABLE: dict[str, dict[str, Any]] = {
             }
         ],
     },
+    # Cohort v3 variable-text rows (P7-5, 2026-12-16).  Each row is exact-id
+    # and reason-guarded; the state/equipment dependency stays in the note,
+    # outside ``desc=``.
+    "T_BREATH_CONTROL:2": {
+        "from_reason": "state_dependent",
+        "variable": {
+            "text": "combo-point-dependent",
+            "source": (
+                "game/modules/tome/data/talents/techniques/"
+                "unarmed-discipline.lua:138,140,150-154"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The current block value is getBlock(t) * getCombo(), where "
+                    "getBlock uses combatTalentPhysicalDamage(t, 30, 200) and "
+                    "getCombo reads active combo points; the baseline 0 has no "
+                    "combo "
+                    "(game/modules/tome/data/talents/techniques/"
+                    "unarmed-discipline.lua:138,140,150-154)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/techniques/"
+                    "unarmed-discipline.lua:138,140,150-154"
+                ),
+            }
+        ],
+    },
+    "T_CAUSTIC_GOLEM:2": {
+        "from_reason": "state_dependent",
+        "variable": {
+            "text": "a golem-dependent amount of",
+            "source": (
+                "game/modules/tome/data/talents/spells/"
+                "acid-alchemy.lua:58,65-72"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The displayed damage is self.alchemy_golem and "
+                    "self.alchemy_golem:damDesc(engine.DamageType.ACID, "
+                    "t.getDamage(self, t)) or 0, with getDamage = "
+                    "combatTalentSpellDamage(t, 5, 120); it requires an "
+                    "existing alchemy golem, and baseline 0 has no golem "
+                    "(game/modules/tome/data/talents/spells/"
+                    "acid-alchemy.lua:58,65-72)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/spells/"
+                    "acid-alchemy.lua:58,65-72"
+                ),
+            }
+        ],
+    },
+    "T_GESTURE_OF_POWER:2": {
+        "from_reason": "state_dependent",
+        "variable": {
+            "text": "character-dependent",
+            "source": (
+                "game/modules/tome/data/talents/cursed/"
+                "gestures.lua:248-252; "
+                "game/modules/tome/class/interface/Combat.lua:1894-1903"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The current chance is self:combatMindCrit(), bounded to "
+                    "0-100 from combat_mindcrit, combat_generic_crit, Cunning, "
+                    "Luck, and Gesture of Power's getMindCritChange when "
+                    "known; baseline 10 is one discovery character, not a "
+                    "constant "
+                    "(game/modules/tome/data/talents/cursed/"
+                    "gestures.lua:248-252; "
+                    "game/modules/tome/class/interface/Combat.lua:1894-1903)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/cursed/"
+                    "gestures.lua:248-252; "
+                    "game/modules/tome/class/interface/Combat.lua:1894-1903"
+                ),
+            }
+        ],
+    },
+    "T_HASTE_OF_THE_DOOMED:0": {
+        "from_reason": "state_dependent",
+        "variable": {
+            "text": "a fixedart-dependent number of",
+            "source": (
+                "game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/"
+                "talents/misc/races.lua:40,89-95"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The range is self:attr(\"control_haste_doom\") and 5 or "
+                    "4; the source comment says a fixedart sets "
+                    "control_haste_doom, but the attr-setting fixedart was not "
+                    "located in shipped source, so baseline 4 is not a "
+                    "constant "
+                    "(game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/"
+                    "talents/misc/races.lua:40,89-95)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/"
+                    "talents/misc/races.lua:40,89-95"
+                ),
+            }
+        ],
+    },
+    "T_ICE_ARMOUR:2": {
+        "from_reason": "state_dependent",
+        "variable": {
+            "text": "a golem-dependent amount of",
+            "source": (
+                "game/modules/tome/data/talents/spells/"
+                "frost-alchemy.lua:58,65-72"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The displayed damage is self.alchemy_golem and "
+                    "self.alchemy_golem:damDesc(engine.DamageType.COLD, "
+                    "t.getDamage(self, t)) or 0, with getDamage = "
+                    "combatTalentSpellDamage(t, 5, 70); it requires an "
+                    "existing alchemy golem, and baseline 0 has no golem "
+                    "(game/modules/tome/data/talents/spells/"
+                    "frost-alchemy.lua:58,65-72)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/spells/"
+                    "frost-alchemy.lua:58,65-72"
+                ),
+            }
+        ],
+    },
+    "T_LEAVES_TIDE:2": {
+        "from_reason": "equipment_state",
+        "variable": {
+            "text": "depends on your psiblades",
+            "source": (
+                "game/modules/tome/data/talents/gifts/"
+                "mindstar-mastery.lua:20-26,142-149"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The multiplier is get_mindstar_power_mult(self, 40): 1 "
+                    "without two active psiblades, otherwise 1 + "
+                    "(main.combat.dam + off.combat.dam) * 0.8 / 40; baseline "
+                    "1.00 has no active psiblades "
+                    "(game/modules/tome/data/talents/gifts/"
+                    "mindstar-mastery.lua:20-26,142-149)."
+                ),
+                "kind": "equipment_state",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/gifts/"
+                    "mindstar-mastery.lua:20-26,142-149"
+                ),
+            }
+        ],
+    },
+    "T_NATURE_S_EQUILIBRIUM:2": {
+        "from_reason": "equipment_state",
+        "variable": {
+            "text": "depends on your psiblades",
+            "source": (
+                "game/modules/tome/data/talents/gifts/"
+                "mindstar-mastery.lua:20-26,199-203"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The multiplier is get_mindstar_power_mult(self, 40): 1 "
+                    "without two active psiblades, otherwise 1 + "
+                    "(main.combat.dam + off.combat.dam) * 0.8 / 40; the %2.f "
+                    "format suppresses the fraction and pads width, and "
+                    "baseline 1 has no active psiblades "
+                    "(game/modules/tome/data/talents/gifts/"
+                    "mindstar-mastery.lua:20-26,199-203)."
+                ),
+                "kind": "equipment_state",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/gifts/"
+                    "mindstar-mastery.lua:20-26,199-203"
+                ),
+            }
+        ],
+    },
+    "T_NULLMAIL:2": {
+        "from_reason": "state_dependent",
+        "variable": {
+            "text": "a shield-duration-dependent number of",
+            "source": (
+                "game/addons/tome-cults/tome-cults/data/talents/demented/"
+                "void.lua:153,172-178; "
+                "game/modules/tome/class/Actor.lua:8423-8425"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The displayed duration is getShieldDuration(4), i.e. 4 "
+                    "plus the actor's shield_dur attribute via "
+                    "Actor:getShieldDuration "
+                    "(game/addons/tome-cults/tome-cults/data/talents/demented/"
+                    "void.lua:153,172-178; "
+                    "game/modules/tome/class/Actor.lua:8423-8425)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/addons/tome-cults/tome-cults/data/talents/demented/"
+                    "void.lua:153,172-178; "
+                    "game/modules/tome/class/Actor.lua:8423-8425"
+                ),
+            }
+        ],
+    },
+    "T_OSMOSIS_SHIELD:1": {
+        "from_reason": "equipment_state",
+        "variable": {
+            "text": "a shield-block-dependent value",
+            "source": (
+                "game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/talents/"
+                "corruptions/doom-shield.lua:36-40,78-85; "
+                "game/modules/tome/class/interface/Combat.lua:2575-2600"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The displayed absorb is getAbsorb = 5 + "
+                    "combatShieldBlock() * combatTalentLimit(t, 50, 15, 40) / "
+                    "100; it returns 0 only when combatShieldBlock() is nil "
+                    "(no equipped shield/combat block), while a numeric block "
+                    "value of 0 is truthy in Lua and gives 5 + 0 = 5, so "
+                    "baseline 5 has block 0 with an equipped shield/combat "
+                    "block; there is no explicit floor "
+                    "(game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/"
+                    "talents/corruptions/doom-shield.lua:36-40,78-85; "
+                    "game/modules/tome/class/interface/Combat.lua:2575-2600)."
+                ),
+                "kind": "equipment_state",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/"
+                    "talents/corruptions/doom-shield.lua:36-40,78-85; "
+                    "game/modules/tome/class/interface/Combat.lua:2575-2600"
+                ),
+            }
+        ],
+    },
+    "T_POSSESS:1": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "variable": {
+            "text": "spellpower-dependent",
+            "source": (
+                "game/addons/tome-possessors/data/talents/psionic/"
+                "possession.lua:167-168,217-233; "
+                "game/modules/tome/class/interface/Combat.lua:"
+                "1467-1471,1544-1565,1822-1827"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The per-turn damage is damDesc(MIND, "
+                    "combatTalentSpellDamage(t, 25, 400) / "
+                    "ceil(combatTalentScale(t, 5, 10))); combatTalentSpellDamage "
+                    "uses Spellpower, talent level, and rescaleDamage(dam) = "
+                    "dam ^ 1.04, so baseline 28.12 is one character "
+                    "(game/addons/tome-possessors/data/talents/psionic/"
+                    "possession.lua:167-168,217-233; "
+                    "game/modules/tome/class/interface/Combat.lua:"
+                    "1467-1471,1544-1565,1822-1827)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/addons/tome-possessors/data/talents/psionic/"
+                    "possession.lua:167-168,217-233; "
+                    "game/modules/tome/class/interface/Combat.lua:"
+                    "1467-1471,1544-1565,1822-1827"
+                ),
+            }
+        ],
+    },
+    "T_POWER_IS_MONEY:2": {
+        "from_reason": "state_dependent",
+        "variable": {
+            "text": "a gold-dependent amount",
+            "source": (
+                "game/modules/tome/data/talents/misc/races.lua:515-525"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The displayed current saves are util.bound(self.money / "
+                    "t.getGold(self, t), 0, t.getMaxSaves(self, t)), with "
+                    "getGold = combatTalentLimit(t, 40, 85, 60, false, 1.0); "
+                    "it depends on carried gold, baseline 0 has zero gold, and "
+                    "there is no explicit floor before %d "
+                    "(game/modules/tome/data/talents/misc/races.lua:515-525)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/misc/races.lua:515-525"
+                ),
+            }
+        ],
+    },
+    "T_SKULLCRACKER:0": {
+        "from_reason": ("unsupported", "no wiki template for rescaleDamage"),
+        "variable": {
+            "text": "a headgear-dependent amount of",
+            "source": (
+                "game/modules/tome/data/talents/techniques/"
+                "thuggery.lua:35-48,71-78; "
+                "game/modules/tome/class/interface/Combat.lua:1467-1471"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The displayed damage is damDesc(PHYSICAL, "
+                    "rescaleDamage(str / 1.5 * power * talented_mod)): "
+                    "headgear adds 15 + getPriceFlags() * 0.3 * "
+                    "sqrt(getPowerRank() + 1) * (metallic and 1 or 0.5) * "
+                    "(skullcracker_mult or 1), power = "
+                    "(sqrt(max(combat_dam + add, 1) / 10) - 1) * 0.8 + 1, "
+                    "talented_mod = sqrt((talent_level + (head material_level "
+                    "or 1)) / 10) + 1, and rescaleDamage(dam) = dam ^ 1.04; it "
+                    "depends on headgear quality, Strength, and physical "
+                    "damage bonuses "
+                    "(game/modules/tome/data/talents/techniques/"
+                    "thuggery.lua:35-48,71-78; "
+                    "game/modules/tome/class/interface/Combat.lua:1467-1471)."
+                ),
+                "kind": "equipment_state",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/techniques/"
+                    "thuggery.lua:35-48,71-78; "
+                    "game/modules/tome/class/interface/Combat.lua:1467-1471"
+                ),
+            }
+        ],
+    },
 }
 
 
@@ -3558,7 +4035,29 @@ def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | Non
             or SOURCE_REVIEWED_COHORT_V3_CARRIERS.get(slot_id)
         )
         call_fn = str((slot.get("call") or {}).get("fn") or "")
+        # A correlated unsupported ``rescaleDamage`` slot cannot render a
+        # template, but its reviewed variable row still applies when the exact
+        # id's guard names ``unsupported``; other correlated calls fail closed.
+        correlated_variable = SOURCE_REVIEWED_VARIABLE.get(slot_id)
+        correlated_variable_reason = (
+            correlated_variable.get("from_reason")
+            if correlated_variable is not None
+            else None
+        )
+        correlated_variable_guards = (
+            correlated_variable_reason
+            if isinstance(correlated_variable_reason, (list, tuple, set))
+            else (correlated_variable_reason,)
+        )
         if (
+            correlated_variable is not None
+            and call_fn == "rescaleDamage"
+            and (slot.get("call") or {}).get("kind") == "primitive"
+            and "unsupported" in correlated_variable_guards
+        ):
+            reviewed_reason = "unsupported"
+            reviewed_correlated = True
+        elif (
             anomaly is not None
             and anomaly.get("from_reason") == "stubbed_randomness"
             and slot_id in xexpr_module.STUBBED_RANDOMNESS_X_SLOTS

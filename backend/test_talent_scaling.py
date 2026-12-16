@@ -8940,6 +8940,16 @@ class SourceProvenStaticTests(unittest.TestCase):
         "T_FURNACE_VENT:1": "state_dependent",
         "T_SHED_SKIN:0": "state_dependent",
         "T_AGILE_GUNNER:2": "state_dependent",
+        "T_BREATH_CONTROL:2": "state_dependent",
+        "T_CAUSTIC_GOLEM:2": "state_dependent",
+        "T_GESTURE_OF_POWER:2": "state_dependent",
+        "T_HASTE_OF_THE_DOOMED:0": "state_dependent",
+        "T_ICE_ARMOUR:2": "state_dependent",
+        "T_LEAVES_TIDE:2": "equipment_state",
+        "T_NATURE_S_EQUILIBRIUM:2": "equipment_state",
+        "T_NULLMAIL:2": "state_dependent",
+        "T_OSMOSIS_SHIELD:1": "equipment_state",
+        "T_POWER_IS_MONEY:2": "state_dependent",
     }
 
     # Phase 6 cohort v2 static literals (P6-1, 2026-12-15).
@@ -9258,7 +9268,7 @@ class SourceProvenStaticTests(unittest.TestCase):
         self.assertEqual(len(self.COHORT_V2_LITERALS), 29)
         self.assertEqual(len(self.COHORT_V3_LITERALS), 40)
         self.assertEqual(len(self.SPECIAL_LITERALS), 1)
-        self.assertEqual(len(self.REASONS), 15)
+        self.assertEqual(len(self.REASONS), 25)
 
     def test_source_proven_constant_emits_literal(self):
         for slot_id, (text, source) in self.LITERALS.items():
@@ -13998,9 +14008,21 @@ class F2dVariableTextTests(unittest.TestCase):
                 "T_FURNACE_VENT:1",
                 "T_SHED_SKIN:0",
                 "T_AGILE_GUNNER:2",
+                "T_BREATH_CONTROL:2",
+                "T_CAUSTIC_GOLEM:2",
+                "T_GESTURE_OF_POWER:2",
+                "T_HASTE_OF_THE_DOOMED:0",
+                "T_ICE_ARMOUR:2",
+                "T_LEAVES_TIDE:2",
+                "T_NATURE_S_EQUILIBRIUM:2",
+                "T_NULLMAIL:2",
+                "T_OSMOSIS_SHIELD:1",
+                "T_POSSESS:1",
+                "T_POWER_IS_MONEY:2",
+                "T_SKULLCRACKER:0",
             },
         )
-        self.assertEqual(len(wiki.SOURCE_REVIEWED_VARIABLE), 18)
+        self.assertEqual(len(wiki.SOURCE_REVIEWED_VARIABLE), 30)
 
     def test_each_slot_emits_its_reviewed_variable_text_and_note(self):
         for slot_id, case in self.SLOTS.items():
@@ -15527,6 +15549,529 @@ class Phase7SpecialSourceReviewTests(unittest.TestCase):
                     pagegen.render_description(talent, payload["slots"]),
                     f"Value is {expected['fragment']}{suffix}.",
                 )
+
+
+class Phase7CohortV3VariableTextTests(unittest.TestCase):
+    """P7-5: the 12 cohort v3 state/equipment variable-text rows."""
+
+    VARIABLES = {
+        "T_BREATH_CONTROL:2": {
+            "reasons": ("state_dependent", "assumed_static"),
+            "raw_reason": "assumed_static",
+            "text": "combo-point-dependent",
+            "source": (
+                "game/modules/tome/data/talents/techniques/"
+                "unarmed-discipline.lua:138,140,150-154"
+            ),
+            "kind": "state_dependent",
+            "dependency": "getBlock(t) * getCombo()",
+            "note": (
+                "The current block value is getBlock(t) * getCombo(), where "
+                "getBlock uses combatTalentPhysicalDamage(t, 30, 200) and "
+                "getCombo reads active combo points; the baseline 0 has no "
+                "combo "
+                "(game/modules/tome/data/talents/techniques/"
+                "unarmed-discipline.lua:138,140,150-154)."
+            ),
+            "description": "Current block value: #slot{T_BREATH_CONTROL:2}.",
+        },
+        "T_CAUSTIC_GOLEM:2": {
+            "reasons": ("state_dependent", "assumed_static"),
+            "raw_reason": "assumed_static",
+            "text": "a golem-dependent amount of",
+            "source": (
+                "game/modules/tome/data/talents/spells/"
+                "acid-alchemy.lua:58,65-72"
+            ),
+            "kind": "state_dependent",
+            "dependency": "self.alchemy_golem:damDesc",
+            "note": (
+                "The displayed damage is self.alchemy_golem and "
+                "self.alchemy_golem:damDesc(engine.DamageType.ACID, "
+                "t.getDamage(self, t)) or 0, with getDamage = "
+                "combatTalentSpellDamage(t, 5, 120); it requires an "
+                "existing alchemy golem, and baseline 0 has no golem "
+                "(game/modules/tome/data/talents/spells/"
+                "acid-alchemy.lua:58,65-72)."
+            ),
+            "description": (
+                "It does #slot{T_CAUSTIC_GOLEM:2} Acid damage."
+            ),
+        },
+        "T_GESTURE_OF_POWER:2": {
+            "reasons": ("state_dependent", "assumed_static"),
+            "raw_reason": "assumed_static",
+            "text": "character-dependent",
+            "source": (
+                "game/modules/tome/data/talents/cursed/"
+                "gestures.lua:248-252; "
+                "game/modules/tome/class/interface/Combat.lua:1894-1903"
+            ),
+            "kind": "state_dependent",
+            "dependency": "self:combatMindCrit()",
+            "note": (
+                "The current chance is self:combatMindCrit(), bounded to "
+                "0-100 from combat_mindcrit, combat_generic_crit, Cunning, "
+                "Luck, and Gesture of Power's getMindCritChange when "
+                "known; baseline 10 is one discovery character, not a "
+                "constant "
+                "(game/modules/tome/data/talents/cursed/"
+                "gestures.lua:248-252; "
+                "game/modules/tome/class/interface/Combat.lua:1894-1903)."
+            ),
+            "description": (
+                "Current chance is #slot{T_GESTURE_OF_POWER:2}%."
+            ),
+        },
+        "T_HASTE_OF_THE_DOOMED:0": {
+            "reasons": ("state_dependent", "assumed_static"),
+            "raw_reason": "assumed_static",
+            "text": "a fixedart-dependent number of",
+            "source": (
+                "game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/"
+                "talents/misc/races.lua:40,89-95"
+            ),
+            "kind": "state_dependent",
+            "dependency": 'self:attr("control_haste_doom")',
+            "note": (
+                "The range is self:attr(\"control_haste_doom\") and 5 or "
+                "4; the source comment says a fixedart sets "
+                "control_haste_doom, but the attr-setting fixedart was not "
+                "located in shipped source, so baseline 4 is not a "
+                "constant "
+                "(game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/"
+                "talents/misc/races.lua:40,89-95)."
+            ),
+            "description": (
+                "Up to #slot{T_HASTE_OF_THE_DOOMED:0} spaces away."
+            ),
+        },
+        "T_ICE_ARMOUR:2": {
+            "reasons": ("state_dependent", "assumed_static"),
+            "raw_reason": "assumed_static",
+            "text": "a golem-dependent amount of",
+            "source": (
+                "game/modules/tome/data/talents/spells/"
+                "frost-alchemy.lua:58,65-72"
+            ),
+            "kind": "state_dependent",
+            "dependency": "self.alchemy_golem:damDesc",
+            "note": (
+                "The displayed damage is self.alchemy_golem and "
+                "self.alchemy_golem:damDesc(engine.DamageType.COLD, "
+                "t.getDamage(self, t)) or 0, with getDamage = "
+                "combatTalentSpellDamage(t, 5, 70); it requires an "
+                "existing alchemy golem, and baseline 0 has no golem "
+                "(game/modules/tome/data/talents/spells/"
+                "frost-alchemy.lua:58,65-72)."
+            ),
+            "description": "It deals #slot{T_ICE_ARMOUR:2} Cold damage.",
+        },
+        "T_LEAVES_TIDE:2": {
+            "reasons": ("equipment_state", "assumed_static"),
+            "raw_reason": "assumed_static",
+            "text": "depends on your psiblades",
+            "source": (
+                "game/modules/tome/data/talents/gifts/"
+                "mindstar-mastery.lua:20-26,142-149"
+            ),
+            "kind": "equipment_state",
+            "dependency": "get_mindstar_power_mult(self, 40)",
+            "note": (
+                "The multiplier is get_mindstar_power_mult(self, 40): 1 "
+                "without two active psiblades, otherwise 1 + "
+                "(main.combat.dam + off.combat.dam) * 0.8 / 40; baseline "
+                "1.00 has no active psiblades "
+                "(game/modules/tome/data/talents/gifts/"
+                "mindstar-mastery.lua:20-26,142-149)."
+            ),
+            "description": "Multiplier #slot{T_LEAVES_TIDE:2}.",
+        },
+        "T_NATURE_S_EQUILIBRIUM:2": {
+            "reasons": ("equipment_state", "assumed_static"),
+            "raw_reason": "assumed_static",
+            "text": "depends on your psiblades",
+            "source": (
+                "game/modules/tome/data/talents/gifts/"
+                "mindstar-mastery.lua:20-26,199-203"
+            ),
+            "kind": "equipment_state",
+            "dependency": "get_mindstar_power_mult(self, 40)",
+            "note": (
+                "The multiplier is get_mindstar_power_mult(self, 40): 1 "
+                "without two active psiblades, otherwise 1 + "
+                "(main.combat.dam + off.combat.dam) * 0.8 / 40; the %2.f "
+                "format suppresses the fraction and pads width, and "
+                "baseline 1 has no active psiblades "
+                "(game/modules/tome/data/talents/gifts/"
+                "mindstar-mastery.lua:20-26,199-203)."
+            ),
+            "description": "Multiplier #slot{T_NATURE_S_EQUILIBRIUM:2}.",
+        },
+        "T_NULLMAIL:2": {
+            "reasons": ("state_dependent", "assumed_static"),
+            "raw_reason": "assumed_static",
+            "text": "a shield-duration-dependent number of",
+            "source": (
+                "game/addons/tome-cults/tome-cults/data/talents/demented/"
+                "void.lua:153,172-178; "
+                "game/modules/tome/class/Actor.lua:8423-8425"
+            ),
+            "kind": "state_dependent",
+            "dependency": "getShieldDuration(4)",
+            "note": (
+                "The displayed duration is getShieldDuration(4), i.e. 4 "
+                "plus the actor's shield_dur attribute via "
+                "Actor:getShieldDuration "
+                "(game/addons/tome-cults/tome-cults/data/talents/demented/"
+                "void.lua:153,172-178; "
+                "game/modules/tome/class/Actor.lua:8423-8425)."
+            ),
+            "description": "Within #slot{T_NULLMAIL:2} turns.",
+        },
+        "T_OSMOSIS_SHIELD:1": {
+            "reasons": ("equipment_state", "assumed_static"),
+            "raw_reason": "assumed_static",
+            "text": "a shield-block-dependent value",
+            "source": (
+                "game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/talents/"
+                "corruptions/doom-shield.lua:36-40,78-85; "
+                "game/modules/tome/class/interface/Combat.lua:2575-2600"
+            ),
+            "kind": "equipment_state",
+            "dependency": "combatShieldBlock()",
+            "note": (
+                "The displayed absorb is getAbsorb = 5 + "
+                "combatShieldBlock() * combatTalentLimit(t, 50, 15, 40) / "
+                "100; it returns 0 only when combatShieldBlock() is nil "
+                "(no equipped shield/combat block), while a numeric block "
+                "value of 0 is truthy in Lua and gives 5 + 0 = 5, so "
+                "baseline 5 has block 0 with an equipped shield/combat "
+                "block; there is no explicit floor "
+                "(game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/"
+                "talents/corruptions/doom-shield.lua:36-40,78-85; "
+                "game/modules/tome/class/interface/Combat.lua:2575-2600)."
+            ),
+            "description": "Currently #slot{T_OSMOSIS_SHIELD:1}.",
+        },
+        "T_POSSESS:1": {
+            "reasons": ("expression_unverified", "no_transform_fit"),
+            "raw_reason": "no_transform_fit",
+            "text": "spellpower-dependent",
+            "source": (
+                "game/addons/tome-possessors/data/talents/psionic/"
+                "possession.lua:167-168,217-233; "
+                "game/modules/tome/class/interface/Combat.lua:"
+                "1467-1471,1544-1565,1822-1827"
+            ),
+            "kind": "state_dependent",
+            "dependency": "combatTalentSpellDamage(t, 25, 400)",
+            "note": (
+                "The per-turn damage is damDesc(MIND, "
+                "combatTalentSpellDamage(t, 25, 400) / "
+                "ceil(combatTalentScale(t, 5, 10))); combatTalentSpellDamage "
+                "uses Spellpower, talent level, and rescaleDamage(dam) = "
+                "dam ^ 1.04, so baseline 28.12 is one character "
+                "(game/addons/tome-possessors/data/talents/psionic/"
+                "possession.lua:167-168,217-233; "
+                "game/modules/tome/class/interface/Combat.lua:"
+                "1467-1471,1544-1565,1822-1827)."
+            ),
+            "description": "It deals #slot{T_POSSESS:1} mind damage.",
+        },
+        "T_POWER_IS_MONEY:2": {
+            "reasons": ("state_dependent", "assumed_static"),
+            "raw_reason": "assumed_static",
+            "text": "a gold-dependent amount",
+            "source": (
+                "game/modules/tome/data/talents/misc/races.lua:515-525"
+            ),
+            "kind": "state_dependent",
+            "dependency": "self.money / t.getGold(self, t)",
+            "note": (
+                "The displayed current saves are util.bound(self.money / "
+                "t.getGold(self, t), 0, t.getMaxSaves(self, t)), with "
+                "getGold = combatTalentLimit(t, 40, 85, 60, false, 1.0); "
+                "it depends on carried gold, baseline 0 has zero gold, and "
+                "there is no explicit floor before %d "
+                "(game/modules/tome/data/talents/misc/races.lua:515-525)."
+            ),
+            "description": "Currently + #slot{T_POWER_IS_MONEY:2}.",
+        },
+        "T_SKULLCRACKER:0": {
+            "reasons": ("unsupported", "no wiki template for rescaleDamage"),
+            "raw_reason": "unsupported",
+            "text": "a headgear-dependent amount of",
+            "source": (
+                "game/modules/tome/data/talents/techniques/"
+                "thuggery.lua:35-48,71-78; "
+                "game/modules/tome/class/interface/Combat.lua:1467-1471"
+            ),
+            "kind": "equipment_state",
+            "dependency": "rescaleDamage(dam) = dam ^ 1.04",
+            "note": (
+                "The displayed damage is damDesc(PHYSICAL, "
+                "rescaleDamage(str / 1.5 * power * talented_mod)): "
+                "headgear adds 15 + getPriceFlags() * 0.3 * "
+                "sqrt(getPowerRank() + 1) * (metallic and 1 or 0.5) * "
+                "(skullcracker_mult or 1), power = "
+                "(sqrt(max(combat_dam + add, 1) / 10) - 1) * 0.8 + 1, "
+                "talented_mod = sqrt((talent_level + (head material_level "
+                "or 1)) / 10) + 1, and rescaleDamage(dam) = dam ^ 1.04; it "
+                "depends on headgear quality, Strength, and physical "
+                "damage bonuses "
+                "(game/modules/tome/data/talents/techniques/"
+                "thuggery.lua:35-48,71-78; "
+                "game/modules/tome/class/interface/Combat.lua:1467-1471)."
+            ),
+            "description": "Causing #slot{T_SKULLCRACKER:0} Physical damage.",
+        },
+    }
+
+    @staticmethod
+    def _slot(slot_id, reason, status="sampled"):
+        return {
+            "slot_id": slot_id,
+            "kind": "numeric",
+            "status": status,
+            "reason_code": reason,
+            "transform": [],
+            "call": None,
+            "arg_values": {},
+        }
+
+    @staticmethod
+    def _joiner_extra(slot_id, slot):
+        if slot_id == "T_SKULLCRACKER:0":
+            slot.update(
+                {
+                    "status": "correlated",
+                    "reason_code": None,
+                    "reason_detail": None,
+                    "call": {
+                        "fn": "rescaleDamage",
+                        "kind": "primitive",
+                        "ordinal": 1,
+                    },
+                    "call_args": [18.6957543712],
+                    "call_args_stable": False,
+                    "call_args_unstable": [0],
+                    "transform": ["identity"],
+                }
+            )
+
+    @staticmethod
+    def _row(talent_id, slot_id, reason, value=0.0):
+        return {
+            "talent_id": talent_id,
+            "name": talent_id,
+            "formats": {
+                "baseline": [
+                    {
+                        "ordinal": 1,
+                        "format": "Value is %d.",
+                        "args": [value],
+                        "spans": [{"token": "0"}],
+                    }
+                ]
+            },
+            "texts": {"baseline": {"record": "Value is 0."}},
+            "slots": [
+                {
+                    "slot_id": slot_id,
+                    "kind": "numeric",
+                    "status": "sampled",
+                    "reason_code": reason,
+                    "format_ordinal": 1,
+                    "arg_index": 1,
+                    "arg_values": {"baseline": value},
+                    "call": None,
+                    "transform": [],
+                }
+            ],
+        }
+
+    def test_map_accounts_for_the_twelve_variable_rows(self):
+        self.assertEqual(len(wiki.SOURCE_REVIEWED_VARIABLE), 30)
+        for slot_id in self.VARIABLES:
+            self.assertIn(slot_id, wiki.SOURCE_REVIEWED_VARIABLE)
+
+    def test_each_row_emits_text_note_and_source(self):
+        for slot_id, expected in self.VARIABLES.items():
+            talent_id = slot_id.split(":", 1)[0]
+            for reason in expected["reasons"]:
+                with self.subTest(slot=slot_id, reason=reason):
+                    rendered = wiki.render_slot(
+                        talent_id, self._slot(slot_id, reason)
+                    )
+                    self.assertEqual(rendered["status"], "variable")
+                    self.assertEqual(
+                        rendered["variable"],
+                        {"text": expected["text"], "source": expected["source"]},
+                    )
+                    self.assertEqual(rendered["source"], expected["source"])
+                    self.assertIsNone(rendered["fragment"])
+                    self.assertIsNone(rendered["literal"])
+                    self.assertIsNone(rendered["template"])
+                    self.assertIsNone(rendered["reason"])
+                    self.assertEqual(len(rendered["notes"]), 1)
+                    note = rendered["notes"][0]
+                    self.assertEqual(note["text"], expected["note"])
+                    self.assertEqual(note["kind"], expected["kind"])
+                    self.assertEqual(note["source"], "source_reviewed")
+                    self.assertEqual(note["source_ref"], expected["source"])
+                    self.assertIn(expected["source"], note["text"])
+                    self.assertIn(expected["dependency"], note["text"])
+
+    def test_plain_text_constraints_and_note_separation(self):
+        for slot_id, expected in self.VARIABLES.items():
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                text = expected["text"]
+                for bad in ("{{", "}}", "<x>", "#slot"):
+                    self.assertNotIn(bad, text)
+                    self.assertNotIn(bad, expected["source"])
+                rendered = wiki.render_slot(
+                    talent_id, self._slot(slot_id, expected["raw_reason"])
+                )
+                page_text = pagegen.render_description(
+                    {
+                        "talent_id": talent_id,
+                        "description": expected["description"],
+                    },
+                    {slot_id: rendered},
+                )
+                self.assertEqual(
+                    page_text,
+                    expected["description"].replace(
+                        f"#slot{{{slot_id}}}", text
+                    ),
+                )
+                self.assertNotIn(expected["note"], page_text)
+                self.assertNotIn(expected["source"], page_text)
+                self.assertNotIn("#slot", page_text)
+
+    def test_each_row_fails_closed_for_foreign_reasons(self):
+        for slot_id in self.VARIABLES:
+            talent_id = slot_id.split(":", 1)[0]
+            for reason in ("conditional_value", "ok", "unrelated_reason"):
+                with self.subTest(slot=slot_id, reason=reason):
+                    rendered = wiki.render_slot(
+                        talent_id, self._slot(slot_id, reason)
+                    )
+                    self.assertEqual(rendered["status"], "no_annotation")
+                    self.assertEqual(rendered["reason"], reason)
+                    self.assertNotIn("variable", rendered)
+                    self.assertIsNone(rendered.get("fragment"))
+                    self.assertIsNone(rendered.get("literal"))
+        for slot_id, expected in self.VARIABLES.items():
+            talent_id = slot_id.split(":", 1)[0]
+            altered = slot_id.rsplit(":", 1)[0] + ":99"
+            with self.subTest(slot=slot_id, altered=altered):
+                rendered = wiki.render_slot(
+                    talent_id, self._slot(altered, expected["reasons"][0])
+                )
+                self.assertEqual(rendered["status"], "no_annotation")
+                self.assertNotIn("variable", rendered)
+
+    def test_existing_ok_slots_are_not_overridden(self):
+        for slot_id in self.VARIABLES:
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    talent_id, self._slot(slot_id, "ok")
+                )
+                self.assertEqual(rendered["status"], "no_annotation")
+                self.assertEqual(rendered["reason"], "ok")
+                self.assertNotIn("variable", rendered)
+
+    def test_skullcracker_correlated_rescale_damage_emits_variable(self):
+        slot = {
+            "slot_id": "T_SKULLCRACKER:0",
+            "kind": "numeric",
+            "status": "correlated",
+            "reason_code": None,
+            "transform": ["identity"],
+            "call": {"fn": "rescaleDamage", "kind": "primitive", "ordinal": 1},
+            "call_args": [18.6957543712],
+            "call_args_stable": False,
+            "call_args_unstable": [0],
+            "arg_values": {},
+        }
+        rendered = wiki.render_slot("T_SKULLCRACKER", slot)
+        expected = self.VARIABLES["T_SKULLCRACKER:0"]
+        self.assertEqual(rendered["status"], "variable")
+        self.assertEqual(
+            rendered["variable"],
+            {"text": expected["text"], "source": expected["source"]},
+        )
+        self.assertEqual(rendered["notes"][0]["text"], expected["note"])
+
+    def test_skullcracker_foreign_correlated_call_fails_closed(self):
+        for call in (
+            {"fn": "combatScale", "kind": "primitive", "ordinal": 1},
+            {"fn": "rescaleDamage", "kind": "observation", "ordinal": 1},
+        ):
+            with self.subTest(call=call):
+                slot = {
+                    "slot_id": "T_SKULLCRACKER:0",
+                    "kind": "numeric",
+                    "status": "correlated",
+                    "call": call,
+                    "transform": ["identity"],
+                    "arg_values": {},
+                }
+                rendered = wiki.render_slot("T_SKULLCRACKER", slot)
+                self.assertNotEqual(rendered["status"], "variable")
+                self.assertNotIn("variable", rendered)
+                self.assertIsNone(rendered.get("literal"))
+
+    def test_notes_stay_out_of_desc_through_export_and_pagegen(self):
+        for slot_id, expected in self.VARIABLES.items():
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                row = self._row(talent_id, slot_id, expected["raw_reason"])
+                if slot_id == "T_SKULLCRACKER:0":
+                    self._joiner_extra(slot_id, row["slots"][0])
+                payload = export.build_export([row], [talent_id])
+                talent = payload["talents"][talent_id]
+                self.assertEqual(
+                    talent["description"], f"Value is #slot{{{slot_id}}}."
+                )
+                rendered_slot = payload["slots"][slot_id]
+                self.assertEqual(rendered_slot["status"], "variable")
+                self.assertEqual(len(rendered_slot["notes"]), 1)
+                page = pagegen.assemble_page(talent, payload["slots"])
+                self.assertEqual(page["desc"], f"Value is {expected['text']}.")
+                self.assertEqual(page["notes"], rendered_slot["notes"])
+                self.assertNotIn(expected["note"], page["desc"])
+                self.assertNotIn(expected["source"], page["desc"])
+
+    def test_existing_variable_rows_are_unchanged(self):
+        for slot_id, reason, text in (
+            (
+                "T_LIFE_SUPPORT:0",
+                "equipment_state",
+                "inscription-dependent",
+            ),
+            ("T_MOLTEN_METAL:1", "conditional_value", "stack-dependent"),
+            (
+                "T_BALANCE:2",
+                "state_dependent",
+                "the accumulated solipsism threshold",
+            ),
+            (
+                "T_BARRIER:0",
+                "state_dependent",
+                "a shield-duration-dependent number of",
+            ),
+        ):
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    slot_id.split(":", 1)[0], self._slot(slot_id, reason)
+                )
+                self.assertEqual(rendered["status"], "variable")
+                self.assertEqual(rendered["variable"]["text"], text)
 
 
 if __name__ == "__main__":
