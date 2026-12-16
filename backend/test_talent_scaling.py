@@ -9226,6 +9226,13 @@ class SourceProvenStaticTests(unittest.TestCase):
         ),
     }
 
+    SPECIAL_LITERALS = {
+        "T_SLUMBER:2": (
+            "20",
+            "game/modules/tome/data/talents/psionic/slumber.lua:33-38,72-78,108",
+        ),
+    }
+
     @staticmethod
     def _slot(slot_id, reason_code="assumed_static"):
         return {
@@ -9244,11 +9251,13 @@ class SourceProvenStaticTests(unittest.TestCase):
             set(self.LITERALS)
             | set(self.REASONS)
             | set(self.COHORT_V2_LITERALS)
-            | set(self.COHORT_V3_LITERALS),
+            | set(self.COHORT_V3_LITERALS)
+            | set(self.SPECIAL_LITERALS),
         )
         self.assertEqual(len(self.LITERALS), 8)
         self.assertEqual(len(self.COHORT_V2_LITERALS), 29)
         self.assertEqual(len(self.COHORT_V3_LITERALS), 40)
+        self.assertEqual(len(self.SPECIAL_LITERALS), 1)
         self.assertEqual(len(self.REASONS), 15)
 
     def test_source_proven_constant_emits_literal(self):
@@ -11900,11 +11909,17 @@ class Phase7RoutineCarrierSourceReviewTests(unittest.TestCase):
         }
 
     def test_map_accounts_for_exactly_the_twelve_targets(self):
+        p74 = {
+            "T_BLOODSTAR:2",
+            "T_SKIRMISHER_PACE_YOURSELF:1",
+            "T_TRAINED_REACTIONS:2",
+            "T_TRAP_PRIMING:3",
+        }
         self.assertEqual(
             set(wiki.SOURCE_REVIEWED_COHORT_V3_CARRIERS),
-            set(self.CARRIERS),
+            set(self.CARRIERS) | p74,
         )
-        self.assertEqual(len(wiki.SOURCE_REVIEWED_COHORT_V3_CARRIERS), 12)
+        self.assertEqual(len(wiki.SOURCE_REVIEWED_COHORT_V3_CARRIERS), 16)
         self.assertFalse(
             set(self.CARRIERS)
             & (
@@ -15173,6 +15188,345 @@ class Phase6NestedFormatArtifactTests(unittest.TestCase):
             pagegen.render_description(talent, {})
         self.assertEqual(caught.exception.slot_id, "T_AETHER_AVATAR:0")
         self.assertIn("missing slot", caught.exception.reason)
+
+
+class Phase7SpecialSourceReviewTests(unittest.TestCase):
+    """P7-4: the four special/decision carriers and Slumber base+note rows."""
+
+    CARRIERS = {
+        "T_BLOODSTAR:2": {
+            "reason": "ambiguous_composition",
+            "fragment": "2 * ceil({{cs|max(Talent Level of Metalstar, 0.1)|3|1|7|5}})",
+            "template": "cs",
+            "args": ["max(Talent Level of Metalstar, 0.1)", "3", "1", "7", "5"],
+            "rounding": "ceil",
+            "source": (
+                "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                "mechstar.lua:31,67,76-81; "
+                "game/modules/tome/class/interface/Combat.lua:1544-1547"
+            ),
+        },
+        "T_SKIRMISHER_PACE_YOURSELF:1": {
+            "reason": "unverified_x",
+            "fragment": "{{cs|Defense * Talent Level|5|10|30|550}}",
+            "template": "cs",
+            "args": ["Defense * Talent Level", "5", "10", "30", "550"],
+            "rounding": None,
+            "source": (
+                "game/modules/tome/data/talents/techniques/"
+                "tireless-combatant.lua:101-103,121-129; "
+                "game/modules/tome/class/interface/Combat.lua:1277-1284,1505-1510"
+            ),
+        },
+        "T_TRAINED_REACTIONS:2": {
+            "reason": "expression_unverified",
+            "fragment": (
+                "100 * max(0.1, {{ctl|0.8|0.25|0.6}})"
+                " * {{cl|Defense|1|0.25|0|0.55|50}}"
+            ),
+            "template": ["ctl", "cl"],
+            "args": [
+                ["0.8", "0.25", "0.6"],
+                ["Defense", "1", "0.25", "0", "0.55", "50"],
+            ],
+            "rounding": None,
+            "source": (
+                "game/modules/tome/data/talents/techniques/"
+                "mobility.lua:303-305,354-364; "
+                "game/modules/tome/class/interface/Combat.lua:"
+                "1277-1284,1521-1534,1606-1621"
+            ),
+        },
+        "T_TRAP_PRIMING:3": {
+            "reason": "expression_unverified",
+            "fragment": (
+                "min(100, {{trap|12|60|Cun}} * 10"
+                " + min(25, Talent Level of Trap Launcher))"
+            ),
+            "template": "trap",
+            "args": ["12", "60", "Cun"],
+            "rounding": None,
+            "source": (
+                "game/modules/tome/data/talents/cunning/"
+                "traps.lua:82-85,102-106,763,777,817-850"
+            ),
+        },
+    }
+
+    FORMAT_CASES = {
+        "T_BLOODSTAR:2": ("%d", "1", "Value is 1.", ""),
+        "T_SKIRMISHER_PACE_YOURSELF:1": ("%0.1f", "1.0", "Value is 1.0.", ""),
+        "T_TRAINED_REACTIONS:2": ("%d%%", "1", "Value is 1%.", "%"),
+        "T_TRAP_PRIMING:3": ("%d%%", "1", "Value is 1%.", "%"),
+    }
+
+    SLUMBER_LITERAL = {
+        "text": "20",
+        "source": "game/modules/tome/data/talents/psionic/slumber.lua:33-38,72-78,108",
+    }
+    SLUMBER_SOURCE_REF = (
+        "game/modules/tome/data/talents/psionic/slumber.lua:33-38,72-78,108"
+    )
+
+    @staticmethod
+    def _slot(slot_id, reason_code, status="sampled"):
+        return {
+            "slot_id": slot_id,
+            "kind": "numeric",
+            "status": status,
+            "reason_code": reason_code,
+            "transform": [],
+            "call": None,
+            "arg_values": {},
+        }
+
+    @staticmethod
+    def _row(talent_id, slot_id, directive, token, record_text, reason, value=0.0):
+        return {
+            "talent_id": talent_id,
+            "name": talent_id,
+            "formats": {
+                "baseline": [
+                    {
+                        "ordinal": 1,
+                        "format": "Value is " + directive + ".",
+                        "args": [value],
+                        "spans": [{"token": token}],
+                    }
+                ]
+            },
+            "texts": {"baseline": {"record": record_text}},
+            "slots": [
+                {
+                    "slot_id": slot_id,
+                    "kind": "numeric",
+                    "status": "sampled",
+                    "reason_code": reason,
+                    "format_ordinal": 1,
+                    "arg_index": 1,
+                    "arg_values": {"baseline": value},
+                    "call": None,
+                    "transform": [],
+                }
+            ],
+        }
+
+    def test_map_accounts_for_the_four_special_carriers(self):
+        self.assertEqual(len(wiki.SOURCE_REVIEWED_COHORT_V3_CARRIERS), 16)
+        for slot_id in self.CARRIERS:
+            self.assertIn(slot_id, wiki.SOURCE_REVIEWED_COHORT_V3_CARRIERS)
+
+    def test_each_carrier_emits_fragment_template_args_rounding_source(self):
+        for slot_id, expected in self.CARRIERS.items():
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    talent_id, self._slot(slot_id, expected["reason"])
+                )
+                self.assertEqual(rendered["status"], "ok")
+                self.assertEqual(rendered["fragment"], expected["fragment"])
+                self.assertEqual(rendered["template"], expected["template"])
+                self.assertEqual(rendered["args"], expected["args"])
+                self.assertEqual(rendered["rounding"], expected["rounding"])
+                self.assertEqual(rendered["source"], expected["source"])
+                self.assertIsNone(rendered.get("literal"))
+                self.assertIsNone(rendered.get("reason"))
+                self.assertNotIn("<x>", rendered["fragment"])
+
+    def test_parameter_order_labels_and_symbols_match_source(self):
+        for slot_id, expected in self.CARRIERS.items():
+            fragment = expected["fragment"]
+            with self.subTest(slot=slot_id):
+                if slot_id == "T_BLOODSTAR:2":
+                    # D1: Metalstar sibling label plus the combatTalentScale
+                    # 0.1 clamp; cs positional order x, y_low, x_low, y_high.
+                    self.assertIn(
+                        "{{cs|max(Talent Level of Metalstar, 0.1)|3|1|7|5}}",
+                        fragment,
+                    )
+                    self.assertTrue(fragment.startswith("2 * ceil("))
+                if slot_id == "T_SKIRMISHER_PACE_YOURSELF:1":
+                    # D2: plain Defense label for combatDefense(); exact cs
+                    # parameters 5, 10, 30, 550.
+                    self.assertEqual(
+                        fragment,
+                        "{{cs|Defense * Talent Level|5|10|30|550}}",
+                    )
+                if slot_id == "T_TRAINED_REACTIONS:2":
+                    # D2: plain Defense; ctl order limit, low, high; cl order
+                    # x, limit, y_low, x_low, y_high, x_high.
+                    self.assertIn("{{ctl|0.8|0.25|0.6}}", fragment)
+                    self.assertIn("{{cl|Defense|1|0.25|0|0.55|50}}", fragment)
+                    self.assertIn("100 * max(0.1, ", fragment)
+                if slot_id == "T_TRAP_PRIMING:3":
+                    # D1: Trap Launcher sibling label; reuse the existing
+                    # trap contract with Trap Priming's 12/60 mastery endpoints.
+                    self.assertIn("{{trap|12|60|Cun}}", fragment)
+                    self.assertIn(
+                        "min(25, Talent Level of Trap Launcher)", fragment
+                    )
+                    self.assertTrue(fragment.startswith("min(100, "))
+
+    def test_pre_verify_reason_resolves_every_expression_carrier(self):
+        for slot_id in ("T_TRAINED_REACTIONS:2", "T_TRAP_PRIMING:3"):
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    talent_id, self._slot(slot_id, "no_transform_fit")
+                )
+                self.assertEqual(rendered["status"], "ok")
+                self.assertEqual(
+                    rendered["fragment"], self.CARRIERS[slot_id]["fragment"]
+                )
+
+    def test_foreign_reason_fails_closed_for_every_new_row(self):
+        slot_ids = list(self.CARRIERS) + ["T_SLUMBER:2"]
+        for slot_id in slot_ids:
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    talent_id, self._slot(slot_id, "conditional_value")
+                )
+                self.assertEqual(rendered["status"], "no_annotation")
+                self.assertEqual(rendered["reason"], "conditional_value")
+                self.assertIsNone(rendered.get("fragment"))
+                self.assertIsNone(rendered.get("source"))
+                self.assertIsNone(rendered.get("literal"))
+
+    def test_exact_slot_id_is_required_for_every_new_row(self):
+        for slot_id in list(self.CARRIERS) + ["T_SLUMBER:2"]:
+            talent_id = slot_id.split(":", 1)[0]
+            reason = "assumed_static" if slot_id == "T_SLUMBER:2" else (
+                self.CARRIERS[slot_id]["reason"]
+            )
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    talent_id, self._slot(talent_id + ":9", reason)
+                )
+                self.assertEqual(rendered["status"], "no_annotation")
+                self.assertIsNone(rendered.get("fragment"))
+                self.assertIsNone(rendered.get("source"))
+                self.assertIsNone(rendered.get("literal"))
+
+    def test_existing_ok_slots_are_not_overridden(self):
+        for slot_id in list(self.CARRIERS) + ["T_SLUMBER:2"]:
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(talent_id, self._slot(slot_id, "ok"))
+                self.assertEqual(rendered["status"], "no_annotation")
+                self.assertEqual(rendered["reason"], "ok")
+                self.assertIsNone(rendered.get("fragment"))
+                self.assertIsNone(rendered.get("source"))
+                self.assertIsNone(rendered.get("literal"))
+
+    def test_pace_yourself_correlated_unstable_call_emits(self):
+        slot = {
+            "slot_id": "T_SKIRMISHER_PACE_YOURSELF:1",
+            "kind": "numeric",
+            "status": "correlated",
+            "call": {"fn": "combatScale", "kind": "primitive", "ordinal": 3},
+            "call_args": [40, 5, 10, 30, 550],
+            "call_args_stable": False,
+            "call_args_unstable": [0],
+            "transform": ["identity"],
+            "arg_values": {},
+        }
+        rendered = wiki.render_slot("T_SKIRMISHER_PACE_YOURSELF", slot)
+        self.assertEqual(rendered["status"], "ok")
+        self.assertEqual(
+            rendered["fragment"],
+            self.CARRIERS["T_SKIRMISHER_PACE_YOURSELF:1"]["fragment"],
+        )
+
+    def test_pace_yourself_stable_call_does_not_use_reviewed_carrier(self):
+        slot = {
+            "slot_id": "T_SKIRMISHER_PACE_YOURSELF:1",
+            "kind": "numeric",
+            "status": "correlated",
+            "call": {"fn": "combatScale", "kind": "primitive", "ordinal": 3},
+            "call_args": [40, 5, 10, 30, 550],
+            "call_args_stable": True,
+            "transform": ["identity"],
+            "arg_values": {},
+        }
+        rendered = wiki.render_slot("T_SKIRMISHER_PACE_YOURSELF", slot)
+        self.assertNotEqual(rendered["status"], "ok")
+        self.assertNotEqual(
+            rendered.get("fragment"),
+            self.CARRIERS["T_SKIRMISHER_PACE_YOURSELF:1"]["fragment"],
+        )
+
+    def test_slumber_emits_base_literal_and_note(self):
+        rendered = wiki.render_slot(
+            "T_SLUMBER", self._slot("T_SLUMBER:2", "assumed_static")
+        )
+        self.assertEqual(rendered["status"], "literal")
+        self.assertEqual(rendered["literal"], self.SLUMBER_LITERAL)
+        self.assertIsNone(rendered.get("fragment"))
+        self.assertIsNone(rendered.get("reason"))
+        notes = rendered["notes"]
+        self.assertEqual(len(notes), 1)
+        note = notes[0]
+        self.assertIn("T_SANDMAN", note["text"])
+        self.assertIn("20 - combatTalentLimit(T_SANDMAN, 12, 4, 10)", note["text"])
+        self.assertEqual(note["kind"], "state_dependent")
+        self.assertEqual(note["source"], "source_reviewed")
+        self.assertEqual(note["source_ref"], self.SLUMBER_SOURCE_REF)
+        self.assertNotIn("T_SANDMAN", rendered["literal"]["text"])
+        self.assertNotIn("combatTalentLimit", rendered["literal"]["text"])
+
+    def test_slumber_note_stays_out_of_desc_through_export_and_pagegen(self):
+        row = self._row(
+            "T_SLUMBER",
+            "T_SLUMBER:2",
+            "%d%%",
+            "20",
+            "Value is 20%.",
+            "assumed_static",
+            value=20.0,
+        )
+        payload = export.build_export([row], ["T_SLUMBER"])
+        talent = payload["talents"]["T_SLUMBER"]
+        self.assertEqual(talent["description"], "Value is #slot{T_SLUMBER:2}%.")
+        rendered_slot = payload["slots"]["T_SLUMBER:2"]
+        self.assertEqual(rendered_slot["status"], "literal")
+        self.assertEqual(rendered_slot["literal"], self.SLUMBER_LITERAL)
+        self.assertEqual(len(rendered_slot["notes"]), 1)
+        page = pagegen.assemble_page(talent, payload["slots"])
+        self.assertEqual(page["desc"], "Value is 20%.")
+        self.assertEqual(page["notes"], rendered_slot["notes"])
+        self.assertNotIn(
+            "T_SANDMAN", page["desc"]
+        )
+        self.assertNotIn(
+            rendered_slot["notes"][0]["text"], page["desc"]
+        )
+
+    def test_export_pages_substitute_each_carrier_with_display_format(self):
+        for slot_id, expected in self.CARRIERS.items():
+            talent_id = slot_id.split(":", 1)[0]
+            directive, token, record_text, suffix = self.FORMAT_CASES[slot_id]
+            with self.subTest(slot=slot_id):
+                row = self._row(
+                    talent_id,
+                    slot_id,
+                    directive,
+                    token,
+                    record_text,
+                    expected["reason"],
+                    value=1.0,
+                )
+                payload = export.build_export([row], [talent_id])
+                talent = payload["talents"][talent_id]
+                self.assertEqual(talent["layout"], "verified")
+                self.assertEqual(talent["placeholders"], 1)
+                self.assertEqual(
+                    talent["description"], f"Value is #slot{{{slot_id}}}{suffix}."
+                )
+                self.assertEqual(
+                    pagegen.render_description(talent, payload["slots"]),
+                    f"Value is {expected['fragment']}{suffix}.",
+                )
 
 
 if __name__ == "__main__":

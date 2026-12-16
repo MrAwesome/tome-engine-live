@@ -208,3 +208,16 @@ metric. No engine rerun is needed. Target final state: `75/75` cohort pages,
 gaps after phase 7: 153 mapped failing pages / 300 blocking slots and 51
 unmapped failing talents; publication still waits on `Template:Trap` and a
 separate wiki-edit decision.
+
+## Card P7-4 outcome
+
+2026-12-16: emitted the four decision carriers in
+`SOURCE_REVIEWED_COHORT_V3_CARRIERS` and `T_SLUMBER:2` as base literal `20`
+with the Sandman note carried through the literal review path in
+`SOURCE_PROVEN_STATIC`. Measured over the frozen `ts5-f6` projection: `ok`
+3218→3222, `literal` 142→143, `no_annotation` 346→342, `needs_manual` 33→32;
+cohort `57/75→62/75`; all pagegen `1266→1271/1488`. D1–D3 confirmed from
+`mechstar.lua:31,67,76-81` + `Combat.lua:1544-1547`;
+`tireless-combatant.lua:101-103,121-129` + `Combat.lua:1277-1284,1505-1510`;
+`mobility.lua:303-305,354-364` + `Combat.lua:1277-1284,1521-1534,1606-1621`;
+`traps.lua:82-85,102-106,763,777,817-850`; `slumber.lua:33-38,72-78,108`.

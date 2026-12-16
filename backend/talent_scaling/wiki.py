@@ -440,6 +440,12 @@ def _range_from_values(
     return _num(low), _num(high)
 
 
+def _merge_review_notes(
+    base: Mapping[str, Any], review: Mapping[str, Any]
+) -> list[dict[str, Any]]:
+    return list(base.get("notes") or []) + list(review.get("notes") or [])
+
+
 def _notes(slot: Mapping[str, Any]) -> list[dict[str, Any]]:
     notes: list[dict[str, Any]] = []
     for item in slot.get("conditions") or []:
@@ -1068,6 +1074,38 @@ SOURCE_PROVEN_STATIC: dict[str, dict[str, Any]] = {
                 "default/engine/interface/ActorTalents.lua:1049-1052"
             ),
         },
+    },
+    # Phase 7 cohort v3 special base literal + note (P7-4, 2026-12-16).  D3:
+    # ``getInsomniaPower`` returns the exact base ``20`` without ``T_SANDMAN``
+    # and ``20 - combatTalentLimit(T_SANDMAN, 12, 4, 10)`` when Sandman is
+    # known (``slumber.lua:33-38,72-78,108``).  The base value stays the
+    # literal and the Sandman-dependent reduction stays in ``notes``, outside
+    # ``desc=``; the bucket stays ``literal``.
+    "T_SLUMBER:2": {
+        "literal": {
+            "text": "20",
+            "source": (
+                "game/modules/tome/data/talents/psionic/slumber.lua:"
+                "33-38,72-78,108"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "When Sandman (`T_SANDMAN`) is known, the value is "
+                    "`20 - combatTalentLimit(T_SANDMAN, 12, 4, 10)` "
+                    "(game/modules/tome/data/talents/psionic/"
+                    "slumber.lua:33-38,108)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/psionic/"
+                    "slumber.lua:33-38,72-78,108"
+                ),
+            }
+        ],
     },
     # Dynamic/equipment/state-dependent slots: stay sampled with a precise
     # reason instead of a guessed literal.
@@ -2715,6 +2753,75 @@ SOURCE_REVIEWED_COHORT_V3_CARRIERS: dict[str, dict[str, Any]] = {
             "game/modules/tome/data/talents/gifts/summon-augmentation.lua:135"
         ),
     },
+    # Phase 7 cohort v3 special/decision carriers (P7-4, 2026-12-16).  D1:
+    # Metalstar's radius is ``ceil(combatTalentScale(t, 3, 7))`` (with the
+    # ``tl <= 0 -> 0.1`` clamp) and Bloodstar prints twice that radius as its
+    # plain-text ``Talent Level of Metalstar`` label
+    # (``mechstar.lua:31,67,76-81``; ``Combat.lua:1544-1547``).  D2: plain
+    # ``Defense`` labels ``combatDefense()`` in Pace Yourself's ``cs`` and
+    # Trained Reactions' ``cl`` (``tireless-combatant.lua:101-103,121-129``;
+    # ``mobility.lua:303-305,354-364``; ``Combat.lua:1277-1284,1505-1510,
+    # 1521-1534,1606-1621``).  D1: Trap Priming's stealth chance uses
+    # ``trap_effectiveness`` with Trap Priming's 12/60 mastery endpoints plus
+    # Trap Launcher's ``trapStealth`` = ``min(25, Talent Level)``
+    # (``traps.lua:82-85,102-106,763,777,817-850``).
+    "T_BLOODSTAR:2": {
+        "from_reason": "ambiguous_composition",
+        "fragment": "2 * ceil({{cs|max(Talent Level of Metalstar, 0.1)|3|1|7|5}})",
+        "template": "cs",
+        "args": ["max(Talent Level of Metalstar, 0.1)", "3", "1", "7", "5"],
+        "rounding": "ceil",
+        "source": (
+            "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+            "mechstar.lua:31,67,76-81; "
+            "game/modules/tome/class/interface/Combat.lua:1544-1547"
+        ),
+    },
+    "T_SKIRMISHER_PACE_YOURSELF:1": {
+        "from_reason": "unverified_x",
+        "fragment": "{{cs|Defense * Talent Level|5|10|30|550}}",
+        "template": "cs",
+        "args": ["Defense * Talent Level", "5", "10", "30", "550"],
+        "rounding": None,
+        "source": (
+            "game/modules/tome/data/talents/techniques/"
+            "tireless-combatant.lua:101-103,121-129; "
+            "game/modules/tome/class/interface/Combat.lua:1277-1284,1505-1510"
+        ),
+    },
+    "T_TRAINED_REACTIONS:2": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": (
+            "100 * max(0.1, {{ctl|0.8|0.25|0.6}})"
+            " * {{cl|Defense|1|0.25|0|0.55|50}}"
+        ),
+        "template": ["ctl", "cl"],
+        "args": [
+            ["0.8", "0.25", "0.6"],
+            ["Defense", "1", "0.25", "0", "0.55", "50"],
+        ],
+        "rounding": None,
+        "source": (
+            "game/modules/tome/data/talents/techniques/"
+            "mobility.lua:303-305,354-364; "
+            "game/modules/tome/class/interface/Combat.lua:"
+            "1277-1284,1521-1534,1606-1621"
+        ),
+    },
+    "T_TRAP_PRIMING:3": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": (
+            "min(100, {{trap|12|60|Cun}} * 10"
+            " + min(25, Talent Level of Trap Launcher))"
+        ),
+        "template": "trap",
+        "args": ["12", "60", "Cun"],
+        "rounding": None,
+        "source": (
+            "game/modules/tome/data/talents/cunning/"
+            "traps.lua:82-85,102-106,763,777,817-850"
+        ),
+    },
 }
 
 
@@ -3564,6 +3671,7 @@ def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | Non
                 "template": None,
                 "args": None,
                 "literal": dict(literal),
+                "notes": _merge_review_notes(base, conditional_review),
                 "reason": None,
             }
         exact_review = SOURCE_REVIEWED_EXACT_LITERALS.get(slot_id)
@@ -3584,6 +3692,7 @@ def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | Non
                         "template": None,
                         "args": None,
                         "literal": dict(literal),
+                        "notes": _merge_review_notes(base, exact_review),
                         "reason": None,
                     }
         composite_review = SOURCE_REVIEWED_COMPOSITE_LITERALS.get(slot_id)
@@ -3604,6 +3713,7 @@ def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | Non
                         "template": None,
                         "args": None,
                         "literal": dict(literal),
+                        "notes": _merge_review_notes(base, composite_review),
                         "reason": None,
                     }
         carrier_review = SOURCE_REVIEWED_CARRIERS.get(slot_id)
@@ -3817,6 +3927,7 @@ def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | Non
                     "template": None,
                     "args": None,
                     "literal": dict(literal),
+                    "notes": _merge_review_notes(base, sqrt_review),
                     "reason": None,
                 }
             return {
@@ -3839,6 +3950,7 @@ def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | Non
                     "template": None,
                     "args": None,
                     "literal": dict(literal),
+                    "notes": _merge_review_notes(base, review),
                     "reason": None,
                 }
             return {
