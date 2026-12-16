@@ -762,6 +762,313 @@ SOURCE_PROVEN_STATIC: dict[str, dict[str, Any]] = {
             ),
         },
     },
+    # Phase 7 cohort v3 static literals (P7-1, 2026-12-16).  Each row is a
+    # source-proven constant; the shared guard below still requires the exact
+    # slot id plus ``assumed_static``, so foreign reasons fail closed.
+    "T_BLOOD_PACT:0": {
+        "literal": {
+            "text": "10",
+            "source": (
+                "game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/talents/corruptions/"
+                "doom-covenant.lua:126,146,148"
+            ),
+        },
+    },
+    "T_CACOPHONY:0": {
+        "literal": {
+            "text": "10",
+            "source": (
+                "game/addons/tome-cults/tome-cults/data/talents/demented/"
+                "madness.lua:192,220-226"
+            ),
+        },
+    },
+    "T_CORPSELIGHT:0": {
+        "literal": {
+            "text": "3",
+            "source": "game/modules/tome/data/talents/spells/grave.lua:116,128-137",
+        },
+    },
+    "T_DIGEST:1": {
+        "literal": {
+            "text": "20",
+            "source": (
+                "game/addons/tome-cults/tome-cults/data/talents/demented/"
+                "slow-death.lua:32,73-78"
+            ),
+        },
+    },
+    "T_DIRTY_FIGHTING:2": {
+        "literal": {
+            "text": "4",
+            "source": "game/modules/tome/data/talents/cunning/dirty.lua:37,51-58",
+        },
+    },
+    "T_EVASION:2": {
+        "literal": {
+            "text": "4",
+            "source": "game/modules/tome/data/talents/techniques/mobility.lua:217,231-236",
+        },
+    },
+    "T_FAN_OF_KNIVES:1": {
+        "literal": {
+            "text": "5",
+            "source": "game/modules/tome/data/talents/techniques/throwing-knives.lua:229,273",
+        },
+    },
+    "T_FINAL_SUNBEAM:2": {
+        "literal": {
+            "text": "15",
+            "source": "game/modules/tome/data/talents/celestial/darkside.lua:142,179",
+        },
+    },
+    "T_GELID_HOST:1": {
+        "literal": {
+            "text": "4",
+            "source": "game/modules/tome/data/talents/spells/rime-wraith.lua:87,110",
+        },
+    },
+    "T_GORESPLOSION:0": {
+        "literal": {
+            "text": "5",
+            "source": (
+                "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                "sawmaiming.lua:186,221"
+            ),
+        },
+    },
+    "T_HOLD_THE_GROUND:1": {
+        "literal": {
+            "text": "12",
+            "source": (
+                "game/modules/tome/data/talents/misc/races.lua:747,768; game/modules/tome/"
+                "class/Actor.lua:6865-6894"
+            ),
+        },
+    },
+    "T_HYMN_NOCTURNALIST:2": {
+        "literal": {
+            "text": "5.0",
+            "source": "game/modules/tome/data/talents/celestial/hymns.lua:468,527",
+        },
+    },
+    "T_INFERNO:1": {
+        "literal": {
+            "text": "5",
+            "source": "game/modules/tome/data/talents/spells/fire.lua:195,225-228",
+        },
+    },
+    "T_INNER_POWER:2": {
+        "literal": {
+            "text": "10",
+            "source": (
+                "game/modules/tome/data/talents/spells/enhancement.lua:161,192-195; game/"
+                "modules/tome/class/Actor.lua:6865-6915"
+            ),
+        },
+    },
+    "T_LUCENT_WRATH:1": {
+        "literal": {
+            "text": "2",
+            "source": (
+                "game/addons/tome-orcs/tome-orcs/data/talents/celestial/"
+                "sol.lua:153,192-197"
+            ),
+        },
+    },
+    "T_MINDWAVE:0": {
+        "literal": {
+            "text": "5",
+            "source": "game/addons/tome-orcs/tome-orcs/data/talents/misc/races.lua:99,116-121",
+        },
+    },
+    "T_MIRROR_SELF:2": {
+        "literal": {
+            "text": "50",
+            "source": (
+                "game/addons/tome-orcs/tome-orcs/data/talents/celestial/"
+                "reflection.lua:362,423-428"
+            ),
+        },
+    },
+    "T_OBLITERATING_SMASH:0": {
+        "literal": {
+            "text": "3",
+            "source": (
+                "game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/talents/corruptions/"
+                "wrath.lua:32,56-60"
+            ),
+        },
+    },
+    "T_PANIC:0": {
+        "literal": {
+            "text": "4",
+            "source": "game/modules/tome/data/talents/cursed/fears.lua:266,295-299",
+        },
+    },
+    "T_PRECISE_STRIKES:0": {
+        "literal": {
+            "text": "10",
+            "source": (
+                "game/modules/tome/data/talents/techniques/"
+                "combat-techniques.lua:111,123-125"
+            ),
+        },
+    },
+    "T_RECLAIM:2": {
+        "literal": {
+            "text": "25",
+            "source": "game/modules/tome/data/talents/gifts/eyals-fury.lua:33,46-50",
+        },
+    },
+    "T_REPROACH:1": {
+        "literal": {
+            "text": "3",
+            "source": (
+                "game/modules/tome/data/talents/cursed/punishments.lua:28,35,61-66; game/"
+                "engines/default/engine/interface/ActorTalents.lua:1049-1052"
+            ),
+        },
+    },
+    "T_ROSEBLOOM:0": {
+        "literal": {
+            "text": "20",
+            "source": "game/modules/tome/data/talents/cursed/crimson-templar.lua:192,262-270",
+        },
+    },
+    "T_SAND_BREATH:2": {
+        "literal": {
+            "text": "3",
+            "source": "game/modules/tome/data/talents/gifts/sand-drake.lua:193,218-223",
+        },
+    },
+    "T_SCOUNDREL:2": {
+        "literal": {
+            "text": "4",
+            "source": "game/modules/tome/data/talents/cunning/scoundrel.lua:62,103-109",
+        },
+    },
+    "T_SELF_JUDGEMENT:2": {
+        "literal": {
+            "text": "40",
+            "source": "game/modules/tome/data/talents/cursed/self-hatred.lua:163,197-203",
+        },
+    },
+    "T_SEVERED_THREADS:0": {
+        "literal": {
+            "text": "15",
+            "source": (
+                "game/addons/tome-cults/tome-cults/data/talents/demented/"
+                "chronophage.lua:142,145-150"
+            ),
+        },
+    },
+    "T_SMOKESCREEN:0": {
+        "literal": {
+            "text": "2",
+            "source": "game/modules/tome/data/talents/cunning/artifice.lua:510,584-585",
+        },
+    },
+    "T_SOLAR_ORB:2": {
+        "literal": {
+            "text": "28",
+            "source": (
+                "game/addons/tome-orcs/tome-orcs/data/talents/celestial/"
+                "sol.lua:33,52,102-103; game/engines/default/engine/interface/"
+                "ActorTalents.lua:1049-1052"
+            ),
+        },
+    },
+    "T_STATIC_SHOT:0": {
+        "literal": {
+            "text": "2",
+            "source": (
+                "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                "gunner-training.lua:123,177-182"
+            ),
+        },
+    },
+    "T_TELEPORT:2": {
+        "literal": {
+            "text": "15",
+            "source": "game/modules/tome/data/talents/spells/conveyance.lua:182,281-282",
+        },
+    },
+    "T_THOUGHT_FORMS:2": {
+        "literal": {
+            "text": "10",
+            "source": "game/modules/tome/data/talents/psionic/thought-forms.lua:479,504-510",
+        },
+    },
+    "T_TRANSCENDENT_TELEKINESIS:0": {
+        "literal": {
+            "text": "5",
+            "source": "game/modules/tome/data/talents/psionic/kinetic-mastery.lua:30,52",
+        },
+    },
+    "T_TWILIGHT_SURGE:2": {
+        "literal": {
+            "text": "5",
+            "source": (
+                "game/modules/tome/data/talents/celestial/star-fury.lua:115,133,136; game/"
+                "engines/default/engine/interface/ActorTalents.lua:1056-1059"
+            ),
+        },
+    },
+    "T_WORMHOLE:0": {
+        "literal": {
+            "text": "10",
+            "source": (
+                "game/modules/tome/data/talents/chronomancy/"
+                "spacetime-weaving.lua:137,236,240; game/engines/default/engine/interface/"
+                "ActorTalents.lua:1049-1052"
+            ),
+        },
+    },
+    "T_WORM_THAT_STABS:0": {
+        "literal": {
+            "text": "10",
+            "source": (
+                "game/addons/tome-cults/tome-cults/data/talents/demented/"
+                "friend-of-the-worm.lua:451,515"
+            ),
+        },
+    },
+    "T_ACCELERATE:0": {
+        "literal": {
+            "text": "4",
+            "source": (
+                "game/addons/tome-cults/tome-cults/data/talents/demented/"
+                "timethief.lua:32,62,68; game/engines/default/engine/interface/"
+                "ActorTalents.lua:1056-1059"
+            ),
+        },
+    },
+    "T_AGONY:0": {
+        "literal": {
+            "text": "5",
+            "source": "game/modules/tome/data/talents/cursed/punishments.lua:276,301,306",
+        },
+    },
+    "T_BLACK_MONOLITH:1": {
+        "literal": {
+            "text": "1",
+            "source": (
+                "game/addons/tome-cults/tome-cults/data/talents/demented/"
+                "void.lua:207,281; game/engines/default/engine/interface/"
+                "ActorTalents.lua:1056-1059"
+            ),
+        },
+    },
+    "T_BLINDSIDE:0": {
+        "literal": {
+            "text": "6",
+            "source": (
+                "game/modules/tome/data/talents/cursed/strife.lua:244,277; game/engines/"
+                "default/engine/interface/ActorTalents.lua:1049-1052"
+            ),
+        },
+    },
     # Dynamic/equipment/state-dependent slots: stay sampled with a precise
     # reason instead of a guessed literal.
     "T_BALANCE:2": {

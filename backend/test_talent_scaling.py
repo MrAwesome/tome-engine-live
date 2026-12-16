@@ -9062,6 +9062,170 @@ class SourceProvenStaticTests(unittest.TestCase):
         ),
     }
 
+    # Phase 7 cohort v3 static literals (P7-1, 2026-12-16).
+    COHORT_V3_LITERALS = {
+        "T_BLOOD_PACT:0": (
+            "10",
+            "game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/talents/corruptions/doom-covenant.lua:126,146,148",
+        ),
+        "T_CACOPHONY:0": (
+            "10",
+            "game/addons/tome-cults/tome-cults/data/talents/demented/madness.lua:192,220-226",
+        ),
+        "T_CORPSELIGHT:0": (
+            "3",
+            "game/modules/tome/data/talents/spells/grave.lua:116,128-137",
+        ),
+        "T_DIGEST:1": (
+            "20",
+            "game/addons/tome-cults/tome-cults/data/talents/demented/slow-death.lua:32,73-78",
+        ),
+        "T_DIRTY_FIGHTING:2": (
+            "4",
+            "game/modules/tome/data/talents/cunning/dirty.lua:37,51-58",
+        ),
+        "T_EVASION:2": (
+            "4",
+            "game/modules/tome/data/talents/techniques/mobility.lua:217,231-236",
+        ),
+        "T_FAN_OF_KNIVES:1": (
+            "5",
+            "game/modules/tome/data/talents/techniques/throwing-knives.lua:229,273",
+        ),
+        "T_FINAL_SUNBEAM:2": (
+            "15",
+            "game/modules/tome/data/talents/celestial/darkside.lua:142,179",
+        ),
+        "T_GELID_HOST:1": (
+            "4",
+            "game/modules/tome/data/talents/spells/rime-wraith.lua:87,110",
+        ),
+        "T_GORESPLOSION:0": (
+            "5",
+            "game/addons/tome-orcs/tome-orcs/data/talents/steam/sawmaiming.lua:186,221",
+        ),
+        "T_HOLD_THE_GROUND:1": (
+            "12",
+            "game/modules/tome/data/talents/misc/races.lua:747,768; game/modules/tome/class/Actor.lua:6865-6894",
+        ),
+        "T_HYMN_NOCTURNALIST:2": (
+            "5.0",
+            "game/modules/tome/data/talents/celestial/hymns.lua:468,527",
+        ),
+        "T_INFERNO:1": (
+            "5",
+            "game/modules/tome/data/talents/spells/fire.lua:195,225-228",
+        ),
+        "T_INNER_POWER:2": (
+            "10",
+            "game/modules/tome/data/talents/spells/enhancement.lua:161,192-195; game/modules/tome/class/Actor.lua:6865-6915",
+        ),
+        "T_LUCENT_WRATH:1": (
+            "2",
+            "game/addons/tome-orcs/tome-orcs/data/talents/celestial/sol.lua:153,192-197",
+        ),
+        "T_MINDWAVE:0": (
+            "5",
+            "game/addons/tome-orcs/tome-orcs/data/talents/misc/races.lua:99,116-121",
+        ),
+        "T_MIRROR_SELF:2": (
+            "50",
+            "game/addons/tome-orcs/tome-orcs/data/talents/celestial/reflection.lua:362,423-428",
+        ),
+        "T_OBLITERATING_SMASH:0": (
+            "3",
+            "game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/talents/corruptions/wrath.lua:32,56-60",
+        ),
+        "T_PANIC:0": (
+            "4",
+            "game/modules/tome/data/talents/cursed/fears.lua:266,295-299",
+        ),
+        "T_PRECISE_STRIKES:0": (
+            "10",
+            "game/modules/tome/data/talents/techniques/combat-techniques.lua:111,123-125",
+        ),
+        "T_RECLAIM:2": (
+            "25",
+            "game/modules/tome/data/talents/gifts/eyals-fury.lua:33,46-50",
+        ),
+        "T_REPROACH:1": (
+            "3",
+            "game/modules/tome/data/talents/cursed/punishments.lua:28,35,61-66; game/engines/default/engine/interface/ActorTalents.lua:1049-1052",
+        ),
+        "T_ROSEBLOOM:0": (
+            "20",
+            "game/modules/tome/data/talents/cursed/crimson-templar.lua:192,262-270",
+        ),
+        "T_SAND_BREATH:2": (
+            "3",
+            "game/modules/tome/data/talents/gifts/sand-drake.lua:193,218-223",
+        ),
+        "T_SCOUNDREL:2": (
+            "4",
+            "game/modules/tome/data/talents/cunning/scoundrel.lua:62,103-109",
+        ),
+        "T_SELF_JUDGEMENT:2": (
+            "40",
+            "game/modules/tome/data/talents/cursed/self-hatred.lua:163,197-203",
+        ),
+        "T_SEVERED_THREADS:0": (
+            "15",
+            "game/addons/tome-cults/tome-cults/data/talents/demented/chronophage.lua:142,145-150",
+        ),
+        "T_SMOKESCREEN:0": (
+            "2",
+            "game/modules/tome/data/talents/cunning/artifice.lua:510,584-585",
+        ),
+        "T_SOLAR_ORB:2": (
+            "28",
+            "game/addons/tome-orcs/tome-orcs/data/talents/celestial/sol.lua:33,52,102-103; game/engines/default/engine/interface/ActorTalents.lua:1049-1052",
+        ),
+        "T_STATIC_SHOT:0": (
+            "2",
+            "game/addons/tome-orcs/tome-orcs/data/talents/steam/gunner-training.lua:123,177-182",
+        ),
+        "T_TELEPORT:2": (
+            "15",
+            "game/modules/tome/data/talents/spells/conveyance.lua:182,281-282",
+        ),
+        "T_THOUGHT_FORMS:2": (
+            "10",
+            "game/modules/tome/data/talents/psionic/thought-forms.lua:479,504-510",
+        ),
+        "T_TRANSCENDENT_TELEKINESIS:0": (
+            "5",
+            "game/modules/tome/data/talents/psionic/kinetic-mastery.lua:30,52",
+        ),
+        "T_TWILIGHT_SURGE:2": (
+            "5",
+            "game/modules/tome/data/talents/celestial/star-fury.lua:115,133,136; game/engines/default/engine/interface/ActorTalents.lua:1056-1059",
+        ),
+        "T_WORMHOLE:0": (
+            "10",
+            "game/modules/tome/data/talents/chronomancy/spacetime-weaving.lua:137,236,240; game/engines/default/engine/interface/ActorTalents.lua:1049-1052",
+        ),
+        "T_WORM_THAT_STABS:0": (
+            "10",
+            "game/addons/tome-cults/tome-cults/data/talents/demented/friend-of-the-worm.lua:451,515",
+        ),
+        "T_ACCELERATE:0": (
+            "4",
+            "game/addons/tome-cults/tome-cults/data/talents/demented/timethief.lua:32,62,68; game/engines/default/engine/interface/ActorTalents.lua:1056-1059",
+        ),
+        "T_AGONY:0": (
+            "5",
+            "game/modules/tome/data/talents/cursed/punishments.lua:276,301,306",
+        ),
+        "T_BLACK_MONOLITH:1": (
+            "1",
+            "game/addons/tome-cults/tome-cults/data/talents/demented/void.lua:207,281; game/engines/default/engine/interface/ActorTalents.lua:1056-1059",
+        ),
+        "T_BLINDSIDE:0": (
+            "6",
+            "game/modules/tome/data/talents/cursed/strife.lua:244,277; game/engines/default/engine/interface/ActorTalents.lua:1049-1052",
+        ),
+    }
+
     @staticmethod
     def _slot(slot_id, reason_code="assumed_static"):
         return {
@@ -9079,10 +9243,12 @@ class SourceProvenStaticTests(unittest.TestCase):
             set(wiki.SOURCE_PROVEN_STATIC),
             set(self.LITERALS)
             | set(self.REASONS)
-            | set(self.COHORT_V2_LITERALS),
+            | set(self.COHORT_V2_LITERALS)
+            | set(self.COHORT_V3_LITERALS),
         )
         self.assertEqual(len(self.LITERALS), 8)
         self.assertEqual(len(self.COHORT_V2_LITERALS), 29)
+        self.assertEqual(len(self.COHORT_V3_LITERALS), 40)
         self.assertEqual(len(self.REASONS), 15)
 
     def test_source_proven_constant_emits_literal(self):
@@ -9126,6 +9292,61 @@ class SourceProvenStaticTests(unittest.TestCase):
         self.assertEqual(rendered["status"], "no_annotation")
         self.assertEqual(rendered["reason"], "assumed_static")
         self.assertIsNone(rendered.get("literal"))
+
+    def test_cohort_v3_static_literal_emits_exact_text_and_source(self):
+        for slot_id, (text, source) in self.COHORT_V3_LITERALS.items():
+            talent_id = slot_id.split(":", 1)[0]
+            rendered = wiki.render_slot(talent_id, self._slot(slot_id))
+            self.assertEqual(rendered["status"], "literal", slot_id)
+            self.assertEqual(
+                rendered["literal"],
+                {"text": text, "source": source},
+                slot_id,
+            )
+
+    def test_cohort_v3_static_literal_foreign_reason_fails_closed(self):
+        for slot_id in self.COHORT_V3_LITERALS:
+            talent_id = slot_id.split(":", 1)[0]
+            rendered = wiki.render_slot(
+                talent_id,
+                self._slot(slot_id, reason_code="conditional_value"),
+            )
+            self.assertEqual(rendered["status"], "no_annotation", slot_id)
+            self.assertEqual(rendered["reason"], "conditional_value", slot_id)
+            self.assertIsNone(rendered.get("literal"), slot_id)
+
+    def test_cohort_v3_static_literal_does_not_override_existing_ok(self):
+        for slot_id in self.COHORT_V3_LITERALS:
+            talent_id = slot_id.split(":", 1)[0]
+            rendered = wiki.render_slot(
+                talent_id, self._slot(slot_id, reason_code="ok")
+            )
+            self.assertEqual(rendered["status"], "no_annotation", slot_id)
+            self.assertEqual(rendered["reason"], "ok", slot_id)
+            self.assertIsNone(rendered.get("literal"), slot_id)
+
+    def test_cohort_v3_static_literal_requires_exact_slot_id(self):
+        for slot_id in self.COHORT_V3_LITERALS:
+            talent_id = slot_id.split(":", 1)[0]
+            altered = slot_id.rsplit(":", 1)[0] + ":99"
+            rendered = wiki.render_slot(talent_id, self._slot(altered))
+            self.assertEqual(rendered["status"], "no_annotation", slot_id)
+            self.assertEqual(rendered["reason"], "assumed_static", slot_id)
+            self.assertIsNone(rendered.get("literal"), slot_id)
+
+    def test_prior_static_literals_are_unchanged_by_cohort_v3(self):
+        for slot_id, (text, source) in {
+            **self.LITERALS,
+            **self.COHORT_V2_LITERALS,
+        }.items():
+            talent_id = slot_id.split(":", 1)[0]
+            rendered = wiki.render_slot(talent_id, self._slot(slot_id))
+            self.assertEqual(rendered["status"], "literal", slot_id)
+            self.assertEqual(
+                rendered["literal"],
+                {"text": text, "source": source},
+                slot_id,
+            )
 
     def test_dynamic_slot_keeps_precise_reason(self):
         for slot_id, reason in self.REASONS.items():
