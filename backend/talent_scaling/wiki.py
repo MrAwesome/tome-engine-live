@@ -1716,6 +1716,64 @@ SOURCE_REVIEWED_EXACT_LITERALS: dict[str, dict[str, Any]] = {
             ),
         },
     },
+    # Phase 7 cohort v3 exact plain literals (P7-2, 2026-12-16).  Each row is
+    # an exact closed formula from the cited source, emitted through the
+    # plain-literal channel with an exact-id and reason guard so foreign
+    # reasons fail closed.  Discovered ``expression_unverified`` slots still
+    # spell the pre-verification reason ``no_transform_fit`` in raw rows, so
+    # both spellings are accepted for those exact ids.  ``T_SLIME_ROOTS:1`` is
+    # a correlated observation of ``getTalentRadius`` whose source radius is
+    # exact (``slime.lua:138-140``) and whose generic path reports the
+    # observation unsupported; the guard matches only that exact id, call kind,
+    # and observation name.
+    "T_FIERY_HANDS:2": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "literal": {
+            "text": "Talent Level / 3",
+            "source": (
+                "game/modules/tome/data/talents/spells/enhancement.lua:85,102-108"
+            ),
+        },
+    },
+    "T_SHOCK_HANDS:2": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "literal": {
+            "text": "Talent Level / 3",
+            "source": (
+                "game/modules/tome/data/talents/spells/enhancement.lua:128,145-151"
+            ),
+        },
+    },
+    "T_PSYSHOT:0": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "literal": {
+            "text": "100 * sqrt(Talent Level / 5) / 1.5",
+            "source": (
+                "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                "psytech-gunnery.lua:32,57-62"
+            ),
+        },
+    },
+    "T_SLIME_ROOTS:1": {
+        "from_reason": "unsupported",
+        "literal": {
+            "text": "min(4, max(1, 4 - Talent Level / 2))",
+            "source": (
+                "game/modules/tome/data/talents/gifts/slime.lua:138-140,176-181; "
+                "game/engines/default/engine/utils.lua:2418-2422"
+            ),
+        },
+    },
+    "T_SPELLCRAFT:0": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "literal": {
+            "text": "100 * min(0.3, max(0.05, Raw Talent Level / 15))",
+            "source": (
+                "game/modules/tome/data/talents/spells/meta.lua:129,145-149; "
+                "game/engines/default/engine/utils.lua:2418-2422"
+            ),
+        },
+    },
 }
 
 
@@ -3259,6 +3317,20 @@ def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | Non
             )
             if "unverified_x" in guards:
                 reviewed_reason = "unverified_x"
+                reviewed_correlated = True
+        elif (
+            exact_review is not None
+            and call_fn == "getTalentRadius"
+            and (slot.get("call") or {}).get("kind") == "observation"
+        ):
+            from_reason = exact_review.get("from_reason")
+            guards = (
+                from_reason
+                if isinstance(from_reason, (list, tuple, set))
+                else (from_reason,)
+            )
+            if "unsupported" in guards:
+                reviewed_reason = "unsupported"
                 reviewed_correlated = True
         elif (
             cohort_carrier is not None

@@ -10713,6 +10713,36 @@ class ExactLiteralSourceReviewTests(unittest.TestCase):
         "T_SPINNING_BACKHAND:1": "unverified_x",
     }
 
+    # Phase 7 cohort v3 exact plain literals (P7-2, 2026-12-16).
+    COHORT_V3_LITERALS = {
+        "T_FIERY_HANDS:2": (
+            "Talent Level / 3",
+            "game/modules/tome/data/talents/spells/enhancement.lua:85,102-108",
+        ),
+        "T_SHOCK_HANDS:2": (
+            "Talent Level / 3",
+            "game/modules/tome/data/talents/spells/enhancement.lua:128,145-151",
+        ),
+        "T_PSYSHOT:0": (
+            "100 * sqrt(Talent Level / 5) / 1.5",
+            "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+            "psytech-gunnery.lua:32,57-62",
+        ),
+        "T_SLIME_ROOTS:1": (
+            "min(4, max(1, 4 - Talent Level / 2))",
+            "game/modules/tome/data/talents/gifts/slime.lua:138-140,176-181; "
+            "game/engines/default/engine/utils.lua:2418-2422",
+        ),
+        "T_SPELLCRAFT:0": (
+            "100 * min(0.3, max(0.05, Raw Talent Level / 15))",
+            "game/modules/tome/data/talents/spells/meta.lua:129,145-149; "
+            "game/engines/default/engine/utils.lua:2418-2422",
+        ),
+    }
+    COHORT_V3_REASONS = {
+        "T_SLIME_ROOTS:1": "unsupported",
+    }
+
     @staticmethod
     def _slot(slot_id, reason_code="conditional_value"):
         return {
@@ -10761,9 +10791,10 @@ class ExactLiteralSourceReviewTests(unittest.TestCase):
             set(wiki.SOURCE_REVIEWED_EXACT_LITERALS),
             set(self.LITERALS)
             | {"T_SHALOREN_SPEED:0"}
-            | set(self.COHORT_V2_LITERALS),
+            | set(self.COHORT_V2_LITERALS)
+            | set(self.COHORT_V3_LITERALS),
         )
-        self.assertEqual(len(wiki.SOURCE_REVIEWED_EXACT_LITERALS), 19)
+        self.assertEqual(len(wiki.SOURCE_REVIEWED_EXACT_LITERALS), 24)
 
     def test_each_literal_emits_its_text_and_source(self):
         for slot_id, (text, source) in self.LITERALS.items():
@@ -10894,6 +10925,134 @@ class ExactLiteralSourceReviewTests(unittest.TestCase):
         rendered = wiki.render_slot("T_ELDRITCH_BLOW", slot)
         self.assertNotEqual(rendered["status"], "literal")
         self.assertIsNone(rendered.get("literal"))
+
+    def test_cohort_v3_exact_literal_emits_text_and_source(self):
+        for slot_id, (text, source) in self.COHORT_V3_LITERALS.items():
+            talent_id = slot_id.split(":", 1)[0]
+            reason = self.COHORT_V3_REASONS.get(
+                slot_id, "expression_unverified"
+            )
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    talent_id, self._slot(slot_id, reason)
+                )
+                self.assertEqual(rendered["status"], "literal")
+                self.assertIsNone(rendered["template"])
+                self.assertIsNone(rendered["fragment"])
+                self.assertEqual(
+                    rendered["literal"], {"text": text, "source": source}
+                )
+                self.assertNotIn("{{", text)
+                self.assertNotIn("}}", text)
+                self.assertNotIn("<x>", text)
+                self.assertNotIn("#slot{", text)
+
+    def test_cohort_v3_slime_roots_correlated_observation_emits(self):
+        slot = {
+            "slot_id": "T_SLIME_ROOTS:1",
+            "kind": "numeric",
+            "status": "correlated",
+            "call": {
+                "fn": "getTalentRadius",
+                "kind": "observation",
+                "ordinal": 4,
+            },
+            "transform": ["identity"],
+            "arg_values": {},
+        }
+        rendered = wiki.render_slot("T_SLIME_ROOTS", slot)
+        self.assertEqual(rendered["status"], "literal")
+        self.assertEqual(
+            rendered["literal"],
+            {
+                "text": self.COHORT_V3_LITERALS["T_SLIME_ROOTS:1"][0],
+                "source": self.COHORT_V3_LITERALS["T_SLIME_ROOTS:1"][1],
+            },
+        )
+
+    def test_cohort_v3_exact_literal_pre_verify_reason_resolves(self):
+        for slot_id in (
+            "T_FIERY_HANDS:2",
+            "T_SHOCK_HANDS:2",
+            "T_PSYSHOT:0",
+            "T_SPELLCRAFT:0",
+        ):
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    talent_id, self._slot(slot_id, "no_transform_fit")
+                )
+                self.assertEqual(rendered["status"], "literal")
+                self.assertEqual(
+                    rendered["literal"]["text"],
+                    self.COHORT_V3_LITERALS[slot_id][0],
+                )
+
+    def test_cohort_v3_exact_literal_foreign_reason_fails_closed(self):
+        for slot_id in self.COHORT_V3_LITERALS:
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    talent_id, self._slot(slot_id, "conditional_value")
+                )
+                self.assertEqual(rendered["status"], "no_annotation")
+                self.assertEqual(rendered["reason"], "conditional_value")
+                self.assertIsNone(rendered.get("literal"))
+
+    def test_cohort_v3_exact_literal_requires_exact_slot_id(self):
+        for slot_id in self.COHORT_V3_LITERALS:
+            talent_id = slot_id.split(":", 1)[0]
+            altered = slot_id.rsplit(":", 1)[0] + ":99"
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    talent_id, self._slot(altered, "expression_unverified")
+                )
+                self.assertEqual(rendered["status"], "no_annotation")
+                self.assertEqual(rendered["reason"], "expression_unverified")
+                self.assertIsNone(rendered.get("literal"))
+
+    def test_cohort_v3_exact_literal_does_not_override_existing_ok(self):
+        for slot_id in self.COHORT_V3_LITERALS:
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    talent_id, self._slot(slot_id, "ok")
+                )
+                self.assertEqual(rendered["status"], "no_annotation")
+                self.assertEqual(rendered["reason"], "ok")
+                self.assertIsNone(rendered.get("literal"))
+
+    def test_cohort_v3_slime_roots_foreign_correlated_call_fails_closed(self):
+        for call in (
+            {"fn": "getTalentRadius", "kind": "primitive", "ordinal": 4},
+            {"fn": "combatScale", "kind": "observation", "ordinal": 4},
+        ):
+            with self.subTest(call=call):
+                slot = {
+                    "slot_id": "T_SLIME_ROOTS:1",
+                    "kind": "numeric",
+                    "status": "correlated",
+                    "call": call,
+                    "transform": ["identity"],
+                    "arg_values": {},
+                }
+                rendered = wiki.render_slot("T_SLIME_ROOTS", slot)
+                self.assertNotEqual(rendered["status"], "literal")
+                self.assertIsNone(rendered.get("literal"))
+
+    def test_cohort_v3_does_not_change_prior_exact_literals(self):
+        rendered = wiki.render_slot(
+            "T_BOW_MASTERY",
+            self._slot("T_BOW_MASTERY:0", "expression_unverified"),
+        )
+        self.assertEqual(rendered["status"], "literal")
+        self.assertEqual(
+            rendered["literal"],
+            {
+                "text": self.COHORT_V2_LITERALS["T_BOW_MASTERY:0"][0],
+                "source": self.COHORT_V2_LITERALS["T_BOW_MASTERY:0"][1],
+            },
+        )
 
     def test_existing_exact_literal_rows_are_unchanged(self):
         gesture = wiki.render_slot(
