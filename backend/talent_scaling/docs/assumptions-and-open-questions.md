@@ -1,7 +1,7 @@
 # Assumptions, caveats, and open questions
 
 Status: living document
-Last updated: 2026-12-08
+Last updated: 2026-12-16
 
 This is the working memory for the talent scaling extraction subproject. Update
 it when a scope decision, engine fact, or unresolved question would otherwise
@@ -342,6 +342,52 @@ answers are recorded in the decision log. What remains:
   C1 starts only after B2 and a wiki-batch go-ahead.
 
 ## Decision log
+
+### 2026-12-16
+
+- Phase 7 closed: cohort v3 pagegen `75/75`; final combined projection over
+  frozen `ts5-f6` is `3,767` slots = `3,222 ok / 330 no_annotation / 32
+  needs_manual / 10 unsupported / 143 literal / 30 variable`; all-talent
+  pagegen `1,284/1,488`; base projection `2,677` slots, pagegen `899/1,040`.
+  No engine run; report in `docs/phase7-report.md`.
+- D1 sibling labels: `Talent Level of Metalstar` (Bloodstar) and `Talent Level
+  of Trap Launcher` (Trap Priming) are plain-text x labels in source-reviewed
+  carriers. Bloodstar keeps the `max(..., 0.1)` clamp from `combatTalentScale`
+  inside the `{{cs}}` x expression
+  (`game/addons/tome-orcs/tome-orcs/data/talents/steam/mechstar.lua:31,67,76-81`;
+  `game/modules/tome/class/interface/Combat.lua:1544-1547`); Trap Priming reuses
+  the existing `{{trap}}` contract and Trap Launcher mastery endpoints
+  (`game/modules/tome/data/talents/cunning/traps.lua:82-85,102-106,763,777,817-850`).
+- D2 `Defense` label: plain `Defense` is the derived-stat label for
+  `combatDefense()` in Pace Yourself's `{{cs}}` and Trained Reactions' `{{cl}}`
+  (`game/modules/tome/data/talents/techniques/tireless-combatant.lua:101-103,121-129`;
+  `game/modules/tome/class/interface/Combat.lua:1277-1284,1505-1510`;
+  `game/modules/tome/data/talents/techniques/mobility.lua:303-305,354-364`;
+  `game/modules/tome/class/interface/Combat.lua:1277-1284,1521-1534,1606-1621`).
+- D3 Slumber base literal plus note: `T_SLUMBER:2` emits exact base literal
+  `20` and keeps the `T_SANDMAN`-known reduction
+  `20 - combatTalentLimit(T_SANDMAN, 12, 4, 10)` as a note outside `desc=`.
+  The literal review path carries notes without moving the slot out of the
+  `literal` bucket (`game/modules/tome/data/talents/psionic/slumber.lua:33-38,72-78,108`).
+- D4 conditional-fragment artifact: `T_STEALTH:0` is excluded from
+  exported/declared slots with reason `conditional_fragment_artifact` and source
+  `game/modules/tome/data/talents/cunning/stealth.lua:41-47,141-153,187-190` +
+  `game/engines/default/engine/interface/ActorTalents.lua:85`. The raw extractor
+  record stays private, the description is unchanged except no placeholder, and
+  pagegen's general missing-placeholder failure is not weakened.
+- Cooldown-base precedent extended: `T_HOLD_THE_GROUND:1` = `12` and
+  `T_INNER_POWER:2` = `10` follow the phase-6 `T_CONTINGENCY:1` base-literal
+  precedent for `getTalentCooldown(t)`; runtime cooldown modifiers are not
+  folded into the literal
+  (`game/modules/tome/data/talents/misc/races.lua:747,768` and
+  `game/modules/tome/class/Actor.lua:6865-6894`;
+  `game/modules/tome/data/talents/spells/enhancement.lua:161,192-195` and
+  `game/modules/tome/class/Actor.lua:6865-6915`).
+- `T_SKULLCRACKER:0` is equipment/state-dependent (headgear, Strength,
+  `combat_dam`, `rescaleDamage = dam^1.04`), so it uses variable text plus a
+  preserved note instead of a guessed numeric literal
+  (`game/modules/tome/data/talents/techniques/thuggery.lua:35-48,71-78`;
+  `game/modules/tome/class/interface/Combat.lua:1467-1471`).
 
 ### 2026-12-15
 

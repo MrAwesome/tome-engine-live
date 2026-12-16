@@ -1,7 +1,8 @@
 # Phase 7 cohort-v3 triage
 
-Status: active, created 2026-12-15; source triage for the phase-7 cards.
-No wiki page, engine run, or tracked artifact was changed. Computed from
+Status: complete, closed 2026-12-16 (`phase7-report.md`); created 2026-12-15
+as the source triage for the phase-7 cards. No wiki page, engine run, or
+tracked artifact was changed. Computed from
 the frozen phase-6 artifacts under `backend/talent_scaling/.artifacts/ts5-f6/`
 and the pinned source at `/home/glenn/code/t-engine4-worktrees/tome-1.7.6`
 plus the installed DLC trees under `/home/glenn/code/t-engine4/game/addons/`.
@@ -252,3 +253,18 @@ Measured over the frozen `ts5-f6` projection: total slots `3768→3767`,
 `no_annotation` `331→330`; other buckets unchanged; cohort `74/75→75/75`; all
 pagegen `1283→1284/1488`. Pagegen missing-slot/missing-placeholder strictness
 unchanged.
+
+## Closeout (2026-12-16)
+
+All six implementation cards and P7-7 are complete and merged. Measured final
+combined projection over the frozen `ts5-f6` rows with
+`source_root=ts5-f6/overlay`: `3,767` slots = `3,222 ok / 330 no_annotation /
+32 needs_manual / 10 unsupported / 143 literal / 30 variable`; cohort v3
+pagegen `75/75`; all-talent pagegen `1,284/1,488`. Final base projection over
+`ts5-f6/base-full` with the pinned `tome-1.7.6` source root: `2,677` slots =
+`2,293 ok / 221 no_annotation / 31 needs_manual / 10 unsupported / 102 literal /
+20 variable`; pagegen `899/1,040`. Unit suite: `Ran 555 tests`, `OK
+(skipped=3)`. No engine run; frozen artifact hashes still match phase 5.
+Remaining gaps: 153 mapped failing pages / 300 blocking slots and 51 unmapped
+failing talents; publication still waits on `Template:Trap` and a separate
+wiki-edit decision. Full report: [`phase7-report.md`](phase7-report.md).

@@ -51,5 +51,8 @@ not part of the runtime service or the character builder.
   talent-scaling orchestrator.
 - [`phase7-triage.md`](phase7-triage.md) — cohort-v3 per-slot source triage
   and routing.
+- [`phase7-report.md`](phase7-report.md) — phase-7 closeout: cohort v3 75/75,
+  final combined/base buckets and pagegen, decisions, artifacts/hashes, and
+  remaining gaps.
 
 Project instructions: [`../AGENTS.md`](../AGENTS.md).

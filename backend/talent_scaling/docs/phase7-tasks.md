@@ -1,7 +1,7 @@
 # Phase 7 task board: easiest-first cohort v3
 
-Status: active, created 2026-12-15. Phase 6 is closed
-(`phase6-report.md`) at `564c909`.
+Status: complete, closed 2026-12-16 (`phase7-report.md`). Created
+2026-12-15. Phase 6 is closed (`phase6-report.md`) at `564c909`.
 Base: `talent-scaling-extraction` branch tip containing this board (on top of
 `564c909`). Use the current branch tip for worktrees.
 
@@ -57,7 +57,7 @@ The exact snippet is in `phase7-plan.md` under "Measurement path" (full
 - **No prose diffing.** Notes stay in `notes`/`existing_notes`, never in
   `desc=`; variable rows use descriptive plain text per slot.
 
-## Card P7-1 — static-proven literals (40 slots) — **open**
+## Card P7-1 — static-proven literals (40 slots) — **done**
 
 Depends: phase-7 docs committed.
 
@@ -94,7 +94,7 @@ Acceptance: tests pass; buckets `literal 97→137`, `no_annotation 401→361`
 `1209→1249`; no tracked artifacts. Commit once:
 `feat(talent-scaling): emit cohort v3 static literals`.
 
-## Card P7-2 — exact plain literals (5 slots) — **open**
+## Card P7-2 — exact plain literals (5 slots) — **done**
 
 Depends: P7-1.
 
@@ -115,7 +115,7 @@ Acceptance: tests pass; `unsupported 12→11`, `no_annotation 361→357`,
 `literal 137→142`; cohort `40→45`; all pagegen `1249→1254`. Commit:
 `feat(talent-scaling): emit cohort v3 exact literals`.
 
-## Card P7-3 — routine existing-template carriers (12 slots) — **open**
+## Card P7-3 — routine existing-template carriers (12 slots) — **done**
 
 Depends: P7-2.
 
@@ -144,7 +144,7 @@ Acceptance: tests pass; `ok 3206→3218`, `no_annotation 357→346`,
 `needs_manual 34→33`; cohort `45→57`; all pagegen `1254→1266`. Commit:
 `feat(talent-scaling): emit cohort v3 routine carriers`.
 
-## Card P7-4 — special, decision, and base-plus-note rows (5 slots) — **open**
+## Card P7-4 — special, decision, and base-plus-note rows (5 slots) — **done**
 
 Depends: P7-3. D1–D3 are fixed in the plan; source-read cards verify the exact
 routes.
@@ -179,7 +179,7 @@ Acceptance (recommended decisions): tests pass; `ok 3218→3222`,
 measured bucket delta and do not force these numbers. Commit:
 `feat(talent-scaling): emit cohort v3 special carriers`.
 
-## Card P7-5 — variable-text state rows (12 slots) — **open**
+## Card P7-5 — variable-text state rows (12 slots) — **done**
 
 Depends: P7-4.
 
@@ -206,7 +206,7 @@ Acceptance: tests pass; `no_annotation 342→331`, `unsupported 11→10`,
 `variable 18→30`; cohort `62→74`; all pagegen `1271→1283`; no note text enters
 `desc=`. Commit: `feat(talent-scaling): emit cohort v3 variable rows`.
 
-## Card P7-6 — conditional-fragment artifact exclusion (1 slot) — **open**
+## Card P7-6 — conditional-fragment artifact exclusion (1 slot) — **done**
 
 Depends: P7-5.
 
@@ -232,7 +232,7 @@ Acceptance: tests pass; only `T_STEALTH:0` leaves exported/declared slots
 `1283→1284`; no other slot/status/description drift. Commit:
 `fix(talent-scaling): exclude conditional fragment artifact slot`.
 
-## Card P7-7 — cohort-v3 QA and closeout — **open**
+## Card P7-7 — cohort-v3 QA and closeout — **done**
 
 Depends: P7-1 through P7-6 merged.
 
@@ -256,6 +256,18 @@ links and the orchestrator current-board pointer to the phase-7 board.
 Acceptance: final buckets reconcile over 3,767 slots; cohort `75/75`; all
 pagegen `1284/1488`; tests pass; no tracked artifacts; pinned tree clean;
 report written. Commit: `docs(talent-scaling): close phase 7 cohort v3`.
+
+## Card outcomes (2026-12-16)
+
+All cards complete and merged. Final combined projection over `ts5-f6`:
+`3,222 ok / 330 no_annotation / 32 needs_manual / 10 unsupported / 143 literal /
+30 variable` over `3,767` slots; cohort v3 pagegen `75/75`; all-talent pagegen
+`1,284/1,488`; base `2,677` slots, `2,293 ok / 221 no_annotation / 31
+needs_manual / 10 unsupported / 102 literal / 20 variable`, pagegen `899/1,040`.
+D1–D4 were taken as recorded above (D4 excludes `T_STEALTH:0` with
+`conditional_fragment_artifact`). Remaining: 153 mapped failing pages / 300
+blocking slots and 51 unmapped failing talents. Card commits and fixes are
+listed in [`phase7-report.md`](phase7-report.md).
 
 ## Handoff format (10 lines maximum)
 

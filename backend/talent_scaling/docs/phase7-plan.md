@@ -1,9 +1,9 @@
 # Phase 7 plan: easiest-first cohort v3
 
-Status: active, created 2026-12-15. Follows phase 6 closed at `564c909` in
-[`phase6-report.md`](phase6-report.md). Base for all phase-7 cards is the
-`talent-scaling-extraction` branch tip containing this plan and board (on top
-of `564c909`).
+Status: complete, closed 2026-12-16 (`phase7-report.md`). Created 2026-12-15.
+Follows phase 6 closed at `564c909` in [`phase6-report.md`](phase6-report.md).
+Base for all phase-7 cards is the `talent-scaling-extraction` branch tip
+containing this plan and board (on top of `564c909`).
 
 Board: [`phase7-tasks.md`](phase7-tasks.md). Triage:
 [`phase7-triage.md`](phase7-triage.md). Cohort manifest:
@@ -206,11 +206,12 @@ No parallel writing of `wiki.py`.
 
 ## Closeout
 
-P7-7 writes `phase7-report.md` with the measured baseline, merged cards and
-fixes, bucket deltas, decisions D1–D4, remaining gaps, artifact paths/hashes,
-exact commands, and the next starting point. It updates `docs/README.md`, the
-orchestrator current-board pointer, and the assumptions doc for non-obvious
-facts established by the cards. Final target: `3,767` slots = `3,222 ok / 330
-no_annotation / 32 needs_manual / 10 unsupported / 143 literal / 30 variable`;
-cohort-v3 pagegen `75/75`; all-talent pagegen `1,284/1,488`; remaining 153
-mapped failing pages / 300 blocking slots and 51 unmapped failing talents.
+Complete 2026-12-16: P7-7 wrote `phase7-report.md` with the measured baseline,
+merged cards and fixes, bucket deltas, decisions D1–D4, remaining gaps,
+artifact paths/hashes, exact commands, and the next starting point. It updated
+`docs/README.md`, the orchestrator current-board pointer, and the assumptions
+doc for non-obvious facts established by the cards. Measured final: `3,767`
+slots = `3,222 ok / 330 no_annotation / 32 needs_manual / 10 unsupported / 143
+literal / 30 variable`; cohort-v3 pagegen `75/75`; all-talent pagegen
+`1,284/1,488`; remaining 153 mapped failing pages / 300 blocking slots and 51
+unmapped failing talents.
