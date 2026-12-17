@@ -18381,5 +18381,243 @@ class Phase8CohortV4VariableTextTests(unittest.TestCase):
                 self.assertEqual(rendered["variable"]["text"], text)
 
 
+class Phase8ArtifactExclusionTests(unittest.TestCase):
+    """P8-7: exclude the two cohort v4 artifact slots without guessing."""
+
+    DREAM_RECORD = (
+        "<p>Craft a hammer for 184% weapon damage.</p>"
+        "<p>Uses stat: 120% Wil</p>"
+    )
+    EXO_RECORD = (
+        "Current exoskeleton life: 0/203\n"
+        "You craft armor with 203 life."
+    )
+
+    def _dream_row(self, talent_id="T_DREAM_HAMMER"):
+        inner = "120% Wil"
+        return {
+            "talent_id": talent_id,
+            "name": "Dream Smith's Hammer" if talent_id == "T_DREAM_HAMMER" else "Other",
+            "formats": {
+                "baseline": [
+                    {
+                        "ordinal": 1,
+                        "format": "%d%% %s",
+                        "args": [120, "Wil"],
+                        "args_exact": ["120", False],
+                        "spans": [
+                            {"arg_index": 1, "token": "120", "unique": True},
+                            {"arg_index": 2, "token": "Wil", "unique": False},
+                        ],
+                    },
+                    {
+                        "ordinal": 4,
+                        "format": (
+                            "Craft a hammer for %d%% weapon damage.\n"
+                            "Current Dream Hammer Stats:\n%s"
+                        ),
+                        "args": [184, inner],
+                        "args_exact": ["184", False],
+                        "spans": [
+                            {"arg_index": 1, "token": "184", "unique": True},
+                            {"arg_index": 2, "token": inner, "unique": False},
+                        ],
+                    },
+                ]
+            },
+            "texts": {"baseline": {"record": self.DREAM_RECORD}},
+            "slots": [
+                {
+                    "slot_id": f"{talent_id}:0",
+                    "kind": "numeric",
+                    "status": "sampled",
+                    "reason_code": "assumed_static",
+                    "format_ordinal": 1,
+                    "arg_index": 1,
+                    "arg_values": {"baseline": 120},
+                    "call": None,
+                    "transform": None,
+                }
+            ],
+        }
+
+    def _exo_row(self, talent_id="T_EXOSKELETON"):
+        return {
+            "talent_id": talent_id,
+            "name": "Exoskeleton" if talent_id == "T_EXOSKELETON" else "Other",
+            "formats": {
+                "baseline": [
+                    {
+                        "ordinal": 1,
+                        "format": (
+                            "Current exoskeleton life: %d/%d\n"
+                            "You craft armor with %d life."
+                        ),
+                        "args": [0, 203, 203],
+                        "args_exact": ["0", "203", "203"],
+                        "spans": [
+                            {"arg_index": 1, "token": "0", "unique": True},
+                            {"arg_index": 2, "token": "203", "unique": False},
+                            {"arg_index": 3, "token": "203", "unique": False},
+                        ],
+                    }
+                ]
+            },
+            "texts": {"baseline": {"record": self.EXO_RECORD}},
+            "slots": [
+                {
+                    "slot_id": f"{talent_id}:0",
+                    "kind": "numeric",
+                    "status": "sampled",
+                    "reason_code": "assumed_static",
+                    "format_ordinal": 1,
+                    "arg_index": 1,
+                    "arg_values": {"baseline": 0},
+                    "call": None,
+                    "transform": None,
+                }
+            ],
+        }
+
+    def test_dream_hammer_nested_format_artifact_is_excluded(self):
+        row = self._dream_row()
+        payload = export.build_export([row], ["T_DREAM_HAMMER"])
+        talent = payload["talents"]["T_DREAM_HAMMER"]
+        self.assertNotIn("T_DREAM_HAMMER:0", payload["slots"])
+        self.assertEqual(talent["slots"], [])
+        self.assertEqual(talent["description"], self.DREAM_RECORD)
+        self.assertNotIn("#slot{", talent["description"])
+        self.assertEqual(
+            talent["excluded_slots"],
+            [
+                {
+                    "slot_id": "T_DREAM_HAMMER:0",
+                    "reason": "nested_format_artifact",
+                    "detail": (
+                        "inner descCombat '%d%% %s' stat line ('120% Wil') "
+                        "inside the outer %s; no top-level description span"
+                    ),
+                    "source": (
+                        "game/modules/tome/data/talents/psionic/"
+                        "dream-smith.lua:109-116; "
+                        "game/modules/tome/class/Object.lua:832,854"
+                    ),
+                }
+            ],
+        )
+        self.assertEqual(
+            pagegen.render_description(talent, payload["slots"]),
+            self.DREAM_RECORD,
+        )
+        # The raw extractor row stays private and unmodified.
+        self.assertEqual(row["slots"][0]["slot_id"], "T_DREAM_HAMMER:0")
+        self.assertEqual(row["slots"][0]["status"], "sampled")
+        self.assertEqual(row["slots"][0]["reason_code"], "assumed_static")
+
+    def test_exoskeleton_runtime_state_artifact_is_excluded(self):
+        row = self._exo_row()
+        payload = export.build_export([row], ["T_EXOSKELETON"])
+        talent = payload["talents"]["T_EXOSKELETON"]
+        self.assertNotIn("T_EXOSKELETON:0", payload["slots"])
+        self.assertEqual(talent["slots"], [])
+        self.assertEqual(talent["description"], self.EXO_RECORD)
+        self.assertNotIn("#slot{", talent["description"])
+        self.assertEqual(
+            talent["excluded_slots"],
+            [
+                {
+                    "slot_id": "T_EXOSKELETON:0",
+                    "reason": "runtime_state_artifact",
+                    "detail": (
+                        "first %d in 'Current exoskeleton life: %d/%d' is the "
+                        "live self.exoskeleton_absorb or 0 (spent shield "
+                        "life), not a scaling formula; baseline 0 is not a "
+                        "constant"
+                    ),
+                    "source": (
+                        "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                        "gadgets.lua:130-146"
+                    ),
+                }
+            ],
+        )
+        self.assertEqual(
+            pagegen.render_description(talent, payload["slots"]),
+            self.EXO_RECORD,
+        )
+        # The raw extractor row stays private and unmodified.
+        self.assertEqual(row["slots"][0]["slot_id"], "T_EXOSKELETON:0")
+        self.assertEqual(row["slots"][0]["status"], "sampled")
+        self.assertEqual(row["slots"][0]["reason_code"], "assumed_static")
+
+    def test_other_slot_on_same_talent_remains_declared_and_fails_closed(self):
+        row = self._exo_row()
+        row["slots"].append(
+            {
+                "slot_id": "T_EXOSKELETON:1",
+                "kind": "numeric",
+                "status": "sampled",
+                "reason_code": "assumed_static",
+                "format_ordinal": 1,
+                "arg_index": 2,
+                "arg_values": {"baseline": 203},
+                "call": None,
+                "transform": None,
+            }
+        )
+        payload = export.build_export([row], ["T_EXOSKELETON"])
+        talent = payload["talents"]["T_EXOSKELETON"]
+        self.assertNotIn("T_EXOSKELETON:0", payload["slots"])
+        self.assertEqual(
+            payload["slots"]["T_EXOSKELETON:1"]["status"], "no_annotation"
+        )
+        self.assertEqual(talent["slots"], ["T_EXOSKELETON:1"])
+        self.assertEqual(
+            [item["slot_id"] for item in talent["excluded_slots"]],
+            ["T_EXOSKELETON:0"],
+        )
+        with self.assertRaises(pagegen.PageAssemblyError) as caught:
+            pagegen.render_description(talent, payload["slots"])
+        self.assertEqual(caught.exception.slot_id, "T_EXOSKELETON:1")
+        self.assertIn("no placeholder", caught.exception.reason)
+
+    def test_same_shape_on_other_talent_is_not_excluded(self):
+        row = self._dream_row("T_OTHER")
+        payload = export.build_export([row], ["T_OTHER"])
+        talent = payload["talents"]["T_OTHER"]
+        self.assertEqual(
+            payload["slots"]["T_OTHER:0"]["status"], "no_annotation"
+        )
+        self.assertEqual(talent["slots"], ["T_OTHER:0"])
+        self.assertNotIn("excluded_slots", talent)
+        with self.assertRaises(pagegen.PageAssemblyError) as caught:
+            pagegen.render_description(talent, payload["slots"])
+        self.assertEqual(caught.exception.slot_id, "T_OTHER:0")
+        self.assertIn("no placeholder", caught.exception.reason)
+
+    def test_excluded_artifact_placeholder_still_fails_closed(self):
+        for talent_id in ("T_DREAM_HAMMER", "T_EXOSKELETON"):
+            with self.subTest(talent=talent_id):
+                talent = {
+                    "talent_id": talent_id,
+                    "description": f"Value is #slot{{{talent_id}:0}}.",
+                }
+                with self.assertRaises(pagegen.PageAssemblyError) as caught:
+                    pagegen.render_description(talent, {})
+                self.assertEqual(caught.exception.slot_id, f"{talent_id}:0")
+                self.assertIn("missing slot", caught.exception.reason)
+
+    def test_general_missing_placeholder_failure_is_not_weakened(self):
+        talent = {
+            "talent_id": "T_DREAM_HAMMER",
+            "description": "No placeholder.",
+            "slots": ["T_DREAM_HAMMER:4"],
+        }
+        with self.assertRaises(pagegen.PageAssemblyError) as caught:
+            pagegen.render_description(talent, {})
+        self.assertEqual(caught.exception.slot_id, "T_DREAM_HAMMER:4")
+        self.assertIn("no placeholder", caught.exception.reason)
+
+
 if __name__ == "__main__":
     unittest.main()

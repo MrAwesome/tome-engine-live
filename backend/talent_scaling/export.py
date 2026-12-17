@@ -34,6 +34,9 @@ PLACEHOLDER = "#slot{{{slot_id}}}"
 # D4 (phase-7 plan): Stealth's optional ``" (range %d in an unlit grid)"``
 # nested clause is baseline-absent (``conditional_fragment``), not a top-level
 # scaling slot; exclude that exact slot with the same fail-closed contract.
+# D1-D2 (phase-8 plan): Dream Smith's Hammer has a nested ``descCombat`` stat
+# line, and Exoskeleton's first life value is live runtime state; neither has
+# a top-level scaling placeholder.  Exclude only those two exact slots.
 ARTIFACT_SLOT_EXCLUSIONS: dict[str, dict[str, str]] = {
     "T_AETHER_AVATAR:0": {
         "reason": "nested_format_artifact",
@@ -56,6 +59,29 @@ ARTIFACT_SLOT_EXCLUSIONS: dict[str, dict[str, str]] = {
             "game/modules/tome/data/talents/cunning/stealth.lua:41-47,"
             "141-153,187-190; "
             "game/engines/default/engine/interface/ActorTalents.lua:85"
+        ),
+    },
+    "T_DREAM_HAMMER:0": {
+        "reason": "nested_format_artifact",
+        "detail": (
+            "inner descCombat '%d%% %s' stat line ('120% Wil') inside the "
+            "outer %s; no top-level description span"
+        ),
+        "source": (
+            "game/modules/tome/data/talents/psionic/dream-smith.lua:109-116; "
+            "game/modules/tome/class/Object.lua:832,854"
+        ),
+    },
+    "T_EXOSKELETON:0": {
+        "reason": "runtime_state_artifact",
+        "detail": (
+            "first %d in 'Current exoskeleton life: %d/%d' is the live "
+            "self.exoskeleton_absorb or 0 (spent shield life), not a scaling "
+            "formula; baseline 0 is not a constant"
+        ),
+        "source": (
+            "game/addons/tome-orcs/tome-orcs/data/talents/steam/gadgets.lua:"
+            "130-146"
         ),
     },
 }
