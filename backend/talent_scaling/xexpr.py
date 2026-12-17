@@ -120,11 +120,12 @@ STEAM_ATOM = "Steam"
 
 # ``gloomTalentsMindpower`` sums the effective levels of the four Gloom talents
 # (``cursed/gloom.lua:29-31``).  The wiki already names that sum as free text on
-# the Sanctuary page; use it only for the explicitly registered slot so a
-# generic helper scan cannot move neighbouring Gloom talents.
+# the Sanctuary and Gloom pages (``cursed/gloom.lua:44,123,127``); use it only
+# for the explicitly registered slots so a generic helper scan cannot move
+# neighbouring Gloom talents.
 GLOOM_TALENT_LEVELS_ATOM = "(Total Talent Levels in {{c|Gloom}} category)"
 GLOOM_TALENT_IDS = ("T_GLOOM", "T_WEAKNESS", "T_MINDROT", "T_SANCTUARY")
-GLOOM_X_SLOTS = frozenset({"T_SANCTUARY:1"})
+GLOOM_X_SLOTS = frozenset({"T_SANCTUARY:1", "T_GLOOM:2"})
 
 
 class Unverifiable(Exception):
@@ -1004,7 +1005,7 @@ def _referenced_talent_level(node: Any, env: _Env) -> float | None:
 
 
 def _gloom_talent_levels(context: Mapping[str, Any], talent_id: str) -> float:
-    """Sum the effective levels of the four Gloom talents for ``Sanctuary``."""
+    """Sum the effective levels of the four Gloom talents for registered slots."""
     total = float(context.get("effective_level", 0))
     talents = context.get("talents") or {}
     mastery = float(context.get("mastery", 1))

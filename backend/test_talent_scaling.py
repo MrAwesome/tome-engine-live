@@ -5852,6 +5852,125 @@ newTalent{
             "{{cs|(Total Talent Levels in {{c|Gloom}} category)|1|1|40|20|0.7}}",
         )
 
+    def test_gloom_mindpower_atom_reference_contexts(self):
+        source = """local function gloomTalentsMindpower(self)
+	return self:combatScale(self:getTalentLevel(self.T_GLOOM) + self:getTalentLevel(self.T_WEAKNESS) + self:getTalentLevel(self.T_MINDROT) + self:getTalentLevel(self.T_SANCTUARY), 1, 1, 40, 20, 0.7)
+end
+
+newTalent{
+	name = "Gloom",
+	info = function(self, t)
+		local mindpowerChange = gloomTalentsMindpower(self)
+		return ("x"):tformat(mindpowerChange)
+	end,
+}
+"""
+        relative = "data/talents/cursed/gloom.lua"
+        root, _ = self._root(relative, source)
+        cases = (
+            ("baseline", 2.0, {}),
+            ("effective-5", 5.0, {}),
+            ("ref-weakness-0", 2.0, {"T_WEAKNESS": 0}),
+            ("ref-weakness-5", 2.0, {"T_WEAKNESS": 5}),
+            ("ref-mindrot-0", 2.0, {"T_MINDROT": 0}),
+            ("ref-mindrot-5", 2.0, {"T_MINDROT": 5}),
+            ("ref-sanctuary-0", 2.0, {"T_SANCTUARY": 0}),
+            ("ref-sanctuary-5", 2.0, {"T_SANCTUARY": 5}),
+        )
+        contexts = {
+            cid: self._context(cid, level=level, talents=talents)
+            for cid, level, talents in cases
+        }
+        x_values = {
+            cid: level + sum(float(raw) * 1.15 for raw in talents.values())
+            for cid, level, talents in cases
+        }
+        calls = {
+            cid: [self._call("combatScale", 3, (x_values[cid], 1, 1, 40, 20, 0.7),
+                             "@1.7.6/" + relative, 8)]
+            for cid in contexts
+        }
+        row = {"talent_id": "T_GLOOM", "contexts": list(contexts),
+               "calls": calls, "slots": []}
+        slot = self._slot("T_GLOOM:2", "{{cs|<x>|1|1|40|20|0.7}}",
+                          "combatScale", 3)
+        rendered = xexpr.verify_slot(
+            "T_GLOOM", slot, row, contexts, root=root
+        )
+        self.assertEqual(rendered["status"], "ok")
+        self.assertEqual(
+            rendered["fragment"],
+            "{{cs|(Total Talent Levels in {{c|Gloom}} category)|1|1|40|20|0.7}}",
+        )
+        self.assertEqual(rendered["evidence"]["x_contexts"], len(cases))
+        self.assertEqual(rendered["evidence"]["x_source"]["file"], relative)
+        self.assertEqual(rendered["evidence"]["x_source"]["line"], 2)
+
+    def test_gloom_x_slot_guard_and_missing_contexts_fail_closed(self):
+        source = """local function gloomTalentsMindpower(self)
+	return self:combatScale(self:getTalentLevel(self.T_GLOOM) + self:getTalentLevel(self.T_WEAKNESS) + self:getTalentLevel(self.T_MINDROT) + self:getTalentLevel(self.T_SANCTUARY), 1, 1, 40, 20, 0.7)
+end
+
+newTalent{
+	name = "Gloom",
+	info = function(self, t)
+		local mindpowerChange = gloomTalentsMindpower(self)
+		return ("x"):tformat(mindpowerChange)
+	end,
+}
+"""
+        relative = "data/talents/cursed/gloom.lua"
+        root, _ = self._root(relative, source)
+        cases = (
+            ("baseline", 2.0, {}),
+            ("ref-weakness-5", 2.0, {"T_WEAKNESS": 5}),
+            ("ref-mindrot-5", 2.0, {"T_MINDROT": 5}),
+            ("ref-sanctuary-5", 2.0, {"T_SANCTUARY": 5}),
+        )
+        contexts = {
+            cid: self._context(cid, level=level, talents=talents)
+            for cid, level, talents in cases
+        }
+        x_values = {
+            cid: level + sum(float(raw) * 1.15 for raw in talents.values())
+            for cid, level, talents in cases
+        }
+        calls = {
+            cid: [self._call("combatScale", 3, (x_values[cid], 1, 1, 40, 20, 0.7),
+                             "@1.7.6/" + relative, 8)]
+            for cid in contexts
+        }
+        row = {"talent_id": "T_GLOOM", "contexts": list(contexts),
+               "calls": calls, "slots": []}
+        self.assertEqual(
+            xexpr.GLOOM_X_SLOTS,
+            frozenset({"T_SANCTUARY:1", "T_GLOOM:2"}),
+        )
+        for slot_id in ("T_GLOOM:0", "T_GLOOM:1", "T_GLOOM:3",
+                        "T_SANCTUARY:0", "T_SANCTUARY:2"):
+            with self.subTest(slot_id=slot_id):
+                slot = self._slot(slot_id, "{{cs|<x>|1|1|40|20|0.7}}",
+                                  "combatScale", 3)
+                rendered = xexpr.verify_slot(
+                    slot_id.rsplit(":", 1)[0], slot, row, contexts, root=root
+                )
+                self.assertEqual(rendered["status"], "needs_manual")
+                self.assertEqual(rendered["reason"], "no_source_candidate")
+        missing = dict(contexts)
+        missing.pop("ref-sanctuary-5")
+        slot = self._slot("T_GLOOM:2", "{{cs|<x>|1|1|40|20|0.7}}",
+                          "combatScale", 3)
+        rendered = xexpr.verify_slot(
+            "T_GLOOM", slot, row, missing, root=root
+        )
+        self.assertEqual(rendered["status"], "needs_manual")
+        self.assertEqual(rendered["reason"], "incomplete_contexts")
+        self.assertIn("<x>", rendered["fragment"])
+        rendered = xexpr.verify_slot("T_GLOOM", slot, row, None, root=root)
+        self.assertEqual(rendered["status"], "needs_manual")
+        self.assertEqual(rendered["reason"], "no_contexts")
+        self.assertIn("<x>", rendered["fragment"])
+
     def test_hate_endpoint_ambiguity_fails_closed(self):
         source = """newTalent{
 	name = "Cleave",
