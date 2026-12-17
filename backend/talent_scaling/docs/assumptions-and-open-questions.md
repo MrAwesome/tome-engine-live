@@ -1,7 +1,7 @@
 # Assumptions, caveats, and open questions
 
 Status: living document
-Last updated: 2026-12-16
+Last updated: 2026-12-17
 
 This is the working memory for the talent scaling extraction subproject. Update
 it when a scope decision, engine fact, or unresolved question would otherwise
@@ -342,6 +342,71 @@ answers are recorded in the decision log. What remains:
   C1 starts only after B2 and a wiki-batch go-ahead.
 
 ## Decision log
+
+### 2026-12-17
+
+- Phase 8 closed: cohort v4 pagegen `75/75`; final combined projection over
+  frozen `ts5-f6` is `3,765` slots = `3,238 ok / 249 no_annotation / 29
+  needs_manual / 9 unsupported / 202 literal / 38 variable`; all-talent
+  pagegen `1,359/1,488`; base projection `2,676` slots = `2,306 ok / 168
+  no_annotation / 28 needs_manual / 9 unsupported / 140 literal / 25
+  variable`, pagegen `951/1,040`. No engine run; report in
+  `docs/phase8-report.md`. Remaining: 78 mapped failing pages / 215 blocking
+  slots and 51 unmapped failing talents.
+- D1 nested-format artifact: `T_DREAM_HAMMER:0` is excluded from
+  exported/declared slots with reason `nested_format_artifact`; it is the inner
+  `descCombat` `%d%% %s` stat line (`120% Wil`) inside the outer `%s` with no
+  top-level placeholder (`game/modules/tome/data/talents/psionic/dream-smith.lua:109-116`;
+  `game/modules/tome/class/Object.lua:832,854`). Raw record stays private and
+  description is unchanged except no placeholder.
+- D2 runtime-state artifact: `T_EXOSKELETON:0` is excluded with reason
+  `runtime_state_artifact`; its first `%d` in `Current exoskeleton life: %d/%d`
+  is live `self.exoskeleton_absorb or 0` (spent shield life), not a scaling
+  formula (`game/addons/tome-orcs/tome-orcs/data/talents/steam/gadgets.lua:130-146`).
+  Baseline `0` is not emitted as a constant; pagegen missing-placeholder
+  strictness is unchanged.
+- D3 Gesture of Guarding variable route: `T_GESTURE_OF_GUARDING:0` uses
+  variable text `hand-damage-dependent` plus note
+  `trunc(getGuardPercent(t) * best free-hand combatDamage / 100)` with
+  `getGuardPercent = combatTalentLimit(t,80,25,45)`; no new
+  `Best Free Hand Melee Damage` atom
+  (`game/modules/tome/data/talents/cursed/gestures.lua:20-40,262-267,301-306`;
+  `game/modules/tome/class/interface/Combat.lua:1687`).
+- D4 Psychic Lobotomy literal: `T_PSYCHIC_LOBOTOMY:2` emits exact plain
+  literal `combatLimit(combatTalentMindDamage(t, 10, 50), 50, 0, 0, 34.7,
+  34.7)` with `%d` display through an exact-id reviewed-correlated guard for
+  the unstable-`x` `combatLimit` call; `{{ctmd}}` is not nested inside `{{cl}}`
+  (`game/modules/tome/data/talents/psionic/psychic-assault.lua:75,77,104,108`).
+- D5 base literal + note extension: `T_SLEEP:3` emits base literal `20` plus a
+  note for `20 - combatTalentLimit(T_SANDMAN, 12, 4, 10)` when `T_SANDMAN` is
+  known; `T_FRAGMENTATION_SHOT:4` emits base literal `20` plus a note for
+  active Aim/Trueshot mark-chance modifiers. Notes stay outside `desc=`,
+  following the phase-7 `T_SLUMBER:2` precedent
+  (`game/modules/tome/data/talents/psionic/dreaming.lua:34-39,93,97`;
+  `game/modules/tome/data/talents/psionic/slumber.lua:108`;
+  `game/modules/tome/data/talents/techniques/archery.lua:294-301,315-324`;
+  `game/modules/tome/data/talents/techniques/marksmanship.lua:134`;
+  `game/modules/tome/data/talents/techniques/sniper.lua:166`).
+- D6 Deploy Turret floor: `T_DEPLOY_TURRET:1` emits
+  `5 + floor({{ctstmd|5|50}})` from `getFlameArmor`; the cached page's omitted
+  `floor` is not followed
+  (`game/addons/tome-orcs/tome-orcs/data/talents/steam/turrets.lua:40,42,76,82`;
+  `game/addons/tome-orcs/tome-orcs/superload/mod/class/interface/Combat.lua:100-105`).
+- D7 Polarization latent zero: no shipped setter for
+  `positive_at_rest`/`negative_at_rest` exists in base plus the four DLC trees,
+  and source reads `(attr or 0)`, so `T_POLARIZATION:0/1` emit static literal
+  `0` (`game/addons/tome-orcs/tome-orcs/data/talents/celestial/energies.lua:122-125`;
+  `game/modules/tome/class/Actor.lua:577-586`), following the phase-7
+  `T_OBLITERATING_SMASH:0` latent-default precedent.
+- Gloom xexpr extension: `GLOOM_X_SLOTS` includes only `T_GLOOM:2` in addition
+  to `T_SANCTUARY:1`, resolving the existing
+  `{{cs|(Total Talent Levels in {{c|Gloom}} category)|1|1|40|20|0.7}}` atom
+  with no new template; unknown/missing contexts stay fail-closed
+  (`game/modules/tome/data/talents/cursed/gloom.lua:29-31,44,123,127`).
+  `T_TIDAL_WAVE:0` uses an exact-id reviewed-correlated carrier guard for the
+  `getTalentRadius` observation
+  (`game/modules/tome/data/talents/spells/water.lua:127-129,134,155-163`;
+  `game/engines/default/engine/interface/ActorTalents.lua:1056-1059`).
 
 ### 2026-12-16
 

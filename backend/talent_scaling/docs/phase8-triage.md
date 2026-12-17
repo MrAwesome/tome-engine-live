@@ -1,6 +1,6 @@
 # Phase 8 cohort-v4 triage
 
-Status: active, created 2026-12-16; source triage for the phase-8 cards.
+Status: complete, closed 2026-12-17; source triage for the phase-8 cards.
 Computed read-only from the frozen phase-7 `ts5-f6` artifacts under
 `backend/talent_scaling/.artifacts/ts5-f6/` and the pinned source at
 `/home/glenn/code/t-engine4-worktrees/tome-1.7.6` plus the installed DLC trees
@@ -272,3 +272,63 @@ use `getShieldDuration(7) = 7 + shield_dur` and `getShieldDuration(4) = 4 +
 shield_dur` (`Actor.lua:8423-8425`). Projection: `variable 30->38`,
 `no_annotation 259->251`, other buckets unchanged; cohort `64/75->72/75`; all
 pagegen `1348->1356/1488`.
+
+## P8-3 outcome (2026-12-17)
+
+12 routine existing-template carriers emitted with exact-id/reason guards;
+expression rows accept both rendered `expression_unverified` and raw
+`no_transform_fit` spellings. `T_DARK_VISION:2` uses the reviewed-correlated
+four-raw-level `cs` guard (`darkness.lua:140-153,374-376`);
+`T_CALL_OF_THE_MAUSOLEUM:1` and `T_DREAD:0` reuse the
+`T_CALL_OF_THE_CRYPT:1` shape; `T_MINOTAUR:0` keeps `Resilience`
+(`summon-augmentation.lua:135`); `T_PREDATOR:3` keeps `* 50`;
+`T_UPGRADE:2` keeps the inner `floor`; `T_DECAYING_GROUNDS:1` reuses
+`max(ctspd, ctmd)`. Projection: `ok 3222->3234`, `no_annotation 274->263`,
+`needs_manual 32->31`, other buckets unchanged; cohort `47/75->58/75`; all
+pagegen `1331->1342/1488`.
+
+## P8-4 outcome (2026-12-17)
+
+6 special/base+note/decision rows emitted. D4 `T_PSYCHIC_LOBOTOMY:2` plain
+literal uses an exact-id reviewed-correlated guard for `combatLimit` with
+unstable `x` (`psychic-assault.lua:75,77,104,108`). D5 `T_SLEEP:3` and
+`T_FRAGMENTATION_SHOT:4` emit literal `20` with notes outside `desc=`,
+following `T_SLUMBER:2`. `T_TIDAL_WAVE:0` uses an exact-id reviewed-correlated
+carrier guard for observation `getTalentRadius` (`water.lua:127-129,134,155-163`;
+`ActorTalents.lua:1056-1059`). D6 `T_DEPLOY_TURRET:1` keeps
+`5 + floor({{ctstmd|5|50}})` (`turrets.lua:40,42,76,82`).
+`T_EXPLOSION_EXPERT:2` uses `{{cts|2|6|raw}}` inside the log formula
+(`explosives.lua:177,179,186-191,193-198`). Projection: `ok 3234->3237`,
+`literal 199->202`, `no_annotation 263->259`, `needs_manual 31->30`,
+`unsupported 10->9`; cohort `58/75->64/75`; all pagegen `1342->1348/1488`.
+
+## P8-6 outcome (2026-12-17)
+
+`GLOOM_X_SLOTS` extended only to include `T_GLOOM:2` for the existing
+`{{cs|(Total Talent Levels in {{c|Gloom}} category)|1|1|40|20|0.7}}` atom
+(`gloom.lua:29-31,44,123,127`); `T_SANCTUARY:1` preserved and unknown/missing
+contexts fail closed. Projection: `ok 3237->3238`, `needs_manual 30->29`;
+cohort `72/75->73/75`; all pagegen `1356->1357/1488`.
+
+## P8-7 outcome (2026-12-17)
+
+Exact artifact exclusions added to `ARTIFACT_SLOT_EXCLUSIONS`:
+`T_DREAM_HAMMER:0` with reason `nested_format_artifact`
+(`dream-smith.lua:109-116; Object.lua:832,854`) and `T_EXOSKELETON:0` with
+reason `runtime_state_artifact` (`gadgets.lua:130-146`). Exported/declared
+slots and `talents[tid]["slots"]` exclude both; pagegen missing-placeholder
+strictness preserved; descriptions unchanged except no placeholder. Projection:
+total slots `3767->3765`, `no_annotation 251->249`, other buckets unchanged;
+cohort `73/75->75/75`; all pagegen `1357->1359/1488`.
+
+## P8-8 outcome (2026-12-17)
+
+Final combined projection over frozen `ts5-f6` `combined-full` rows with
+`source_root=ts5-f6/overlay`: `3,765` slots = `3,238 ok / 249 no_annotation /
+29 needs_manual / 9 unsupported / 202 literal / 38 variable`; cohort v4 pagegen
+`75/75`; all-talent pagegen `1,359/1,488`. Base projection over
+`base-full` with pinned `tome-1.7.6`: `2,676` slots = `2,306 ok / 168
+no_annotation / 28 needs_manual / 9 unsupported / 140 literal / 25 variable`;
+base pagegen `951/1,040`. Remaining gaps: 78 mapped failing pages / 215 blocking
+slots and 51 unmapped failing talents. Tests: 611 run, 608 pass, 3 skip. Full
+report: [`phase8-report.md`](phase8-report.md).

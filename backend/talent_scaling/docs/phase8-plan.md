@@ -1,6 +1,7 @@
 # Phase 8 plan: easiest-first cohort v4
 
-Status: active, created 2026-12-16. Follows phase 7 closed at `4eddebc` in
+Status: complete, closed 2026-12-17; see [`phase8-report.md`](phase8-report.md).
+Created 2026-12-16. Follows phase 7 closed at `4eddebc` in
 [`phase7-report.md`](phase7-report.md). Base for all phase-8 cards is the
 `talent-scaling-extraction` branch tip containing this plan and board (on top
 of `4eddebc`).

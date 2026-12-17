@@ -1,6 +1,6 @@
 # Phase 8 task board: easiest-first cohort v4
 
-Status: active, created 2026-12-16. Phase 7 is closed at `4eddebc`
+Status: complete, closed 2026-12-17. Phase 7 is closed at `4eddebc`
 ([`phase7-report.md`](phase7-report.md)). Base: `talent-scaling-extraction`
 branch tip containing this board (on top of `4eddebc`). Commit these phase-8
 docs on the branch tip before creating card worktrees; use the current branch
@@ -73,7 +73,7 @@ The exact snippet is in `phase8-plan.md` under "Measurement path" (full
   Notes stay in `notes`/`existing_notes`, never in `desc=`. No new wiki
   template, no publication, no engine run.
 
-## Card P8-1 — static-proven literals (50 slots) — **open**
+## Card P8-1 — static-proven literals (50 slots) — **done**
 
 Depends: phase-8 docs committed.
 
@@ -110,7 +110,7 @@ others unchanged; cohort pagegen `0/75→41/75`; all-talent pagegen
 `1284→1325/1488`; no tracked artifacts. Commit once:
 `feat(talent-scaling): emit cohort v4 static literals`.
 
-## Card P8-2 — exact plain literals (6 slots) — **open**
+## Card P8-2 — exact plain literals (6 slots) — **done**
 
 Depends: P8-1.
 
@@ -137,7 +137,7 @@ Acceptance: tests pass; `literal 193→199`, `no_annotation 280→274`; cohort
 `41→47/75`; all pagegen `1325→1331/1488`; no tracked artifacts. Commit:
 `feat(talent-scaling): emit cohort v4 exact literals`.
 
-## Card P8-3 — routine existing-template carriers (12 slots) — **open**
+## Card P8-3 — routine existing-template carriers (12 slots) — **done**
 
 Depends: P8-2.
 
@@ -165,7 +165,7 @@ Acceptance: tests pass; `ok 3222→3234`, `no_annotation 274→263`,
 tracked artifacts. Commit:
 `feat(talent-scaling): emit cohort v4 routine carriers`.
 
-## Card P8-4 — special carriers, base+note, and decisions (6 slots) — **open**
+## Card P8-4 — special carriers, base+note, and decisions (6 slots) — **done**
 
 Depends: P8-3. D4–D6 and the Tidal Wave observation guard are fixed in the plan;
 verify exact routes against source before emitting.
@@ -203,7 +203,7 @@ Acceptance: tests pass; `ok 3234→3237`, `literal 199→202`,
 `58→64/75`; all pagegen `1342→1348/1488`; no tracked artifacts. Commit:
 `feat(talent-scaling): emit cohort v4 special carriers`.
 
-## Card P8-5 — variable-text state rows (8 slots) — **open**
+## Card P8-5 — variable-text state rows (8 slots) — **done**
 
 Depends: P8-4.
 
@@ -232,7 +232,7 @@ Acceptance: tests pass; `variable 30→38`, `no_annotation 259→251`; cohort
 tracked artifacts. Commit:
 `feat(talent-scaling): emit cohort v4 variable rows`.
 
-## Card P8-6 — Gloom xexpr carrier (1 slot) — **open**
+## Card P8-6 — Gloom xexpr carrier (1 slot) — **done**
 
 Depends: P8-5.
 
@@ -256,7 +256,7 @@ Acceptance: tests pass; `ok 3237→3238`, `needs_manual 30→29`; cohort
 `72→73/75`; all pagegen `1356→1357/1488`; no tracked artifacts. Commit:
 `feat(talent-scaling): extend Gloom xexpr carrier`.
 
-## Card P8-7 — artifact exclusions (2 slots) — **open**
+## Card P8-7 — artifact exclusions (2 slots) — **done**
 
 Depends: P8-6.
 
@@ -281,7 +281,7 @@ other buckets unchanged; cohort `73→75/75`; all pagegen `1357→1359/1488`; no
 other slot/status/description drift; no tracked artifacts. Commit:
 `fix(talent-scaling): exclude cohort v4 artifact slots`.
 
-## Card P8-8 — cohort-v4 QA and closeout — **open**
+## Card P8-8 — cohort-v4 QA and closeout — **done**
 
 Depends: P8-1 through P8-7 merged.
 
@@ -309,10 +309,23 @@ closed, with no next active board. Acceptance: final buckets reconcile over
 reported; tests pass; no tracked artifacts; pinned tree clean; report written.
 Commit: `docs(talent-scaling): close phase 8 cohort v4`.
 
-## Card outcomes (to be appended by P8-8)
+## Card outcomes
 
-Pending; record each merged card, commit, measured bucket delta, cohort/all
-pagegen counts, and any fixes in [`phase8-report.md`](phase8-report.md).
+All cards merged on `talent-scaling-extraction`; full report in
+[`phase8-report.md`](phase8-report.md).
+
+| Card | Commit | Measured result |
+| --- | --- | --- |
+| P8-1 static literals | `2a2ef06` | literal 143→193, no_annotation 330→280; cohort 41/75; all pagegen 1325/1488 |
+| P8-2 exact literals | `1c47c48` | literal 193→199, no_annotation 280→274; cohort 47/75; all pagegen 1331/1488 |
+| P8-3 routine carriers | `3b0e479` | ok 3222→3234, no_annotation 274→263, needs_manual 32→31; cohort 58/75; all pagegen 1342/1488 |
+| P8-4 special carriers/base+note | `53495cc` | ok 3234→3237, literal 199→202, no_annotation 263→259, needs_manual 31→30, unsupported 10→9; cohort 64/75; all pagegen 1348/1488 |
+| P8-5 variable rows | `08fc8e7` | variable 30→38, no_annotation 259→251; cohort 72/75; all pagegen 1356/1488 |
+| P8-6 Gloom xexpr carrier | `3b38b54` | ok 3237→3238, needs_manual 30→29; cohort 73/75; all pagegen 1357/1488 |
+| P8-7 artifact exclusions | `0ed085a` | total 3767→3765, no_annotation 251→249; cohort 75/75; all pagegen 1359/1488 |
+| P8-8 QA and closeout | this docs commit | final combined 3238 ok / 249 no_annotation / 29 needs_manual / 9 unsupported / 202 literal / 38 variable over 3765; base 2676 slots, 951/1040 pagegen; tests 611 run, 608 pass, 3 skip |
+
+No separate fix commits were needed beyond the card commits.
 
 ## Handoff format (10 lines maximum)
 
