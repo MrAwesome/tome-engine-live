@@ -9236,6 +9236,212 @@ class SourceProvenStaticTests(unittest.TestCase):
         ),
     }
 
+    # Phase 8 cohort v4 static literals (P8-1, 2026-12-17).
+    COHORT_V4_LITERALS = {
+        "T_BLOOD_BOIL:0": (
+            "10",
+            "game/modules/tome/data/talents/corruptions/blood.lua:128,159-161",
+        ),
+        "T_CAUSTIC_MIRE:0": (
+            "3",
+            "game/modules/tome/data/talents/spells/acid-alchemy.lua:85,116-120",
+        ),
+        "T_CHARGED_SHIELD:0": (
+            "40",
+            "game/modules/tome/data/talents/psionic/absorption.lua:26-28,319-320,325",
+        ),
+        "T_CORONA:1": (
+            "6",
+            "game/modules/tome/data/talents/celestial/eclipse.lua:76,129,133",
+        ),
+        "T_CRUSADE:3": (
+            "1",
+            "game/modules/tome/data/talents/celestial/guardian.lua:198,223-227",
+        ),
+        "T_DARK_WHISPERS:0": (
+            "3",
+            "game/addons/tome-cults/tome-cults/data/talents/demented/madness.lua:31,61-65",
+        ),
+        "T_DIG:1": (
+            "10",
+            "game/modules/tome/data/talents/spells/earth.lua:31,71-75",
+        ),
+        "T_DUCK_AND_DODGE:1": (
+            "50",
+            "game/modules/tome/data/talents/misc/races.lua:605,614,617-618",
+        ),
+        "T_FLARE:1": (
+            "2",
+            "game/modules/tome/data/talents/techniques/marksmanship.lua:82,112-118",
+        ),
+        "T_GRAVITY_WELL:0": (
+            "4",
+            "game/modules/tome/data/talents/chronomancy/gravity.lua:233,264,267",
+        ),
+        "T_KINETIC_SHIELD:0": (
+            "40",
+            "game/modules/tome/data/talents/psionic/absorption.lua:26-28,187-195",
+        ),
+        "T_LIGHTNING_WEB:0": (
+            "4",
+            "game/addons/tome-orcs/tome-orcs/data/talents/steam/magnetism.lua:272,298-307",
+        ),
+        "T_MATERIALIZE_BARRIER:0": (
+            "3",
+            "game/modules/tome/data/talents/chronomancy/matter.lua:171,251-258",
+        ),
+        "T_MIND_BLAST:0": (
+            "10",
+            "game/modules/tome/data/talents/celestial/twilight.lua:164,183-187",
+        ),
+        "T_NEBULA_SPEAR:1": (
+            "4",
+            "game/addons/tome-orcs/tome-orcs/data/talents/celestial/void.lua:28,100-104",
+        ),
+        "T_PSIONIC_DISRUPTION:1": (
+            "5",
+            "game/addons/tome-possessors/data/talents/psionic/battle-psionics.lua:78,140",
+        ),
+        "T_REABSORB:2": (
+            "3",
+            "game/modules/tome/data/talents/gifts/ooze.lua:158,169",
+        ),
+        "T_REACTIVE_ARMOR:2": (
+            "25",
+            "game/addons/tome-orcs/tome-orcs/data/talents/steam/demolition.lua:116,144,146,150",
+        ),
+        "T_REALITY_FRACTURE:3": (
+            "3",
+            "game/addons/tome-cults/tome-cults/data/talents/demented/rift.lua:35,184,188-189",
+        ),
+        "T_RETCH:0": (
+            "10",
+            "game/modules/tome/data/talents/undeads/ghoul.lua:108,132,136",
+        ),
+        "T_SAVAGE_HUNTER:1": (
+            "4",
+            "game/modules/tome/data/talents/cursed/predator.lua:70,242; game/engines/default/engine/interface/ActorTalents.lua:1056-1060",
+        ),
+        "T_SLAM:1": (
+            "2",
+            "game/modules/tome/data/talents/cursed/rampage.lua:159-160,217,219-220",
+        ),
+        "T_SLASH:3": (
+            "15",
+            "game/modules/tome/data/talents/cursed/slaughter.lua:42-44,74-81",
+        ),
+        "T_TERMINUS:1": (
+            "10",
+            "game/addons/tome-cults/tome-cults/data/talents/demented/chronophage.lua:180,222,225",
+        ),
+        "T_THERMAL_SHIELD:0": (
+            "40",
+            "game/modules/tome/data/talents/psionic/absorption.lua:26-28,254,260",
+        ),
+        "T_TRANSCENDENT_ELECTROKINESIS:0": (
+            "5",
+            "game/modules/tome/data/talents/psionic/charged-mastery.lua:31,44,53",
+        ),
+        "T_TRANSCENDENT_PYROKINESIS:0": (
+            "5",
+            "game/modules/tome/data/talents/psionic/thermal-mastery.lua:31,44,53",
+        ),
+        "T_TYRANT:2": (
+            "2",
+            "game/modules/tome/data/talents/cursed/fears.lua:247,254",
+        ),
+        "T_WARDEN_S_FOCUS:0": (
+            "120",
+            "game/modules/tome/data/talents/chronomancy/guardian.lua:179,204,207-209",
+        ),
+        "T_WAR_HOUND:3": (
+            "15",
+            "game/modules/tome/data/talents/gifts/summon-melee.lua:111-118,176,181",
+        ),
+        "T_BONEYARD:0": (
+            "5",
+            "game/modules/tome/data/talents/spells/eradication.lua:28,32,54,64,68",
+        ),
+        "T_CELESTIAL_SURGE:0": (
+            "50",
+            "game/modules/tome/data/talents/celestial/circles.lua:183,211,215",
+        ),
+        "T_CORPSE_EXPLOSION:2": (
+            "2",
+            "game/modules/tome/data/talents/spells/master-of-flesh.lua:255,267,272",
+        ),
+        "T_FIERY_TORMENT:1": (
+            "5",
+            "game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/talents/corruptions/torture.lua:164,181-190",
+        ),
+        "T_SPATIAL_TETHER:1": (
+            "15",
+            "game/modules/tome/data/talents/chronomancy/spacetime-folding.lua:259,384-392",
+        ),
+        "T_TENDRILS_ERUPTION:3": (
+            "20",
+            "game/addons/tome-cults/tome-cults/data/talents/demented/tentacles.lua:186,227-235",
+        ),
+        "T_HALO_OF_RUIN:0": (
+            "2",
+            "game/addons/tome-cults/tome-cults/data/talents/demented/nether.lua:302,317-323",
+        ),
+        "T_HEAVY_WEAPONS:0": (
+            "5",
+            "game/addons/tome-orcs/tome-orcs/data/talents/steam/heavy-weapons.lua:34,64-81",
+        ),
+        "T_DARK_VISION:0": (
+            "10",
+            "game/modules/tome/data/talents/cursed/darkness.lua:364,372,375-376",
+        ),
+        "T_DECAYING_GROUNDS:0": (
+            "5",
+            "game/addons/tome-cults/tome-cults/data/talents/demented/scourge-drake.lua:80,101-103",
+        ),
+        "T_EXPLOSION_EXPERT:1": (
+            "0",
+            "game/modules/tome/data/talents/spells/explosives.lua:186-187,197",
+        ),
+        "T_GLOOM:1": (
+            "3",
+            "game/modules/tome/data/talents/cursed/gloom.lua:45-47,122,127",
+        ),
+        "T_HIDEOUS_VISIONS:0": (
+            "10",
+            "game/addons/tome-cults/tome-cults/data/talents/demented/madness.lua:75,154,157-159",
+        ),
+        "T_HIDEOUS_VISIONS:1": (
+            "3",
+            "game/addons/tome-cults/tome-cults/data/talents/demented/madness.lua:76,155,157-159",
+        ),
+        "T_MASS_HYSTERIA:0": (
+            "1",
+            "game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/talents/corruptions/oppression.lua:117-119,130,146",
+        ),
+        "T_MASS_HYSTERIA:1": (
+            "10",
+            "game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/talents/corruptions/oppression.lua:114-116,129,146",
+        ),
+        "T_MASTER_MARKSMAN:2": (
+            "15",
+            "game/modules/tome/data/talents/techniques/marksmanship.lua:40-43,48,50-52",
+        ),
+        "T_POLARIZATION:0": (
+            "0",
+            "game/addons/tome-orcs/tome-orcs/data/talents/celestial/energies.lua:122-125; game/modules/tome/class/Actor.lua:577-586",
+        ),
+        "T_POLARIZATION:1": (
+            "0",
+            "game/addons/tome-orcs/tome-orcs/data/talents/celestial/energies.lua:122-125; game/modules/tome/class/Actor.lua:577-586",
+        ),
+        "T_QUANTUM_TUNNELLING:0": (
+            "10",
+            "game/addons/tome-cults/tome-cults/data/talents/demented/rift.lua:201,252,255-257",
+        ),
+    }
+
+    COHORT_V4_REASONS = {"T_CRUSADE:3": "ambiguous_call"}
+
     SPECIAL_LITERALS = {
         "T_SLUMBER:2": (
             "20",
@@ -9255,6 +9461,10 @@ class SourceProvenStaticTests(unittest.TestCase):
             "arg_values": {},
         }
 
+    @classmethod
+    def _v4_reason(cls, slot_id):
+        return cls.COHORT_V4_REASONS.get(slot_id, "assumed_static")
+
     def test_all_source_reviewed_targets_are_accounted_for(self):
         self.assertEqual(
             set(wiki.SOURCE_PROVEN_STATIC),
@@ -9262,11 +9472,13 @@ class SourceProvenStaticTests(unittest.TestCase):
             | set(self.REASONS)
             | set(self.COHORT_V2_LITERALS)
             | set(self.COHORT_V3_LITERALS)
+            | set(self.COHORT_V4_LITERALS)
             | set(self.SPECIAL_LITERALS),
         )
         self.assertEqual(len(self.LITERALS), 8)
         self.assertEqual(len(self.COHORT_V2_LITERALS), 29)
         self.assertEqual(len(self.COHORT_V3_LITERALS), 40)
+        self.assertEqual(len(self.COHORT_V4_LITERALS), 50)
         self.assertEqual(len(self.SPECIAL_LITERALS), 1)
         self.assertEqual(len(self.REASONS), 25)
 
@@ -9352,6 +9564,108 @@ class SourceProvenStaticTests(unittest.TestCase):
             self.assertEqual(rendered["status"], "no_annotation", slot_id)
             self.assertEqual(rendered["reason"], "assumed_static", slot_id)
             self.assertIsNone(rendered.get("literal"), slot_id)
+
+    def test_cohort_v4_static_literal_emits_exact_text_and_source(self):
+        for slot_id, (text, source) in self.COHORT_V4_LITERALS.items():
+            talent_id = slot_id.split(":", 1)[0]
+            rendered = wiki.render_slot(
+                talent_id,
+                self._slot(slot_id, reason_code=self._v4_reason(slot_id)),
+            )
+            self.assertEqual(rendered["status"], "literal", slot_id)
+            self.assertEqual(
+                rendered["literal"],
+                {"text": text, "source": source},
+                slot_id,
+            )
+
+    def test_cohort_v4_static_literal_foreign_reason_fails_closed(self):
+        for slot_id in self.COHORT_V4_LITERALS:
+            talent_id = slot_id.split(":", 1)[0]
+            foreign = (
+                "assumed_static"
+                if slot_id in self.COHORT_V4_REASONS
+                else "conditional_value"
+            )
+            rendered = wiki.render_slot(
+                talent_id,
+                self._slot(slot_id, reason_code=foreign),
+            )
+            self.assertEqual(rendered["status"], "no_annotation", slot_id)
+            self.assertEqual(rendered["reason"], foreign, slot_id)
+            self.assertIsNone(rendered.get("literal"), slot_id)
+
+    def test_cohort_v4_static_literal_does_not_override_existing_ok(self):
+        for slot_id in self.COHORT_V4_LITERALS:
+            talent_id = slot_id.split(":", 1)[0]
+            rendered = wiki.render_slot(
+                talent_id, self._slot(slot_id, reason_code="ok")
+            )
+            self.assertEqual(rendered["status"], "no_annotation", slot_id)
+            self.assertEqual(rendered["reason"], "ok", slot_id)
+            self.assertIsNone(rendered.get("literal"), slot_id)
+
+    def test_cohort_v4_static_literal_requires_exact_slot_id(self):
+        for slot_id in self.COHORT_V4_LITERALS:
+            talent_id = slot_id.split(":", 1)[0]
+            reason = self._v4_reason(slot_id)
+            altered = slot_id.rsplit(":", 1)[0] + ":99"
+            rendered = wiki.render_slot(
+                talent_id, self._slot(altered, reason_code=reason)
+            )
+            self.assertEqual(rendered["status"], "no_annotation", slot_id)
+            self.assertEqual(rendered["reason"], reason, slot_id)
+            self.assertIsNone(rendered.get("literal"), slot_id)
+
+    def test_cohort_v4_crusade_accepts_stale_ambiguous_call_reason(self):
+        rendered = wiki.render_slot(
+            "T_CRUSADE", self._slot("T_CRUSADE:3", "ambiguous_call")
+        )
+        self.assertEqual(rendered["status"], "literal")
+        self.assertEqual(
+            rendered["literal"],
+            {
+                "text": "1",
+                "source": (
+                    "game/modules/tome/data/talents/celestial/"
+                    "guardian.lua:198,223-227"
+                ),
+            },
+        )
+
+    def test_polarization_latent_attrs_emit_static_zero(self):
+        for slot_id in ("T_POLARIZATION:0", "T_POLARIZATION:1"):
+            rendered = wiki.render_slot(
+                "T_POLARIZATION", self._slot(slot_id, "assumed_static")
+            )
+            self.assertEqual(rendered["status"], "literal", slot_id)
+            self.assertEqual(rendered["literal"]["text"], "0", slot_id)
+            source = rendered["literal"]["source"]
+            self.assertIn("energies.lua:122-125", source, slot_id)
+            self.assertIn("Actor.lua:577-586", source, slot_id)
+            self.assertEqual(
+                wiki.SOURCE_PROVEN_STATIC[slot_id].get(
+                    "from_reason", "assumed_static"
+                ),
+                "assumed_static",
+                slot_id,
+            )
+
+    def test_prior_static_literals_are_unchanged_by_cohort_v4(self):
+        for slot_id, (text, source) in {
+            **self.LITERALS,
+            **self.COHORT_V2_LITERALS,
+            **self.COHORT_V3_LITERALS,
+            **self.SPECIAL_LITERALS,
+        }.items():
+            talent_id = slot_id.split(":", 1)[0]
+            rendered = wiki.render_slot(talent_id, self._slot(slot_id))
+            self.assertEqual(rendered["status"], "literal", slot_id)
+            self.assertEqual(
+                rendered["literal"],
+                {"text": text, "source": source},
+                slot_id,
+            )
 
     def test_prior_static_literals_are_unchanged_by_cohort_v3(self):
         for slot_id, (text, source) in {

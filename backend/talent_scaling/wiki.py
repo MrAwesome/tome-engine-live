@@ -1075,6 +1075,463 @@ SOURCE_PROVEN_STATIC: dict[str, dict[str, Any]] = {
             ),
         },
     },
+    # Phase 8 cohort v4 static literals (P8-1, 2026-12-17).  Each row is a
+    # source-proven constant; the shared guard below requires the exact slot
+    # id plus the row's guard reason (``assumed_static`` default), so foreign
+    # reasons and existing ``ok`` slots fail closed.  ``T_CRUSADE:3``'s raw
+    # discovery reason is the stale ``ambiguous_call``; ``guardian.lua:198``
+    # returns the direct constant ``1``.
+    "T_BLOOD_BOIL:0": {
+        "literal": {
+            "text": "10",
+            "source": (
+                "game/modules/tome/data/talents/corruptions/"
+                "blood.lua:128,159-161"
+            ),
+        },
+    },
+    "T_CAUSTIC_MIRE:0": {
+        "literal": {
+            "text": "3",
+            "source": (
+                "game/modules/tome/data/talents/spells/"
+                "acid-alchemy.lua:85,116-120"
+            ),
+        },
+    },
+    "T_CHARGED_SHIELD:0": {
+        "literal": {
+            "text": "40",
+            "source": (
+                "game/modules/tome/data/talents/psionic/"
+                "absorption.lua:26-28,319-320,325"
+            ),
+        },
+    },
+    "T_CORONA:1": {
+        "literal": {
+            "text": "6",
+            "source": (
+                "game/modules/tome/data/talents/celestial/"
+                "eclipse.lua:76,129,133"
+            ),
+        },
+    },
+    "T_CRUSADE:3": {
+        "from_reason": "ambiguous_call",
+        "literal": {
+            "text": "1",
+            "source": (
+                "game/modules/tome/data/talents/celestial/"
+                "guardian.lua:198,223-227"
+            ),
+        },
+    },
+    "T_DARK_WHISPERS:0": {
+        "literal": {
+            "text": "3",
+            "source": (
+                "game/addons/tome-cults/tome-cults/data/talents/demented/"
+                "madness.lua:31,61-65"
+            ),
+        },
+    },
+    "T_DIG:1": {
+        "literal": {
+            "text": "10",
+            "source": (
+                "game/modules/tome/data/talents/spells/earth.lua:31,71-75"
+            ),
+        },
+    },
+    "T_DUCK_AND_DODGE:1": {
+        "literal": {
+            "text": "50",
+            "source": (
+                "game/modules/tome/data/talents/misc/races.lua:605,614,617-618"
+            ),
+        },
+    },
+    "T_FLARE:1": {
+        "literal": {
+            "text": "2",
+            "source": (
+                "game/modules/tome/data/talents/techniques/"
+                "marksmanship.lua:82,112-118"
+            ),
+        },
+    },
+    "T_GRAVITY_WELL:0": {
+        "literal": {
+            "text": "4",
+            "source": (
+                "game/modules/tome/data/talents/chronomancy/"
+                "gravity.lua:233,264,267"
+            ),
+        },
+    },
+    "T_KINETIC_SHIELD:0": {
+        "literal": {
+            "text": "40",
+            "source": (
+                "game/modules/tome/data/talents/psionic/"
+                "absorption.lua:26-28,187-195"
+            ),
+        },
+    },
+    "T_LIGHTNING_WEB:0": {
+        "literal": {
+            "text": "4",
+            "source": (
+                "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                "magnetism.lua:272,298-307"
+            ),
+        },
+    },
+    "T_MATERIALIZE_BARRIER:0": {
+        "literal": {
+            "text": "3",
+            "source": (
+                "game/modules/tome/data/talents/chronomancy/"
+                "matter.lua:171,251-258"
+            ),
+        },
+    },
+    "T_MIND_BLAST:0": {
+        "literal": {
+            "text": "10",
+            "source": (
+                "game/modules/tome/data/talents/celestial/"
+                "twilight.lua:164,183-187"
+            ),
+        },
+    },
+    "T_NEBULA_SPEAR:1": {
+        "literal": {
+            "text": "4",
+            "source": (
+                "game/addons/tome-orcs/tome-orcs/data/talents/celestial/"
+                "void.lua:28,100-104"
+            ),
+        },
+    },
+    "T_PSIONIC_DISRUPTION:1": {
+        "literal": {
+            "text": "5",
+            "source": (
+                "game/addons/tome-possessors/data/talents/psionic/"
+                "battle-psionics.lua:78,140"
+            ),
+        },
+    },
+    "T_REABSORB:2": {
+        "literal": {
+            "text": "3",
+            "source": (
+                "game/modules/tome/data/talents/gifts/ooze.lua:158,169"
+            ),
+        },
+    },
+    "T_REACTIVE_ARMOR:2": {
+        "literal": {
+            "text": "25",
+            "source": (
+                "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                "demolition.lua:116,144,146,150"
+            ),
+        },
+    },
+    "T_REALITY_FRACTURE:3": {
+        "literal": {
+            "text": "3",
+            "source": (
+                "game/addons/tome-cults/tome-cults/data/talents/demented/"
+                "rift.lua:35,184,188-189"
+            ),
+        },
+    },
+    "T_RETCH:0": {
+        "literal": {
+            "text": "10",
+            "source": (
+                "game/modules/tome/data/talents/undeads/ghoul.lua:108,132,136"
+            ),
+        },
+    },
+    "T_SAVAGE_HUNTER:1": {
+        "literal": {
+            "text": "4",
+            "source": (
+                "game/modules/tome/data/talents/cursed/predator.lua:70,242; "
+                "game/engines/default/engine/interface/ActorTalents.lua:1056-1060"
+            ),
+        },
+    },
+    "T_SLAM:1": {
+        "literal": {
+            "text": "2",
+            "source": (
+                "game/modules/tome/data/talents/cursed/"
+                "rampage.lua:159-160,217,219-220"
+            ),
+        },
+    },
+    "T_SLASH:3": {
+        "literal": {
+            "text": "15",
+            "source": (
+                "game/modules/tome/data/talents/cursed/slaughter.lua:42-44,74-81"
+            ),
+        },
+    },
+    "T_TERMINUS:1": {
+        "literal": {
+            "text": "10",
+            "source": (
+                "game/addons/tome-cults/tome-cults/data/talents/demented/"
+                "chronophage.lua:180,222,225"
+            ),
+        },
+    },
+    "T_THERMAL_SHIELD:0": {
+        "literal": {
+            "text": "40",
+            "source": (
+                "game/modules/tome/data/talents/psionic/"
+                "absorption.lua:26-28,254,260"
+            ),
+        },
+    },
+    "T_TRANSCENDENT_ELECTROKINESIS:0": {
+        "literal": {
+            "text": "5",
+            "source": (
+                "game/modules/tome/data/talents/psionic/"
+                "charged-mastery.lua:31,44,53"
+            ),
+        },
+    },
+    "T_TRANSCENDENT_PYROKINESIS:0": {
+        "literal": {
+            "text": "5",
+            "source": (
+                "game/modules/tome/data/talents/psionic/"
+                "thermal-mastery.lua:31,44,53"
+            ),
+        },
+    },
+    "T_TYRANT:2": {
+        "literal": {
+            "text": "2",
+            "source": (
+                "game/modules/tome/data/talents/cursed/fears.lua:247,254"
+            ),
+        },
+    },
+    "T_WARDEN_S_FOCUS:0": {
+        "literal": {
+            "text": "120",
+            "source": (
+                "game/modules/tome/data/talents/chronomancy/"
+                "guardian.lua:179,204,207-209"
+            ),
+        },
+    },
+    "T_WAR_HOUND:3": {
+        "literal": {
+            "text": "15",
+            "source": (
+                "game/modules/tome/data/talents/gifts/"
+                "summon-melee.lua:111-118,176,181"
+            ),
+        },
+    },
+    "T_BONEYARD:0": {
+        "literal": {
+            "text": "5",
+            "source": (
+                "game/modules/tome/data/talents/spells/"
+                "eradication.lua:28,32,54,64,68"
+            ),
+        },
+    },
+    "T_CELESTIAL_SURGE:0": {
+        "literal": {
+            "text": "50",
+            "source": (
+                "game/modules/tome/data/talents/celestial/"
+                "circles.lua:183,211,215"
+            ),
+        },
+    },
+    "T_CORPSE_EXPLOSION:2": {
+        "literal": {
+            "text": "2",
+            "source": (
+                "game/modules/tome/data/talents/spells/"
+                "master-of-flesh.lua:255,267,272"
+            ),
+        },
+    },
+    "T_FIERY_TORMENT:1": {
+        "literal": {
+            "text": "5",
+            "source": (
+                "game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/talents/"
+                "corruptions/torture.lua:164,181-190"
+            ),
+        },
+    },
+    "T_SPATIAL_TETHER:1": {
+        "literal": {
+            "text": "15",
+            "source": (
+                "game/modules/tome/data/talents/chronomancy/"
+                "spacetime-folding.lua:259,384-392"
+            ),
+        },
+    },
+    "T_TENDRILS_ERUPTION:3": {
+        "literal": {
+            "text": "20",
+            "source": (
+                "game/addons/tome-cults/tome-cults/data/talents/demented/"
+                "tentacles.lua:186,227-235"
+            ),
+        },
+    },
+    "T_HALO_OF_RUIN:0": {
+        "literal": {
+            "text": "2",
+            "source": (
+                "game/addons/tome-cults/tome-cults/data/talents/demented/"
+                "nether.lua:302,317-323"
+            ),
+        },
+    },
+    "T_HEAVY_WEAPONS:0": {
+        "literal": {
+            "text": "5",
+            "source": (
+                "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                "heavy-weapons.lua:34,64-81"
+            ),
+        },
+    },
+    "T_DARK_VISION:0": {
+        "literal": {
+            "text": "10",
+            "source": (
+                "game/modules/tome/data/talents/cursed/"
+                "darkness.lua:364,372,375-376"
+            ),
+        },
+    },
+    "T_DECAYING_GROUNDS:0": {
+        "literal": {
+            "text": "5",
+            "source": (
+                "game/addons/tome-cults/tome-cults/data/talents/demented/"
+                "scourge-drake.lua:80,101-103"
+            ),
+        },
+    },
+    "T_EXPLOSION_EXPERT:1": {
+        "literal": {
+            "text": "0",
+            "source": (
+                "game/modules/tome/data/talents/spells/"
+                "explosives.lua:186-187,197"
+            ),
+        },
+    },
+    "T_GLOOM:1": {
+        "literal": {
+            "text": "3",
+            "source": (
+                "game/modules/tome/data/talents/cursed/"
+                "gloom.lua:45-47,122,127"
+            ),
+        },
+    },
+    "T_HIDEOUS_VISIONS:0": {
+        "literal": {
+            "text": "10",
+            "source": (
+                "game/addons/tome-cults/tome-cults/data/talents/demented/"
+                "madness.lua:75,154,157-159"
+            ),
+        },
+    },
+    "T_HIDEOUS_VISIONS:1": {
+        "literal": {
+            "text": "3",
+            "source": (
+                "game/addons/tome-cults/tome-cults/data/talents/demented/"
+                "madness.lua:76,155,157-159"
+            ),
+        },
+    },
+    "T_MASS_HYSTERIA:0": {
+        "literal": {
+            "text": "1",
+            "source": (
+                "game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/talents/"
+                "corruptions/oppression.lua:117-119,130,146"
+            ),
+        },
+    },
+    "T_MASS_HYSTERIA:1": {
+        "literal": {
+            "text": "10",
+            "source": (
+                "game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/talents/"
+                "corruptions/oppression.lua:114-116,129,146"
+            ),
+        },
+    },
+    "T_MASTER_MARKSMAN:2": {
+        "literal": {
+            "text": "15",
+            "source": (
+                "game/modules/tome/data/talents/techniques/"
+                "marksmanship.lua:40-43,48,50-52"
+            ),
+        },
+    },
+    # D7 (2026-12-17): no shipped setter for positive_at_rest or
+    # negative_at_rest exists in base or the four DLC trees (only
+    # ``energies.lua:70-112,122-125`` and ``Actor.lua:577-586`` read the
+    # attrs, and ``timed_effects/magical.lua:1594`` sets only
+    # ``positive_at_rest_disable``).  Both display values therefore use the
+    # latent ``(attr or 0)`` default and emit static ``0``.
+    "T_POLARIZATION:0": {
+        "literal": {
+            "text": "0",
+            "source": (
+                "game/addons/tome-orcs/tome-orcs/data/talents/celestial/"
+                "energies.lua:122-125; game/modules/tome/class/Actor.lua:577-586"
+            ),
+        },
+    },
+    "T_POLARIZATION:1": {
+        "literal": {
+            "text": "0",
+            "source": (
+                "game/addons/tome-orcs/tome-orcs/data/talents/celestial/"
+                "energies.lua:122-125; game/modules/tome/class/Actor.lua:577-586"
+            ),
+        },
+    },
+    "T_QUANTUM_TUNNELLING:0": {
+        "literal": {
+            "text": "10",
+            "source": (
+                "game/addons/tome-cults/tome-cults/data/talents/demented/"
+                "rift.lua:201,252,255-257"
+            ),
+        },
+    },
     # Phase 7 cohort v3 special base literal + note (P7-4, 2026-12-16).  D3:
     # ``getInsomniaPower`` returns the exact base ``20`` without ``T_SANDMAN``
     # and ``20 - combatTalentLimit(T_SANDMAN, 12, 4, 10)`` when Sandman is
@@ -4439,28 +4896,35 @@ def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | Non
                 "reason_detail": sqrt_review.get("detail"),
             }
         review = SOURCE_PROVEN_STATIC.get(slot_id)
-        if review is not None and reason == "assumed_static":
-            literal = review.get("literal")
-            if literal is not None:
+        if review is not None:
+            from_reason = review.get("from_reason", "assumed_static")
+            guards = (
+                from_reason
+                if isinstance(from_reason, (list, tuple, set))
+                else (from_reason,)
+            )
+            if reason in guards:
+                literal = review.get("literal")
+                if literal is not None:
+                    return {
+                        **base,
+                        "status": LITERAL_STATUS,
+                        "fragment": None,
+                        "template": None,
+                        "args": None,
+                        "literal": dict(literal),
+                        "notes": _merge_review_notes(base, review),
+                        "reason": None,
+                    }
                 return {
                     **base,
-                    "status": LITERAL_STATUS,
+                    "status": "no_annotation",
                     "fragment": None,
                     "template": None,
                     "args": None,
-                    "literal": dict(literal),
-                    "notes": _merge_review_notes(base, review),
-                    "reason": None,
+                    "reason": review["reason"],
+                    "reason_detail": review.get("detail"),
                 }
-            return {
-                **base,
-                "status": "no_annotation",
-                "fragment": None,
-                "template": None,
-                "args": None,
-                "reason": review["reason"],
-                "reason_detail": review.get("detail"),
-            }
         return {
             **base,
             "status": "no_annotation",

@@ -237,3 +237,14 @@ Remaining gaps after phase 8: `78` mapped failing pages / `215` blocking slots
 and `51` unmapped failing talents; publication still waits on `Template:Trap`
 and a separate wiki-edit decision. Base projection is measured again at
 closeout.
+
+## P8-1 outcome (2026-12-17)
+
+50 static literals emitted with exact-id guards. `T_CRUSADE:3` accepts its
+stale raw `ambiguous_call` reason through a per-row `from_reason`
+(`game/modules/tome/data/talents/celestial/guardian.lua:198,223-227`); the
+other 49 rows keep the `assumed_static` guard. D7 proof: no shipped setter for
+`positive_at_rest`/`negative_at_rest` in base + four DLC trees;
+`energies.lua:122-125` reads `(attr or 0)` and `Actor.lua:577-586` only reads
+the attrs. Projection: `literal 143->193`, `no_annotation 330->280`, other
+buckets unchanged; cohort `0/75->41/75`; all pagegen `1284->1325/1488`.
