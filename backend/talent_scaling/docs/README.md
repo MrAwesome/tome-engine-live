@@ -54,5 +54,11 @@ not part of the runtime service or the character builder.
 - [`phase7-report.md`](phase7-report.md) — phase-7 closeout: cohort v3 75/75,
   final combined/base buckets and pagegen, decisions, artifacts/hashes, and
   remaining gaps.
+- [`phase8-plan.md`](phase8-plan.md) — phase-8 plan for the easiest-first
+  cohort v4: work classes, decisions, card targets, and measurement path.
+- [`phase8-tasks.md`](phase8-tasks.md) — phase-8 task board for the
+  talent-scaling orchestrator.
+- [`phase8-triage.md`](phase8-triage.md) — cohort-v4 per-slot source triage
+  and routing.
 
 Project instructions: [`../AGENTS.md`](../AGENTS.md).

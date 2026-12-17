@@ -5,14 +5,17 @@ Status: active.
 Companion to [`orchestrator-guidelines.md`](../../../docs/orchestrator-guidelines.md)
 (generic context-hygiene and delegation rules; read that once). The selectable
 OpenCode primary agent lives at
-`.opencode/agents/talent-scaling-orchestrator.md`. Phase 7 is complete and
-closed in [`phase7-report.md`](phase7-report.md):
+`.opencode/agents/talent-scaling-orchestrator.md`. Phase 8 is the current
+active board: [`phase8-tasks.md`](phase8-tasks.md), with plan
+[`phase8-plan.md`](phase8-plan.md), triage
+[`phase8-triage.md`](phase8-triage.md), and cohort manifest
+[`../fixtures/cohort-v4.json`](../fixtures/cohort-v4.json). Phase 7 is
+complete and closed in [`phase7-report.md`](phase7-report.md):
 [`phase7-tasks.md`](phase7-tasks.md), plan
 [`phase7-plan.md`](phase7-plan.md), triage
 [`phase7-triage.md`](phase7-triage.md), and cohort manifest
-[`../fixtures/cohort-v3.json`](../fixtures/cohort-v3.json). No next-phase board
-is active yet. Phase 6 is complete and closed in
-[`phase6-report.md`](phase6-report.md): [`phase6-tasks.md`](phase6-tasks.md),
+[`../fixtures/cohort-v3.json`](../fixtures/cohort-v3.json). Phase 6 is complete
+and closed in [`phase6-report.md`](phase6-report.md): [`phase6-tasks.md`](phase6-tasks.md),
 plan [`phase6-plan.md`](phase6-plan.md), and triage
 [`phase6-triage.md`](phase6-triage.md). Phase 5 is closed in
 [`phase5-report.md`](phase5-report.md); the phase-4 board and audit are
