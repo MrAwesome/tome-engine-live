@@ -259,3 +259,16 @@ when it is missing or inconsistent;
 `game/modules/tome/data/talents/spells/energy-alchemy.lua:203-213`). Projection:
 `literal 193->199`, `no_annotation 280->274`, other buckets unchanged; cohort
 `41/75->47/75`; all pagegen `1325->1331/1488`.
+
+## P8-5 outcome (2026-12-17)
+
+8 state/equipment variable-text rows emitted with exact-id/reason guards.
+`T_GESTURE_OF_GUARDING:0` accepts the frozen row's actual `no_transform_fit`
+reason (plus triage's `expression_unverified`) and D3 route: variable text
+`hand-damage-dependent` + note with `trunc(getGuardPercent(t) * best free-hand
+combatDamage / 100)` and `getGuardPercent = combatTalentLimit(t,80,25,45)`, no
+new atom (`gestures.lua:20-40,262-267,301-306; Combat.lua:1687`). Shield rows
+use `getShieldDuration(7) = 7 + shield_dur` and `getShieldDuration(4) = 4 +
+shield_dur` (`Actor.lua:8423-8425`). Projection: `variable 30->38`,
+`no_annotation 259->251`, other buckets unchanged; cohort `64/75->72/75`; all
+pagegen `1348->1356/1488`.

@@ -1905,6 +1905,72 @@ SOURCE_PROVEN_STATIC: dict[str, dict[str, Any]] = {
             "(game/modules/tome/data/talents/misc/races.lua:515-525)"
         ),
     },
+    # Phase 8 cohort v4 variable-text rows (P8-5, 2026-12-17).  These seven
+    # slots are ``assumed_static`` in the discovery grid; translate that reason
+    # to the precise state/equipment dependency so the variable guard matches.
+    "T_DEFLECTION:3": {
+        "reason": "state_dependent",
+        "detail": (
+            "current critical damage is live self.combat_critical_power or 0, "
+            "which includes this talent's passive combat_critical_power bonus "
+            "(game/modules/tome/data/talents/cursed/force-of-will.lua:226-234)"
+        ),
+    },
+    "T_DRAKE-INFUSED_BLOOD:5": {
+        "reason": "state_dependent",
+        "detail": (
+            "kill count is live self.krog_kills or 0, incremented on "
+            "qualifying kills and reset when changing aspect "
+            "(game/addons/tome-cults/tome-cults/data/talents/misc/"
+            "races.lua:238-245,273-275,296)"
+        ),
+    },
+    "T_DUAL_WEAPON_DEFENSE:3": {
+        "reason": "equipment_state",
+        "detail": (
+            "parry damage is getDamageChange from equipped offhand weapon "
+            "damage and offhand multipliers, 0 without a suitable dual-wield "
+            "weapon (game/modules/tome/data/talents/techniques/"
+            "dualweapon.lua:59-66,88; game/modules/tome/class/interface/"
+            "Combat.lua:1844-1868,2626-2641)"
+        ),
+    },
+    "T_ELDRITCH_INFUSION:3": {
+        "reason": "equipment_state",
+        "detail": (
+            "current bonus is getPowerBonus times main shield material_level "
+            "plus half the offhand material_level, 0 with no shields "
+            "(game/modules/tome/data/talents/spells/"
+            "eldritch-shield.lua:77-85,110-111,121,124)"
+        ),
+    },
+    "T_ELDRITCH_STONE:0": {
+        "reason": "state_dependent",
+        "detail": (
+            "duration is getShieldDuration(7) = 7 + shield_dur "
+            "(game/modules/tome/data/talents/gifts/"
+            "earthen-power.lua:107,119,122,127; "
+            "game/modules/tome/class/Actor.lua:8423-8425)"
+        ),
+    },
+    "T_BLACK_HOLE:5": {
+        "reason": "state_dependent",
+        "detail": (
+            "current entropy is 0 unless Entropic Wasting is active, otherwise "
+            "(eff.power * eff.dur) * combatTalentScale(t, 5, 15) / 100 "
+            "(game/addons/tome-cults/tome-cults/data/talents/demented/"
+            "entropy.lua:217,219-233)"
+        ),
+    },
+    "T_QUANTUM_TUNNELLING:1": {
+        "reason": "state_dependent",
+        "detail": (
+            "duration is getShieldDuration(4) = 4 + shield_dur "
+            "(game/addons/tome-cults/tome-cults/data/talents/demented/"
+            "rift.lua:203,253,255-257; "
+            "game/modules/tome/class/Actor.lua:8423-8425)"
+        ),
+    },
 }
 
 
@@ -4850,6 +4916,266 @@ SOURCE_REVIEWED_VARIABLE: dict[str, dict[str, Any]] = {
                     "game/modules/tome/data/talents/techniques/"
                     "thuggery.lua:35-48,71-78; "
                     "game/modules/tome/class/interface/Combat.lua:1467-1471"
+                ),
+            }
+        ],
+    },
+    # Cohort v4 variable-text rows (P8-5, 2026-12-17).  Each row is exact-id
+    # and reason-guarded; the state/equipment dependency stays in the note,
+    # outside ``desc=``.
+    "T_DEFLECTION:3": {
+        "from_reason": "state_dependent",
+        "variable": {
+            "text": "character-dependent",
+            "source": (
+                "game/modules/tome/data/talents/cursed/"
+                "force-of-will.lua:226-234"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The displayed current critical damage is "
+                    "self.combat_critical_power or 0, which includes this "
+                    "talent's passive combat_critical_power bonus from "
+                    "t.critpower(self, t) and depends on character stats and "
+                    "gear; baseline 0 is one discovery character, not a "
+                    "constant "
+                    "(game/modules/tome/data/talents/cursed/"
+                    "force-of-will.lua:226-234)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/cursed/"
+                    "force-of-will.lua:226-234"
+                ),
+            }
+        ],
+    },
+    "T_DRAKE-INFUSED_BLOOD:5": {
+        "from_reason": "state_dependent",
+        "variable": {
+            "text": "kill-count-dependent",
+            "source": (
+                "game/addons/tome-cults/tome-cults/data/talents/misc/"
+                "races.lua:238-245,273-275,296"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The displayed count is self.krog_kills or 0, incremented "
+                    "on qualifying kills in callbackOnKill and reset to 0 when "
+                    "changing drake aspect; baseline 0 has no kills "
+                    "(game/addons/tome-cults/tome-cults/data/talents/misc/"
+                    "races.lua:238-245,273-275,296)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/addons/tome-cults/tome-cults/data/talents/misc/"
+                    "races.lua:238-245,273-275,296"
+                ),
+            }
+        ],
+    },
+    "T_DUAL_WEAPON_DEFENSE:3": {
+        "from_reason": "equipment_state",
+        "variable": {
+            "text": "equipment-dependent",
+            "source": (
+                "game/modules/tome/data/talents/techniques/"
+                "dualweapon.lua:59-66,88; "
+                "game/modules/tome/class/interface/Combat.lua:1844-1868,"
+                "2626-2641"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The displayed parry damage is getDamageChange(self, t) = "
+                    "combatScale(dam, 5, 10, 50, 250), where dam = "
+                    "combatDamage(weapon.combat) * "
+                    "getOffHandMult(weapon.combat) for the equipped offhand "
+                    "weapon and returns 0 without a suitable dual-wield "
+                    "weapon; it depends on equipped offhand weapon damage and "
+                    "offhand multipliers, and baseline 0 has no suitable "
+                    "offhand "
+                    "(game/modules/tome/data/talents/techniques/"
+                    "dualweapon.lua:59-66,88; "
+                    "game/modules/tome/class/interface/Combat.lua:1844-1868,"
+                    "2626-2641)."
+                ),
+                "kind": "equipment_state",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/techniques/"
+                    "dualweapon.lua:59-66,88; "
+                    "game/modules/tome/class/interface/Combat.lua:1844-1868,"
+                    "2626-2641"
+                ),
+            }
+        ],
+    },
+    "T_GESTURE_OF_GUARDING:0": {
+        "from_reason": ("no_transform_fit", "expression_unverified"),
+        "variable": {
+            "text": "hand-damage-dependent",
+            "source": (
+                "game/modules/tome/data/talents/cursed/"
+                "gestures.lua:20-40,262-267,301-306; "
+                "game/modules/tome/class/interface/Combat.lua:1687"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The displayed deflect amount is "
+                    "trunc(getGuardPercent(t) * best free-hand combatDamage / "
+                    "100), where getGuardPercent = "
+                    "combatTalentLimit(t,80,25,45) and the best free-hand "
+                    "combatDamage is the maximum combatDamage of the free or "
+                    "mindstar main/offhand hands "
+                    "(game/modules/tome/class/interface/Combat.lua:1687); it "
+                    "depends on the character's free-hand melee damage, and "
+                    "baseline 5 is one discovery character "
+                    "(game/modules/tome/data/talents/cursed/"
+                    "gestures.lua:20-40,262-267,301-306; "
+                    "game/modules/tome/class/interface/Combat.lua:1687)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/cursed/"
+                    "gestures.lua:20-40,262-267,301-306; "
+                    "game/modules/tome/class/interface/Combat.lua:1687"
+                ),
+            }
+        ],
+    },
+    "T_ELDRITCH_INFUSION:3": {
+        "from_reason": "equipment_state",
+        "variable": {
+            "text": "shield-tier-dependent",
+            "source": (
+                "game/modules/tome/data/talents/spells/"
+                "eldritch-shield.lua:77-85,110-111,121,124"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The displayed current bonus is getPowerBonus(self, t) = "
+                    "combatTalentScale(t, 5, 10) * (main shield material_level "
+                    "+ 0.5 * offhand material_level), 0 with no equipped "
+                    "shields; it depends on the equipped shield material "
+                    "levels and baseline 0 has no shields "
+                    "(game/modules/tome/data/talents/spells/"
+                    "eldritch-shield.lua:77-85,110-111,121,124)."
+                ),
+                "kind": "equipment_state",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/spells/"
+                    "eldritch-shield.lua:77-85,110-111,121,124"
+                ),
+            }
+        ],
+    },
+    "T_ELDRITCH_STONE:0": {
+        "from_reason": "state_dependent",
+        "variable": {
+            "text": "a shield-duration-dependent number of",
+            "source": (
+                "game/modules/tome/data/talents/gifts/"
+                "earthen-power.lua:107,119,122,127; "
+                "game/modules/tome/class/Actor.lua:8423-8425"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The displayed duration is getShieldDuration(7) = 7 + "
+                    "shield_dur, i.e. 7 plus the actor's shield_dur attribute "
+                    "via Actor:getShieldDuration "
+                    "(game/modules/tome/data/talents/gifts/"
+                    "earthen-power.lua:107,119,122,127; "
+                    "game/modules/tome/class/Actor.lua:8423-8425)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/gifts/"
+                    "earthen-power.lua:107,119,122,127; "
+                    "game/modules/tome/class/Actor.lua:8423-8425"
+                ),
+            }
+        ],
+    },
+    "T_BLACK_HOLE:5": {
+        "from_reason": "state_dependent",
+        "variable": {
+            "text": "entropy-dependent",
+            "source": (
+                "game/addons/tome-cults/tome-cults/data/talents/demented/"
+                "entropy.lua:217,219-233"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The displayed current entropy is 0 unless Entropic "
+                    "Wasting (EFF_ENTROPIC_WASTING) is active, in which case "
+                    "it is (eff.power * eff.dur) * combatTalentScale(t, 5, "
+                    "15) / 100; it depends on the active effect's power and "
+                    "duration and baseline 0 has no active Entropic Wasting "
+                    "(game/addons/tome-cults/tome-cults/data/talents/"
+                    "demented/entropy.lua:217,219-233)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/addons/tome-cults/tome-cults/data/talents/demented/"
+                    "entropy.lua:217,219-233"
+                ),
+            }
+        ],
+    },
+    "T_QUANTUM_TUNNELLING:1": {
+        "from_reason": "state_dependent",
+        "variable": {
+            "text": "a shield-duration-dependent number of",
+            "source": (
+                "game/addons/tome-cults/tome-cults/data/talents/demented/"
+                "rift.lua:203,253,255-257; "
+                "game/modules/tome/class/Actor.lua:8423-8425"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The displayed duration is getShieldDuration(4) = 4 + "
+                    "shield_dur, i.e. 4 plus the actor's shield_dur attribute "
+                    "via Actor:getShieldDuration "
+                    "(game/addons/tome-cults/tome-cults/data/talents/"
+                    "demented/rift.lua:203,253,255-257; "
+                    "game/modules/tome/class/Actor.lua:8423-8425)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/addons/tome-cults/tome-cults/data/talents/demented/"
+                    "rift.lua:203,253,255-257; "
+                    "game/modules/tome/class/Actor.lua:8423-8425"
                 ),
             }
         ],

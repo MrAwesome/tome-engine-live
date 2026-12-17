@@ -8950,6 +8950,13 @@ class SourceProvenStaticTests(unittest.TestCase):
         "T_NULLMAIL:2": "state_dependent",
         "T_OSMOSIS_SHIELD:1": "equipment_state",
         "T_POWER_IS_MONEY:2": "state_dependent",
+        "T_DEFLECTION:3": "state_dependent",
+        "T_DRAKE-INFUSED_BLOOD:5": "state_dependent",
+        "T_DUAL_WEAPON_DEFENSE:3": "equipment_state",
+        "T_ELDRITCH_INFUSION:3": "equipment_state",
+        "T_ELDRITCH_STONE:0": "state_dependent",
+        "T_BLACK_HOLE:5": "state_dependent",
+        "T_QUANTUM_TUNNELLING:1": "state_dependent",
     }
 
     # Phase 6 cohort v2 static literals (P6-1, 2026-12-15).
@@ -9492,7 +9499,7 @@ class SourceProvenStaticTests(unittest.TestCase):
         self.assertEqual(len(self.COHORT_V3_LITERALS), 40)
         self.assertEqual(len(self.COHORT_V4_LITERALS), 50)
         self.assertEqual(len(self.SPECIAL_LITERALS), 3)
-        self.assertEqual(len(self.REASONS), 25)
+        self.assertEqual(len(self.REASONS), 32)
 
     def test_source_proven_constant_emits_literal(self):
         for slot_id, (text, source) in self.LITERALS.items():
@@ -15639,9 +15646,17 @@ class F2dVariableTextTests(unittest.TestCase):
                 "T_POSSESS:1",
                 "T_POWER_IS_MONEY:2",
                 "T_SKULLCRACKER:0",
+                "T_DEFLECTION:3",
+                "T_DRAKE-INFUSED_BLOOD:5",
+                "T_DUAL_WEAPON_DEFENSE:3",
+                "T_GESTURE_OF_GUARDING:0",
+                "T_ELDRITCH_INFUSION:3",
+                "T_ELDRITCH_STONE:0",
+                "T_BLACK_HOLE:5",
+                "T_QUANTUM_TUNNELLING:1",
             },
         )
-        self.assertEqual(len(wiki.SOURCE_REVIEWED_VARIABLE), 30)
+        self.assertEqual(len(wiki.SOURCE_REVIEWED_VARIABLE), 38)
 
     def test_each_slot_emits_its_reviewed_variable_text_and_note(self):
         for slot_id, case in self.SLOTS.items():
@@ -17641,7 +17656,7 @@ class Phase7CohortV3VariableTextTests(unittest.TestCase):
         }
 
     def test_map_accounts_for_the_twelve_variable_rows(self):
-        self.assertEqual(len(wiki.SOURCE_REVIEWED_VARIABLE), 30)
+        self.assertEqual(len(wiki.SOURCE_REVIEWED_VARIABLE), 38)
         for slot_id in self.VARIABLES:
             self.assertIn(slot_id, wiki.SOURCE_REVIEWED_VARIABLE)
 
@@ -17811,6 +17826,430 @@ class Phase7CohortV3VariableTextTests(unittest.TestCase):
             ),
             (
                 "T_BARRIER:0",
+                "state_dependent",
+                "a shield-duration-dependent number of",
+            ),
+        ):
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    slot_id.split(":", 1)[0], self._slot(slot_id, reason)
+                )
+                self.assertEqual(rendered["status"], "variable")
+                self.assertEqual(rendered["variable"]["text"], text)
+
+
+class Phase8CohortV4VariableTextTests(unittest.TestCase):
+    """P8-5: the 8 cohort v4 state/equipment variable-text rows."""
+
+    VARIABLES = {
+        "T_DEFLECTION:3": {
+            "reasons": ("state_dependent", "assumed_static"),
+            "raw_reason": "assumed_static",
+            "text": "character-dependent",
+            "source": (
+                "game/modules/tome/data/talents/cursed/"
+                "force-of-will.lua:226-234"
+            ),
+            "kind": "state_dependent",
+            "dependency": "self.combat_critical_power or 0",
+            "note": (
+                "The displayed current critical damage is "
+                "self.combat_critical_power or 0, which includes this "
+                "talent's passive combat_critical_power bonus from "
+                "t.critpower(self, t) and depends on character stats and "
+                "gear; baseline 0 is one discovery character, not a constant "
+                "(game/modules/tome/data/talents/cursed/"
+                "force-of-will.lua:226-234)."
+            ),
+            "description": "Critical damage bonus: #slot{T_DEFLECTION:3}%.",
+        },
+        "T_DRAKE-INFUSED_BLOOD:5": {
+            "reasons": ("state_dependent", "assumed_static"),
+            "raw_reason": "assumed_static",
+            "text": "kill-count-dependent",
+            "source": (
+                "game/addons/tome-cults/tome-cults/data/talents/misc/"
+                "races.lua:238-245,273-275,296"
+            ),
+            "kind": "state_dependent",
+            "dependency": "self.krog_kills or 0",
+            "note": (
+                "The displayed count is self.krog_kills or 0, incremented on "
+                "qualifying kills in callbackOnKill and reset to 0 when "
+                "changing drake aspect; baseline 0 has no kills "
+                "(game/addons/tome-cults/tome-cults/data/talents/misc/"
+                "races.lua:238-245,273-275,296)."
+            ),
+            "description": (
+                "Change aspect after slaying 100 enemies "
+                "(current #slot{T_DRAKE-INFUSED_BLOOD:5})."
+            ),
+        },
+        "T_DUAL_WEAPON_DEFENSE:3": {
+            "reasons": ("equipment_state", "assumed_static"),
+            "raw_reason": "assumed_static",
+            "text": "equipment-dependent",
+            "source": (
+                "game/modules/tome/data/talents/techniques/"
+                "dualweapon.lua:59-66,88; "
+                "game/modules/tome/class/interface/Combat.lua:1844-1868,"
+                "2626-2641"
+            ),
+            "kind": "equipment_state",
+            "dependency": "getDamageChange(self, t)",
+            "note": (
+                "The displayed parry damage is getDamageChange(self, t) = "
+                "combatScale(dam, 5, 10, 50, 250), where dam = "
+                "combatDamage(weapon.combat) * getOffHandMult(weapon.combat) "
+                "for the equipped offhand weapon and returns 0 without a "
+                "suitable dual-wield weapon; it depends on equipped offhand "
+                "weapon damage and offhand multipliers, and baseline 0 has no "
+                "suitable offhand "
+                "(game/modules/tome/data/talents/techniques/"
+                "dualweapon.lua:59-66,88; "
+                "game/modules/tome/class/interface/Combat.lua:1844-1868,"
+                "2626-2641)."
+            ),
+            "description": (
+                "You can parry up to #slot{T_DUAL_WEAPON_DEFENSE:3} damage."
+            ),
+        },
+        "T_GESTURE_OF_GUARDING:0": {
+            "reasons": (
+                "no_transform_fit",
+                "expression_unverified",
+            ),
+            "raw_reason": "no_transform_fit",
+            "text": "hand-damage-dependent",
+            "source": (
+                "game/modules/tome/data/talents/cursed/"
+                "gestures.lua:20-40,262-267,301-306; "
+                "game/modules/tome/class/interface/Combat.lua:1687"
+            ),
+            "kind": "state_dependent",
+            "dependency": (
+                "trunc(getGuardPercent(t) * best free-hand combatDamage / "
+                "100)"
+            ),
+            "note": (
+                "The displayed deflect amount is "
+                "trunc(getGuardPercent(t) * best free-hand combatDamage / "
+                "100), where getGuardPercent = combatTalentLimit(t,80,25,45) "
+                "and the best free-hand combatDamage is the maximum "
+                "combatDamage of the free or mindstar main/offhand hands "
+                "(game/modules/tome/class/interface/Combat.lua:1687); it "
+                "depends on the character's free-hand melee damage, and "
+                "baseline 5 is one discovery character "
+                "(game/modules/tome/data/talents/cursed/"
+                "gestures.lua:20-40,262-267,301-306; "
+                "game/modules/tome/class/interface/Combat.lua:1687)."
+            ),
+            "description": (
+                "You deflect up to #slot{T_GESTURE_OF_GUARDING:0} damage."
+            ),
+        },
+        "T_ELDRITCH_INFUSION:3": {
+            "reasons": ("equipment_state", "assumed_static"),
+            "raw_reason": "assumed_static",
+            "text": "shield-tier-dependent",
+            "source": (
+                "game/modules/tome/data/talents/spells/"
+                "eldritch-shield.lua:77-85,110-111,121,124"
+            ),
+            "kind": "equipment_state",
+            "dependency": "getPowerBonus(self, t)",
+            "note": (
+                "The displayed current bonus is getPowerBonus(self, t) = "
+                "combatTalentScale(t, 5, 10) * (main shield material_level + "
+                "0.5 * offhand material_level), 0 with no equipped shields; "
+                "it depends on the equipped shield material levels and "
+                "baseline 0 has no shields "
+                "(game/modules/tome/data/talents/spells/"
+                "eldritch-shield.lua:77-85,110-111,121,124)."
+            ),
+            "description": (
+                "Current bonus is #slot{T_ELDRITCH_INFUSION:3}."
+            ),
+        },
+        "T_ELDRITCH_STONE:0": {
+            "reasons": ("state_dependent", "assumed_static"),
+            "raw_reason": "assumed_static",
+            "text": "a shield-duration-dependent number of",
+            "source": (
+                "game/modules/tome/data/talents/gifts/"
+                "earthen-power.lua:107,119,122,127; "
+                "game/modules/tome/class/Actor.lua:8423-8425"
+            ),
+            "kind": "state_dependent",
+            "dependency": "getShieldDuration(7) = 7 + shield_dur",
+            "note": (
+                "The displayed duration is getShieldDuration(7) = 7 + "
+                "shield_dur, i.e. 7 plus the actor's shield_dur attribute "
+                "via Actor:getShieldDuration "
+                "(game/modules/tome/data/talents/gifts/"
+                "earthen-power.lua:107,119,122,127; "
+                "game/modules/tome/class/Actor.lua:8423-8425)."
+            ),
+            "description": (
+                "Creates a shield around you for "
+                "#slot{T_ELDRITCH_STONE:0} turns."
+            ),
+        },
+        "T_BLACK_HOLE:5": {
+            "reasons": ("state_dependent", "assumed_static"),
+            "raw_reason": "assumed_static",
+            "text": "entropy-dependent",
+            "source": (
+                "game/addons/tome-cults/tome-cults/data/talents/demented/"
+                "entropy.lua:217,219-233"
+            ),
+            "kind": "state_dependent",
+            "dependency": "EFF_ENTROPIC_WASTING",
+            "note": (
+                "The displayed current entropy is 0 unless Entropic Wasting "
+                "(EFF_ENTROPIC_WASTING) is active, in which case it is "
+                "(eff.power * eff.dur) * combatTalentScale(t, 5, 15) / 100; "
+                "it depends on the active effect's power and duration and "
+                "baseline 0 has no active Entropic Wasting "
+                "(game/addons/tome-cults/tome-cults/data/talents/demented/"
+                "entropy.lua:217,219-233)."
+            ),
+            "description": (
+                "Each turn (currently #slot{T_BLACK_HOLE:5})."
+            ),
+        },
+        "T_QUANTUM_TUNNELLING:1": {
+            "reasons": ("state_dependent", "assumed_static"),
+            "raw_reason": "assumed_static",
+            "text": "a shield-duration-dependent number of",
+            "source": (
+                "game/addons/tome-cults/tome-cults/data/talents/demented/"
+                "rift.lua:203,253,255-257; "
+                "game/modules/tome/class/Actor.lua:8423-8425"
+            ),
+            "kind": "state_dependent",
+            "dependency": "getShieldDuration(4) = 4 + shield_dur",
+            "note": (
+                "The displayed duration is getShieldDuration(4) = 4 + "
+                "shield_dur, i.e. 4 plus the actor's shield_dur attribute "
+                "via Actor:getShieldDuration "
+                "(game/addons/tome-cults/tome-cults/data/talents/demented/"
+                "rift.lua:203,253,255-257; "
+                "game/modules/tome/class/Actor.lua:8423-8425)."
+            ),
+            "description": (
+                "Granting you a shield for "
+                "#slot{T_QUANTUM_TUNNELLING:1} turns."
+            ),
+        },
+    }
+
+    @staticmethod
+    def _slot(slot_id, reason, status="sampled"):
+        return {
+            "slot_id": slot_id,
+            "kind": "numeric",
+            "status": status,
+            "reason_code": reason,
+            "transform": [],
+            "call": None,
+            "arg_values": {},
+        }
+
+    @staticmethod
+    def _row(talent_id, slot_id, reason, value=0.0):
+        return {
+            "talent_id": talent_id,
+            "name": talent_id,
+            "formats": {
+                "baseline": [
+                    {
+                        "ordinal": 1,
+                        "format": "Value is %d.",
+                        "args": [value],
+                        "spans": [{"token": "0"}],
+                    }
+                ]
+            },
+            "texts": {"baseline": {"record": "Value is 0."}},
+            "slots": [
+                {
+                    "slot_id": slot_id,
+                    "kind": "numeric",
+                    "status": "sampled",
+                    "reason_code": reason,
+                    "format_ordinal": 1,
+                    "arg_index": 1,
+                    "arg_values": {"baseline": value},
+                    "call": None,
+                    "transform": [],
+                }
+            ],
+        }
+
+    def test_map_accounts_for_the_eight_variable_rows(self):
+        self.assertEqual(len(wiki.SOURCE_REVIEWED_VARIABLE), 38)
+        for slot_id in self.VARIABLES:
+            self.assertIn(slot_id, wiki.SOURCE_REVIEWED_VARIABLE)
+
+    def test_each_row_emits_text_note_and_source(self):
+        for slot_id, expected in self.VARIABLES.items():
+            talent_id = slot_id.split(":", 1)[0]
+            for reason in expected["reasons"]:
+                with self.subTest(slot=slot_id, reason=reason):
+                    rendered = wiki.render_slot(
+                        talent_id, self._slot(slot_id, reason)
+                    )
+                    self.assertEqual(rendered["status"], "variable")
+                    self.assertEqual(
+                        rendered["variable"],
+                        {"text": expected["text"], "source": expected["source"]},
+                    )
+                    self.assertEqual(rendered["source"], expected["source"])
+                    self.assertIsNone(rendered["fragment"])
+                    self.assertIsNone(rendered["literal"])
+                    self.assertIsNone(rendered["template"])
+                    self.assertIsNone(rendered["reason"])
+                    self.assertEqual(len(rendered["notes"]), 1)
+                    note = rendered["notes"][0]
+                    self.assertEqual(note["text"], expected["note"])
+                    self.assertEqual(note["kind"], expected["kind"])
+                    self.assertEqual(note["source"], "source_reviewed")
+                    self.assertEqual(note["source_ref"], expected["source"])
+                    self.assertIn(expected["source"], note["text"])
+                    self.assertIn(expected["dependency"], note["text"])
+                    self.assertIn(":", note["text"])
+
+    def test_plain_text_constraints_and_note_separation(self):
+        for slot_id, expected in self.VARIABLES.items():
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                text = expected["text"]
+                for bad in ("{{", "}}", "<x>", "#slot"):
+                    self.assertNotIn(bad, text)
+                    self.assertNotIn(bad, expected["source"])
+                rendered = wiki.render_slot(
+                    talent_id, self._slot(slot_id, expected["raw_reason"])
+                )
+                page_text = pagegen.render_description(
+                    {
+                        "talent_id": talent_id,
+                        "description": expected["description"],
+                    },
+                    {slot_id: rendered},
+                )
+                self.assertEqual(
+                    page_text,
+                    expected["description"].replace(
+                        f"#slot{{{slot_id}}}", text
+                    ),
+                )
+                self.assertNotIn(expected["note"], page_text)
+                self.assertNotIn(expected["source"], page_text)
+                self.assertNotIn("#slot", page_text)
+
+    def test_gesture_uses_variable_text_and_note_not_new_atom(self):
+        expected = self.VARIABLES["T_GESTURE_OF_GUARDING:0"]
+        rendered = wiki.render_slot(
+            "T_GESTURE_OF_GUARDING",
+            self._slot("T_GESTURE_OF_GUARDING:0", "no_transform_fit"),
+        )
+        self.assertEqual(rendered["status"], "variable")
+        self.assertEqual(rendered["variable"]["text"], "hand-damage-dependent")
+        note = rendered["notes"][0]["text"]
+        self.assertIn(
+            "trunc(getGuardPercent(t) * best free-hand combatDamage / 100)",
+            note,
+        )
+        self.assertIn("combatTalentLimit(t,80,25,45)", note)
+        self.assertNotIn("Best Free Hand Melee Damage", note)
+        self.assertEqual(rendered["source"], expected["source"])
+
+    def test_shield_duration_rows_use_exact_get_shield_duration(self):
+        stone = wiki.render_slot(
+            "T_ELDRITCH_STONE", self._slot("T_ELDRITCH_STONE:0", "assumed_static")
+        )
+        quantum = wiki.render_slot(
+            "T_QUANTUM_TUNNELLING",
+            self._slot("T_QUANTUM_TUNNELLING:1", "assumed_static"),
+        )
+        self.assertIn("getShieldDuration(7) = 7 + shield_dur", stone["notes"][0]["text"])
+        self.assertIn(
+            "getShieldDuration(4) = 4 + shield_dur", quantum["notes"][0]["text"]
+        )
+
+    def test_each_row_fails_closed_for_foreign_reasons(self):
+        for slot_id in self.VARIABLES:
+            talent_id = slot_id.split(":", 1)[0]
+            for reason in ("conditional_value", "ok", "unrelated_reason"):
+                with self.subTest(slot=slot_id, reason=reason):
+                    rendered = wiki.render_slot(
+                        talent_id, self._slot(slot_id, reason)
+                    )
+                    self.assertEqual(rendered["status"], "no_annotation")
+                    self.assertEqual(rendered["reason"], reason)
+                    self.assertNotIn("variable", rendered)
+                    self.assertIsNone(rendered.get("fragment"))
+                    self.assertIsNone(rendered.get("literal"))
+        for slot_id, expected in self.VARIABLES.items():
+            talent_id = slot_id.split(":", 1)[0]
+            altered = slot_id.rsplit(":", 1)[0] + ":99"
+            with self.subTest(slot=slot_id, altered=altered):
+                rendered = wiki.render_slot(
+                    talent_id, self._slot(altered, expected["reasons"][0])
+                )
+                self.assertEqual(rendered["status"], "no_annotation")
+                self.assertNotIn("variable", rendered)
+
+    def test_existing_ok_slots_are_not_overridden(self):
+        for slot_id in self.VARIABLES:
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    talent_id, self._slot(slot_id, "ok")
+                )
+                self.assertEqual(rendered["status"], "no_annotation")
+                self.assertEqual(rendered["reason"], "ok")
+                self.assertNotIn("variable", rendered)
+
+    def test_notes_stay_out_of_desc_through_export_and_pagegen(self):
+        for slot_id, expected in self.VARIABLES.items():
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                row = self._row(talent_id, slot_id, expected["raw_reason"])
+                payload = export.build_export([row], [talent_id])
+                talent = payload["talents"][talent_id]
+                self.assertEqual(
+                    talent["description"], f"Value is #slot{{{slot_id}}}."
+                )
+                rendered_slot = payload["slots"][slot_id]
+                self.assertEqual(rendered_slot["status"], "variable")
+                self.assertEqual(len(rendered_slot["notes"]), 1)
+                page = pagegen.assemble_page(talent, payload["slots"])
+                self.assertEqual(page["desc"], f"Value is {expected['text']}.")
+                self.assertEqual(page["notes"], rendered_slot["notes"])
+                self.assertNotIn(expected["note"], page["desc"])
+                self.assertNotIn(expected["source"], page["desc"])
+
+    def test_existing_variable_rows_are_unchanged(self):
+        for slot_id, reason, text in (
+            (
+                "T_LIFE_SUPPORT:0",
+                "equipment_state",
+                "inscription-dependent",
+            ),
+            (
+                "T_BALANCE:2",
+                "state_dependent",
+                "the accumulated solipsism threshold",
+            ),
+            (
+                "T_BARRIER:0",
+                "state_dependent",
+                "a shield-duration-dependent number of",
+            ),
+            (
+                "T_NULLMAIL:2",
                 "state_dependent",
                 "a shield-duration-dependent number of",
             ),
