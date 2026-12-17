@@ -1597,6 +1597,77 @@ SOURCE_PROVEN_STATIC: dict[str, dict[str, Any]] = {
             }
         ],
     },
+    # Phase 8 cohort v4 special base literal + note rows (P8-4, 2026-12-17).
+    # D5 follows the phase-7 ``T_SLUMBER:2`` precedent: the reviewed base
+    # value is the literal and the conditional modifier stays in ``notes``,
+    # outside ``desc=``.
+    "T_SLEEP:3": {
+        "literal": {
+            "text": "20",
+            "source": (
+                "game/modules/tome/data/talents/psionic/dreaming.lua:"
+                "34-39,93,97; game/modules/tome/data/talents/psionic/"
+                "slumber.lua:108"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "When Sandman (`T_SANDMAN`) is known, the value is "
+                    "`20 - combatTalentLimit(T_SANDMAN, 12, 4, 10)` "
+                    "(game/modules/tome/data/talents/psionic/"
+                    "dreaming.lua:34-39,93,97; game/modules/tome/data/"
+                    "talents/psionic/slumber.lua:108)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/psionic/dreaming.lua:"
+                    "34-39,93,97; game/modules/tome/data/talents/psionic/"
+                    "slumber.lua:108"
+                ),
+            }
+        ],
+    },
+    "T_FRAGMENTATION_SHOT:4": {
+        "literal": {
+            "text": "20",
+            "source": (
+                "game/modules/tome/data/talents/techniques/"
+                "archery.lua:294-301,315-324; "
+                "game/modules/tome/data/talents/techniques/"
+                "marksmanship.lua:134; "
+                "game/modules/tome/data/talents/techniques/sniper.lua:166"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "Baseline without Aim or Trueshot is 20; active Aim "
+                    "(`isTalentActive(T_AIM)`) adds `getMarkChance(T_AIM)` and "
+                    "active Trueshot (`EFF_TRUESHOT`) adds "
+                    "`chance * getMarkChance(T_TRUESHOT) / 100` "
+                    "(game/modules/tome/data/talents/techniques/"
+                    "archery.lua:294-301,315-324; game/modules/tome/data/"
+                    "talents/techniques/marksmanship.lua:134; "
+                    "game/modules/tome/data/talents/techniques/"
+                    "sniper.lua:166)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/techniques/"
+                    "archery.lua:294-301,315-324; "
+                    "game/modules/tome/data/talents/techniques/"
+                    "marksmanship.lua:134; "
+                    "game/modules/tome/data/talents/techniques/"
+                    "sniper.lua:166"
+                ),
+            }
+        ],
+    },
     # Dynamic/equipment/state-dependent slots: stay sampled with a precise
     # reason instead of a guessed literal.
     "T_BALANCE:2": {
@@ -2462,6 +2533,26 @@ SOURCE_REVIEWED_EXACT_LITERALS: dict[str, dict[str, Any]] = {
             "text": "100 * sqrt(Talent Level / 5) / 1.5",
             "source": (
                 "game/modules/tome/data/talents/techniques/marksmanship.lua:33,46,49-52"
+            ),
+        },
+    },
+    # Phase 8 cohort v4 special plain literal (P8-4, 2026-12-17).  D4: this
+    # correlated ``combatLimit`` has an unstable ``x`` argument, so the exact
+    # engine helper notation stays plain text rather than nesting
+    # ``{{ctmd}}`` inside ``{{cl}}``'s ``x`` parameter.  The
+    # reviewed-correlated guard matches only this exact id, call function, and
+    # unstable-argument shape (``psychic-assault.lua:75,77,104,108``).
+    "T_PSYCHIC_LOBOTOMY:2": {
+        "from_reason": "unverified_x",
+        "call_fn": "combatLimit",
+        "literal": {
+            "text": (
+                "combatLimit(combatTalentMindDamage(t, 10, 50), 50, 0, 0, "
+                "34.7, 34.7)"
+            ),
+            "source": (
+                "game/modules/tome/data/talents/psionic/"
+                "psychic-assault.lua:75,77,104,108"
             ),
         },
     },
@@ -3646,6 +3737,63 @@ SOURCE_REVIEWED_COHORT_V4_CARRIERS: dict[str, dict[str, Any]] = {
 }
 
 
+# Phase 8 cohort v4 special existing-template carriers (P8-4, 2026-12-17).
+# Every row is keyed by the exact slot id and applies only while the slot's
+# current reason matches ``from_reason``; an ``ok``, correlated, or re-bucketed
+# slot fails closed.  ``T_TIDAL_WAVE:0`` is the correlated
+# ``getTalentRadius`` observation whose exact source radius is
+# ``1 + 0.5 * getDuration`` with ``getDuration = 3 +
+# combatTalentSpellDamage(t, 5, 5)`` (``water.lua:127-129,134,155-163``;
+# ``ActorTalents.lua:1056-1059``); its reviewed-correlated guard matches only
+# this exact id, call function, and observation kind.  ``T_DEPLOY_TURRET:1``
+# keeps the source ``math.floor`` around ``combatTalentSteamDamage`` that the
+# cached page omits (``turrets.lua:40,42,76,82``; ``Combat.lua:100-105``).
+# ``T_EXPLOSION_EXPERT:2`` uses the documented ``{{cts|2|6|raw}}`` spelling
+# inside the exact ``minmax`` log formula (``explosives.lua:177,179,186-191,
+# 193-198``).
+SOURCE_REVIEWED_COHORT_V4_SPECIAL_CARRIERS: dict[str, dict[str, Any]] = {
+    "T_DEPLOY_TURRET:1": {
+        "from_reason": "ambiguous_composition",
+        "fragment": "5 + floor({{ctstmd|5|50}})",
+        "template": "ctstmd",
+        "args": ["5", "50"],
+        "rounding": "floor",
+        "source": (
+            "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+            "turrets.lua:40,42,76,82; "
+            "game/addons/tome-orcs/tome-orcs/superload/mod/class/interface/"
+            "Combat.lua:100-105"
+        ),
+    },
+    "T_EXPLOSION_EXPERT:2": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": (
+            "100 * log10((2 * max(1, floor({{cts|2|6|raw}})) + 1)^1.94) "
+            "/ (6 - min(Raw Talent Level, 5))"
+        ),
+        "template": "cts",
+        "args": ["2", "6", "raw"],
+        "rounding": "floor",
+        "source": (
+            "game/modules/tome/data/talents/spells/explosives.lua:"
+            "177,179,186-191,193-198"
+        ),
+    },
+    "T_TIDAL_WAVE:0": {
+        "from_reason": "unsupported",
+        "fragment": "1 + 0.5 * (3 + {{ctspd|5|5}})",
+        "template": "ctspd",
+        "args": ["5", "5"],
+        "rounding": None,
+        "source": (
+            "game/modules/tome/data/talents/spells/water.lua:127-129,134,"
+            "155-163; game/engines/default/engine/interface/"
+            "ActorTalents.lua:1056-1059"
+        ),
+    },
+}
+
+
 # F2b-5 symbolic paradox-modifier / Extension carriers from the F2b review
 # (2026-12-10), extended by F4 (2026-12-14) with Time Stop and Entropy.  Each
 # slot's ``getDuration`` is exactly
@@ -4760,6 +4908,7 @@ def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | Non
             or SOURCE_REVIEWED_COHORT_V3_CARRIERS.get(slot_id)
             or SOURCE_REVIEWED_COHORT_V4_CARRIERS.get(slot_id)
         )
+        special_carrier = SOURCE_REVIEWED_COHORT_V4_SPECIAL_CARRIERS.get(slot_id)
         call_fn = str((slot.get("call") or {}).get("fn") or "")
         # A correlated unsupported ``rescaleDamage`` slot cannot render a
         # template, but its reviewed variable row still applies when the exact
@@ -4820,6 +4969,22 @@ def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | Non
         elif (
             exact_review is not None
             and call_fn == "combatScale"
+            and exact_review.get("call_fn", "combatScale") == "combatScale"
+            and slot.get("call_args_stable") is False
+        ):
+            from_reason = exact_review.get("from_reason")
+            guards = (
+                from_reason
+                if isinstance(from_reason, (list, tuple, set))
+                else (from_reason,)
+            )
+            if "unverified_x" in guards:
+                reviewed_reason = "unverified_x"
+                reviewed_correlated = True
+        elif (
+            exact_review is not None
+            and call_fn == "combatLimit"
+            and exact_review.get("call_fn") == "combatLimit"
             and slot.get("call_args_stable") is False
         ):
             from_reason = exact_review.get("from_reason")
@@ -4837,6 +5002,20 @@ def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | Non
             and (slot.get("call") or {}).get("kind") == "observation"
         ):
             from_reason = exact_review.get("from_reason")
+            guards = (
+                from_reason
+                if isinstance(from_reason, (list, tuple, set))
+                else (from_reason,)
+            )
+            if "unsupported" in guards:
+                reviewed_reason = "unsupported"
+                reviewed_correlated = True
+        elif (
+            special_carrier is not None
+            and call_fn == "getTalentRadius"
+            and (slot.get("call") or {}).get("kind") == "observation"
+        ):
+            from_reason = special_carrier.get("from_reason")
             guards = (
                 from_reason
                 if isinstance(from_reason, (list, tuple, set))
@@ -5081,6 +5260,7 @@ def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | Non
             SOURCE_REVIEWED_COHORT_V2_CARRIERS.get(slot_id)
             or SOURCE_REVIEWED_COHORT_V3_CARRIERS.get(slot_id)
             or SOURCE_REVIEWED_COHORT_V4_CARRIERS.get(slot_id)
+            or SOURCE_REVIEWED_COHORT_V4_SPECIAL_CARRIERS.get(slot_id)
         )
         if cohort_carrier is not None:
             from_reason = cohort_carrier.get("from_reason")

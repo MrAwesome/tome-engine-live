@@ -9447,6 +9447,18 @@ class SourceProvenStaticTests(unittest.TestCase):
             "20",
             "game/modules/tome/data/talents/psionic/slumber.lua:33-38,72-78,108",
         ),
+        "T_SLEEP:3": (
+            "20",
+            "game/modules/tome/data/talents/psionic/dreaming.lua:34-39,93,97; "
+            "game/modules/tome/data/talents/psionic/slumber.lua:108",
+        ),
+        "T_FRAGMENTATION_SHOT:4": (
+            "20",
+            "game/modules/tome/data/talents/techniques/archery.lua:"
+            "294-301,315-324; game/modules/tome/data/talents/techniques/"
+            "marksmanship.lua:134; game/modules/tome/data/talents/techniques/"
+            "sniper.lua:166",
+        ),
     }
 
     @staticmethod
@@ -9479,7 +9491,7 @@ class SourceProvenStaticTests(unittest.TestCase):
         self.assertEqual(len(self.COHORT_V2_LITERALS), 29)
         self.assertEqual(len(self.COHORT_V3_LITERALS), 40)
         self.assertEqual(len(self.COHORT_V4_LITERALS), 50)
-        self.assertEqual(len(self.SPECIAL_LITERALS), 1)
+        self.assertEqual(len(self.SPECIAL_LITERALS), 3)
         self.assertEqual(len(self.REASONS), 25)
 
     def test_source_proven_constant_emits_literal(self):
@@ -11186,12 +11198,12 @@ class ExactLiteralSourceReviewTests(unittest.TestCase):
         self.assertEqual(
             set(wiki.SOURCE_REVIEWED_EXACT_LITERALS),
             set(self.LITERALS)
-            | {"T_SHALOREN_SPEED:0"}
+            | {"T_SHALOREN_SPEED:0", "T_PSYCHIC_LOBOTOMY:2"}
             | set(self.COHORT_V2_LITERALS)
             | set(self.COHORT_V3_LITERALS)
             | set(self.COHORT_V4_LITERALS),
         )
-        self.assertEqual(len(wiki.SOURCE_REVIEWED_EXACT_LITERALS), 30)
+        self.assertEqual(len(wiki.SOURCE_REVIEWED_EXACT_LITERALS), 31)
 
     def test_each_literal_emits_its_text_and_source(self):
         for slot_id, (text, source) in self.LITERALS.items():
@@ -13155,6 +13167,595 @@ class Phase8RoutineCarrierSourceReviewTests(unittest.TestCase):
         self.assertEqual(len(wiki.SOURCE_REVIEWED_PM_EXTENSION_CARRIERS), 10)
         self.assertEqual(len(wiki.SOURCE_REVIEWED_COHORT_V2_CARRIERS), 21)
         self.assertEqual(len(wiki.SOURCE_REVIEWED_COHORT_V3_CARRIERS), 16)
+
+
+class Phase8SpecialSourceReviewTests(unittest.TestCase):
+    """P8-4: special carriers, base+note literals, and decision rows."""
+
+    CARRIERS = {
+        "T_DEPLOY_TURRET:1": {
+            "reason": "ambiguous_composition",
+            "fragment": "5 + floor({{ctstmd|5|50}})",
+            "template": "ctstmd",
+            "args": ["5", "50"],
+            "rounding": "floor",
+            "source": (
+                "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                "turrets.lua:40,42,76,82; "
+                "game/addons/tome-orcs/tome-orcs/superload/mod/class/interface/"
+                "Combat.lua:100-105"
+            ),
+        },
+        "T_EXPLOSION_EXPERT:2": {
+            "reason": "expression_unverified",
+            "fragment": (
+                "100 * log10((2 * max(1, floor({{cts|2|6|raw}})) + 1)^1.94) "
+                "/ (6 - min(Raw Talent Level, 5))"
+            ),
+            "template": "cts",
+            "args": ["2", "6", "raw"],
+            "rounding": "floor",
+            "source": (
+                "game/modules/tome/data/talents/spells/explosives.lua:"
+                "177,179,186-191,193-198"
+            ),
+        },
+        "T_TIDAL_WAVE:0": {
+            "reason": "unsupported",
+            "fragment": "1 + 0.5 * (3 + {{ctspd|5|5}})",
+            "template": "ctspd",
+            "args": ["5", "5"],
+            "rounding": None,
+            "source": (
+                "game/modules/tome/data/talents/spells/water.lua:127-129,134,"
+                "155-163; game/engines/default/engine/interface/"
+                "ActorTalents.lua:1056-1059"
+            ),
+        },
+    }
+
+    LITERALS = {
+        "T_SLEEP:3": {
+            "literal": {
+                "text": "20",
+                "source": (
+                    "game/modules/tome/data/talents/psionic/dreaming.lua:"
+                    "34-39,93,97; game/modules/tome/data/talents/psionic/"
+                    "slumber.lua:108"
+                ),
+            },
+            "note_contains": (
+                "T_SANDMAN",
+                "20 - combatTalentLimit(T_SANDMAN, 12, 4, 10)",
+                "dreaming.lua:34-39,93,97",
+                "slumber.lua:108",
+            ),
+        },
+        "T_FRAGMENTATION_SHOT:4": {
+            "literal": {
+                "text": "20",
+                "source": (
+                    "game/modules/tome/data/talents/techniques/"
+                    "archery.lua:294-301,315-324; "
+                    "game/modules/tome/data/talents/techniques/"
+                    "marksmanship.lua:134; "
+                    "game/modules/tome/data/talents/techniques/sniper.lua:166"
+                ),
+            },
+            "note_contains": (
+                "getMarkChance(T_AIM)",
+                "chance * getMarkChance(T_TRUESHOT) / 100",
+                "archery.lua:294-301,315-324",
+                "marksmanship.lua:134",
+                "sniper.lua:166",
+            ),
+        },
+    }
+
+    PSYCHIC_LITERAL = {
+        "text": (
+            "combatLimit(combatTalentMindDamage(t, 10, 50), 50, 0, 0, "
+            "34.7, 34.7)"
+        ),
+        "source": (
+            "game/modules/tome/data/talents/psionic/"
+            "psychic-assault.lua:75,77,104,108"
+        ),
+    }
+
+    FORMAT_CASES = {
+        "T_DEPLOY_TURRET:1": ("%d", "1", "Value is 1.", ""),
+        "T_EXPLOSION_EXPERT:2": ("%d%%", "1", "Value is 1%.", "%"),
+        "T_TIDAL_WAVE:0": ("%d", "1", "Value is 1.", ""),
+    }
+
+    @staticmethod
+    def _slot(slot_id, reason_code=None, status="sampled", call=None, **extra):
+        slot = {
+            "slot_id": slot_id,
+            "kind": "numeric",
+            "status": status,
+            "reason_code": reason_code,
+            "transform": [],
+            "call": call,
+            "arg_values": {},
+        }
+        slot.update(extra)
+        return slot
+
+    @classmethod
+    def _carrier_slot(cls, slot_id):
+        expected = cls.CARRIERS[slot_id]
+        if slot_id == "T_TIDAL_WAVE:0":
+            return cls._slot(
+                slot_id,
+                None,
+                status="correlated",
+                call={
+                    "fn": "getTalentRadius",
+                    "kind": "observation",
+                    "ordinal": 7,
+                },
+                transform=["identity"],
+            )
+        return cls._slot(slot_id, expected["reason"])
+
+    @staticmethod
+    def _row(
+        talent_id,
+        slot_id,
+        directive,
+        token,
+        record_text,
+        reason,
+        value=0.0,
+        slot_extra=None,
+    ):
+        slot = {
+            "slot_id": slot_id,
+            "kind": "numeric",
+            "status": "sampled",
+            "reason_code": reason,
+            "format_ordinal": 1,
+            "arg_index": 1,
+            "arg_values": {"baseline": value},
+            "call": None,
+            "transform": [],
+        }
+        if slot_extra:
+            slot.update(slot_extra)
+        return {
+            "talent_id": talent_id,
+            "name": talent_id,
+            "formats": {
+                "baseline": [
+                    {
+                        "ordinal": 1,
+                        "format": "Value is " + directive + ".",
+                        "args": [value],
+                        "spans": [{"token": token}],
+                    }
+                ]
+            },
+            "texts": {"baseline": {"record": record_text}},
+            "slots": [slot],
+        }
+
+    def test_special_map_accounts_for_exactly_the_three_carriers(self):
+        self.assertEqual(
+            set(wiki.SOURCE_REVIEWED_COHORT_V4_SPECIAL_CARRIERS),
+            set(self.CARRIERS),
+        )
+        self.assertEqual(
+            len(wiki.SOURCE_REVIEWED_COHORT_V4_SPECIAL_CARRIERS), 3
+        )
+        self.assertFalse(
+            set(self.CARRIERS)
+            & (
+                set(wiki.SOURCE_REVIEWED_COHORT_V2_CARRIERS)
+                | set(wiki.SOURCE_REVIEWED_COHORT_V3_CARRIERS)
+                | set(wiki.SOURCE_REVIEWED_COHORT_V4_CARRIERS)
+                | set(wiki.SOURCE_REVIEWED_CARRIERS)
+                | set(wiki.SOURCE_REVIEWED_COMPOSITE_CARRIERS)
+                | set(wiki.SOURCE_REVIEWED_CTS_CARRIERS)
+                | set(wiki.SOURCE_REVIEWED_PM_EXTENSION_CARRIERS)
+            )
+        )
+
+    def test_each_carrier_emits_fragment_template_args_rounding_source(self):
+        for slot_id, expected in self.CARRIERS.items():
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    talent_id, self._carrier_slot(slot_id)
+                )
+                self.assertEqual(rendered["status"], "ok")
+                self.assertEqual(rendered["fragment"], expected["fragment"])
+                self.assertEqual(rendered["template"], expected["template"])
+                self.assertEqual(rendered["args"], expected["args"])
+                self.assertEqual(rendered["rounding"], expected["rounding"])
+                self.assertEqual(rendered["source"], expected["source"])
+                self.assertEqual(rendered["notes"], [])
+                self.assertIsNone(rendered.get("literal"))
+                self.assertIsNone(rendered.get("reason"))
+                self.assertNotIn("<x>", rendered["fragment"])
+
+    def test_base_literal_rows_emit_text_source_and_note(self):
+        for slot_id, expected in self.LITERALS.items():
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    talent_id, self._slot(slot_id, "assumed_static")
+                )
+                self.assertEqual(rendered["status"], "literal")
+                self.assertEqual(rendered["literal"], expected["literal"])
+                self.assertIsNone(rendered.get("fragment"))
+                self.assertIsNone(rendered.get("reason"))
+                notes = rendered["notes"]
+                self.assertEqual(len(notes), 1)
+                note = notes[0]
+                self.assertEqual(note["kind"], "state_dependent")
+                self.assertEqual(note["source"], "source_reviewed")
+                self.assertEqual(
+                    note["source_ref"], expected["literal"]["source"]
+                )
+                for fragment in expected["note_contains"]:
+                    self.assertIn(fragment, note["text"])
+                self.assertNotIn(note["text"], rendered["literal"]["text"])
+                self.assertNotIn("{{", rendered["literal"]["text"])
+
+    def test_base_literal_rows_fail_closed_for_foreign_reason_ok_and_id(self):
+        for slot_id in self.LITERALS:
+            talent_id = slot_id.split(":", 1)[0]
+            altered = slot_id.rsplit(":", 1)[0] + ":99"
+            with self.subTest(slot=slot_id):
+                for reason in ("conditional_value", "ok"):
+                    rendered = wiki.render_slot(
+                        talent_id, self._slot(slot_id, reason)
+                    )
+                    self.assertEqual(rendered["status"], "no_annotation")
+                    self.assertEqual(rendered["reason"], reason)
+                    self.assertIsNone(rendered.get("literal"))
+                    self.assertIsNone(rendered.get("source"))
+                rendered = wiki.render_slot(
+                    talent_id, self._slot(altered, "assumed_static")
+                )
+                self.assertEqual(rendered["status"], "no_annotation")
+                self.assertEqual(rendered["reason"], "assumed_static")
+                self.assertIsNone(rendered.get("literal"))
+
+    def test_psychic_lobotomy_plain_literal_and_guards(self):
+        expected = self.PSYCHIC_LITERAL
+        rendered = wiki.render_slot(
+            "T_PSYCHIC_LOBOTOMY",
+            self._slot("T_PSYCHIC_LOBOTOMY:2", "unverified_x"),
+        )
+        self.assertEqual(rendered["status"], "literal")
+        self.assertEqual(rendered["literal"], expected)
+        self.assertIsNone(rendered.get("fragment"))
+        self.assertIsNone(rendered.get("reason"))
+        self.assertNotIn("{{", rendered["literal"]["text"])
+        self.assertNotIn("}}", rendered["literal"]["text"])
+
+        unstable_call = {
+            "fn": "combatLimit",
+            "kind": "primitive",
+            "ordinal": 4,
+        }
+        correlated = wiki.render_slot(
+            "T_PSYCHIC_LOBOTOMY",
+            self._slot(
+                "T_PSYCHIC_LOBOTOMY:2",
+                None,
+                status="correlated",
+                call=unstable_call,
+                call_args=[20.5, 50, 0, 0, 34.7, 34.7],
+                call_args_stable=False,
+                call_args_unstable=[0],
+                transform=["identity"],
+            ),
+        )
+        self.assertEqual(correlated["status"], "literal")
+        self.assertEqual(correlated["literal"], expected)
+        self.assertIsNone(correlated.get("fragment"))
+
+        stable = wiki.render_slot(
+            "T_PSYCHIC_LOBOTOMY",
+            self._slot(
+                "T_PSYCHIC_LOBOTOMY:2",
+                None,
+                status="correlated",
+                call=unstable_call,
+                call_args=[20.5, 50, 0, 0, 34.7, 34.7],
+                call_args_stable=True,
+                transform=["identity"],
+            ),
+        )
+        self.assertNotEqual(stable["status"], "literal")
+        self.assertIsNone(stable.get("literal"))
+
+        wrong_call = wiki.render_slot(
+            "T_PSYCHIC_LOBOTOMY",
+            self._slot(
+                "T_PSYCHIC_LOBOTOMY:2",
+                None,
+                status="correlated",
+                call={"fn": "combatScale", "kind": "primitive", "ordinal": 3},
+                call_args=[20.5, 50, 0, 0, 34.7, 34.7],
+                call_args_stable=False,
+                call_args_unstable=[0],
+                transform=["identity"],
+            ),
+        )
+        self.assertNotEqual(wrong_call["status"], "literal")
+        self.assertIsNone(wrong_call.get("literal"))
+
+        wrong_id = wiki.render_slot(
+            "T_PSYCHIC_LOBOTOMY",
+            self._slot(
+                "T_PSYCHIC_LOBOTOMY:99",
+                None,
+                status="correlated",
+                call=unstable_call,
+                call_args=[20.5, 50, 0, 0, 34.7, 34.7],
+                call_args_stable=False,
+                call_args_unstable=[0],
+                transform=["identity"],
+            ),
+        )
+        self.assertNotEqual(wrong_id["status"], "literal")
+        self.assertIsNone(wrong_id.get("literal"))
+
+        for reason in ("conditional_value", "ok"):
+            rendered = wiki.render_slot(
+                "T_PSYCHIC_LOBOTOMY",
+                self._slot("T_PSYCHIC_LOBOTOMY:2", reason),
+            )
+            self.assertNotEqual(rendered["status"], "literal")
+            self.assertIsNone(rendered.get("literal"))
+
+    def test_deploy_turret_keeps_exact_source_floor(self):
+        rendered = wiki.render_slot(
+            "T_DEPLOY_TURRET", self._carrier_slot("T_DEPLOY_TURRET:1")
+        )
+        self.assertEqual(rendered["status"], "ok")
+        self.assertEqual(rendered["fragment"], "5 + floor({{ctstmd|5|50}})")
+        self.assertEqual(rendered["template"], "ctstmd")
+        self.assertEqual(rendered["args"], ["5", "50"])
+        self.assertEqual(rendered["rounding"], "floor")
+        self.assertIn("turrets.lua:40,42,76,82", rendered["source"])
+        self.assertIn("Combat.lua:100-105", rendered["source"])
+        self.assertNotEqual(rendered["fragment"], "5 + {{ctstmd|5|50}}")
+
+    def test_explosion_expert_uses_documented_raw_form(self):
+        expected = self.CARRIERS["T_EXPLOSION_EXPERT:2"]
+        for reason in ("expression_unverified", "no_transform_fit"):
+            with self.subTest(reason=reason):
+                rendered = wiki.render_slot(
+                    "T_EXPLOSION_EXPERT",
+                    self._slot("T_EXPLOSION_EXPERT:2", reason),
+                )
+                self.assertEqual(rendered["status"], "ok")
+                self.assertEqual(rendered["fragment"], expected["fragment"])
+                self.assertEqual(rendered["template"], "cts")
+                self.assertEqual(rendered["args"], ["2", "6", "raw"])
+                self.assertEqual(rendered["rounding"], "floor")
+                self.assertIn("{{cts|2|6|raw}}", rendered["fragment"])
+                self.assertIn("max(1, floor(", rendered["fragment"])
+                self.assertIn(
+                    "(6 - min(Raw Talent Level, 5))", rendered["fragment"]
+                )
+        self.assertIn("explosives.lua:177,179,186-191,193-198", expected["source"])
+
+    def test_tidal_wave_observation_carrier_guard_and_unlisted_fail_closed(self):
+        expected = self.CARRIERS["T_TIDAL_WAVE:0"]
+        rendered = wiki.render_slot(
+            "T_TIDAL_WAVE", self._carrier_slot("T_TIDAL_WAVE:0")
+        )
+        self.assertEqual(rendered["status"], "ok")
+        self.assertEqual(rendered["fragment"], expected["fragment"])
+        self.assertEqual(rendered["template"], "ctspd")
+        self.assertEqual(rendered["args"], ["5", "5"])
+        self.assertEqual(rendered["rounding"], None)
+        self.assertIn("water.lua:127-129,134,155-163", rendered["source"])
+        self.assertIn("ActorTalents.lua:1056-1059", rendered["source"])
+
+        for call in (
+            {"fn": "rescaleDamage", "kind": "observation", "ordinal": 7},
+            {"fn": "getTalentRadius", "kind": "primitive", "ordinal": 7},
+        ):
+            with self.subTest(call=call):
+                wrong = wiki.render_slot(
+                    "T_TIDAL_WAVE",
+                    self._slot(
+                        "T_TIDAL_WAVE:0",
+                        None,
+                        status="correlated",
+                        call=call,
+                        transform=["identity"],
+                    ),
+                )
+                self.assertNotEqual(wrong.get("fragment"), expected["fragment"])
+                self.assertNotEqual(wrong.get("source"), expected["source"])
+
+        unlisted = wiki.render_slot(
+            "T_OTHER",
+            self._slot(
+                "T_OTHER:0",
+                None,
+                status="correlated",
+                call={
+                    "fn": "getTalentRadius",
+                    "kind": "observation",
+                    "ordinal": 7,
+                },
+                transform=["identity"],
+            ),
+        )
+        self.assertEqual(unlisted["status"], "unsupported")
+        self.assertEqual(
+            unlisted["reason"],
+            "no wiki template for observation getTalentRadius",
+        )
+        self.assertIsNone(unlisted.get("fragment"))
+
+    def test_foreign_reason_ok_and_exact_id_fail_closed_for_every_carrier(self):
+        for slot_id, expected in self.CARRIERS.items():
+            talent_id = slot_id.split(":", 1)[0]
+            altered = slot_id.rsplit(":", 1)[0] + ":99"
+            with self.subTest(slot=slot_id):
+                foreign = wiki.render_slot(
+                    talent_id, self._slot(slot_id, "conditional_value")
+                )
+                self.assertEqual(foreign["status"], "no_annotation")
+                self.assertEqual(foreign["reason"], "conditional_value")
+                self.assertIsNone(foreign.get("fragment"))
+                self.assertIsNone(foreign.get("source"))
+                self.assertIsNone(foreign.get("literal"))
+
+                existing_ok = wiki.render_slot(
+                    talent_id, self._slot(slot_id, "ok")
+                )
+                self.assertEqual(existing_ok["status"], "no_annotation")
+                self.assertEqual(existing_ok["reason"], "ok")
+                self.assertIsNone(existing_ok.get("fragment"))
+                self.assertIsNone(existing_ok.get("source"))
+
+                if slot_id == "T_TIDAL_WAVE:0":
+                    altered_rendered = wiki.render_slot(
+                        talent_id,
+                        self._slot(
+                            altered,
+                            None,
+                            status="correlated",
+                            call={
+                                "fn": "getTalentRadius",
+                                "kind": "observation",
+                                "ordinal": 7,
+                            },
+                            transform=["identity"],
+                        ),
+                    )
+                    self.assertEqual(altered_rendered["status"], "unsupported")
+                else:
+                    altered_rendered = wiki.render_slot(
+                        talent_id,
+                        self._slot(altered, expected["reason"]),
+                    )
+                    self.assertEqual(altered_rendered["status"], "no_annotation")
+                self.assertNotEqual(
+                    altered_rendered.get("fragment"), expected["fragment"]
+                )
+                self.assertNotEqual(altered_rendered.get("source"), expected["source"])
+
+    def test_export_pages_substitute_carriers_with_display_format(self):
+        for slot_id, expected in self.CARRIERS.items():
+            talent_id = slot_id.split(":", 1)[0]
+            directive, token, record_text, suffix = self.FORMAT_CASES[slot_id]
+            slot_extra = None
+            reason = expected["reason"]
+            if slot_id == "T_TIDAL_WAVE:0":
+                reason = None
+                slot_extra = {
+                    "status": "correlated",
+                    "reason_code": None,
+                    "call": {
+                        "fn": "getTalentRadius",
+                        "kind": "observation",
+                        "ordinal": 7,
+                    },
+                    "transform": ["identity"],
+                }
+            with self.subTest(slot=slot_id):
+                row = self._row(
+                    talent_id,
+                    slot_id,
+                    directive,
+                    token,
+                    record_text,
+                    reason,
+                    value=1.0,
+                    slot_extra=slot_extra,
+                )
+                payload = export.build_export([row], [talent_id])
+                talent = payload["talents"][talent_id]
+                self.assertEqual(talent["layout"], "verified")
+                self.assertEqual(talent["placeholders"], 1)
+                self.assertEqual(
+                    talent["description"], f"Value is #slot{{{slot_id}}}{suffix}."
+                )
+                self.assertEqual(
+                    pagegen.render_description(talent, payload["slots"]),
+                    f"Value is {expected['fragment']}{suffix}.",
+                )
+
+    def test_base_notes_stay_out_of_desc_through_export_and_pagegen(self):
+        for slot_id, expected in self.LITERALS.items():
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                row = self._row(
+                    talent_id,
+                    slot_id,
+                    "%d%%",
+                    "20",
+                    "Value is 20%.",
+                    "assumed_static",
+                    value=20.0,
+                )
+                payload = export.build_export([row], [talent_id])
+                talent = payload["talents"][talent_id]
+                self.assertEqual(
+                    talent["description"], f"Value is #slot{{{slot_id}}}%."
+                )
+                rendered_slot = payload["slots"][slot_id]
+                self.assertEqual(rendered_slot["status"], "literal")
+                self.assertEqual(rendered_slot["literal"], expected["literal"])
+                self.assertEqual(len(rendered_slot["notes"]), 1)
+                page = pagegen.assemble_page(talent, payload["slots"])
+                self.assertEqual(page["desc"], "Value is 20%.")
+                self.assertEqual(page["notes"], rendered_slot["notes"])
+                note = rendered_slot["notes"][0]
+                self.assertNotIn(note["text"], page["desc"])
+                self.assertNotIn(note["source_ref"], page["desc"])
+                for fragment in expected["note_contains"]:
+                    self.assertIn(fragment, note["text"])
+
+    def test_psychic_lobotomy_literal_flows_through_export_and_pagegen(self):
+        row = self._row(
+            "T_PSYCHIC_LOBOTOMY",
+            "T_PSYCHIC_LOBOTOMY:2",
+            "%d%%",
+            "27",
+            "Value is 27%.",
+            None,
+            value=27.0,
+            slot_extra={
+                "status": "correlated",
+                "reason_code": None,
+                "call": {
+                    "fn": "combatLimit",
+                    "kind": "primitive",
+                    "ordinal": 4,
+                },
+                "call_args": [20.5, 50, 0, 0, 34.7, 34.7],
+                "call_args_stable": False,
+                "call_args_unstable": [0],
+                "transform": ["identity"],
+            },
+        )
+        payload = export.build_export([row], ["T_PSYCHIC_LOBOTOMY"])
+        talent = payload["talents"]["T_PSYCHIC_LOBOTOMY"]
+        self.assertEqual(
+            talent["description"], "Value is #slot{T_PSYCHIC_LOBOTOMY:2}%."
+        )
+        rendered_slot = payload["slots"]["T_PSYCHIC_LOBOTOMY:2"]
+        self.assertEqual(rendered_slot["status"], "literal")
+        self.assertEqual(rendered_slot["literal"], self.PSYCHIC_LITERAL)
+        page = pagegen.assemble_page(talent, payload["slots"])
+        self.assertEqual(
+            page["desc"], f"Value is {self.PSYCHIC_LITERAL['text']}%."
+        )
+        self.assertEqual(page["notes"], [])
 
 
 class Phase6SpecialSourceReviewTests(unittest.TestCase):
