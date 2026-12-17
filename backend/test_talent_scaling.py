@@ -11076,9 +11076,46 @@ class ExactLiteralSourceReviewTests(unittest.TestCase):
         "T_SLIME_ROOTS:1": "unsupported",
     }
 
+    # Phase 8 cohort v4 exact plain literals (P8-2, 2026-12-17).
+    COHORT_V4_LITERALS = {
+        "T_FEARSCAPE_SHIFT:3": (
+            "min(10, floor(7.5 + Raw Talent Level / 2))",
+            "game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/talents/"
+            "corruptions/fearfire.lua:38,84-87",
+        ),
+        "T_ICE_WALL:0": (
+            "3 + floor(Talent Level / 2) * 2",
+            "game/modules/tome/data/talents/gifts/cold-drake.lua:137,200-205",
+        ),
+        "T_HATEFUL_WHISPER:4": (
+            "min(40, 15 * sqrt(Talent Level))",
+            "game/modules/tome/data/talents/cursed/punishments.lua:94-96,132-142",
+        ),
+        "T_LIVING_LIGHTNING:3": (
+            "Max Life * 0.2",
+            "game/modules/tome/data/talents/spells/energy-alchemy.lua:203-213",
+        ),
+        "T_METATEMPORAL_SPINNER:4": (
+            "100 * sqrt(Talent Level / 5) / 1.5",
+            "game/addons/tome-orcs/tome-orcs/data/talents/spells/"
+            "occult-technomancy.lua:37,105-114",
+        ),
+        "T_MASTER_MARKSMAN:0": (
+            "100 * sqrt(Talent Level / 5) / 1.5",
+            "game/modules/tome/data/talents/techniques/marksmanship.lua:33,46,49-52",
+        ),
+    }
+    COHORT_V4_REASONS = {"T_LIVING_LIGHTNING:3": "assumed_static"}
+    COHORT_V4_EVIDENCE = {
+        "T_LIVING_LIGHTNING:3": {
+            "values": {"baseline": "80", "effective-1": "80", "effective-5": "80"},
+            "arg_values": {"baseline": 80.0, "effective-1": 80.0, "effective-5": 80.0},
+        },
+    }
+
     @staticmethod
-    def _slot(slot_id, reason_code="conditional_value"):
-        return {
+    def _slot(slot_id, reason_code="conditional_value", evidence=None):
+        slot = {
             "slot_id": slot_id,
             "kind": "numeric",
             "status": "sampled",
@@ -11087,9 +11124,47 @@ class ExactLiteralSourceReviewTests(unittest.TestCase):
             "call": None,
             "arg_values": {},
         }
+        if evidence:
+            slot.update(evidence)
+        return slot
+
+    @classmethod
+    def _v4_slot(cls, slot_id, reason_code=None):
+        reason = (
+            reason_code
+            if reason_code is not None
+            else cls.COHORT_V4_REASONS.get(slot_id, "expression_unverified")
+        )
+        return cls._slot(
+            slot_id,
+            reason,
+            evidence=cls.COHORT_V4_EVIDENCE.get(slot_id),
+        )
 
     @staticmethod
-    def _row(talent_id, slot_id, fmt, token, record_text, value=0.0):
+    def _row(
+        talent_id,
+        slot_id,
+        fmt,
+        token,
+        record_text,
+        value=0.0,
+        reason_code="conditional_value",
+        evidence=None,
+    ):
+        slot = {
+            "slot_id": slot_id,
+            "kind": "numeric",
+            "status": "sampled",
+            "reason_code": reason_code,
+            "format_ordinal": 1,
+            "arg_index": 1,
+            "arg_values": {"baseline": 0.0},
+            "call": None,
+            "transform": [],
+        }
+        if evidence:
+            slot.update(evidence)
         return {
             "talent_id": talent_id,
             "name": talent_id,
@@ -11104,19 +11179,7 @@ class ExactLiteralSourceReviewTests(unittest.TestCase):
                 ]
             },
             "texts": {"baseline": {"record": record_text}},
-            "slots": [
-                {
-                    "slot_id": slot_id,
-                    "kind": "numeric",
-                    "status": "sampled",
-                    "reason_code": "conditional_value",
-                    "format_ordinal": 1,
-                    "arg_index": 1,
-                    "arg_values": {"baseline": 0.0},
-                    "call": None,
-                    "transform": [],
-                }
-            ],
+            "slots": [slot],
         }
 
     def test_map_accounts_for_exactly_the_reviewed_targets(self):
@@ -11125,9 +11188,10 @@ class ExactLiteralSourceReviewTests(unittest.TestCase):
             set(self.LITERALS)
             | {"T_SHALOREN_SPEED:0"}
             | set(self.COHORT_V2_LITERALS)
-            | set(self.COHORT_V3_LITERALS),
+            | set(self.COHORT_V3_LITERALS)
+            | set(self.COHORT_V4_LITERALS),
         )
-        self.assertEqual(len(wiki.SOURCE_REVIEWED_EXACT_LITERALS), 24)
+        self.assertEqual(len(wiki.SOURCE_REVIEWED_EXACT_LITERALS), 30)
 
     def test_each_literal_emits_its_text_and_source(self):
         for slot_id, (text, source) in self.LITERALS.items():
@@ -11354,6 +11418,212 @@ class ExactLiteralSourceReviewTests(unittest.TestCase):
                 self.assertEqual(rendered["status"], "no_annotation")
                 self.assertEqual(rendered["reason"], "ok")
                 self.assertIsNone(rendered.get("literal"))
+
+    def test_cohort_v4_exact_literal_emits_text_and_source(self):
+        for slot_id, (text, source) in self.COHORT_V4_LITERALS.items():
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(talent_id, self._v4_slot(slot_id))
+                self.assertEqual(rendered["status"], "literal")
+                self.assertIsNone(rendered["template"])
+                self.assertIsNone(rendered["fragment"])
+                self.assertEqual(
+                    rendered["literal"], {"text": text, "source": source}
+                )
+                self.assertNotIn("{{", text)
+                self.assertNotIn("}}", text)
+                self.assertNotIn("<x>", text)
+                self.assertNotIn("#slot{", text)
+
+    def test_cohort_v4_exact_literal_pre_verify_reason_resolves(self):
+        for slot_id in (
+            "T_FEARSCAPE_SHIFT:3",
+            "T_ICE_WALL:0",
+            "T_HATEFUL_WHISPER:4",
+            "T_METATEMPORAL_SPINNER:4",
+            "T_MASTER_MARKSMAN:0",
+        ):
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    talent_id, self._v4_slot(slot_id, "no_transform_fit")
+                )
+                self.assertEqual(rendered["status"], "literal")
+                self.assertEqual(
+                    rendered["literal"]["text"],
+                    self.COHORT_V4_LITERALS[slot_id][0],
+                )
+
+    def test_cohort_v4_exact_literal_foreign_reason_fails_closed(self):
+        for slot_id in self.COHORT_V4_LITERALS:
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    talent_id, self._v4_slot(slot_id, "conditional_value")
+                )
+                self.assertEqual(rendered["status"], "no_annotation")
+                self.assertEqual(rendered["reason"], "conditional_value")
+                self.assertIsNone(rendered.get("literal"))
+
+    def test_cohort_v4_exact_literal_requires_exact_slot_id(self):
+        for slot_id in self.COHORT_V4_LITERALS:
+            talent_id = slot_id.split(":", 1)[0]
+            altered = slot_id.rsplit(":", 1)[0] + ":99"
+            reason = self.COHORT_V4_REASONS.get(slot_id, "expression_unverified")
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    talent_id, self._slot(altered, reason)
+                )
+                self.assertEqual(rendered["status"], "no_annotation")
+                self.assertEqual(rendered["reason"], reason)
+                self.assertIsNone(rendered.get("literal"))
+
+    def test_cohort_v4_exact_literal_does_not_override_existing_ok(self):
+        for slot_id in self.COHORT_V4_LITERALS:
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    talent_id, self._v4_slot(slot_id, "ok")
+                )
+                self.assertEqual(rendered["status"], "no_annotation")
+                self.assertEqual(rendered["reason"], "ok")
+                self.assertIsNone(rendered.get("literal"))
+
+    def test_cohort_v4_living_lightning_fails_closed_without_max_life(self):
+        cases = [
+            None,
+            {
+                "values": {"baseline": "0"},
+                "arg_values": {"baseline": 0.0},
+            },
+            {
+                "values": {"baseline": "80"},
+                "arg_values": {"baseline": 0.0},
+            },
+            {
+                "values": {"effective-1": "80"},
+                "arg_values": {"baseline": 80.0},
+            },
+        ]
+        for evidence in cases:
+            with self.subTest(evidence=evidence):
+                slot = self._slot(
+                    "T_LIVING_LIGHTNING:3", "assumed_static", evidence=evidence
+                )
+                rendered = wiki.render_slot("T_LIVING_LIGHTNING", slot)
+                self.assertEqual(rendered["status"], "no_annotation")
+                self.assertEqual(rendered["reason"], "assumed_static")
+                self.assertIsNone(rendered.get("literal"))
+
+    def test_cohort_v4_formulas_match_display_truncation(self):
+        cases = {
+            "T_FEARSCAPE_SHIFT:3": (
+                "%d",
+                {"raw-0": (0.0, "7"), "raw-1": (1.0, "8"), "raw-5": (5.0, "10")},
+                lambda raw: min(10, math.floor(7.5 + raw / 2)),
+            ),
+            "T_ICE_WALL:0": (
+                "%d",
+                {
+                    "effective-1": (1.0, "3"),
+                    "effective-2": (2.0, "5"),
+                    "effective-5": (5.0, "7"),
+                },
+                lambda level: 3 + math.floor(level / 2) * 2,
+            ),
+            "T_HATEFUL_WHISPER:4": (
+                "%d%%",
+                {
+                    "effective-1": (1.0, "15"),
+                    "effective-2": (2.0, "21"),
+                    "effective-5": (5.0, "33"),
+                },
+                lambda level: min(40, 15 * math.sqrt(level)),
+            ),
+            "T_LIVING_LIGHTNING:3": (
+                "%d",
+                {"baseline": (400.0, "80")},
+                lambda life: life * 0.2,
+            ),
+            "T_METATEMPORAL_SPINNER:4": (
+                "%d%%",
+                {
+                    "effective-1": (1.0, "29"),
+                    "effective-2": (2.0, "42"),
+                    "effective-5": (5.0, "66"),
+                },
+                lambda level: 100 * math.sqrt(level / 5) / 1.5,
+            ),
+            "T_MASTER_MARKSMAN:0": (
+                "%d%%",
+                {
+                    "effective-1": (1.0, "29"),
+                    "effective-2": (2.0, "42"),
+                    "effective-5": (5.0, "66"),
+                },
+                lambda level: 100 * math.sqrt(level / 5) / 1.5,
+            ),
+        }
+        self.assertEqual(set(cases), set(self.COHORT_V4_LITERALS))
+        for slot_id, (spec, values, formula) in cases.items():
+            with self.subTest(slot=slot_id):
+                self.assertIn(spec, ("%d", "%d%%"))
+                for context_id, (value, token) in values.items():
+                    with self.subTest(slot=slot_id, context=context_id):
+                        self.assertEqual(str(int(formula(value))), token)
+
+    def test_cohort_v4_export_and_pagegen_substitute_exact_literals(self):
+        for slot_id, (text, _source) in self.COHORT_V4_LITERALS.items():
+            talent_id = slot_id.split(":", 1)[0]
+            reason = self.COHORT_V4_REASONS.get(slot_id, "expression_unverified")
+            spec = (
+                "%d%%"
+                if slot_id
+                in (
+                    "T_HATEFUL_WHISPER:4",
+                    "T_METATEMPORAL_SPINNER:4",
+                    "T_MASTER_MARKSMAN:0",
+                )
+                else "%d"
+            )
+            token = {
+                "T_FEARSCAPE_SHIFT:3": "8",
+                "T_ICE_WALL:0": "5",
+                "T_HATEFUL_WHISPER:4": "21",
+                "T_LIVING_LIGHTNING:3": "80",
+                "T_METATEMPORAL_SPINNER:4": "42",
+                "T_MASTER_MARKSMAN:0": "42",
+            }[slot_id]
+            if spec == "%d":
+                fmt = "Value is %d."
+                record_text = f"Value is {token}."
+                description = f"Value is #slot{{{slot_id}}}."
+                rendered_text = f"Value is {text}."
+            else:
+                fmt = "Value is %d%%."
+                record_text = f"Value is {token}%."
+                description = f"Value is #slot{{{slot_id}}}%."
+                rendered_text = f"Value is {text}%."
+            row = self._row(
+                talent_id,
+                slot_id,
+                fmt,
+                token,
+                record_text,
+                value=float(token),
+                reason_code=reason,
+                evidence=self.COHORT_V4_EVIDENCE.get(slot_id),
+            )
+            payload = export.build_export([row], [talent_id])
+            talent = payload["talents"][talent_id]
+            self.assertEqual(payload["slots"][slot_id]["status"], "literal", slot_id)
+            self.assertEqual(talent["description"], description, slot_id)
+            self.assertEqual(talent["placeholders"], 1, slot_id)
+            self.assertEqual(
+                pagegen.render_description(talent, payload["slots"]),
+                rendered_text,
+                slot_id,
+            )
 
     def test_cohort_v3_slime_roots_foreign_correlated_call_fails_closed(self):
         for call in (

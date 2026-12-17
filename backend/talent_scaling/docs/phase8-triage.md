@@ -248,3 +248,14 @@ other 49 rows keep the `assumed_static` guard. D7 proof: no shipped setter for
 `energies.lua:122-125` reads `(attr or 0)` and `Actor.lua:577-586` only reads
 the attrs. Projection: `literal 143->193`, `no_annotation 330->280`, other
 buckets unchanged; cohort `0/75->41/75`; all pagegen `1284->1325/1488`.
+
+## P8-2 outcome (2026-12-17)
+
+6 exact plain literals emitted with exact-id/reason guards
+(`expression_unverified`/`no_transform_fit` for five; `assumed_static` for
+`T_LIVING_LIGHTNING:3`, whose `Max Life * 0.2` literal also requires the
+discovery evidence token/argument `80` from `max_life=400` and fails closed
+when it is missing or inconsistent;
+`game/modules/tome/data/talents/spells/energy-alchemy.lua:203-213`). Projection:
+`literal 193->199`, `no_annotation 280->274`, other buckets unchanged; cohort
+`41/75->47/75`; all pagegen `1325->1331/1488`.

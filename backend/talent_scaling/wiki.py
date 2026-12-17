@@ -127,6 +127,39 @@ def _is_nil(value: Any) -> bool:
     return isinstance(value, Mapping) and bool(value.get("__nil"))
 
 
+def _literal_evidence_ok(
+    slot: Mapping[str, Any], review: Mapping[str, Any]
+) -> bool:
+    """Check optional discovery-evidence corroboration for a literal row.
+
+    ``T_LIVING_LIGHTNING:3`` spells ``Max Life * 0.2`` using the approved
+    ``Max Life`` label; the formula needs the discovery grid's ``max_life``
+    value to corroborate the recorded token (``energy-alchemy.lua:203-213``).
+    Missing or inconsistent discovery evidence fails closed.
+    """
+    expected = review.get("require_discovery_token")
+    if expected is None:
+        return True
+    values = slot.get("values")
+    if not isinstance(values, Mapping) or not values or "baseline" not in values:
+        return False
+    if any(str(token) != str(expected) for token in values.values()):
+        return False
+    arg_values = slot.get("arg_values")
+    if not isinstance(arg_values, Mapping) or not arg_values:
+        return False
+    try:
+        target = float(expected)
+    except (TypeError, ValueError):
+        return False
+    for value in arg_values.values():
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            return False
+        if abs(float(value) - target) > 1e-9:
+            return False
+    return True
+
+
 def _num(value: Any) -> str:
     """Format one template parameter without trailing float noise."""
     if value is None or _is_nil(value):
@@ -2362,6 +2395,73 @@ SOURCE_REVIEWED_EXACT_LITERALS: dict[str, dict[str, Any]] = {
             "source": (
                 "game/modules/tome/data/talents/spells/meta.lua:129,145-149; "
                 "game/engines/default/engine/utils.lua:2418-2422"
+            ),
+        },
+    },
+    # Phase 8 cohort v4 exact plain literals (P8-2, 2026-12-17).  Each row is
+    # an exact closed formula from the cited source, emitted through the
+    # plain-literal channel with an exact-id and reason guard so foreign
+    # reasons fail closed.  Discovered ``expression_unverified`` slots still
+    # spell the pre-verification reason ``no_transform_fit`` in raw rows, so
+    # both spellings are accepted for those exact ids.  ``T_LIVING_LIGHTNING:3``
+    # is the discovery ``assumed_static`` row; it reuses the approved ``Max
+    # Life`` label and fails closed unless the recorded discovery grid carries
+    # the ``max_life=400`` evidence (token/argument 80) for ``Max Life * 0.2``
+    # (``energy-alchemy.lua:203-213``).
+    "T_FEARSCAPE_SHIFT:3": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "literal": {
+            "text": "min(10, floor(7.5 + Raw Talent Level / 2))",
+            "source": (
+                "game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/talents/"
+                "corruptions/fearfire.lua:38,84-87"
+            ),
+        },
+    },
+    "T_ICE_WALL:0": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "literal": {
+            "text": "3 + floor(Talent Level / 2) * 2",
+            "source": (
+                "game/modules/tome/data/talents/gifts/cold-drake.lua:137,200-205"
+            ),
+        },
+    },
+    "T_HATEFUL_WHISPER:4": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "literal": {
+            "text": "min(40, 15 * sqrt(Talent Level))",
+            "source": (
+                "game/modules/tome/data/talents/cursed/punishments.lua:94-96,132-142"
+            ),
+        },
+    },
+    "T_LIVING_LIGHTNING:3": {
+        "from_reason": "assumed_static",
+        "require_discovery_token": "80",
+        "literal": {
+            "text": "Max Life * 0.2",
+            "source": (
+                "game/modules/tome/data/talents/spells/energy-alchemy.lua:203-213"
+            ),
+        },
+    },
+    "T_METATEMPORAL_SPINNER:4": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "literal": {
+            "text": "100 * sqrt(Talent Level / 5) / 1.5",
+            "source": (
+                "game/addons/tome-orcs/tome-orcs/data/talents/spells/"
+                "occult-technomancy.lua:37,105-114"
+            ),
+        },
+    },
+    "T_MASTER_MARKSMAN:0": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "literal": {
+            "text": "100 * sqrt(Talent Level / 5) / 1.5",
+            "source": (
+                "game/modules/tome/data/talents/techniques/marksmanship.lua:33,46,49-52"
             ),
         },
     },
@@ -4640,7 +4740,7 @@ def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | Non
             )
             if reason in guards:
                 literal = exact_review.get("literal")
-                if literal is not None:
+                if literal is not None and _literal_evidence_ok(slot, exact_review):
                     return {
                         **base,
                         "status": LITERAL_STATUS,
