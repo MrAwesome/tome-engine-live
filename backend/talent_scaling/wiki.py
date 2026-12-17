@@ -3478,6 +3478,174 @@ SOURCE_REVIEWED_COHORT_V3_CARRIERS: dict[str, dict[str, Any]] = {
 }
 
 
+# Phase 8 cohort v4 routine existing-template carriers (P8-3, 2026-12-17).
+# Every row keeps the existing wiki template(s) plus only the talent-local
+# arithmetic around them.  The map is keyed by the exact slot id and applies
+# only while the slot's current reason matches ``from_reason``; an ``ok``,
+# correlated, or re-bucketed slot fails closed.  Expression rows accept both
+# the rendered ``expression_unverified`` reason and the raw pre-verification
+# ``no_transform_fit`` spelling.  ``T_DARK_VISION:2`` is the correlated
+# unstable-``combatScale`` slot over the same four raw talent levels as
+# ``T_DARK_TORRENT:1`` / ``T_DARK_TENDRILS:2``
+# (``darkness.lua:140-153,374-376``); its raw and rendered spellings are
+# ``no_transform_fit`` / ``no_source_candidate``.  ``T_CALL_OF_THE_MAUSOLEUM:1``
+# and ``T_DREAD:0`` reuse the ``T_CALL_OF_THE_CRYPT:1`` shape; ``T_MINOTAUR:0``
+# keeps the documented ``Resilience`` symbol (``summon-augmentation.lua:135``)
+# rather than baking the recorded ``-1`` corner.  ``T_PREDATOR:3`` keeps the
+# ``* 50`` constant from ``getTypeKillMax``; ``T_UPGRADE:2`` keeps the inner
+# ``floor`` around ``cts``; ``T_DECAYING_GROUNDS:1`` reuses the phase-6/7
+# ``max(ctspd, ctmd)`` damage carrier.
+SOURCE_REVIEWED_COHORT_V4_CARRIERS: dict[str, dict[str, Any]] = {
+    "T_AUGMENTATION:1": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": "ceil({{cts|0.1|0.3}} * Willpower)",
+        "template": "cts",
+        "args": ["0.1", "0.3"],
+        "rounding": "ceil",
+        "source": (
+            "game/modules/tome/data/talents/psionic/psi-fighting.lua:"
+            "78,81-82,104-110"
+        ),
+    },
+    "T_AUGMENTATION:2": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": "ceil({{cts|0.1|0.3}} * Cunning)",
+        "template": "cts",
+        "args": ["0.1", "0.3"],
+        "rounding": "ceil",
+        "source": (
+            "game/modules/tome/data/talents/psionic/psi-fighting.lua:"
+            "78,81-82,104-110"
+        ),
+    },
+    "T_CALL_OF_THE_MAUSOLEUM:1": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": "max(1, Character Level + {{cs|Talent Level|-6|0.9|2|5}})",
+        "template": "cs",
+        "args": ["Talent Level", "-6", "0.9", "2", "5"],
+        "rounding": "floor",
+        "source": (
+            "game/modules/tome/data/talents/spells/master-of-flesh.lua:134,242"
+        ),
+    },
+    "T_DARK_VISION:2": {
+        "from_reason": ("no_source_candidate", "no_transform_fit"),
+        "fragment": (
+            "floor({{cs|Raw Talent Level of Creeping Darkness"
+            " + Raw Talent Level of Dark Vision"
+            " + Raw Talent Level of Dark Torrent"
+            " + Raw Talent Level of Dark Tendrils|5|1|40|20}})"
+        ),
+        "template": "cs",
+        "args": [
+            (
+                "Raw Talent Level of Creeping Darkness"
+                " + Raw Talent Level of Dark Vision"
+                " + Raw Talent Level of Dark Torrent"
+                " + Raw Talent Level of Dark Tendrils"
+            ),
+            "5",
+            "1",
+            "40",
+            "20",
+        ],
+        "rounding": "floor",
+        "source": (
+            "game/modules/tome/data/talents/cursed/darkness.lua:140-153,374-376"
+        ),
+    },
+    "T_DECAYING_GROUNDS:1": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": "max({{ctspd|15|40}}, {{ctmd|15|40}})",
+        "template": ["ctspd", "ctmd"],
+        "args": [
+            ["15", "40"],
+            ["15", "40"],
+        ],
+        "rounding": None,
+        "source": (
+            "game/addons/tome-cults/tome-cults/data/talents/demented/"
+            "scourge-drake.lua:79,100-103; "
+            "game/modules/tome/data/talents.lua:100-142"
+        ),
+    },
+    "T_DREAD:0": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": "max(1, Character Level + {{cs|Talent Level|-6|0.9|2|5}})",
+        "template": "cs",
+        "args": ["Talent Level", "-6", "0.9", "2", "5"],
+        "rounding": "floor",
+        "source": (
+            "game/modules/tome/data/talents/spells/dreadmaster.lua:"
+            "122,156-165; game/modules/tome/data/talents.lua:92-94"
+        ),
+    },
+    "T_EXPLOSIVE_SHOT:12": {
+        "from_reason": "ambiguous_call",
+        "fragment": "{{ctl|4|1|2.5}}",
+        "template": "ctl",
+        "args": ["4", "1", "2.5"],
+        "rounding": None,
+        "source": (
+            "game/modules/tome/data/talents/techniques/munitions.lua:302,379-393"
+        ),
+    },
+    "T_ILLUMINATION:0": {
+        "from_reason": "ambiguous_composition",
+        "fragment": "ceil(15 + {{ctspd|1|100}})",
+        "template": "ctspd",
+        "args": ["1", "100"],
+        "rounding": "ceil",
+        "source": (
+            "game/modules/tome/data/talents/celestial/radiance.lua:171,179-184"
+        ),
+    },
+    "T_MINOTAUR:0": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": "floor({{cs|Talent Level|2|0|7|5}}) + Resilience",
+        "template": "cs",
+        "args": ["Talent Level", "2", "0", "7", "5"],
+        "rounding": "floor",
+        "source": (
+            "game/modules/tome/data/talents/gifts/summon-melee.lua:339,411-417; "
+            "game/modules/tome/data/talents/gifts/summon-augmentation.lua:135"
+        ),
+    },
+    "T_PREDATOR:3": {
+        "from_reason": "transform_unsupported",
+        "fragment": "{{cts|0.09|0.6}} * 50",
+        "template": "cts",
+        "args": ["0.09", "0.6"],
+        "rounding": None,
+        "source": (
+            "game/modules/tome/data/talents/cursed/predator.lua:33,35,57"
+        ),
+    },
+    "T_STONE_VINES:4": {
+        "from_reason": "ambiguous_composition",
+        "fragment": "floor({{cts|4.5|6.5}}) + 4",
+        "template": "cts",
+        "args": ["4.5", "6.5"],
+        "rounding": "floor",
+        "source": (
+            "game/modules/tome/data/talents/gifts/earthen-vines.lua:"
+            "30,31,52,66-74"
+        ),
+    },
+    "T_UPGRADE:2": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": "100 + 3 * floor({{cts|20|100}})",
+        "template": "cts",
+        "args": ["20", "100"],
+        "rounding": "floor",
+        "source": (
+            "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+            "turrets.lua:717,727-734"
+        ),
+    },
+}
+
+
 # F2b-5 symbolic paradox-modifier / Extension carriers from the F2b review
 # (2026-12-10), extended by F4 (2026-12-14) with Time Stop and Entropy.  Each
 # slot's ``getDuration`` is exactly
@@ -4590,6 +4758,7 @@ def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | Non
         cohort_carrier = (
             SOURCE_REVIEWED_COHORT_V2_CARRIERS.get(slot_id)
             or SOURCE_REVIEWED_COHORT_V3_CARRIERS.get(slot_id)
+            or SOURCE_REVIEWED_COHORT_V4_CARRIERS.get(slot_id)
         )
         call_fn = str((slot.get("call") or {}).get("fn") or "")
         # A correlated unsupported ``rescaleDamage`` slot cannot render a
@@ -4911,6 +5080,7 @@ def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | Non
         cohort_carrier = (
             SOURCE_REVIEWED_COHORT_V2_CARRIERS.get(slot_id)
             or SOURCE_REVIEWED_COHORT_V3_CARRIERS.get(slot_id)
+            or SOURCE_REVIEWED_COHORT_V4_CARRIERS.get(slot_id)
         )
         if cohort_carrier is not None:
             from_reason = cohort_carrier.get("from_reason")
