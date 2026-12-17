@@ -9566,6 +9566,279 @@ class SourceProvenStaticTests(unittest.TestCase):
         ),
     }
 
+    # Phase 9 cohort v5 static literals I (P9-1, 2026-12-18).
+    COHORT_V5_LITERALS = {
+        "T_RECKLESS_CHARGE:0": (
+            "35",
+            "game/modules/tome/data/talents/cursed/"
+            "slaughter.lua:173-174,268",
+        ),
+        "T_RECKLESS_CHARGE:1": (
+            "70",
+            "game/modules/tome/data/talents/cursed/"
+            "slaughter.lua:173-174,268",
+        ),
+        "T_SKIRMISHER_BOMBARDMENT:0": (
+            "20",
+            "game/modules/tome/data/talents/techniques/"
+            "skirmisher-slings.lua:190-191,199-200",
+        ),
+        "T_SKIRMISHER_BOMBARDMENT:1": (
+            "3",
+            "game/modules/tome/data/talents/techniques/"
+            "skirmisher-slings.lua:187-188,199-200",
+        ),
+        "T_SUPERCHARGE_GOLEM:1": (
+            "7",
+            "game/modules/tome/data/talents/spells/"
+            "advanced-golemancy.lua:86,122-126",
+        ),
+        "T_ACIDFIRE:0": (
+            "4",
+            "game/modules/tome/data/talents/gifts/eyals-fury.lua:92,159-162",
+        ),
+        "T_ACIDFIRE:1": (
+            "5",
+            "game/modules/tome/data/talents/gifts/eyals-fury.lua:99,159-162",
+        ),
+        "T_BATHE_IN_LIGHT:0": (
+            "2",
+            "game/modules/tome/data/talents/celestial/"
+            "light.lua:60,82-86,91",
+        ),
+        "T_BONE_SPEAR:1": (
+            "20",
+            "game/modules/tome/data/talents/corruptions/bone.lua:32,57-58",
+        ),
+        "T_BONE_SPEAR:2": (
+            "100",
+            "game/modules/tome/data/talents/corruptions/bone.lua:32,57-58",
+        ),
+        "T_CREEPING_DARKNESS:1": (
+            "3",
+            "game/modules/tome/data/talents/cursed/"
+            "darkness.lua:164,348,352-353",
+        ),
+        "T_DREAD_END:0": (
+            "10",
+            "game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/"
+            "talents/corruptions/doom-covenant.lua:65,104,110",
+        ),
+        "T_DREAD_END:1": (
+            "8",
+            "game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/"
+            "talents/corruptions/doom-covenant.lua:68,105,110",
+        ),
+        "T_DREAM_CRUSHER:2": (
+            "30",
+            "game/modules/tome/data/talents/psionic/"
+            "dream-smith.lua:196,225-231",
+        ),
+        "T_FEARFEAST:0": (
+            "10",
+            "game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/"
+            "talents/corruptions/oppression.lua:157-159,207-208",
+        ),
+        "T_FEARFEAST:3": (
+            "4.0",
+            "game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/"
+            "talents/corruptions/oppression.lua:168-170,207-208",
+        ),
+        "T_LASH_OUT:2": (
+            "15",
+            "game/addons/tome-cults/tome-cults/data/talents/demented/"
+            "tentacles.lua:96,162,166",
+        ),
+        "T_LASH_OUT:3": (
+            "5",
+            "game/addons/tome-cults/tome-cults/data/talents/demented/"
+            "tentacles.lua:97,163,166",
+        ),
+        "T_OVERRUN:3": (
+            "30",
+            "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+            "mecharachnid.lua:713,776-777",
+        ),
+        "T_RIMEBARK:3": (
+            "10",
+            "game/modules/tome/data/talents/gifts/"
+            "summon-distance.lua:666,734,739",
+        ),
+        "T_RITCH_FLAMESPITTER:3": (
+            "10",
+            "game/modules/tome/data/talents/gifts/"
+            "summon-distance.lua:423,490,495",
+        ),
+        "T_SHADOW_VEIL:0": (
+            "3",
+            "game/modules/tome/data/talents/cunning/"
+            "ambush.lua:162,188-192,198",
+        ),
+        "T_SHADOW_VEIL:1": (
+            "7",
+            "game/modules/tome/data/talents/cunning/"
+            "ambush.lua:164,188-192,198",
+        ),
+        "T_SPIDER:3": (
+            "10",
+            "game/modules/tome/data/talents/gifts/"
+            "summon-utility.lua:251-257,322,327",
+        ),
+        "T_SUPERNOVA:1": (
+            "6",
+            "game/addons/tome-orcs/tome-orcs/data/talents/celestial/"
+            "cosmic.lua:169,193,195,198",
+        ),
+        "T_WILLFUL_STRIKE:1": (
+            "2",
+            "game/modules/tome/data/talents/cursed/"
+            "force-of-will.lua:35-37,138-143",
+        ),
+        "T_BLAST:2": (
+            "2",
+            "game/modules/tome/data/talents/cursed/"
+            "force-of-will.lua:253-255,307-314",
+        ),
+        "T_DARKEST_LIGHT:0": (
+            "10",
+            "game/modules/tome/data/talents/celestial/eclipse.lua:148",
+        ),
+        "T_DARKEST_LIGHT:4": (
+            "5",
+            "game/modules/tome/data/talents/celestial/eclipse.lua:155",
+        ),
+        "T_DESOLATE_WASTE:0": (
+            "25",
+            "game/modules/tome/data/talents/spells/"
+            "glacial-waste.lua:183,203-208",
+        ),
+        "T_ERUPTING_DARKNESS:1": (
+            "7",
+            "game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/"
+            "talents/corruptions/doom-covenant.lua:159,256-262",
+        ),
+        "T_ERUPTING_DARKNESS:2": (
+            "5",
+            "game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/"
+            "talents/corruptions/doom-covenant.lua:164,256-262",
+        ),
+        "T_HORRIFYING_BLOWS:1": (
+            "8",
+            "game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/"
+            "talents/corruptions/oppression.lua:69-71,90,95-96",
+        ),
+        "T_NIGHTMARE:0": (
+            "7",
+            "game/modules/tome/data/talents/psionic/"
+            "nightmare.lua:30,77-78,83,86",
+        ),
+        "T_RAMPAGE:0": (
+            "5",
+            "game/modules/tome/data/talents/cursed/"
+            "rampage.lua:29-31,85-86,91,95",
+        ),
+        "T_RAMPAGE:1": (
+            "8",
+            "game/modules/tome/data/talents/cursed/"
+            "rampage.lua:32-34,85-87,91,95",
+        ),
+        "T_SPLATTER_SIGILS:2": (
+            "2",
+            "game/modules/tome/data/talents/cursed/"
+            "crimson-templar.lua:126-131,136",
+        ),
+        "T_SPLATTER_SIGILS:4": (
+            "5",
+            "game/modules/tome/data/talents/cursed/"
+            "crimson-templar.lua:95,126-136",
+        ),
+        "T_SUNBURST:1": (
+            "10",
+            "game/modules/tome/data/talents/celestial/"
+            "sunlight.lua:198,237-238",
+        ),
+        "T_SUNBURST:4": (
+            "4",
+            "game/modules/tome/data/talents/celestial/"
+            "sunlight.lua:204,237-238",
+        ),
+        "T_SUN_FLARE:1": (
+            "4",
+            "game/modules/tome/data/talents/celestial/"
+            "sunlight.lua:88,107-117",
+        ),
+        "T_SUN_FLARE:4": (
+            "4",
+            "game/modules/tome/data/talents/celestial/"
+            "sunlight.lua:90,107-117",
+        ),
+        "T_VITALITY:2": (
+            "8",
+            "game/modules/tome/data/talents/techniques/"
+            "conditioning.lua:31,38-46",
+        ),
+        "T_VITALITY:4": (
+            "15",
+            "game/modules/tome/data/talents/techniques/"
+            "conditioning.lua:26,38-46",
+        ),
+        "T_EXPOSE_WEAKNESS:1": (
+            "3",
+            "game/modules/tome/data/talents/cunning/"
+            "lethality.lua:59,75-82",
+        ),
+        "T_EXPOSE_WEAKNESS:4": (
+            "30",
+            "game/modules/tome/data/talents/cunning/"
+            "lethality.lua:57,75-82",
+        ),
+        "T_STONESHIELD:4": (
+            "30",
+            "game/modules/tome/data/talents/gifts/"
+            "earthen-power.lua:40,42-48",
+        ),
+        "T_ELEMENTAL_HARMONY:0": (
+            "5",
+            "game/modules/tome/data/talents/gifts/"
+            "harmony.lua:72,87-101",
+        ),
+        "T_ELEMENTAL_HARMONY:1": (
+            "5",
+            "game/modules/tome/data/talents/gifts/"
+            "harmony.lua:72,87-101",
+        ),
+        "T_INCINERATING_BLOWS:4": (
+            "3",
+            "game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/"
+            "talents/corruptions/torture.lua:56-58,89-103",
+        ),
+        "T_INSTILL_FEAR:0": (
+            "2",
+            "game/modules/tome/data/talents/cursed/"
+            "fears.lua:29,184-197",
+        ),
+        "T_INSTILL_FEAR:3": (
+            "8",
+            "game/modules/tome/data/talents/cursed/"
+            "fears.lua:31-33,184-197",
+        ),
+        "T_CLINCH:0": (
+            "100",
+            "game/modules/tome/data/talents/techniques/"
+            "grappling.lua:71,98-107",
+        ),
+        "T_CLINCH:1": (
+            "5",
+            "game/modules/tome/data/talents/techniques/"
+            "grappling.lua:67,98-107",
+        ),
+    }
+    COHORT_V5_UNSUPPORTED = {
+        "T_RIMEBARK:3",
+        "T_RITCH_FLAMESPITTER:3",
+        "T_SPIDER:3",
+    }
+
     COHORT_V4_REASONS = {"T_CRUSADE:3": "ambiguous_call"}
 
     SPECIAL_LITERALS = {
@@ -9611,12 +9884,14 @@ class SourceProvenStaticTests(unittest.TestCase):
             | set(self.COHORT_V2_LITERALS)
             | set(self.COHORT_V3_LITERALS)
             | set(self.COHORT_V4_LITERALS)
+            | set(self.COHORT_V5_LITERALS)
             | set(self.SPECIAL_LITERALS),
         )
         self.assertEqual(len(self.LITERALS), 8)
         self.assertEqual(len(self.COHORT_V2_LITERALS), 29)
         self.assertEqual(len(self.COHORT_V3_LITERALS), 40)
         self.assertEqual(len(self.COHORT_V4_LITERALS), 50)
+        self.assertEqual(len(self.COHORT_V5_LITERALS), 54)
         self.assertEqual(len(self.SPECIAL_LITERALS), 3)
         self.assertEqual(len(self.REASONS), 32)
 
@@ -9754,6 +10029,131 @@ class SourceProvenStaticTests(unittest.TestCase):
             self.assertEqual(rendered["status"], "no_annotation", slot_id)
             self.assertEqual(rendered["reason"], reason, slot_id)
             self.assertIsNone(rendered.get("literal"), slot_id)
+
+    @classmethod
+    def _v5_slot(cls, slot_id, reason_code=None):
+        if slot_id in cls.COHORT_V5_UNSUPPORTED and reason_code is None:
+            return {
+                "slot_id": slot_id,
+                "kind": "numeric",
+                "status": "correlated",
+                "call": {
+                    "fn": "getTalentMastery",
+                    "kind": "observation",
+                    "ordinal": 6,
+                },
+                "transform": ["identity"],
+                "arg_values": {},
+            }
+        return cls._slot(
+            slot_id,
+            reason_code="assumed_static" if reason_code is None else reason_code,
+        )
+
+    def test_cohort_v5_static_literal_emits_exact_text_and_source(self):
+        for slot_id, (text, source) in self.COHORT_V5_LITERALS.items():
+            talent_id = slot_id.split(":", 1)[0]
+            rendered = wiki.render_slot(talent_id, self._v5_slot(slot_id))
+            self.assertEqual(rendered["status"], "literal", slot_id)
+            self.assertEqual(
+                rendered["literal"],
+                {"text": text, "source": source},
+                slot_id,
+            )
+
+    def test_cohort_v5_static_literal_foreign_reason_fails_closed(self):
+        for slot_id in self.COHORT_V5_LITERALS:
+            talent_id = slot_id.split(":", 1)[0]
+            foreign = (
+                "assumed_static"
+                if slot_id in self.COHORT_V5_UNSUPPORTED
+                else "conditional_value"
+            )
+            rendered = wiki.render_slot(
+                talent_id,
+                self._slot(slot_id, reason_code=foreign),
+            )
+            self.assertEqual(rendered["status"], "no_annotation", slot_id)
+            self.assertEqual(rendered["reason"], foreign, slot_id)
+            self.assertIsNone(rendered.get("literal"), slot_id)
+
+    def test_cohort_v5_static_literal_does_not_override_existing_ok(self):
+        for slot_id in self.COHORT_V5_LITERALS:
+            talent_id = slot_id.split(":", 1)[0]
+            rendered = wiki.render_slot(
+                talent_id, self._slot(slot_id, reason_code="ok")
+            )
+            self.assertEqual(rendered["status"], "no_annotation", slot_id)
+            self.assertEqual(rendered["reason"], "ok", slot_id)
+            self.assertIsNone(rendered.get("literal"), slot_id)
+
+    def test_cohort_v5_static_literal_requires_exact_slot_id(self):
+        for slot_id in self.COHORT_V5_LITERALS:
+            talent_id = slot_id.split(":", 1)[0]
+            altered = slot_id.rsplit(":", 1)[0] + ":99"
+            reason = (
+                "unsupported"
+                if slot_id in self.COHORT_V5_UNSUPPORTED
+                else "assumed_static"
+            )
+            rendered = wiki.render_slot(
+                talent_id, self._slot(altered, reason_code=reason)
+            )
+            self.assertEqual(rendered["status"], "no_annotation", slot_id)
+            self.assertEqual(rendered["reason"], reason, slot_id)
+            self.assertIsNone(rendered.get("literal"), slot_id)
+
+    def test_cohort_v5_unsupported_correlated_rows_require_exact_call(self):
+        for slot_id in self.COHORT_V5_UNSUPPORTED:
+            talent_id = slot_id.split(":", 1)[0]
+            rendered = wiki.render_slot(
+                talent_id, self._v5_slot(slot_id)
+            )
+            text, source = self.COHORT_V5_LITERALS[slot_id]
+            self.assertEqual(rendered["status"], "literal", slot_id)
+            self.assertEqual(
+                rendered["literal"], {"text": text, "source": source}, slot_id
+            )
+            for call in (
+                {"fn": "getTalentMastery", "kind": "primitive", "ordinal": 6},
+                {"fn": "getTalentRadius", "kind": "observation", "ordinal": 6},
+            ):
+                with self.subTest(slot=slot_id, call=call):
+                    slot = {
+                        "slot_id": slot_id,
+                        "kind": "numeric",
+                        "status": "correlated",
+                        "call": call,
+                        "transform": ["identity"],
+                        "arg_values": {},
+                    }
+                    foreign = wiki.render_slot(talent_id, slot)
+                    self.assertNotEqual(foreign["status"], "literal", slot_id)
+                    self.assertIsNone(foreign.get("literal"), slot_id)
+
+    def test_prior_static_literals_are_unchanged_by_cohort_v5(self):
+        for slot_id, (text, source) in {
+            **self.LITERALS,
+            **self.COHORT_V2_LITERALS,
+            **self.COHORT_V3_LITERALS,
+            **self.COHORT_V4_LITERALS,
+            **self.SPECIAL_LITERALS,
+        }.items():
+            talent_id = slot_id.split(":", 1)[0]
+            reason = (
+                self.COHORT_V4_REASONS[slot_id]
+                if slot_id in self.COHORT_V4_REASONS
+                else "assumed_static"
+            )
+            rendered = wiki.render_slot(
+                talent_id, self._slot(slot_id, reason_code=reason)
+            )
+            self.assertEqual(rendered["status"], "literal", slot_id)
+            self.assertEqual(
+                rendered["literal"],
+                {"text": text, "source": source},
+                slot_id,
+            )
 
     def test_cohort_v4_crusade_accepts_stale_ambiguous_call_reason(self):
         rendered = wiki.render_slot(

@@ -1971,6 +1971,501 @@ SOURCE_PROVEN_STATIC: dict[str, dict[str, Any]] = {
             "game/modules/tome/class/Actor.lua:8423-8425)"
         ),
     },
+    # Phase 9 cohort v5 static literals I (P9-1, 2026-12-18).  Each row is a
+    # source-proven constant from the cited talent info/display line; the
+    # shared guard still requires the exact slot id plus ``assumed_static``, so
+    # foreign reasons and existing ``ok`` slots fail closed.  The three summon
+    # Constitution slots are correlated ``getTalentMastery`` observations whose
+    # recorded call is a mis-correlation; ``incStats(..., true).con`` is the
+    # constant 10 shown by the info line, so their guard names ``unsupported``
+    # and the correlated-observation branch verifies the exact call shape.
+    "T_RECKLESS_CHARGE:0": {
+        "literal": {
+            "text": "35",
+            "source": (
+                "game/modules/tome/data/talents/cursed/"
+                "slaughter.lua:173-174,268"
+            ),
+        },
+    },
+    "T_RECKLESS_CHARGE:1": {
+        "literal": {
+            "text": "70",
+            "source": (
+                "game/modules/tome/data/talents/cursed/"
+                "slaughter.lua:173-174,268"
+            ),
+        },
+    },
+    "T_SKIRMISHER_BOMBARDMENT:0": {
+        "literal": {
+            "text": "20",
+            "source": (
+                "game/modules/tome/data/talents/techniques/"
+                "skirmisher-slings.lua:190-191,199-200"
+            ),
+        },
+    },
+    "T_SKIRMISHER_BOMBARDMENT:1": {
+        "literal": {
+            "text": "3",
+            "source": (
+                "game/modules/tome/data/talents/techniques/"
+                "skirmisher-slings.lua:187-188,199-200"
+            ),
+        },
+    },
+    "T_SUPERCHARGE_GOLEM:1": {
+        "literal": {
+            "text": "7",
+            "source": (
+                "game/modules/tome/data/talents/spells/"
+                "advanced-golemancy.lua:86,122-126"
+            ),
+        },
+    },
+    "T_ACIDFIRE:0": {
+        "literal": {
+            "text": "4",
+            "source": (
+                "game/modules/tome/data/talents/gifts/"
+                "eyals-fury.lua:92,159-162"
+            ),
+        },
+    },
+    "T_ACIDFIRE:1": {
+        "literal": {
+            "text": "5",
+            "source": (
+                "game/modules/tome/data/talents/gifts/"
+                "eyals-fury.lua:99,159-162"
+            ),
+        },
+    },
+    "T_BATHE_IN_LIGHT:0": {
+        "literal": {
+            "text": "2",
+            "source": (
+                "game/modules/tome/data/talents/celestial/"
+                "light.lua:60,82-86,91"
+            ),
+        },
+    },
+    "T_BONE_SPEAR:1": {
+        "literal": {
+            "text": "20",
+            "source": (
+                "game/modules/tome/data/talents/corruptions/"
+                "bone.lua:32,57-58"
+            ),
+        },
+    },
+    "T_BONE_SPEAR:2": {
+        "literal": {
+            "text": "100",
+            "source": (
+                "game/modules/tome/data/talents/corruptions/"
+                "bone.lua:32,57-58"
+            ),
+        },
+    },
+    "T_CREEPING_DARKNESS:1": {
+        "literal": {
+            "text": "3",
+            "source": (
+                "game/modules/tome/data/talents/cursed/"
+                "darkness.lua:164,348,352-353"
+            ),
+        },
+    },
+    "T_DREAD_END:0": {
+        "literal": {
+            "text": "10",
+            "source": (
+                "game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/"
+                "talents/corruptions/doom-covenant.lua:65,104,110"
+            ),
+        },
+    },
+    "T_DREAD_END:1": {
+        "literal": {
+            "text": "8",
+            "source": (
+                "game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/"
+                "talents/corruptions/doom-covenant.lua:68,105,110"
+            ),
+        },
+    },
+    "T_DREAM_CRUSHER:2": {
+        "literal": {
+            "text": "30",
+            "source": (
+                "game/modules/tome/data/talents/psionic/"
+                "dream-smith.lua:196,225-231"
+            ),
+        },
+    },
+    "T_FEARFEAST:0": {
+        "literal": {
+            "text": "10",
+            "source": (
+                "game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/"
+                "talents/corruptions/oppression.lua:157-159,207-208"
+            ),
+        },
+    },
+    "T_FEARFEAST:3": {
+        "literal": {
+            "text": "4.0",
+            "source": (
+                "game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/"
+                "talents/corruptions/oppression.lua:168-170,207-208"
+            ),
+        },
+    },
+    "T_LASH_OUT:2": {
+        "literal": {
+            "text": "15",
+            "source": (
+                "game/addons/tome-cults/tome-cults/data/talents/demented/"
+                "tentacles.lua:96,162,166"
+            ),
+        },
+    },
+    "T_LASH_OUT:3": {
+        "literal": {
+            "text": "5",
+            "source": (
+                "game/addons/tome-cults/tome-cults/data/talents/demented/"
+                "tentacles.lua:97,163,166"
+            ),
+        },
+    },
+    "T_OVERRUN:3": {
+        "literal": {
+            "text": "30",
+            "source": (
+                "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                "mecharachnid.lua:713,776-777"
+            ),
+        },
+    },
+    "T_RIMEBARK:3": {
+        "from_reason": "unsupported",
+        "literal": {
+            "text": "10",
+            "source": (
+                "game/modules/tome/data/talents/gifts/"
+                "summon-distance.lua:666,734,739"
+            ),
+        },
+    },
+    "T_RITCH_FLAMESPITTER:3": {
+        "from_reason": "unsupported",
+        "literal": {
+            "text": "10",
+            "source": (
+                "game/modules/tome/data/talents/gifts/"
+                "summon-distance.lua:423,490,495"
+            ),
+        },
+    },
+    "T_SHADOW_VEIL:0": {
+        "literal": {
+            "text": "3",
+            "source": (
+                "game/modules/tome/data/talents/cunning/"
+                "ambush.lua:162,188-192,198"
+            ),
+        },
+    },
+    "T_SHADOW_VEIL:1": {
+        "literal": {
+            "text": "7",
+            "source": (
+                "game/modules/tome/data/talents/cunning/"
+                "ambush.lua:164,188-192,198"
+            ),
+        },
+    },
+    "T_SPIDER:3": {
+        "from_reason": "unsupported",
+        "literal": {
+            "text": "10",
+            "source": (
+                "game/modules/tome/data/talents/gifts/"
+                "summon-utility.lua:251-257,322,327"
+            ),
+        },
+    },
+    "T_SUPERNOVA:1": {
+        "literal": {
+            "text": "6",
+            "source": (
+                "game/addons/tome-orcs/tome-orcs/data/talents/celestial/"
+                "cosmic.lua:169,193,195,198"
+            ),
+        },
+    },
+    "T_WILLFUL_STRIKE:1": {
+        "literal": {
+            "text": "2",
+            "source": (
+                "game/modules/tome/data/talents/cursed/"
+                "force-of-will.lua:35-37,138-143"
+            ),
+        },
+    },
+    "T_BLAST:2": {
+        "literal": {
+            "text": "2",
+            "source": (
+                "game/modules/tome/data/talents/cursed/"
+                "force-of-will.lua:253-255,307-314"
+            ),
+        },
+    },
+    "T_DARKEST_LIGHT:0": {
+        "literal": {
+            "text": "10",
+            "source": (
+                "game/modules/tome/data/talents/celestial/eclipse.lua:148"
+            ),
+        },
+    },
+    "T_DARKEST_LIGHT:4": {
+        "literal": {
+            "text": "5",
+            "source": (
+                "game/modules/tome/data/talents/celestial/eclipse.lua:155"
+            ),
+        },
+    },
+    "T_DESOLATE_WASTE:0": {
+        "literal": {
+            "text": "25",
+            "source": (
+                "game/modules/tome/data/talents/spells/"
+                "glacial-waste.lua:183,203-208"
+            ),
+        },
+    },
+    "T_ERUPTING_DARKNESS:1": {
+        "literal": {
+            "text": "7",
+            "source": (
+                "game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/"
+                "talents/corruptions/doom-covenant.lua:159,256-262"
+            ),
+        },
+    },
+    "T_ERUPTING_DARKNESS:2": {
+        "literal": {
+            "text": "5",
+            "source": (
+                "game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/"
+                "talents/corruptions/doom-covenant.lua:164,256-262"
+            ),
+        },
+    },
+    "T_HORRIFYING_BLOWS:1": {
+        "literal": {
+            "text": "8",
+            "source": (
+                "game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/"
+                "talents/corruptions/oppression.lua:69-71,90,95-96"
+            ),
+        },
+    },
+    "T_NIGHTMARE:0": {
+        "literal": {
+            "text": "7",
+            "source": (
+                "game/modules/tome/data/talents/psionic/"
+                "nightmare.lua:30,77-78,83,86"
+            ),
+        },
+    },
+    "T_RAMPAGE:0": {
+        "literal": {
+            "text": "5",
+            "source": (
+                "game/modules/tome/data/talents/cursed/"
+                "rampage.lua:29-31,85-86,91,95"
+            ),
+        },
+    },
+    "T_RAMPAGE:1": {
+        "literal": {
+            "text": "8",
+            "source": (
+                "game/modules/tome/data/talents/cursed/"
+                "rampage.lua:32-34,85-87,91,95"
+            ),
+        },
+    },
+    "T_SPLATTER_SIGILS:2": {
+        "literal": {
+            "text": "2",
+            "source": (
+                "game/modules/tome/data/talents/cursed/"
+                "crimson-templar.lua:126-131,136"
+            ),
+        },
+    },
+    "T_SPLATTER_SIGILS:4": {
+        "literal": {
+            "text": "5",
+            "source": (
+                "game/modules/tome/data/talents/cursed/"
+                "crimson-templar.lua:95,126-136"
+            ),
+        },
+    },
+    "T_SUNBURST:1": {
+        "literal": {
+            "text": "10",
+            "source": (
+                "game/modules/tome/data/talents/celestial/"
+                "sunlight.lua:198,237-238"
+            ),
+        },
+    },
+    "T_SUNBURST:4": {
+        "literal": {
+            "text": "4",
+            "source": (
+                "game/modules/tome/data/talents/celestial/"
+                "sunlight.lua:204,237-238"
+            ),
+        },
+    },
+    "T_SUN_FLARE:1": {
+        "literal": {
+            "text": "4",
+            "source": (
+                "game/modules/tome/data/talents/celestial/"
+                "sunlight.lua:88,107-117"
+            ),
+        },
+    },
+    "T_SUN_FLARE:4": {
+        "literal": {
+            "text": "4",
+            "source": (
+                "game/modules/tome/data/talents/celestial/"
+                "sunlight.lua:90,107-117"
+            ),
+        },
+    },
+    "T_VITALITY:2": {
+        "literal": {
+            "text": "8",
+            "source": (
+                "game/modules/tome/data/talents/techniques/"
+                "conditioning.lua:31,38-46"
+            ),
+        },
+    },
+    "T_VITALITY:4": {
+        "literal": {
+            "text": "15",
+            "source": (
+                "game/modules/tome/data/talents/techniques/"
+                "conditioning.lua:26,38-46"
+            ),
+        },
+    },
+    "T_EXPOSE_WEAKNESS:1": {
+        "literal": {
+            "text": "3",
+            "source": (
+                "game/modules/tome/data/talents/cunning/"
+                "lethality.lua:59,75-82"
+            ),
+        },
+    },
+    "T_EXPOSE_WEAKNESS:4": {
+        "literal": {
+            "text": "30",
+            "source": (
+                "game/modules/tome/data/talents/cunning/"
+                "lethality.lua:57,75-82"
+            ),
+        },
+    },
+    "T_STONESHIELD:4": {
+        "literal": {
+            "text": "30",
+            "source": (
+                "game/modules/tome/data/talents/gifts/"
+                "earthen-power.lua:40,42-48"
+            ),
+        },
+    },
+    "T_ELEMENTAL_HARMONY:0": {
+        "literal": {
+            "text": "5",
+            "source": (
+                "game/modules/tome/data/talents/gifts/"
+                "harmony.lua:72,87-101"
+            ),
+        },
+    },
+    "T_ELEMENTAL_HARMONY:1": {
+        "literal": {
+            "text": "5",
+            "source": (
+                "game/modules/tome/data/talents/gifts/"
+                "harmony.lua:72,87-101"
+            ),
+        },
+    },
+    "T_INCINERATING_BLOWS:4": {
+        "literal": {
+            "text": "3",
+            "source": (
+                "game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/"
+                "talents/corruptions/torture.lua:56-58,89-103"
+            ),
+        },
+    },
+    "T_INSTILL_FEAR:0": {
+        "literal": {
+            "text": "2",
+            "source": (
+                "game/modules/tome/data/talents/cursed/"
+                "fears.lua:29,184-197"
+            ),
+        },
+    },
+    "T_INSTILL_FEAR:3": {
+        "literal": {
+            "text": "8",
+            "source": (
+                "game/modules/tome/data/talents/cursed/"
+                "fears.lua:31-33,184-197"
+            ),
+        },
+    },
+    "T_CLINCH:0": {
+        "literal": {
+            "text": "100",
+            "source": (
+                "game/modules/tome/data/talents/techniques/"
+                "grappling.lua:71,98-107"
+            ),
+        },
+    },
+    "T_CLINCH:1": {
+        "literal": {
+            "text": "5",
+            "source": (
+                "game/modules/tome/data/talents/techniques/"
+                "grappling.lua:67,98-107"
+            ),
+        },
+    },
 }
 
 
@@ -5235,6 +5730,7 @@ def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | Non
             or SOURCE_REVIEWED_COHORT_V4_CARRIERS.get(slot_id)
         )
         special_carrier = SOURCE_REVIEWED_COHORT_V4_SPECIAL_CARRIERS.get(slot_id)
+        static_review = SOURCE_PROVEN_STATIC.get(slot_id)
         call_fn = str((slot.get("call") or {}).get("fn") or "")
         # A correlated unsupported ``rescaleDamage`` slot cannot render a
         # template, but its reviewed variable row still applies when the exact
@@ -5342,6 +5838,26 @@ def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | Non
             and (slot.get("call") or {}).get("kind") == "observation"
         ):
             from_reason = special_carrier.get("from_reason")
+            guards = (
+                from_reason
+                if isinstance(from_reason, (list, tuple, set))
+                else (from_reason,)
+            )
+            if "unsupported" in guards:
+                reviewed_reason = "unsupported"
+                reviewed_correlated = True
+        elif (
+            # P9-1: the three summon Constitution slots are correlated
+            # ``getTalentMastery`` observations that mis-correlate the static
+            # ``con = 10`` from ``incStats`` (summon-distance.lua:423,490,495,
+            # 666,734,739; summon-utility.lua:251-257,322,327).  Only the exact
+            # id and observation shape resolve to the reviewed unsupported
+            # static reason; every other correlated call keeps its old path.
+            static_review is not None
+            and call_fn == "getTalentMastery"
+            and (slot.get("call") or {}).get("kind") == "observation"
+        ):
+            from_reason = static_review.get("from_reason")
             guards = (
                 from_reason
                 if isinstance(from_reason, (list, tuple, set))
