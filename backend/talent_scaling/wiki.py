@@ -2466,6 +2466,549 @@ SOURCE_PROVEN_STATIC: dict[str, dict[str, Any]] = {
             ),
         },
     },
+    # Phase 9 cohort v5 static literals II (P9-2, 2026-12-18).  Each row is a
+    # source-proven constant, nested full-description constant, or base+note
+    # row from the cited source; the shared guard still requires the exact
+    # slot id plus its reviewed reason, so foreign reasons and existing ``ok``
+    # slots fail closed.  ``T_NIGHTMARE:4`` and ``T_SCATTER_SHOT:3`` follow the
+    # phase-7/8 D5 base-plus-note precedent: the baseline literal stays in
+    # ``literal`` and the conditional modifier stays in ``notes``, outside
+    # ``desc=``.
+    "T_SCATTER_SHOT:3": {
+        "literal": {
+            "text": "20",
+            "source": (
+                "game/modules/tome/data/talents/techniques/"
+                "archery.lua:348-355,409-412; "
+                "game/modules/tome/data/talents/techniques/"
+                "marksmanship.lua:134; "
+                "game/modules/tome/data/talents/techniques/sniper.lua:166"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "Baseline without Aim or Trueshot is 20; active Aim "
+                    "(`isTalentActive(T_AIM)`) adds `getMarkChance(T_AIM)` and "
+                    "active Trueshot (`EFF_TRUESHOT`) adds "
+                    "`chance * getMarkChance(T_TRUESHOT) / 100` "
+                    "(game/modules/tome/data/talents/techniques/"
+                    "archery.lua:348-355,409-412; game/modules/tome/data/"
+                    "talents/techniques/marksmanship.lua:134; "
+                    "game/modules/tome/data/talents/techniques/"
+                    "sniper.lua:166)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/techniques/"
+                    "archery.lua:348-355,409-412; "
+                    "game/modules/tome/data/talents/techniques/"
+                    "marksmanship.lua:134; "
+                    "game/modules/tome/data/talents/techniques/sniper.lua:166"
+                ),
+            }
+        ],
+    },
+    "T_DESOLATE_WASTE:4": {
+        "literal": {
+            "text": "4.0",
+            "source": (
+                "game/modules/tome/data/talents/spells/"
+                "glacial-waste.lua:183,208"
+            ),
+        },
+    },
+    "T_NIGHTMARE:4": {
+        "literal": {
+            "text": "20",
+            "source": (
+                "game/modules/tome/data/talents/psionic/"
+                "nightmare.lua:33-38,82,86; "
+                "game/modules/tome/data/talents/psionic/slumber.lua:108"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "When Sandman (`T_SANDMAN`) is known, the value is "
+                    "`20 - combatTalentLimit(T_SANDMAN, 12, 4, 10)` "
+                    "(game/modules/tome/data/talents/psionic/"
+                    "nightmare.lua:33-38,82,86; game/modules/tome/data/"
+                    "talents/psionic/slumber.lua:108)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/psionic/"
+                    "nightmare.lua:33-38,82,86; "
+                    "game/modules/tome/data/talents/psionic/slumber.lua:108"
+                ),
+            }
+        ],
+    },
+    "T_SHIVGOROTH_FORM:3": {
+        "from_reason": "unsupported",
+        "literal": {
+            "text": "100",
+            "source": (
+                "game/modules/tome/data/talents/spells/water.lua:"
+                "198,206,211-225; game/modules/tome/class/Actor.lua:6809"
+            ),
+        },
+    },
+    "T_VOLCANIC_ROCK:0": {
+        "literal": {
+            "text": "200",
+            "source": (
+                "game/modules/tome/data/talents/spells/deeprock.lua:73,76; "
+                "game/modules/tome/data/talents/misc/npcs.lua:1546; "
+                "game/modules/tome/class/Actor.lua:6790"
+            ),
+        },
+    },
+    "T_VOLCANIC_ROCK:4": {
+        "literal": {
+            "text": "100",
+            "source": (
+                "game/modules/tome/data/talents/spells/deeprock.lua:73,76; "
+                "game/modules/tome/data/talents/misc/npcs.lua:1539; "
+                "game/modules/tome/class/Actor.lua:6809"
+            ),
+        },
+    },
+    # The frozen ``%d%%`` display token of ``combatScale(1, -0.5, 1, 2.5, 10,
+    # 0.25) * 100`` is ``-49`` (not algebraically ``-50``); keep the observed
+    # truncation token exactly (called-shots.lua:138-140,178-183).
+    "T_SKIRMISHER_THROAT_SMASHER:1": {
+        "from_reason": "unverified_x",
+        "literal": {
+            "text": "-49",
+            "source": (
+                "game/modules/tome/data/talents/cunning/"
+                "called-shots.lua:138-140,178-183"
+            ),
+        },
+    },
+    "T_CLINCH:4": {
+        "literal": {
+            "text": "6",
+            "source": (
+                "game/modules/tome/data/talents/techniques/"
+                "grappling.lua:69,98-107"
+            ),
+        },
+    },
+    "T_DISEASED_TONGUE:0": {
+        "literal": {
+            "text": "100",
+            "source": (
+                "game/addons/tome-cults/tome-cults/data/talents/demented/"
+                "disfigured-face.lua:34,78-89"
+            ),
+        },
+    },
+    "T_DISEASED_TONGUE:1": {
+        "literal": {
+            "text": "6",
+            "source": (
+                "game/addons/tome-cults/tome-cults/data/talents/demented/"
+                "disfigured-face.lua:35,78-89"
+            ),
+        },
+    },
+    "T_DISEASED_TONGUE:4": {
+        "literal": {
+            "text": "10",
+            "source": (
+                "game/addons/tome-cults/tome-cults/data/talents/demented/"
+                "disfigured-face.lua:36,78-89"
+            ),
+        },
+    },
+    "T_HARASS_PREY:0": {
+        "literal": {
+            "text": "35",
+            "source": (
+                "game/modules/tome/data/talents/cursed/"
+                "endless-hunt.lua:105-107,159-167"
+            ),
+        },
+    },
+    "T_HARASS_PREY:1": {
+        "literal": {
+            "text": "67",
+            "source": (
+                "game/modules/tome/data/talents/cursed/"
+                "endless-hunt.lua:105-107,159-167"
+            ),
+        },
+    },
+    "T_HARASS_PREY:4": {
+        "literal": {
+            "text": "2",
+            "source": (
+                "game/modules/tome/data/talents/cursed/"
+                "endless-hunt.lua:111-113,159-167"
+            ),
+        },
+    },
+    "T_HEIGHTEN_FEAR:0": {
+        "literal": {
+            "text": "8",
+            "source": (
+                "game/modules/tome/data/talents/cursed/"
+                "fears.lua:212-214,225-234"
+            ),
+        },
+    },
+    "T_HEIGHTEN_FEAR:1": {
+        "literal": {
+            "text": "4",
+            "source": (
+                "game/modules/tome/data/talents/cursed/"
+                "fears.lua:215-217,225-234"
+            ),
+        },
+    },
+    "T_HEIGHTEN_FEAR:4": {
+        "literal": {
+            "text": "8",
+            "source": (
+                "game/modules/tome/data/talents/cursed/"
+                "fears.lua:31-33,226-233"
+            ),
+        },
+    },
+    "T_PLASMA_BOLT:2": {
+        "literal": {
+            "text": "1",
+            "source": (
+                "game/addons/tome-orcs/tome-orcs/data/talents/celestial/"
+                "energies.lua:162,211-217"
+            ),
+        },
+    },
+    "T_SKIRMISHER_THE_ETERNAL_WARRIOR:2": {
+        "literal": {
+            "text": "3",
+            "source": (
+                "game/modules/tome/data/talents/techniques/"
+                "tireless-combatant.lua:204-206,232-239"
+            ),
+        },
+    },
+    "T_SKIRMISHER_THE_ETERNAL_WARRIOR:3": {
+        "literal": {
+            "text": "5",
+            "source": (
+                "game/modules/tome/data/talents/techniques/"
+                "tireless-combatant.lua:207-209,232-239"
+            ),
+        },
+    },
+    # ``getMult(self, t, true)`` returns 1.2; ``(1.2 - 1) * 100`` formats as
+    # ``19`` under Lua's ``%d`` truncation (frozen display token, not 20).
+    "T_SKIRMISHER_THE_ETERNAL_WARRIOR:4": {
+        "literal": {
+            "text": "19",
+            "source": (
+                "game/modules/tome/data/talents/techniques/"
+                "tireless-combatant.lua:210-216,236-239"
+            ),
+        },
+    },
+    "T_WEAKNESS:1": {
+        "literal": {
+            "text": "3",
+            "source": (
+                "game/modules/tome/data/talents/cursed/"
+                "gloom.lua:138-140,145-153"
+            ),
+        },
+    },
+    "T_WEAKNESS:3": {
+        "literal": {
+            "text": "2",
+            "source": (
+                "game/modules/tome/data/talents/cursed/"
+                "gloom.lua:142-143,145-153"
+            ),
+        },
+    },
+    "T_BOULDER_ROCK:3": {
+        "literal": {
+            "text": "100",
+            "source": (
+                "game/modules/tome/data/talents/spells/deeprock.lua:89,92; "
+                "game/modules/tome/data/talents/misc/npcs.lua:1154,1181; "
+                "game/modules/tome/class/Actor.lua:6809"
+            ),
+        },
+    },
+    "T_BOULDER_ROCK:7": {
+        "literal": {
+            "text": "1",
+            "source": (
+                "game/modules/tome/data/talents/spells/deeprock.lua:89,92; "
+                "game/modules/tome/data/talents/misc/npcs.lua:1160,1181"
+            ),
+        },
+    },
+    "T_CHARGED_AURA:1": {
+        "literal": {
+            "text": "0.5",
+            "source": (
+                "game/modules/tome/data/talents/psionic/"
+                "projection.lua:27-29,536,542"
+            ),
+        },
+    },
+    "T_CHARGED_AURA:3": {
+        "literal": {
+            "text": "0.5",
+            "source": (
+                "game/modules/tome/data/talents/psionic/"
+                "projection.lua:27-29,537,542"
+            ),
+        },
+    },
+    "T_CHARGED_AURA:4": {
+        "literal": {
+            "text": "6",
+            "source": (
+                "game/modules/tome/data/talents/psionic/"
+                "projection.lua:389,424-426,538,542"
+            ),
+        },
+    },
+    "T_POISON_STORM:0": {
+        "literal": {
+            "text": "4",
+            "source": (
+                "game/modules/tome/data/talents/corruptions/"
+                "blight.lua:160,207-217"
+            ),
+        },
+    },
+    "T_TWILIT_ECHOES:1": {
+        "literal": {
+            "text": "0.10",
+            "source": (
+                "game/addons/tome-orcs/tome-orcs/data/talents/celestial/"
+                "void.lua:133,150-154"
+            ),
+        },
+    },
+    "T_TWILIT_ECHOES:2": {
+        "literal": {
+            "text": "3",
+            "source": (
+                "game/addons/tome-orcs/tome-orcs/data/talents/celestial/"
+                "void.lua:131,146,154"
+            ),
+        },
+    },
+    "T_TWILIT_ECHOES:5": {
+        "literal": {
+            "text": "3",
+            "source": (
+                "game/addons/tome-orcs/tome-orcs/data/talents/celestial/"
+                "void.lua:131,146,154"
+            ),
+        },
+    },
+    "T_STALK:0": {
+        "literal": {
+            "text": "40",
+            "source": (
+                "game/modules/tome/data/talents/cursed/"
+                "endless-hunt.lua:42-44,84-91"
+            ),
+        },
+    },
+    "T_STALK:3": {
+        "literal": {
+            "text": "0.50",
+            "source": (
+                "game/modules/tome/data/talents/cursed/"
+                "endless-hunt.lua:45-48,82-91"
+            ),
+        },
+    },
+    "T_STALK:9": {
+        "literal": {
+            "text": "1.50",
+            "source": (
+                "game/modules/tome/data/talents/cursed/"
+                "endless-hunt.lua:45-48,82-91"
+            ),
+        },
+    },
+    "T_AURA_OF_SILENCE:0": {
+        "literal": {
+            "text": "3",
+            "source": (
+                "game/modules/tome/data/talents/gifts/"
+                "antimagic.lua:75,111,117"
+            ),
+        },
+    },
+    "T_AURA_OF_SILENCE:1": {
+        "literal": {
+            "text": "3",
+            "source": (
+                "game/modules/tome/data/talents/gifts/"
+                "antimagic.lua:74,110-111,117"
+            ),
+        },
+    },
+    "T_AURA_OF_SILENCE:2": {
+        "literal": {
+            "text": "6",
+            "source": (
+                "game/modules/tome/data/talents/gifts/"
+                "antimagic.lua:76,112,117"
+            ),
+        },
+    },
+    "T_MUTATED_HAND:6": {
+        "literal": {
+            "text": "30",
+            "source": (
+                "game/addons/tome-cults/tome-cults/data/talents/demented/"
+                "tentacles.lua:36,67,80"
+            ),
+        },
+    },
+    "T_MUTATED_HAND:8": {
+        "literal": {
+            "text": "10",
+            "source": (
+                "game/addons/tome-cults/tome-cults/data/talents/demented/"
+                "tentacles.lua:38,80"
+            ),
+        },
+    },
+    "T_HEAVY_WEAPON_EXPERTISE:5": {
+        "literal": {
+            "text": "4",
+            "source": (
+                "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                "heavy-weapons.lua:621,781,788"
+            ),
+        },
+    },
+    "T_KINETIC_AURA:1": {
+        "literal": {
+            "text": "0.5",
+            "source": (
+                "game/modules/tome/data/talents/psionic/"
+                "projection.lua:27-29,249,258"
+            ),
+        },
+    },
+    "T_KINETIC_AURA:3": {
+        "literal": {
+            "text": "0.5",
+            "source": (
+                "game/modules/tome/data/talents/psionic/"
+                "projection.lua:27-29,249,258"
+            ),
+        },
+    },
+    "T_KINETIC_AURA:4": {
+        "literal": {
+            "text": "6",
+            "source": (
+                "game/modules/tome/data/talents/psionic/"
+                "projection.lua:145,181-183,250,258"
+            ),
+        },
+    },
+    "T_KINETIC_AURA:5": {
+        "literal": {
+            "text": "6",
+            "source": (
+                "game/modules/tome/data/talents/psionic/"
+                "projection.lua:164,254,258"
+            ),
+        },
+    },
+    "T_THERMAL_AURA:1": {
+        "literal": {
+            "text": "0.5",
+            "source": (
+                "game/modules/tome/data/talents/psionic/"
+                "projection.lua:27-29,369,378"
+            ),
+        },
+    },
+    "T_THERMAL_AURA:3": {
+        "literal": {
+            "text": "0.5",
+            "source": (
+                "game/modules/tome/data/talents/psionic/"
+                "projection.lua:27-29,369,378"
+            ),
+        },
+    },
+    "T_THERMAL_AURA:4": {
+        "literal": {
+            "text": "6",
+            "source": (
+                "game/modules/tome/data/talents/psionic/"
+                "projection.lua:269,310-311,370,378"
+            ),
+        },
+    },
+    "T_THERMAL_AURA:5": {
+        "literal": {
+            "text": "6",
+            "source": (
+                "game/modules/tome/data/talents/psionic/"
+                "projection.lua:293,367,378"
+            ),
+        },
+    },
+    "T_UNSEEN_FORCE:4": {
+        "literal": {
+            "text": "5",
+            "source": (
+                "game/modules/tome/data/talents/cursed/"
+                "force-of-will.lua:326,367"
+            ),
+        },
+    },
+    "T_UNSEEN_FORCE:6": {
+        "literal": {
+            "text": "2",
+            "source": (
+                "game/modules/tome/data/talents/cursed/"
+                "force-of-will.lua:331-333,367"
+            ),
+        },
+    },
+    "T_WEAPON_MANIFOLD:3": {
+        "literal": {
+            "text": "30",
+            "source": (
+                "game/modules/tome/data/talents/chronomancy/"
+                "temporal-combat.lua:276,286,291"
+            ),
+        },
+    },
+    "T_WEAPON_MANIFOLD:11": {
+        "literal": {
+            "text": "30",
+            "source": (
+                "game/modules/tome/data/talents/chronomancy/"
+                "temporal-combat.lua:275,288,291"
+            ),
+        },
+    },
 }
 
 
@@ -5865,6 +6408,25 @@ def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | Non
             )
             if "unsupported" in guards:
                 reviewed_reason = "unsupported"
+                reviewed_correlated = True
+        elif (
+            # P9-2: ``T_SKIRMISHER_THROAT_SMASHER:1`` is a correlated
+            # ``combatScale`` primitive whose free-text ``x`` (range=1) leaves
+            # the generic renderer at ``needs_manual/unverified_x``.  Only the
+            # exact id plus its reviewed ``unverified_x`` reason may reach the
+            # static literal; every other call shape fails closed.
+            static_review is not None
+            and call_fn == "combatScale"
+            and (slot.get("call") or {}).get("kind") == "primitive"
+        ):
+            from_reason = static_review.get("from_reason")
+            guards = (
+                from_reason
+                if isinstance(from_reason, (list, tuple, set))
+                else (from_reason,)
+            )
+            if "unverified_x" in guards:
+                reviewed_reason = "unverified_x"
                 reviewed_correlated = True
         elif (
             cohort_carrier is not None

@@ -9839,6 +9839,299 @@ class SourceProvenStaticTests(unittest.TestCase):
         "T_SPIDER:3",
     }
 
+    # Phase 9 cohort v5 static literals II (P9-2, 2026-12-18).
+    COHORT_V5_II_LITERALS = {
+        "T_SCATTER_SHOT:3": (
+            "20",
+            "game/modules/tome/data/talents/techniques/"
+            "archery.lua:348-355,409-412; "
+            "game/modules/tome/data/talents/techniques/"
+            "marksmanship.lua:134; "
+            "game/modules/tome/data/talents/techniques/sniper.lua:166",
+        ),
+        "T_DESOLATE_WASTE:4": (
+            "4.0",
+            "game/modules/tome/data/talents/spells/"
+            "glacial-waste.lua:183,208",
+        ),
+        "T_NIGHTMARE:4": (
+            "20",
+            "game/modules/tome/data/talents/psionic/"
+            "nightmare.lua:33-38,82,86; "
+            "game/modules/tome/data/talents/psionic/slumber.lua:108",
+        ),
+        "T_SHIVGOROTH_FORM:3": (
+            "100",
+            "game/modules/tome/data/talents/spells/water.lua:"
+            "198,206,211-225; game/modules/tome/class/Actor.lua:6809",
+        ),
+        "T_VOLCANIC_ROCK:0": (
+            "200",
+            "game/modules/tome/data/talents/spells/deeprock.lua:73,76; "
+            "game/modules/tome/data/talents/misc/npcs.lua:1546; "
+            "game/modules/tome/class/Actor.lua:6790",
+        ),
+        "T_VOLCANIC_ROCK:4": (
+            "100",
+            "game/modules/tome/data/talents/spells/deeprock.lua:73,76; "
+            "game/modules/tome/data/talents/misc/npcs.lua:1539; "
+            "game/modules/tome/class/Actor.lua:6809",
+        ),
+        "T_SKIRMISHER_THROAT_SMASHER:1": (
+            "-49",
+            "game/modules/tome/data/talents/cunning/"
+            "called-shots.lua:138-140,178-183",
+        ),
+        "T_CLINCH:4": (
+            "6",
+            "game/modules/tome/data/talents/techniques/"
+            "grappling.lua:69,98-107",
+        ),
+        "T_DISEASED_TONGUE:0": (
+            "100",
+            "game/addons/tome-cults/tome-cults/data/talents/demented/"
+            "disfigured-face.lua:34,78-89",
+        ),
+        "T_DISEASED_TONGUE:1": (
+            "6",
+            "game/addons/tome-cults/tome-cults/data/talents/demented/"
+            "disfigured-face.lua:35,78-89",
+        ),
+        "T_DISEASED_TONGUE:4": (
+            "10",
+            "game/addons/tome-cults/tome-cults/data/talents/demented/"
+            "disfigured-face.lua:36,78-89",
+        ),
+        "T_HARASS_PREY:0": (
+            "35",
+            "game/modules/tome/data/talents/cursed/"
+            "endless-hunt.lua:105-107,159-167",
+        ),
+        "T_HARASS_PREY:1": (
+            "67",
+            "game/modules/tome/data/talents/cursed/"
+            "endless-hunt.lua:105-107,159-167",
+        ),
+        "T_HARASS_PREY:4": (
+            "2",
+            "game/modules/tome/data/talents/cursed/"
+            "endless-hunt.lua:111-113,159-167",
+        ),
+        "T_HEIGHTEN_FEAR:0": (
+            "8",
+            "game/modules/tome/data/talents/cursed/"
+            "fears.lua:212-214,225-234",
+        ),
+        "T_HEIGHTEN_FEAR:1": (
+            "4",
+            "game/modules/tome/data/talents/cursed/"
+            "fears.lua:215-217,225-234",
+        ),
+        "T_HEIGHTEN_FEAR:4": (
+            "8",
+            "game/modules/tome/data/talents/cursed/"
+            "fears.lua:31-33,226-233",
+        ),
+        "T_PLASMA_BOLT:2": (
+            "1",
+            "game/addons/tome-orcs/tome-orcs/data/talents/celestial/"
+            "energies.lua:162,211-217",
+        ),
+        "T_SKIRMISHER_THE_ETERNAL_WARRIOR:2": (
+            "3",
+            "game/modules/tome/data/talents/techniques/"
+            "tireless-combatant.lua:204-206,232-239",
+        ),
+        "T_SKIRMISHER_THE_ETERNAL_WARRIOR:3": (
+            "5",
+            "game/modules/tome/data/talents/techniques/"
+            "tireless-combatant.lua:207-209,232-239",
+        ),
+        "T_SKIRMISHER_THE_ETERNAL_WARRIOR:4": (
+            "19",
+            "game/modules/tome/data/talents/techniques/"
+            "tireless-combatant.lua:210-216,236-239",
+        ),
+        "T_WEAKNESS:1": (
+            "3",
+            "game/modules/tome/data/talents/cursed/"
+            "gloom.lua:138-140,145-153",
+        ),
+        "T_WEAKNESS:3": (
+            "2",
+            "game/modules/tome/data/talents/cursed/"
+            "gloom.lua:142-143,145-153",
+        ),
+        "T_BOULDER_ROCK:3": (
+            "100",
+            "game/modules/tome/data/talents/spells/deeprock.lua:89,92; "
+            "game/modules/tome/data/talents/misc/npcs.lua:1154,1181; "
+            "game/modules/tome/class/Actor.lua:6809",
+        ),
+        "T_BOULDER_ROCK:7": (
+            "1",
+            "game/modules/tome/data/talents/spells/deeprock.lua:89,92; "
+            "game/modules/tome/data/talents/misc/npcs.lua:1160,1181",
+        ),
+        "T_CHARGED_AURA:1": (
+            "0.5",
+            "game/modules/tome/data/talents/psionic/"
+            "projection.lua:27-29,536,542",
+        ),
+        "T_CHARGED_AURA:3": (
+            "0.5",
+            "game/modules/tome/data/talents/psionic/"
+            "projection.lua:27-29,537,542",
+        ),
+        "T_CHARGED_AURA:4": (
+            "6",
+            "game/modules/tome/data/talents/psionic/"
+            "projection.lua:389,424-426,538,542",
+        ),
+        "T_POISON_STORM:0": (
+            "4",
+            "game/modules/tome/data/talents/corruptions/"
+            "blight.lua:160,207-217",
+        ),
+        "T_TWILIT_ECHOES:1": (
+            "0.10",
+            "game/addons/tome-orcs/tome-orcs/data/talents/celestial/"
+            "void.lua:133,150-154",
+        ),
+        "T_TWILIT_ECHOES:2": (
+            "3",
+            "game/addons/tome-orcs/tome-orcs/data/talents/celestial/"
+            "void.lua:131,146,154",
+        ),
+        "T_TWILIT_ECHOES:5": (
+            "3",
+            "game/addons/tome-orcs/tome-orcs/data/talents/celestial/"
+            "void.lua:131,146,154",
+        ),
+        "T_STALK:0": (
+            "40",
+            "game/modules/tome/data/talents/cursed/"
+            "endless-hunt.lua:42-44,84-91",
+        ),
+        "T_STALK:3": (
+            "0.50",
+            "game/modules/tome/data/talents/cursed/"
+            "endless-hunt.lua:45-48,82-91",
+        ),
+        "T_STALK:9": (
+            "1.50",
+            "game/modules/tome/data/talents/cursed/"
+            "endless-hunt.lua:45-48,82-91",
+        ),
+        "T_AURA_OF_SILENCE:0": (
+            "3",
+            "game/modules/tome/data/talents/gifts/"
+            "antimagic.lua:75,111,117",
+        ),
+        "T_AURA_OF_SILENCE:1": (
+            "3",
+            "game/modules/tome/data/talents/gifts/"
+            "antimagic.lua:74,110-111,117",
+        ),
+        "T_AURA_OF_SILENCE:2": (
+            "6",
+            "game/modules/tome/data/talents/gifts/"
+            "antimagic.lua:76,112,117",
+        ),
+        "T_MUTATED_HAND:6": (
+            "30",
+            "game/addons/tome-cults/tome-cults/data/talents/demented/"
+            "tentacles.lua:36,67,80",
+        ),
+        "T_MUTATED_HAND:8": (
+            "10",
+            "game/addons/tome-cults/tome-cults/data/talents/demented/"
+            "tentacles.lua:38,80",
+        ),
+        "T_HEAVY_WEAPON_EXPERTISE:5": (
+            "4",
+            "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+            "heavy-weapons.lua:621,781,788",
+        ),
+        "T_KINETIC_AURA:1": (
+            "0.5",
+            "game/modules/tome/data/talents/psionic/"
+            "projection.lua:27-29,249,258",
+        ),
+        "T_KINETIC_AURA:3": (
+            "0.5",
+            "game/modules/tome/data/talents/psionic/"
+            "projection.lua:27-29,249,258",
+        ),
+        "T_KINETIC_AURA:4": (
+            "6",
+            "game/modules/tome/data/talents/psionic/"
+            "projection.lua:145,181-183,250,258",
+        ),
+        "T_KINETIC_AURA:5": (
+            "6",
+            "game/modules/tome/data/talents/psionic/"
+            "projection.lua:164,254,258",
+        ),
+        "T_THERMAL_AURA:1": (
+            "0.5",
+            "game/modules/tome/data/talents/psionic/"
+            "projection.lua:27-29,369,378",
+        ),
+        "T_THERMAL_AURA:3": (
+            "0.5",
+            "game/modules/tome/data/talents/psionic/"
+            "projection.lua:27-29,369,378",
+        ),
+        "T_THERMAL_AURA:4": (
+            "6",
+            "game/modules/tome/data/talents/psionic/"
+            "projection.lua:269,310-311,370,378",
+        ),
+        "T_THERMAL_AURA:5": (
+            "6",
+            "game/modules/tome/data/talents/psionic/"
+            "projection.lua:293,367,378",
+        ),
+        "T_UNSEEN_FORCE:4": (
+            "5",
+            "game/modules/tome/data/talents/cursed/"
+            "force-of-will.lua:326,367",
+        ),
+        "T_UNSEEN_FORCE:6": (
+            "2",
+            "game/modules/tome/data/talents/cursed/"
+            "force-of-will.lua:331-333,367",
+        ),
+        "T_WEAPON_MANIFOLD:3": (
+            "30",
+            "game/modules/tome/data/talents/chronomancy/"
+            "temporal-combat.lua:276,286,291",
+        ),
+        "T_WEAPON_MANIFOLD:11": (
+            "30",
+            "game/modules/tome/data/talents/chronomancy/"
+            "temporal-combat.lua:275,288,291",
+        ),
+    }
+    COHORT_V5_II_NOTES = {
+        "T_SCATTER_SHOT:3": (
+            "getMarkChance(T_AIM)",
+            "chance * getMarkChance(T_TRUESHOT) / 100",
+            "archery.lua:348-355,409-412",
+            "marksmanship.lua:134",
+            "sniper.lua:166",
+        ),
+        "T_NIGHTMARE:4": (
+            "T_SANDMAN",
+            "20 - combatTalentLimit(T_SANDMAN, 12, 4, 10)",
+            "nightmare.lua:33-38,82,86",
+            "slumber.lua:108",
+        ),
+    }
+    COHORT_V5_II_UNSUPPORTED = {"T_SHIVGOROTH_FORM:3"}
+    COHORT_V5_II_UNVERIFIED = {"T_SKIRMISHER_THROAT_SMASHER:1"}
+
     COHORT_V4_REASONS = {"T_CRUSADE:3": "ambiguous_call"}
 
     SPECIAL_LITERALS = {
@@ -9885,6 +10178,7 @@ class SourceProvenStaticTests(unittest.TestCase):
             | set(self.COHORT_V3_LITERALS)
             | set(self.COHORT_V4_LITERALS)
             | set(self.COHORT_V5_LITERALS)
+            | set(self.COHORT_V5_II_LITERALS)
             | set(self.SPECIAL_LITERALS),
         )
         self.assertEqual(len(self.LITERALS), 8)
@@ -9892,8 +10186,20 @@ class SourceProvenStaticTests(unittest.TestCase):
         self.assertEqual(len(self.COHORT_V3_LITERALS), 40)
         self.assertEqual(len(self.COHORT_V4_LITERALS), 50)
         self.assertEqual(len(self.COHORT_V5_LITERALS), 54)
+        self.assertEqual(len(self.COHORT_V5_II_LITERALS), 53)
         self.assertEqual(len(self.SPECIAL_LITERALS), 3)
         self.assertEqual(len(self.REASONS), 32)
+        self.assertFalse(
+            set(self.COHORT_V5_II_LITERALS)
+            & (
+                set(self.LITERALS)
+                | set(self.COHORT_V2_LITERALS)
+                | set(self.COHORT_V3_LITERALS)
+                | set(self.COHORT_V4_LITERALS)
+                | set(self.COHORT_V5_LITERALS)
+                | set(self.SPECIAL_LITERALS)
+            )
+        )
 
     def test_source_proven_constant_emits_literal(self):
         for slot_id, (text, source) in self.LITERALS.items():
@@ -10130,6 +10436,281 @@ class SourceProvenStaticTests(unittest.TestCase):
                     foreign = wiki.render_slot(talent_id, slot)
                     self.assertNotEqual(foreign["status"], "literal", slot_id)
                     self.assertIsNone(foreign.get("literal"), slot_id)
+
+    @classmethod
+    def _v5_ii_slot(cls, slot_id):
+        if slot_id in cls.COHORT_V5_II_UNSUPPORTED:
+            return {
+                "slot_id": slot_id,
+                "kind": "numeric",
+                "status": "correlated",
+                "call": {
+                    "fn": "getTalentMastery",
+                    "kind": "observation",
+                    "ordinal": 6,
+                },
+                "transform": ["identity"],
+                "arg_values": {},
+            }
+        if slot_id in cls.COHORT_V5_II_UNVERIFIED:
+            return {
+                "slot_id": slot_id,
+                "kind": "numeric",
+                "status": "correlated",
+                "call": {
+                    "fn": "combatScale",
+                    "kind": "primitive",
+                    "ordinal": 2,
+                },
+                "call_args": [1, -0.5, 1, 2.5, 10, 0.25],
+                "call_args_stable": True,
+                "transform": ["mul100"],
+                "arg_values": {},
+            }
+        return cls._slot(slot_id, reason_code="assumed_static")
+
+    def test_cohort_v5_ii_static_literal_emits_exact_text_source_and_notes(self):
+        for slot_id, (text, source) in self.COHORT_V5_II_LITERALS.items():
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(talent_id, self._v5_ii_slot(slot_id))
+                self.assertEqual(rendered["status"], "literal", slot_id)
+                self.assertEqual(
+                    rendered["literal"],
+                    {"text": text, "source": source},
+                    slot_id,
+                )
+                self.assertIsNone(rendered.get("fragment"), slot_id)
+                self.assertIsNone(rendered.get("template"), slot_id)
+                self.assertIsNone(rendered.get("args"), slot_id)
+                self.assertIsNone(rendered.get("reason"), slot_id)
+                if slot_id in self.COHORT_V5_II_NOTES:
+                    notes = rendered["notes"]
+                    self.assertEqual(len(notes), 1, slot_id)
+                    note = notes[0]
+                    self.assertEqual(note["kind"], "state_dependent", slot_id)
+                    self.assertEqual(note["source"], "source_reviewed", slot_id)
+                    self.assertEqual(note["source_ref"], source, slot_id)
+                    for fragment in self.COHORT_V5_II_NOTES[slot_id]:
+                        self.assertIn(fragment, note["text"], slot_id)
+                    self.assertNotIn(
+                        note["text"], rendered["literal"]["text"], slot_id
+                    )
+                    self.assertNotIn("{{", rendered["literal"]["text"], slot_id)
+                else:
+                    self.assertEqual(rendered["notes"], [], slot_id)
+
+    def test_cohort_v5_ii_foreign_reason_and_ok_fail_closed(self):
+        for slot_id in self.COHORT_V5_II_LITERALS:
+            talent_id = slot_id.split(":", 1)[0]
+            foreign = (
+                "assumed_static"
+                if slot_id
+                in (self.COHORT_V5_II_UNSUPPORTED | self.COHORT_V5_II_UNVERIFIED)
+                else "conditional_value"
+            )
+            for reason in (foreign, "ok"):
+                with self.subTest(slot=slot_id, reason=reason):
+                    rendered = wiki.render_slot(
+                        talent_id, self._slot(slot_id, reason)
+                    )
+                    self.assertEqual(rendered["status"], "no_annotation", slot_id)
+                    self.assertEqual(rendered["reason"], reason, slot_id)
+                    self.assertIsNone(rendered.get("literal"), slot_id)
+                    self.assertIsNone(rendered.get("source"), slot_id)
+                    self.assertEqual(rendered["notes"], [], slot_id)
+
+    def test_cohort_v5_ii_requires_exact_slot_id(self):
+        for slot_id in self.COHORT_V5_II_LITERALS:
+            talent_id = slot_id.split(":", 1)[0]
+            altered = slot_id.rsplit(":", 1)[0] + ":99"
+            slot = dict(self._v5_ii_slot(slot_id))
+            slot["slot_id"] = altered
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(talent_id, slot)
+                self.assertNotEqual(rendered["status"], "literal", slot_id)
+                self.assertIsNone(rendered.get("literal"), slot_id)
+                self.assertIsNone(rendered.get("source"), slot_id)
+
+    def test_cohort_v5_ii_unsupported_correlated_requires_exact_call(self):
+        slot_id = "T_SHIVGOROTH_FORM:3"
+        text, source = self.COHORT_V5_II_LITERALS[slot_id]
+        rendered = wiki.render_slot(
+            "T_SHIVGOROTH_FORM", self._v5_ii_slot(slot_id)
+        )
+        self.assertEqual(rendered["status"], "literal")
+        self.assertEqual(
+            rendered["literal"], {"text": text, "source": source}
+        )
+        for call in (
+            {"fn": "getTalentMastery", "kind": "primitive", "ordinal": 6},
+            {"fn": "getTalentRadius", "kind": "observation", "ordinal": 6},
+            {"fn": "combatScale", "kind": "primitive", "ordinal": 6},
+        ):
+            with self.subTest(call=call):
+                slot = {
+                    "slot_id": slot_id,
+                    "kind": "numeric",
+                    "status": "correlated",
+                    "call": call,
+                    "transform": ["identity"],
+                    "arg_values": {},
+                }
+                foreign = wiki.render_slot("T_SHIVGOROTH_FORM", slot)
+                self.assertNotEqual(foreign["status"], "literal", slot_id)
+                self.assertIsNone(foreign.get("literal"), slot_id)
+
+    def test_cohort_v5_ii_unverified_x_requires_exact_combat_scale_shape(self):
+        slot_id = "T_SKIRMISHER_THROAT_SMASHER:1"
+        text, source = self.COHORT_V5_II_LITERALS[slot_id]
+        for stable in (True, False):
+            with self.subTest(stable=stable):
+                slot = {
+                    "slot_id": slot_id,
+                    "kind": "numeric",
+                    "status": "correlated",
+                    "call": {
+                        "fn": "combatScale",
+                        "kind": "primitive",
+                        "ordinal": 2,
+                    },
+                    "call_args": [1, -0.5, 1, 2.5, 10, 0.25],
+                    "call_args_stable": stable,
+                    "transform": ["mul100"],
+                    "arg_values": {},
+                }
+                rendered = wiki.render_slot(
+                    "T_SKIRMISHER_THROAT_SMASHER", slot
+                )
+                self.assertEqual(rendered["status"], "literal", slot_id)
+                self.assertEqual(
+                    rendered["literal"], {"text": text, "source": source}
+                )
+        sampled = wiki.render_slot(
+            "T_SKIRMISHER_THROAT_SMASHER",
+            self._slot(slot_id, "unverified_x"),
+        )
+        self.assertEqual(sampled["status"], "literal")
+        self.assertEqual(
+            sampled["literal"], {"text": text, "source": source}
+        )
+        for call in (
+            {"fn": "combatLimit", "kind": "primitive", "ordinal": 2},
+            {"fn": "combatScale", "kind": "observation", "ordinal": 2},
+        ):
+            with self.subTest(call=call):
+                slot = {
+                    "slot_id": slot_id,
+                    "kind": "numeric",
+                    "status": "correlated",
+                    "call": call,
+                    "call_args": [1, -0.5, 1, 2.5, 10, 0.25],
+                    "call_args_stable": True,
+                    "transform": ["mul100"],
+                    "arg_values": {},
+                }
+                foreign = wiki.render_slot(
+                    "T_SKIRMISHER_THROAT_SMASHER", slot
+                )
+                self.assertNotEqual(foreign["status"], "literal", slot_id)
+                self.assertIsNone(foreign.get("literal"), slot_id)
+
+    def test_cohort_v5_ii_verified_truncation_tokens(self):
+        throat = wiki.render_slot(
+            "T_SKIRMISHER_THROAT_SMASHER",
+            self._v5_ii_slot("T_SKIRMISHER_THROAT_SMASHER:1"),
+        )
+        self.assertEqual(throat["literal"]["text"], "-49")
+        self.assertNotEqual(throat["literal"]["text"], "-50")
+        self.assertNotIn("<x>", throat["literal"]["text"])
+        eternal = wiki.render_slot(
+            "T_SKIRMISHER_THE_ETERNAL_WARRIOR",
+            self._v5_ii_slot("T_SKIRMISHER_THE_ETERNAL_WARRIOR:4"),
+        )
+        self.assertEqual(eternal["literal"]["text"], "19")
+        self.assertNotEqual(eternal["literal"]["text"], "20")
+        self.assertNotIn("<x>", eternal["literal"]["text"])
+
+    def test_cohort_v5_ii_base_notes_stay_out_of_desc_through_export_and_pagegen(
+        self,
+    ):
+        for slot_id in self.COHORT_V5_II_NOTES:
+            talent_id = slot_id.split(":", 1)[0]
+            text, source = self.COHORT_V5_II_LITERALS[slot_id]
+            with self.subTest(slot=slot_id):
+                row = {
+                    "talent_id": talent_id,
+                    "name": talent_id,
+                    "formats": {
+                        "baseline": [
+                            {
+                                "ordinal": 1,
+                                "format": "Value is %d%%.",
+                                "args": [20.0],
+                                "spans": [{"token": "20"}],
+                            }
+                        ]
+                    },
+                    "texts": {"baseline": {"record": "Value is 20%."}},
+                    "slots": [
+                        {
+                            "slot_id": slot_id,
+                            "kind": "numeric",
+                            "status": "sampled",
+                            "reason_code": "assumed_static",
+                            "format_ordinal": 1,
+                            "arg_index": 1,
+                            "arg_values": {"baseline": 20.0},
+                            "call": None,
+                            "transform": [],
+                        }
+                    ],
+                }
+                payload = export.build_export([row], [talent_id])
+                talent = payload["talents"][talent_id]
+                self.assertEqual(
+                    talent["description"], f"Value is #slot{{{slot_id}}}%."
+                )
+                rendered_slot = payload["slots"][slot_id]
+                self.assertEqual(rendered_slot["status"], "literal")
+                self.assertEqual(
+                    rendered_slot["literal"], {"text": text, "source": source}
+                )
+                self.assertEqual(len(rendered_slot["notes"]), 1)
+                page = pagegen.assemble_page(talent, payload["slots"])
+                self.assertEqual(page["desc"], "Value is 20%.")
+                self.assertEqual(page["notes"], rendered_slot["notes"])
+                note = rendered_slot["notes"][0]
+                self.assertNotIn(note["text"], page["desc"])
+                self.assertNotIn(note["source_ref"], page["desc"])
+                for fragment in self.COHORT_V5_II_NOTES[slot_id]:
+                    self.assertIn(fragment, note["text"])
+
+    def test_prior_static_literals_are_unchanged_by_cohort_v5_ii(self):
+        for slot_id, (text, source) in {
+            **self.LITERALS,
+            **self.COHORT_V2_LITERALS,
+            **self.COHORT_V3_LITERALS,
+            **self.COHORT_V4_LITERALS,
+            **self.COHORT_V5_LITERALS,
+            **self.SPECIAL_LITERALS,
+        }.items():
+            talent_id = slot_id.split(":", 1)[0]
+            if slot_id in self.COHORT_V5_LITERALS:
+                slot = self._v5_slot(slot_id)
+            else:
+                reason = self.COHORT_V4_REASONS.get(
+                    slot_id, "assumed_static"
+                )
+                slot = self._slot(slot_id, reason_code=reason)
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(talent_id, slot)
+                self.assertEqual(rendered["status"], "literal", slot_id)
+                self.assertEqual(
+                    rendered["literal"],
+                    {"text": text, "source": source},
+                    slot_id,
+                )
 
     def test_prior_static_literals_are_unchanged_by_cohort_v5(self):
         for slot_id, (text, source) in {
