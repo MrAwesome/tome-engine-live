@@ -4057,6 +4057,69 @@ SOURCE_REVIEWED_EXACT_LITERALS: dict[str, dict[str, Any]] = {
             ),
         },
     },
+    # Phase 10 cohort v6 Destroyer raw-level literals (P10-4, 2026-12-18).
+    # D4: ``getDestroy = util.bound(self:getTalentLevelRaw(t), 1, 5)``
+    # (``wrath.lua:177,185``; ``utils.lua:2418-2422``) is expanded to the
+    # exact ``min(5, max(1, Raw Talent Level))`` bound in each display
+    # formula; ceilings and the ``0.4`` float stay verbatim.  Each row accepts
+    # both the rendered ``expression_unverified`` reason and the raw
+    # pre-verification ``no_transform_fit`` spelling, and foreign reasons or
+    # existing ``ok`` slots fail closed.
+    "T_DESTROYER:3": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "literal": {
+            "text": "ceil(min(5, max(1, Raw Talent Level)) / 3)",
+            "source": (
+                "game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/"
+                "talents/corruptions/wrath.lua:177,185,200; "
+                "game/engines/default/engine/utils.lua:2418-2422"
+            ),
+        },
+    },
+    "T_DESTROYER:5": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "literal": {
+            "text": "3 + ceil(min(5, max(1, Raw Talent Level)) / 2)",
+            "source": (
+                "game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/"
+                "talents/corruptions/wrath.lua:177,185,201; "
+                "game/engines/default/engine/utils.lua:2418-2422"
+            ),
+        },
+    },
+    "T_DESTROYER:6": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "literal": {
+            "text": "ceil(min(5, max(1, Raw Talent Level)) / 4)",
+            "source": (
+                "game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/"
+                "talents/corruptions/wrath.lua:177,185,202; "
+                "game/engines/default/engine/utils.lua:2418-2422"
+            ),
+        },
+    },
+    "T_DESTROYER:7": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "literal": {
+            "text": "ceil(min(5, max(1, Raw Talent Level)) / 2)",
+            "source": (
+                "game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/"
+                "talents/corruptions/wrath.lua:177,185,203; "
+                "game/engines/default/engine/utils.lua:2418-2422"
+            ),
+        },
+    },
+    "T_DESTROYER:9": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "literal": {
+            "text": "min(5, max(1, Raw Talent Level)) * 0.4",
+            "source": (
+                "game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/"
+                "talents/corruptions/wrath.lua:177,185,205; "
+                "game/engines/default/engine/utils.lua:2418-2422"
+            ),
+        },
+    },
 }
 
 
@@ -5784,6 +5847,43 @@ SOURCE_REVIEWED_COHORT_V5_SPECIAL_CARRIERS: dict[str, dict[str, Any]] = {
             "102-106,1860,1948-1960"
         ),
         "notes": [_TRAP_PRIMING_ENDPOINTS_NOTE],
+    },
+}
+
+
+# Phase 10 cohort v6 Destroyer existing-template carriers (P10-4, 2026-12-18).
+# D4: ``T_DESTROYER:1`` is ``getPower = 5 + math.ceil(
+# combatTalentSpellDamage(t, 6, 30))`` and ``:2`` is the tooltip's capped
+# percentage ``math.min(math.ceil(getPower / 40 * 100), 100)``
+# (``wrath.lua:178,185-202``; ``wrath.lua:178,199``).  Both keep the existing
+# ``ctspd`` template with args ``6,30`` and the exact nested ceiling spelling.
+# The map is keyed by the exact slot id and applies only while the slot's
+# current reason matches ``from_reason``; an ``ok``, correlated, or
+# re-bucketed slot fails closed.  ``T_DESTROYER:1`` is
+# ``ambiguous_composition``; ``T_DESTROYER:2`` is ``expression_unverified``
+# and also accepts the raw pre-verification ``no_transform_fit`` spelling.
+SOURCE_REVIEWED_COHORT_V6_CARRIERS: dict[str, dict[str, Any]] = {
+    "T_DESTROYER:1": {
+        "from_reason": "ambiguous_composition",
+        "fragment": "5 + ceil({{ctspd|6|30}})",
+        "template": "ctspd",
+        "args": ["6", "30"],
+        "rounding": "ceil",
+        "source": (
+            "game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/"
+            "talents/corruptions/wrath.lua:178,185-202"
+        ),
+    },
+    "T_DESTROYER:2": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": "min(100, ceil((5 + ceil({{ctspd|6|30}})) / 40 * 100))",
+        "template": "ctspd",
+        "args": ["6", "30"],
+        "rounding": "ceil",
+        "source": (
+            "game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/"
+            "talents/corruptions/wrath.lua:178,199"
+        ),
     },
 }
 
@@ -8638,6 +8738,7 @@ def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | Non
             or SOURCE_REVIEWED_COHORT_V4_CARRIERS.get(slot_id)
             or SOURCE_REVIEWED_COHORT_V5_CARRIERS.get(slot_id)
             or SOURCE_REVIEWED_COHORT_V5_SPECIAL_CARRIERS.get(slot_id)
+            or SOURCE_REVIEWED_COHORT_V6_CARRIERS.get(slot_id)
         )
         special_carrier = SOURCE_REVIEWED_COHORT_V4_SPECIAL_CARRIERS.get(slot_id)
         static_review = SOURCE_PROVEN_STATIC.get(slot_id)
@@ -9098,6 +9199,7 @@ def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | Non
             or SOURCE_REVIEWED_COHORT_V4_SPECIAL_CARRIERS.get(slot_id)
             or SOURCE_REVIEWED_COHORT_V5_CARRIERS.get(slot_id)
             or SOURCE_REVIEWED_COHORT_V5_SPECIAL_CARRIERS.get(slot_id)
+            or SOURCE_REVIEWED_COHORT_V6_CARRIERS.get(slot_id)
         )
         if cohort_carrier is not None:
             from_reason = cohort_carrier.get("from_reason")

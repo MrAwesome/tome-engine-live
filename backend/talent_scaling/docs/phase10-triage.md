@@ -141,3 +141,17 @@ Implemented `T_THROWING_KNIVES:8`, `:9`, `:10`, and `:13` in
 `variable 78→82`, `unsupported 4→0`, `literal 330`, `no_annotation 60`,
 `ok 3272`, `needs_manual 19` over 3763 slots; cohort pagegen `2/3`;
 all-talent pagegen `1436/1488`; unit suite 705 tests OK (3 skipped).
+
+### P10-4 — Destroyer carriers and raw-level literals (2026-12-18)
+
+Implemented `T_DESTROYER:1` and `:2` in `SOURCE_REVIEWED_COHORT_V6_CARRIERS`
+as `ctspd` carriers with args `6,30` and exact-id `ambiguous_composition` /
+`expression_unverified`+`no_transform_fit` guards. `T_DESTROYER:3`, `:5`,
+`:6`, `:7`, and `:9` are in `SOURCE_REVIEWED_EXACT_LITERALS` as exact plain
+literals with the expanded `min(5, max(1, Raw Talent Level))` bound,
+verbatim ceilings/`0.4`, and `wrath.lua` + `utils.lua:2418-2422` citations.
+Existing `T_DESTROYER:0/4/8/10` rows and prior maps are unchanged; no new
+template was added. Measured combined projection: `ok 3272→3274`,
+`literal 330→335`, `no_annotation 60→53`, `variable 82`, `unsupported 0`,
+`needs_manual 19` over 3763 slots; cohort pagegen `3/3`; all-talent pagegen
+`1437/1488`; unit suite 714 tests OK (3 skipped).

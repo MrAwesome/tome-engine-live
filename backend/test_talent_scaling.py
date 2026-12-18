@@ -12556,12 +12556,42 @@ class ExactLiteralSourceReviewTests(unittest.TestCase):
             "force-of-will.lua:343-344,362-364,367",
         ),
     }
-    # Phase 10 cohort v6 exact plain literal (P10-1, 2026-12-18).
+    # Phase 10 cohort v6 exact plain literals (P10-1/P10-4, 2026-12-18).
     COHORT_V6_EXACT_LITERALS = {
         "T_GLYPHS:10": (
             "1",
             "game/modules/tome/data/talents/celestial/"
             "glyphs.lua:32,62,343,353,357",
+        ),
+        "T_DESTROYER:3": (
+            "ceil(min(5, max(1, Raw Talent Level)) / 3)",
+            "game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/"
+            "talents/corruptions/wrath.lua:177,185,200; "
+            "game/engines/default/engine/utils.lua:2418-2422",
+        ),
+        "T_DESTROYER:5": (
+            "3 + ceil(min(5, max(1, Raw Talent Level)) / 2)",
+            "game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/"
+            "talents/corruptions/wrath.lua:177,185,201; "
+            "game/engines/default/engine/utils.lua:2418-2422",
+        ),
+        "T_DESTROYER:6": (
+            "ceil(min(5, max(1, Raw Talent Level)) / 4)",
+            "game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/"
+            "talents/corruptions/wrath.lua:177,185,202; "
+            "game/engines/default/engine/utils.lua:2418-2422",
+        ),
+        "T_DESTROYER:7": (
+            "ceil(min(5, max(1, Raw Talent Level)) / 2)",
+            "game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/"
+            "talents/corruptions/wrath.lua:177,185,203; "
+            "game/engines/default/engine/utils.lua:2418-2422",
+        ),
+        "T_DESTROYER:9": (
+            "min(5, max(1, Raw Talent Level)) * 0.4",
+            "game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/"
+            "talents/corruptions/wrath.lua:177,185,205; "
+            "game/engines/default/engine/utils.lua:2418-2422",
         ),
     }
     COHORT_V5_EXACT_DISPLAY = {
@@ -12661,7 +12691,7 @@ class ExactLiteralSourceReviewTests(unittest.TestCase):
             | set(self.COHORT_V5_EXACT_LITERALS)
             | set(self.COHORT_V6_EXACT_LITERALS),
         )
-        self.assertEqual(len(wiki.SOURCE_REVIEWED_EXACT_LITERALS), 46)
+        self.assertEqual(len(wiki.SOURCE_REVIEWED_EXACT_LITERALS), 51)
 
     def test_each_literal_emits_its_text_and_source(self):
         for slot_id, (text, source) in self.LITERALS.items():
@@ -23958,6 +23988,509 @@ class Phase10CohortV6KnifeVariablesTests(unittest.TestCase):
             )
             self.assertEqual(rendered["status"], "variable", slot_id)
             self.assertIsNone(rendered["reason"], slot_id)
+
+
+class Phase10CohortV6DestroyerTests(unittest.TestCase):
+    """P10-4: Destroyer ctspd carriers and exact raw-level literals."""
+
+    CARRIERS = {
+        "T_DESTROYER:1": {
+            "from_reason": "ambiguous_composition",
+            "reasons": ("ambiguous_composition",),
+            "fragment": "5 + ceil({{ctspd|6|30}})",
+            "template": "ctspd",
+            "args": ["6", "30"],
+            "rounding": "ceil",
+            "source": (
+                "game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/"
+                "talents/corruptions/wrath.lua:178,185-202"
+            ),
+        },
+        "T_DESTROYER:2": {
+            "from_reason": ("expression_unverified", "no_transform_fit"),
+            "reasons": ("expression_unverified", "no_transform_fit"),
+            "fragment": (
+                "min(100, ceil((5 + ceil({{ctspd|6|30}})) / 40 * 100))"
+            ),
+            "template": "ctspd",
+            "args": ["6", "30"],
+            "rounding": "ceil",
+            "source": (
+                "game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/"
+                "talents/corruptions/wrath.lua:178,199"
+            ),
+        },
+    }
+
+    LITERALS = {
+        "T_DESTROYER:3": {
+            "text": "ceil(min(5, max(1, Raw Talent Level)) / 3)",
+            "source": (
+                "game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/"
+                "talents/corruptions/wrath.lua:177,185,200; "
+                "game/engines/default/engine/utils.lua:2418-2422"
+            ),
+        },
+        "T_DESTROYER:5": {
+            "text": "3 + ceil(min(5, max(1, Raw Talent Level)) / 2)",
+            "source": (
+                "game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/"
+                "talents/corruptions/wrath.lua:177,185,201; "
+                "game/engines/default/engine/utils.lua:2418-2422"
+            ),
+        },
+        "T_DESTROYER:6": {
+            "text": "ceil(min(5, max(1, Raw Talent Level)) / 4)",
+            "source": (
+                "game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/"
+                "talents/corruptions/wrath.lua:177,185,202; "
+                "game/engines/default/engine/utils.lua:2418-2422"
+            ),
+        },
+        "T_DESTROYER:7": {
+            "text": "ceil(min(5, max(1, Raw Talent Level)) / 2)",
+            "source": (
+                "game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/"
+                "talents/corruptions/wrath.lua:177,185,203; "
+                "game/engines/default/engine/utils.lua:2418-2422"
+            ),
+        },
+        "T_DESTROYER:9": {
+            "text": "min(5, max(1, Raw Talent Level)) * 0.4",
+            "source": (
+                "game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/"
+                "talents/corruptions/wrath.lua:177,185,205; "
+                "game/engines/default/engine/utils.lua:2418-2422"
+            ),
+        },
+    }
+
+    @staticmethod
+    def _slot(slot_id, reason_code=None, status="sampled", **extra):
+        slot = {
+            "slot_id": slot_id,
+            "kind": "numeric",
+            "status": status,
+            "reason_code": reason_code,
+            "transform": [],
+            "call": None,
+            "arg_values": {},
+        }
+        slot.update(extra)
+        return slot
+
+    @staticmethod
+    def _row(talent_id, slot_id, reason):
+        return {
+            "talent_id": talent_id,
+            "name": talent_id,
+            "formats": {
+                "baseline": [
+                    {
+                        "ordinal": 1,
+                        "format": "Value is %d.",
+                        "args": [1],
+                        "spans": [{"token": "1"}],
+                    }
+                ]
+            },
+            "texts": {"baseline": {"record": "Value is 1."}},
+            "slots": [
+                {
+                    "slot_id": slot_id,
+                    "kind": "numeric",
+                    "status": "sampled",
+                    "reason_code": reason,
+                    "format_ordinal": 1,
+                    "arg_index": 1,
+                    "arg_values": {"baseline": 1.0},
+                    "call": None,
+                    "transform": [],
+                }
+            ],
+        }
+
+    def test_map_accounts_for_the_two_carriers_and_five_literals(self):
+        self.assertEqual(
+            set(wiki.SOURCE_REVIEWED_COHORT_V6_CARRIERS),
+            set(self.CARRIERS),
+        )
+        self.assertEqual(len(wiki.SOURCE_REVIEWED_COHORT_V6_CARRIERS), 2)
+        existing = (
+            set(wiki.SOURCE_REVIEWED_CARRIERS)
+            | set(wiki.SOURCE_REVIEWED_COMPOSITE_CARRIERS)
+            | set(wiki.SOURCE_REVIEWED_CTS_CARRIERS)
+            | set(wiki.SOURCE_REVIEWED_COHORT_V2_CARRIERS)
+            | set(wiki.SOURCE_REVIEWED_COHORT_V3_CARRIERS)
+            | set(wiki.SOURCE_REVIEWED_COHORT_V4_CARRIERS)
+            | set(wiki.SOURCE_REVIEWED_COHORT_V4_SPECIAL_CARRIERS)
+            | set(wiki.SOURCE_REVIEWED_COHORT_V5_CARRIERS)
+            | set(wiki.SOURCE_REVIEWED_COHORT_V5_SPECIAL_CARRIERS)
+        )
+        self.assertFalse(set(self.CARRIERS) & existing)
+        for slot_id, expected in self.CARRIERS.items():
+            review = wiki.SOURCE_REVIEWED_COHORT_V6_CARRIERS[slot_id]
+            self.assertEqual(review["from_reason"], expected["from_reason"])
+            self.assertEqual(review["fragment"], expected["fragment"])
+            self.assertEqual(review["template"], expected["template"])
+            self.assertEqual(review["args"], expected["args"])
+            self.assertEqual(review["rounding"], expected["rounding"])
+            self.assertEqual(review["source"], expected["source"])
+        for slot_id, expected in self.LITERALS.items():
+            self.assertIn(slot_id, wiki.SOURCE_REVIEWED_EXACT_LITERALS)
+            self.assertNotIn(slot_id, wiki.SOURCE_PROVEN_STATIC)
+            self.assertNotIn(slot_id, wiki.SOURCE_REVIEWED_VARIABLE)
+            review = wiki.SOURCE_REVIEWED_EXACT_LITERALS[slot_id]
+            self.assertEqual(
+                review["from_reason"],
+                ("expression_unverified", "no_transform_fit"),
+            )
+            self.assertEqual(
+                review["literal"],
+                {"text": expected["text"], "source": expected["source"]},
+            )
+            self.assertNotIn("{{", expected["text"])
+            self.assertNotIn("}}", expected["text"])
+        self.assertEqual(
+            {
+                spec["template"]
+                for spec in wiki.SOURCE_REVIEWED_COHORT_V6_CARRIERS.values()
+            },
+            {"ctspd"},
+        )
+        for existing_slot in (
+            "T_DESTROYER:0",
+            "T_DESTROYER:4",
+            "T_DESTROYER:8",
+            "T_DESTROYER:10",
+        ):
+            self.assertNotIn(
+                existing_slot, wiki.SOURCE_REVIEWED_COHORT_V6_CARRIERS
+            )
+            self.assertNotIn(existing_slot, wiki.SOURCE_REVIEWED_EXACT_LITERALS)
+
+    def test_each_carrier_emits_exact_fragment_template_args_rounding_source(
+        self,
+    ):
+        for slot_id, expected in self.CARRIERS.items():
+            for reason in expected["reasons"]:
+                with self.subTest(slot=slot_id, reason=reason):
+                    rendered = wiki.render_slot(
+                        "T_DESTROYER", self._slot(slot_id, reason)
+                    )
+                    self.assertEqual(rendered["status"], "ok")
+                    self.assertEqual(rendered["fragment"], expected["fragment"])
+                    self.assertEqual(rendered["template"], expected["template"])
+                    self.assertEqual(rendered["args"], expected["args"])
+                    self.assertEqual(rendered["rounding"], expected["rounding"])
+                    self.assertEqual(rendered["source"], expected["source"])
+                    self.assertIsNone(rendered.get("literal"))
+                    self.assertIsNone(rendered.get("reason"))
+                    self.assertEqual(rendered["notes"], [])
+                    self.assertNotIn("<x>", rendered["fragment"])
+                    self.assertNotIn("#slot{", rendered["fragment"])
+        self.assertEqual(
+            self.CARRIERS["T_DESTROYER:1"]["fragment"],
+            "5 + ceil({{ctspd|6|30}})",
+        )
+        self.assertEqual(
+            self.CARRIERS["T_DESTROYER:2"]["fragment"],
+            "min(100, ceil((5 + ceil({{ctspd|6|30}})) / 40 * 100))",
+        )
+        self.assertEqual(
+            self.CARRIERS["T_DESTROYER:2"]["fragment"].count(
+                "ceil({{ctspd|6|30}})"
+            ),
+            1,
+        )
+        self.assertIn("/ 40 * 100))", self.CARRIERS["T_DESTROYER:2"]["fragment"])
+        self.assertNotIn("0.4", self.CARRIERS["T_DESTROYER:2"]["fragment"])
+
+    def test_each_literal_emits_exact_helper_text_source_and_no_template(self):
+        for slot_id, expected in self.LITERALS.items():
+            for reason in ("expression_unverified", "no_transform_fit"):
+                with self.subTest(slot=slot_id, reason=reason):
+                    rendered = wiki.render_slot(
+                        "T_DESTROYER", self._slot(slot_id, reason)
+                    )
+                    self.assertEqual(rendered["status"], "literal")
+                    self.assertEqual(
+                        rendered["literal"],
+                        {"text": expected["text"], "source": expected["source"]},
+                    )
+                    self.assertIsNone(rendered["fragment"])
+                    self.assertIsNone(rendered["template"])
+                    self.assertIsNone(rendered["args"])
+                    self.assertIsNone(rendered["reason"])
+                    self.assertEqual(rendered["notes"], [])
+                    text = rendered["literal"]["text"]
+                    self.assertNotIn("{{", text)
+                    self.assertNotIn("}}", text)
+                    self.assertNotIn("<x>", text)
+                    self.assertNotIn("#slot{", text)
+                    self.assertNotIn("dest =", text)
+                    self.assertIn(
+                        "game/engines/default/engine/utils.lua:2418-2422",
+                        rendered["literal"]["source"],
+                    )
+                    self.assertIn("wrath.lua:177,185,", rendered["literal"]["source"])
+        self.assertEqual(
+            self.LITERALS["T_DESTROYER:3"]["text"],
+            "ceil(min(5, max(1, Raw Talent Level)) / 3)",
+        )
+        self.assertEqual(
+            self.LITERALS["T_DESTROYER:5"]["text"],
+            "3 + ceil(min(5, max(1, Raw Talent Level)) / 2)",
+        )
+        self.assertEqual(
+            self.LITERALS["T_DESTROYER:6"]["text"],
+            "ceil(min(5, max(1, Raw Talent Level)) / 4)",
+        )
+        self.assertEqual(
+            self.LITERALS["T_DESTROYER:7"]["text"],
+            "ceil(min(5, max(1, Raw Talent Level)) / 2)",
+        )
+        self.assertEqual(
+            self.LITERALS["T_DESTROYER:9"]["text"],
+            "min(5, max(1, Raw Talent Level)) * 0.4",
+        )
+        self.assertTrue(
+            self.LITERALS["T_DESTROYER:9"]["text"].endswith(" * 0.4")
+        )
+        self.assertNotIn("0.40", self.LITERALS["T_DESTROYER:9"]["text"])
+        self.assertNotIn("0.4f", self.LITERALS["T_DESTROYER:9"]["text"])
+        self.assertTrue(
+            self.LITERALS["T_DESTROYER:6"]["text"].endswith(
+                "min(5, max(1, Raw Talent Level)) / 4)"
+            )
+        )
+        self.assertTrue(
+            self.LITERALS["T_DESTROYER:7"]["text"].endswith(
+                "min(5, max(1, Raw Talent Level)) / 2)"
+            )
+        )
+        self.assertTrue(
+            self.LITERALS["T_DESTROYER:5"]["text"].startswith(
+                "3 + ceil(min(5, max(1, Raw Talent Level)) / 2)"
+            )
+        )
+        for expected in self.LITERALS.values():
+            self.assertIn("min(5, max(1, Raw Talent Level))", expected["text"])
+
+    def test_each_row_fails_closed_for_foreign_reasons(self):
+        carrier_foreign = {
+            "T_DESTROYER:1": (
+                "expression_unverified",
+                "no_transform_fit",
+                "assumed_static",
+                "conditional_value",
+                "unsupported",
+                "no_source_candidate",
+            ),
+            "T_DESTROYER:2": (
+                "ambiguous_composition",
+                "assumed_static",
+                "conditional_value",
+                "unsupported",
+                "no_source_candidate",
+            ),
+        }
+        for slot_id, reasons in carrier_foreign.items():
+            for reason in reasons:
+                with self.subTest(slot=slot_id, reason=reason):
+                    rendered = wiki.render_slot(
+                        "T_DESTROYER", self._slot(slot_id, reason)
+                    )
+                    self.assertEqual(rendered["status"], "no_annotation")
+                    self.assertEqual(rendered["reason"], reason)
+                    self.assertIsNone(rendered.get("fragment"))
+                    self.assertIsNone(rendered.get("literal"))
+                    self.assertIsNone(rendered.get("source"))
+                    self.assertEqual(rendered["notes"], [])
+        for slot_id in self.LITERALS:
+            for reason in (
+                "conditional_value",
+                "assumed_static",
+                "ambiguous_composition",
+                "unsupported",
+                "no_source_candidate",
+                "expression_source_unavailable",
+            ):
+                with self.subTest(slot=slot_id, reason=reason):
+                    rendered = wiki.render_slot(
+                        "T_DESTROYER", self._slot(slot_id, reason)
+                    )
+                    self.assertEqual(rendered["status"], "no_annotation")
+                    self.assertEqual(rendered["reason"], reason)
+                    self.assertIsNone(rendered.get("fragment"))
+                    self.assertIsNone(rendered.get("literal"))
+                    self.assertIsNone(rendered.get("template"))
+                    self.assertIsNone(rendered.get("args"))
+                    self.assertIsNone(rendered.get("source"))
+                    self.assertEqual(rendered["notes"], [])
+
+    def test_existing_ok_slots_fail_closed_for_all_seven_rows(self):
+        for slot_id in self.CARRIERS:
+            with self.subTest(slot=slot_id, reason="ok"):
+                rendered = wiki.render_slot(
+                    "T_DESTROYER", self._slot(slot_id, "ok")
+                )
+                self.assertEqual(rendered["status"], "no_annotation")
+                self.assertEqual(rendered["reason"], "ok")
+                self.assertIsNone(rendered.get("fragment"))
+                self.assertIsNone(rendered.get("source"))
+                self.assertEqual(rendered["notes"], [])
+        for slot_id in self.LITERALS:
+            with self.subTest(slot=slot_id, reason="ok"):
+                rendered = wiki.render_slot(
+                    "T_DESTROYER", self._slot(slot_id, "ok")
+                )
+                self.assertEqual(rendered["status"], "no_annotation")
+                self.assertEqual(rendered["reason"], "ok")
+                self.assertIsNone(rendered.get("literal"))
+                self.assertIsNone(rendered.get("source"))
+                self.assertEqual(rendered["notes"], [])
+
+    def test_rows_require_exact_slot_ids(self):
+        for slot_id, expected in self.CARRIERS.items():
+            reason = expected["reasons"][0]
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    "T_DESTROYER", self._slot("T_DESTROYER:99", reason)
+                )
+                self.assertEqual(rendered["status"], "no_annotation")
+                self.assertEqual(rendered["reason"], reason)
+                self.assertIsNone(rendered.get("fragment"))
+                self.assertIsNone(rendered.get("source"))
+                self.assertEqual(rendered["notes"], [])
+        for slot_id in self.LITERALS:
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    "T_DESTROYER",
+                    self._slot("T_DESTROYER:99", "expression_unverified"),
+                )
+                self.assertEqual(rendered["status"], "no_annotation")
+                self.assertEqual(rendered["reason"], "expression_unverified")
+                self.assertIsNone(rendered.get("literal"))
+                self.assertIsNone(rendered.get("source"))
+                self.assertEqual(rendered["notes"], [])
+
+    def test_correlated_slots_do_not_use_reviewed_rows(self):
+        for slot_id, expected in self.CARRIERS.items():
+            slot = self._slot(
+                slot_id,
+                status="correlated",
+                call={
+                    "fn": "combatTalentSpellDamage",
+                    "kind": "primitive",
+                    "ordinal": 1,
+                },
+                call_args=["T_DESTROYER", 6, 30],
+                call_args_stable=True,
+            )
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot("T_DESTROYER", slot)
+                self.assertNotEqual(
+                    rendered.get("fragment"), expected["fragment"]
+                )
+                self.assertNotEqual(rendered.get("source"), expected["source"])
+        for slot_id, expected in self.LITERALS.items():
+            slot = self._slot(
+                slot_id,
+                status="correlated",
+                call={"fn": "getTalentLevel", "kind": "observation"},
+            )
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot("T_DESTROYER", slot)
+                self.assertNotEqual(
+                    rendered.get("literal"),
+                    {"text": expected["text"], "source": expected["source"]},
+                )
+                self.assertNotEqual(rendered.get("source"), expected["source"])
+                self.assertEqual(rendered.get("notes"), [])
+
+    def test_existing_destroyer_ok_rows_are_unchanged(self):
+        duration = wiki.render_slot(
+            "T_DESTROYER",
+            {
+                "slot_id": "T_DESTROYER:0",
+                "kind": "numeric",
+                "status": "correlated",
+                "call": {
+                    "fn": "combatTalentScale",
+                    "kind": "primitive",
+                    "ordinal": 1,
+                },
+                "call_args": ["T_DESTROYER", 4, 7],
+                "call_args_stable": True,
+                "transform": ["floor"],
+                "arg_values": {},
+            },
+        )
+        self.assertEqual(duration["status"], "ok")
+        self.assertEqual(duration["fragment"], "{{cts|4|7}}")
+        self.assertEqual(duration["template"], "cts")
+        self.assertEqual(duration["args"], ["4", "7"])
+        self.assertEqual(duration["rounding"], "floor")
+        self.assertEqual(duration["notes"], [])
+        for slot_id in (
+            "T_DESTROYER:0",
+            "T_DESTROYER:4",
+            "T_DESTROYER:8",
+            "T_DESTROYER:10",
+        ):
+            self.assertNotIn(
+                slot_id, wiki.SOURCE_REVIEWED_COHORT_V6_CARRIERS
+            )
+            self.assertNotIn(slot_id, wiki.SOURCE_REVIEWED_EXACT_LITERALS)
+            self.assertNotIn(slot_id, wiki.SOURCE_PROVEN_STATIC)
+        self.assertEqual(len(wiki.SOURCE_REVIEWED_COHORT_V5_CARRIERS), 21)
+        self.assertEqual(
+            len(wiki.SOURCE_REVIEWED_COHORT_V5_SPECIAL_CARRIERS), 13
+        )
+        self.assertEqual(len(wiki.SOURCE_REVIEWED_CARRIERS), 3)
+        self.assertEqual(len(wiki.SOURCE_REVIEWED_COHORT_V4_CARRIERS), 12)
+
+    def test_export_and_pagegen_substitute_carriers_and_literals(self):
+        for slot_id, expected in self.CARRIERS.items():
+            reason = expected["reasons"][0]
+            with self.subTest(slot=slot_id):
+                row = self._row("T_DESTROYER", slot_id, reason)
+                payload = export.build_export([row], ["T_DESTROYER"])
+                talent = payload["talents"]["T_DESTROYER"]
+                self.assertEqual(talent["layout"], "verified")
+                self.assertEqual(talent["placeholders"], 1)
+                self.assertEqual(
+                    talent["description"], f"Value is #slot{{{slot_id}}}."
+                )
+                self.assertEqual(payload["slots"][slot_id]["status"], "ok")
+                self.assertEqual(
+                    pagegen.render_description(talent, payload["slots"]),
+                    f"Value is {expected['fragment']}.",
+                )
+        for slot_id, expected in self.LITERALS.items():
+            with self.subTest(slot=slot_id):
+                row = self._row(
+                    "T_DESTROYER", slot_id, "expression_unverified"
+                )
+                payload = export.build_export([row], ["T_DESTROYER"])
+                talent = payload["talents"]["T_DESTROYER"]
+                self.assertEqual(talent["layout"], "verified")
+                self.assertEqual(talent["placeholders"], 1)
+                self.assertEqual(
+                    talent["description"], f"Value is #slot{{{slot_id}}}."
+                )
+                self.assertEqual(
+                    payload["slots"][slot_id]["status"], "literal"
+                )
+                self.assertEqual(
+                    payload["slots"][slot_id]["literal"],
+                    {"text": expected["text"], "source": expected["source"]},
+                )
+                self.assertEqual(
+                    pagegen.render_description(talent, payload["slots"]),
+                    f"Value is {expected['text']}.",
+                )
 
 
 if __name__ == "__main__":
