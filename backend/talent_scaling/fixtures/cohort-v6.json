@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "generated": "2026-12-18",
+  "name": "cohort-v6-tail-3",
+  "selection": "Remaining mapped talents failing pagegen in the phase-9 ts5-f6 combined projection (T_DESTROYER, T_THROWING_KNIVES, T_GLYPHS); all 3 mapped pages and 22 blocking slots (T_GLYPHS 8, T_THROWING_KNIVES 7, T_DESTROYER 7).",
+  "source_artifact": "backend/talent_scaling/.artifacts/ts5-f6/combined-full",
+  "baseline": {
+    "pages": 3,
+    "slots": 33,
+    "blocking_slots": 22,
+    "reasons": {
+      "no_annotation/ambiguous_composition": 1,
+      "no_annotation/assumed_static": 10,
+      "no_annotation/expression_unverified": 6,
+      "unsupported/no wiki template for observation getTalentMastery": 1,
+      "unsupported/no wiki template for observation getTalentRange": 1,
+      "unsupported/no wiki template for rescaleCombatStats": 1,
+      "unsupported/no wiki template for rescaleDamage": 2
+    },
+    "classes": {
+      "static_literal": 6,
+      "exact_literal": 6,
+      "template_carrier": 2,
+      "state_variable": 8
+    }
+  },
+  "talents": [
+    "T_DESTROYER",
+    "T_GLYPHS",
+    "T_THROWING_KNIVES"
+  ]
+}
