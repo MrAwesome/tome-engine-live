@@ -1,7 +1,7 @@
 # Assumptions, caveats, and open questions
 
 Status: living document
-Last updated: 2026-12-17
+Last updated: 2026-12-18
 
 This is the working memory for the talent scaling extraction subproject. Update
 it when a scope decision, engine fact, or unresolved question would otherwise
@@ -342,6 +342,95 @@ answers are recorded in the decision log. What remains:
   C1 starts only after B2 and a wiki-batch go-ahead.
 
 ## Decision log
+
+### 2026-12-18
+
+- Phase 9 closed: cohort v5 pagegen `75/75`; final combined projection over
+  frozen `ts5-f6` is `3,763` slots = `3,272 ok / 70 no_annotation / 19
+  needs_manual / 5 unsupported / 323 literal / 74 variable`; all-talent
+  pagegen `1,434/1,488`; base projection `2,675` slots = `2,335 ok / 31
+  no_annotation / 19 needs_manual / 5 unsupported / 234 literal / 51
+  variable`, pagegen `1,009/1,040`. No engine run; report in
+  `docs/phase9-report.md`. Remaining: 3 mapped failing pages / 22 blocking
+  slots (`T_DESTROYER`, `T_THROWING_KNIVES`, `T_GLYPHS`) and 51 unmapped
+  failing talents.
+- D1 nested-format artifact: `T_MUTATED_HAND:0` is excluded from
+  exported/declared slots with reason `nested_format_artifact`; it is the
+  inner `descCombat` `%d%% %s` stat line (`100% Mag`) inside the outer `%s`
+  with no top-level placeholder
+  (`game/addons/tome-cults/tome-cults/data/talents/demented/tentacles.lua:55-64,70-80`;
+  `game/modules/tome/class/Object.lua:832,854`). D2 conditional-fragment
+  artifact: `T_DEEPROCK_FORM:0` is excluded with reason
+  `conditional_fragment_artifact`; it is the baseline-absent conditional
+  Mountainhewn immunity clause
+  (`game/modules/tome/data/talents/spells/deeprock.lua:52-54,60`). Both remove
+  only the placeholder requirement; raw records stay private, descriptions are
+  unchanged except no placeholder, and pagegen missing-placeholder strictness
+  is preserved.
+- D3 base literal + note extension: `T_NIGHTMARE:4` emits literal `20` plus a
+  note for the Sandman reduction
+  `20 - combatTalentLimit(T_SANDMAN, 12, 4, 10)`
+  (`game/modules/tome/data/talents/psionic/nightmare.lua:33-38,82,86;
+  game/modules/tome/data/talents/psionic/slumber.lua:108`), and
+  `T_SCATTER_SHOT:3` emits literal `20` plus a note for active Aim/Trueshot
+  mark-chance modifiers
+  (`game/modules/tome/data/talents/techniques/archery.lua:348-355,409-412;
+  game/modules/tome/data/talents/techniques/marksmanship.lua:134;
+  game/modules/tome/data/talents/techniques/sniper.lua:166`). Notes stay
+  outside `desc=`, following phase-8 D5.
+- Frozen display tokens emitted verbatim: `T_SKIRMISHER_THROAT_SMASHER:1`
+  `-49` (`game/modules/tome/data/talents/cunning/called-shots.lua:138-140,178-183`)
+  and `T_SKIRMISHER_THE_ETERNAL_WARRIOR:4` `19`
+  (`game/modules/tome/data/talents/techniques/tireless-combatant.lua:210-216,236-239`).
+  Four raw `unsupported` `getTalentMastery` observation rows emit the constant
+  `10` (Constitution) through `from_reason: unsupported`; the recorded
+  observation was a mis-correlation
+  (`game/modules/tome/data/talents/gifts/summon-distance.lua:423,490,495,666,734,739`;
+  `game/modules/tome/data/talents/gifts/summon-utility.lua:251-257,322,327`;
+  `game/modules/tome/data/talents/spells/water.lua:198,206,211-225;
+  game/modules/tome/class/Actor.lua:6809`).
+- D4 trap template reuse: Trap Mastery detection/disarm use free-text
+  `Talent Level * Cunning` with the existing `cs` template; Trap Mastery
+  stealth (`{{trap|25|100|Cun}}`) and Purging Trap
+  (`25 + {{trap|25|100|Wil}} * 25` with `/2` and `/4` transforms) reuse the
+  existing `{{trap|...}}` contract with no new template. Trap Mastery:6 and
+  Purging Trap `:0`-`:4` preserve the note that Trap Priming controlling
+  mastery uses `12/60` endpoints instead of `25/100`
+  (`game/modules/tome/data/talents/cunning/traps.lua:73,84,97-106,565,636,665,777,1860,1948-1960`).
+- D5 max helper carrier: `T_AURA_OF_SILENCE:3` reuses F2c-1's
+  `max({{ctmd|1|110}}, {{ctpd|1|110}})` helper shape without an outer `floor`
+  because this slot displays `%0.2f` unlike F2c-1
+  (`game/modules/tome/data/talents/gifts/antimagic.lua:19-21,77,111-117`;
+  `game/modules/tome/class/interface/Combat.lua:2152-2158,1771-1777`).
+- D6 variable state route wording: the 36 state/equipment rows use short
+  descriptive plain text that reads inside the fixed sentence, with no trailing
+  spaces and no template markup/`<x>`/`#slot`; exact formulas and dependency
+  notes stay outside `desc=`. `SOURCE_PROVEN_STATIC` reason-only entries
+  reclassify `assumed_static` rows to `equipment_state`/`state_dependent`
+  before `SOURCE_REVIEWED_VARIABLE` matches; the correlated `combatScale`
+  slots (`T_SUPERNOVA:3`, `T_SKIRMISHER_THROAT_SMASHER:3`) route through the
+  exact-id `unverified_x` guard. Weapon Manifold rows keep `Paradox
+  Spellpower` out of a new atom and preserve the exact
+  `getParadoxSpellpower` dependency note
+  (`game/modules/tome/data/talents/chronomancy/temporal-combat.lua:273,291-292;
+  game/modules/tome/data/talents/chronomancy/chronomancer.lua:154-185`).
+- D7 nested full-description handling: `T_BOULDER_ROCK:3` `100` and `:7` `1`
+  (`deeprock.lua:89,92; npcs.lua:1154,1160,1181; Actor.lua:6809`),
+  `T_VOLCANIC_ROCK:0` `200` and `:4` `100`
+  (`deeprock.lua:73,76; npcs.lua:1539,1546; Actor.lua:6790,6809`),
+  `T_SHIVGOROTH_FORM:3` `100` (`water.lua:198,206,211-225; Actor.lua:6809`),
+  `T_BOULDER_ROCK:5` reviewed-correlated
+  `{{cs|Strength * (2 * Raw Talent Level)|12|0|262|500}}`
+  (`deeprock.lua:89,92; npcs.lua:1167,1181`), and
+  `T_SHIVGOROTH_FORM:6` plain literal
+  `5 + combatSpellpower(0.05) + getTalentLevel(t)` after nested Ice Storm
+  effective-level verification (`water.lua:198,206,225; Actor.lua:6717-6726`).
+- D8 sibling-label carriers: `T_WEAKNESS:4` uses plain-text Gloom-family
+  sibling talent-level labels
+  (`game/modules/tome/data/talents/cursed/gloom.lua:29-32,150,153`);
+  `T_TRAP_MASTERY:6` uses `Talent Level of Trap Launcher`
+  (`game/modules/tome/data/talents/cunning/traps.lua:84,102-106,564,665,763,777`).
+  No new wiki template.
 
 ### 2026-12-17
 

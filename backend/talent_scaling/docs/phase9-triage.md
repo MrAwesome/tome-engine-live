@@ -1,6 +1,6 @@
 # Phase 9 cohort-v5 triage
 
-Status: active, created 2026-12-17; source triage for the phase-9 cards.
+Status: complete, closed 2026-12-18; source triage for the phase-9 cards.
 Computed read-only from the frozen phase-8 `ts5-f6` artifacts under
 `backend/talent_scaling/.artifacts/ts5-f6/` and the pinned source at
 `/home/glenn/code/t-engine4-worktrees/tome-1.7.6` plus the installed DLC trees
@@ -393,3 +393,122 @@ Remaining gaps after phase 9: `3` mapped failing pages / `22` blocking slots
 (`T_DESTROYER`, `T_THROWING_KNIVES`, `T_GLYPHS`) and `51` unmapped failing
 talents. Publication still waits on `Template:Trap` landing and a separate
 wiki-edit decision. Base projection is measured again at closeout.
+
+## P9-1 outcome (2026-12-18)
+
+54 static-proven literals emitted with exact-id/reason guards. Rows discovered
+as `assumed_static` keep that guard; the three raw `unsupported`
+`getTalentMastery` observation rows (`T_RIMEBARK:3`, `T_RITCH_FLAMESPITTER:3`,
+`T_SPIDER:3`) accept `unsupported` and emit the constant `10` (Constitution),
+not the mis-correlated mastery formula. Projection: `literal 202->256`,
+`no_annotation 249->198`, `unsupported 9->6`; cohort `0/75->18/75`; all pagegen
+`1359->1377/1488`.
+
+## P9-2 outcome (2026-12-18)
+
+53 static-proven literals including two base-plus-note rows and nested static
+rows. D3 `T_NIGHTMARE:4` and `T_SCATTER_SHOT:3` emit literal `20` with the
+Sandman reduction / active Aim-Trueshot notes outside `desc=`
+(`nightmare.lua:33-38,82,86; slumber.lua:108`;
+`archery.lua:348-355,409-412; marksmanship.lua:134; sniper.lua:166`). D7
+nested constants `T_BOULDER_ROCK:3` `100` / `:7` `1`, `T_VOLCANIC_ROCK:0` `200`
+/ `:4` `100`, and `T_SHIVGOROTH_FORM:3` `100` (the fourth `unsupported`
+observation row, accepted via `from_reason`). Frozen display tokens preserved:
+`T_SKIRMISHER_THROAT_SMASHER:1` `-49` and
+`T_SKIRMISHER_THE_ETERNAL_WARRIOR:4` `19`. Projection: `literal 256->309`,
+`no_annotation 198->147`, `needs_manual 29->28`, `unsupported 6->5`; cohort
+`18->31/75`; all pagegen `1377->1390/1488`.
+
+## P9-3 outcome (2026-12-18)
+
+14 exact plain literals emitted with exact-id/reason guards and plain helper
+notation (no nested template markup inside literal text): four weapon-mastery
+sqrt shapes, Luckdrinker piecewise tables, Horrifying Blows conditional slow,
+Charge Leech max daze, Thermal Leech max duration, Solipsism Character Level
+resistance, Deeprock Form duration, Trap Mastery prepared trap count
+(`min(3, max(1, Raw Talent Level))`, `utils.lua:2418-2422`), Unseen Force
+residual chance, and D7 `T_SHIVGOROTH_FORM:6`
+`5 + combatSpellpower(0.05) + getTalentLevel(t)` after nested Ice Storm
+effective-level verification (`water.lua:198,206,225; Actor.lua:6717-6726`).
+Projection: `literal 309->323`, `no_annotation 147->133`; cohort `31->37/75`;
+all pagegen `1390->1396/1488`.
+
+## P9-4 outcome (2026-12-18)
+
+21 routine existing-template carriers emitted with exact-id/reason guards.
+D5 `T_AURA_OF_SILENCE:3` reuses `max({{ctmd|1|110}}, {{ctpd|1|110}})` with no
+outer floor; `T_SOLIPSISM:2` keeps `Character Level`;
+`T_RIMEBARK:0`/`T_RITCH_FLAMESPITTER:0`/`T_SPIDER:0` keep `Resilience`;
+`T_HAYMAKER:2/3` reuse `cl`; Deeprock Form `:4`/`:6` accept raw
+`expression_source_unavailable` plus `no_transform_fit`; Split rows reuse
+`ctl` floors; Poison Storm rows reuse `cts` pairs; Trick Shot and Grand
+Arrival reuse `cts|...|log`. Projection: `ok 3238->3259`,
+`no_annotation 133->114`, `needs_manual 28->26`; cohort `37->48/75`; all
+pagegen `1396->1407/1488`.
+
+## P9-5 outcome (2026-12-18)
+
+13 special carriers emitted with exact-id/reason guards. D4 Trap Mastery
+detection/disarm reuse `{{cs|Talent Level * Cunning|...}}`; Trap Mastery:6
+reuses `{{trap|25|100|Cun}}` with D8 sibling label
+`Talent Level of Trap Launcher`; Purging Trap `:0`-`:4` reuse
+`(25 + {{trap|25|100|Wil}} * 25)` with `/2` and `/4` transforms; Trap
+Mastery:6 and Purging Trap `:0`-`:4` keep the Trap Priming `12/60` endpoints
+note outside `desc=`. D8
+`T_WEAKNESS:4` uses plain Gloom-family sibling labels in `cs`; D7
+`T_BOULDER_ROCK:5` uses reviewed-correlated
+`{{cs|Strength * (2 * Raw Talent Level)|12|0|262|500}}`; Shadow Mages:3 gates
+on `Talent Level >= 3` and :4 on `floor(Talent Level) >= 3`; Creeping
+Darkness:3 reuses the four-raw-level `cs` fragment. Projection:
+`ok 3259->3272`, `no_annotation 114->106`, `needs_manual 26->21`; cohort
+`48->54/75`; all pagegen `1407->1413/1488`.
+
+## P9-6 outcome (2026-12-18)
+
+18 variable-text state/equipment rows emitted with exact-id/reason guards,
+short descriptive plain text that reads in the surrounding sentence, and exact
+formula/dependency notes outside `desc=`. `assumed_static` rows route through
+the reason-only `SOURCE_PROVEN_STATIC` reclassification to
+`equipment_state`/`state_dependent`; `unverified_x`/`ambiguous_call` rows and
+the correlated `combatScale` slots (`T_SUPERNOVA:3`,
+`T_SKIRMISHER_THROAT_SMASHER:3`) keep their explicit guards. Wording polished in
+`2e24dba`; projection unchanged: `variable 38->56`,
+`no_annotation 106->90`, `needs_manual 21->19`; cohort `54->65/75`; all pagegen
+`1413->1424/1488`.
+
+## P9-7 outcome (2026-12-18)
+
+18 variable-text state rows emitted for Disruption Shield, Thermal/Charge
+Leech Psi, Heavy Weapon Expertise sub-talents, Plasma Bolt slow, Solipsism
+threshold, and Weapon Manifold Fold damage. Weapon Manifold keeps
+`Paradox Spellpower` out of a new atom and preserves the exact
+`getParadoxSpellpower` dependency note; wording polished in `7b6e86c`,
+`d4fad9f`, and `474a1b6` (no trailing-space text). Projection:
+`variable 56->74`, `no_annotation 90->72`; cohort `65->73/75`; all pagegen
+`1424->1432/1488`.
+
+## P9-8 outcome (2026-12-18)
+
+Exact artifact exclusions added to `ARTIFACT_SLOT_EXCLUSIONS`:
+`T_MUTATED_HAND:0` with reason `nested_format_artifact`
+(`tentacles.lua:55-64,70-80; Object.lua:832,854`) and
+`T_DEEPROCK_FORM:0` with reason `conditional_fragment_artifact`
+(`deeprock.lua:52-54,60`). Exported/declared slots and
+`talents[tid]["slots"]` exclude both; pagegen missing-placeholder strictness
+preserved; descriptions unchanged except no placeholder; raw records stay
+private. Comment typo fixed in `188a385`. Projection: total slots `3765->3763`,
+`no_annotation 72->70`, other buckets unchanged; cohort `73->75/75`; all pagegen
+`1432->1434/1488`.
+
+## P9-9 outcome (2026-12-18)
+
+Final combined projection over frozen `ts5-f6` `combined-full` rows with
+`source_root=ts5-f6/overlay`: `3,763` slots = `3,272 ok / 70 no_annotation /
+19 needs_manual / 5 unsupported / 323 literal / 74 variable`; cohort v5 pagegen
+`75/75`; all-talent pagegen `1,434/1,488`. Base projection over `base-full`
+with pinned `tome-1.7.6`: `2,675` slots = `2,335 ok / 31 no_annotation / 19
+needs_manual / 5 unsupported / 234 literal / 51 variable`; base pagegen
+`1,009/1,040`. Remaining gaps: 3 mapped failing pages / 22 blocking slots
+(`T_DESTROYER`, `T_THROWING_KNIVES`, `T_GLYPHS`) and 51 unmapped failing
+talents. Tests: 680 run, 677 pass, 3 skip. Full report:
+[`phase9-report.md`](phase9-report.md).

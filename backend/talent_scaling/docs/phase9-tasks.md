@@ -1,6 +1,6 @@
 # Phase 9 task board: easiest-first cohort v5
 
-Status: active, created 2026-12-17. Phase 8 is closed at `ec926eb`
+Status: complete, closed 2026-12-18. Phase 8 is closed at `ec926eb`
 ([`phase8-report.md`](phase8-report.md)). Base: `talent-scaling-extraction`
 branch tip containing this board (on top of `ec926eb`). Commit these phase-9
 docs on the branch tip before creating card worktrees; use the current branch
@@ -86,7 +86,7 @@ The exact snippet is in `phase9-plan.md` under "Measurement path" (full
   Do not invent transforms or new wiki templates; no publication or engine
   run.
 
-## Card P9-1 — static-proven literals I (54 slots) — **open**
+## Card P9-1 — static-proven literals I (54 slots) — **done**
 
 Depends: phase-9 docs committed.
 
@@ -108,7 +108,7 @@ Acceptance: tests pass; buckets `literal 202→256`, `no_annotation 249→198`,
 `0/75→18/75`; all-talent pagegen `1359→1377/1488`; no tracked artifacts.
 Commit once: `feat(talent-scaling): emit cohort v5 static literals`.
 
-## Card P9-2 — static-proven literals II and base+note/nested rows (53 slots) — **open**
+## Card P9-2 — static-proven literals II and base+note/nested rows (53 slots) — **done**
 
 Depends: P9-1.
 
@@ -131,7 +131,7 @@ Acceptance: tests pass; `literal 256→309`, `no_annotation 198→147`,
 `desc=`; no tracked artifacts. Commit:
 `feat(talent-scaling): emit cohort v5 static literals ii`.
 
-## Card P9-3 — exact plain literals (14 slots) — **open**
+## Card P9-3 — exact plain literals (14 slots) — **done**
 
 Depends: P9-2.
 
@@ -151,7 +151,7 @@ unchanged (total 3765); cohort `31→37/75`; all pagegen `1390→1396/1488`; no
 tracked artifacts. Commit:
 `feat(talent-scaling): emit cohort v5 exact literals`.
 
-## Card P9-4 — routine existing-template carriers (21 slots) — **open**
+## Card P9-4 — routine existing-template carriers (21 slots) — **done**
 
 Depends: P9-3.
 
@@ -171,7 +171,7 @@ Acceptance: tests pass; `ok 3238→3259`, `no_annotation 133→114`,
 pagegen `1396→1407/1488`; no tracked artifacts. Commit:
 `feat(talent-scaling): emit cohort v5 routine carriers`.
 
-## Card P9-5 — special carriers and decisions (13 slots) — **open**
+## Card P9-5 — special carriers and decisions (13 slots) — **done**
 
 Depends: P9-4. D4–D5 and D7–D8 are fixed in the plan; verify exact routes
 against source before emitting.
@@ -197,7 +197,7 @@ Acceptance: tests pass; `ok 3259→3272`, `no_annotation 114→106`,
 pagegen `1407→1413/1488`; no tracked artifacts. Commit:
 `feat(talent-scaling): emit cohort v5 special carriers`.
 
-## Card P9-6 — variable-text state rows I (18 slots) — **open**
+## Card P9-6 — variable-text state rows I (18 slots) — **done**
 
 Depends: P9-5.
 
@@ -218,7 +218,7 @@ Acceptance: tests pass; `variable 38→56`, `no_annotation 106→90`,
 pagegen `1413→1424/1488`; no note text enters `desc=`; no tracked artifacts.
 Commit: `feat(talent-scaling): emit cohort v5 variable rows`.
 
-## Card P9-7 — variable-text state rows II (18 slots) — **open**
+## Card P9-7 — variable-text state rows II (18 slots) — **done**
 
 Depends: P9-6.
 
@@ -239,7 +239,7 @@ unchanged (total 3765); cohort `65→73/75`; all pagegen `1424→1432/1488`; no
 note text enters `desc=`; no tracked artifacts. Commit:
 `feat(talent-scaling): emit cohort v5 variable rows ii`.
 
-## Card P9-8 — artifact exclusions (2 slots) — **open**
+## Card P9-8 — artifact exclusions (2 slots) — **done**
 
 Depends: P9-7.
 
@@ -264,7 +264,7 @@ buckets unchanged; cohort `73→75/75`; all pagegen `1432→1434/1488`; no other
 slot/status/description drift; no tracked artifacts. Commit:
 `fix(talent-scaling): exclude cohort v5 artifact slots`.
 
-## Card P9-9 — cohort-v5 QA and closeout — **open**
+## Card P9-9 — cohort-v5 QA and closeout — **done**
 
 Depends: P9-1 through P9-8 merged.
 
@@ -293,6 +293,23 @@ Acceptance: tests pass; final combined buckets reconcile over 3,763 slots
 74 variable`); cohort `75/75`; all pagegen `1434/1488`; base measured and
 reported; no tracked artifacts; pinned tree clean; report written. Commit:
 `docs(talent-scaling): close phase 9 cohort v5`.
+
+## Card outcomes
+
+All cards merged on `talent-scaling-extraction`; full report in
+[`phase9-report.md`](phase9-report.md).
+
+| Card | Commit | Measured result |
+| --- | --- | --- |
+| P9-1 static literals I (54) | `5c47b10` | literal 202→256, no_annotation 249→198, unsupported 9→6; cohort 18/75; all pagegen 1377/1488 |
+| P9-2 static literals II/base+note (53) | `a51541d` | literal 256→309, no_annotation 198→147, needs_manual 29→28, unsupported 6→5; cohort 31/75; all pagegen 1390/1488 |
+| P9-3 exact plain literals (14) | `c9faf38` | literal 309→323, no_annotation 147→133; cohort 37/75; all pagegen 1396/1488 |
+| P9-4 routine carriers (21) | `ebb5895` | ok 3238→3259, no_annotation 133→114, needs_manual 28→26; cohort 48/75; all pagegen 1407/1488 |
+| P9-5 special carriers (13) | `4048bb2` | ok 3259→3272, no_annotation 114→106, needs_manual 26→21; cohort 54/75; all pagegen 1413/1488 |
+| P9-6 variable rows I (18) | `1ebf3a1` (+ `2e24dba` wording polish) | variable 38→56, no_annotation 106→90, needs_manual 21→19; cohort 65/75; all pagegen 1424/1488 |
+| P9-7 variable rows II (18) | `262352b` (+ `7b6e86c`, `d4fad9f`, `474a1b6` wording polish) | variable 56→74, no_annotation 90→72; cohort 73/75; all pagegen 1432/1488 |
+| P9-8 artifact exclusions (2) | `a29f599` (+ `188a385` comment fix) | total 3765→3763, no_annotation 72→70; cohort 75/75; all pagegen 1434/1488 |
+| P9-9 QA and closeout | this docs commit | final combined 3272 ok / 70 no_annotation / 19 needs_manual / 5 unsupported / 323 literal / 74 variable over 3763; base measured in report; tests 680 run, 677 pass, 3 skip |
 
 ## Handoff format (10 lines maximum)
 

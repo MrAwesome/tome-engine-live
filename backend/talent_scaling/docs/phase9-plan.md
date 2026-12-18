@@ -1,6 +1,7 @@
 # Phase 9 plan: easiest-first cohort v5
 
-Status: active, created 2026-12-17. Follows phase 8 closed at `ec926eb` in
+Status: complete, closed 2026-12-18; see [`phase9-report.md`](phase9-report.md).
+Created 2026-12-17. Follows phase 8 closed at `ec926eb` in
 [`phase8-report.md`](phase8-report.md). Base for all phase-9 cards is the
 `talent-scaling-extraction` branch tip containing this plan and board (on top
 of `ec926eb`).
