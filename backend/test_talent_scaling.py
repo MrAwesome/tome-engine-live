@@ -21202,7 +21202,7 @@ class Phase9CohortV5VariableTextTests(unittest.TestCase):
         "T_STRAFE:1": {
             "reasons": ("equipment_state", "assumed_static"),
             "raw_reason": "assumed_static",
-            "text": "steamgun- and ammo-capacity-dependent",
+            "text": "a lower reload count set by your steamguns and ammo capacity",
             "source": (
                 "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
                 "gunslinging.lua:28-35,83-89"
@@ -21216,13 +21216,13 @@ class Phase9CohortV5VariableTextTests(unittest.TestCase):
             ),
             "description": (
                 "When Strafe ends you may instantly reload between "
-                "#slot{T_STRAFE:1} and 0 ammo."
+                "#slot{T_STRAFE:1} and 2 ammo."
             ),
         },
         "T_STRAFE:2": {
             "reasons": ("equipment_state", "assumed_static"),
             "raw_reason": "assumed_static",
-            "text": "steamgun- and ammo-capacity-dependent",
+            "text": "an upper reload count set by your steamguns and the capacity of your",
             "source": (
                 "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
                 "gunslinging.lua:28-35,83-89"
@@ -21259,7 +21259,7 @@ class Phase9CohortV5VariableTextTests(unittest.TestCase):
         "T_THERMAL_BALANCE:1": {
             "reasons": ("expression_unverified", "no_transform_fit"),
             "raw_reason": "no_transform_fit",
-            "text": "max-Psi-minus-current-Psi-dependent",
+            "text": "current-Psi-dependent",
             "source": (
                 "game/modules/tome/data/talents/psionic/"
                 "thermal-mastery.lua:163,169-171,184-192"
@@ -21277,7 +21277,7 @@ class Phase9CohortV5VariableTextTests(unittest.TestCase):
         "T_CALL_OF_THE_OOZE:0": {
             "reasons": ("ambiguous_call",),
             "raw_reason": "ambiguous_call",
-            "text": "a Mitosis- and summon-cap-dependent number of oozes",
+            "text": "a number of oozes set by Mitosis and the summon cap",
             "source": (
                 "game/modules/tome/data/talents/gifts/ooze.lua:36,181,187,245"
             ),
@@ -21296,7 +21296,7 @@ class Phase9CohortV5VariableTextTests(unittest.TestCase):
         "T_CALL_OF_THE_OOZE:1": {
             "reasons": ("expression_unverified", "no_transform_fit"),
             "raw_reason": "no_transform_fit",
-            "text": "a Mitosis-level- and max-life-dependent amount of",
+            "text": "an amount set by your Mitosis level and maximum",
             "source": (
                 "game/modules/tome/data/talents/gifts/ooze.lua:"
                 "33-35,182-183,245"
@@ -21333,7 +21333,7 @@ class Phase9CohortV5VariableTextTests(unittest.TestCase):
         "T_WILLFUL_STRIKE:3": {
             "reasons": ("state_dependent", "assumed_static"),
             "raw_reason": "assumed_static",
-            "text": "character-dependent",
+            "text": "your live critical damage bonus ",
             "source": (
                 "game/modules/tome/data/talents/cursed/force-of-will.lua:143"
             ),
@@ -21347,7 +21347,7 @@ class Phase9CohortV5VariableTextTests(unittest.TestCase):
         "T_BLAST:4": {
             "reasons": ("state_dependent", "assumed_static"),
             "raw_reason": "assumed_static",
-            "text": "character-dependent",
+            "text": "your live critical damage bonus ",
             "source": (
                 "game/modules/tome/data/talents/cursed/force-of-will.lua:314"
             ),
@@ -21399,7 +21399,7 @@ class Phase9CohortV5VariableTextTests(unittest.TestCase):
         "T_TRICK_SHOT:3": {
             "reasons": ("ambiguous_call",),
             "raw_reason": "ambiguous_call",
-            "text": "weapon-accuracy-dependent",
+            "text": "a value set by your equipped steamguns ",
             "source": (
                 "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
                 "gunslinging.lua:187,247-249,254; "
@@ -21419,7 +21419,7 @@ class Phase9CohortV5VariableTextTests(unittest.TestCase):
         "T_INCINERATING_BLOWS:1": {
             "reasons": ("state_dependent", "assumed_static"),
             "raw_reason": "assumed_static",
-            "text": "state-dependent",
+            "text": "form-dependent ",
             "source": (
                 "game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/"
                 "talents/corruptions/torture.lua:44-52,70,91,97; "
@@ -21479,7 +21479,7 @@ class Phase9CohortV5VariableTextTests(unittest.TestCase):
         "T_SKIRMISHER_THROAT_SMASHER:2": {
             "reasons": ("equipment_state", "assumed_static"),
             "raw_reason": "assumed_static",
-            "text": "your equipped launcher's range",
+            "text": "your equipped launcher's reach",
             "source": (
                 "game/modules/tome/data/talents/cunning/called-shots.lua:"
                 "136,178-183; game/modules/tome/class/interface/"
@@ -21498,7 +21498,7 @@ class Phase9CohortV5VariableTextTests(unittest.TestCase):
         "T_SKIRMISHER_THROAT_SMASHER:3": {
             "reasons": ("unverified_x",),
             "raw_reason": None,
-            "text": "a launcher-range-dependent bonus",
+            "text": "a bonus based on your equipped launcher's range ",
             "source": (
                 "game/modules/tome/data/talents/cunning/"
                 "called-shots.lua:136-140,178-183"
@@ -21688,6 +21688,52 @@ class Phase9CohortV5VariableTextTests(unittest.TestCase):
                 self.assertNotIn(note, page_text)
                 self.assertNotIn(expected["source"], page_text)
                 self.assertNotIn("#slot", page_text)
+
+    def test_variable_wording_reads_cleanly_in_sentence(self):
+        for slot_id, expected in self.VARIABLES.items():
+            with self.subTest(slot=slot_id):
+                text = expected["text"]
+                for awkward in (
+                    "steamgun- and ammo-capacity-dependent",
+                    "max-Psi-minus-current-Psi-dependent",
+                    "Mitosis- and summon-cap-dependent",
+                    "Mitosis-level- and max-life-dependent",
+                    "character-dependent",
+                    "weapon-accuracy-dependent",
+                    "state-dependent",
+                    "launcher-range-dependent",
+                    "maximum range of your equipped launcher's range",
+                ):
+                    self.assertNotIn(awkward, text)
+                if self._is_correlated(slot_id):
+                    rendered = wiki.render_slot(
+                        slot_id.split(":", 1)[0],
+                        self._slot(slot_id, None, correlated=True),
+                    )
+                else:
+                    rendered = wiki.render_slot(
+                        slot_id.split(":", 1)[0],
+                        self._slot(slot_id, expected["raw_reason"]),
+                    )
+                page_text = pagegen.render_description(
+                    {
+                        "talent_id": slot_id.split(":", 1)[0],
+                        "description": expected["description"],
+                    },
+                    {slot_id: rendered},
+                )
+                self.assertNotIn("dependent%", page_text)
+                self.assertNotIn("dependent(", page_text)
+                self.assertNotIn("range of your equipped launcher's range", page_text)
+                self.assertNotIn("range range", page_text)
+                if slot_id in (
+                    "T_WILLFUL_STRIKE:3",
+                    "T_BLAST:4",
+                    "T_TRICK_SHOT:3",
+                    "T_INCINERATING_BLOWS:1",
+                    "T_SKIRMISHER_THROAT_SMASHER:3",
+                ):
+                    self.assertTrue(text.endswith(" "))
 
     def test_correlated_rows_require_combat_scale_primitive(self):
         for slot_id in (

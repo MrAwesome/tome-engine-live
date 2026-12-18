@@ -6951,11 +6951,13 @@ SOURCE_REVIEWED_VARIABLE: dict[str, dict[str, Any]] = {
     },
     # Cohort v5 variable-text rows I (P9-6, 2026-12-18).  Each row is exact-id
     # and reason-guarded; the state/equipment dependency and exact formula
-    # stay in the note, outside ``desc=``.
+    # stay in the note, outside ``desc=``.  Texts that land directly before a
+    # fixed ``%`` or ``(`` keep a trailing space so the surrounding pagegen
+    # sentence reads cleanly.
     "T_STRAFE:1": {
         "from_reason": "equipment_state",
         "variable": {
-            "text": "steamgun- and ammo-capacity-dependent",
+            "text": "a lower reload count set by your steamguns and ammo capacity",
             "source": (
                 "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
                 "gunslinging.lua:28-35,83-89"
@@ -6987,7 +6989,7 @@ SOURCE_REVIEWED_VARIABLE: dict[str, dict[str, Any]] = {
     "T_STRAFE:2": {
         "from_reason": "equipment_state",
         "variable": {
-            "text": "steamgun- and ammo-capacity-dependent",
+            "text": "an upper reload count set by your steamguns and the capacity of your",
             "source": (
                 "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
                 "gunslinging.lua:28-35,83-89"
@@ -7050,7 +7052,7 @@ SOURCE_REVIEWED_VARIABLE: dict[str, dict[str, Any]] = {
     "T_THERMAL_BALANCE:1": {
         "from_reason": ("expression_unverified", "no_transform_fit"),
         "variable": {
-            "text": "max-Psi-minus-current-Psi-dependent",
+            "text": "current-Psi-dependent",
             "source": (
                 "game/modules/tome/data/talents/psionic/"
                 "thermal-mastery.lua:163,169-171,184-192"
@@ -7080,7 +7082,7 @@ SOURCE_REVIEWED_VARIABLE: dict[str, dict[str, Any]] = {
     "T_CALL_OF_THE_OOZE:0": {
         "from_reason": "ambiguous_call",
         "variable": {
-            "text": "a Mitosis- and summon-cap-dependent number of oozes",
+            "text": "a number of oozes set by Mitosis and the summon cap",
             "source": (
                 "game/modules/tome/data/talents/gifts/ooze.lua:36,181,187,245"
             ),
@@ -7109,7 +7111,7 @@ SOURCE_REVIEWED_VARIABLE: dict[str, dict[str, Any]] = {
     "T_CALL_OF_THE_OOZE:1": {
         "from_reason": ("expression_unverified", "no_transform_fit"),
         "variable": {
-            "text": "a Mitosis-level- and max-life-dependent amount of",
+            "text": "an amount set by your Mitosis level and maximum",
             "source": (
                 "game/modules/tome/data/talents/gifts/ooze.lua:"
                 "33-35,182-183,245"
@@ -7170,7 +7172,7 @@ SOURCE_REVIEWED_VARIABLE: dict[str, dict[str, Any]] = {
     "T_WILLFUL_STRIKE:3": {
         "from_reason": "state_dependent",
         "variable": {
-            "text": "character-dependent",
+            "text": "your live critical damage bonus ",
             "source": (
                 "game/modules/tome/data/talents/cursed/force-of-will.lua:143"
             ),
@@ -7198,7 +7200,7 @@ SOURCE_REVIEWED_VARIABLE: dict[str, dict[str, Any]] = {
     "T_BLAST:4": {
         "from_reason": "state_dependent",
         "variable": {
-            "text": "character-dependent",
+            "text": "your live critical damage bonus ",
             "source": (
                 "game/modules/tome/data/talents/cursed/force-of-will.lua:314"
             ),
@@ -7285,7 +7287,7 @@ SOURCE_REVIEWED_VARIABLE: dict[str, dict[str, Any]] = {
     "T_TRICK_SHOT:3": {
         "from_reason": "ambiguous_call",
         "variable": {
-            "text": "weapon-accuracy-dependent",
+            "text": "a value set by your equipped steamguns ",
             "source": (
                 "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
                 "gunslinging.lua:187,247-249,254; "
@@ -7318,7 +7320,7 @@ SOURCE_REVIEWED_VARIABLE: dict[str, dict[str, Any]] = {
     "T_INCINERATING_BLOWS:1": {
         "from_reason": "state_dependent",
         "variable": {
-            "text": "state-dependent",
+            "text": "form-dependent ",
             "source": (
                 "game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/"
                 "talents/corruptions/torture.lua:44-52,70,91,97; "
@@ -7417,7 +7419,7 @@ SOURCE_REVIEWED_VARIABLE: dict[str, dict[str, Any]] = {
     "T_SKIRMISHER_THROAT_SMASHER:2": {
         "from_reason": "equipment_state",
         "variable": {
-            "text": "your equipped launcher's range",
+            "text": "your equipped launcher's reach",
             "source": (
                 "game/modules/tome/data/talents/cunning/called-shots.lua:"
                 "136,178-183; game/modules/tome/class/interface/"
@@ -7449,7 +7451,7 @@ SOURCE_REVIEWED_VARIABLE: dict[str, dict[str, Any]] = {
     "T_SKIRMISHER_THROAT_SMASHER:3": {
         "from_reason": "unverified_x",
         "variable": {
-            "text": "a launcher-range-dependent bonus",
+            "text": "a bonus based on your equipped launcher's range ",
             "source": (
                 "game/modules/tome/data/talents/cunning/"
                 "called-shots.lua:136-140,178-183"
