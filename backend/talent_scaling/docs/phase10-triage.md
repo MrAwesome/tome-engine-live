@@ -112,4 +112,4 @@ observation branches require the exact explicit `call_fn` (no default), so
 foreign observation calls fail closed. Measured combined projection: `literal 323→330`,
 `no_annotation 70→64`, `unsupported 5→4`, `ok 3272`, `needs_manual 19`,
 `variable 74` over 3763 slots; cohort pagegen `0/3`; all-talent pagegen
-`1434/1488`; unit suite 689 tests OK (3 skipped).
+`1434/1488`; unit suite 690 tests OK (3 skipped).
