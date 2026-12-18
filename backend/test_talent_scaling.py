@@ -19964,5 +19964,629 @@ class Phase8ArtifactExclusionTests(unittest.TestCase):
         self.assertIn("no placeholder", caught.exception.reason)
 
 
+class Phase9RoutineCarrierSourceReviewTests(unittest.TestCase):
+    """P9-4: the 21 routine existing-template carriers from cohort v5."""
+
+    CARRIERS = {
+        "T_SUPERCHARGE_GOLEM:0": {
+            "reason": "expression_unverified",
+            "fragment": "(60 + {{ctspd|15|450}}) / 7",
+            "template": "ctspd",
+            "args": ["15", "450"],
+            "rounding": None,
+            "source": (
+                "game/modules/tome/data/talents/spells/"
+                "advanced-golemancy.lua:86,121-126"
+            ),
+        },
+        "T_BATHE_IN_LIGHT:2": {
+            "reason": "expression_unverified",
+            "fragment": (
+                "100 * (0.75 * {{ctspd|4|80}})"
+                " / (0.75 * {{ctspd|4|80}} + 50)"
+            ),
+            "template": ["ctspd", "ctspd"],
+            "args": [["4", "80"], ["4", "80"]],
+            "rounding": None,
+            "source": (
+                "game/modules/tome/data/talents/celestial/light.lua:64,83-91"
+            ),
+        },
+        "T_HAYMAKER:2": {
+            "reason": "unverified_x",
+            "fragment": "{{cl|Talent Level|0.5|0|0|0.2|10}} * 100",
+            "template": "cl",
+            "args": ["Talent Level", "0.5", "0", "0", "0.2", "10"],
+            "rounding": None,
+            "source": (
+                "game/modules/tome/data/talents/techniques/"
+                "finishing-moves.lua:216-218,260,265; "
+                "game/modules/tome/class/interface/Combat.lua:1521-1534"
+            ),
+        },
+        "T_HAYMAKER:3": {
+            "reason": "unverified_x",
+            "fragment": "{{cl|Talent Level + 5|0.5|0|0|0.2|10}} * 100",
+            "template": "cl",
+            "args": ["Talent Level + 5", "0.5", "0", "0", "0.2", "10"],
+            "rounding": None,
+            "source": (
+                "game/modules/tome/data/talents/techniques/"
+                "finishing-moves.lua:215-218,261,265; "
+                "game/modules/tome/class/interface/Combat.lua:1521-1534"
+            ),
+        },
+        "T_RIMEBARK:0": {
+            "reason": "expression_unverified",
+            "fragment": "floor({{cs|Talent Level|5|0|10|5}}) + Resilience",
+            "template": "cs",
+            "args": ["Talent Level", "5", "0", "10", "5"],
+            "rounding": "floor",
+            "source": (
+                "game/modules/tome/data/talents/gifts/summon-distance.lua:"
+                "660,739-740; game/modules/tome/data/talents/gifts/"
+                "summon-augmentation.lua:135"
+            ),
+        },
+        "T_RITCH_FLAMESPITTER:0": {
+            "reason": "expression_unverified",
+            "fragment": "floor({{cs|Talent Level|5|0|10|5}}) + Resilience",
+            "template": "cs",
+            "args": ["Talent Level", "5", "0", "10", "5"],
+            "rounding": "floor",
+            "source": (
+                "game/modules/tome/data/talents/gifts/summon-distance.lua:"
+                "426,495-496; game/modules/tome/data/talents/gifts/"
+                "summon-augmentation.lua:135"
+            ),
+        },
+        "T_SCATTER_SHOT:0": {
+            "reason": "ambiguous_composition",
+            "fragment": "2 + floor({{ctl|8|3.5|5.5}})",
+            "template": "ctl",
+            "args": ["8", "3.5", "5.5"],
+            "rounding": "floor",
+            "source": (
+                "game/modules/tome/data/talents/techniques/"
+                "archery.lua:338,405-412"
+            ),
+        },
+        "T_SPIDER:0": {
+            "reason": "expression_unverified",
+            "fragment": "floor({{cs|Talent Level|5|0|10|5}}) + Resilience",
+            "template": "cs",
+            "args": ["Talent Level", "5", "0", "10", "5"],
+            "rounding": "floor",
+            "source": (
+                "game/modules/tome/data/talents/gifts/summon-utility.lua:"
+                "249,327-328; game/modules/tome/data/talents/gifts/"
+                "summon-augmentation.lua:135"
+            ),
+        },
+        "T_TRICK_SHOT:0": {
+            "reason": "expression_unverified",
+            "fragment": "max(1, floor({{cts|0.8|4.5|log}}))",
+            "template": "cts",
+            "args": ["0.8", "4.5", "log"],
+            "rounding": "floor",
+            "source": (
+                "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                "gunslinging.lua:185,253-254"
+            ),
+        },
+        "T_GRAND_ARRIVAL:3": {
+            "reason": "ambiguous_composition",
+            "fragment": "max(1, floor({{cts|0.3|2.7|log}}))",
+            "template": "cts",
+            "args": ["0.3", "2.7", "log"],
+            "rounding": "floor",
+            "source": (
+                "game/modules/tome/data/talents/gifts/"
+                "summon-advanced.lua:68,86"
+            ),
+        },
+        "T_GRAND_ARRIVAL:8": {
+            "reason": "ambiguous_call",
+            "fragment": "floor({{cts|1.3|3.7|log}})",
+            "template": "cts",
+            "args": ["1.3", "3.7", "log"],
+            "rounding": "floor",
+            "source": (
+                "game/modules/tome/data/talents/gifts/"
+                "summon-advanced.lua:65,73,86"
+            ),
+        },
+        "T_SOLIPSISM:2": {
+            "reason": "expression_unverified",
+            "fragment": (
+                "100 - (100 - {{ctl|50|3|11}})"
+                " / (1 + (1 + Character Level) / 80)"
+            ),
+            "template": "ctl",
+            "args": ["50", "3", "11"],
+            "rounding": None,
+            "source": (
+                "game/modules/tome/data/talents/psionic/"
+                "solipsism.lua:31-36,57,61,63"
+            ),
+        },
+        "T_POISON_STORM:4": {
+            "reason": "expression_unverified",
+            "fragment": "150 * {{cts|15|40}} / ({{cts|15|40}} + 50)",
+            "template": ["cts", "cts"],
+            "args": [["15", "40"], ["15", "40"]],
+            "rounding": None,
+            "source": (
+                "game/modules/tome/data/talents/corruptions/"
+                "blight.lua:168-173,209-217"
+            ),
+        },
+        "T_POISON_STORM:6": {
+            "reason": "expression_unverified",
+            "fragment": "50 * {{cts|15|40}} / ({{cts|15|40}} + 26)",
+            "template": ["cts", "cts"],
+            "args": [["15", "40"], ["15", "40"]],
+            "rounding": None,
+            "source": (
+                "game/modules/tome/data/talents/corruptions/"
+                "blight.lua:168-173,209-217"
+            ),
+        },
+        "T_AURA_OF_SILENCE:3": {
+            "reason": "expression_unverified",
+            "fragment": "max({{ctmd|1|110}}, {{ctpd|1|110}})",
+            "template": ["ctmd", "ctpd"],
+            "args": [["1", "110"], ["1", "110"]],
+            "rounding": None,
+            "source": (
+                "game/modules/tome/data/talents/gifts/antimagic.lua:"
+                "19-21,77,111-117; game/modules/tome/class/interface/"
+                "Combat.lua:2152-2158,1771-1777"
+            ),
+        },
+        "T_DEEPROCK_FORM:4": {
+            "reason": "expression_source_unavailable",
+            "fragment": "{{ctl|100|6.6|13}}",
+            "template": "ctl",
+            "args": ["100", "6.6", "13"],
+            "rounding": None,
+            "source": (
+                "game/modules/tome/data/talents/spells/deeprock.lua:34,58,60"
+            ),
+        },
+        "T_DEEPROCK_FORM:6": {
+            "reason": "expression_source_unavailable",
+            "fragment": "{{cts|7.3|11.5|0.75}}",
+            "template": "cts",
+            "args": ["7.3", "11.5", "0.75"],
+            "rounding": None,
+            "source": (
+                "game/modules/tome/data/talents/spells/deeprock.lua:35,58,60"
+            ),
+        },
+        "T_SPLIT:1": {
+            "reason": "expression_unverified",
+            "fragment": "80 - floor({{ctl|40|5|20}})",
+            "template": "ctl",
+            "args": ["40", "5", "20"],
+            "rounding": "floor",
+            "source": (
+                "game/addons/tome-cults/tome-cults/data/talents/demented/"
+                "timethief.lua:187-188,307-314"
+            ),
+        },
+        "T_SPLIT:2": {
+            "reason": "ambiguous_composition",
+            "fragment": "40 + floor({{ctl|40|5|20}})",
+            "template": "ctl",
+            "args": ["40", "5", "20"],
+            "rounding": "floor",
+            "source": (
+                "game/addons/tome-cults/tome-cults/data/talents/demented/"
+                "timethief.lua:188,301,307-314"
+            ),
+        },
+        "T_SPLIT:3": {
+            "reason": "ambiguous_composition",
+            "fragment": "20 + floor({{ctl|40|5|20}})",
+            "template": "ctl",
+            "args": ["40", "5", "20"],
+            "rounding": "floor",
+            "source": (
+                "game/addons/tome-cults/tome-cults/data/talents/demented/"
+                "timethief.lua:188,239,307-314"
+            ),
+        },
+        "T_SPLIT:4": {
+            "reason": "ambiguous_composition",
+            "fragment": "40 + floor({{ctl|40|5|20}})",
+            "template": "ctl",
+            "args": ["40", "5", "20"],
+            "rounding": "floor",
+            "source": (
+                "game/addons/tome-cults/tome-cults/data/talents/demented/"
+                "timethief.lua:188,301,307-314"
+            ),
+        },
+    }
+
+    FORMAT_CASES = {
+        "T_SUPERCHARGE_GOLEM:0": ("%0.2f", "1.00", "Value is 1.00.", ""),
+        "T_BATHE_IN_LIGHT:2": ("%d%%", "1", "Value is 1%.", "%"),
+        "T_HAYMAKER:2": ("%d%%", "1", "Value is 1%.", "%"),
+        "T_HAYMAKER:3": ("%d%%", "1", "Value is 1%.", "%"),
+        "T_RIMEBARK:0": ("%d", "1", "Value is 1.", ""),
+        "T_RITCH_FLAMESPITTER:0": ("%d", "1", "Value is 1.", ""),
+        "T_SCATTER_SHOT:0": ("%d", "1", "Value is 1.", ""),
+        "T_SPIDER:0": ("%d", "1", "Value is 1.", ""),
+        "T_TRICK_SHOT:0": ("%d", "1", "Value is 1.", ""),
+        "T_GRAND_ARRIVAL:3": ("%d", "1", "Value is 1.", ""),
+        "T_GRAND_ARRIVAL:8": ("%d", "1", "Value is 1.", ""),
+        "T_SOLIPSISM:2": ("%0.1f%%", "1.0", "Value is 1.0%.", "%"),
+        "T_POISON_STORM:4": ("%d%%", "1", "Value is 1%.", "%"),
+        "T_POISON_STORM:6": ("%d%%", "1", "Value is 1%.", "%"),
+        "T_AURA_OF_SILENCE:3": ("%0.2f", "1.00", "Value is 1.00.", ""),
+        "T_DEEPROCK_FORM:4": ("%0.1f%%", "1.0", "Value is 1.0%.", "%"),
+        "T_DEEPROCK_FORM:6": ("%d", "1", "Value is 1.", ""),
+        "T_SPLIT:1": ("%d%%", "1", "Value is 1%.", "%"),
+        "T_SPLIT:2": ("%d%%", "1", "Value is 1%.", "%"),
+        "T_SPLIT:3": ("%d%%", "1", "Value is 1%.", "%"),
+        "T_SPLIT:4": ("%d%%", "1", "Value is 1%.", "%"),
+    }
+
+    @staticmethod
+    def _slot(slot_id, reason_code=None, status="sampled", **extra):
+        slot = {
+            "slot_id": slot_id,
+            "kind": "numeric",
+            "status": status,
+            "reason_code": reason_code,
+            "transform": [],
+            "call": None,
+            "arg_values": {},
+        }
+        slot.update(extra)
+        return slot
+
+    @staticmethod
+    def _row(
+        talent_id, slot_id, directive, token, record_text, reason, value=0.0
+    ):
+        return {
+            "talent_id": talent_id,
+            "name": talent_id,
+            "formats": {
+                "baseline": [
+                    {
+                        "ordinal": 1,
+                        "format": "Value is " + directive + ".",
+                        "args": [value],
+                        "spans": [{"token": token}],
+                    }
+                ]
+            },
+            "texts": {"baseline": {"record": record_text}},
+            "slots": [
+                {
+                    "slot_id": slot_id,
+                    "kind": "numeric",
+                    "status": "sampled",
+                    "reason_code": reason,
+                    "format_ordinal": 1,
+                    "arg_index": 1,
+                    "arg_values": {"baseline": value},
+                    "call": None,
+                    "transform": [],
+                }
+            ],
+        }
+
+    def test_map_accounts_for_exactly_the_twenty_one_targets(self):
+        self.assertEqual(
+            set(wiki.SOURCE_REVIEWED_COHORT_V5_CARRIERS),
+            set(self.CARRIERS),
+        )
+        self.assertEqual(len(wiki.SOURCE_REVIEWED_COHORT_V5_CARRIERS), 21)
+        existing = (
+            set(wiki.SOURCE_REVIEWED_CARRIERS)
+            | set(wiki.SOURCE_REVIEWED_COMPOSITE_CARRIERS)
+            | set(wiki.SOURCE_REVIEWED_CTS_CARRIERS)
+            | set(wiki.SOURCE_REVIEWED_COHORT_V2_CARRIERS)
+            | set(wiki.SOURCE_REVIEWED_COHORT_V3_CARRIERS)
+            | set(wiki.SOURCE_REVIEWED_COHORT_V4_CARRIERS)
+            | set(wiki.SOURCE_REVIEWED_COHORT_V4_SPECIAL_CARRIERS)
+        )
+        self.assertFalse(set(self.CARRIERS) & existing)
+
+    def test_each_carrier_emits_fragment_template_args_rounding_source(self):
+        for slot_id, expected in self.CARRIERS.items():
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    talent_id, self._slot(slot_id, expected["reason"])
+                )
+                self.assertEqual(rendered["status"], "ok")
+                self.assertEqual(rendered["fragment"], expected["fragment"])
+                self.assertEqual(rendered["template"], expected["template"])
+                self.assertEqual(rendered["args"], expected["args"])
+                self.assertEqual(rendered["rounding"], expected["rounding"])
+                self.assertEqual(rendered["source"], expected["source"])
+                self.assertIsNone(rendered.get("literal"))
+                self.assertIsNone(rendered.get("reason"))
+                self.assertEqual(rendered["notes"], [])
+                self.assertNotIn("<x>", rendered["fragment"])
+
+    def test_parameter_order_and_symbols_match_templates(self):
+        for slot_id, expected in self.CARRIERS.items():
+            fragment = expected["fragment"]
+            with self.subTest(slot=slot_id):
+                if slot_id == "T_SUPERCHARGE_GOLEM:0":
+                    worm = wiki.SOURCE_REVIEWED_CARRIERS[
+                        "T_WORM_THAT_WALKS:0"
+                    ]
+                    self.assertEqual(fragment, worm["fragment"])
+                    self.assertEqual(expected["args"], worm["args"])
+                    self.assertNotIn("|PM", fragment)
+                if slot_id == "T_BATHE_IN_LIGHT:2":
+                    self.assertEqual(fragment.count("{{ctspd|4|80}}"), 2)
+                    self.assertEqual(expected["template"], ["ctspd", "ctspd"])
+                    self.assertIn("0.75 * {{ctspd|4|80}}", fragment)
+                    self.assertTrue(fragment.endswith(" + 50)"))
+                if slot_id.startswith("T_HAYMAKER:"):
+                    self.assertTrue(fragment.endswith("}} * 100"))
+                    if slot_id.endswith(":3"):
+                        self.assertIn("{{cl|Talent Level + 5|", fragment)
+                    else:
+                        self.assertIn("{{cl|Talent Level|", fragment)
+                    self.assertEqual(expected["rounding"], None)
+                if slot_id in {
+                    "T_RIMEBARK:0",
+                    "T_RITCH_FLAMESPITTER:0",
+                    "T_SPIDER:0",
+                }:
+                    self.assertEqual(
+                        fragment,
+                        "floor({{cs|Talent Level|5|0|10|5}}) + Resilience",
+                    )
+                    self.assertNotIn("- 1", fragment)
+                    self.assertIn("summon-augmentation.lua:135", expected["source"])
+                if slot_id == "T_SCATTER_SHOT:0":
+                    self.assertEqual(fragment, "2 + floor({{ctl|8|3.5|5.5}})")
+                if slot_id in {"T_TRICK_SHOT:0", "T_GRAND_ARRIVAL:3"}:
+                    self.assertIn("|log}}", fragment)
+                    self.assertEqual(expected["args"][-1], "log")
+                    self.assertNotIn("0.75P", fragment)
+                if slot_id == "T_GRAND_ARRIVAL:8":
+                    self.assertEqual(fragment, "floor({{cts|1.3|3.7|log}})")
+                if slot_id == "T_SOLIPSISM:2":
+                    self.assertIn("{{ctl|50|3|11}}", fragment)
+                    self.assertIn("(1 + Character Level) / 80", fragment)
+                    self.assertFalse(fragment.startswith("floor("))
+                if slot_id in {"T_POISON_STORM:4", "T_POISON_STORM:6"}:
+                    self.assertEqual(fragment.count("{{cts|15|40}}"), 2)
+                    self.assertEqual(expected["template"], ["cts", "cts"])
+                    self.assertTrue(
+                        fragment.endswith(" + 50)")
+                        if slot_id.endswith(":4")
+                        else fragment.endswith(" + 26)")
+                    )
+                if slot_id == "T_AURA_OF_SILENCE:3":
+                    self.assertEqual(
+                        fragment, "max({{ctmd|1|110}}, {{ctpd|1|110}})"
+                    )
+                    self.assertFalse(fragment.startswith("floor("))
+                if slot_id == "T_DEEPROCK_FORM:4":
+                    self.assertEqual(fragment, "{{ctl|100|6.6|13}}")
+                    self.assertNotIn("floor", fragment)
+                if slot_id == "T_DEEPROCK_FORM:6":
+                    self.assertEqual(fragment, "{{cts|7.3|11.5|0.75}}")
+                    self.assertNotIn("floor", fragment)
+                if slot_id.startswith("T_SPLIT:"):
+                    self.assertIn("floor({{ctl|40|5|20}})", fragment)
+                    if slot_id.endswith(":1"):
+                        self.assertTrue(fragment.startswith("80 - "))
+                    elif slot_id.endswith(":3"):
+                        self.assertTrue(fragment.startswith("20 + "))
+                    else:
+                        self.assertTrue(fragment.startswith("40 + "))
+        self.assertEqual(
+            self.CARRIERS["T_SPLIT:2"]["fragment"],
+            self.CARRIERS["T_SPLIT:4"]["fragment"],
+        )
+        self.assertEqual(
+            self.CARRIERS["T_SPLIT:2"]["args"],
+            self.CARRIERS["T_SPLIT:4"]["args"],
+        )
+
+    def test_pre_verify_reason_also_resolves_expression_carriers(self):
+        for slot_id, expected in self.CARRIERS.items():
+            if expected["reason"] not in (
+                "expression_unverified",
+                "expression_source_unavailable",
+            ):
+                continue
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    talent_id, self._slot(slot_id, "no_transform_fit")
+                )
+                self.assertEqual(rendered["status"], "ok")
+                self.assertEqual(rendered["fragment"], expected["fragment"])
+                self.assertEqual(rendered["source"], expected["source"])
+
+    def test_foreign_reason_fails_closed_for_every_carrier(self):
+        for slot_id in self.CARRIERS:
+            talent_id = slot_id.split(":", 1)[0]
+            for reason in (
+                "conditional_value",
+                "assumed_static",
+                "unsupported",
+                "ok",
+            ):
+                with self.subTest(slot=slot_id, reason=reason):
+                    rendered = wiki.render_slot(
+                        talent_id, self._slot(slot_id, reason)
+                    )
+                    self.assertEqual(rendered["status"], "no_annotation")
+                    self.assertEqual(rendered["reason"], reason)
+                    self.assertIsNone(rendered.get("fragment"))
+                    self.assertIsNone(rendered.get("source"))
+
+    def test_exact_slot_id_is_required_for_every_carrier(self):
+        for slot_id, expected in self.CARRIERS.items():
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    talent_id,
+                    self._slot(talent_id + ":99", expected["reason"]),
+                )
+                self.assertNotEqual(rendered["status"], "ok")
+                self.assertNotEqual(
+                    rendered.get("fragment"), expected["fragment"]
+                )
+                self.assertIsNone(rendered.get("source"))
+
+    def test_existing_ok_slots_are_not_overridden(self):
+        for slot_id in self.CARRIERS:
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    talent_id, self._slot(slot_id, "ok")
+                )
+                self.assertEqual(rendered["status"], "no_annotation")
+                self.assertEqual(rendered["reason"], "ok")
+                self.assertIsNone(rendered.get("fragment"))
+                self.assertIsNone(rendered.get("source"))
+
+    def test_correlated_slots_are_not_overridden(self):
+        for slot_id, expected in self.CARRIERS.items():
+            talent_id = slot_id.split(":", 1)[0]
+            slot = {
+                "slot_id": slot_id,
+                "kind": "numeric",
+                "status": "correlated",
+                "call": {"fn": "getTalentLevel", "kind": "observation"},
+                "arg_values": {"effective-1": 1.0, "effective-5": 5.0},
+                "transform": [],
+            }
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(talent_id, slot)
+                self.assertNotEqual(
+                    rendered.get("fragment"), expected["fragment"]
+                )
+                self.assertNotEqual(rendered.get("source"), expected["source"])
+
+    def test_haymaker_correlated_unstable_call_limit_emits(self):
+        for ordinal in (2, 3):
+            slot_id = f"T_HAYMAKER:{ordinal}"
+            slot = {
+                "slot_id": slot_id,
+                "kind": "numeric",
+                "status": "correlated",
+                "call": {
+                    "fn": "combatLimit",
+                    "kind": "primitive",
+                    "ordinal": ordinal,
+                },
+                "call_args": [1, 0.5, 0, 0, 0.2, 10],
+                "call_args_stable": False,
+                "call_args_unstable": [0],
+                "transform": ["mul100"],
+                "arg_values": {},
+            }
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot("T_HAYMAKER", slot)
+                self.assertEqual(rendered["status"], "ok")
+                self.assertEqual(
+                    rendered["fragment"],
+                    self.CARRIERS[slot_id]["fragment"],
+                )
+                self.assertEqual(
+                    rendered["source"], self.CARRIERS[slot_id]["source"]
+                )
+
+    def test_haymaker_stable_call_limit_does_not_use_reviewed_carrier(self):
+        slot = {
+            "slot_id": "T_HAYMAKER:2",
+            "kind": "numeric",
+            "status": "correlated",
+            "call": {"fn": "combatLimit", "kind": "primitive", "ordinal": 2},
+            "call_args": [1, 0.5, 0, 0, 0.2, 10],
+            "call_args_stable": True,
+            "transform": ["mul100"],
+            "arg_values": {},
+        }
+        rendered = wiki.render_slot("T_HAYMAKER", slot)
+        self.assertNotEqual(rendered["status"], "ok")
+        self.assertNotEqual(
+            rendered.get("fragment"),
+            self.CARRIERS["T_HAYMAKER:2"]["fragment"],
+        )
+
+    def test_export_pages_substitute_each_fragment_with_display_format(self):
+        for slot_id, expected in self.CARRIERS.items():
+            talent_id = slot_id.split(":", 1)[0]
+            directive, token, record_text, suffix = self.FORMAT_CASES[slot_id]
+            with self.subTest(slot=slot_id):
+                row = self._row(
+                    talent_id,
+                    slot_id,
+                    directive,
+                    token,
+                    record_text,
+                    expected["reason"],
+                    value=1.0,
+                )
+                payload = export.build_export([row], [talent_id])
+                talent = payload["talents"][talent_id]
+                self.assertEqual(talent["layout"], "verified")
+                self.assertEqual(talent["placeholders"], 1)
+                self.assertEqual(
+                    talent["description"],
+                    f"Value is #slot{{{slot_id}}}{suffix}.",
+                )
+                self.assertEqual(
+                    pagegen.render_description(talent, payload["slots"]),
+                    f"Value is {expected['fragment']}{suffix}.",
+                )
+
+    def test_prior_carriers_and_adjacent_rows_are_unchanged(self):
+        self.assertEqual(len(wiki.SOURCE_REVIEWED_CARRIERS), 3)
+        self.assertEqual(len(wiki.SOURCE_REVIEWED_COMPOSITE_CARRIERS), 4)
+        self.assertEqual(len(wiki.SOURCE_REVIEWED_CTS_CARRIERS), 5)
+        self.assertEqual(len(wiki.SOURCE_REVIEWED_PM_EXTENSION_CARRIERS), 10)
+        self.assertEqual(len(wiki.SOURCE_REVIEWED_COHORT_V2_CARRIERS), 21)
+        self.assertEqual(len(wiki.SOURCE_REVIEWED_COHORT_V3_CARRIERS), 16)
+        self.assertEqual(len(wiki.SOURCE_REVIEWED_COHORT_V4_CARRIERS), 12)
+        self.assertEqual(
+            len(wiki.SOURCE_REVIEWED_COHORT_V4_SPECIAL_CARRIERS), 3
+        )
+        worm = wiki.render_slot(
+            "T_WORM_THAT_WALKS",
+            self._slot("T_WORM_THAT_WALKS:0", "expression_unverified"),
+        )
+        self.assertEqual(worm["status"], "ok")
+        self.assertEqual(worm["fragment"], "(60 + {{ctspd|15|450}}) / 7")
+        deeprock_literal = wiki.render_slot(
+            "T_DEEPROCK_FORM",
+            self._slot("T_DEEPROCK_FORM:1", "expression_unverified"),
+        )
+        self.assertEqual(deeprock_literal["status"], "literal")
+        self.assertEqual(
+            deeprock_literal["literal"]["text"],
+            "floor(combatLimit(combatTalentSpellDamage(t, 10, 150), "
+            "30, 5, 0, 15.3, 103))",
+        )
+        solipsism_literal = wiki.render_slot(
+            "T_SOLIPSISM",
+            self._slot("T_SOLIPSISM:3", "expression_unverified"),
+        )
+        self.assertEqual(solipsism_literal["status"], "literal")
+        self.assertEqual(
+            solipsism_literal["literal"]["text"],
+            "100 * (1 - 1 / (1 + (1 + Character Level) / 80))",
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -5055,6 +5055,261 @@ SOURCE_REVIEWED_COHORT_V4_SPECIAL_CARRIERS: dict[str, dict[str, Any]] = {
 }
 
 
+# Phase 9 cohort v5 routine existing-template carriers (P9-4, 2026-12-18).
+# Every row keeps the existing wiki template(s) plus only the talent-local
+# arithmetic around them.  The map is keyed by the exact slot id and applies
+# only while the slot's current reason matches ``from_reason``; an ``ok``,
+# correlated, or re-bucketed slot fails closed.  Expression rows accept both
+# the rendered reason and the raw pre-verification ``no_transform_fit``
+# spelling, and ``T_DEEPROCK_FORM:4``/``:6`` also keep their rendered
+# ``expression_source_unavailable`` spelling.  The four summon durations keep
+# the documented ``Resilience`` symbol (``summon-augmentation.lua:135``)
+# rather than baking the recorded ``-1`` corner; ``cts`` log powers keep the
+# literal ``log`` third parameter, and the repeated templates in
+# ``T_BATHE_IN_LIGHT:2`` and ``T_POISON_STORM:4``/``:6`` list one entry per
+# call in source order.
+SOURCE_REVIEWED_COHORT_V5_CARRIERS: dict[str, dict[str, Any]] = {
+    "T_SUPERCHARGE_GOLEM:0": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": "(60 + {{ctspd|15|450}}) / 7",
+        "template": "ctspd",
+        "args": ["15", "450"],
+        "rounding": None,
+        "source": (
+            "game/modules/tome/data/talents/spells/"
+            "advanced-golemancy.lua:86,121-126"
+        ),
+    },
+    "T_BATHE_IN_LIGHT:2": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": (
+            "100 * (0.75 * {{ctspd|4|80}}) / (0.75 * {{ctspd|4|80}} + 50)"
+        ),
+        "template": ["ctspd", "ctspd"],
+        "args": [["4", "80"], ["4", "80"]],
+        "rounding": None,
+        "source": (
+            "game/modules/tome/data/talents/celestial/light.lua:64,83-91"
+        ),
+    },
+    "T_HAYMAKER:2": {
+        "from_reason": "unverified_x",
+        "fragment": "{{cl|Talent Level|0.5|0|0|0.2|10}} * 100",
+        "template": "cl",
+        "args": ["Talent Level", "0.5", "0", "0", "0.2", "10"],
+        "rounding": None,
+        "source": (
+            "game/modules/tome/data/talents/techniques/"
+            "finishing-moves.lua:216-218,260,265; "
+            "game/modules/tome/class/interface/Combat.lua:1521-1534"
+        ),
+    },
+    "T_HAYMAKER:3": {
+        "from_reason": "unverified_x",
+        "fragment": "{{cl|Talent Level + 5|0.5|0|0|0.2|10}} * 100",
+        "template": "cl",
+        "args": ["Talent Level + 5", "0.5", "0", "0", "0.2", "10"],
+        "rounding": None,
+        "source": (
+            "game/modules/tome/data/talents/techniques/"
+            "finishing-moves.lua:215-218,261,265; "
+            "game/modules/tome/class/interface/Combat.lua:1521-1534"
+        ),
+    },
+    "T_RIMEBARK:0": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": "floor({{cs|Talent Level|5|0|10|5}}) + Resilience",
+        "template": "cs",
+        "args": ["Talent Level", "5", "0", "10", "5"],
+        "rounding": "floor",
+        "source": (
+            "game/modules/tome/data/talents/gifts/summon-distance.lua:"
+            "660,739-740; game/modules/tome/data/talents/gifts/"
+            "summon-augmentation.lua:135"
+        ),
+    },
+    "T_RITCH_FLAMESPITTER:0": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": "floor({{cs|Talent Level|5|0|10|5}}) + Resilience",
+        "template": "cs",
+        "args": ["Talent Level", "5", "0", "10", "5"],
+        "rounding": "floor",
+        "source": (
+            "game/modules/tome/data/talents/gifts/summon-distance.lua:"
+            "426,495-496; game/modules/tome/data/talents/gifts/"
+            "summon-augmentation.lua:135"
+        ),
+    },
+    "T_SCATTER_SHOT:0": {
+        "from_reason": "ambiguous_composition",
+        "fragment": "2 + floor({{ctl|8|3.5|5.5}})",
+        "template": "ctl",
+        "args": ["8", "3.5", "5.5"],
+        "rounding": "floor",
+        "source": (
+            "game/modules/tome/data/talents/techniques/"
+            "archery.lua:338,405-412"
+        ),
+    },
+    "T_SPIDER:0": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": "floor({{cs|Talent Level|5|0|10|5}}) + Resilience",
+        "template": "cs",
+        "args": ["Talent Level", "5", "0", "10", "5"],
+        "rounding": "floor",
+        "source": (
+            "game/modules/tome/data/talents/gifts/summon-utility.lua:"
+            "249,327-328; game/modules/tome/data/talents/gifts/"
+            "summon-augmentation.lua:135"
+        ),
+    },
+    "T_TRICK_SHOT:0": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": "max(1, floor({{cts|0.8|4.5|log}}))",
+        "template": "cts",
+        "args": ["0.8", "4.5", "log"],
+        "rounding": "floor",
+        "source": (
+            "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+            "gunslinging.lua:185,253-254"
+        ),
+    },
+    "T_GRAND_ARRIVAL:3": {
+        "from_reason": "ambiguous_composition",
+        "fragment": "max(1, floor({{cts|0.3|2.7|log}}))",
+        "template": "cts",
+        "args": ["0.3", "2.7", "log"],
+        "rounding": "floor",
+        "source": (
+            "game/modules/tome/data/talents/gifts/summon-advanced.lua:68,86"
+        ),
+    },
+    "T_GRAND_ARRIVAL:8": {
+        "from_reason": "ambiguous_call",
+        "fragment": "floor({{cts|1.3|3.7|log}})",
+        "template": "cts",
+        "args": ["1.3", "3.7", "log"],
+        "rounding": "floor",
+        "source": (
+            "game/modules/tome/data/talents/gifts/"
+            "summon-advanced.lua:65,73,86"
+        ),
+    },
+    "T_SOLIPSISM:2": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": (
+            "100 - (100 - {{ctl|50|3|11}})"
+            " / (1 + (1 + Character Level) / 80)"
+        ),
+        "template": "ctl",
+        "args": ["50", "3", "11"],
+        "rounding": None,
+        "source": (
+            "game/modules/tome/data/talents/psionic/"
+            "solipsism.lua:31-36,57,61,63"
+        ),
+    },
+    "T_POISON_STORM:4": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": "150 * {{cts|15|40}} / ({{cts|15|40}} + 50)",
+        "template": ["cts", "cts"],
+        "args": [["15", "40"], ["15", "40"]],
+        "rounding": None,
+        "source": (
+            "game/modules/tome/data/talents/corruptions/"
+            "blight.lua:168-173,209-217"
+        ),
+    },
+    "T_POISON_STORM:6": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": "50 * {{cts|15|40}} / ({{cts|15|40}} + 26)",
+        "template": ["cts", "cts"],
+        "args": [["15", "40"], ["15", "40"]],
+        "rounding": None,
+        "source": (
+            "game/modules/tome/data/talents/corruptions/"
+            "blight.lua:168-173,209-217"
+        ),
+    },
+    "T_AURA_OF_SILENCE:3": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": "max({{ctmd|1|110}}, {{ctpd|1|110}})",
+        "template": ["ctmd", "ctpd"],
+        "args": [["1", "110"], ["1", "110"]],
+        "rounding": None,
+        "source": (
+            "game/modules/tome/data/talents/gifts/antimagic.lua:"
+            "19-21,77,111-117; game/modules/tome/class/interface/"
+            "Combat.lua:2152-2158,1771-1777"
+        ),
+    },
+    "T_DEEPROCK_FORM:4": {
+        "from_reason": ("expression_source_unavailable", "no_transform_fit"),
+        "fragment": "{{ctl|100|6.6|13}}",
+        "template": "ctl",
+        "args": ["100", "6.6", "13"],
+        "rounding": None,
+        "source": (
+            "game/modules/tome/data/talents/spells/deeprock.lua:34,58,60"
+        ),
+    },
+    "T_DEEPROCK_FORM:6": {
+        "from_reason": ("expression_source_unavailable", "no_transform_fit"),
+        "fragment": "{{cts|7.3|11.5|0.75}}",
+        "template": "cts",
+        "args": ["7.3", "11.5", "0.75"],
+        "rounding": None,
+        "source": (
+            "game/modules/tome/data/talents/spells/deeprock.lua:35,58,60"
+        ),
+    },
+    "T_SPLIT:1": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": "80 - floor({{ctl|40|5|20}})",
+        "template": "ctl",
+        "args": ["40", "5", "20"],
+        "rounding": "floor",
+        "source": (
+            "game/addons/tome-cults/tome-cults/data/talents/demented/"
+            "timethief.lua:187-188,307-314"
+        ),
+    },
+    "T_SPLIT:2": {
+        "from_reason": "ambiguous_composition",
+        "fragment": "40 + floor({{ctl|40|5|20}})",
+        "template": "ctl",
+        "args": ["40", "5", "20"],
+        "rounding": "floor",
+        "source": (
+            "game/addons/tome-cults/tome-cults/data/talents/demented/"
+            "timethief.lua:188,301,307-314"
+        ),
+    },
+    "T_SPLIT:3": {
+        "from_reason": "ambiguous_composition",
+        "fragment": "20 + floor({{ctl|40|5|20}})",
+        "template": "ctl",
+        "args": ["40", "5", "20"],
+        "rounding": "floor",
+        "source": (
+            "game/addons/tome-cults/tome-cults/data/talents/demented/"
+            "timethief.lua:188,239,307-314"
+        ),
+    },
+    "T_SPLIT:4": {
+        "from_reason": "ambiguous_composition",
+        "fragment": "40 + floor({{ctl|40|5|20}})",
+        "template": "ctl",
+        "args": ["40", "5", "20"],
+        "rounding": "floor",
+        "source": (
+            "game/addons/tome-cults/tome-cults/data/talents/demented/"
+            "timethief.lua:188,301,307-314"
+        ),
+    },
+}
+
+
 # F2b-5 symbolic paradox-modifier / Extension carriers from the F2b review
 # (2026-12-10), extended by F4 (2026-12-14) with Time Stop and Entropy.  Each
 # slot's ``getDuration`` is exactly
@@ -6428,6 +6683,7 @@ def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | Non
             SOURCE_REVIEWED_COHORT_V2_CARRIERS.get(slot_id)
             or SOURCE_REVIEWED_COHORT_V3_CARRIERS.get(slot_id)
             or SOURCE_REVIEWED_COHORT_V4_CARRIERS.get(slot_id)
+            or SOURCE_REVIEWED_COHORT_V5_CARRIERS.get(slot_id)
         )
         special_carrier = SOURCE_REVIEWED_COHORT_V4_SPECIAL_CARRIERS.get(slot_id)
         static_review = SOURCE_PROVEN_STATIC.get(slot_id)
@@ -6587,7 +6843,7 @@ def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | Non
                 reviewed_correlated = True
         elif (
             cohort_carrier is not None
-            and call_fn == "combatScale"
+            and call_fn in ("combatScale", "combatLimit")
             and slot.get("call_args_stable") is False
         ):
             from_reason = cohort_carrier.get("from_reason")
@@ -6822,6 +7078,7 @@ def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | Non
             or SOURCE_REVIEWED_COHORT_V3_CARRIERS.get(slot_id)
             or SOURCE_REVIEWED_COHORT_V4_CARRIERS.get(slot_id)
             or SOURCE_REVIEWED_COHORT_V4_SPECIAL_CARRIERS.get(slot_id)
+            or SOURCE_REVIEWED_COHORT_V5_CARRIERS.get(slot_id)
         )
         if cohort_carrier is not None:
             from_reason = cohort_carrier.get("from_reason")
