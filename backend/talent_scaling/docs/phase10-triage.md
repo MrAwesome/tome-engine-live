@@ -96,3 +96,19 @@ All cards edit `backend/talent_scaling/wiki.py` and
 `backend/test_talent_scaling.py` (optional P10-card triage outcome), so all
 cards are serial in the order above. No card changes `export.py`, `pagegen.py`,
 the fixtures, or any shared/builder file.
+
+## Card outcomes
+
+### P10-1 — static and exact literals (2026-12-18)
+
+Implemented the seven target rows. `T_GLYPHS:0/2/7` and
+`T_THROWING_KNIVES:0/2/5` are in `SOURCE_PROVEN_STATIC` with exact-id
+`assumed_static` guards; `T_THROWING_KNIVES:0/2` carry the `T_LETHALITY`
+Str→Cun label note in `notes` (outside `desc=`). `T_GLYPHS:10` is in
+`SOURCE_REVIEWED_EXACT_LITERALS` with `call_fn: getTalentRange` and an
+exact-id correlated `getTalentRange` observation guard; the prior
+`getTalentRadius` guard now requires its exact `call_fn`, so foreign calls
+fail closed. Measured combined projection: `literal 323→330`,
+`no_annotation 70→64`, `unsupported 5→4`, `ok 3272`, `needs_manual 19`,
+`variable 74` over 3763 slots; cohort pagegen `0/3`; all-talent pagegen
+`1434/1488`; unit suite 689 tests OK (3 skipped).

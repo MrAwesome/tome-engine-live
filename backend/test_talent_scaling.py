@@ -10147,6 +10147,41 @@ class SourceProvenStaticTests(unittest.TestCase):
     COHORT_V5_II_UNSUPPORTED = {"T_SHIVGOROTH_FORM:3"}
     COHORT_V5_II_UNVERIFIED = {"T_SKIRMISHER_THROAT_SMASHER:1"}
 
+    # Phase 10 cohort v6 static literals (P10-1, 2026-12-18).
+    COHORT_V6_LITERALS = {
+        "T_GLYPHS:0": (
+            "10",
+            "game/modules/tome/data/talents/celestial/glyphs.lua:32",
+        ),
+        "T_GLYPHS:2": (
+            "4",
+            "game/modules/tome/data/talents/celestial/glyphs.lua:42",
+        ),
+        "T_GLYPHS:7": (
+            "2",
+            "game/modules/tome/data/talents/celestial/glyphs.lua:61",
+        ),
+        "T_THROWING_KNIVES:0": (
+            "70",
+            "game/modules/tome/data/talents/techniques/"
+            "throwing-knives.lua:35,61-62,183-188,210-212",
+        ),
+        "T_THROWING_KNIVES:2": (
+            "50",
+            "game/modules/tome/data/talents/techniques/"
+            "throwing-knives.lua:35,61-63,183-188,210-212",
+        ),
+        "T_THROWING_KNIVES:5": (
+            "2",
+            "game/modules/tome/data/talents/techniques/"
+            "throwing-knives.lua:138,199-212",
+        ),
+    }
+    COHORT_V6_LETHALITY_NOTES = {
+        "T_THROWING_KNIVES:0",
+        "T_THROWING_KNIVES:2",
+    }
+
     COHORT_V4_REASONS = {"T_CRUSADE:3": "ambiguous_call"}
 
     SPECIAL_LITERALS = {
@@ -10194,6 +10229,7 @@ class SourceProvenStaticTests(unittest.TestCase):
             | set(self.COHORT_V4_LITERALS)
             | set(self.COHORT_V5_LITERALS)
             | set(self.COHORT_V5_II_LITERALS)
+            | set(self.COHORT_V6_LITERALS)
             | set(self.SPECIAL_LITERALS),
         )
         self.assertEqual(len(self.LITERALS), 8)
@@ -10202,6 +10238,7 @@ class SourceProvenStaticTests(unittest.TestCase):
         self.assertEqual(len(self.COHORT_V4_LITERALS), 50)
         self.assertEqual(len(self.COHORT_V5_LITERALS), 54)
         self.assertEqual(len(self.COHORT_V5_II_LITERALS), 53)
+        self.assertEqual(len(self.COHORT_V6_LITERALS), 6)
         self.assertEqual(len(self.SPECIAL_LITERALS), 3)
         self.assertEqual(len(self.REASONS), 47)
         self.assertFalse(
@@ -10700,6 +10737,204 @@ class SourceProvenStaticTests(unittest.TestCase):
                 self.assertNotIn(note["source_ref"], page["desc"])
                 for fragment in self.COHORT_V5_II_NOTES[slot_id]:
                     self.assertIn(fragment, note["text"])
+
+    def test_cohort_v6_static_literal_emits_text_source_and_notes(self):
+        for slot_id, (text, source) in self.COHORT_V6_LITERALS.items():
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    talent_id,
+                    self._slot(slot_id, reason_code="assumed_static"),
+                )
+                self.assertEqual(rendered["status"], "literal", slot_id)
+                self.assertEqual(
+                    rendered["literal"],
+                    {"text": text, "source": source},
+                    slot_id,
+                )
+                self.assertIsNone(rendered["fragment"], slot_id)
+                self.assertIsNone(rendered["template"], slot_id)
+                self.assertIsNone(rendered["args"], slot_id)
+                self.assertIsNone(rendered["reason"], slot_id)
+                self.assertNotIn("{{", text, slot_id)
+                self.assertNotIn("}}", text, slot_id)
+                self.assertNotIn("<x>", text, slot_id)
+                self.assertNotIn("#slot{", text, slot_id)
+                if slot_id in self.COHORT_V6_LETHALITY_NOTES:
+                    notes = rendered["notes"]
+                    self.assertEqual(len(notes), 1, slot_id)
+                    note = notes[0]
+                    self.assertEqual(note["kind"], "state_dependent", slot_id)
+                    self.assertEqual(note["source"], "source_reviewed", slot_id)
+                    self.assertEqual(note["source_ref"], source, slot_id)
+                    self.assertIn("T_LETHALITY", note["text"], slot_id)
+                    self.assertIn("Str", note["text"], slot_id)
+                    self.assertIn("Cun", note["text"], slot_id)
+                    self.assertIn(
+                        "without changing the numeric weights",
+                        note["text"],
+                        slot_id,
+                    )
+                    self.assertNotIn(
+                        note["text"], rendered["literal"]["text"], slot_id
+                    )
+                else:
+                    self.assertEqual(rendered["notes"], [], slot_id)
+
+    def test_cohort_v6_static_literal_foreign_reason_and_ok_fail_closed(self):
+        for slot_id in self.COHORT_V6_LITERALS:
+            talent_id = slot_id.split(":", 1)[0]
+            for reason in ("conditional_value", "expression_unverified", "ok"):
+                with self.subTest(slot=slot_id, reason=reason):
+                    rendered = wiki.render_slot(
+                        talent_id, self._slot(slot_id, reason_code=reason)
+                    )
+                    self.assertEqual(rendered["status"], "no_annotation", slot_id)
+                    self.assertEqual(rendered["reason"], reason, slot_id)
+                    self.assertIsNone(rendered.get("literal"), slot_id)
+                    self.assertIsNone(rendered.get("source"), slot_id)
+                    self.assertEqual(rendered["notes"], [], slot_id)
+
+    def test_cohort_v6_static_literal_requires_exact_slot_id(self):
+        for slot_id in self.COHORT_V6_LITERALS:
+            talent_id = slot_id.split(":", 1)[0]
+            altered = slot_id.rsplit(":", 1)[0] + ":99"
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    talent_id,
+                    self._slot(altered, reason_code="assumed_static"),
+                )
+                self.assertEqual(rendered["status"], "no_annotation", slot_id)
+                self.assertEqual(rendered["reason"], "assumed_static", slot_id)
+                self.assertIsNone(rendered.get("literal"), slot_id)
+                self.assertIsNone(rendered.get("source"), slot_id)
+                self.assertEqual(rendered["notes"], [], slot_id)
+
+    def test_cohort_v6_throwing_knives_nested_stat_placeholders_round_trip(
+        self,
+    ):
+        nested = "70% Dex, 50% Str"
+        row = {
+            "talent_id": "T_THROWING_KNIVES",
+            "name": "Throwing Knives",
+            "formats": {
+                "baseline": [
+                    {
+                        "ordinal": 1,
+                        "format": "%d%% %s",
+                        "args": ["70", False],
+                        "spans": [
+                            {"arg_index": 1, "token": "70"},
+                            {"arg_index": 2, "token": "Dex"},
+                        ],
+                    },
+                    {
+                        "ordinal": 2,
+                        "format": "%d%% %s",
+                        "args": ["50", False],
+                        "spans": [
+                            {"arg_index": 1, "token": "50"},
+                            {"arg_index": 2, "token": "Str"},
+                        ],
+                    },
+                    {
+                        "ordinal": 4,
+                        "format": "Uses Stats: %s",
+                        "args": [nested],
+                        "spans": [{"arg_index": 1, "token": nested}],
+                    },
+                ]
+            },
+            "texts": {
+                "baseline": {"record": "Uses Stats: 70% Dex, 50% Str"}
+            },
+            "slots": [
+                {
+                    "slot_id": "T_THROWING_KNIVES:0",
+                    "kind": "numeric",
+                    "status": "sampled",
+                    "reason_code": "assumed_static",
+                    "format_ordinal": 1,
+                    "arg_index": 1,
+                    "arg_values": {"baseline": 70},
+                    "call": None,
+                    "transform": [],
+                },
+                {
+                    "slot_id": "T_THROWING_KNIVES:2",
+                    "kind": "numeric",
+                    "status": "sampled",
+                    "reason_code": "assumed_static",
+                    "format_ordinal": 2,
+                    "arg_index": 1,
+                    "arg_values": {"baseline": 50},
+                    "call": None,
+                    "transform": [],
+                },
+            ],
+        }
+        payload = export.build_export([row], ["T_THROWING_KNIVES"])
+        talent = payload["talents"]["T_THROWING_KNIVES"]
+        self.assertEqual(talent["layout"], "token_order")
+        self.assertEqual(talent["placeholders"], 2)
+        self.assertEqual(
+            talent["description"],
+            "Uses Stats: #slot{T_THROWING_KNIVES:0}% Dex, "
+            "#slot{T_THROWING_KNIVES:2}% Str",
+        )
+        for slot_id in ("T_THROWING_KNIVES:0", "T_THROWING_KNIVES:2"):
+            text, source = self.COHORT_V6_LITERALS[slot_id]
+            rendered_slot = payload["slots"][slot_id]
+            self.assertEqual(rendered_slot["status"], "literal", slot_id)
+            self.assertEqual(
+                rendered_slot["literal"], {"text": text, "source": source}
+            )
+            self.assertEqual(len(rendered_slot["notes"]), 1, slot_id)
+            self.assertNotIn(
+                rendered_slot["notes"][0]["text"],
+                talent["description"],
+                slot_id,
+            )
+        page = pagegen.assemble_page(talent, payload["slots"])
+        self.assertEqual(page["desc"], "Uses Stats: 70% Dex, 50% Str")
+        self.assertEqual(len(page["notes"]), 2)
+        for note in page["notes"]:
+            self.assertIn("T_LETHALITY", note["text"])
+            self.assertNotIn(note["text"], page["desc"])
+            self.assertNotIn(note["source_ref"], page["desc"])
+
+    def test_prior_rows_are_unchanged_by_cohort_v6(self):
+        scatter = wiki.render_slot(
+            "T_SCATTER_SHOT",
+            self._slot("T_SCATTER_SHOT:3", reason_code="assumed_static"),
+        )
+        self.assertEqual(scatter["status"], "literal")
+        self.assertEqual(scatter["literal"]["text"], "20")
+        self.assertEqual(scatter["notes"][0]["kind"], "state_dependent")
+        self.assertIn("T_AIM", scatter["notes"][0]["text"])
+        nightmare = wiki.render_slot(
+            "T_NIGHTMARE",
+            self._slot("T_NIGHTMARE:4", reason_code="assumed_static"),
+        )
+        self.assertEqual(nightmare["status"], "literal")
+        self.assertEqual(nightmare["literal"]["text"], "20")
+        self.assertEqual(nightmare["notes"][0]["kind"], "state_dependent")
+        self.assertIn("T_SANDMAN", nightmare["notes"][0]["text"])
+        for slot_id in (
+            "T_GLYPHS:3",
+            "T_GLYPHS:5",
+            "T_GLYPHS:8",
+            "T_GLYPHS:9",
+        ):
+            sibling = wiki.render_slot(
+                "T_GLYPHS",
+                self._slot(slot_id, reason_code="assumed_static"),
+            )
+            self.assertEqual(sibling["status"], "no_annotation", slot_id)
+            self.assertEqual(sibling["reason"], "assumed_static", slot_id)
+            self.assertIsNone(sibling.get("literal"), slot_id)
+            self.assertEqual(sibling["notes"], [], slot_id)
+        self.assertNotIn("T_GLYPHS:10", wiki.SOURCE_PROVEN_STATIC)
 
     def test_prior_static_literals_are_unchanged_by_cohort_v5_ii(self):
         for slot_id, (text, source) in {
@@ -12321,6 +12556,14 @@ class ExactLiteralSourceReviewTests(unittest.TestCase):
             "force-of-will.lua:343-344,362-364,367",
         ),
     }
+    # Phase 10 cohort v6 exact plain literal (P10-1, 2026-12-18).
+    COHORT_V6_EXACT_LITERALS = {
+        "T_GLYPHS:10": (
+            "1",
+            "game/modules/tome/data/talents/celestial/"
+            "glyphs.lua:32,62,343,353,357",
+        ),
+    }
     COHORT_V5_EXACT_DISPLAY = {
         "T_DREAM_CRUSHER:3": ("%d%%", "29"),
         "T_LUCKDRINKER:1": ("%0.2f", "1.00"),
@@ -12415,9 +12658,10 @@ class ExactLiteralSourceReviewTests(unittest.TestCase):
             | set(self.COHORT_V2_LITERALS)
             | set(self.COHORT_V3_LITERALS)
             | set(self.COHORT_V4_LITERALS)
-            | set(self.COHORT_V5_EXACT_LITERALS),
+            | set(self.COHORT_V5_EXACT_LITERALS)
+            | set(self.COHORT_V6_EXACT_LITERALS),
         )
-        self.assertEqual(len(wiki.SOURCE_REVIEWED_EXACT_LITERALS), 45)
+        self.assertEqual(len(wiki.SOURCE_REVIEWED_EXACT_LITERALS), 46)
 
     def test_each_literal_emits_its_text_and_source(self):
         for slot_id, (text, source) in self.LITERALS.items():
@@ -13060,6 +13304,160 @@ class ExactLiteralSourceReviewTests(unittest.TestCase):
                     pagegen.render_description(talent, payload["slots"]),
                     rendered_text,
                 )
+
+    def test_cohort_v6_glyphs_10_correlated_observation_emits_literal(self):
+        slot_id = "T_GLYPHS:10"
+        text, source = self.COHORT_V6_EXACT_LITERALS[slot_id]
+        slot = {
+            "slot_id": slot_id,
+            "kind": "numeric",
+            "status": "correlated",
+            "call": {
+                "fn": "getTalentRange",
+                "kind": "observation",
+                "ordinal": 6,
+            },
+            "transform": ["div10"],
+            "arg_values": {},
+        }
+        rendered = wiki.render_slot("T_GLYPHS", slot)
+        self.assertEqual(rendered["status"], "literal")
+        self.assertEqual(
+            rendered["literal"], {"text": text, "source": source}
+        )
+        self.assertIsNone(rendered["template"])
+        self.assertIsNone(rendered["fragment"])
+        self.assertIsNone(rendered["args"])
+        self.assertIsNone(rendered["reason"])
+        self.assertEqual(rendered["notes"], [])
+        self.assertEqual(rendered["transform"], ["div10"])
+        self.assertNotEqual(rendered["literal"]["text"], "10")
+        self.assertIn("glyphs.lua:32,62,343,353,357", source)
+        row = {
+            "talent_id": "T_GLYPHS",
+            "name": "Glyphs",
+            "formats": {
+                "baseline": [
+                    {
+                        "ordinal": 1,
+                        "format": "knocking the foe back %d tiles.",
+                        "args": [1],
+                        "spans": [{"arg_index": 1, "token": "1"}],
+                    }
+                ]
+            },
+            "texts": {
+                "baseline": {"record": "knocking the foe back 1 tiles."}
+            },
+            "slots": [
+                {
+                    **slot,
+                    "format_ordinal": 1,
+                    "arg_index": 1,
+                }
+            ],
+        }
+        payload = export.build_export([row], ["T_GLYPHS"])
+        talent = payload["talents"]["T_GLYPHS"]
+        self.assertEqual(
+            talent["description"], "knocking the foe back #slot{T_GLYPHS:10} tiles."
+        )
+        self.assertEqual(payload["slots"][slot_id]["status"], "literal")
+        self.assertEqual(
+            pagegen.render_description(talent, payload["slots"]),
+            "knocking the foe back 1 tiles.",
+        )
+
+    def test_cohort_v6_glyphs_10_foreign_correlated_call_fails_closed(self):
+        slot_id = "T_GLYPHS:10"
+        for call in (
+            {"fn": "getTalentRange", "kind": "primitive", "ordinal": 6},
+            {"fn": "getTalentRadius", "kind": "observation", "ordinal": 6},
+            {"fn": "getTalentMastery", "kind": "observation", "ordinal": 6},
+            {"fn": "combatScale", "kind": "observation", "ordinal": 6},
+        ):
+            with self.subTest(call=call):
+                slot = {
+                    "slot_id": slot_id,
+                    "kind": "numeric",
+                    "status": "correlated",
+                    "call": call,
+                    "transform": ["div10"],
+                    "arg_values": {},
+                }
+                foreign = wiki.render_slot("T_GLYPHS", slot)
+                self.assertNotEqual(foreign["status"], "literal")
+                self.assertIsNone(foreign.get("literal"))
+        altered = {
+            "slot_id": "T_GLYPHS:99",
+            "kind": "numeric",
+            "status": "correlated",
+            "call": {
+                "fn": "getTalentRange",
+                "kind": "observation",
+                "ordinal": 6,
+            },
+            "transform": ["div10"],
+            "arg_values": {},
+        }
+        rendered = wiki.render_slot("T_GLYPHS", altered)
+        self.assertNotEqual(rendered["status"], "literal")
+        self.assertIsNone(rendered.get("literal"))
+
+    def test_cohort_v6_glyphs_10_foreign_reason_and_ok_fail_closed(self):
+        for reason in (
+            "assumed_static",
+            "conditional_value",
+            "expression_unverified",
+            "ok",
+        ):
+            with self.subTest(reason=reason):
+                rendered = wiki.render_slot(
+                    "T_GLYPHS", self._slot("T_GLYPHS:10", reason)
+                )
+                self.assertEqual(rendered["status"], "no_annotation")
+                self.assertEqual(rendered["reason"], reason)
+                self.assertIsNone(rendered.get("literal"))
+                self.assertIsNone(rendered.get("source"))
+                self.assertEqual(rendered["notes"], [])
+
+    def test_cohort_v6_prior_exact_rows_are_unchanged(self):
+        dream = wiki.render_slot(
+            "T_DREAM_CRUSHER",
+            self._slot("T_DREAM_CRUSHER:3", "expression_unverified"),
+        )
+        self.assertEqual(dream["status"], "literal")
+        self.assertEqual(
+            dream["literal"],
+            {
+                "text": self.COHORT_V5_EXACT_LITERALS["T_DREAM_CRUSHER:3"][0],
+                "source": self.COHORT_V5_EXACT_LITERALS["T_DREAM_CRUSHER:3"][1],
+            },
+        )
+        slime = wiki.render_slot(
+            "T_SLIME_ROOTS",
+            {
+                "slot_id": "T_SLIME_ROOTS:1",
+                "kind": "numeric",
+                "status": "correlated",
+                "call": {
+                    "fn": "getTalentRadius",
+                    "kind": "observation",
+                    "ordinal": 4,
+                },
+                "transform": ["identity"],
+                "arg_values": {},
+            },
+        )
+        self.assertEqual(slime["status"], "literal")
+        self.assertEqual(
+            slime["literal"],
+            {
+                "text": self.COHORT_V3_LITERALS["T_SLIME_ROOTS:1"][0],
+                "source": self.COHORT_V3_LITERALS["T_SLIME_ROOTS:1"][1],
+            },
+        )
+        self.assertNotIn("T_GLYPHS:10", wiki.SOURCE_PROVEN_STATIC)
 
     def test_prior_exact_literals_are_unchanged_by_cohort_v5(self):
         for slot_id, (text, source) in self.LITERALS.items():

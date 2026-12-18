@@ -3137,6 +3137,99 @@ SOURCE_PROVEN_STATIC: dict[str, dict[str, Any]] = {
             ),
         },
     },
+    # Phase 10 cohort v6 static literals (P10-1, 2026-12-18).  Each row is a
+    # source-proven constant from the cited source; the shared guard still
+    # requires the exact slot id plus ``assumed_static``, so foreign reasons
+    # and existing ``ok`` slots fail closed.  ``T_THROWING_KNIVES:0`` and
+    # ``T_THROWING_KNIVES:2`` keep their constant 70/50 stat weights in
+    # ``literal`` and carry the Lethality stat-label dependency only in
+    # ``notes``, outside ``desc=``.  ``T_GLYPHS:10`` lives in the exact-literal
+    # map below because its frozen slot is a correlated observation.
+    "T_GLYPHS:0": {
+        "literal": {
+            "text": "10",
+            "source": "game/modules/tome/data/talents/celestial/glyphs.lua:32",
+        },
+    },
+    "T_GLYPHS:2": {
+        "literal": {
+            "text": "4",
+            "source": "game/modules/tome/data/talents/celestial/glyphs.lua:42",
+        },
+    },
+    "T_GLYPHS:7": {
+        "literal": {
+            "text": "2",
+            "source": "game/modules/tome/data/talents/celestial/glyphs.lua:61",
+        },
+    },
+    "T_THROWING_KNIVES:0": {
+        "literal": {
+            "text": "70",
+            "source": (
+                "game/modules/tome/data/talents/techniques/"
+                "throwing-knives.lua:35,61-62,183-188,210-212"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The 70% stat weight is the constant `dex=0.7 * 100` in "
+                    "`dammod = {dex=0.7, str=0.5}`; knowing `T_LETHALITY` "
+                    "changes the second stat label from Str to Cun "
+                    "(`dammod = {dex=0.7, cun=0.5}`) without changing the "
+                    "numeric weights 70% and 50% (game/modules/tome/data/"
+                    "talents/techniques/throwing-knives.lua:35,61-63,"
+                    "183-188,210-212)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/techniques/"
+                    "throwing-knives.lua:35,61-62,183-188,210-212"
+                ),
+            }
+        ],
+    },
+    "T_THROWING_KNIVES:2": {
+        "literal": {
+            "text": "50",
+            "source": (
+                "game/modules/tome/data/talents/techniques/"
+                "throwing-knives.lua:35,61-63,183-188,210-212"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The 50% stat weight is the constant `str=0.5 * 100` in "
+                    "`dammod = {dex=0.7, str=0.5}`; knowing `T_LETHALITY` "
+                    "changes the second stat label from Str to Cun "
+                    "(`dammod = {dex=0.7, cun=0.5}`) without changing the "
+                    "numeric weights 70% and 50% (game/modules/tome/data/"
+                    "talents/techniques/throwing-knives.lua:35,61-63,"
+                    "183-188,210-212)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/techniques/"
+                    "throwing-knives.lua:35,61-63,183-188,210-212"
+                ),
+            }
+        ],
+    },
+    "T_THROWING_KNIVES:5": {
+        "literal": {
+            "text": "2",
+            "source": (
+                "game/modules/tome/data/talents/techniques/"
+                "throwing-knives.lua:138,199-212"
+            ),
+        },
+    },
 }
 
 
@@ -3942,6 +4035,24 @@ SOURCE_REVIEWED_EXACT_LITERALS: dict[str, dict[str, Any]] = {
             "source": (
                 "game/modules/tome/data/talents/cursed/"
                 "force-of-will.lua:343-344,362-364,367"
+            ),
+        },
+    },
+    # Phase 10 cohort v6 exact plain literal (P10-1, 2026-12-18).  D2:
+    # ``T_GLYPHS:10`` is ``getTwilightKnockback`` returning 1
+    # (``glyphs.lua:62,343,353,357``), not the mis-correlated artifact
+    # ``getTalentRange`` observation (which returns 10, ``glyphs.lua:32``) or
+    # its ``div10`` transform; the reviewed-correlated guard matches only this
+    # exact id and a ``getTalentRange`` observation, and foreign calls fail
+    # closed.
+    "T_GLYPHS:10": {
+        "from_reason": "unsupported",
+        "call_fn": "getTalentRange",
+        "literal": {
+            "text": "1",
+            "source": (
+                "game/modules/tome/data/talents/celestial/"
+                "glyphs.lua:32,62,343,353,357"
             ),
         },
     },
@@ -8302,6 +8413,30 @@ def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | Non
         elif (
             exact_review is not None
             and call_fn == "getTalentRadius"
+            and exact_review.get("call_fn", "getTalentRadius")
+            == "getTalentRadius"
+            and (slot.get("call") or {}).get("kind") == "observation"
+        ):
+            from_reason = exact_review.get("from_reason")
+            guards = (
+                from_reason
+                if isinstance(from_reason, (list, tuple, set))
+                else (from_reason,)
+            )
+            if "unsupported" in guards:
+                reviewed_reason = "unsupported"
+                reviewed_correlated = True
+        elif (
+            # P10-1 / D2: ``T_GLYPHS:10`` is a correlated ``getTalentRange``
+            # observation mis-correlated from the talent range (10) rather than
+            # the source ``getTwilightKnockback`` (1)
+            # (glyphs.lua:32,62,343,353,357).  Only the exact id and
+            # observation call shape reach its reviewed literal; foreign calls
+            # fail closed.
+            exact_review is not None
+            and call_fn == "getTalentRange"
+            and exact_review.get("call_fn", "getTalentRange")
+            == "getTalentRange"
             and (slot.get("call") or {}).get("kind") == "observation"
         ):
             from_reason = exact_review.get("from_reason")
