@@ -7565,13 +7565,14 @@ SOURCE_REVIEWED_VARIABLE: dict[str, dict[str, Any]] = {
     },
     # Cohort v5 variable-text rows II (P9-7, 2026-12-18).  Each row is
     # exact-id and reason-guarded; the state/equipment dependency and exact
-    # formula stay in the note, outside ``desc=``.  Texts that land directly
-    # before a fixed ``%`` or ``(`` keep a trailing space so the surrounding
-    # pagegen sentence reads cleanly.
+    # formula stay in the note, outside ``desc=``.  Each variable text is
+    # chosen to read cleanly inside the surrounding fixed sentence, including
+    # before a fixed ``%`` or ``(max ...)`` parenthetical, without inventing
+    # placeholder tokens or using trailing spaces.
     "T_PLASMA_BOLT:3": {
         "from_reason": "state_dependent",
         "variable": {
-            "text": "an energy-dependent movement slow value N",
+            "text": "a current-energy-dependent value",
             "source": (
                 "game/addons/tome-orcs/tome-orcs/data/talents/celestial/"
                 "energies.lua:171-192,215,217"
@@ -7602,7 +7603,7 @@ SOURCE_REVIEWED_VARIABLE: dict[str, dict[str, Any]] = {
     "T_SOLIPSISM:5": {
         "from_reason": "ambiguous_call",
         "variable": {
-            "text": "your accumulated solipsism threshold N",
+            "text": "a value that accumulates from learned talents",
             "source": (
                 "game/modules/tome/data/talents/psionic/"
                 "solipsism.lua:44,58,63"
@@ -7631,7 +7632,7 @@ SOURCE_REVIEWED_VARIABLE: dict[str, dict[str, Any]] = {
     "T_CHARGE_LEECH:0": {
         "from_reason": ("expression_unverified", "no_transform_fit"),
         "variable": {
-            "text": "a current-Psi-dependent amount of",
+            "text": "current-Psi-dependent",
             "source": (
                 "game/modules/tome/data/talents/psionic/"
                 "voracity.lua:168-171,209,212"
@@ -7661,7 +7662,7 @@ SOURCE_REVIEWED_VARIABLE: dict[str, dict[str, Any]] = {
     "T_CHARGE_LEECH:5": {
         "from_reason": ("expression_unverified", "no_transform_fit"),
         "variable": {
-            "text": "a current-Psi-dependent amount of",
+            "text": "current-Psi-dependent",
             "source": (
                 "game/modules/tome/data/talents/psionic/"
                 "voracity.lua:164-167,210,212"
@@ -7689,7 +7690,7 @@ SOURCE_REVIEWED_VARIABLE: dict[str, dict[str, Any]] = {
     "T_THERMAL_LEECH:3": {
         "from_reason": ("expression_unverified", "no_transform_fit"),
         "variable": {
-            "text": "a current-Psi-dependent amount of",
+            "text": "current-Psi-dependent",
             "source": (
                 "game/modules/tome/data/talents/psionic/"
                 "voracity.lua:108-111,139-143"
@@ -7719,7 +7720,7 @@ SOURCE_REVIEWED_VARIABLE: dict[str, dict[str, Any]] = {
     "T_THERMAL_LEECH:5": {
         "from_reason": ("expression_unverified", "no_transform_fit"),
         "variable": {
-            "text": "a current-Psi-dependent amount of",
+            "text": "current-Psi-dependent",
             "source": (
                 "game/modules/tome/data/talents/psionic/"
                 "voracity.lua:104-107,141-143"
@@ -7747,7 +7748,7 @@ SOURCE_REVIEWED_VARIABLE: dict[str, dict[str, Any]] = {
     "T_DISRUPTION_SHIELD:2": {
         "from_reason": "state_dependent",
         "variable": {
-            "text": "a mana and sustain total N",
+            "text": "a mana- and sustain-dependent value, up to its",
             "source": (
                 "game/modules/tome/data/talents/spells/"
                 "arcane.lua:159-167,337-347"
@@ -7864,7 +7865,7 @@ SOURCE_REVIEWED_VARIABLE: dict[str, dict[str, Any]] = {
     "T_HEAVY_WEAPON_EXPERTISE:0": {
         "from_reason": ("expression_unverified", "no_transform_fit"),
         "variable": {
-            "text": "a Flame Jet-dependent damage share N",
+            "text": "a Flame Jet-dependent value",
             "source": (
                 "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
                 "heavy-weapons.lua:604,606-611,776,784"
@@ -7894,7 +7895,7 @@ SOURCE_REVIEWED_VARIABLE: dict[str, dict[str, Any]] = {
     "T_HEAVY_WEAPON_EXPERTISE:3": {
         "from_reason": ("expression_unverified", "no_transform_fit"),
         "variable": {
-            "text": "a Stormstrike-dependent damage share N",
+            "text": "a Stormstrike-dependent value",
             "source": (
                 "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
                 "heavy-weapons.lua:604,614-619,779,785"
@@ -7924,7 +7925,7 @@ SOURCE_REVIEWED_VARIABLE: dict[str, dict[str, Any]] = {
     "T_HEAVY_WEAPON_EXPERTISE:6": {
         "from_reason": ("expression_unverified", "no_transform_fit"),
         "variable": {
-            "text": "a Flechette Burst-dependent damage share N",
+            "text": "a Flechette Burst-dependent value",
             "source": (
                 "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
                 "heavy-weapons.lua:604,622-627,780,786"
@@ -7955,7 +7956,7 @@ SOURCE_REVIEWED_VARIABLE: dict[str, dict[str, Any]] = {
     "T_UNSEEN_FORCE:8": {
         "from_reason": "state_dependent",
         "variable": {
-            "text": "your live critical damage bonus N",
+            "text": "a live critical damage bonus",
             "source": (
                 "game/modules/tome/data/talents/cursed/"
                 "force-of-will.lua:367"

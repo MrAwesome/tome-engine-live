@@ -21902,7 +21902,7 @@ class Phase9CohortV5VariableTextIITests(unittest.TestCase):
         "T_PLASMA_BOLT:3": {
             "reasons": ("state_dependent", "assumed_static"),
             "raw_reason": "assumed_static",
-            "text": "an energy-dependent movement slow value N",
+            "text": "a current-energy-dependent value",
             "source": (
                 "game/addons/tome-orcs/tome-orcs/data/talents/celestial/"
                 "energies.lua:171-192,215,217"
@@ -21920,7 +21920,7 @@ class Phase9CohortV5VariableTextIITests(unittest.TestCase):
         "T_SOLIPSISM:5": {
             "reasons": ("ambiguous_call",),
             "raw_reason": "ambiguous_call",
-            "text": "your accumulated solipsism threshold N",
+            "text": "a value that accumulates from learned talents",
             "source": "game/modules/tome/data/talents/psionic/solipsism.lua:44,58,63",
             "kind": "state_dependent",
             "dependencies": (
@@ -21937,7 +21937,7 @@ class Phase9CohortV5VariableTextIITests(unittest.TestCase):
         "T_CHARGE_LEECH:0": {
             "reasons": ("expression_unverified", "no_transform_fit"),
             "raw_reason": "no_transform_fit",
-            "text": "a current-Psi-dependent amount of",
+            "text": "current-Psi-dependent",
             "source": (
                 "game/modules/tome/data/talents/psionic/"
                 "voracity.lua:168-171,209,212"
@@ -21957,7 +21957,7 @@ class Phase9CohortV5VariableTextIITests(unittest.TestCase):
         "T_CHARGE_LEECH:5": {
             "reasons": ("expression_unverified", "no_transform_fit"),
             "raw_reason": "no_transform_fit",
-            "text": "a current-Psi-dependent amount of",
+            "text": "current-Psi-dependent",
             "source": (
                 "game/modules/tome/data/talents/psionic/"
                 "voracity.lua:164-167,210,212"
@@ -21977,7 +21977,7 @@ class Phase9CohortV5VariableTextIITests(unittest.TestCase):
         "T_THERMAL_LEECH:3": {
             "reasons": ("expression_unverified", "no_transform_fit"),
             "raw_reason": "no_transform_fit",
-            "text": "a current-Psi-dependent amount of",
+            "text": "current-Psi-dependent",
             "source": (
                 "game/modules/tome/data/talents/psionic/"
                 "voracity.lua:108-111,139-143"
@@ -21997,7 +21997,7 @@ class Phase9CohortV5VariableTextIITests(unittest.TestCase):
         "T_THERMAL_LEECH:5": {
             "reasons": ("expression_unverified", "no_transform_fit"),
             "raw_reason": "no_transform_fit",
-            "text": "a current-Psi-dependent amount of",
+            "text": "current-Psi-dependent",
             "source": (
                 "game/modules/tome/data/talents/psionic/"
                 "voracity.lua:104-107,141-143"
@@ -22017,7 +22017,7 @@ class Phase9CohortV5VariableTextIITests(unittest.TestCase):
         "T_DISRUPTION_SHIELD:2": {
             "reasons": ("state_dependent", "assumed_static"),
             "raw_reason": "assumed_static",
-            "text": "a mana and sustain total N",
+            "text": "a mana- and sustain-dependent value, up to its",
             "source": (
                 "game/modules/tome/data/talents/spells/"
                 "arcane.lua:159-167,337-347"
@@ -22075,7 +22075,7 @@ class Phase9CohortV5VariableTextIITests(unittest.TestCase):
         "T_HEAVY_WEAPON_EXPERTISE:0": {
             "reasons": ("expression_unverified", "no_transform_fit"),
             "raw_reason": "no_transform_fit",
-            "text": "a Flame Jet-dependent damage share N",
+            "text": "a Flame Jet-dependent value",
             "source": (
                 "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
                 "heavy-weapons.lua:604,606-611,776,784"
@@ -22095,7 +22095,7 @@ class Phase9CohortV5VariableTextIITests(unittest.TestCase):
         "T_HEAVY_WEAPON_EXPERTISE:3": {
             "reasons": ("expression_unverified", "no_transform_fit"),
             "raw_reason": "no_transform_fit",
-            "text": "a Stormstrike-dependent damage share N",
+            "text": "a Stormstrike-dependent value",
             "source": (
                 "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
                 "heavy-weapons.lua:604,614-619,779,785"
@@ -22116,7 +22116,7 @@ class Phase9CohortV5VariableTextIITests(unittest.TestCase):
         "T_HEAVY_WEAPON_EXPERTISE:6": {
             "reasons": ("expression_unverified", "no_transform_fit"),
             "raw_reason": "no_transform_fit",
-            "text": "a Flechette Burst-dependent damage share N",
+            "text": "a Flechette Burst-dependent value",
             "source": (
                 "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
                 "heavy-weapons.lua:604,622-627,780,786"
@@ -22136,7 +22136,7 @@ class Phase9CohortV5VariableTextIITests(unittest.TestCase):
         "T_UNSEEN_FORCE:8": {
             "reasons": ("state_dependent", "assumed_static"),
             "raw_reason": "assumed_static",
-            "text": "your live critical damage bonus N",
+            "text": "a live critical damage bonus",
             "source": (
                 "game/modules/tome/data/talents/cursed/"
                 "force-of-will.lua:367"
@@ -22361,19 +22361,37 @@ class Phase9CohortV5VariableTextIITests(unittest.TestCase):
                 self.assertNotIn(expected["source"], page_text)
 
     def test_variable_wording_reads_cleanly_in_sentence(self):
-        psi_amount_rows = {
-            "T_CHARGE_LEECH:0",
-            "T_CHARGE_LEECH:5",
-            "T_THERMAL_LEECH:3",
-            "T_THERMAL_LEECH:5",
-        }
-        n_percent_rows = {
-            "T_PLASMA_BOLT:3",
-            "T_SOLIPSISM:5",
-            "T_HEAVY_WEAPON_EXPERTISE:0",
-            "T_HEAVY_WEAPON_EXPERTISE:3",
-            "T_HEAVY_WEAPON_EXPERTISE:6",
-            "T_UNSEEN_FORCE:8",
+        expected_phrases = {
+            "T_CHARGE_LEECH:0": (
+                "deals current-Psi-dependent (max 121.9) Lightning damage"
+            ),
+            "T_CHARGE_LEECH:5": "replenish current-Psi-dependent (max 27) Psi",
+            "T_THERMAL_LEECH:3": (
+                "deal current-Psi-dependent (max 121.9) Cold damage"
+            ),
+            "T_THERMAL_LEECH:5": "replenish current-Psi-dependent (max 27) Psi",
+            "T_DISRUPTION_SHIELD:2": (
+                "(up to a mana- and sustain-dependent value, up to its max)."
+            ),
+            "T_PLASMA_BOLT:3": (
+                "reduced by a current-energy-dependent value% and"
+            ),
+            "T_SOLIPSISM:5": (
+                "(currently a value that accumulates from learned talents%), "
+                "reducing"
+            ),
+            "T_UNSEEN_FORCE:8": (
+                "(currently: a live critical damage bonus%)"
+            ),
+            "T_HEAVY_WEAPON_EXPERTISE:0": (
+                "dealing a Flame Jet-dependent value% steamgun damage"
+            ),
+            "T_HEAVY_WEAPON_EXPERTISE:3": (
+                "deals a Stormstrike-dependent value% shockstaff damage"
+            ),
+            "T_HEAVY_WEAPON_EXPERTISE:6": (
+                "dealing a Flechette Burst-dependent value% steamgun damage"
+            ),
         }
         for slot_id, expected in self.VARIABLES.items():
             with self.subTest(slot=slot_id):
@@ -22390,21 +22408,23 @@ class Phase9CohortV5VariableTextIITests(unittest.TestCase):
                     "talent-dependent%",
                     "level-dependent%",
                     "dependent%",
-                    "dependent (",
                     "talent %",
                     "level %",
                     "energy %",
                     "bonus %",
                     "threshold %",
                     "(currently )",
+                    " N%",
+                    " N",
+                    "total N",
+                    "of (max",
+                    "share N%",
+                    "amount of (max",
+                    "damage share",
                 ):
                     self.assertNotIn(awkward, page_text)
-                if slot_id in psi_amount_rows:
-                    self.assertIn("amount of", page_text)
-                if slot_id in n_percent_rows:
-                    self.assertIn("N%", page_text)
-                if slot_id == "T_DISRUPTION_SHIELD:2":
-                    self.assertIn("total N max", page_text)
+                if slot_id in expected_phrases:
+                    self.assertIn(expected_phrases[slot_id], page_text)
                 description = expected["description"]
                 rendered = description
                 for other_id, other in self.VARIABLES.items():
