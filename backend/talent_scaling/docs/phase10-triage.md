@@ -1,6 +1,7 @@
 # Phase 10 cohort-v6 triage
 
-Status: active; source triage for the phase-10 cards.
+Status: complete and closed 2026-12-18; source triage for the phase-10 cards.
+Final report: [`phase10-report.md`](phase10-report.md).
 Computed read-only from the frozen phase-9 `ts5-f6` artifacts under
 `backend/talent_scaling/.artifacts/ts5-f6/` and the pinned source at
 `/home/glenn/code/t-engine4-worktrees/tome-1.7.6` plus the installed DLC trees

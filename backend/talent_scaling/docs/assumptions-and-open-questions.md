@@ -345,6 +345,50 @@ answers are recorded in the decision log. What remains:
 
 ### 2026-12-18
 
+- Phase 10 closed: cohort v6 pagegen `3/3`; final combined projection over
+  frozen `ts5-f6` is `3,763` slots = `3,274 ok / 53 no_annotation / 19
+  needs_manual / 0 unsupported / 335 literal / 82 variable`; all-talent
+  pagegen `1,437/1,488`; base projection `2,675` slots = `2,335 ok / 21
+  no_annotation / 19 needs_manual / 0 unsupported / 241 literal / 59
+  variable`, pagegen `1,011/1,040`. No engine run; report in
+  `docs/phase10-report.md`. Remaining: 51 unmapped failing talents only.
+- D1 Glyphs conditional damage variable route: `T_GLYPHS:3/:5/:8/:9` render
+  `getGlyphDam`, which is `0` unless `T_GLYPHS_OF_FURY` is known; with Fury it
+  delegates to `T_GLYPHS_OF_FURY.getTriggerDam =
+  combatTalentSpellDamage(t_fury,1,100)`, with `damDesc` LIGHT/DARKNESS and
+  `/2` for Twilight (`game/modules/tome/data/talents/celestial/glyphs.lua:51-58,339,351-357,369`).
+  They emit descriptive variable text plus exact branch notes outside `desc=`;
+  full Sunlight/Moonlight rows say `a Glyphs of Fury-dependent amount of` and
+  Twilight rows say `half of a Glyphs of Fury-dependent amount of`.
+- D2 Glyphs knockback mis-correlation: `T_GLYPHS:10` is exact literal `1` from
+  `getTwilightKnockback` (`glyphs.lua:62,343,353,357`), not the frozen artifact
+  observation `getTalentRange` (which returns `10` at `glyphs.lua:32`) or its
+  `div10` transform. The exact-id correlated observation guard requires an
+  explicit `call_fn` (no default) for `T_GLYPHS:10` (`getTalentRange`) and
+  `T_SLIME_ROOTS:1` (`getTalentRadius`); foreign observation calls fail closed.
+- D3 Throwing Knives runtime stats: `T_THROWING_KNIVES:8/:9/:10/:13` use
+  descriptive variable text plus notes for `combatDamage(knives)`,
+  `combatDamage(knives) * 1.4`, `combatAttack(knives)`, and
+  `combatCrit(knives)` with exact dependency formulas
+  (`throwing-knives.lua:29,54-59,57,140,170-177,285-289`;
+  `Combat.lua:1362-1370,1374-1388,1445-1459,1467-1471,1477-1500,1648-1704`).
+  Narrow exact-id/correlated-call guards extend the `rescaleCombatStats`
+  primitive and `getTalentMastery` observation branches; foreign calls fail
+  closed. `:0/:2` are constants `70`/`50` with a note that `T_LETHALITY` swaps
+  the second stat label from `Str` to `Cun` without changing the numeric
+  weight (`throwing-knives.lua:35,61-63,183-188,210-212`); `:5` is constant
+  `2` (`getReload`, `throwing-knives.lua:138`).
+- D4 Destroyer carriers and raw-level literals: `T_DESTROYER:1` emits
+  `5 + ceil({{ctspd|6|30}})` and `:2` emits
+  `min(100, ceil((5 + ceil({{ctspd|6|30}})) / 40 * 100))` through the existing
+  `ctspd` carrier with args `6,30`
+  (`game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/talents/corruptions/wrath.lua:178,185-202`).
+  `:3/:5/:6/:7/:9` emit exact plain literals `ceil(dest / 3)`,
+  `3 + ceil(dest / 2)`, `ceil(dest / 4)`, `ceil(dest / 2)`, and
+  `dest * 0.4` with `dest = min(5, max(1, Raw Talent Level))` =
+  `util.bound(raw,1,5)` and exact ceiling/float spelling
+  (`wrath.lua:177,185,200-205`;
+  `game/engines/default/engine/utils.lua:2418-2422`). No new wiki template.
 - Phase 9 closed: cohort v5 pagegen `75/75`; final combined projection over
   frozen `ts5-f6` is `3,763` slots = `3,272 ok / 70 no_annotation / 19
   needs_manual / 5 unsupported / 323 literal / 74 variable`; all-talent

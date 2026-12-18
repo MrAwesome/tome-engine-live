@@ -1,6 +1,7 @@
 # Phase 10 task board: remaining mapped cohort v6
 
-Status: active, created 2026-12-18. Phase 9 is closed at `9e79705`
+Status: complete and closed 2026-12-18. Final report:
+[`phase10-report.md`](phase10-report.md). Phase 9 is closed at `9e79705`
 ([`phase9-report.md`](phase9-report.md)). Base: `talent-scaling-extraction`
 branch tip containing this board (on top of `9e79705`). Commit these phase-10
 docs on the branch tip before creating card worktrees; use the current branch
@@ -72,7 +73,7 @@ The exact snippet is in `phase10-plan.md` under "Measurement path" (full
   `desc=`. No prose diffing, no guessed transforms, no new wiki template, no
   artifact exclusions, no publication, no engine run.
 
-## Card P10-1 — static and exact literals (7 slots) — **open**
+## Card P10-1 — static and exact literals (7 slots) — **done**
 
 Depends: phase-10 docs committed.
 
@@ -103,7 +104,7 @@ Acceptance: tests pass; combined buckets `literal 323→330`,
 blocked on variables/carriers); all-talent pagegen `1434/1488`; no tracked
 artifacts. Commit once: `feat(talent-scaling): emit cohort v6 static literals`.
 
-## Card P10-2 — Glyphs conditional damage variables (4 slots) — **open**
+## Card P10-2 — Glyphs conditional damage variables (4 slots) — **done**
 
 Depends: P10-1.
 
@@ -130,7 +131,7 @@ Acceptance: tests pass; combined buckets `variable 74→78`,
 pagegen `1435/1488`; no tracked artifacts. Commit once:
 `feat(talent-scaling): emit cohort v6 glyph variables`.
 
-## Card P10-3 — Throwing Knives runtime variables (4 slots) — **open**
+## Card P10-3 — Throwing Knives runtime variables (4 slots) — **done**
 
 Depends: P10-2.
 
@@ -159,7 +160,7 @@ Acceptance: tests pass; combined buckets `variable 78→82`,
 pagegen `1436/1488`; no tracked artifacts. Commit once:
 `feat(talent-scaling): emit cohort v6 knife variables`.
 
-## Card P10-4 — Destroyer carriers and exact raw-level literals (7 slots) — **open**
+## Card P10-4 — Destroyer carriers and exact raw-level literals (7 slots) — **done**
 
 Depends: P10-3.
 
@@ -188,7 +189,7 @@ Acceptance: tests pass; combined buckets `ok 3272→3274`,
 pagegen `1437/1488`; no tracked artifacts. Commit once:
 `feat(talent-scaling): emit cohort v6 destroyer rows`.
 
-## Card P10-5 — QA, projections, and closeout — **open**
+## Card P10-5 — QA, projections, and closeout — **done**
 
 Depends: P10-4.
 
@@ -219,6 +220,21 @@ Acceptance: tests pass; combined/base projections match expected counts and
 hash checks; docs changes stay within this write list; pinned `tome-1.7.6`
 tree clean at `624a67329f`; no tracked artifacts; worktree clean. Commit once:
 `docs(talent-scaling): close phase 10 cohort v6`.
+
+## Card outcomes
+
+| Card / fix | Commit | Subject | Outcome |
+| --- | --- | --- | --- |
+| P10-1 static and exact literals | `46b5940` | feat(talent-scaling): emit cohort v6 static literals | literal 323→330; no_annotation 70→64; unsupported 5→4; cohort 0/3; all pagegen 1434/1488 |
+| P10-1 guard fix | `dac7432` | fix(talent-scaling): tighten cohort v6 observation guards | explicit observation `call_fn` guards; foreign calls fail closed; buckets unchanged |
+| P10-1 triage doc fix | `f5fba98` | docs(talent-scaling): fix cohort v6 triage test count | docs-only test-count correction |
+| P10-2 Glyphs variables | `bb972fe` | feat(talent-scaling): emit cohort v6 glyph variables | variable 74→78; no_annotation 64→60; cohort 1/3; all pagegen 1435/1488 |
+| P10-3 Throwing Knives variables | `b01ec1a` | feat(talent-scaling): emit cohort v6 knife variables | variable 78→82; unsupported 4→0; cohort 2/3; all pagegen 1436/1488 |
+| P10-4 Destroyer rows | `3b4f2ec` | feat(talent-scaling): emit cohort v6 destroyer rows | ok 3272→3274; literal 330→335; no_annotation 60→53; cohort 3/3; all pagegen 1437/1488 |
+| P10-5 QA and closeout | this docs commit | docs(talent-scaling): close phase 10 cohort v6 | final reconciliation, report, assumptions/README/orchestrator updates |
+
+All cards merged on `talent-scaling-extraction`; unit suite 714 tests OK
+(3 skipped) at closeout.
 
 ## Handoff format
 

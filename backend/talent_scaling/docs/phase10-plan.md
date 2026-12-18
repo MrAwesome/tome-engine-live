@@ -1,12 +1,14 @@
 # Phase 10 plan: remaining mapped cohort v6
 
-Status: active. Created 2026-12-18. Follows phase 9 closed at `9e79705` in
-[`phase9-report.md`](phase9-report.md). Base for all phase-10 cards is the
+Status: complete and closed 2026-12-18. Created 2026-12-18. Follows phase 9
+closed at `9e79705` in [`phase9-report.md`](phase9-report.md). Final report:
+[`phase10-report.md`](phase10-report.md). Base for all phase-10 cards is the
 `talent-scaling-extraction` branch tip containing this plan and board (on top
 of `9e79705`).
 
 Board: [`phase10-tasks.md`](phase10-tasks.md). Triage:
-[`phase10-triage.md`](phase10-triage.md). Cohort manifest:
+[`phase10-triage.md`](phase10-triage.md). Report:
+[`phase10-report.md`](phase10-report.md). Cohort manifest:
 [`../fixtures/cohort-v6.json`](../fixtures/cohort-v6.json).
 
 ## Purpose
