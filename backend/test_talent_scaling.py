@@ -9076,6 +9076,15 @@ class SourceProvenStaticTests(unittest.TestCase):
         "T_ELDRITCH_STONE:0": "state_dependent",
         "T_BLACK_HOLE:5": "state_dependent",
         "T_QUANTUM_TUNNELLING:1": "state_dependent",
+        "T_STRAFE:1": "equipment_state",
+        "T_STRAFE:2": "equipment_state",
+        "T_WILLFUL_STRIKE:3": "state_dependent",
+        "T_BLAST:4": "state_dependent",
+        "T_GESTURE_OF_PAIN:3": "equipment_state",
+        "T_GESTURE_OF_PAIN:4": "equipment_state",
+        "T_INCINERATING_BLOWS:1": "state_dependent",
+        "T_SKIRMISHER_THROAT_SMASHER:2": "equipment_state",
+        "T_PLASMA_BOLT:1": "state_dependent",
     }
 
     # Phase 6 cohort v2 static literals (P6-1, 2026-12-15).
@@ -10188,7 +10197,7 @@ class SourceProvenStaticTests(unittest.TestCase):
         self.assertEqual(len(self.COHORT_V5_LITERALS), 54)
         self.assertEqual(len(self.COHORT_V5_II_LITERALS), 53)
         self.assertEqual(len(self.SPECIAL_LITERALS), 3)
-        self.assertEqual(len(self.REASONS), 32)
+        self.assertEqual(len(self.REASONS), 41)
         self.assertFalse(
             set(self.COHORT_V5_II_LITERALS)
             & (
@@ -17118,9 +17127,27 @@ class F2dVariableTextTests(unittest.TestCase):
                 "T_ELDRITCH_STONE:0",
                 "T_BLACK_HOLE:5",
                 "T_QUANTUM_TUNNELLING:1",
+                "T_STRAFE:1",
+                "T_STRAFE:2",
+                "T_THERMAL_BALANCE:0",
+                "T_THERMAL_BALANCE:1",
+                "T_CALL_OF_THE_OOZE:0",
+                "T_CALL_OF_THE_OOZE:1",
+                "T_SUPERNOVA:3",
+                "T_WILLFUL_STRIKE:3",
+                "T_BLAST:4",
+                "T_GESTURE_OF_PAIN:3",
+                "T_GESTURE_OF_PAIN:4",
+                "T_TRICK_SHOT:3",
+                "T_INCINERATING_BLOWS:1",
+                "T_KINETIC_LEECH:3",
+                "T_KINETIC_LEECH:5",
+                "T_SKIRMISHER_THROAT_SMASHER:2",
+                "T_SKIRMISHER_THROAT_SMASHER:3",
+                "T_PLASMA_BOLT:1",
             },
         )
-        self.assertEqual(len(wiki.SOURCE_REVIEWED_VARIABLE), 38)
+        self.assertEqual(len(wiki.SOURCE_REVIEWED_VARIABLE), 56)
 
     def test_each_slot_emits_its_reviewed_variable_text_and_note(self):
         for slot_id, case in self.SLOTS.items():
@@ -19120,7 +19147,7 @@ class Phase7CohortV3VariableTextTests(unittest.TestCase):
         }
 
     def test_map_accounts_for_the_twelve_variable_rows(self):
-        self.assertEqual(len(wiki.SOURCE_REVIEWED_VARIABLE), 38)
+        self.assertEqual(len(wiki.SOURCE_REVIEWED_VARIABLE), 56)
         for slot_id in self.VARIABLES:
             self.assertIn(slot_id, wiki.SOURCE_REVIEWED_VARIABLE)
 
@@ -19552,7 +19579,7 @@ class Phase8CohortV4VariableTextTests(unittest.TestCase):
         }
 
     def test_map_accounts_for_the_eight_variable_rows(self):
-        self.assertEqual(len(wiki.SOURCE_REVIEWED_VARIABLE), 38)
+        self.assertEqual(len(wiki.SOURCE_REVIEWED_VARIABLE), 56)
         for slot_id in self.VARIABLES:
             self.assertIn(slot_id, wiki.SOURCE_REVIEWED_VARIABLE)
 
@@ -21166,6 +21193,636 @@ class Phase9SpecialCarrierSourceReviewTests(unittest.TestCase):
             "min(100, {{trap|12|60|Cun}} * 10"
             " + min(25, Talent Level of Trap Launcher))",
         )
+
+
+class Phase9CohortV5VariableTextTests(unittest.TestCase):
+    """P9-6: the 18 cohort v5 state/equipment variable-text rows."""
+
+    VARIABLES = {
+        "T_STRAFE:1": {
+            "reasons": ("equipment_state", "assumed_static"),
+            "raw_reason": "assumed_static",
+            "text": "steamgun- and ammo-capacity-dependent",
+            "source": (
+                "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                "gunslinging.lua:28-35,83-89"
+            ),
+            "kind": "equipment_state",
+            "dependencies": (
+                "getReload(self, t, turns)",
+                "combatTalentLimit(t, 8, 1.5, 5)",
+                "cap = ammo.combat.capacity or 20",
+                "turns = 1",
+            ),
+            "description": (
+                "When Strafe ends you may instantly reload between "
+                "#slot{T_STRAFE:1} and 0 ammo."
+            ),
+        },
+        "T_STRAFE:2": {
+            "reasons": ("equipment_state", "assumed_static"),
+            "raw_reason": "assumed_static",
+            "text": "steamgun- and ammo-capacity-dependent",
+            "source": (
+                "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                "gunslinging.lua:28-35,83-89"
+            ),
+            "kind": "equipment_state",
+            "dependencies": (
+                "getReload(self, t, turns)",
+                "turns = getNb(t) + 1",
+                "combatTalentLimit(t, 8, 1.5, 3.6)",
+            ),
+            "description": (
+                "When Strafe ends you may instantly reload between 0 and "
+                "#slot{T_STRAFE:2} ammo."
+            ),
+        },
+        "T_THERMAL_BALANCE:0": {
+            "reasons": ("expression_unverified", "no_transform_fit"),
+            "raw_reason": "no_transform_fit",
+            "text": "current-Psi-dependent",
+            "source": (
+                "game/modules/tome/data/talents/psionic/"
+                "thermal-mastery.lua:163,169-171,184-192"
+            ),
+            "kind": "state_dependent",
+            "dependencies": (
+                "damDesc(FIRE, dam * getPsi() / getMaxPsi() * 2)",
+                "combatTalentMindDamage(t, 50, 150)",
+            ),
+            "description": (
+                "You blast your foes with #slot{T_THERMAL_BALANCE:0} Fire "
+                "damage based on your current Psi."
+            ),
+        },
+        "T_THERMAL_BALANCE:1": {
+            "reasons": ("expression_unverified", "no_transform_fit"),
+            "raw_reason": "no_transform_fit",
+            "text": "max-Psi-minus-current-Psi-dependent",
+            "source": (
+                "game/modules/tome/data/talents/psionic/"
+                "thermal-mastery.lua:163,169-171,184-192"
+            ),
+            "kind": "state_dependent",
+            "dependencies": (
+                "damDesc(COLD, dam * (getMaxPsi() - getPsi()) / getMaxPsi())",
+                "combatTalentMindDamage(t, 50, 150)",
+            ),
+            "description": (
+                "You blast your foes with #slot{T_THERMAL_BALANCE:1} Cold "
+                "damage based on your max Psi minus your current Psi."
+            ),
+        },
+        "T_CALL_OF_THE_OOZE:0": {
+            "reasons": ("ambiguous_call",),
+            "raw_reason": "ambiguous_call",
+            "text": "a Mitosis- and summon-cap-dependent number of oozes",
+            "source": (
+                "game/modules/tome/data/talents/gifts/ooze.lua:36,181,187,245"
+            ),
+            "kind": "state_dependent",
+            "dependencies": (
+                'callTalent(T_MITOSIS, "getMax")',
+                "combatTalentScale(t, 0.5, 2.5)",
+                "checkMaxSummon(self, true)",
+            ),
+            "description": (
+                "If you have less than the maximum number of oozes allowed by "
+                "the Mitosis talent, up to #slot{T_CALL_OF_THE_OOZE:0} will "
+                "be created."
+            ),
+        },
+        "T_CALL_OF_THE_OOZE:1": {
+            "reasons": ("expression_unverified", "no_transform_fit"),
+            "raw_reason": "no_transform_fit",
+            "text": "a Mitosis-level- and max-life-dependent amount of",
+            "source": (
+                "game/modules/tome/data/talents/gifts/ooze.lua:"
+                "33-35,182-183,245"
+            ),
+            "kind": "state_dependent",
+            "dependencies": (
+                'callTalent(T_MITOSIS, "getMaxHP")',
+                "combatTalentLimit(t, 1, 0.46, 0.7)",
+                "combatTalentMindDamage(t, 30, 250)",
+            ),
+            "description": (
+                "up to 1 will be created with #slot{T_CALL_OF_THE_OOZE:1} "
+                "life (50% of the maximum life allowed by Mitosis)."
+            ),
+        },
+        "T_SUPERNOVA:3": {
+            "reasons": ("unverified_x",),
+            "raw_reason": None,
+            "text": "a negative-energy-dependent number of",
+            "source": (
+                "game/addons/tome-orcs/tome-orcs/data/talents/celestial/"
+                "cosmic.lua:175,194-198"
+            ),
+            "kind": "state_dependent",
+            "dependencies": (
+                "floor(combatScale(getTalentLevel(t) * getNegative(), "
+                "2, 0, 8, 1000))",
+            ),
+            "description": (
+                "This deals 0.00 darkness damage and pins targets hit for "
+                "#slot{T_SUPERNOVA:3} turns."
+            ),
+        },
+        "T_WILLFUL_STRIKE:3": {
+            "reasons": ("state_dependent", "assumed_static"),
+            "raw_reason": "assumed_static",
+            "text": "character-dependent",
+            "source": (
+                "game/modules/tome/data/talents/cursed/force-of-will.lua:143"
+            ),
+            "kind": "state_dependent",
+            "dependencies": ("self.combat_critical_power or 0",),
+            "description": (
+                "increases all critical damage by 7% (currently: "
+                "#slot{T_WILLFUL_STRIKE:3}%)."
+            ),
+        },
+        "T_BLAST:4": {
+            "reasons": ("state_dependent", "assumed_static"),
+            "raw_reason": "assumed_static",
+            "text": "character-dependent",
+            "source": (
+                "game/modules/tome/data/talents/cursed/force-of-will.lua:314"
+            ),
+            "kind": "state_dependent",
+            "dependencies": ("self.combat_critical_power or 0",),
+            "description": (
+                "increases all critical damage by 7% (currently: "
+                "#slot{T_BLAST:4}%)."
+            ),
+        },
+        "T_GESTURE_OF_PAIN:3": {
+            "reasons": ("equipment_state", "assumed_static"),
+            "raw_reason": "assumed_static",
+            "text": "a mindstar-dependent amount of",
+            "source": (
+                "game/modules/tome/data/talents/cursed/"
+                "gestures.lua:78-89,199,206"
+            ),
+            "kind": "equipment_state",
+            "dependencies": (
+                "getBonusDamage",
+                "(weapon.combat.dam or 1) * 2",
+                "MAINHAND/OFFHAND",
+            ),
+            "description": (
+                "Mindstars bonuses from damage and physical criticals: "
+                "(+#slot{T_GESTURE_OF_PAIN:3} damage, +0 critical chance)"
+            ),
+        },
+        "T_GESTURE_OF_PAIN:4": {
+            "reasons": ("equipment_state", "assumed_static"),
+            "raw_reason": "assumed_static",
+            "text": "a mindstar-dependent amount of",
+            "source": (
+                "game/modules/tome/data/talents/cursed/"
+                "gestures.lua:90-102,200,206"
+            ),
+            "kind": "equipment_state",
+            "dependencies": (
+                "getBonusCritical",
+                "(weapon.combat.physcrit or 1)",
+                "without the * 2 factor",
+            ),
+            "description": (
+                "Mindstars bonuses from damage and physical criticals: "
+                "(+0 damage, +#slot{T_GESTURE_OF_PAIN:4} critical chance)"
+            ),
+        },
+        "T_TRICK_SHOT:3": {
+            "reasons": ("ambiguous_call",),
+            "raw_reason": "ambiguous_call",
+            "text": "weapon-accuracy-dependent",
+            "source": (
+                "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                "gunslinging.lua:187,247-249,254; "
+                "game/modules/tome/class/interface/Combat.lua:1391"
+            ),
+            "kind": "equipment_state",
+            "dependencies": (
+                "accy * (1 - combatTalentLimit(t, 1, 0.56, 0.85))",
+                "combatAttackRanged(main, ammo)",
+            ),
+            "description": (
+                "Your shot deals 110% weapon damage on its first strike, but "
+                "loses 28% damage and #slot{T_TRICK_SHOT:3}(35%) accuracy "
+                "with each bounce."
+            ),
+        },
+        "T_INCINERATING_BLOWS:1": {
+            "reasons": ("state_dependent", "assumed_static"),
+            "raw_reason": "assumed_static",
+            "text": "state-dependent",
+            "source": (
+                "game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/"
+                "talents/corruptions/torture.lua:44-52,70,91,97; "
+                "game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/"
+                "talents/corruptions/wrath.lua:180,204; "
+                "game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/"
+                "talents/corruptions/heart-of-fire.lua:41,57"
+            ),
+            "kind": "state_dependent",
+            "dependencies": (
+                "25 + 10 * is_destroyer",
+                "raging_flame_mult",
+                "25 otherwise",
+            ),
+            "description": (
+                "every time you attack, there is a "
+                "#slot{T_INCINERATING_BLOWS:1}% chance of releasing a burst "
+                "of powerful fire."
+            ),
+        },
+        "T_KINETIC_LEECH:3": {
+            "reasons": ("expression_unverified", "no_transform_fit"),
+            "raw_reason": "no_transform_fit",
+            "text": "current-Psi-dependent",
+            "source": (
+                "game/modules/tome/data/talents/psionic/"
+                "voracity.lua:42-45,77-83"
+            ),
+            "kind": "state_dependent",
+            "dependencies": (
+                "combatTalentMindDamage(t, 5, 45) * max(0.5, 1.5 - "
+                "currentPsi/maxPsi)",
+            ),
+            "description": (
+                "draining #slot{T_KINETIC_LEECH:3} (max 26.4) stamina from "
+                "each."
+            ),
+        },
+        "T_KINETIC_LEECH:5": {
+            "reasons": ("expression_unverified", "no_transform_fit"),
+            "raw_reason": "no_transform_fit",
+            "text": "current-Psi-dependent",
+            "source": (
+                "game/modules/tome/data/talents/psionic/"
+                "voracity.lua:38-41,79-83"
+            ),
+            "kind": "state_dependent",
+            "dependencies": (
+                "combatTalentScale(t, 10, 20) * max(0.5, 1.5 - "
+                "currentPsi/maxPsi)",
+            ),
+            "description": (
+                "You replenish #slot{T_KINETIC_LEECH:5} (max 20) Psi from "
+                "the first target."
+            ),
+        },
+        "T_SKIRMISHER_THROAT_SMASHER:2": {
+            "reasons": ("equipment_state", "assumed_static"),
+            "raw_reason": "assumed_static",
+            "text": "your equipped launcher's range",
+            "source": (
+                "game/modules/tome/data/talents/cunning/called-shots.lua:"
+                "136,178-183; game/modules/tome/class/interface/"
+                "Archery.lua:42-52"
+            ),
+            "kind": "equipment_state",
+            "dependencies": (
+                "getTalentRange(t) = archery_range(self)",
+                "baseline 10",
+            ),
+            "description": (
+                "while at your maximum range of "
+                "#slot{T_SKIRMISHER_THROAT_SMASHER:2} it is 250%."
+            ),
+        },
+        "T_SKIRMISHER_THROAT_SMASHER:3": {
+            "reasons": ("unverified_x",),
+            "raw_reason": None,
+            "text": "a launcher-range-dependent bonus",
+            "source": (
+                "game/modules/tome/data/talents/cunning/"
+                "called-shots.lua:136-140,178-183"
+            ),
+            "kind": "equipment_state",
+            "dependencies": (
+                "100 * combatScale(archery_range(self), -0.5, 1, 2.5, 10, "
+                "0.25)",
+                "baseline 250",
+            ),
+            "description": (
+                "while at your maximum range of 10 it is "
+                "#slot{T_SKIRMISHER_THROAT_SMASHER:3}%."
+            ),
+        },
+        "T_PLASMA_BOLT:1": {
+            "reasons": ("state_dependent", "assumed_static"),
+            "raw_reason": "assumed_static",
+            "text": "current-energy-dependent",
+            "source": (
+                "game/addons/tome-orcs/tome-orcs/data/talents/celestial/"
+                "energies.lua:170,172-192,217"
+            ),
+            "kind": "state_dependent",
+            "dependencies": (
+                "damDesc(DARKNESS, combatTalentSpellDamage(t, 50, 270) "
+                "* negpart)",
+                "negpart = getNegPart(self, t)",
+                "base_cost = raw_cost * (100 + combatFatigue()) / 100",
+                "blend * blend",
+                "tmp2 = 1 / (1 + pos * getMaxNegative() / neg / "
+                "getMaxPositive())",
+            ),
+            "description": (
+                "dealing 145.95 light and #slot{T_PLASMA_BOLT:1} darkness "
+                "damage in a radius of 1."
+            ),
+        },
+    }
+
+    @staticmethod
+    def _slot(slot_id, reason, status="sampled", correlated=False):
+        if correlated:
+            return {
+                "slot_id": slot_id,
+                "kind": "numeric",
+                "status": "correlated",
+                "reason_code": None,
+                "reason_detail": None,
+                "call": {
+                    "fn": "combatScale",
+                    "kind": "primitive",
+                    "ordinal": 3,
+                },
+                "call_args_stable": True,
+                "transform": ["identity"],
+                "arg_values": {},
+            }
+        return {
+            "slot_id": slot_id,
+            "kind": "numeric",
+            "status": status,
+            "reason_code": reason,
+            "transform": [],
+            "call": None,
+            "arg_values": {},
+        }
+
+    @staticmethod
+    def _row(talent_id, slot_id, reason, value=0.0):
+        slot = {
+            "slot_id": slot_id,
+            "kind": "numeric",
+            "status": "sampled",
+            "reason_code": reason,
+            "format_ordinal": 1,
+            "arg_index": 1,
+            "arg_values": {"baseline": value},
+            "call": None,
+            "transform": [],
+        }
+        return {
+            "talent_id": talent_id,
+            "name": talent_id,
+            "formats": {
+                "baseline": [
+                    {
+                        "ordinal": 1,
+                        "format": "Value is %d.",
+                        "args": [value],
+                        "spans": [{"token": "0"}],
+                    }
+                ]
+            },
+            "texts": {"baseline": {"record": "Value is 0."}},
+            "slots": [slot],
+        }
+
+    @staticmethod
+    def _is_correlated(slot_id):
+        return slot_id in (
+            "T_SUPERNOVA:3",
+            "T_SKIRMISHER_THROAT_SMASHER:3",
+        )
+
+    def test_map_accounts_for_the_18_variable_rows(self):
+        self.assertEqual(len(wiki.SOURCE_REVIEWED_VARIABLE), 56)
+        for slot_id in self.VARIABLES:
+            self.assertIn(slot_id, wiki.SOURCE_REVIEWED_VARIABLE)
+        for slot_id in (
+            "T_STRAFE:1",
+            "T_STRAFE:2",
+            "T_WILLFUL_STRIKE:3",
+            "T_BLAST:4",
+            "T_GESTURE_OF_PAIN:3",
+            "T_GESTURE_OF_PAIN:4",
+            "T_INCINERATING_BLOWS:1",
+            "T_SKIRMISHER_THROAT_SMASHER:2",
+            "T_PLASMA_BOLT:1",
+        ):
+            self.assertEqual(
+                wiki.SOURCE_PROVEN_STATIC[slot_id]["reason"],
+                self.VARIABLES[slot_id]["reasons"][0],
+            )
+
+    def test_each_row_emits_text_note_and_source(self):
+        for slot_id, expected in self.VARIABLES.items():
+            talent_id = slot_id.split(":", 1)[0]
+            for reason in expected["reasons"]:
+                with self.subTest(slot=slot_id, reason=reason):
+                    if expected["raw_reason"] is None:
+                        slot = self._slot(
+                            slot_id, None, correlated=True
+                        )
+                    else:
+                        slot = self._slot(slot_id, reason)
+                    rendered = wiki.render_slot(talent_id, slot)
+                    self.assertEqual(rendered["status"], "variable")
+                    self.assertEqual(
+                        rendered["variable"],
+                        {"text": expected["text"], "source": expected["source"]},
+                    )
+                    self.assertEqual(rendered["source"], expected["source"])
+                    self.assertIsNone(rendered["fragment"])
+                    self.assertIsNone(rendered["literal"])
+                    self.assertIsNone(rendered["template"])
+                    self.assertIsNone(rendered["reason"])
+                    self.assertEqual(len(rendered["notes"]), 1)
+                    note = rendered["notes"][0]
+                    self.assertEqual(note["kind"], expected["kind"])
+                    self.assertEqual(note["source"], "source_reviewed")
+                    self.assertEqual(note["source_ref"], expected["source"])
+                    self.assertIn(expected["source"], note["text"])
+                    for dependency in expected["dependencies"]:
+                        self.assertIn(dependency, note["text"])
+
+    def test_plain_text_constraints_and_note_separation(self):
+        for slot_id, expected in self.VARIABLES.items():
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                text = expected["text"]
+                for bad in ("{{", "}}", "<x>", "#slot"):
+                    self.assertNotIn(bad, text)
+                    self.assertNotIn(bad, expected["source"])
+                if self._is_correlated(slot_id):
+                    rendered = wiki.render_slot(
+                        talent_id, self._slot(slot_id, None, correlated=True)
+                    )
+                else:
+                    rendered = wiki.render_slot(
+                        talent_id, self._slot(slot_id, expected["raw_reason"])
+                    )
+                page_text = pagegen.render_description(
+                    {
+                        "talent_id": talent_id,
+                        "description": expected["description"],
+                    },
+                    {slot_id: rendered},
+                )
+                self.assertEqual(
+                    page_text,
+                    expected["description"].replace(
+                        f"#slot{{{slot_id}}}", text
+                    ),
+                )
+                note = rendered["notes"][0]["text"]
+                self.assertNotIn(note, page_text)
+                self.assertNotIn(expected["source"], page_text)
+                self.assertNotIn("#slot", page_text)
+
+    def test_correlated_rows_require_combat_scale_primitive(self):
+        for slot_id in (
+            "T_SUPERNOVA:3",
+            "T_SKIRMISHER_THROAT_SMASHER:3",
+        ):
+            talent_id = slot_id.split(":", 1)[0]
+            slot = self._slot(slot_id, None, correlated=True)
+            rendered = wiki.render_slot(talent_id, slot)
+            self.assertEqual(rendered["status"], "variable")
+            self.assertEqual(
+                rendered["variable"]["text"],
+                self.VARIABLES[slot_id]["text"],
+            )
+            for call in (
+                {"fn": "combatLimit", "kind": "primitive", "ordinal": 3},
+                {"fn": "combatScale", "kind": "observation", "ordinal": 3},
+            ):
+                with self.subTest(slot=slot_id, call=call):
+                    bad = self._slot(slot_id, None, correlated=True)
+                    bad["call"] = call
+                    rendered = wiki.render_slot(talent_id, bad)
+                    self.assertNotEqual(rendered["status"], "variable")
+                    self.assertNotIn("variable", rendered)
+            altered = self._slot(
+                slot_id.rsplit(":", 1)[0] + ":99", None, correlated=True
+            )
+            rendered = wiki.render_slot(talent_id, altered)
+            self.assertNotEqual(rendered["status"], "variable")
+            self.assertNotIn("variable", rendered)
+
+    def test_each_row_fails_closed_for_foreign_reasons(self):
+        for slot_id, expected in self.VARIABLES.items():
+            talent_id = slot_id.split(":", 1)[0]
+            if expected["raw_reason"] is None:
+                continue
+            for reason in ("conditional_value", "ok", "unrelated_reason"):
+                with self.subTest(slot=slot_id, reason=reason):
+                    rendered = wiki.render_slot(
+                        talent_id, self._slot(slot_id, reason)
+                    )
+                    self.assertEqual(rendered["status"], "no_annotation")
+                    self.assertEqual(rendered["reason"], reason)
+                    self.assertNotIn("variable", rendered)
+                    self.assertIsNone(rendered.get("fragment"))
+                    self.assertIsNone(rendered.get("literal"))
+            altered = slot_id.rsplit(":", 1)[0] + ":99"
+            with self.subTest(slot=slot_id, altered=altered):
+                rendered = wiki.render_slot(
+                    talent_id, self._slot(altered, expected["reasons"][0])
+                )
+                self.assertEqual(rendered["status"], "no_annotation")
+                self.assertNotIn("variable", rendered)
+
+    def test_existing_ok_slots_are_not_overridden(self):
+        for slot_id in self.VARIABLES:
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    talent_id, self._slot(slot_id, "ok")
+                )
+                self.assertEqual(rendered["status"], "no_annotation")
+                self.assertEqual(rendered["reason"], "ok")
+                self.assertNotIn("variable", rendered)
+
+    def test_notes_stay_out_of_desc_through_export_and_pagegen(self):
+        for slot_id, expected in self.VARIABLES.items():
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                if expected["raw_reason"] is None:
+                    row = self._row(talent_id, slot_id, None)
+                    row["slots"][0].update(
+                        {
+                            "status": "correlated",
+                            "reason_code": None,
+                            "reason_detail": None,
+                            "call": {
+                                "fn": "combatScale",
+                                "kind": "primitive",
+                                "ordinal": 3,
+                            },
+                            "call_args_stable": True,
+                            "transform": ["identity"],
+                        }
+                    )
+                else:
+                    row = self._row(
+                        talent_id, slot_id, expected["raw_reason"]
+                    )
+                payload = export.build_export([row], [talent_id])
+                talent = payload["talents"][talent_id]
+                self.assertEqual(
+                    talent["description"], f"Value is #slot{{{slot_id}}}."
+                )
+                rendered_slot = payload["slots"][slot_id]
+                self.assertEqual(rendered_slot["status"], "variable")
+                self.assertEqual(len(rendered_slot["notes"]), 1)
+                page = pagegen.assemble_page(talent, payload["slots"])
+                self.assertEqual(
+                    page["desc"], f"Value is {expected['text']}."
+                )
+                self.assertEqual(page["notes"], rendered_slot["notes"])
+                note = rendered_slot["notes"][0]["text"]
+                self.assertNotIn(note, page["desc"])
+                self.assertNotIn(expected["source"], page["desc"])
+
+    def test_existing_variable_rows_are_unchanged(self):
+        for slot_id, reason, text in (
+            (
+                "T_LIFE_SUPPORT:0",
+                "equipment_state",
+                "inscription-dependent",
+            ),
+            (
+                "T_DEFLECTION:3",
+                "state_dependent",
+                "character-dependent",
+            ),
+            (
+                "T_SKULLCRACKER:0",
+                "unsupported",
+                "a headgear-dependent amount of",
+            ),
+            (
+                "T_BLACK_HOLE:5",
+                "state_dependent",
+                "entropy-dependent",
+            ),
+        ):
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    slot_id.split(":", 1)[0], self._slot(slot_id, reason)
+                )
+                self.assertEqual(rendered["status"], "variable")
+                self.assertEqual(rendered["variable"]["text"], text)
 
 
 if __name__ == "__main__":

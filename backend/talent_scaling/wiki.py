@@ -1971,6 +1971,87 @@ SOURCE_PROVEN_STATIC: dict[str, dict[str, Any]] = {
             "game/modules/tome/class/Actor.lua:8423-8425)"
         ),
     },
+    # Phase 9 cohort v5 variable-text rows I (P9-6, 2026-12-18).  These nine
+    # slots are ``assumed_static`` in the discovery grid; translate that reason
+    # to the precise state/equipment dependency so the variable guard matches.
+    "T_STRAFE:1": {
+        "reason": "equipment_state",
+        "detail": (
+            "reload count is getReload from equipped steamgun and ammo "
+            "capacity (game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+            "gunslinging.lua:28-35,83-89)"
+        ),
+    },
+    "T_STRAFE:2": {
+        "reason": "equipment_state",
+        "detail": (
+            "reload count is getReload from equipped steamgun and ammo "
+            "capacity with turns = getNb(t) + 1 "
+            "(game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+            "gunslinging.lua:28-35,83-89)"
+        ),
+    },
+    "T_WILLFUL_STRIKE:3": {
+        "reason": "state_dependent",
+        "detail": (
+            "current critical damage is live self.combat_critical_power or 0 "
+            "(game/modules/tome/data/talents/cursed/force-of-will.lua:143)"
+        ),
+    },
+    "T_BLAST:4": {
+        "reason": "state_dependent",
+        "detail": (
+            "current critical damage is live self.combat_critical_power or 0 "
+            "(game/modules/tome/data/talents/cursed/force-of-will.lua:314)"
+        ),
+    },
+    "T_GESTURE_OF_PAIN:3": {
+        "reason": "equipment_state",
+        "detail": (
+            "bonus damage sums equipped MAINHAND/OFFHAND mindstar damage * 2 "
+            "(game/modules/tome/data/talents/cursed/gestures.lua:78-89,199,206)"
+        ),
+    },
+    "T_GESTURE_OF_PAIN:4": {
+        "reason": "equipment_state",
+        "detail": (
+            "bonus critical chance sums equipped MAINHAND/OFFHAND mindstar "
+            "physical critical without the * 2 factor "
+            "(game/modules/tome/data/talents/cursed/gestures.lua:90-102,200,206)"
+        ),
+    },
+    "T_INCINERATING_BLOWS:1": {
+        "reason": "state_dependent",
+        "detail": (
+            "proc chance is 25 + 10 * is_destroyer in Destroyer form, 100 "
+            "with raging_flame_mult, else 25 "
+            "(game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/talents/"
+            "corruptions/torture.lua:44-52,70,91,97; "
+            "game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/talents/"
+            "corruptions/wrath.lua:180,204; "
+            "game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/talents/"
+            "corruptions/heart-of-fire.lua:41,57)"
+        ),
+    },
+    "T_SKIRMISHER_THROAT_SMASHER:2": {
+        "reason": "equipment_state",
+        "detail": (
+            "range is getTalentRange(t) = archery_range(self) from the "
+            "equipped archery weapon "
+            "(game/modules/tome/data/talents/cunning/called-shots.lua:136,"
+            "178-183; game/modules/tome/class/interface/Archery.lua:42-52)"
+        ),
+    },
+    "T_PLASMA_BOLT:1": {
+        "reason": "state_dependent",
+        "detail": (
+            "darkness damage is damDesc(DARKNESS, combatTalentSpellDamage"
+            "(t, 50, 270) * negpart) with current positive/negative energy "
+            "and fatigue dependent getNegPart "
+            "(game/addons/tome-orcs/tome-orcs/data/talents/celestial/"
+            "energies.lua:170,172-192,217)"
+        ),
+    },
     # Phase 9 cohort v5 static literals I (P9-1, 2026-12-18).  Each row is a
     # source-proven constant from the cited talent info/display line; the
     # shared guard still requires the exact slot id plus ``assumed_static``, so
@@ -6868,6 +6949,571 @@ SOURCE_REVIEWED_VARIABLE: dict[str, dict[str, Any]] = {
             }
         ],
     },
+    # Cohort v5 variable-text rows I (P9-6, 2026-12-18).  Each row is exact-id
+    # and reason-guarded; the state/equipment dependency and exact formula
+    # stay in the note, outside ``desc=``.
+    "T_STRAFE:1": {
+        "from_reason": "equipment_state",
+        "variable": {
+            "text": "steamgun- and ammo-capacity-dependent",
+            "source": (
+                "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                "gunslinging.lua:28-35,83-89"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The displayed reload count is getReload(self, t, turns) = "
+                    "floor(min(cap, combatTalentLimit(t, 8, 1.5, 5) + "
+                    "combatTalentLimit(turns, cap/2, cap/20, cap/5))) with "
+                    "turns = 1 and cap = ammo.combat.capacity or 20; it "
+                    "requires an equipped steamgun and ammo (Strafe requires "
+                    "dual steamguns), returns 0 without them, and baseline 0 "
+                    "has no steamguns "
+                    "(game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                    "gunslinging.lua:28-35,83-89)."
+                ),
+                "kind": "equipment_state",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                    "gunslinging.lua:28-35,83-89"
+                ),
+            }
+        ],
+    },
+    "T_STRAFE:2": {
+        "from_reason": "equipment_state",
+        "variable": {
+            "text": "steamgun- and ammo-capacity-dependent",
+            "source": (
+                "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                "gunslinging.lua:28-35,83-89"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The displayed reload count is getReload(self, t, turns) = "
+                    "floor(min(cap, combatTalentLimit(t, 8, 1.5, 5) + "
+                    "combatTalentLimit(turns, cap/2, cap/20, cap/5))) with "
+                    "turns = getNb(t) + 1, getNb = floor(combatTalentLimit("
+                    "t, 8, 1.5, 3.6)) and cap = ammo.combat.capacity or 20; "
+                    "it requires an equipped steamgun and ammo (Strafe "
+                    "requires dual steamguns), returns 0 without them, and "
+                    "baseline 0 has no steamguns "
+                    "(game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                    "gunslinging.lua:28-35,83-89)."
+                ),
+                "kind": "equipment_state",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                    "gunslinging.lua:28-35,83-89"
+                ),
+            }
+        ],
+    },
+    "T_THERMAL_BALANCE:0": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "variable": {
+            "text": "current-Psi-dependent",
+            "source": (
+                "game/modules/tome/data/talents/psionic/"
+                "thermal-mastery.lua:163,169-171,184-192"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The displayed fire damage is damDesc(FIRE, dam * "
+                    "getPsi() / getMaxPsi() * 2), where dam = "
+                    "combatTalentMindDamage(t, 50, 150); it depends on "
+                    "current Psi, max Psi, Mindpower, and fire damage "
+                    "modifiers, so the baseline value is not a constant "
+                    "(game/modules/tome/data/talents/psionic/"
+                    "thermal-mastery.lua:163,169-171,184-192)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/psionic/"
+                    "thermal-mastery.lua:163,169-171,184-192"
+                ),
+            }
+        ],
+    },
+    "T_THERMAL_BALANCE:1": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "variable": {
+            "text": "max-Psi-minus-current-Psi-dependent",
+            "source": (
+                "game/modules/tome/data/talents/psionic/"
+                "thermal-mastery.lua:163,169-171,184-192"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The displayed cold damage is damDesc(COLD, dam * "
+                    "(getMaxPsi() - getPsi()) / getMaxPsi()), where dam = "
+                    "combatTalentMindDamage(t, 50, 150); it depends on "
+                    "current Psi, max Psi, Mindpower, and cold damage "
+                    "modifiers, so the baseline value is not a constant "
+                    "(game/modules/tome/data/talents/psionic/"
+                    "thermal-mastery.lua:163,169-171,184-192)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/psionic/"
+                    "thermal-mastery.lua:163,169-171,184-192"
+                ),
+            }
+        ],
+    },
+    "T_CALL_OF_THE_OOZE:0": {
+        "from_reason": "ambiguous_call",
+        "variable": {
+            "text": "a Mitosis- and summon-cap-dependent number of oozes",
+            "source": (
+                "game/modules/tome/data/talents/gifts/ooze.lua:36,181,187,245"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The displayed count is min(checkMaxSummon(self, true) "
+                    "max, callTalent(T_MITOSIS, \"getMax\"), max(1, "
+                    "floor(combatTalentScale(t, 0.5, 2.5)))); Mitosis getMax "
+                    "is min(checkMaxSummon(self, true) max, max(1, "
+                    "floor(combatTalentLimit(t, 6, 1.1, 4.1)))); it depends "
+                    "on the runtime summon cap and Mitosis level, and "
+                    "baseline 1 is not a constant "
+                    "(game/modules/tome/data/talents/gifts/ooze.lua:36,181,187,245)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/gifts/ooze.lua:36,181,187,245"
+                ),
+            }
+        ],
+    },
+    "T_CALL_OF_THE_OOZE:1": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "variable": {
+            "text": "a Mitosis-level- and max-life-dependent amount of",
+            "source": (
+                "game/modules/tome/data/talents/gifts/ooze.lua:"
+                "33-35,182-183,245"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The displayed life is callTalent(T_MITOSIS, "
+                    "\"getMaxHP\") * combatTalentLimit(t, 1, 0.46, 0.7), "
+                    "where Mitosis getMaxHP = 50 + "
+                    "combatTalentMindDamage(t, 30, 250) + max_life * "
+                    "combatTalentLimit(t, 0.25, 0.035, 0.125); it depends on "
+                    "Mitosis level, Mindpower, and maximum life, and the "
+                    "baseline value is not a constant "
+                    "(game/modules/tome/data/talents/gifts/ooze.lua:"
+                    "33-35,182-183,245)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/gifts/ooze.lua:"
+                    "33-35,182-183,245"
+                ),
+            }
+        ],
+    },
+    "T_SUPERNOVA:3": {
+        "from_reason": "unverified_x",
+        "variable": {
+            "text": "a negative-energy-dependent number of",
+            "source": (
+                "game/addons/tome-orcs/tome-orcs/data/talents/celestial/"
+                "cosmic.lua:175,194-198"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The displayed pin duration is floor(combatScale("
+                    "getTalentLevel(t) * getNegative(), 2, 0, 8, 1000)); it "
+                    "depends on current negative energy and talent level, and "
+                    "baseline contexts show 2 rather than a constant "
+                    "(game/addons/tome-orcs/tome-orcs/data/talents/celestial/"
+                    "cosmic.lua:175,194-198)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/addons/tome-orcs/tome-orcs/data/talents/celestial/"
+                    "cosmic.lua:175,194-198"
+                ),
+            }
+        ],
+    },
+    "T_WILLFUL_STRIKE:3": {
+        "from_reason": "state_dependent",
+        "variable": {
+            "text": "character-dependent",
+            "source": (
+                "game/modules/tome/data/talents/cursed/force-of-will.lua:143"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The displayed current critical damage is "
+                    "self.combat_critical_power or 0, which includes "
+                    "equipment, talents, and passives; baseline 0 is not a "
+                    "constant "
+                    "(game/modules/tome/data/talents/cursed/"
+                    "force-of-will.lua:143)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/cursed/"
+                    "force-of-will.lua:143"
+                ),
+            }
+        ],
+    },
+    "T_BLAST:4": {
+        "from_reason": "state_dependent",
+        "variable": {
+            "text": "character-dependent",
+            "source": (
+                "game/modules/tome/data/talents/cursed/force-of-will.lua:314"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The displayed current critical damage is "
+                    "self.combat_critical_power or 0, which includes "
+                    "equipment, talents, and passives; baseline 0 is not a "
+                    "constant "
+                    "(game/modules/tome/data/talents/cursed/"
+                    "force-of-will.lua:314)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/cursed/"
+                    "force-of-will.lua:314"
+                ),
+            }
+        ],
+    },
+    "T_GESTURE_OF_PAIN:3": {
+        "from_reason": "equipment_state",
+        "variable": {
+            "text": "a mindstar-dependent amount of",
+            "source": (
+                "game/modules/tome/data/talents/cursed/"
+                "gestures.lua:78-89,199,206"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The displayed bonus damage is getBonusDamage = sum over "
+                    "equipped MAINHAND/OFFHAND mindstars of "
+                    "(weapon.combat.dam or 1) * 2, and 0 with no equipped "
+                    "mindstar; baseline 0 has no mindstar "
+                    "(game/modules/tome/data/talents/cursed/"
+                    "gestures.lua:78-89,199,206)."
+                ),
+                "kind": "equipment_state",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/cursed/"
+                    "gestures.lua:78-89,199,206"
+                ),
+            }
+        ],
+    },
+    "T_GESTURE_OF_PAIN:4": {
+        "from_reason": "equipment_state",
+        "variable": {
+            "text": "a mindstar-dependent amount of",
+            "source": (
+                "game/modules/tome/data/talents/cursed/"
+                "gestures.lua:90-102,200,206"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The displayed bonus critical chance is getBonusCritical "
+                    "= sum over equipped MAINHAND/OFFHAND mindstars of "
+                    "(weapon.combat.physcrit or 1) without the * 2 factor, "
+                    "and 0 with no equipped mindstar; baseline 0 has no "
+                    "mindstar "
+                    "(game/modules/tome/data/talents/cursed/"
+                    "gestures.lua:90-102,200,206)."
+                ),
+                "kind": "equipment_state",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/cursed/"
+                    "gestures.lua:90-102,200,206"
+                ),
+            }
+        ],
+    },
+    "T_TRICK_SHOT:3": {
+        "from_reason": "ambiguous_call",
+        "variable": {
+            "text": "weapon-accuracy-dependent",
+            "source": (
+                "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                "gunslinging.lua:187,247-249,254; "
+                "game/modules/tome/class/interface/Combat.lua:1391"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The displayed accuracy is accy * (1 - "
+                    "combatTalentLimit(t, 1, 0.56, 0.85)), where accy = "
+                    "combatAttackRanged(main, ammo) for dual-wielded "
+                    "steamguns, and 0 without dual-wielded steamguns; "
+                    "baseline 0 has no dual steamguns "
+                    "(game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                    "gunslinging.lua:187,247-249,254; "
+                    "game/modules/tome/class/interface/Combat.lua:1391)."
+                ),
+                "kind": "equipment_state",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                    "gunslinging.lua:187,247-249,254; "
+                    "game/modules/tome/class/interface/Combat.lua:1391"
+                ),
+            }
+        ],
+    },
+    "T_INCINERATING_BLOWS:1": {
+        "from_reason": "state_dependent",
+        "variable": {
+            "text": "state-dependent",
+            "source": (
+                "game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/"
+                "talents/corruptions/torture.lua:44-52,70,91,97; "
+                "game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/"
+                "talents/corruptions/wrath.lua:180,204; "
+                "game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/"
+                "talents/corruptions/heart-of-fire.lua:41,57"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The displayed proc chance is 25 + 10 * is_destroyer "
+                    "while in Destroyer form, 100 while raging_flame_mult is "
+                    "active, and 25 otherwise; baseline 25 is without "
+                    "Destroyer or Raging Flames "
+                    "(game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/"
+                    "talents/corruptions/torture.lua:44-52,70,91,97; "
+                    "game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/"
+                    "talents/corruptions/wrath.lua:180,204; "
+                    "game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/"
+                    "talents/corruptions/heart-of-fire.lua:41,57)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/"
+                    "talents/corruptions/torture.lua:44-52,70,91,97; "
+                    "game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/"
+                    "talents/corruptions/wrath.lua:180,204; "
+                    "game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/"
+                    "talents/corruptions/heart-of-fire.lua:41,57"
+                ),
+            }
+        ],
+    },
+    "T_KINETIC_LEECH:3": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "variable": {
+            "text": "current-Psi-dependent",
+            "source": (
+                "game/modules/tome/data/talents/psionic/"
+                "voracity.lua:42-45,77-83"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The displayed stamina drain is combatTalentMindDamage("
+                    "t, 5, 45) * max(0.5, 1.5 - currentPsi/maxPsi); it "
+                    "depends on current Psi, max Psi, and Mindpower, so the "
+                    "baseline value is not a constant "
+                    "(game/modules/tome/data/talents/psionic/"
+                    "voracity.lua:42-45,77-83)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/psionic/"
+                    "voracity.lua:42-45,77-83"
+                ),
+            }
+        ],
+    },
+    "T_KINETIC_LEECH:5": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "variable": {
+            "text": "current-Psi-dependent",
+            "source": (
+                "game/modules/tome/data/talents/psionic/"
+                "voracity.lua:38-41,79-83"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The displayed Psi leech is combatTalentScale(t, 10, 20) "
+                    "* max(0.5, 1.5 - currentPsi/maxPsi); it depends on "
+                    "current Psi and max Psi, so the baseline value is not a "
+                    "constant "
+                    "(game/modules/tome/data/talents/psionic/"
+                    "voracity.lua:38-41,79-83)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/psionic/"
+                    "voracity.lua:38-41,79-83"
+                ),
+            }
+        ],
+    },
+    "T_SKIRMISHER_THROAT_SMASHER:2": {
+        "from_reason": "equipment_state",
+        "variable": {
+            "text": "your equipped launcher's range",
+            "source": (
+                "game/modules/tome/data/talents/cunning/called-shots.lua:"
+                "136,178-183; game/modules/tome/class/interface/"
+                "Archery.lua:42-52"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The displayed range is getTalentRange(t) = "
+                    "archery_range(self), which comes from the equipped "
+                    "archery weapon and range bonuses (baseline 10); it "
+                    "depends on the equipped archery weapon, not a constant "
+                    "(game/modules/tome/data/talents/cunning/"
+                    "called-shots.lua:136,178-183; game/modules/tome/class/"
+                    "interface/Archery.lua:42-52)."
+                ),
+                "kind": "equipment_state",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/cunning/called-shots.lua:"
+                    "136,178-183; game/modules/tome/class/interface/"
+                    "Archery.lua:42-52"
+                ),
+            }
+        ],
+    },
+    "T_SKIRMISHER_THROAT_SMASHER:3": {
+        "from_reason": "unverified_x",
+        "variable": {
+            "text": "a launcher-range-dependent bonus",
+            "source": (
+                "game/modules/tome/data/talents/cunning/"
+                "called-shots.lua:136-140,178-183"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The displayed maximum-range bonus is 100 * combatScale("
+                    "archery_range(self), -0.5, 1, 2.5, 10, 0.25); it depends "
+                    "on the equipped archery weapon's range, and baseline 250 "
+                    "is not a constant "
+                    "(game/modules/tome/data/talents/cunning/"
+                    "called-shots.lua:136-140,178-183)."
+                ),
+                "kind": "equipment_state",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/cunning/"
+                    "called-shots.lua:136-140,178-183"
+                ),
+            }
+        ],
+    },
+    "T_PLASMA_BOLT:1": {
+        "from_reason": "state_dependent",
+        "variable": {
+            "text": "current-energy-dependent",
+            "source": (
+                "game/addons/tome-orcs/tome-orcs/data/talents/celestial/"
+                "energies.lua:170,172-192,217"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The displayed darkness damage is damDesc(DARKNESS, "
+                    "combatTalentSpellDamage(t, 50, 270) * negpart), where "
+                    "negpart = getNegPart(self, t) is piecewise: base_cost = "
+                    "raw_cost * (100 + combatFatigue()) / 100 with raw_cost = "
+                    "25, pos = getPositive(), neg = getNegative(); it returns "
+                    "0 if neg <= 0, 1 if getMaxPositive() <= 0, "
+                    "1 / (1 + pos / neg) if pos + neg <= base_cost, "
+                    "otherwise blend * blend * (1 / (1 + pos / neg) - tmp2) "
+                    "+ tmp2 with blend = cos(pi / 2 * (pos + neg - base_cost) "
+                    "/ (getMaxPositive() + getMaxNegative() - base_cost)) and "
+                    "tmp2 = 1 / (1 + pos * getMaxNegative() / neg / "
+                    "getMaxPositive()); it depends on current positive and "
+                    "negative energy, fatigue, maximum energies, and "
+                    "Spellpower, and baseline 0.00 is not a constant "
+                    "(game/addons/tome-orcs/tome-orcs/data/talents/celestial/"
+                    "energies.lua:170,172-192,217)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/addons/tome-orcs/tome-orcs/data/talents/celestial/"
+                    "energies.lua:170,172-192,217"
+                ),
+            }
+        ],
+    },
 }
 
 
@@ -6948,6 +7594,18 @@ def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | Non
             and "unsupported" in correlated_variable_guards
         ):
             reviewed_reason = "unsupported"
+            reviewed_correlated = True
+        elif (
+            # P9-6: correlated ``combatScale`` primitives whose free-text x
+            # leaves the generic renderer at ``needs_manual/unverified_x``
+            # still reach their reviewed variable rows through the exact id
+            # and ``unverified_x`` guard; foreign call shapes fail closed.
+            correlated_variable is not None
+            and call_fn == "combatScale"
+            and (slot.get("call") or {}).get("kind") == "primitive"
+            and "unverified_x" in correlated_variable_guards
+        ):
+            reviewed_reason = "unverified_x"
             reviewed_correlated = True
         elif (
             anomaly is not None
