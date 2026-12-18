@@ -113,3 +113,17 @@ foreign observation calls fail closed. Measured combined projection: `literal 32
 `no_annotation 70→64`, `unsupported 5→4`, `ok 3272`, `needs_manual 19`,
 `variable 74` over 3763 slots; cohort pagegen `0/3`; all-talent pagegen
 `1434/1488`; unit suite 690 tests OK (3 skipped).
+
+### P10-2 — Glyphs conditional damage variables (2026-12-18)
+
+Implemented `T_GLYPHS:3`, `:5`, `:8`, and `:9` in `SOURCE_REVIEWED_VARIABLE`
+with exact-id/`assumed_static` guards. Full Sunlight/Moonlight rows emit
+`a Glyphs of Fury-dependent amount of`; Twilight rows emit
+`half of a Glyphs of Fury-dependent amount of`. Notes stay outside `desc=`
+and carry the `0` without `T_GLYPHS_OF_FURY` branch,
+`T_GLYPHS_OF_FURY.getTriggerDam = combatTalentSpellDamage(t_fury,1,100)`,
+`damDesc` LIGHT/DARKNESS, and the `dam/2` Twilight halves with
+`glyphs.lua` citations. Measured combined projection: `variable 74→78`,
+`no_annotation 64→60`, `literal 330`, `unsupported 4`, `ok 3272`,
+`needs_manual 19` over 3763 slots; cohort pagegen `1/3`; all-talent pagegen
+`1435/1488`; unit suite 697 tests OK (3 skipped).

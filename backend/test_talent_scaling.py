@@ -10930,10 +10930,10 @@ class SourceProvenStaticTests(unittest.TestCase):
                 "T_GLYPHS",
                 self._slot(slot_id, reason_code="assumed_static"),
             )
-            self.assertEqual(sibling["status"], "no_annotation", slot_id)
-            self.assertEqual(sibling["reason"], "assumed_static", slot_id)
+            self.assertEqual(sibling["status"], "variable", slot_id)
             self.assertIsNone(sibling.get("literal"), slot_id)
-            self.assertEqual(sibling["notes"], [], slot_id)
+            self.assertIsNone(sibling["reason"], slot_id)
+            self.assertEqual(len(sibling["notes"]), 1, slot_id)
         self.assertNotIn("T_GLYPHS:10", wiki.SOURCE_PROVEN_STATIC)
 
     def test_prior_static_literals_are_unchanged_by_cohort_v5_ii(self):
@@ -17614,9 +17614,13 @@ class F2dVariableTextTests(unittest.TestCase):
                 "T_WEAPON_MANIFOLD:5",
                 "T_WEAPON_MANIFOLD:6",
                 "T_WEAPON_MANIFOLD:9",
+                "T_GLYPHS:3",
+                "T_GLYPHS:5",
+                "T_GLYPHS:8",
+                "T_GLYPHS:9",
             },
         )
-        self.assertEqual(len(wiki.SOURCE_REVIEWED_VARIABLE), 74)
+        self.assertEqual(len(wiki.SOURCE_REVIEWED_VARIABLE), 78)
 
     def test_each_slot_emits_its_reviewed_variable_text_and_note(self):
         for slot_id, case in self.SLOTS.items():
@@ -19616,7 +19620,7 @@ class Phase7CohortV3VariableTextTests(unittest.TestCase):
         }
 
     def test_map_accounts_for_the_twelve_variable_rows(self):
-        self.assertEqual(len(wiki.SOURCE_REVIEWED_VARIABLE), 74)
+        self.assertEqual(len(wiki.SOURCE_REVIEWED_VARIABLE), 78)
         for slot_id in self.VARIABLES:
             self.assertIn(slot_id, wiki.SOURCE_REVIEWED_VARIABLE)
 
@@ -20048,7 +20052,7 @@ class Phase8CohortV4VariableTextTests(unittest.TestCase):
         }
 
     def test_map_accounts_for_the_eight_variable_rows(self):
-        self.assertEqual(len(wiki.SOURCE_REVIEWED_VARIABLE), 74)
+        self.assertEqual(len(wiki.SOURCE_REVIEWED_VARIABLE), 78)
         for slot_id in self.VARIABLES:
             self.assertIn(slot_id, wiki.SOURCE_REVIEWED_VARIABLE)
 
@@ -22074,7 +22078,7 @@ class Phase9CohortV5VariableTextTests(unittest.TestCase):
         )
 
     def test_map_accounts_for_the_18_variable_rows(self):
-        self.assertEqual(len(wiki.SOURCE_REVIEWED_VARIABLE), 74)
+        self.assertEqual(len(wiki.SOURCE_REVIEWED_VARIABLE), 78)
         for slot_id in self.VARIABLES:
             self.assertIn(slot_id, wiki.SOURCE_REVIEWED_VARIABLE)
         for slot_id in (
@@ -22746,7 +22750,7 @@ class Phase9CohortV5VariableTextIITests(unittest.TestCase):
         return rendered, slots
 
     def test_map_accounts_for_the_18_variable_rows(self):
-        self.assertEqual(len(wiki.SOURCE_REVIEWED_VARIABLE), 74)
+        self.assertEqual(len(wiki.SOURCE_REVIEWED_VARIABLE), 78)
         for slot_id in self.VARIABLES:
             self.assertIn(slot_id, wiki.SOURCE_REVIEWED_VARIABLE)
         for slot_id in (
@@ -23228,6 +23232,301 @@ class Phase9ArtifactExclusionTests(unittest.TestCase):
                     pagegen.render_description(talent, {})
                 self.assertEqual(caught.exception.slot_id, f"{talent_id}:4")
                 self.assertIn("no placeholder", caught.exception.reason)
+
+
+class Phase10CohortV6GlyphVariablesTests(unittest.TestCase):
+    """P10-2: the four Glyphs conditional damage variable rows."""
+
+    VARIABLES = {
+        "T_GLYPHS:3": {
+            "text": "a Glyphs of Fury-dependent amount of",
+            "source": (
+                "game/modules/tome/data/talents/celestial/"
+                "glyphs.lua:51-58,339,351,369"
+            ),
+            "dependencies": (
+                "T_GLYPHS_OF_FURY",
+                "getGlyphDam",
+                "getTriggerDam",
+                "combatTalentSpellDamage(t_fury,1,100)",
+                "damDesc(self, DamageType.LIGHT, dam)",
+                "0",
+            ),
+            "description": (
+                "When triggered it will release a brilliant light, dealing "
+                "#slot{T_GLYPHS:3} light damage and healing you for 1."
+            ),
+            "phrase": (
+                "dealing a Glyphs of Fury-dependent amount of light damage"
+            ),
+        },
+        "T_GLYPHS:5": {
+            "text": "a Glyphs of Fury-dependent amount of",
+            "source": (
+                "game/modules/tome/data/talents/celestial/"
+                "glyphs.lua:51-58,339,352,369"
+            ),
+            "dependencies": (
+                "T_GLYPHS_OF_FURY",
+                "getGlyphDam",
+                "getTriggerDam",
+                "combatTalentSpellDamage(t_fury,1,100)",
+                "damDesc(self, DamageType.DARKNESS, dam)",
+                "0",
+            ),
+            "description": (
+                "When triggered it will release a fatiguing darkness, "
+                "dealing #slot{T_GLYPHS:5} darkness damage and reducing the "
+                "foes damage dealt by 1% for 2 turns."
+            ),
+            "phrase": (
+                "dealing a Glyphs of Fury-dependent amount of darkness damage"
+            ),
+        },
+        "T_GLYPHS:8": {
+            "text": "half of a Glyphs of Fury-dependent amount of",
+            "source": (
+                "game/modules/tome/data/talents/celestial/"
+                "glyphs.lua:51-58,339,353,369"
+            ),
+            "dependencies": (
+                "T_GLYPHS_OF_FURY",
+                "getGlyphDam",
+                "getTriggerDam",
+                "combatTalentSpellDamage(t_fury,1,100)",
+                "dam/2",
+                "damDesc(self, DamageType.LIGHT, dam/2)",
+                "0",
+            ),
+            "description": (
+                "When triggered it will release a burst of twilight, dealing "
+                "#slot{T_GLYPHS:8} light and #slot{T_GLYPHS:9} darkness "
+                "damage and knocking the foe back 1 tiles."
+            ),
+            "phrase": (
+                "dealing half of a Glyphs of Fury-dependent amount of light "
+                "and half of a Glyphs of Fury-dependent amount of darkness "
+                "damage"
+            ),
+        },
+        "T_GLYPHS:9": {
+            "text": "half of a Glyphs of Fury-dependent amount of",
+            "source": (
+                "game/modules/tome/data/talents/celestial/"
+                "glyphs.lua:51-58,339,353,369"
+            ),
+            "dependencies": (
+                "T_GLYPHS_OF_FURY",
+                "getGlyphDam",
+                "getTriggerDam",
+                "combatTalentSpellDamage(t_fury,1,100)",
+                "dam/2",
+                "damDesc(self, DamageType.DARKNESS, dam/2)",
+                "0",
+            ),
+            "description": (
+                "When triggered it will release a burst of twilight, dealing "
+                "#slot{T_GLYPHS:8} light and #slot{T_GLYPHS:9} darkness "
+                "damage and knocking the foe back 1 tiles."
+            ),
+            "phrase": (
+                "dealing half of a Glyphs of Fury-dependent amount of light "
+                "and half of a Glyphs of Fury-dependent amount of darkness "
+                "damage"
+            ),
+        },
+    }
+
+    @staticmethod
+    def _slot(slot_id, reason_code="assumed_static"):
+        return {
+            "slot_id": slot_id,
+            "kind": "numeric",
+            "status": "sampled",
+            "reason_code": reason_code,
+            "transform": [],
+            "call": None,
+            "arg_values": {},
+        }
+
+    def _render_sentence(self, slot_id):
+        expected = self.VARIABLES[slot_id]
+        description = expected["description"]
+        slots = {}
+        for other_id in self.VARIABLES:
+            if f"#slot{{{other_id}}}" in description:
+                rendered = wiki.render_slot(
+                    "T_GLYPHS",
+                    self._slot(other_id),
+                )
+                slots[other_id] = rendered
+        talent = {"talent_id": "T_GLYPHS", "description": description}
+        page = pagegen.assemble_page(talent, slots)
+        return page, slots
+
+    def test_map_accounts_for_the_four_glyph_variable_rows(self):
+        for slot_id, expected in self.VARIABLES.items():
+            self.assertIn(slot_id, wiki.SOURCE_REVIEWED_VARIABLE)
+            self.assertNotIn(slot_id, wiki.SOURCE_PROVEN_STATIC)
+            self.assertNotIn(slot_id, wiki.SOURCE_REVIEWED_EXACT_LITERALS)
+            self.assertEqual(
+                wiki.SOURCE_REVIEWED_VARIABLE[slot_id]["from_reason"],
+                "assumed_static",
+            )
+            self.assertEqual(
+                wiki.SOURCE_REVIEWED_VARIABLE[slot_id]["variable"]["text"],
+                expected["text"],
+            )
+            self.assertEqual(
+                wiki.SOURCE_REVIEWED_VARIABLE[slot_id]["variable"]["source"],
+                expected["source"],
+            )
+
+    def test_each_row_emits_variable_text_and_preserved_note(self):
+        for slot_id, expected in self.VARIABLES.items():
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    "T_GLYPHS", self._slot(slot_id)
+                )
+                self.assertEqual(rendered["status"], "variable")
+                self.assertEqual(
+                    rendered["variable"],
+                    {"text": expected["text"], "source": expected["source"]},
+                )
+                self.assertEqual(rendered["source"], expected["source"])
+                self.assertIsNone(rendered["fragment"])
+                self.assertIsNone(rendered["literal"])
+                self.assertIsNone(rendered["template"])
+                self.assertIsNone(rendered["args"])
+                self.assertIsNone(rendered["reason"])
+                self.assertEqual(len(rendered["notes"]), 1)
+                note = rendered["notes"][0]
+                self.assertEqual(note["kind"], "state_dependent")
+                self.assertEqual(note["source"], "source_reviewed")
+                self.assertEqual(note["source_ref"], expected["source"])
+                self.assertIn(expected["source"], note["text"])
+                for dependency in expected["dependencies"]:
+                    self.assertIn(dependency, note["text"])
+
+    def test_each_sentence_reads_cleanly_and_notes_stay_outside_desc(self):
+        awkward = (
+            "dependent light",
+            "dependent darkness",
+            "damage damage",
+            "light and light",
+            "  ",
+            "amount of light and damage",
+            "N light",
+        )
+        for slot_id, expected in self.VARIABLES.items():
+            with self.subTest(slot=slot_id):
+                page, slots = self._render_sentence(slot_id)
+                self.assertEqual(
+                    [entry["slot_id"] for entry in page["slots"]],
+                    list(slots),
+                )
+                self.assertIn(expected["phrase"], page["desc"])
+                self.assertNotIn("#slot", page["desc"])
+                self.assertNotIn("{{", page["desc"])
+                self.assertNotIn("}}", page["desc"])
+                self.assertNotIn("<x>", page["desc"])
+                self.assertNotIn("0", page["desc"])
+                for fragment in awkward:
+                    self.assertNotIn(fragment, page["desc"])
+                notes = page["notes"]
+                self.assertEqual(len(notes), len(slots))
+                for note in notes:
+                    self.assertIn("T_GLYPHS_OF_FURY", note["text"])
+                    self.assertIn("getTriggerDam", note["text"])
+                    self.assertNotIn(note["text"], page["desc"])
+                    self.assertNotIn(note["source_ref"], page["desc"])
+
+    def test_each_row_fails_closed_for_foreign_reason(self):
+        for slot_id in self.VARIABLES:
+            for reason in (
+                "conditional_value",
+                "expression_unverified",
+                "state_dependent",
+                "equipment_state",
+                "ok",
+            ):
+                with self.subTest(slot=slot_id, reason=reason):
+                    rendered = wiki.render_slot(
+                        "T_GLYPHS", self._slot(slot_id, reason)
+                    )
+                    self.assertEqual(rendered["status"], "no_annotation")
+                    self.assertEqual(rendered["reason"], reason)
+                    self.assertNotIn("variable", rendered)
+                    self.assertIsNone(rendered.get("literal"))
+                    self.assertIsNone(rendered.get("source"))
+                    self.assertEqual(rendered["notes"], [])
+
+    def test_rows_require_exact_slot_ids(self):
+        for slot_id in self.VARIABLES:
+            altered = slot_id.rsplit(":", 1)[0] + ":99"
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    "T_GLYPHS", self._slot(altered)
+                )
+                self.assertEqual(rendered["status"], "no_annotation")
+                self.assertEqual(rendered["reason"], "assumed_static")
+                self.assertNotIn("variable", rendered)
+                self.assertIsNone(rendered.get("source"))
+                self.assertEqual(rendered["notes"], [])
+
+    def test_template_markup_and_placeholder_tokens_fail_closed(self):
+        for slot_id in self.VARIABLES:
+            for bad in ("{{cts|1|4}}", "<x>", f"#slot{{{slot_id}}}"):
+                with self.subTest(slot=slot_id, text=bad):
+                    slot = {
+                        "slot_id": slot_id,
+                        "status": "variable",
+                        "variable": {"text": bad, "source": "x:1"},
+                    }
+                    talent = {
+                        "talent_id": "T_GLYPHS",
+                        "description": f"dealing #slot{{{slot_id}}} damage.",
+                    }
+                    with self.assertRaises(pagegen.PageAssemblyError) as caught:
+                        pagegen.render_description(talent, {slot_id: slot})
+                    self.assertEqual(caught.exception.slot_id, slot_id)
+
+    def test_prior_rows_and_siblings_are_unchanged(self):
+        for slot_id, text in (
+            ("T_GLYPHS:0", "10"),
+            ("T_GLYPHS:2", "4"),
+            ("T_GLYPHS:7", "2"),
+        ):
+            rendered = wiki.render_slot("T_GLYPHS", self._slot(slot_id))
+            self.assertEqual(rendered["status"], "literal", slot_id)
+            self.assertEqual(rendered["literal"]["text"], text, slot_id)
+            self.assertEqual(rendered["notes"], [], slot_id)
+        exact = wiki.render_slot(
+            "T_GLYPHS",
+            {
+                "slot_id": "T_GLYPHS:10",
+                "kind": "numeric",
+                "status": "correlated",
+                "call": {
+                    "fn": "getTalentRange",
+                    "kind": "observation",
+                    "ordinal": 6,
+                },
+                "transform": ["div10"],
+                "arg_values": {},
+            },
+        )
+        self.assertEqual(exact["status"], "literal")
+        self.assertEqual(exact["literal"]["text"], "1")
+        other = wiki.render_slot(
+            "T_STRAFE",
+            self._slot("T_STRAFE:1", "assumed_static"),
+        )
+        self.assertEqual(other["status"], "variable")
+        self.assertEqual(
+            other["variable"]["text"],
+            "a lower reload count set by your steamguns and ammo capacity",
+        )
 
 
 if __name__ == "__main__":

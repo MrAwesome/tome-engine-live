@@ -8254,6 +8254,139 @@ SOURCE_REVIEWED_VARIABLE: dict[str, dict[str, Any]] = {
             }
         ],
     },
+    # Phase 10 cohort v6 Glyphs conditional damage rows (P10-2, 2026-12-18).
+    # D1: the four damage slots read ``dam`` from ``getGlyphDam``, which is
+    # ``0`` unless ``T_GLYPHS_OF_FURY`` is known; with Fury it delegates to
+    # ``T_GLYPHS_OF_FURY.getTriggerDam = combatTalentSpellDamage(t_fury,1,100)``
+    # and prints ``damDesc`` LIGHT/DARKNESS values (full, or ``dam/2`` for the
+    # two Twilight fields) (glyphs.lua:51-58,339,351-357,369).  Each row is
+    # exact-id and ``assumed_static`` guarded; the dependency and formula stay
+    # in ``notes`` outside ``desc=``, with descriptive text only in the
+    # sentence.
+    "T_GLYPHS:3": {
+        "from_reason": "assumed_static",
+        "variable": {
+            "text": "a Glyphs of Fury-dependent amount of",
+            "source": (
+                "game/modules/tome/data/talents/celestial/"
+                "glyphs.lua:51-58,339,351,369"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The displayed sunlight glyph light damage comes from "
+                    "getGlyphDam, which is 0 without T_GLYPHS_OF_FURY and "
+                    "otherwise dam = T_GLYPHS_OF_FURY."
+                    "getTriggerDam = combatTalentSpellDamage(t_fury,1,100); "
+                    "the tooltip prints damDesc(self, DamageType.LIGHT, "
+                    "dam), so baseline damage is 0 "
+                    "(game/modules/tome/data/talents/celestial/"
+                    "glyphs.lua:51-58,339,351,369)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/celestial/"
+                    "glyphs.lua:51-58,339,351,369"
+                ),
+            }
+        ],
+    },
+    "T_GLYPHS:5": {
+        "from_reason": "assumed_static",
+        "variable": {
+            "text": "a Glyphs of Fury-dependent amount of",
+            "source": (
+                "game/modules/tome/data/talents/celestial/"
+                "glyphs.lua:51-58,339,352,369"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The displayed moonlight glyph darkness damage comes "
+                    "from getGlyphDam, which is 0 without T_GLYPHS_OF_FURY "
+                    "and otherwise dam = T_GLYPHS_OF_FURY."
+                    "getTriggerDam = combatTalentSpellDamage(t_fury,1,100); "
+                    "the tooltip prints damDesc(self, DamageType.DARKNESS, "
+                    "dam), so baseline damage is 0 "
+                    "(game/modules/tome/data/talents/celestial/"
+                    "glyphs.lua:51-58,339,352,369)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/celestial/"
+                    "glyphs.lua:51-58,339,352,369"
+                ),
+            }
+        ],
+    },
+    "T_GLYPHS:8": {
+        "from_reason": "assumed_static",
+        "variable": {
+            "text": "half of a Glyphs of Fury-dependent amount of",
+            "source": (
+                "game/modules/tome/data/talents/celestial/"
+                "glyphs.lua:51-58,339,353,369"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The displayed twilight glyph light damage comes from "
+                    "getGlyphDam, which is 0 without T_GLYPHS_OF_FURY and "
+                    "otherwise dam = T_GLYPHS_OF_FURY."
+                    "getTriggerDam = combatTalentSpellDamage(t_fury,1,100); "
+                    "the tooltip halves it as dam/2 and prints "
+                    "damDesc(self, DamageType.LIGHT, dam/2), so baseline "
+                    "damage is 0 (game/modules/tome/data/talents/celestial/"
+                    "glyphs.lua:51-58,339,353,369)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/celestial/"
+                    "glyphs.lua:51-58,339,353,369"
+                ),
+            }
+        ],
+    },
+    "T_GLYPHS:9": {
+        "from_reason": "assumed_static",
+        "variable": {
+            "text": "half of a Glyphs of Fury-dependent amount of",
+            "source": (
+                "game/modules/tome/data/talents/celestial/"
+                "glyphs.lua:51-58,339,353,369"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The displayed twilight glyph darkness damage comes "
+                    "from getGlyphDam, which is 0 without T_GLYPHS_OF_FURY "
+                    "and otherwise dam = T_GLYPHS_OF_FURY."
+                    "getTriggerDam = combatTalentSpellDamage(t_fury,1,100); "
+                    "the tooltip halves it as dam/2 and prints "
+                    "damDesc(self, DamageType.DARKNESS, dam/2), so baseline "
+                    "damage is 0 (game/modules/tome/data/talents/celestial/"
+                    "glyphs.lua:51-58,339,353,369)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/celestial/"
+                    "glyphs.lua:51-58,339,353,369"
+                ),
+            }
+        ],
+    },
 }
 
 
