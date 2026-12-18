@@ -9085,6 +9085,12 @@ class SourceProvenStaticTests(unittest.TestCase):
         "T_INCINERATING_BLOWS:1": "state_dependent",
         "T_SKIRMISHER_THROAT_SMASHER:2": "equipment_state",
         "T_PLASMA_BOLT:1": "state_dependent",
+        "T_PLASMA_BOLT:3": "state_dependent",
+        "T_DISRUPTION_SHIELD:2": "state_dependent",
+        "T_DISRUPTION_SHIELD:3": "state_dependent",
+        "T_DISRUPTION_SHIELD:5": "state_dependent",
+        "T_DISRUPTION_SHIELD:6": "state_dependent",
+        "T_UNSEEN_FORCE:8": "state_dependent",
     }
 
     # Phase 6 cohort v2 static literals (P6-1, 2026-12-15).
@@ -10197,7 +10203,7 @@ class SourceProvenStaticTests(unittest.TestCase):
         self.assertEqual(len(self.COHORT_V5_LITERALS), 54)
         self.assertEqual(len(self.COHORT_V5_II_LITERALS), 53)
         self.assertEqual(len(self.SPECIAL_LITERALS), 3)
-        self.assertEqual(len(self.REASONS), 41)
+        self.assertEqual(len(self.REASONS), 47)
         self.assertFalse(
             set(self.COHORT_V5_II_LITERALS)
             & (
@@ -17145,9 +17151,27 @@ class F2dVariableTextTests(unittest.TestCase):
                 "T_SKIRMISHER_THROAT_SMASHER:2",
                 "T_SKIRMISHER_THROAT_SMASHER:3",
                 "T_PLASMA_BOLT:1",
+                "T_PLASMA_BOLT:3",
+                "T_SOLIPSISM:5",
+                "T_CHARGE_LEECH:0",
+                "T_CHARGE_LEECH:5",
+                "T_THERMAL_LEECH:3",
+                "T_THERMAL_LEECH:5",
+                "T_DISRUPTION_SHIELD:2",
+                "T_DISRUPTION_SHIELD:3",
+                "T_DISRUPTION_SHIELD:5",
+                "T_DISRUPTION_SHIELD:6",
+                "T_HEAVY_WEAPON_EXPERTISE:0",
+                "T_HEAVY_WEAPON_EXPERTISE:3",
+                "T_HEAVY_WEAPON_EXPERTISE:6",
+                "T_UNSEEN_FORCE:8",
+                "T_WEAPON_MANIFOLD:1",
+                "T_WEAPON_MANIFOLD:5",
+                "T_WEAPON_MANIFOLD:6",
+                "T_WEAPON_MANIFOLD:9",
             },
         )
-        self.assertEqual(len(wiki.SOURCE_REVIEWED_VARIABLE), 56)
+        self.assertEqual(len(wiki.SOURCE_REVIEWED_VARIABLE), 74)
 
     def test_each_slot_emits_its_reviewed_variable_text_and_note(self):
         for slot_id, case in self.SLOTS.items():
@@ -19147,7 +19171,7 @@ class Phase7CohortV3VariableTextTests(unittest.TestCase):
         }
 
     def test_map_accounts_for_the_twelve_variable_rows(self):
-        self.assertEqual(len(wiki.SOURCE_REVIEWED_VARIABLE), 56)
+        self.assertEqual(len(wiki.SOURCE_REVIEWED_VARIABLE), 74)
         for slot_id in self.VARIABLES:
             self.assertIn(slot_id, wiki.SOURCE_REVIEWED_VARIABLE)
 
@@ -19579,7 +19603,7 @@ class Phase8CohortV4VariableTextTests(unittest.TestCase):
         }
 
     def test_map_accounts_for_the_eight_variable_rows(self):
-        self.assertEqual(len(wiki.SOURCE_REVIEWED_VARIABLE), 56)
+        self.assertEqual(len(wiki.SOURCE_REVIEWED_VARIABLE), 74)
         for slot_id in self.VARIABLES:
             self.assertIn(slot_id, wiki.SOURCE_REVIEWED_VARIABLE)
 
@@ -21605,7 +21629,7 @@ class Phase9CohortV5VariableTextTests(unittest.TestCase):
         )
 
     def test_map_accounts_for_the_18_variable_rows(self):
-        self.assertEqual(len(wiki.SOURCE_REVIEWED_VARIABLE), 56)
+        self.assertEqual(len(wiki.SOURCE_REVIEWED_VARIABLE), 74)
         for slot_id in self.VARIABLES:
             self.assertIn(slot_id, wiki.SOURCE_REVIEWED_VARIABLE)
         for slot_id in (
@@ -21856,6 +21880,602 @@ class Phase9CohortV5VariableTextTests(unittest.TestCase):
                 "T_SKULLCRACKER:0",
                 "unsupported",
                 "a headgear-dependent amount of",
+            ),
+            (
+                "T_BLACK_HOLE:5",
+                "state_dependent",
+                "entropy-dependent",
+            ),
+        ):
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    slot_id.split(":", 1)[0], self._slot(slot_id, reason)
+                )
+                self.assertEqual(rendered["status"], "variable")
+                self.assertEqual(rendered["variable"]["text"], text)
+
+
+class Phase9CohortV5VariableTextIITests(unittest.TestCase):
+    """P9-7: the 18 cohort v5 state/equipment variable-text rows II."""
+
+    VARIABLES = {
+        "T_PLASMA_BOLT:3": {
+            "reasons": ("state_dependent", "assumed_static"),
+            "raw_reason": "assumed_static",
+            "text": (
+                "a value set by your current positive and negative energy "
+            ),
+            "source": (
+                "game/addons/tome-orcs/tome-orcs/data/talents/celestial/"
+                "energies.lua:171-192,215,217"
+            ),
+            "kind": "state_dependent",
+            "dependencies": (
+                "100 * min(combatTalentSpellDamage(t, 0.15, 0.95), 0.5) * negpart",
+                "getNegPart(self, t)",
+            ),
+            "description": (
+                "Their movement is reduced by #slot{T_PLASMA_BOLT:3}% and "
+                "attacking, casting and mind attacks by 24%."
+            ),
+        },
+        "T_SOLIPSISM:5": {
+            "reasons": ("ambiguous_call",),
+            "raw_reason": "ambiguous_call",
+            "text": "your accumulated solipsism threshold ",
+            "source": "game/modules/tome/data/talents/psionic/solipsism.lua:44,58,63",
+            "kind": "state_dependent",
+            "dependencies": (
+                "(self.solipsism_threshold or 0) * 100",
+                "accumulates from learning Solipsism, Balance, and other talents",
+            ),
+            "description": (
+                "The first talent point also increases your solipsism "
+                "threshold by 20% (currently #slot{T_SOLIPSISM:5}%), reducing "
+                "your global speed by 1% for each percentage your current "
+                "Psi falls below this threshold."
+            ),
+        },
+        "T_CHARGE_LEECH:0": {
+            "reasons": ("expression_unverified", "no_transform_fit"),
+            "raw_reason": "no_transform_fit",
+            "text": "an amount set by your current Psi",
+            "source": (
+                "game/modules/tome/data/talents/psionic/"
+                "voracity.lua:168-171,209,212"
+            ),
+            "kind": "state_dependent",
+            "dependencies": (
+                "damDesc(LIGHTNING, combatTalentMindDamage(t, 20, 130) * "
+                "max(0.5, 1.5 - currentPsi/maxPsi))",
+                "current Psi, max Psi, Mindpower",
+            ),
+            "description": (
+                "This deals #slot{T_CHARGE_LEECH:0} (max 121.9) Lightning "
+                "damage to all targets around you within radius 3, and has a "
+                "48% (max 55%) chance to daze them for 3 turns."
+            ),
+        },
+        "T_CHARGE_LEECH:5": {
+            "reasons": ("expression_unverified", "no_transform_fit"),
+            "raw_reason": "no_transform_fit",
+            "text": "an amount set by your current Psi",
+            "source": (
+                "game/modules/tome/data/talents/psionic/"
+                "voracity.lua:164-167,210,212"
+            ),
+            "kind": "state_dependent",
+            "dependencies": (
+                "combatTalentScale(t, 10, 20) * max(0.5, 1.5 - "
+                "currentPsi/maxPsi)",
+                "current Psi and max Psi",
+            ),
+            "description": (
+                "You replenish #slot{T_CHARGE_LEECH:5} (max 27) Psi from the "
+                "first target, with each additional target restoring 20% "
+                "less than the one before it."
+            ),
+        },
+        "T_THERMAL_LEECH:3": {
+            "reasons": ("expression_unverified", "no_transform_fit"),
+            "raw_reason": "no_transform_fit",
+            "text": "an amount set by your current Psi",
+            "source": (
+                "game/modules/tome/data/talents/psionic/"
+                "voracity.lua:108-111,139-143"
+            ),
+            "kind": "state_dependent",
+            "dependencies": (
+                "damDesc(COLD, combatTalentMindDamage(t, 20, 130) * "
+                "max(0.5, 1.5 - currentPsi/maxPsi))",
+                "current Psi, max Psi, Mindpower",
+            ),
+            "description": (
+                "This will freeze all targets within radius 3 for 3 (max 4) "
+                "turns, and deal #slot{T_THERMAL_LEECH:3} (max 121.9) Cold "
+                "damage."
+            ),
+        },
+        "T_THERMAL_LEECH:5": {
+            "reasons": ("expression_unverified", "no_transform_fit"),
+            "raw_reason": "no_transform_fit",
+            "text": "an amount set by your current Psi",
+            "source": (
+                "game/modules/tome/data/talents/psionic/"
+                "voracity.lua:104-107,141-143"
+            ),
+            "kind": "state_dependent",
+            "dependencies": (
+                "combatTalentScale(t, 10, 20) * max(0.5, 1.5 - "
+                "currentPsi/maxPsi)",
+                "current Psi and max Psi",
+            ),
+            "description": (
+                "You replenish #slot{T_THERMAL_LEECH:5} (max 27) Psi from "
+                "the first target, with each additional target restoring 20% "
+                "less than the one before it."
+            ),
+        },
+        "T_DISRUPTION_SHIELD:2": {
+            "reasons": ("state_dependent", "assumed_static"),
+            "raw_reason": "assumed_static",
+            "text": "an amount set by your total mana and active sustain costs",
+            "source": (
+                "game/modules/tome/data/talents/spells/"
+                "arcane.lua:159-167,337-347"
+            ),
+            "kind": "state_dependent",
+            "dependencies": (
+                "getMaxDamage = min(max_mana + sum(sustain_mana), "
+                "combatTalentLimit(t,1200,400,1000)) * 2",
+                "total mana pool and active sustained mana costs",
+            ),
+            "description": (
+                "Whenever mana is used by the shield it stores a remnant of "
+                "this energy (up to #slot{T_DISRUPTION_SHIELD:2} max)."
+            ),
+        },
+        "T_DISRUPTION_SHIELD:3": {
+            "reasons": ("state_dependent", "assumed_static"),
+            "raw_reason": "assumed_static",
+            "text": "5 (10 while Aether Avatar is active)",
+            "source": (
+                "game/modules/tome/data/talents/spells/"
+                "arcane.lua:155,337-347"
+            ),
+            "kind": "state_dependent",
+            "dependencies": ("hasEffect(EFF_AETHER_AVATAR) and 10 or 5",),
+            "description": (
+                "When the shield is deactivated any stored energy is "
+                "released in a radius #slot{T_DISRUPTION_SHIELD:3} arcane "
+                "storm that lasts 5 turns, dealing 20% of the total stored "
+                "damage each turn."
+            ),
+        },
+        "T_DISRUPTION_SHIELD:5": {
+            "reasons": ("state_dependent", "assumed_static"),
+            "raw_reason": "assumed_static",
+            "text": "a live value that decreases as the shield absorbs hits",
+            "source": "game/modules/tome/data/talents/spells/arcane.lua:345-347",
+            "kind": "state_dependent",
+            "dependencies": ("self.disruption_shield_power or 0",),
+            "description": (
+                "Current shield power: #slot{T_DISRUPTION_SHIELD:5}"
+            ),
+        },
+        "T_DISRUPTION_SHIELD:6": {
+            "reasons": ("state_dependent", "assumed_static"),
+            "raw_reason": "assumed_static",
+            "text": "a live value that dissipates outside of combat",
+            "source": "game/modules/tome/data/talents/spells/arcane.lua:346-347",
+            "kind": "state_dependent",
+            "dependencies": ("self.disruption_shield_storage or 0",),
+            "description": (
+                "Current stored energy: #slot{T_DISRUPTION_SHIELD:6}"
+            ),
+        },
+        "T_HEAVY_WEAPON_EXPERTISE:0": {
+            "reasons": ("expression_unverified", "no_transform_fit"),
+            "raw_reason": "no_transform_fit",
+            "text": "a value set by your Flame Jet talent ",
+            "source": (
+                "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                "heavy-weapons.lua:604,606-611,776,784"
+            ),
+            "kind": "state_dependent",
+            "dependencies": (
+                "ftdam = (T_FLAME_JET.getDamage(self, flamethrower) * "
+                "(1 + combatTalentLimit(t,100,20,50)/100)) * 100",
+                "T_FLAME_JET level and mastery",
+            ),
+            "description": (
+                "Sweep your flamethrower across the ground, dealing "
+                "#slot{T_HEAVY_WEAPON_EXPERTISE:0}% steamgun damage as fire "
+                "and raising a length 7 wall of fire for 5 turns."
+            ),
+        },
+        "T_HEAVY_WEAPON_EXPERTISE:3": {
+            "reasons": ("expression_unverified", "no_transform_fit"),
+            "raw_reason": "no_transform_fit",
+            "text": "a value set by your Stormstrike talent ",
+            "source": (
+                "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                "heavy-weapons.lua:604,614-619,779,785"
+            ),
+            "kind": "state_dependent",
+            "dependencies": (
+                "sdam = (T_STORMSTRIKE.getDamage(self, shockstaff) * "
+                "(1 + combatTalentLimit(t,100,20,50)/100)) * 100",
+                "T_STORMSTRIKE level and mastery",
+            ),
+            "description": (
+                "Slam your staff into the target, creating a radius 3 "
+                "shockwave that deals "
+                "#slot{T_HEAVY_WEAPON_EXPERTISE:3}% shockstaff damage as "
+                "lightning and stuns those within for 4 turns."
+            ),
+        },
+        "T_HEAVY_WEAPON_EXPERTISE:6": {
+            "reasons": ("expression_unverified", "no_transform_fit"),
+            "raw_reason": "no_transform_fit",
+            "text": "a value set by your Flechette Burst talent ",
+            "source": (
+                "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                "heavy-weapons.lua:604,622-627,780,786"
+            ),
+            "kind": "state_dependent",
+            "dependencies": (
+                "bdam = (T_FLECHETTE_BURST.getDamage(self, boltgun) * "
+                "(1 + combatTalentLimit(t,100,20,50)/100) / 2.5) * 100",
+                "T_FLECHETTE_BURST level and mastery",
+            ),
+            "description": (
+                "Fire 4 boltgun shots dealing "
+                "#slot{T_HEAVY_WEAPON_EXPERTISE:6}% steamgun damage as acid "
+                "and disarming the target for 5 turns."
+            ),
+        },
+        "T_UNSEEN_FORCE:8": {
+            "reasons": ("state_dependent", "assumed_static"),
+            "raw_reason": "assumed_static",
+            "text": "your live critical damage bonus ",
+            "source": (
+                "game/modules/tome/data/talents/cursed/"
+                "force-of-will.lua:367"
+            ),
+            "kind": "state_dependent",
+            "dependencies": ("self.combat_critical_power or 0",),
+            "description": (
+                "In addition, your ability to channel force with this talent "
+                "increases all critical damage by 7% (currently: "
+                "#slot{T_UNSEEN_FORCE:8}%)."
+            ),
+        },
+        "T_WEAPON_MANIFOLD:1": {
+            "reasons": ("expression_unverified", "no_transform_fit"),
+            "raw_reason": "no_transform_fit",
+            "text": "a Paradox Spellpower-dependent amount of",
+            "source": (
+                "game/modules/tome/data/talents/chronomancy/"
+                "temporal-combat.lua:273,291-292; "
+                "game/modules/tome/data/talents/chronomancy/"
+                "chronomancer.lua:154-185"
+            ),
+            "kind": "state_dependent",
+            "dependencies": (
+                "damDesc(TEMPORAL, 7 + getParadoxSpellpower(self, t, 0.092) "
+                "* combatTalentScale(t, 1, 7))",
+                "getParadoxSpellpower(self, t, mod, add)",
+            ),
+            "description": (
+                "Fold Fate: Deals #slot{T_WEAPON_MANIFOLD:1} temporal damage "
+                "to enemies in a radius of 2."
+            ),
+        },
+        "T_WEAPON_MANIFOLD:5": {
+            "reasons": ("expression_unverified", "no_transform_fit"),
+            "raw_reason": "no_transform_fit",
+            "text": "half of a Paradox Spellpower-dependent amount of",
+            "source": (
+                "game/modules/tome/data/talents/chronomancy/"
+                "temporal-combat.lua:273,291-292; "
+                "game/modules/tome/data/talents/chronomancy/"
+                "chronomancer.lua:154-185"
+            ),
+            "kind": "state_dependent",
+            "dependencies": (
+                "damDesc(PHYSICAL, (7 + getParadoxSpellpower(self, t, 0.092) "
+                "* combatTalentScale(t, 1, 7)) / 2)",
+                "getParadoxSpellpower(self, t, mod, add)",
+            ),
+            "description": (
+                "Fold Warp: Deals #slot{T_WEAPON_MANIFOLD:5} physical and "
+                "#slot{T_WEAPON_MANIFOLD:6} temporal damage to enemies in a "
+                "radius of 2."
+            ),
+        },
+        "T_WEAPON_MANIFOLD:6": {
+            "reasons": ("expression_unverified", "no_transform_fit"),
+            "raw_reason": "no_transform_fit",
+            "text": "half of a Paradox Spellpower-dependent amount of",
+            "source": (
+                "game/modules/tome/data/talents/chronomancy/"
+                "temporal-combat.lua:273,291-292; "
+                "game/modules/tome/data/talents/chronomancy/"
+                "chronomancer.lua:154-185"
+            ),
+            "kind": "state_dependent",
+            "dependencies": (
+                "damDesc(TEMPORAL, (7 + getParadoxSpellpower(self, t, 0.092) "
+                "* combatTalentScale(t, 1, 7)) / 2)",
+                "getParadoxSpellpower(self, t, mod, add)",
+            ),
+            "description": (
+                "Fold Warp: Deals #slot{T_WEAPON_MANIFOLD:5} physical and "
+                "#slot{T_WEAPON_MANIFOLD:6} temporal damage to enemies in a "
+                "radius of 2."
+            ),
+        },
+        "T_WEAPON_MANIFOLD:9": {
+            "reasons": ("expression_unverified", "no_transform_fit"),
+            "raw_reason": "no_transform_fit",
+            "text": "a Paradox Spellpower-dependent amount of",
+            "source": (
+                "game/modules/tome/data/talents/chronomancy/"
+                "temporal-combat.lua:273,291-292; "
+                "game/modules/tome/data/talents/chronomancy/"
+                "chronomancer.lua:154-185"
+            ),
+            "kind": "state_dependent",
+            "dependencies": (
+                "damDesc(PHYSICAL, 7 + getParadoxSpellpower(self, t, 0.092) "
+                "* combatTalentScale(t, 1, 7))",
+                "getParadoxSpellpower(self, t, mod, add)",
+            ),
+            "description": (
+                "Fold Gravity: Deals #slot{T_WEAPON_MANIFOLD:9} physical "
+                "damage to enemies in a radius of 2."
+            ),
+        },
+    }
+
+    @staticmethod
+    def _slot(slot_id, reason):
+        return {
+            "slot_id": slot_id,
+            "kind": "numeric",
+            "status": "sampled",
+            "reason_code": reason,
+            "transform": [],
+            "call": None,
+            "arg_values": {},
+        }
+
+    @staticmethod
+    def _row(talent_id, slot_id, reason, value=0.0):
+        slot = {
+            "slot_id": slot_id,
+            "kind": "numeric",
+            "status": "sampled",
+            "reason_code": reason,
+            "format_ordinal": 1,
+            "arg_index": 1,
+            "arg_values": {"baseline": value},
+            "call": None,
+            "transform": [],
+        }
+        return {
+            "talent_id": talent_id,
+            "name": talent_id,
+            "formats": {
+                "baseline": [
+                    {
+                        "ordinal": 1,
+                        "format": "Value is %d.",
+                        "args": [value],
+                        "spans": [{"token": "0"}],
+                    }
+                ]
+            },
+            "texts": {"baseline": {"record": "Value is 0."}},
+            "slots": [slot],
+        }
+
+    def _render_slot_for(self, slot_id, reason=None):
+        expected = self.VARIABLES[slot_id]
+        if reason is None:
+            reason = expected["raw_reason"]
+        return wiki.render_slot(slot_id.split(":", 1)[0], self._slot(slot_id, reason))
+
+    def _render_sentence(self, slot_id, expected):
+        description = expected["description"]
+        slots = {}
+        for other_id in self.VARIABLES:
+            if f"#slot{{{other_id}}}" in description:
+                slots[other_id] = self._render_slot_for(other_id)
+        rendered = pagegen.render_description(
+            {
+                "talent_id": slot_id.split(":", 1)[0],
+                "description": description,
+            },
+            slots,
+        )
+        return rendered, slots
+
+    def test_map_accounts_for_the_18_variable_rows(self):
+        self.assertEqual(len(wiki.SOURCE_REVIEWED_VARIABLE), 74)
+        for slot_id in self.VARIABLES:
+            self.assertIn(slot_id, wiki.SOURCE_REVIEWED_VARIABLE)
+        for slot_id in (
+            "T_PLASMA_BOLT:3",
+            "T_DISRUPTION_SHIELD:2",
+            "T_DISRUPTION_SHIELD:3",
+            "T_DISRUPTION_SHIELD:5",
+            "T_DISRUPTION_SHIELD:6",
+            "T_UNSEEN_FORCE:8",
+        ):
+            self.assertEqual(
+                wiki.SOURCE_PROVEN_STATIC[slot_id]["reason"],
+                self.VARIABLES[slot_id]["reasons"][0],
+            )
+
+    def test_each_row_emits_text_note_and_source(self):
+        for slot_id, expected in self.VARIABLES.items():
+            talent_id = slot_id.split(":", 1)[0]
+            for reason in expected["reasons"]:
+                with self.subTest(slot=slot_id, reason=reason):
+                    rendered = wiki.render_slot(
+                        talent_id, self._slot(slot_id, reason)
+                    )
+                    self.assertEqual(rendered["status"], "variable")
+                    self.assertEqual(
+                        rendered["variable"],
+                        {"text": expected["text"], "source": expected["source"]},
+                    )
+                    self.assertEqual(rendered["source"], expected["source"])
+                    self.assertIsNone(rendered["fragment"])
+                    self.assertIsNone(rendered["literal"])
+                    self.assertIsNone(rendered["template"])
+                    self.assertIsNone(rendered["reason"])
+                    self.assertEqual(len(rendered["notes"]), 1)
+                    note = rendered["notes"][0]
+                    self.assertEqual(note["kind"], expected["kind"])
+                    self.assertEqual(note["source"], "source_reviewed")
+                    self.assertEqual(note["source_ref"], expected["source"])
+                    self.assertIn(expected["source"], note["text"])
+                    for dependency in expected["dependencies"]:
+                        self.assertIn(dependency, note["text"])
+
+    def test_plain_text_constraints_and_note_separation(self):
+        for slot_id, expected in self.VARIABLES.items():
+            with self.subTest(slot=slot_id):
+                text = expected["text"]
+                for bad in ("{{", "}}", "<x>", "#slot"):
+                    self.assertNotIn(bad, text)
+                    self.assertNotIn(bad, expected["source"])
+                page_text, _ = self._render_sentence(slot_id, expected)
+                self.assertNotIn("#slot", page_text)
+                note = wiki.render_slot(
+                    slot_id.split(":", 1)[0],
+                    self._slot(slot_id, expected["raw_reason"]),
+                )["notes"][0]["text"]
+                self.assertNotIn(note, page_text)
+                self.assertNotIn(expected["source"], page_text)
+
+    def test_variable_wording_reads_cleanly_in_sentence(self):
+        for slot_id, expected in self.VARIABLES.items():
+            with self.subTest(slot=slot_id):
+                page_text, _ = self._render_sentence(slot_id, expected)
+                for awkward in (
+                    "state-dependent%",
+                    "energy-dependent%",
+                    "Psi-dependent%",
+                    "Spellpower-dependent%",
+                    "talent-dependent%",
+                    "level-dependent%",
+                    "dependent%",
+                    "dependent (",
+                    "  ",
+                ):
+                    self.assertNotIn(awkward, page_text)
+                description = expected["description"]
+                rendered = description
+                for other_id, other in self.VARIABLES.items():
+                    rendered = rendered.replace(
+                        f"#slot{{{other_id}}}", other["text"]
+                    )
+                self.assertEqual(page_text, rendered)
+
+    def test_variable_text_rejects_template_markup_x_and_placeholders(self):
+        slot_id = "T_PLASMA_BOLT:3"
+        base = wiki.render_slot(
+            slot_id.split(":", 1)[0],
+            self._slot(slot_id, self.VARIABLES[slot_id]["raw_reason"]),
+        )
+        talent = {
+            "talent_id": "T_PLASMA_BOLT",
+            "description": "Slow is #slot{T_PLASMA_BOLT:3}%.",
+        }
+        for bad in ("{{trap|1}}", "}}", "<x>", "#slot{T_OTHER:0}"):
+            with self.subTest(bad=bad):
+                tampered = dict(base)
+                tampered["variable"] = {
+                    "text": bad,
+                    "source": self.VARIABLES[slot_id]["source"],
+                }
+                with self.assertRaises(pagegen.PageAssemblyError):
+                    pagegen.render_description(talent, {slot_id: tampered})
+
+    def test_each_row_fails_closed_for_foreign_reasons(self):
+        for slot_id, expected in self.VARIABLES.items():
+            talent_id = slot_id.split(":", 1)[0]
+            for reason in ("conditional_value", "ok", "unrelated_reason"):
+                with self.subTest(slot=slot_id, reason=reason):
+                    rendered = wiki.render_slot(
+                        talent_id, self._slot(slot_id, reason)
+                    )
+                    self.assertEqual(rendered["status"], "no_annotation")
+                    self.assertEqual(rendered["reason"], reason)
+                    self.assertNotIn("variable", rendered)
+                    self.assertIsNone(rendered.get("fragment"))
+                    self.assertIsNone(rendered.get("literal"))
+            altered = slot_id.rsplit(":", 1)[0] + ":99"
+            with self.subTest(slot=slot_id, altered=altered):
+                rendered = wiki.render_slot(
+                    talent_id, self._slot(altered, expected["reasons"][0])
+                )
+                self.assertEqual(rendered["status"], "no_annotation")
+                self.assertNotIn("variable", rendered)
+
+    def test_existing_ok_slots_are_not_overridden(self):
+        for slot_id in self.VARIABLES:
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    talent_id, self._slot(slot_id, "ok")
+                )
+                self.assertEqual(rendered["status"], "no_annotation")
+                self.assertEqual(rendered["reason"], "ok")
+                self.assertNotIn("variable", rendered)
+
+    def test_notes_stay_out_of_desc_through_export_and_pagegen(self):
+        for slot_id, expected in self.VARIABLES.items():
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                row = self._row(talent_id, slot_id, expected["raw_reason"])
+                payload = export.build_export([row], [talent_id])
+                talent = payload["talents"][talent_id]
+                self.assertEqual(
+                    talent["description"], f"Value is #slot{{{slot_id}}}."
+                )
+                rendered_slot = payload["slots"][slot_id]
+                self.assertEqual(rendered_slot["status"], "variable")
+                self.assertEqual(len(rendered_slot["notes"]), 1)
+                page = pagegen.assemble_page(talent, payload["slots"])
+                self.assertEqual(
+                    page["desc"], f"Value is {expected['text']}."
+                )
+                self.assertEqual(page["notes"], rendered_slot["notes"])
+                note = rendered_slot["notes"][0]["text"]
+                self.assertNotIn(note, page["desc"])
+                self.assertNotIn(expected["source"], page["desc"])
+
+    def test_existing_variable_rows_are_unchanged(self):
+        for slot_id, reason, text in (
+            (
+                "T_PLASMA_BOLT:1",
+                "assumed_static",
+                "current-energy-dependent",
+            ),
+            (
+                "T_STRAFE:1",
+                "assumed_static",
+                "a lower reload count set by your steamguns and ammo capacity",
+            ),
+            (
+                "T_KINETIC_LEECH:5",
+                "no_transform_fit",
+                "current-Psi-dependent",
             ),
             (
                 "T_BLACK_HOLE:5",

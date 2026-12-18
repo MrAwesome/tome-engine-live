@@ -2052,6 +2052,53 @@ SOURCE_PROVEN_STATIC: dict[str, dict[str, Any]] = {
             "energies.lua:170,172-192,217)"
         ),
     },
+    "T_PLASMA_BOLT:3": {
+        "reason": "state_dependent",
+        "detail": (
+            "movement slow is 100 * min(combatTalentSpellDamage(t, 0.15, "
+            "0.95), 0.5) * negpart with current positive/negative energy and "
+            "fatigue dependent getNegPart "
+            "(game/addons/tome-orcs/tome-orcs/data/talents/celestial/"
+            "energies.lua:171-192,215,217)"
+        ),
+    },
+    "T_DISRUPTION_SHIELD:2": {
+        "reason": "state_dependent",
+        "detail": (
+            "maximum energy storage depends on max mana and active sustain "
+            "costs (game/modules/tome/data/talents/spells/"
+            "arcane.lua:159-167,337-347)"
+        ),
+    },
+    "T_DISRUPTION_SHIELD:3": {
+        "reason": "state_dependent",
+        "detail": (
+            "radius is 10 while Aether Avatar is active and 5 otherwise "
+            "(game/modules/tome/data/talents/spells/arcane.lua:155,337-347)"
+        ),
+    },
+    "T_DISRUPTION_SHIELD:5": {
+        "reason": "state_dependent",
+        "detail": (
+            "current shield power is live self.disruption_shield_power or 0 "
+            "(game/modules/tome/data/talents/spells/arcane.lua:345-347)"
+        ),
+    },
+    "T_DISRUPTION_SHIELD:6": {
+        "reason": "state_dependent",
+        "detail": (
+            "current stored energy is live self.disruption_shield_storage or "
+            "0 (game/modules/tome/data/talents/spells/arcane.lua:346-347)"
+        ),
+    },
+    "T_UNSEEN_FORCE:8": {
+        "reason": "state_dependent",
+        "detail": (
+            "current critical damage bonus is live "
+            "self.combat_critical_power or 0 "
+            "(game/modules/tome/data/talents/cursed/force-of-will.lua:367)"
+        ),
+    },
     # Phase 9 cohort v5 static literals I (P9-1, 2026-12-18).  Each row is a
     # source-proven constant from the cited talent info/display line; the
     # shared guard still requires the exact slot id plus ``assumed_static``, so
@@ -7512,6 +7559,584 @@ SOURCE_REVIEWED_VARIABLE: dict[str, dict[str, Any]] = {
                 "source_ref": (
                     "game/addons/tome-orcs/tome-orcs/data/talents/celestial/"
                     "energies.lua:170,172-192,217"
+                ),
+            }
+        ],
+    },
+    # Cohort v5 variable-text rows II (P9-7, 2026-12-18).  Each row is
+    # exact-id and reason-guarded; the state/equipment dependency and exact
+    # formula stay in the note, outside ``desc=``.  Texts that land directly
+    # before a fixed ``%`` or ``(`` keep a trailing space so the surrounding
+    # pagegen sentence reads cleanly.
+    "T_PLASMA_BOLT:3": {
+        "from_reason": "state_dependent",
+        "variable": {
+            "text": "a value set by your current positive and negative energy ",
+            "source": (
+                "game/addons/tome-orcs/tome-orcs/data/talents/celestial/"
+                "energies.lua:171-192,215,217"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The displayed movement slow is 100 * min("
+                    "combatTalentSpellDamage(t, 0.15, 0.95), 0.5) * negpart, "
+                    "using the same piecewise getNegPart(self, t) state as "
+                    "T_PLASMA_BOLT:1; it depends on current positive and "
+                    "negative energy, fatigue, maximum energies, and "
+                    "Spellpower, so baseline 0 is not a constant "
+                    "(game/addons/tome-orcs/tome-orcs/data/talents/celestial/"
+                    "energies.lua:171-192,215,217)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/addons/tome-orcs/tome-orcs/data/talents/celestial/"
+                    "energies.lua:171-192,215,217"
+                ),
+            }
+        ],
+    },
+    "T_SOLIPSISM:5": {
+        "from_reason": "ambiguous_call",
+        "variable": {
+            "text": "your accumulated solipsism threshold ",
+            "source": (
+                "game/modules/tome/data/talents/psionic/"
+                "solipsism.lua:44,58,63"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The displayed solipsism threshold is "
+                    "(self.solipsism_threshold or 0) * 100; the threshold "
+                    "accumulates from learning Solipsism, Balance, and other "
+                    "talents, and baseline 0 is not a constant "
+                    "(game/modules/tome/data/talents/psionic/"
+                    "solipsism.lua:44,58,63)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/psionic/"
+                    "solipsism.lua:44,58,63"
+                ),
+            }
+        ],
+    },
+    "T_CHARGE_LEECH:0": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "variable": {
+            "text": "an amount set by your current Psi",
+            "source": (
+                "game/modules/tome/data/talents/psionic/"
+                "voracity.lua:168-171,209,212"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The displayed lightning damage is damDesc(LIGHTNING, "
+                    "combatTalentMindDamage(t, 20, 130) * max(0.5, 1.5 - "
+                    "currentPsi/maxPsi)); it depends on current Psi, max Psi, "
+                    "Mindpower, and lightning damage modifiers, so the "
+                    "baseline value is not a constant "
+                    "(game/modules/tome/data/talents/psionic/"
+                    "voracity.lua:168-171,209,212)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/psionic/"
+                    "voracity.lua:168-171,209,212"
+                ),
+            }
+        ],
+    },
+    "T_CHARGE_LEECH:5": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "variable": {
+            "text": "an amount set by your current Psi",
+            "source": (
+                "game/modules/tome/data/talents/psionic/"
+                "voracity.lua:164-167,210,212"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The displayed Psi leech is combatTalentScale(t, 10, 20) "
+                    "* max(0.5, 1.5 - currentPsi/maxPsi); it depends on "
+                    "current Psi and max Psi, so the baseline value is not a "
+                    "constant (game/modules/tome/data/talents/psionic/"
+                    "voracity.lua:164-167,210,212)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/psionic/"
+                    "voracity.lua:164-167,210,212"
+                ),
+            }
+        ],
+    },
+    "T_THERMAL_LEECH:3": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "variable": {
+            "text": "an amount set by your current Psi",
+            "source": (
+                "game/modules/tome/data/talents/psionic/"
+                "voracity.lua:108-111,139-143"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The displayed cold damage is damDesc(COLD, "
+                    "combatTalentMindDamage(t, 20, 130) * max(0.5, 1.5 - "
+                    "currentPsi/maxPsi)); it depends on current Psi, max Psi, "
+                    "Mindpower, and cold damage modifiers, so the baseline "
+                    "value is not a constant "
+                    "(game/modules/tome/data/talents/psionic/"
+                    "voracity.lua:108-111,139-143)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/psionic/"
+                    "voracity.lua:108-111,139-143"
+                ),
+            }
+        ],
+    },
+    "T_THERMAL_LEECH:5": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "variable": {
+            "text": "an amount set by your current Psi",
+            "source": (
+                "game/modules/tome/data/talents/psionic/"
+                "voracity.lua:104-107,141-143"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The displayed Psi leech is combatTalentScale(t, 10, 20) "
+                    "* max(0.5, 1.5 - currentPsi/maxPsi); it depends on "
+                    "current Psi and max Psi, so the baseline value is not a "
+                    "constant (game/modules/tome/data/talents/psionic/"
+                    "voracity.lua:104-107,141-143)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/psionic/"
+                    "voracity.lua:104-107,141-143"
+                ),
+            }
+        ],
+    },
+    "T_DISRUPTION_SHIELD:2": {
+        "from_reason": "state_dependent",
+        "variable": {
+            "text": "an amount set by your total mana and active sustain costs",
+            "source": (
+                "game/modules/tome/data/talents/spells/"
+                "arcane.lua:159-167,337-347"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The displayed maximum energy storage is getMaxDamage = "
+                    "min(max_mana + sum(sustain_mana), "
+                    "combatTalentLimit(t,1200,400,1000)) * 2, where max_mana "
+                    "is self.max_mana and sustain_mana sums active "
+                    "self.sustain_talents costs; it depends on your total "
+                    "mana pool and active sustained mana costs, so baseline "
+                    "200 is not a constant "
+                    "(game/modules/tome/data/talents/spells/"
+                    "arcane.lua:159-167,337-347)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/spells/"
+                    "arcane.lua:159-167,337-347"
+                ),
+            }
+        ],
+    },
+    "T_DISRUPTION_SHIELD:3": {
+        "from_reason": "state_dependent",
+        "variable": {
+            "text": "5 (10 while Aether Avatar is active)",
+            "source": (
+                "game/modules/tome/data/talents/spells/"
+                "arcane.lua:155,337-347"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The displayed radius is hasEffect(EFF_AETHER_AVATAR) and "
+                    "10 or 5; it is 10 while Aether Avatar is active and 5 "
+                    "otherwise, so baseline 5 is not a constant "
+                    "(game/modules/tome/data/talents/spells/"
+                    "arcane.lua:155,337-347)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/spells/"
+                    "arcane.lua:155,337-347"
+                ),
+            }
+        ],
+    },
+    "T_DISRUPTION_SHIELD:5": {
+        "from_reason": "state_dependent",
+        "variable": {
+            "text": "a live value that decreases as the shield absorbs hits",
+            "source": (
+                "game/modules/tome/data/talents/spells/"
+                "arcane.lua:345-347"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The displayed current shield power is "
+                    "self.disruption_shield_power or 0; it is live runtime "
+                    "shield power depleted by hits, so baseline 0 is not a "
+                    "constant (game/modules/tome/data/talents/spells/"
+                    "arcane.lua:345-347)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/spells/"
+                    "arcane.lua:345-347"
+                ),
+            }
+        ],
+    },
+    "T_DISRUPTION_SHIELD:6": {
+        "from_reason": "state_dependent",
+        "variable": {
+            "text": "a live value that dissipates outside of combat",
+            "source": (
+                "game/modules/tome/data/talents/spells/"
+                "arcane.lua:346-347"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The displayed current stored energy is "
+                    "self.disruption_shield_storage or 0; it is live runtime "
+                    "stored energy that dissipates out of combat, so "
+                    "baseline 0 is not a constant "
+                    "(game/modules/tome/data/talents/spells/"
+                    "arcane.lua:346-347)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/spells/"
+                    "arcane.lua:346-347"
+                ),
+            }
+        ],
+    },
+    "T_HEAVY_WEAPON_EXPERTISE:0": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "variable": {
+            "text": "a value set by your Flame Jet talent ",
+            "source": (
+                "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                "heavy-weapons.lua:604,606-611,776,784"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The displayed Flamethrower damage percentage is ftdam = "
+                    "(T_FLAME_JET.getDamage(self, flamethrower) * (1 + "
+                    "combatTalentLimit(t,100,20,50)/100)) * 100; it depends "
+                    "on the player's T_FLAME_JET level and mastery and this "
+                    "talent's level, so the baseline value is not a constant "
+                    "(game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                    "heavy-weapons.lua:604,606-611,776,784)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                    "heavy-weapons.lua:604,606-611,776,784"
+                ),
+            }
+        ],
+    },
+    "T_HEAVY_WEAPON_EXPERTISE:3": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "variable": {
+            "text": "a value set by your Stormstrike talent ",
+            "source": (
+                "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                "heavy-weapons.lua:604,614-619,779,785"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The displayed Shockstaff damage percentage is sdam = "
+                    "(T_STORMSTRIKE.getDamage(self, shockstaff) * (1 + "
+                    "combatTalentLimit(t,100,20,50)/100)) * 100; it depends "
+                    "on the player's T_STORMSTRIKE level and mastery and "
+                    "this talent's level, so the baseline value is not a "
+                    "constant (game/addons/tome-orcs/tome-orcs/data/talents/"
+                    "steam/heavy-weapons.lua:604,614-619,779,785)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                    "heavy-weapons.lua:604,614-619,779,785"
+                ),
+            }
+        ],
+    },
+    "T_HEAVY_WEAPON_EXPERTISE:6": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "variable": {
+            "text": "a value set by your Flechette Burst talent ",
+            "source": (
+                "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                "heavy-weapons.lua:604,622-627,780,786"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The displayed Boltgun damage percentage is bdam = "
+                    "(T_FLECHETTE_BURST.getDamage(self, boltgun) * (1 + "
+                    "combatTalentLimit(t,100,20,50)/100) / 2.5) * 100; it "
+                    "depends on the player's T_FLECHETTE_BURST level and "
+                    "mastery and this talent's level, so the baseline value "
+                    "is not a constant "
+                    "(game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                    "heavy-weapons.lua:604,622-627,780,786)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                    "heavy-weapons.lua:604,622-627,780,786"
+                ),
+            }
+        ],
+    },
+    "T_UNSEEN_FORCE:8": {
+        "from_reason": "state_dependent",
+        "variable": {
+            "text": "your live critical damage bonus ",
+            "source": (
+                "game/modules/tome/data/talents/cursed/"
+                "force-of-will.lua:367"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The displayed current critical damage bonus is "
+                    "self.combat_critical_power or 0; sheet critical power "
+                    "depends on equipment, talents, and passives, so baseline "
+                    "0 is not a constant "
+                    "(game/modules/tome/data/talents/cursed/"
+                    "force-of-will.lua:367)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/cursed/"
+                    "force-of-will.lua:367"
+                ),
+            }
+        ],
+    },
+    "T_WEAPON_MANIFOLD:1": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "variable": {
+            "text": "a Paradox Spellpower-dependent amount of",
+            "source": (
+                "game/modules/tome/data/talents/chronomancy/"
+                "temporal-combat.lua:273,291-292; "
+                "game/modules/tome/data/talents/chronomancy/"
+                "chronomancer.lua:154-185"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The displayed Fold Fate temporal damage is damDesc("
+                    "TEMPORAL, 7 + getParadoxSpellpower(self, t, 0.092) * "
+                    "combatTalentScale(t, 1, 7)); it depends on current "
+                    "Paradox and Spellpower state through "
+                    "getParadoxSpellpower(self, t, mod, add) = "
+                    "combatSpellpower(mod * pm, add) with "
+                    "getParadoxModifier bounded 0.5..1.5 and a possible "
+                    "Empower bonus, plus talent level, so the baseline value "
+                    "is not a constant "
+                    "(game/modules/tome/data/talents/chronomancy/"
+                    "temporal-combat.lua:273,291-292; "
+                    "game/modules/tome/data/talents/chronomancy/"
+                    "chronomancer.lua:154-185)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/chronomancy/"
+                    "temporal-combat.lua:273,291-292; "
+                    "game/modules/tome/data/talents/chronomancy/"
+                    "chronomancer.lua:154-185"
+                ),
+            }
+        ],
+    },
+    "T_WEAPON_MANIFOLD:5": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "variable": {
+            "text": "half of a Paradox Spellpower-dependent amount of",
+            "source": (
+                "game/modules/tome/data/talents/chronomancy/"
+                "temporal-combat.lua:273,291-292; "
+                "game/modules/tome/data/talents/chronomancy/"
+                "chronomancer.lua:154-185"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The displayed Fold Warp physical damage is damDesc("
+                    "PHYSICAL, (7 + getParadoxSpellpower(self, t, 0.092) * "
+                    "combatTalentScale(t, 1, 7)) / 2); it is half of the Fold "
+                    "Fate damage and depends on current Paradox and "
+                    "Spellpower state through getParadoxSpellpower(self, t, "
+                    "mod, add) = combatSpellpower(mod * pm, add) with "
+                    "getParadoxModifier bounded 0.5..1.5 and a possible "
+                    "Empower bonus, plus talent level, so the baseline value "
+                    "is not a constant "
+                    "(game/modules/tome/data/talents/chronomancy/"
+                    "temporal-combat.lua:273,291-292; "
+                    "game/modules/tome/data/talents/chronomancy/"
+                    "chronomancer.lua:154-185)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/chronomancy/"
+                    "temporal-combat.lua:273,291-292; "
+                    "game/modules/tome/data/talents/chronomancy/"
+                    "chronomancer.lua:154-185"
+                ),
+            }
+        ],
+    },
+    "T_WEAPON_MANIFOLD:6": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "variable": {
+            "text": "half of a Paradox Spellpower-dependent amount of",
+            "source": (
+                "game/modules/tome/data/talents/chronomancy/"
+                "temporal-combat.lua:273,291-292; "
+                "game/modules/tome/data/talents/chronomancy/"
+                "chronomancer.lua:154-185"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The displayed Fold Warp temporal damage is damDesc("
+                    "TEMPORAL, (7 + getParadoxSpellpower(self, t, 0.092) * "
+                    "combatTalentScale(t, 1, 7)) / 2); it is half of the Fold "
+                    "Fate damage and depends on current Paradox and "
+                    "Spellpower state through getParadoxSpellpower(self, t, "
+                    "mod, add) = combatSpellpower(mod * pm, add) with "
+                    "getParadoxModifier bounded 0.5..1.5 and a possible "
+                    "Empower bonus, plus talent level, so the baseline value "
+                    "is not a constant "
+                    "(game/modules/tome/data/talents/chronomancy/"
+                    "temporal-combat.lua:273,291-292; "
+                    "game/modules/tome/data/talents/chronomancy/"
+                    "chronomancer.lua:154-185)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/chronomancy/"
+                    "temporal-combat.lua:273,291-292; "
+                    "game/modules/tome/data/talents/chronomancy/"
+                    "chronomancer.lua:154-185"
+                ),
+            }
+        ],
+    },
+    "T_WEAPON_MANIFOLD:9": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "variable": {
+            "text": "a Paradox Spellpower-dependent amount of",
+            "source": (
+                "game/modules/tome/data/talents/chronomancy/"
+                "temporal-combat.lua:273,291-292; "
+                "game/modules/tome/data/talents/chronomancy/"
+                "chronomancer.lua:154-185"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The displayed Fold Gravity physical damage is damDesc("
+                    "PHYSICAL, 7 + getParadoxSpellpower(self, t, 0.092) * "
+                    "combatTalentScale(t, 1, 7)); it depends on current "
+                    "Paradox and Spellpower state through "
+                    "getParadoxSpellpower(self, t, mod, add) = "
+                    "combatSpellpower(mod * pm, add) with "
+                    "getParadoxModifier bounded 0.5..1.5 and a possible "
+                    "Empower bonus, plus talent level, so the baseline value "
+                    "is not a constant "
+                    "(game/modules/tome/data/talents/chronomancy/"
+                    "temporal-combat.lua:273,291-292; "
+                    "game/modules/tome/data/talents/chronomancy/"
+                    "chronomancer.lua:154-185)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/chronomancy/"
+                    "temporal-combat.lua:273,291-292; "
+                    "game/modules/tome/data/talents/chronomancy/"
+                    "chronomancer.lua:154-185"
                 ),
             }
         ],
