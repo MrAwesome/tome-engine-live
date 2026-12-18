@@ -22538,5 +22538,252 @@ class Phase9CohortV5VariableTextIITests(unittest.TestCase):
                 self.assertEqual(rendered["variable"]["text"], text)
 
 
+class Phase9ArtifactExclusionTests(unittest.TestCase):
+    """P9-8: exclude cohort v5 artifact slots without guessing values."""
+
+    MUTATED_RECORD = (
+        "<p>Reach out with your mutated hand for 100% weapon damage.</p>"
+        "<p>100% Mag</p>"
+    )
+    DEEPROCK_RECORD = "You take on the form of Deeprock."
+
+    def _mutated_row(self, talent_id="T_MUTATED_HAND"):
+        inner = "100% Mag"
+        return {
+            "talent_id": talent_id,
+            "name": "Mutated Hand" if talent_id == "T_MUTATED_HAND" else "Other",
+            "formats": {
+                "baseline": [
+                    {
+                        "ordinal": 1,
+                        "format": "%d%% %s",
+                        "args": [100, "Mag"],
+                        "args_exact": ["100", False],
+                        "spans": [
+                            {"arg_index": 1, "token": "100", "unique": True},
+                            {"arg_index": 2, "token": "Mag", "unique": False},
+                        ],
+                    },
+                    {
+                        "ordinal": 4,
+                        "format": (
+                            "Reach out with your mutated hand for %d%% "
+                            "weapon damage.\n%s"
+                        ),
+                        "args": [100, inner],
+                        "args_exact": ["100", False],
+                        "spans": [
+                            {"arg_index": 1, "token": "100", "unique": True},
+                            {"arg_index": 2, "token": inner, "unique": False},
+                        ],
+                    },
+                ]
+            },
+            "texts": {"baseline": {"record": self.MUTATED_RECORD}},
+            "slots": [
+                {
+                    "slot_id": f"{talent_id}:0",
+                    "kind": "numeric",
+                    "status": "sampled",
+                    "reason_code": "assumed_static",
+                    "format_ordinal": 1,
+                    "arg_index": 1,
+                    "arg_values": {"baseline": 100},
+                    "call": None,
+                    "transform": None,
+                }
+            ],
+        }
+
+    def _deeprock_row(self, talent_id="T_DEEPROCK_FORM"):
+        return {
+            "talent_id": talent_id,
+            "name": "Deeprock Form" if talent_id == "T_DEEPROCK_FORM" else "Other",
+            "formats": {
+                "baseline": [
+                    {
+                        "ordinal": 1,
+                        "format": "You take on the form of Deeprock%s.",
+                        "args": [""],
+                        "args_exact": [False],
+                        "spans": [
+                            {
+                                "arg_index": 1,
+                                "token": "",
+                                "unique": False,
+                            }
+                        ],
+                    }
+                ]
+            },
+            "texts": {"baseline": {"record": self.DEEPROCK_RECORD}},
+            "slots": [
+                {
+                    "slot_id": f"{talent_id}:0",
+                    "kind": "numeric",
+                    "status": "sampled",
+                    "reason_code": "conditional_fragment",
+                    "format": " (Mountainhewn immunity clause)",
+                    "format_ordinal": 0,
+                    "arg_index": 1,
+                    "arg_values": {"baseline": 0},
+                    "call": None,
+                    "transform": None,
+                }
+            ],
+        }
+
+    def test_mutated_hand_nested_format_artifact_is_excluded(self):
+        row = self._mutated_row()
+        payload = export.build_export([row], ["T_MUTATED_HAND"])
+        talent = payload["talents"]["T_MUTATED_HAND"]
+        self.assertNotIn("T_MUTATED_HAND:0", payload["slots"])
+        self.assertEqual(talent["slots"], [])
+        self.assertEqual(talent["description"], self.MUTATED_RECORD)
+        self.assertNotIn("#slot{", talent["description"])
+        self.assertEqual(
+            talent["excluded_slots"],
+            [
+                {
+                    "slot_id": "T_MUTATED_HAND:0",
+                    "reason": "nested_format_artifact",
+                    "detail": (
+                        "inner descCombat '%d%% %s' stat line ('100% Mag') "
+                        "inside the outer %s; no top-level description span"
+                    ),
+                    "source": (
+                        "game/addons/tome-cults/tome-cults/data/talents/"
+                        "demented/tentacles.lua:55-64,70-80; "
+                        "game/modules/tome/class/Object.lua:832,854"
+                    ),
+                }
+            ],
+        )
+        self.assertEqual(
+            pagegen.render_description(talent, payload["slots"]),
+            self.MUTATED_RECORD,
+        )
+        # The raw extractor row stays private and unmodified.
+        self.assertEqual(row["slots"][0]["slot_id"], "T_MUTATED_HAND:0")
+        self.assertEqual(row["slots"][0]["status"], "sampled")
+        self.assertEqual(row["slots"][0]["reason_code"], "assumed_static")
+
+    def test_deeprock_form_conditional_fragment_artifact_is_excluded(self):
+        row = self._deeprock_row()
+        payload = export.build_export([row], ["T_DEEPROCK_FORM"])
+        talent = payload["talents"]["T_DEEPROCK_FORM"]
+        self.assertNotIn("T_DEEPROCK_FORM:0", payload["slots"])
+        self.assertEqual(talent["slots"], [])
+        self.assertEqual(talent["description"], self.DEEPROCK_RECORD)
+        self.assertNotIn("#slot{", talent["description"])
+        self.assertEqual(
+            talent["excluded_slots"],
+            [
+                {
+                    "slot_id": "T_DEEPROCK_FORM:0",
+                    "reason": "conditional_fragment_artifact",
+                    "detail": (
+                        "baseline-absent conditional Mountainhewn immunity "
+                        "clause inside the outer %s; no top-level description "
+                        "span"
+                    ),
+                    "source": (
+                        "game/modules/tome/data/talents/spells/"
+                        "deeprock.lua:52-54,60"
+                    ),
+                }
+            ],
+        )
+        self.assertEqual(
+            pagegen.render_description(talent, payload["slots"]),
+            self.DEEPROCK_RECORD,
+        )
+        # The raw extractor row stays private and unmodified.
+        self.assertEqual(row["slots"][0]["slot_id"], "T_DEEPROCK_FORM:0")
+        self.assertEqual(row["slots"][0]["status"], "sampled")
+        self.assertEqual(row["slots"][0]["reason_code"], "conditional_fragment")
+
+    def test_other_slot_on_same_talent_remains_declared_and_fails_closed(self):
+        cases = (
+            ("T_MUTATED_HAND", self._mutated_row()),
+            ("T_DEEPROCK_FORM", self._deeprock_row()),
+        )
+        for talent_id, row in cases:
+            with self.subTest(talent=talent_id):
+                row["slots"].append(
+                    {
+                        "slot_id": f"{talent_id}:1",
+                        "kind": "numeric",
+                        "status": "sampled",
+                        "reason_code": "assumed_static",
+                        "format_ordinal": 1,
+                        "arg_index": 1,
+                        "arg_values": {"baseline": 1},
+                        "call": None,
+                        "transform": None,
+                    }
+                )
+                payload = export.build_export([row], [talent_id])
+                talent = payload["talents"][talent_id]
+                self.assertNotIn(f"{talent_id}:0", payload["slots"])
+                self.assertEqual(
+                    payload["slots"][f"{talent_id}:1"]["status"],
+                    "no_annotation",
+                )
+                self.assertEqual(talent["slots"], [f"{talent_id}:1"])
+                self.assertEqual(
+                    [item["slot_id"] for item in talent["excluded_slots"]],
+                    [f"{talent_id}:0"],
+                )
+                with self.assertRaises(pagegen.PageAssemblyError) as caught:
+                    pagegen.render_description(talent, payload["slots"])
+                self.assertEqual(caught.exception.slot_id, f"{talent_id}:1")
+                self.assertIn("no placeholder", caught.exception.reason)
+
+    def test_same_shape_on_other_talent_is_not_excluded(self):
+        cases = (
+            ("mutated", self._mutated_row("T_OTHER")),
+            ("deeprock", self._deeprock_row("T_OTHER")),
+        )
+        for shape, row in cases:
+            with self.subTest(shape=shape):
+                payload = export.build_export([row], ["T_OTHER"])
+                talent = payload["talents"]["T_OTHER"]
+                self.assertEqual(
+                    payload["slots"]["T_OTHER:0"]["status"], "no_annotation"
+                )
+                self.assertEqual(talent["slots"], ["T_OTHER:0"])
+                self.assertNotIn("excluded_slots", talent)
+                with self.assertRaises(pagegen.PageAssemblyError) as caught:
+                    pagegen.render_description(talent, payload["slots"])
+                self.assertEqual(caught.exception.slot_id, "T_OTHER:0")
+                self.assertIn("no placeholder", caught.exception.reason)
+
+    def test_excluded_artifact_placeholder_still_fails_closed(self):
+        for talent_id in ("T_MUTATED_HAND", "T_DEEPROCK_FORM"):
+            with self.subTest(talent=talent_id):
+                talent = {
+                    "talent_id": talent_id,
+                    "description": f"Value is #slot{{{talent_id}:0}}.",
+                }
+                with self.assertRaises(pagegen.PageAssemblyError) as caught:
+                    pagegen.render_description(talent, {})
+                self.assertEqual(caught.exception.slot_id, f"{talent_id}:0")
+                self.assertIn("missing slot", caught.exception.reason)
+
+    def test_general_missing_placeholder_failure_is_not_weakened(self):
+        for talent_id in ("T_MUTATED_HAND", "T_DEEPROCK_FORM"):
+            with self.subTest(talent=talent_id):
+                talent = {
+                    "talent_id": talent_id,
+                    "description": "No placeholder.",
+                    "slots": [f"{talent_id}:4"],
+                }
+                with self.assertRaises(pagegen.PageAssemblyError) as caught:
+                    pagegen.render_description(talent, {})
+                self.assertEqual(caught.exception.slot_id, f"{talent_id}:4")
+                self.assertIn("no placeholder", caught.exception.reason)
+
+
 if __name__ == "__main__":
     unittest.main()

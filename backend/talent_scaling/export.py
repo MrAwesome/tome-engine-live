@@ -37,6 +37,9 @@ PLACEHOLDER = "#slot{{{slot_id}}}"
 # D1-D2 (phase-8 plan): Dream Smith's Hammer has a nested ``descCombat`` stat
 # line, and Exoskeleton's first life value is live runtime state; neither has
 # a top-level scaling placeholder.  Exclude only those two exact slots.
+# D1-D2 (phase-9 plan): Hidden Hand's nested ``descCombat`` stat line and
+# Deeprock Form's baseline-absent conditional immunity clause likewise have no
+# top-level scaling span.  Exclude only those two exact slots.
 ARTIFACT_SLOT_EXCLUSIONS: dict[str, dict[str, str]] = {
     "T_AETHER_AVATAR:0": {
         "reason": "nested_format_artifact",
@@ -82,6 +85,28 @@ ARTIFACT_SLOT_EXCLUSIONS: dict[str, dict[str, str]] = {
         "source": (
             "game/addons/tome-orcs/tome-orcs/data/talents/steam/gadgets.lua:"
             "130-146"
+        ),
+    },
+    "T_MUTATED_HAND:0": {
+        "reason": "nested_format_artifact",
+        "detail": (
+            "inner descCombat '%d%% %s' stat line ('100% Mag') inside the "
+            "outer %s; no top-level description span"
+        ),
+        "source": (
+            "game/addons/tome-cults/tome-cults/data/talents/demented/"
+            "tentacles.lua:55-64,70-80; "
+            "game/modules/tome/class/Object.lua:832,854"
+        ),
+    },
+    "T_DEEPROCK_FORM:0": {
+        "reason": "conditional_fragment_artifact",
+        "detail": (
+            "baseline-absent conditional Mountainhewn immunity clause inside "
+            "the outer %s; no top-level description span"
+        ),
+        "source": (
+            "game/modules/tome/data/talents/spells/deeprock.lua:52-54,60"
         ),
     },
 }
