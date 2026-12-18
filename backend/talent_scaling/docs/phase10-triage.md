@@ -127,3 +127,17 @@ and carry the `0` without `T_GLYPHS_OF_FURY` branch,
 `no_annotation 64→60`, `literal 330`, `unsupported 4`, `ok 3272`,
 `needs_manual 19` over 3763 slots; cohort pagegen `1/3`; all-talent pagegen
 `1435/1488`; unit suite 697 tests OK (3 skipped).
+
+### P10-3 — Throwing Knives runtime variables (2026-12-18)
+
+Implemented `T_THROWING_KNIVES:8`, `:9`, `:10`, and `:13` in
+`SOURCE_REVIEWED_VARIABLE` with exact-id/correlated-call guards for
+`rescaleDamage` primitive, `rescaleCombatStats` primitive, and
+`getTalentMastery` observation. Variable text reads cleanly in the
+`Net Damage`, `Accuracy`, and `Crit Chance` sentences; notes stay outside
+`desc=` and carry the exact `combatDamage(knives)`, `* 1.4`,
+`combatAttack(knives)`, and `combatCrit(knives)` dependencies with
+`throwing-knives.lua`/`Combat.lua` citations. Measured combined projection:
+`variable 78→82`, `unsupported 4→0`, `literal 330`, `no_annotation 60`,
+`ok 3272`, `needs_manual 19` over 3763 slots; cohort pagegen `2/3`;
+all-talent pagegen `1436/1488`; unit suite 705 tests OK (3 skipped).

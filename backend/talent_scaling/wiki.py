@@ -8387,6 +8387,202 @@ SOURCE_REVIEWED_VARIABLE: dict[str, dict[str, Any]] = {
             }
         ],
     },
+    # Phase 10 cohort v6 Throwing Knives runtime variable rows (P10-3,
+    # 2026-12-18).  D3: the four Effective Throwing Knife Stats fields come
+    # from live combat helpers over the synthetic ``knives(self)`` combat
+    # table: minimum/maximum damage are combatDamage(knives) and
+    # combatDamage(knives) * 1.4 (throwing-knives.lua:29,136,170-176;
+    # Combat.lua:1467-1471,1648-1704), accuracy is combatAttack(knives)
+    # (throwing-knives.lua:54-59,170-172;
+    # Combat.lua:1362-1370,1374-1388,1477-1500), and crit chance is
+    # combatCrit(knives) (throwing-knives.lua:57,140,177,285-289;
+    # Combat.lua:1445-1459).  Each row is exact-id and reason-guarded; the
+    # live dependency and formula stay in ``notes`` outside ``desc=``.
+    "T_THROWING_KNIVES:8": {
+        "from_reason": ("unsupported", "no wiki template for rescaleDamage"),
+        "call_fn": "rescaleDamage",
+        "variable": {
+            "text": "a live character-dependent minimum",
+            "source": (
+                "game/modules/tome/data/talents/techniques/"
+                "throwing-knives.lua:24-63,136,170-176; "
+                "game/modules/tome/class/interface/Combat.lua:"
+                "1467-1471,1648-1704"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The displayed minimum damage is combatDamage(knives): "
+                    "knives() sets dam = 0 + T_THROWING_KNIVES.getBaseDamage"
+                    "(self, t) with getBaseDamage = combatTalentLimit(t, 72, "
+                    "10, 42) and dammod = {dex=0.7, str=0.5}, where knowing "
+                    "T_LETHALITY moves the 0.5 weight from str to cun in "
+                    "getDammod; combatDamage computes getDammod, talented_mod "
+                    "= 1 + combatTrainingPercentInc(weapon) (Dagger Mastery), "
+                    "power = combatDamagePower, phys = "
+                    "combatPhysicalpower(nil, weapon), statmod = "
+                    "rescaleCombatStats(totstat, 45, 1/3), and returns "
+                    "rescaleDamage(0.3 * (phys + statmod) * power * "
+                    "talented_mod) with rescaleDamage(dam) = dam ^ 1.04; it "
+                    "depends on live stats, physical power, Dagger Mastery, "
+                    "and Lethality/talent state, and baseline 55 is not a "
+                    "constant (game/modules/tome/data/talents/techniques/"
+                    "throwing-knives.lua:24-63,136,170-176; "
+                    "game/modules/tome/class/interface/Combat.lua:"
+                    "1467-1471,1648-1704)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/techniques/"
+                    "throwing-knives.lua:24-63,136,170-176; "
+                    "game/modules/tome/class/interface/Combat.lua:"
+                    "1467-1471,1648-1704"
+                ),
+            }
+        ],
+    },
+    "T_THROWING_KNIVES:9": {
+        "from_reason": ("unsupported", "no wiki template for rescaleDamage"),
+        "call_fn": "rescaleDamage",
+        "variable": {
+            "text": "a live character-dependent maximum",
+            "source": (
+                "game/modules/tome/data/talents/techniques/"
+                "throwing-knives.lua:29,136,170-176; "
+                "game/modules/tome/class/interface/Combat.lua:"
+                "1467-1471,1648-1704"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The displayed maximum damage is combatDamage(knives) * "
+                    "1.4: knives() sets damrange = 1.4, and knivesInfo prints "
+                    "dmg * damrange with dmg = self:combatDamage(combat) and "
+                    "damrange = combat.damrange or 1.1; it uses the same live "
+                    "combatDamage formula as the minimum (0.3 * (phys + "
+                    "statmod) * power * talented_mod then rescaleDamage(dam) "
+                    "= dam ^ 1.04, with live stats, physical power, Dagger "
+                    "Mastery, and T_LETHALITY state), multiplied by the exact "
+                    "1.4, and baseline 55 is not a constant "
+                    "(game/modules/tome/data/talents/techniques/"
+                    "throwing-knives.lua:29,136,170-176; "
+                    "game/modules/tome/class/interface/Combat.lua:"
+                    "1467-1471,1648-1704)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/techniques/"
+                    "throwing-knives.lua:29,136,170-176; "
+                    "game/modules/tome/class/interface/Combat.lua:"
+                    "1467-1471,1648-1704"
+                ),
+            }
+        ],
+    },
+    "T_THROWING_KNIVES:10": {
+        "from_reason": (
+            "unsupported",
+            "no wiki template for rescaleCombatStats",
+        ),
+        "call_fn": "rescaleCombatStats",
+        "variable": {
+            "text": "a live character-dependent accuracy",
+            "source": (
+                "game/modules/tome/data/talents/techniques/"
+                "throwing-knives.lua:54-59,170-172; "
+                "game/modules/tome/class/interface/Combat.lua:"
+                "1362-1370,1374-1388,1477-1500"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The displayed accuracy is combatAttack(knives): when "
+                    "T_THROWING_KNIVES is known knives() sets atk = 0 + "
+                    "self:combatAttack(), and knivesInfo calls "
+                    "self:combatAttack(combat); combatAttack(weapon) computes "
+                    "combatAttackBase(weapon) = 4 + self.combat_atk + "
+                    "T_WEAPON_COMBAT.getAttack + (weapon.atk or 0) + (ammo "
+                    "and ammo.atk or 0) + (self:getLck() - 50) * 0.4 plus "
+                    "Form and Function/Umbral Agility/hit_penalty_2h "
+                    "adjustments, adds live stats (self:getDex(100, true) - "
+                    "10 unless psi/wil/mag/callbackOnCombatAttack overrides), "
+                    "applies dazed /2 and scoured /1.2, and returns "
+                    "rescaleCombatStats(d) with interval = 20, step = 1 "
+                    "(floor of the convex hull); it depends on live stats, "
+                    "accuracy modifiers, and weapon/talent state, and "
+                    "baseline 40 is not a constant "
+                    "(game/modules/tome/data/talents/techniques/"
+                    "throwing-knives.lua:54-59,170-172; "
+                    "game/modules/tome/class/interface/Combat.lua:"
+                    "1362-1370,1374-1388,1477-1500)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/techniques/"
+                    "throwing-knives.lua:54-59,170-172; "
+                    "game/modules/tome/class/interface/Combat.lua:"
+                    "1362-1370,1374-1388,1477-1500"
+                ),
+            }
+        ],
+    },
+    "T_THROWING_KNIVES:13": {
+        "from_reason": (
+            "unsupported",
+            "no wiki template for observation getTalentMastery",
+        ),
+        "call_fn": "getTalentMastery",
+        "variable": {
+            "text": "a live character-dependent crit chance",
+            "source": (
+                "game/modules/tome/data/talents/techniques/"
+                "throwing-knives.lua:57,140,177,285-289; "
+                "game/modules/tome/class/interface/Combat.lua:1445-1459"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The displayed crit chance is combatCrit(knives): knives() "
+                    "sets physcrit = 0 + T_THROWING_KNIVES.getBaseCrit(self, "
+                    "t) + T_PRECISE_AIM.getCrit(self, t2), with getBaseCrit = "
+                    "combatTalentScale(t, 2, 5) and Precise Aim getCrit = "
+                    "combatTalentScale(t, 3, 15) (when Precise Aim is "
+                    "learned), and combatCrit(weapon) adds self.combat_physcrit "
+                    "+ (self.combat_generic_crit or 0) + (self:getCun() - 10) "
+                    "* 0.3 + (self:getLck() - 50) * 0.30 + (weapon.physcrit "
+                    "or 1) plus Lethality addcrit and Arcane Might 0.25 * "
+                    "self.combat_spellcrit, clamped by math.max(crit, 0); it "
+                    "depends on getBaseCrit, T_PRECISE_AIM.getCrit when "
+                    "known, live cunning/luck/crit state, and crit modifiers, "
+                    "and the artifact getTalentMastery/mul10 observation is "
+                    "not the formula, so baseline +10 is not a constant "
+                    "(game/modules/tome/data/talents/techniques/"
+                    "throwing-knives.lua:57,140,177,285-289; "
+                    "game/modules/tome/class/interface/Combat.lua:"
+                    "1445-1459)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/techniques/"
+                    "throwing-knives.lua:57,140,177,285-289; "
+                    "game/modules/tome/class/interface/Combat.lua:"
+                    "1445-1459"
+                ),
+            }
+        ],
+    },
 }
 
 
@@ -8464,6 +8660,22 @@ def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | Non
             correlated_variable is not None
             and call_fn == "rescaleDamage"
             and (slot.get("call") or {}).get("kind") == "primitive"
+            and correlated_variable.get("call_fn", "rescaleDamage")
+            == "rescaleDamage"
+            and "unsupported" in correlated_variable_guards
+        ):
+            reviewed_reason = "unsupported"
+            reviewed_correlated = True
+        elif (
+            # P10-3 / D3: ``T_THROWING_KNIVES:10`` is a correlated
+            # ``rescaleCombatStats`` primitive whose reviewed variable row
+            # carries the live accuracy formula.  Only the exact id, call
+            # function, and primitive shape reach it; foreign calls fail
+            # closed.
+            correlated_variable is not None
+            and call_fn == "rescaleCombatStats"
+            and (slot.get("call") or {}).get("kind") == "primitive"
+            and correlated_variable.get("call_fn") == "rescaleCombatStats"
             and "unsupported" in correlated_variable_guards
         ):
             reviewed_reason = "unsupported"
@@ -8614,6 +8826,20 @@ def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | Non
             if "unsupported" in guards:
                 reviewed_reason = "unsupported"
                 reviewed_correlated = True
+        elif (
+            # P10-3 / D3: ``T_THROWING_KNIVES:13`` is a correlated
+            # ``getTalentMastery`` observation that mis-correlates the
+            # displayed ``+10`` crit chance; the reviewed variable row carries
+            # the live combatCrit(knives) formula.  Only the exact id and
+            # observation call shape reach it; foreign calls fail closed.
+            correlated_variable is not None
+            and call_fn == "getTalentMastery"
+            and (slot.get("call") or {}).get("kind") == "observation"
+            and correlated_variable.get("call_fn") == "getTalentMastery"
+            and "unsupported" in correlated_variable_guards
+        ):
+            reviewed_reason = "unsupported"
+            reviewed_correlated = True
         elif (
             # P9-2: ``T_SKIRMISHER_THROAT_SMASHER:1`` is a correlated
             # ``combatScale`` primitive whose free-text ``x`` (range=1) leaves

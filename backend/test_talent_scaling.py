@@ -17618,9 +17618,13 @@ class F2dVariableTextTests(unittest.TestCase):
                 "T_GLYPHS:5",
                 "T_GLYPHS:8",
                 "T_GLYPHS:9",
+                "T_THROWING_KNIVES:8",
+                "T_THROWING_KNIVES:9",
+                "T_THROWING_KNIVES:10",
+                "T_THROWING_KNIVES:13",
             },
         )
-        self.assertEqual(len(wiki.SOURCE_REVIEWED_VARIABLE), 78)
+        self.assertEqual(len(wiki.SOURCE_REVIEWED_VARIABLE), 82)
 
     def test_each_slot_emits_its_reviewed_variable_text_and_note(self):
         for slot_id, case in self.SLOTS.items():
@@ -19620,7 +19624,7 @@ class Phase7CohortV3VariableTextTests(unittest.TestCase):
         }
 
     def test_map_accounts_for_the_twelve_variable_rows(self):
-        self.assertEqual(len(wiki.SOURCE_REVIEWED_VARIABLE), 78)
+        self.assertEqual(len(wiki.SOURCE_REVIEWED_VARIABLE), 82)
         for slot_id in self.VARIABLES:
             self.assertIn(slot_id, wiki.SOURCE_REVIEWED_VARIABLE)
 
@@ -20052,7 +20056,7 @@ class Phase8CohortV4VariableTextTests(unittest.TestCase):
         }
 
     def test_map_accounts_for_the_eight_variable_rows(self):
-        self.assertEqual(len(wiki.SOURCE_REVIEWED_VARIABLE), 78)
+        self.assertEqual(len(wiki.SOURCE_REVIEWED_VARIABLE), 82)
         for slot_id in self.VARIABLES:
             self.assertIn(slot_id, wiki.SOURCE_REVIEWED_VARIABLE)
 
@@ -22078,7 +22082,7 @@ class Phase9CohortV5VariableTextTests(unittest.TestCase):
         )
 
     def test_map_accounts_for_the_18_variable_rows(self):
-        self.assertEqual(len(wiki.SOURCE_REVIEWED_VARIABLE), 78)
+        self.assertEqual(len(wiki.SOURCE_REVIEWED_VARIABLE), 82)
         for slot_id in self.VARIABLES:
             self.assertIn(slot_id, wiki.SOURCE_REVIEWED_VARIABLE)
         for slot_id in (
@@ -22750,7 +22754,7 @@ class Phase9CohortV5VariableTextIITests(unittest.TestCase):
         return rendered, slots
 
     def test_map_accounts_for_the_18_variable_rows(self):
-        self.assertEqual(len(wiki.SOURCE_REVIEWED_VARIABLE), 78)
+        self.assertEqual(len(wiki.SOURCE_REVIEWED_VARIABLE), 82)
         for slot_id in self.VARIABLES:
             self.assertIn(slot_id, wiki.SOURCE_REVIEWED_VARIABLE)
         for slot_id in (
@@ -23527,6 +23531,433 @@ class Phase10CohortV6GlyphVariablesTests(unittest.TestCase):
             other["variable"]["text"],
             "a lower reload count set by your steamguns and ammo capacity",
         )
+
+
+class Phase10CohortV6KnifeVariablesTests(unittest.TestCase):
+    """P10-3: the four Throwing Knives runtime variable rows."""
+
+    DESCRIPTION = (
+        "Net Damage: #slot{T_THROWING_KNIVES:8} - "
+        "#slot{T_THROWING_KNIVES:9}\n"
+        "Accuracy: #slot{T_THROWING_KNIVES:10} (knife)\n"
+        "Crit Chance: #slot{T_THROWING_KNIVES:13}%"
+    )
+    RENDERED = (
+        "Net Damage: a live character-dependent minimum - "
+        "a live character-dependent maximum\n"
+        "Accuracy: a live character-dependent accuracy (knife)\n"
+        "Crit Chance: a live character-dependent crit chance%"
+    )
+
+    VARIABLES = {
+        "T_THROWING_KNIVES:8": {
+            "text": "a live character-dependent minimum",
+            "source": (
+                "game/modules/tome/data/talents/techniques/"
+                "throwing-knives.lua:24-63,136,170-176; "
+                "game/modules/tome/class/interface/Combat.lua:"
+                "1467-1471,1648-1704"
+            ),
+            "reasons": ("unsupported", "no wiki template for rescaleDamage"),
+            "call": {"fn": "rescaleDamage", "kind": "primitive", "ordinal": 19},
+            "dependencies": (
+                "combatDamage(knives)",
+                "combatTalentLimit(t, 72, 10, 42)",
+                "dammod = {dex=0.7, str=0.5}",
+                "T_LETHALITY",
+                "combatTrainingPercentInc",
+                "Dagger Mastery",
+                "rescaleCombatStats(totstat, 45, 1/3)",
+                "rescaleDamage(0.3 * (phys + statmod) * power * "
+                "talented_mod)",
+                "rescaleDamage(dam) = dam ^ 1.04",
+                "throwing-knives.lua:24-63,136,170-176",
+                "Combat.lua:1467-1471,1648-1704",
+            ),
+            "phrase": (
+                "Net Damage: a live character-dependent minimum - "
+                "a live character-dependent maximum"
+            ),
+        },
+        "T_THROWING_KNIVES:9": {
+            "text": "a live character-dependent maximum",
+            "source": (
+                "game/modules/tome/data/talents/techniques/"
+                "throwing-knives.lua:29,136,170-176; "
+                "game/modules/tome/class/interface/Combat.lua:"
+                "1467-1471,1648-1704"
+            ),
+            "reasons": ("unsupported", "no wiki template for rescaleDamage"),
+            "call": {"fn": "rescaleDamage", "kind": "primitive", "ordinal": 19},
+            "dependencies": (
+                "combatDamage(knives) * 1.4",
+                "damrange = 1.4",
+                "damrange = combat.damrange or 1.1",
+                "rescaleDamage(dam) = dam ^ 1.04",
+                "Dagger Mastery",
+                "T_LETHALITY",
+                "throwing-knives.lua:29,136,170-176",
+                "Combat.lua:1467-1471,1648-1704",
+            ),
+            "phrase": (
+                "Net Damage: a live character-dependent minimum - "
+                "a live character-dependent maximum"
+            ),
+        },
+        "T_THROWING_KNIVES:10": {
+            "text": "a live character-dependent accuracy",
+            "source": (
+                "game/modules/tome/data/talents/techniques/"
+                "throwing-knives.lua:54-59,170-172; "
+                "game/modules/tome/class/interface/Combat.lua:"
+                "1362-1370,1374-1388,1477-1500"
+            ),
+            "reasons": (
+                "unsupported",
+                "no wiki template for rescaleCombatStats",
+            ),
+            "call": {
+                "fn": "rescaleCombatStats",
+                "kind": "primitive",
+                "ordinal": 17,
+            },
+            "dependencies": (
+                "combatAttack(knives)",
+                "atk = 0 + self:combatAttack()",
+                "self:combatAttack(combat)",
+                "combatAttackBase(weapon) = 4 + self.combat_atk + "
+                "T_WEAPON_COMBAT.getAttack",
+                "(self:getLck() - 50) * 0.4",
+                "self:getDex(100, true) - 10",
+                "callbackOnCombatAttack",
+                "dazed",
+                "scoured",
+                "rescaleCombatStats(d)",
+                "interval = 20, step = 1",
+                "throwing-knives.lua:54-59,170-172",
+                "Combat.lua:1362-1370,1374-1388,1477-1500",
+            ),
+            "phrase": "Accuracy: a live character-dependent accuracy (knife)",
+        },
+        "T_THROWING_KNIVES:13": {
+            "text": "a live character-dependent crit chance",
+            "source": (
+                "game/modules/tome/data/talents/techniques/"
+                "throwing-knives.lua:57,140,177,285-289; "
+                "game/modules/tome/class/interface/Combat.lua:1445-1459"
+            ),
+            "reasons": (
+                "unsupported",
+                "no wiki template for observation getTalentMastery",
+            ),
+            "call": {
+                "fn": "getTalentMastery",
+                "kind": "observation",
+                "ordinal": 16,
+            },
+            "dependencies": (
+                "combatCrit(knives)",
+                "getBaseCrit = combatTalentScale(t, 2, 5)",
+                "T_PRECISE_AIM.getCrit(self, t2)",
+                "combatTalentScale(t, 3, 15)",
+                "self.combat_physcrit",
+                "self.combat_generic_crit",
+                "(self:getCun() - 10) * 0.3",
+                "(self:getLck() - 50) * 0.30",
+                "(weapon.physcrit or 1)",
+                "Lethality",
+                "Arcane Might",
+                "math.max(crit, 0)",
+                "artifact getTalentMastery/mul10 observation is not the "
+                "formula",
+                "throwing-knives.lua:57,140,177,285-289",
+                "Combat.lua:1445-1459",
+            ),
+            "phrase": (
+                "Crit Chance: a live character-dependent crit chance%"
+            ),
+        },
+    }
+
+    FOREIGN_CALLS = {
+        "T_THROWING_KNIVES:8": (
+            {"fn": "combatScale", "kind": "primitive", "ordinal": 19},
+            {"fn": "rescaleDamage", "kind": "observation", "ordinal": 19},
+            {"fn": "rescaleCombatStats", "kind": "primitive", "ordinal": 17},
+            {"fn": "getTalentMastery", "kind": "observation", "ordinal": 16},
+        ),
+        "T_THROWING_KNIVES:9": (
+            {"fn": "combatScale", "kind": "primitive", "ordinal": 19},
+            {"fn": "rescaleDamage", "kind": "observation", "ordinal": 19},
+            {"fn": "rescaleCombatStats", "kind": "primitive", "ordinal": 17},
+            {"fn": "getTalentMastery", "kind": "observation", "ordinal": 16},
+        ),
+        "T_THROWING_KNIVES:10": (
+            {"fn": "rescaleDamage", "kind": "primitive", "ordinal": 19},
+            {"fn": "rescaleCombatStats", "kind": "observation", "ordinal": 17},
+            {"fn": "combatScale", "kind": "primitive", "ordinal": 17},
+            {"fn": "getTalentMastery", "kind": "observation", "ordinal": 16},
+        ),
+        "T_THROWING_KNIVES:13": (
+            {"fn": "getTalentMastery", "kind": "primitive", "ordinal": 16},
+            {"fn": "getTalentRange", "kind": "observation", "ordinal": 16},
+            {"fn": "rescaleDamage", "kind": "primitive", "ordinal": 19},
+            {"fn": "rescaleCombatStats", "kind": "primitive", "ordinal": 17},
+        ),
+    }
+
+    @staticmethod
+    def _slot(slot_id, reason_code=None, call=None, status="sampled"):
+        return {
+            "slot_id": slot_id,
+            "kind": "numeric",
+            "status": status,
+            "reason_code": reason_code,
+            "transform": [],
+            "call": call,
+            "arg_values": {},
+        }
+
+    @classmethod
+    def _correlated(cls, slot_id, call=None):
+        return cls._slot(
+            slot_id,
+            reason_code=None,
+            call=call or cls.VARIABLES[slot_id]["call"],
+            status="correlated",
+        )
+
+    def _render_sentence(self):
+        slots = {}
+        for slot_id in self.VARIABLES:
+            slots[slot_id] = wiki.render_slot(
+                "T_THROWING_KNIVES", self._correlated(slot_id)
+            )
+        page = pagegen.assemble_page(
+            {"talent_id": "T_THROWING_KNIVES", "description": self.DESCRIPTION},
+            slots,
+        )
+        return page, slots
+
+    def test_map_accounts_for_the_four_knife_variable_rows(self):
+        for slot_id, expected in self.VARIABLES.items():
+            self.assertIn(slot_id, wiki.SOURCE_REVIEWED_VARIABLE)
+            self.assertNotIn(slot_id, wiki.SOURCE_PROVEN_STATIC)
+            self.assertNotIn(slot_id, wiki.SOURCE_REVIEWED_EXACT_LITERALS)
+            review = wiki.SOURCE_REVIEWED_VARIABLE[slot_id]
+            self.assertEqual(review["from_reason"], expected["reasons"])
+            self.assertEqual(review["variable"]["text"], expected["text"])
+            self.assertEqual(review["variable"]["source"], expected["source"])
+
+    def test_each_row_emits_variable_text_and_dependency_notes(self):
+        for slot_id, expected in self.VARIABLES.items():
+            for slot in (
+                self._slot(slot_id, reason_code=expected["reasons"][0]),
+                self._slot(slot_id, reason_code=expected["reasons"][1]),
+                self._correlated(slot_id),
+            ):
+                with self.subTest(
+                    slot=slot_id,
+                    status=slot["status"],
+                    reason=slot["reason_code"],
+                ):
+                    rendered = wiki.render_slot("T_THROWING_KNIVES", slot)
+                    self.assertEqual(rendered["status"], "variable")
+                    self.assertEqual(
+                        rendered["variable"],
+                        {"text": expected["text"], "source": expected["source"]},
+                    )
+                    self.assertEqual(rendered["source"], expected["source"])
+                    self.assertIsNone(rendered["fragment"])
+                    self.assertIsNone(rendered["literal"])
+                    self.assertIsNone(rendered["template"])
+                    self.assertIsNone(rendered["args"])
+                    self.assertIsNone(rendered["reason"])
+                    self.assertEqual(len(rendered["notes"]), 1)
+                    note = rendered["notes"][0]
+                    self.assertEqual(note["kind"], "state_dependent")
+                    self.assertEqual(note["source"], "source_reviewed")
+                    self.assertEqual(note["source_ref"], expected["source"])
+                    self.assertIn(expected["source"], note["text"])
+                    for dependency in expected["dependencies"]:
+                        self.assertIn(dependency, note["text"], slot_id)
+
+    def test_each_sentence_reads_cleanly_and_notes_stay_outside_desc(self):
+        page, slots = self._render_sentence()
+        self.assertEqual(page["desc"], self.RENDERED)
+        self.assertEqual(
+            [entry["slot_id"] for entry in page["slots"]],
+            list(self.VARIABLES),
+        )
+        for slot_id, expected in self.VARIABLES.items():
+            self.assertIn(expected["phrase"], page["desc"], slot_id)
+        for awkward in (
+            "dependent%",
+            "damage damage",
+            "crit chance chance",
+            "accuracy accuracy",
+            "minimum - -",
+            "  ",
+            "#slot",
+            "{{",
+            "}}",
+            "<x>",
+        ):
+            self.assertNotIn(awkward, page["desc"])
+        self.assertEqual(len(page["notes"]), len(self.VARIABLES))
+        for note in page["notes"]:
+            self.assertNotIn(note["text"], page["desc"])
+            self.assertNotIn(note["source_ref"], page["desc"])
+        self.assertEqual(
+            [page["slots"][index]["kind"] for index in range(4)],
+            ["variable"] * 4,
+        )
+
+    def test_rows_require_exact_correlated_call_shapes(self):
+        for slot_id in self.VARIABLES:
+            rendered = wiki.render_slot(
+                "T_THROWING_KNIVES", self._correlated(slot_id)
+            )
+            self.assertEqual(rendered["status"], "variable", slot_id)
+            for call in self.FOREIGN_CALLS[slot_id]:
+                with self.subTest(slot=slot_id, call=call):
+                    foreign = wiki.render_slot(
+                        "T_THROWING_KNIVES",
+                        self._correlated(slot_id, call=call),
+                    )
+                    self.assertNotEqual(foreign["status"], "variable", slot_id)
+                    self.assertNotEqual(foreign["status"], "literal", slot_id)
+                    self.assertNotIn("variable", foreign, slot_id)
+                    self.assertIsNone(foreign.get("literal"), slot_id)
+                    self.assertEqual(foreign["notes"], [], slot_id)
+
+    def test_rows_require_exact_slot_ids(self):
+        for slot_id, expected in self.VARIABLES.items():
+            altered = slot_id.rsplit(":", 1)[0] + ":99"
+            for slot in (
+                self._correlated(altered, call=expected["call"]),
+                self._slot(altered, reason_code="unsupported"),
+            ):
+                with self.subTest(slot=slot_id, status=slot["status"]):
+                    rendered = wiki.render_slot("T_THROWING_KNIVES", slot)
+                    self.assertNotEqual(rendered["status"], "variable")
+                    self.assertNotIn("variable", rendered)
+                    self.assertIsNone(rendered.get("source"))
+                    self.assertEqual(rendered["notes"], [])
+
+    def test_each_row_fails_closed_for_foreign_reasons(self):
+        for slot_id, expected in self.VARIABLES.items():
+            for reason in (
+                "conditional_value",
+                "expression_unverified",
+                "assumed_static",
+                "state_dependent",
+                "ok",
+            ):
+                with self.subTest(slot=slot_id, reason=reason):
+                    rendered = wiki.render_slot(
+                        "T_THROWING_KNIVES",
+                        self._slot(slot_id, reason_code=reason),
+                    )
+                    self.assertEqual(rendered["status"], "no_annotation")
+                    self.assertEqual(rendered["reason"], reason)
+                    self.assertNotIn("variable", rendered)
+                    self.assertIsNone(rendered.get("source"))
+                    self.assertIsNone(rendered.get("literal"))
+                    self.assertEqual(rendered["notes"], [])
+            with self.subTest(slot=slot_id, correlated_reason=True):
+                slot = self._correlated(slot_id)
+                slot["reason_code"] = "assumed_static"
+                rendered = wiki.render_slot("T_THROWING_KNIVES", slot)
+                self.assertNotEqual(rendered["status"], "variable")
+                self.assertNotIn("variable", rendered)
+                self.assertEqual(rendered["notes"], [])
+            self.assertNotIn(slot_id, wiki.SOURCE_PROVEN_STATIC)
+
+    def test_prior_glyph_and_knife_rows_are_unchanged(self):
+        for slot_id, text in (
+            ("T_THROWING_KNIVES:0", "70"),
+            ("T_THROWING_KNIVES:2", "50"),
+            ("T_THROWING_KNIVES:5", "2"),
+        ):
+            rendered = wiki.render_slot(
+                "T_THROWING_KNIVES",
+                self._slot(slot_id, reason_code="assumed_static"),
+            )
+            self.assertEqual(rendered["status"], "literal", slot_id)
+            self.assertEqual(rendered["literal"]["text"], text, slot_id)
+            if slot_id in ("T_THROWING_KNIVES:0", "T_THROWING_KNIVES:2"):
+                self.assertEqual(len(rendered["notes"]), 1, slot_id)
+                self.assertIn("T_LETHALITY", rendered["notes"][0]["text"])
+                self.assertIn("Str", rendered["notes"][0]["text"])
+                self.assertIn("Cun", rendered["notes"][0]["text"])
+            else:
+                self.assertEqual(rendered["notes"], [], slot_id)
+        for slot_id in (
+            "T_GLYPHS:3",
+            "T_GLYPHS:5",
+            "T_GLYPHS:8",
+            "T_GLYPHS:9",
+        ):
+            rendered = wiki.render_slot(
+                "T_GLYPHS",
+                self._slot(slot_id, reason_code="assumed_static"),
+            )
+            self.assertEqual(rendered["status"], "variable", slot_id)
+            self.assertEqual(len(rendered["notes"]), 1, slot_id)
+        glyph = wiki.render_slot(
+            "T_GLYPHS",
+            self._correlated(
+                "T_GLYPHS:10",
+                call={
+                    "fn": "getTalentRange",
+                    "kind": "observation",
+                    "ordinal": 6,
+                },
+            ),
+        )
+        self.assertEqual(glyph["status"], "literal")
+        self.assertEqual(glyph["literal"]["text"], "1")
+
+    def test_prior_correlated_variable_rows_are_unchanged(self):
+        skull = wiki.render_slot(
+            "T_SKULLCRACKER",
+            self._correlated(
+                "T_SKULLCRACKER:0",
+                call={"fn": "rescaleDamage", "kind": "primitive", "ordinal": 1},
+            ),
+        )
+        self.assertEqual(skull["status"], "variable")
+        self.assertEqual(
+            skull["variable"]["text"], "a headgear-dependent amount of"
+        )
+        foreign_skull = wiki.render_slot(
+            "T_SKULLCRACKER",
+            self._correlated(
+                "T_SKULLCRACKER:0",
+                call={
+                    "fn": "rescaleCombatStats",
+                    "kind": "primitive",
+                    "ordinal": 1,
+                },
+            ),
+        )
+        self.assertNotEqual(foreign_skull["status"], "variable")
+        self.assertNotIn("variable", foreign_skull)
+        for slot_id in (
+            "T_SUPERNOVA:3",
+            "T_SKIRMISHER_THROAT_SMASHER:3",
+        ):
+            slot = self._correlated(
+                slot_id,
+                call={"fn": "combatScale", "kind": "primitive", "ordinal": 3},
+            )
+            slot["call_args_stable"] = True
+            rendered = wiki.render_slot(
+                slot_id.split(":", 1)[0], slot
+            )
+            self.assertEqual(rendered["status"], "variable", slot_id)
+            self.assertIsNone(rendered["reason"], slot_id)
 
 
 if __name__ == "__main__":
