@@ -3660,6 +3660,163 @@ SOURCE_REVIEWED_EXACT_LITERALS: dict[str, dict[str, Any]] = {
             ),
         },
     },
+    # Phase 9 cohort v5 exact plain literals (P9-3, 2026-12-18).  Each row is
+    # an exact closed formula from the cited source, emitted through the
+    # plain-literal channel with an exact-id and reason guard so foreign
+    # reasons and existing ``ok`` slots fail closed.  Discovered
+    # ``expression_unverified`` slots still spell the pre-verification reason
+    # ``no_transform_fit`` in raw rows, so both spellings are accepted for
+    # those exact ids.  Piecewise/conditional branches stay explicit and
+    # helper formulas keep the engine's plain helper notation with no wiki
+    # template markup inside the literal.
+    "T_DREAM_CRUSHER:3": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "literal": {
+            "text": "100 * sqrt(Talent Level / 5) / 1.5",
+            "source": (
+                "game/modules/tome/data/talents/psionic/"
+                "dream-smith.lua:197,229-231"
+            ),
+        },
+    },
+    "T_LUCKDRINKER:1": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "literal": {
+            "text": (
+                "1 (Raw Talent Level 1), 2 (Raw Talent Levels 2-3), "
+                "3 (Raw Talent Levels 4-5)"
+            ),
+            "source": (
+                "game/addons/tome-cults/tome-cults/data/talents/demented/"
+                "calamity.lua:107-115,119,122"
+            ),
+        },
+    },
+    "T_LUCKDRINKER:2": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "literal": {
+            "text": (
+                "1 (Raw Talent Levels 1-2), 1.5 (Raw Talent Levels 3-4), "
+                "2 (Raw Talent Level 5)"
+            ),
+            "source": (
+                "game/addons/tome-cults/tome-cults/data/talents/demented/"
+                "calamity.lua:98-106,120,122"
+            ),
+        },
+    },
+    "T_OVERRUN:2": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "literal": {
+            "text": "100 * sqrt(Talent Level / 5) / 1.5",
+            "source": (
+                "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                "mecharachnid.lua:714,777"
+            ),
+        },
+    },
+    "T_HORRIFYING_BLOWS:3": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "literal": {
+            "text": "1.25 if effective Talent Level >= 3 else 0",
+            "source": (
+                "game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/"
+                "talents/corruptions/oppression.lua:53-59,91,98"
+            ),
+        },
+    },
+    "T_STONESHIELD:5": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "literal": {
+            "text": "100 * sqrt(Talent Level / 5) / 1.5",
+            "source": (
+                "game/modules/tome/data/talents/gifts/"
+                "earthen-power.lua:41,48"
+            ),
+        },
+    },
+    "T_SHIVGOROTH_FORM:6": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "literal": {
+            "text": "5 + combatSpellpower(0.05) + getTalentLevel(t)",
+            "source": (
+                "game/modules/tome/data/talents/spells/water.lua:198,206,225; "
+                "game/modules/tome/class/Actor.lua:6717-6726"
+            ),
+        },
+    },
+    "T_SOLIPSISM:3": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "literal": {
+            "text": "100 * (1 - 1 / (1 + (1 + Character Level) / 80))",
+            "source": (
+                "game/modules/tome/data/talents/psionic/"
+                "solipsism.lua:32,35,61,63"
+            ),
+        },
+    },
+    "T_CHARGE_LEECH:4": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "literal": {
+            "text": "combatTalentLimit(1.5 * Talent Level, 100, 25, 50)",
+            "source": (
+                "game/modules/tome/data/talents/psionic/"
+                "voracity.lua:172-175,209,212"
+            ),
+        },
+    },
+    "T_THERMAL_LEECH:2": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "literal": {
+            "text": "ceil(combatTalentScale(1.5 * Talent Level, 1.3, 3.2))",
+            "source": (
+                "game/modules/tome/data/talents/psionic/"
+                "voracity.lua:112-115,139-143"
+            ),
+        },
+    },
+    "T_DEEPROCK_FORM:1": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "literal": {
+            "text": (
+                "floor(combatLimit(combatTalentSpellDamage(t, 10, 150), "
+                "30, 5, 0, 15.3, 103))"
+            ),
+            "source": (
+                "game/modules/tome/data/talents/spells/deeprock.lua:32,57,60"
+            ),
+        },
+    },
+    "T_MUTATED_HAND:7": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "literal": {
+            "text": "100 * sqrt(Talent Level / 5) / 1.5",
+            "source": (
+                "game/addons/tome-cults/tome-cults/data/talents/demented/"
+                "tentacles.lua:37,68,80"
+            ),
+        },
+    },
+    "T_TRAP_MASTERY:0": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "literal": {
+            "text": "min(3, max(1, Raw Talent Level))",
+            "source": (
+                "game/modules/tome/data/talents/cunning/traps.lua:566,657,665; "
+                "game/engines/default/engine/utils.lua:2418-2422"
+            ),
+        },
+    },
+    "T_UNSEEN_FORCE:2": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "literal": {
+            "text": "combatTalentScale(Talent Level, 25, 150) % 100",
+            "source": (
+                "game/modules/tome/data/talents/cursed/"
+                "force-of-will.lua:343-344,362-364,367"
+            ),
+        },
+    },
 }
 
 

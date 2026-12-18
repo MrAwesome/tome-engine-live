@@ -12232,6 +12232,97 @@ class ExactLiteralSourceReviewTests(unittest.TestCase):
         },
     }
 
+    # Phase 9 cohort v5 exact plain literals (P9-3, 2026-12-18).
+    COHORT_V5_EXACT_LITERALS = {
+        "T_DREAM_CRUSHER:3": (
+            "100 * sqrt(Talent Level / 5) / 1.5",
+            "game/modules/tome/data/talents/psionic/"
+            "dream-smith.lua:197,229-231",
+        ),
+        "T_LUCKDRINKER:1": (
+            "1 (Raw Talent Level 1), 2 (Raw Talent Levels 2-3), "
+            "3 (Raw Talent Levels 4-5)",
+            "game/addons/tome-cults/tome-cults/data/talents/demented/"
+            "calamity.lua:107-115,119,122",
+        ),
+        "T_LUCKDRINKER:2": (
+            "1 (Raw Talent Levels 1-2), 1.5 (Raw Talent Levels 3-4), "
+            "2 (Raw Talent Level 5)",
+            "game/addons/tome-cults/tome-cults/data/talents/demented/"
+            "calamity.lua:98-106,120,122",
+        ),
+        "T_OVERRUN:2": (
+            "100 * sqrt(Talent Level / 5) / 1.5",
+            "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+            "mecharachnid.lua:714,777",
+        ),
+        "T_HORRIFYING_BLOWS:3": (
+            "1.25 if effective Talent Level >= 3 else 0",
+            "game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/"
+            "talents/corruptions/oppression.lua:53-59,91,98",
+        ),
+        "T_STONESHIELD:5": (
+            "100 * sqrt(Talent Level / 5) / 1.5",
+            "game/modules/tome/data/talents/gifts/earthen-power.lua:41,48",
+        ),
+        "T_SHIVGOROTH_FORM:6": (
+            "5 + combatSpellpower(0.05) + getTalentLevel(t)",
+            "game/modules/tome/data/talents/spells/water.lua:198,206,225; "
+            "game/modules/tome/class/Actor.lua:6717-6726",
+        ),
+        "T_SOLIPSISM:3": (
+            "100 * (1 - 1 / (1 + (1 + Character Level) / 80))",
+            "game/modules/tome/data/talents/psionic/"
+            "solipsism.lua:32,35,61,63",
+        ),
+        "T_CHARGE_LEECH:4": (
+            "combatTalentLimit(1.5 * Talent Level, 100, 25, 50)",
+            "game/modules/tome/data/talents/psionic/"
+            "voracity.lua:172-175,209,212",
+        ),
+        "T_THERMAL_LEECH:2": (
+            "ceil(combatTalentScale(1.5 * Talent Level, 1.3, 3.2))",
+            "game/modules/tome/data/talents/psionic/"
+            "voracity.lua:112-115,139-143",
+        ),
+        "T_DEEPROCK_FORM:1": (
+            "floor(combatLimit(combatTalentSpellDamage(t, 10, 150), "
+            "30, 5, 0, 15.3, 103))",
+            "game/modules/tome/data/talents/spells/deeprock.lua:32,57,60",
+        ),
+        "T_MUTATED_HAND:7": (
+            "100 * sqrt(Talent Level / 5) / 1.5",
+            "game/addons/tome-cults/tome-cults/data/talents/demented/"
+            "tentacles.lua:37,68,80",
+        ),
+        "T_TRAP_MASTERY:0": (
+            "min(3, max(1, Raw Talent Level))",
+            "game/modules/tome/data/talents/cunning/traps.lua:566,657,665; "
+            "game/engines/default/engine/utils.lua:2418-2422",
+        ),
+        "T_UNSEEN_FORCE:2": (
+            "combatTalentScale(Talent Level, 25, 150) % 100",
+            "game/modules/tome/data/talents/cursed/"
+            "force-of-will.lua:343-344,362-364,367",
+        ),
+    }
+    COHORT_V5_EXACT_DISPLAY = {
+        "T_DREAM_CRUSHER:3": ("%d%%", "29"),
+        "T_LUCKDRINKER:1": ("%0.2f", "1.00"),
+        "T_LUCKDRINKER:2": ("%0.2f%%", "1.00"),
+        "T_OVERRUN:2": ("%d%%", "29"),
+        "T_HORRIFYING_BLOWS:3": ("%0.2f%%", "0.00"),
+        "T_STONESHIELD:5": ("%d%%", "29"),
+        "T_SHIVGOROTH_FORM:6": ("%d", "8"),
+        "T_SOLIPSISM:3": ("%0.1f%%", "12.1"),
+        "T_CHARGE_LEECH:4": ("%d%%", "25"),
+        "T_THERMAL_LEECH:2": ("%d", "2"),
+        "T_DEEPROCK_FORM:1": ("%d", "5"),
+        "T_MUTATED_HAND:7": ("%d%%", "29"),
+        "T_TRAP_MASTERY:0": ("%d", "1"),
+        "T_UNSEEN_FORCE:2": ("%d%%", "25"),
+    }
+
     @staticmethod
     def _slot(slot_id, reason_code="conditional_value", evidence=None):
         slot = {
@@ -12308,9 +12399,10 @@ class ExactLiteralSourceReviewTests(unittest.TestCase):
             | {"T_SHALOREN_SPEED:0", "T_PSYCHIC_LOBOTOMY:2"}
             | set(self.COHORT_V2_LITERALS)
             | set(self.COHORT_V3_LITERALS)
-            | set(self.COHORT_V4_LITERALS),
+            | set(self.COHORT_V4_LITERALS)
+            | set(self.COHORT_V5_EXACT_LITERALS),
         )
-        self.assertEqual(len(wiki.SOURCE_REVIEWED_EXACT_LITERALS), 31)
+        self.assertEqual(len(wiki.SOURCE_REVIEWED_EXACT_LITERALS), 45)
 
     def test_each_literal_emits_its_text_and_source(self):
         for slot_id, (text, source) in self.LITERALS.items():
@@ -12743,6 +12835,278 @@ class ExactLiteralSourceReviewTests(unittest.TestCase):
                 rendered_text,
                 slot_id,
             )
+
+    def test_cohort_v5_exact_literal_emits_text_and_source(self):
+        for slot_id, (text, source) in self.COHORT_V5_EXACT_LITERALS.items():
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    talent_id, self._slot(slot_id, "expression_unverified")
+                )
+                self.assertEqual(rendered["status"], "literal")
+                self.assertIsNone(rendered["template"])
+                self.assertIsNone(rendered["fragment"])
+                self.assertIsNone(rendered["args"])
+                self.assertIsNone(rendered["reason"])
+                self.assertEqual(
+                    rendered["literal"], {"text": text, "source": source}
+                )
+                self.assertEqual(rendered["notes"], [])
+                self.assertNotIn("{{", text)
+                self.assertNotIn("}}", text)
+                self.assertNotIn("<x>", text)
+                self.assertNotIn("#slot{", text)
+
+    def test_cohort_v5_exact_literal_pre_verify_reason_resolves(self):
+        for slot_id, (text, source) in self.COHORT_V5_EXACT_LITERALS.items():
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    talent_id, self._slot(slot_id, "no_transform_fit")
+                )
+                self.assertEqual(rendered["status"], "literal")
+                self.assertEqual(
+                    rendered["literal"], {"text": text, "source": source}
+                )
+
+    def test_cohort_v5_exact_literal_foreign_reason_fails_closed(self):
+        for slot_id in self.COHORT_V5_EXACT_LITERALS:
+            talent_id = slot_id.split(":", 1)[0]
+            for reason in (
+                "conditional_value",
+                "assumed_static",
+                "ambiguous_call",
+                "ok",
+            ):
+                with self.subTest(slot=slot_id, reason=reason):
+                    rendered = wiki.render_slot(
+                        talent_id, self._slot(slot_id, reason)
+                    )
+                    self.assertEqual(rendered["status"], "no_annotation")
+                    self.assertEqual(rendered["reason"], reason)
+                    self.assertIsNone(rendered.get("literal"))
+                    self.assertIsNone(rendered.get("source"))
+                    self.assertEqual(rendered["notes"], [])
+
+    def test_cohort_v5_exact_literal_requires_exact_slot_id(self):
+        for slot_id in self.COHORT_V5_EXACT_LITERALS:
+            talent_id = slot_id.split(":", 1)[0]
+            altered = slot_id.rsplit(":", 1)[0] + ":99"
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    talent_id,
+                    self._slot(altered, "expression_unverified"),
+                )
+                self.assertEqual(rendered["status"], "no_annotation")
+                self.assertEqual(rendered["reason"], "expression_unverified")
+                self.assertIsNone(rendered.get("literal"))
+                self.assertIsNone(rendered.get("source"))
+
+    def test_cohort_v5_piecewise_and_conditional_formulas_are_exact(self):
+        self.assertEqual(
+            wiki.SOURCE_REVIEWED_EXACT_LITERALS[
+                "T_LUCKDRINKER:1"
+            ]["literal"]["text"],
+            "1 (Raw Talent Level 1), 2 (Raw Talent Levels 2-3), "
+            "3 (Raw Talent Levels 4-5)",
+        )
+        self.assertEqual(
+            wiki.SOURCE_REVIEWED_EXACT_LITERALS[
+                "T_LUCKDRINKER:2"
+            ]["literal"]["text"],
+            "1 (Raw Talent Levels 1-2), 1.5 (Raw Talent Levels 3-4), "
+            "2 (Raw Talent Level 5)",
+        )
+        self.assertEqual(
+            wiki.SOURCE_REVIEWED_EXACT_LITERALS[
+                "T_HORRIFYING_BLOWS:3"
+            ]["literal"]["text"],
+            "1.25 if effective Talent Level >= 3 else 0",
+        )
+
+        def saves(raw):
+            return 3 if raw >= 4 else 2 if raw >= 2 else 1
+
+        def crit(raw):
+            return 2 if raw >= 5 else 1.5 if raw >= 3 else 1
+
+        def slow_power(level):
+            return 0.0125 if level >= 3 else 0
+
+        self.assertEqual(
+            [f"{saves(raw):0.2f}" for raw in range(1, 6)],
+            ["1.00", "2.00", "2.00", "3.00", "3.00"],
+        )
+        self.assertEqual(
+            [f"{crit(raw):0.2f}" for raw in range(1, 6)],
+            ["1.00", "1.00", "1.50", "1.50", "2.00"],
+        )
+        self.assertEqual(
+            [f"{slow_power(level) * 100:0.2f}" for level in (1, 2, 3, 5)],
+            ["0.00", "0.00", "1.25", "1.25"],
+        )
+
+    def test_cohort_v5_formulas_match_display_truncation(self):
+        for slot_id in (
+            "T_DREAM_CRUSHER:3",
+            "T_OVERRUN:2",
+            "T_STONESHIELD:5",
+            "T_MUTATED_HAND:7",
+        ):
+            with self.subTest(slot=slot_id):
+                self.assertIn("%d%%", self.COHORT_V5_EXACT_DISPLAY[slot_id][0])
+                for level, token in ((1, "29"), (2, "42"), (5, "66")):
+                    self.assertEqual(
+                        str(int(100 * math.sqrt(level / 5) / 1.5)), token
+                    )
+        self.assertIn(
+            "%0.1f%%", self.COHORT_V5_EXACT_DISPLAY["T_SOLIPSISM:3"][0]
+        )
+        for level, token in ((1, "2.4"), (10, "12.1"), (50, "38.9")):
+            value = 100 * (1 - 1 / (1 + (1 + level) / 80))
+            self.assertEqual(f"{value:0.1f}", token)
+        self.assertIn(
+            "%d", self.COHORT_V5_EXACT_DISPLAY["T_TRAP_MASTERY:0"][0]
+        )
+        self.assertEqual(
+            [min(3, max(1, raw)) for raw in (0, 1, 2, 3, 5)],
+            [1, 1, 2, 3, 3],
+        )
+
+    def test_cohort_v5_helper_literals_stay_plain(self):
+        texts = {
+            slot_id: text
+            for slot_id, (text, _source) in (
+                self.COHORT_V5_EXACT_LITERALS.items()
+            )
+        }
+        self.assertEqual(
+            texts["T_SHIVGOROTH_FORM:6"],
+            "5 + combatSpellpower(0.05) + getTalentLevel(t)",
+        )
+        self.assertIn(
+            "Actor.lua:6717-6726",
+            self.COHORT_V5_EXACT_LITERALS["T_SHIVGOROTH_FORM:6"][1],
+        )
+        self.assertEqual(
+            texts["T_CHARGE_LEECH:4"],
+            "combatTalentLimit(1.5 * Talent Level, 100, 25, 50)",
+        )
+        self.assertEqual(
+            texts["T_THERMAL_LEECH:2"],
+            "ceil(combatTalentScale(1.5 * Talent Level, 1.3, 3.2))",
+        )
+        self.assertEqual(
+            texts["T_DEEPROCK_FORM:1"],
+            "floor(combatLimit(combatTalentSpellDamage(t, 10, 150), "
+            "30, 5, 0, 15.3, 103))",
+        )
+        self.assertEqual(
+            texts["T_TRAP_MASTERY:0"], "min(3, max(1, Raw Talent Level))"
+        )
+        self.assertEqual(
+            texts["T_UNSEEN_FORCE:2"],
+            "combatTalentScale(Talent Level, 25, 150) % 100",
+        )
+        for slot_id, text in texts.items():
+            self.assertNotIn("{{", text, slot_id)
+            self.assertNotIn("}}", text, slot_id)
+
+    def test_cohort_v5_export_and_pagegen_substitute_exact_literals(self):
+        for slot_id, (text, _source) in self.COHORT_V5_EXACT_LITERALS.items():
+            talent_id = slot_id.split(":", 1)[0]
+            spec, token = self.COHORT_V5_EXACT_DISPLAY[slot_id]
+            suffix = "%" if spec.endswith("%%") else ""
+            fmt = f"Value is {spec}."
+            record_text = f"Value is {token}{suffix}."
+            description = f"Value is #slot{{{slot_id}}}{suffix}."
+            rendered_text = f"Value is {text}{suffix}."
+            with self.subTest(slot=slot_id):
+                row = self._row(
+                    talent_id,
+                    slot_id,
+                    fmt,
+                    token,
+                    record_text,
+                    value=float(token),
+                    reason_code="expression_unverified",
+                )
+                payload = export.build_export([row], [talent_id])
+                talent = payload["talents"][talent_id]
+                rendered_slot = payload["slots"][slot_id]
+                self.assertEqual(rendered_slot["status"], "literal")
+                self.assertEqual(
+                    rendered_slot["literal"], {"text": text, "source": _source}
+                )
+                self.assertEqual(rendered_slot["notes"], [])
+                self.assertEqual(talent["description"], description)
+                self.assertEqual(talent["placeholders"], 1)
+                self.assertEqual(
+                    pagegen.render_description(talent, payload["slots"]),
+                    rendered_text,
+                )
+
+    def test_prior_exact_literals_are_unchanged_by_cohort_v5(self):
+        for slot_id, (text, source) in self.LITERALS.items():
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    talent_id, self._slot(slot_id, "conditional_value")
+                )
+                self.assertEqual(rendered["status"], "literal")
+                self.assertEqual(
+                    rendered["literal"], {"text": text, "source": source}
+                )
+        for slot_id, (text, source) in self.COHORT_V2_LITERALS.items():
+            talent_id = slot_id.split(":", 1)[0]
+            reason = self.COHORT_V2_REASONS.get(
+                slot_id, "expression_unverified"
+            )
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    talent_id, self._slot(slot_id, reason)
+                )
+                self.assertEqual(rendered["status"], "literal")
+                self.assertEqual(
+                    rendered["literal"], {"text": text, "source": source}
+                )
+        for slot_id, (text, source) in self.COHORT_V3_LITERALS.items():
+            talent_id = slot_id.split(":", 1)[0]
+            reason = self.COHORT_V3_REASONS.get(
+                slot_id, "expression_unverified"
+            )
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    talent_id, self._slot(slot_id, reason)
+                )
+                self.assertEqual(rendered["status"], "literal")
+                self.assertEqual(
+                    rendered["literal"], {"text": text, "source": source}
+                )
+        for slot_id, (text, source) in self.COHORT_V4_LITERALS.items():
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    talent_id, self._v4_slot(slot_id)
+                )
+                self.assertEqual(rendered["status"], "literal")
+                self.assertEqual(
+                    rendered["literal"], {"text": text, "source": source}
+                )
+        shaloren = wiki.render_slot(
+            "T_SHALOREN_SPEED",
+            self._slot("T_SHALOREN_SPEED:0", "unsupported"),
+        )
+        self.assertEqual(
+            shaloren["literal"],
+            {
+                "text": "100 * combatStatScale(max(Dexterity, Magic), 0.1, 0.476)",
+                "source": (
+                    "game/modules/tome/data/talents/misc/races.lua:173; "
+                    "game/modules/tome/class/interface/Combat.lua:1574-1589"
+                ),
+            },
+        )
 
     def test_cohort_v3_slime_roots_foreign_correlated_call_fails_closed(self):
         for call in (
