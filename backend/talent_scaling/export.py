@@ -37,7 +37,7 @@ PLACEHOLDER = "#slot{{{slot_id}}}"
 # D1-D2 (phase-8 plan): Dream Smith's Hammer has a nested ``descCombat`` stat
 # line, and Exoskeleton's first life value is live runtime state; neither has
 # a top-level scaling placeholder.  Exclude only those two exact slots.
-# D1-D2 (phase-9 plan): Hidden Hand's nested ``descCombat`` stat line and
+# D1-D2 (phase-9 plan): Mutated Hand's nested ``descCombat`` stat line and
 # Deeprock Form's baseline-absent conditional immunity clause likewise have no
 # top-level scaling span.  Exclude only those two exact slots.
 ARTIFACT_SLOT_EXCLUSIONS: dict[str, dict[str, str]] = {
