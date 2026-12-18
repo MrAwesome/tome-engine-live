@@ -7603,7 +7603,7 @@ SOURCE_REVIEWED_VARIABLE: dict[str, dict[str, Any]] = {
     "T_SOLIPSISM:5": {
         "from_reason": "ambiguous_call",
         "variable": {
-            "text": "a value that accumulates from learned talents",
+            "text": "a learned-talent-based value",
             "source": (
                 "game/modules/tome/data/talents/psionic/"
                 "solipsism.lua:44,58,63"
@@ -7748,7 +7748,7 @@ SOURCE_REVIEWED_VARIABLE: dict[str, dict[str, Any]] = {
     "T_DISRUPTION_SHIELD:2": {
         "from_reason": "state_dependent",
         "variable": {
-            "text": "a mana- and sustain-dependent value, up to its",
+            "text": "a mana- and sustain-dependent value, capped at the",
             "source": (
                 "game/modules/tome/data/talents/spells/"
                 "arcane.lua:159-167,337-347"

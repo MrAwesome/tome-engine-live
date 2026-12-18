@@ -21920,7 +21920,7 @@ class Phase9CohortV5VariableTextIITests(unittest.TestCase):
         "T_SOLIPSISM:5": {
             "reasons": ("ambiguous_call",),
             "raw_reason": "ambiguous_call",
-            "text": "a value that accumulates from learned talents",
+            "text": "a learned-talent-based value",
             "source": "game/modules/tome/data/talents/psionic/solipsism.lua:44,58,63",
             "kind": "state_dependent",
             "dependencies": (
@@ -22017,7 +22017,7 @@ class Phase9CohortV5VariableTextIITests(unittest.TestCase):
         "T_DISRUPTION_SHIELD:2": {
             "reasons": ("state_dependent", "assumed_static"),
             "raw_reason": "assumed_static",
-            "text": "a mana- and sustain-dependent value, up to its",
+            "text": "a mana- and sustain-dependent value, capped at the",
             "source": (
                 "game/modules/tome/data/talents/spells/"
                 "arcane.lua:159-167,337-347"
@@ -22371,14 +22371,13 @@ class Phase9CohortV5VariableTextIITests(unittest.TestCase):
             ),
             "T_THERMAL_LEECH:5": "replenish current-Psi-dependent (max 27) Psi",
             "T_DISRUPTION_SHIELD:2": (
-                "(up to a mana- and sustain-dependent value, up to its max)."
+                "(up to a mana- and sustain-dependent value, capped at the max)."
             ),
             "T_PLASMA_BOLT:3": (
                 "reduced by a current-energy-dependent value% and"
             ),
             "T_SOLIPSISM:5": (
-                "(currently a value that accumulates from learned talents%), "
-                "reducing"
+                "(currently a learned-talent-based value%), reducing"
             ),
             "T_UNSEEN_FORCE:8": (
                 "(currently: a live critical damage bonus%)"
@@ -22420,6 +22419,7 @@ class Phase9CohortV5VariableTextIITests(unittest.TestCase):
                     "of (max",
                     "share N%",
                     "amount of (max",
+                    "up to up to",
                     "damage share",
                 ):
                     self.assertNotIn(awkward, page_text)
