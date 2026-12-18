@@ -5310,6 +5310,244 @@ SOURCE_REVIEWED_COHORT_V5_CARRIERS: dict[str, dict[str, Any]] = {
 }
 
 
+# Phase 9 cohort v5 special existing-template carriers (P9-5, 2026-12-18).
+# Every row is keyed by the exact slot id and applies only while the slot's
+# current reason matches ``from_reason``; an ``ok``, correlated, or re-bucketed
+# slot fails closed.  ``T_CREEPING_DARKNESS:3`` reuses the reviewed four-raw-
+# level ``cs`` fragment from ``T_DARK_VISION:2`` (``darkness.lua:140-153,
+# 348-353``).  The two Shadow Mages rows keep the source conditional gates:
+# ``Talent Level >= 3`` around the raw ``gtl`` and ``floor(Talent Level) >= 3``
+# around the ``cl`` chance (``shadows.lua:543-559,598-602``;
+# ``Combat.lua:1521``).  ``T_WEAKNESS:4`` uses the approved plain-text Gloom
+# sibling labels (``gloom.lua:29-32,150,153``), and ``T_BOULDER_ROCK:5``
+# resolves the nested Throw Boulder at ``2 * Raw Talent Level`` with the
+# Strength label (``deeprock.lua:89,92``; ``npcs.lua:1167,1181``).  The six
+# ``{{trap}}`` rows reuse the existing trap template and carry the phase-6
+# Trap Priming endpoints note (``traps.lua:84,102-106,564,665,763,777`` and
+# ``:102-106,1860,1948-1960``); Trap Launcher's ``trapStealth`` is
+# ``min(25, Talent Level)`` and is 0 when unlearned (``traps.lua:763``;
+# ``ActorTalents.lua:1216-1227``).
+_TRAP_PRIMING_ENDPOINTS_NOTE: dict[str, Any] = {
+    "text": (
+        "When Trap Priming is the controlling trap mastery talent "
+        "(Trap Priming procs or `turn_procs.trap_mastery_tid`), "
+        "the mastery endpoints are 12/60 instead of Trap Mastery's "
+        "25/100 (game/modules/tome/data/talents/cunning/"
+        "traps.lua:97-105,564,777)."
+    ),
+    "kind": "state_dependent",
+    "evidence": None,
+    "source": "source_reviewed",
+    "source_ref": (
+        "game/modules/tome/data/talents/cunning/traps.lua:97-105,564,777"
+    ),
+}
+
+
+SOURCE_REVIEWED_COHORT_V5_SPECIAL_CARRIERS: dict[str, dict[str, Any]] = {
+    "T_CREEPING_DARKNESS:3": {
+        "from_reason": ("no_source_candidate", "no_transform_fit"),
+        "fragment": (
+            "floor({{cs|Raw Talent Level of Creeping Darkness"
+            " + Raw Talent Level of Dark Vision"
+            " + Raw Talent Level of Dark Torrent"
+            " + Raw Talent Level of Dark Tendrils|5|1|40|20}})"
+        ),
+        "template": "cs",
+        "args": [
+            (
+                "Raw Talent Level of Creeping Darkness"
+                " + Raw Talent Level of Dark Vision"
+                " + Raw Talent Level of Dark Torrent"
+                " + Raw Talent Level of Dark Tendrils"
+            ),
+            "5",
+            "1",
+            "40",
+            "20",
+        ],
+        "rounding": "floor",
+        "source": (
+            "game/modules/tome/data/talents/cursed/darkness.lua:140-153,348-353"
+        ),
+    },
+    "T_SHADOW_MAGES:3": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": "Talent Level >= 3 ? {{gtl|1|5|raw}} : 0",
+        "template": "gtl",
+        "args": ["1", "5", "raw"],
+        "rounding": None,
+        "source": (
+            "game/modules/tome/data/talents/cursed/shadows.lua:553-559,598-602"
+        ),
+    },
+    "T_SHADOW_MAGES:4": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": (
+            "floor(Talent Level) >= 3 ? "
+            "{{cl|sqrt(Talent Level)|100|7|1|15.65|2.23}} : 0"
+        ),
+        "template": "cl",
+        "args": ["sqrt(Talent Level)", "100", "7", "1", "15.65", "2.23"],
+        "rounding": None,
+        "source": (
+            "game/modules/tome/data/talents/cursed/shadows.lua:543-549,598-602; "
+            "game/modules/tome/class/interface/Combat.lua:1521"
+        ),
+    },
+    "T_WEAKNESS:4": {
+        "from_reason": ("no_source_candidate", "no_transform_fit"),
+        "fragment": (
+            "{{cs|Talent Level of Gloom + Talent Level of Weakness"
+            " + Talent Level of Mindrot + Talent Level of Sanctuary"
+            "|1|1|40|20|0.7}}"
+        ),
+        "template": "cs",
+        "args": [
+            (
+                "Talent Level of Gloom + Talent Level of Weakness"
+                " + Talent Level of Mindrot + Talent Level of Sanctuary"
+            ),
+            "1",
+            "1",
+            "40",
+            "20",
+            "0.7",
+        ],
+        "rounding": None,
+        "source": (
+            "game/modules/tome/data/talents/cursed/gloom.lua:29-32,150,153"
+        ),
+    },
+    "T_BOULDER_ROCK:5": {
+        "from_reason": "unverified_x",
+        "fragment": "{{cs|Strength * (2 * Raw Talent Level)|12|0|262|500}}",
+        "template": "cs",
+        "args": ["Strength * (2 * Raw Talent Level)", "12", "0", "262", "500"],
+        "rounding": None,
+        "source": (
+            "game/modules/tome/data/talents/spells/deeprock.lua:89,92; "
+            "game/modules/tome/data/talents/misc/npcs.lua:1167,1181"
+        ),
+    },
+    "T_TRAP_MASTERY:3": {
+        "from_reason": ("no_source_candidate", "no_transform_fit"),
+        "fragment": (
+            "max(1, {{cs|Talent Level * Cunning|10|3.75|75|125|0.25}})"
+        ),
+        "template": "cs",
+        "args": [
+            "Talent Level * Cunning",
+            "10",
+            "3.75",
+            "75",
+            "125",
+            "0.25",
+        ],
+        "rounding": None,
+        "source": (
+            "game/modules/tome/data/talents/cunning/traps.lua:"
+            "73,102-106,565,665"
+        ),
+    },
+    "T_TRAP_MASTERY:4": {
+        "from_reason": ("no_source_candidate", "no_transform_fit"),
+        "fragment": (
+            "1.25 * max(1, {{cs|Talent Level * Cunning"
+            "|10|3.75|75|125|0.25}})"
+        ),
+        "template": "cs",
+        "args": [
+            "Talent Level * Cunning",
+            "10",
+            "3.75",
+            "75",
+            "125",
+            "0.25",
+        ],
+        "rounding": None,
+        "source": (
+            "game/modules/tome/data/talents/cunning/traps.lua:73,565,636,665"
+        ),
+    },
+    "T_TRAP_MASTERY:6": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": (
+            "min(100, 10 * {{trap|25|100|Cun}}"
+            " + min(25, Talent Level of Trap Launcher))"
+        ),
+        "template": "trap",
+        "args": ["25", "100", "Cun"],
+        "rounding": None,
+        "source": (
+            "game/modules/tome/data/talents/cunning/traps.lua:"
+            "84,102-106,564,665,763,777"
+        ),
+        "notes": [_TRAP_PRIMING_ENDPOINTS_NOTE],
+    },
+    "T_PURGING_TRAP:0": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": "(25 + {{trap|25|100|Wil}} * 25)",
+        "template": "trap",
+        "args": ["25", "100", "Wil"],
+        "rounding": None,
+        "source": (
+            "game/modules/tome/data/talents/cunning/traps.lua:"
+            "102-106,1860,1948-1960"
+        ),
+        "notes": [_TRAP_PRIMING_ENDPOINTS_NOTE],
+    },
+    "T_PURGING_TRAP:1": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": "((25 + {{trap|25|100|Wil}} * 25) / 2)",
+        "template": "trap",
+        "args": ["25", "100", "Wil"],
+        "rounding": None,
+        "source": (
+            "game/modules/tome/data/talents/cunning/traps.lua:"
+            "102-106,1860,1948-1960"
+        ),
+        "notes": [_TRAP_PRIMING_ENDPOINTS_NOTE],
+    },
+    "T_PURGING_TRAP:2": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": "((25 + {{trap|25|100|Wil}} * 25) / 4)",
+        "template": "trap",
+        "args": ["25", "100", "Wil"],
+        "rounding": None,
+        "source": (
+            "game/modules/tome/data/talents/cunning/traps.lua:"
+            "102-106,1860,1948-1960"
+        ),
+        "notes": [_TRAP_PRIMING_ENDPOINTS_NOTE],
+    },
+    "T_PURGING_TRAP:3": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": "((25 + {{trap|25|100|Wil}} * 25) / 4)",
+        "template": "trap",
+        "args": ["25", "100", "Wil"],
+        "rounding": None,
+        "source": (
+            "game/modules/tome/data/talents/cunning/traps.lua:"
+            "102-106,1860,1948-1960"
+        ),
+        "notes": [_TRAP_PRIMING_ENDPOINTS_NOTE],
+    },
+    "T_PURGING_TRAP:4": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": "(25 + {{trap|25|100|Wil}} * 25)",
+        "template": "trap",
+        "args": ["25", "100", "Wil"],
+        "rounding": None,
+        "source": (
+            "game/modules/tome/data/talents/cunning/traps.lua:"
+            "102-106,1860,1948-1960"
+        ),
+        "notes": [_TRAP_PRIMING_ENDPOINTS_NOTE],
+    },
+}
+
+
 # F2b-5 symbolic paradox-modifier / Extension carriers from the F2b review
 # (2026-12-10), extended by F4 (2026-12-14) with Time Stop and Entropy.  Each
 # slot's ``getDuration`` is exactly
@@ -6684,6 +6922,7 @@ def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | Non
             or SOURCE_REVIEWED_COHORT_V3_CARRIERS.get(slot_id)
             or SOURCE_REVIEWED_COHORT_V4_CARRIERS.get(slot_id)
             or SOURCE_REVIEWED_COHORT_V5_CARRIERS.get(slot_id)
+            or SOURCE_REVIEWED_COHORT_V5_SPECIAL_CARRIERS.get(slot_id)
         )
         special_carrier = SOURCE_REVIEWED_COHORT_V4_SPECIAL_CARRIERS.get(slot_id)
         static_review = SOURCE_PROVEN_STATIC.get(slot_id)
@@ -7079,6 +7318,7 @@ def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | Non
             or SOURCE_REVIEWED_COHORT_V4_CARRIERS.get(slot_id)
             or SOURCE_REVIEWED_COHORT_V4_SPECIAL_CARRIERS.get(slot_id)
             or SOURCE_REVIEWED_COHORT_V5_CARRIERS.get(slot_id)
+            or SOURCE_REVIEWED_COHORT_V5_SPECIAL_CARRIERS.get(slot_id)
         )
         if cohort_carrier is not None:
             from_reason = cohort_carrier.get("from_reason")

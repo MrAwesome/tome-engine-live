@@ -20588,5 +20588,585 @@ class Phase9RoutineCarrierSourceReviewTests(unittest.TestCase):
         )
 
 
+class Phase9SpecialCarrierSourceReviewTests(unittest.TestCase):
+    """P9-5: the 13 special existing-template carriers from cohort v5."""
+
+    CARRIERS = {
+        "T_CREEPING_DARKNESS:3": {
+            "reason": "no_source_candidate",
+            "fragment": (
+                "floor({{cs|Raw Talent Level of Creeping Darkness"
+                " + Raw Talent Level of Dark Vision"
+                " + Raw Talent Level of Dark Torrent"
+                " + Raw Talent Level of Dark Tendrils|5|1|40|20}})"
+            ),
+            "template": "cs",
+            "args": [
+                (
+                    "Raw Talent Level of Creeping Darkness"
+                    " + Raw Talent Level of Dark Vision"
+                    " + Raw Talent Level of Dark Torrent"
+                    " + Raw Talent Level of Dark Tendrils"
+                ),
+                "5",
+                "1",
+                "40",
+                "20",
+            ],
+            "rounding": "floor",
+            "source": (
+                "game/modules/tome/data/talents/cursed/"
+                "darkness.lua:140-153,348-353"
+            ),
+        },
+        "T_SHADOW_MAGES:3": {
+            "reason": "expression_unverified",
+            "fragment": "Talent Level >= 3 ? {{gtl|1|5|raw}} : 0",
+            "template": "gtl",
+            "args": ["1", "5", "raw"],
+            "rounding": None,
+            "source": (
+                "game/modules/tome/data/talents/cursed/"
+                "shadows.lua:553-559,598-602"
+            ),
+        },
+        "T_SHADOW_MAGES:4": {
+            "reason": "expression_unverified",
+            "fragment": (
+                "floor(Talent Level) >= 3 ? "
+                "{{cl|sqrt(Talent Level)|100|7|1|15.65|2.23}} : 0"
+            ),
+            "template": "cl",
+            "args": ["sqrt(Talent Level)", "100", "7", "1", "15.65", "2.23"],
+            "rounding": None,
+            "source": (
+                "game/modules/tome/data/talents/cursed/"
+                "shadows.lua:543-549,598-602; "
+                "game/modules/tome/class/interface/Combat.lua:1521"
+            ),
+        },
+        "T_WEAKNESS:4": {
+            "reason": "no_source_candidate",
+            "fragment": (
+                "{{cs|Talent Level of Gloom + Talent Level of Weakness"
+                " + Talent Level of Mindrot + Talent Level of Sanctuary"
+                "|1|1|40|20|0.7}}"
+            ),
+            "template": "cs",
+            "args": [
+                (
+                    "Talent Level of Gloom + Talent Level of Weakness"
+                    " + Talent Level of Mindrot + Talent Level of Sanctuary"
+                ),
+                "1",
+                "1",
+                "40",
+                "20",
+                "0.7",
+            ],
+            "rounding": None,
+            "source": (
+                "game/modules/tome/data/talents/cursed/gloom.lua:29-32,150,153"
+            ),
+        },
+        "T_BOULDER_ROCK:5": {
+            "reason": "unverified_x",
+            "fragment": "{{cs|Strength * (2 * Raw Talent Level)|12|0|262|500}}",
+            "template": "cs",
+            "args": [
+                "Strength * (2 * Raw Talent Level)",
+                "12",
+                "0",
+                "262",
+                "500",
+            ],
+            "rounding": None,
+            "source": (
+                "game/modules/tome/data/talents/spells/deeprock.lua:89,92; "
+                "game/modules/tome/data/talents/misc/npcs.lua:1167,1181"
+            ),
+        },
+        "T_TRAP_MASTERY:3": {
+            "reason": "no_source_candidate",
+            "fragment": (
+                "max(1, {{cs|Talent Level * Cunning|10|3.75|75|125|0.25}})"
+            ),
+            "template": "cs",
+            "args": [
+                "Talent Level * Cunning",
+                "10",
+                "3.75",
+                "75",
+                "125",
+                "0.25",
+            ],
+            "rounding": None,
+            "source": (
+                "game/modules/tome/data/talents/cunning/"
+                "traps.lua:73,102-106,565,665"
+            ),
+        },
+        "T_TRAP_MASTERY:4": {
+            "reason": "no_source_candidate",
+            "fragment": (
+                "1.25 * max(1, {{cs|Talent Level * Cunning"
+                "|10|3.75|75|125|0.25}})"
+            ),
+            "template": "cs",
+            "args": [
+                "Talent Level * Cunning",
+                "10",
+                "3.75",
+                "75",
+                "125",
+                "0.25",
+            ],
+            "rounding": None,
+            "source": (
+                "game/modules/tome/data/talents/cunning/"
+                "traps.lua:73,565,636,665"
+            ),
+        },
+        "T_TRAP_MASTERY:6": {
+            "reason": "expression_unverified",
+            "fragment": (
+                "min(100, 10 * {{trap|25|100|Cun}}"
+                " + min(25, Talent Level of Trap Launcher))"
+            ),
+            "template": "trap",
+            "args": ["25", "100", "Cun"],
+            "rounding": None,
+            "source": (
+                "game/modules/tome/data/talents/cunning/"
+                "traps.lua:84,102-106,564,665,763,777"
+            ),
+            "notes": True,
+        },
+        "T_PURGING_TRAP:0": {
+            "reason": "expression_unverified",
+            "fragment": "(25 + {{trap|25|100|Wil}} * 25)",
+            "template": "trap",
+            "args": ["25", "100", "Wil"],
+            "rounding": None,
+            "source": (
+                "game/modules/tome/data/talents/cunning/"
+                "traps.lua:102-106,1860,1948-1960"
+            ),
+            "notes": True,
+        },
+        "T_PURGING_TRAP:1": {
+            "reason": "expression_unverified",
+            "fragment": "((25 + {{trap|25|100|Wil}} * 25) / 2)",
+            "template": "trap",
+            "args": ["25", "100", "Wil"],
+            "rounding": None,
+            "source": (
+                "game/modules/tome/data/talents/cunning/"
+                "traps.lua:102-106,1860,1948-1960"
+            ),
+            "notes": True,
+        },
+        "T_PURGING_TRAP:2": {
+            "reason": "expression_unverified",
+            "fragment": "((25 + {{trap|25|100|Wil}} * 25) / 4)",
+            "template": "trap",
+            "args": ["25", "100", "Wil"],
+            "rounding": None,
+            "source": (
+                "game/modules/tome/data/talents/cunning/"
+                "traps.lua:102-106,1860,1948-1960"
+            ),
+            "notes": True,
+        },
+        "T_PURGING_TRAP:3": {
+            "reason": "expression_unverified",
+            "fragment": "((25 + {{trap|25|100|Wil}} * 25) / 4)",
+            "template": "trap",
+            "args": ["25", "100", "Wil"],
+            "rounding": None,
+            "source": (
+                "game/modules/tome/data/talents/cunning/"
+                "traps.lua:102-106,1860,1948-1960"
+            ),
+            "notes": True,
+        },
+        "T_PURGING_TRAP:4": {
+            "reason": "expression_unverified",
+            "fragment": "(25 + {{trap|25|100|Wil}} * 25)",
+            "template": "trap",
+            "args": ["25", "100", "Wil"],
+            "rounding": None,
+            "source": (
+                "game/modules/tome/data/talents/cunning/"
+                "traps.lua:102-106,1860,1948-1960"
+            ),
+            "notes": True,
+        },
+    }
+
+    FORMAT_CASES = {
+        "T_CREEPING_DARKNESS:3": ("%d%%", "1", "Value is 1%.", "%"),
+        "T_SHADOW_MAGES:3": ("%d", "1", "Value is 1.", ""),
+        "T_SHADOW_MAGES:4": ("%d%%", "1", "Value is 1%.", "%"),
+        "T_WEAKNESS:4": ("%d", "1", "Value is 1.", ""),
+        "T_BOULDER_ROCK:5": ("%0.2f", "1.00", "Value is 1.00.", ""),
+        "T_TRAP_MASTERY:3": ("%d", "1", "Value is 1.", ""),
+        "T_TRAP_MASTERY:4": ("%d", "1", "Value is 1.", ""),
+        "T_TRAP_MASTERY:6": ("%d%%", "1", "Value is 1%.", "%"),
+        "T_PURGING_TRAP:0": ("%d", "1", "Value is 1.", ""),
+        "T_PURGING_TRAP:1": ("%d", "1", "Value is 1.", ""),
+        "T_PURGING_TRAP:2": ("%d", "1", "Value is 1.", ""),
+        "T_PURGING_TRAP:3": ("%d", "1", "Value is 1.", ""),
+        "T_PURGING_TRAP:4": ("%0.2f", "1.00", "Value is 1.00.", ""),
+    }
+
+    @staticmethod
+    def _slot(slot_id, reason_code=None, status="sampled", **extra):
+        slot = {
+            "slot_id": slot_id,
+            "kind": "numeric",
+            "status": status,
+            "reason_code": reason_code,
+            "transform": [],
+            "call": None,
+            "arg_values": {},
+        }
+        slot.update(extra)
+        return slot
+
+    @staticmethod
+    def _row(
+        talent_id, slot_id, directive, token, record_text, reason, value=0.0
+    ):
+        return {
+            "talent_id": talent_id,
+            "name": talent_id,
+            "formats": {
+                "baseline": [
+                    {
+                        "ordinal": 1,
+                        "format": "Value is " + directive + ".",
+                        "args": [value],
+                        "spans": [{"token": token}],
+                    }
+                ]
+            },
+            "texts": {"baseline": {"record": record_text}},
+            "slots": [
+                {
+                    "slot_id": slot_id,
+                    "kind": "numeric",
+                    "status": "sampled",
+                    "reason_code": reason,
+                    "format_ordinal": 1,
+                    "arg_index": 1,
+                    "arg_values": {"baseline": value},
+                    "call": None,
+                    "transform": [],
+                }
+            ],
+        }
+
+    def test_map_accounts_for_exactly_the_thirteen_targets(self):
+        self.assertEqual(
+            set(wiki.SOURCE_REVIEWED_COHORT_V5_SPECIAL_CARRIERS),
+            set(self.CARRIERS),
+        )
+        self.assertEqual(
+            len(wiki.SOURCE_REVIEWED_COHORT_V5_SPECIAL_CARRIERS), 13
+        )
+        existing = (
+            set(wiki.SOURCE_REVIEWED_CARRIERS)
+            | set(wiki.SOURCE_REVIEWED_COMPOSITE_CARRIERS)
+            | set(wiki.SOURCE_REVIEWED_CTS_CARRIERS)
+            | set(wiki.SOURCE_REVIEWED_COHORT_V2_CARRIERS)
+            | set(wiki.SOURCE_REVIEWED_COHORT_V3_CARRIERS)
+            | set(wiki.SOURCE_REVIEWED_COHORT_V4_CARRIERS)
+            | set(wiki.SOURCE_REVIEWED_COHORT_V4_SPECIAL_CARRIERS)
+            | set(wiki.SOURCE_REVIEWED_COHORT_V5_CARRIERS)
+            | set(wiki.SOURCE_REVIEWED_PM_EXTENSION_CARRIERS)
+        )
+        self.assertFalse(set(self.CARRIERS) & existing)
+
+    def test_each_carrier_emits_fragment_template_args_rounding_source(self):
+        for slot_id, expected in self.CARRIERS.items():
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    talent_id, self._slot(slot_id, expected["reason"])
+                )
+                self.assertEqual(rendered["status"], "ok")
+                self.assertEqual(rendered["fragment"], expected["fragment"])
+                self.assertEqual(rendered["template"], expected["template"])
+                self.assertEqual(rendered["args"], expected["args"])
+                self.assertEqual(rendered["rounding"], expected["rounding"])
+                self.assertEqual(rendered["source"], expected["source"])
+                self.assertIsNone(rendered.get("literal"))
+                self.assertIsNone(rendered.get("reason"))
+                self.assertNotIn("<x>", rendered["fragment"])
+                if expected.get("notes"):
+                    self.assertEqual(len(rendered["notes"]), 1)
+                    note = rendered["notes"][0]
+                    self.assertIn("Trap Priming", note["text"])
+                    self.assertIn("12/60", note["text"])
+                    self.assertIn("25/100", note["text"])
+                    self.assertEqual(note["kind"], "state_dependent")
+                    self.assertEqual(note["source"], "source_reviewed")
+                    self.assertNotIn(note["text"], rendered["fragment"])
+                else:
+                    self.assertEqual(rendered["notes"], [])
+
+    def test_parameter_order_and_symbols_match_templates(self):
+        dark = wiki.SOURCE_REVIEWED_COHORT_V4_CARRIERS["T_DARK_VISION:2"]
+        creeping = self.CARRIERS["T_CREEPING_DARKNESS:3"]
+        self.assertEqual(creeping["fragment"], dark["fragment"])
+        self.assertEqual(creeping["args"], dark["args"])
+        self.assertEqual(creeping["template"], "cs")
+        self.assertIn("Raw Talent Level of Creeping Darkness", creeping["fragment"])
+        self.assertIn("Raw Talent Level of Dark Tendrils", creeping["fragment"])
+        self.assertIn("darkness.lua:140-153,348-353", creeping["source"])
+
+        close = self.CARRIERS["T_SHADOW_MAGES:3"]
+        far = self.CARRIERS["T_SHADOW_MAGES:4"]
+        self.assertEqual(close["fragment"], "Talent Level >= 3 ? {{gtl|1|5|raw}} : 0")
+        self.assertNotIn("floor(Talent Level) >= 3", close["fragment"])
+        self.assertEqual(
+            far["fragment"],
+            "floor(Talent Level) >= 3 ? "
+            "{{cl|sqrt(Talent Level)|100|7|1|15.65|2.23}} : 0",
+        )
+        self.assertEqual(far["template"], "cl")
+        self.assertEqual(far["args"][0], "sqrt(Talent Level)")
+        self.assertEqual(close["fragment"].count("{{"), 1)
+        self.assertEqual(far["fragment"].count("{{"), 1)
+        self.assertNotIn("{{gtl", far["fragment"])
+        self.assertNotIn("{{cl", close["fragment"])
+        self.assertIn("shadows.lua:553-559,598-602", close["source"])
+        self.assertIn("shadows.lua:543-549,598-602", far["source"])
+        self.assertIn("Combat.lua:1521", far["source"])
+
+        weak = self.CARRIERS["T_WEAKNESS:4"]
+        for label in (
+            "Talent Level of Gloom",
+            "Talent Level of Weakness",
+            "Talent Level of Mindrot",
+            "Talent Level of Sanctuary",
+        ):
+            self.assertIn(label, weak["fragment"])
+        self.assertNotIn("Raw Talent Level", weak["fragment"])
+        self.assertEqual(weak["args"][-1], "0.7")
+        self.assertEqual(len(weak["args"]), 6)
+        self.assertEqual(weak["template"], "cs")
+
+        boulder = self.CARRIERS["T_BOULDER_ROCK:5"]
+        self.assertEqual(
+            boulder["fragment"],
+            "{{cs|Strength * (2 * Raw Talent Level)|12|0|262|500}}",
+        )
+        self.assertEqual(boulder["args"][0], "Strength * (2 * Raw Talent Level)")
+        self.assertNotIn("Str *", boulder["fragment"])
+        self.assertIn("deeprock.lua:89,92", boulder["source"])
+        self.assertIn("npcs.lua:1167,1181", boulder["source"])
+
+        detect = self.CARRIERS["T_TRAP_MASTERY:3"]
+        disarm = self.CARRIERS["T_TRAP_MASTERY:4"]
+        stealth = self.CARRIERS["T_TRAP_MASTERY:6"]
+        self.assertEqual(detect["args"][0], "Talent Level * Cunning")
+        self.assertEqual(disarm["args"], detect["args"])
+        self.assertTrue(disarm["fragment"].startswith("1.25 * max(1, "))
+        self.assertEqual(stealth["template"], "trap")
+        self.assertEqual(stealth["args"], ["25", "100", "Cun"])
+        self.assertEqual(
+            stealth["fragment"],
+            "min(100, 10 * {{trap|25|100|Cun}}"
+            " + min(25, Talent Level of Trap Launcher))",
+        )
+        self.assertEqual(stealth["fragment"].count("{{"), 1)
+        self.assertIn("Talent Level of Trap Launcher", stealth["fragment"])
+        self.assertNotIn("{{trap", detect["fragment"])
+
+        for ordinal in range(5):
+            slot_id = f"T_PURGING_TRAP:{ordinal}"
+            spec = self.CARRIERS[slot_id]
+            self.assertEqual(spec["template"], "trap")
+            self.assertEqual(spec["args"], ["25", "100", "Wil"])
+            self.assertIn("{{trap|25|100|Wil}}", spec["fragment"])
+            self.assertIn("traps.lua:102-106,1860,1948-1960", spec["source"])
+        self.assertEqual(
+            self.CARRIERS["T_PURGING_TRAP:2"]["fragment"],
+            self.CARRIERS["T_PURGING_TRAP:3"]["fragment"],
+        )
+        self.assertEqual(
+            self.CARRIERS["T_PURGING_TRAP:0"]["fragment"],
+            self.CARRIERS["T_PURGING_TRAP:4"]["fragment"],
+        )
+        self.assertEqual(
+            self.CARRIERS["T_PURGING_TRAP:0"]["fragment"],
+            "(25 + {{trap|25|100|Wil}} * 25)",
+        )
+        self.assertEqual(
+            self.CARRIERS["T_PURGING_TRAP:1"]["fragment"],
+            "((25 + {{trap|25|100|Wil}} * 25) / 2)",
+        )
+        self.assertTrue(
+            self.CARRIERS["T_PURGING_TRAP:2"]["fragment"].endswith(" / 4)")
+        )
+        self.assertEqual(
+            {spec["template"] for spec in self.CARRIERS.values()},
+            {"cs", "gtl", "cl", "trap"},
+        )
+        self.assertEqual(wiki.TRAP_TEMPLATE, "trap")
+
+    def test_pre_verify_reason_also_resolves_guarded_carriers(self):
+        for slot_id, expected in self.CARRIERS.items():
+            if expected["reason"] == "unverified_x":
+                continue
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    talent_id, self._slot(slot_id, "no_transform_fit")
+                )
+                self.assertEqual(rendered["status"], "ok")
+                self.assertEqual(rendered["fragment"], expected["fragment"])
+                self.assertEqual(rendered["source"], expected["source"])
+
+    def test_foreign_reason_fails_closed_for_every_carrier(self):
+        for slot_id in self.CARRIERS:
+            talent_id = slot_id.split(":", 1)[0]
+            for reason in (
+                "conditional_value",
+                "assumed_static",
+                "unsupported",
+                "ok",
+            ):
+                with self.subTest(slot=slot_id, reason=reason):
+                    rendered = wiki.render_slot(
+                        talent_id, self._slot(slot_id, reason)
+                    )
+                    self.assertEqual(rendered["status"], "no_annotation")
+                    self.assertEqual(rendered["reason"], reason)
+                    self.assertIsNone(rendered.get("fragment"))
+                    self.assertIsNone(rendered.get("source"))
+
+    def test_exact_slot_id_is_required_for_every_carrier(self):
+        for slot_id, expected in self.CARRIERS.items():
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    talent_id,
+                    self._slot(talent_id + ":99", expected["reason"]),
+                )
+                self.assertNotEqual(rendered["status"], "ok")
+                self.assertNotEqual(
+                    rendered.get("fragment"), expected["fragment"]
+                )
+                self.assertIsNone(rendered.get("source"))
+
+    def test_existing_ok_slots_are_not_overridden(self):
+        for slot_id in self.CARRIERS:
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    talent_id, self._slot(slot_id, "ok")
+                )
+                self.assertEqual(rendered["status"], "no_annotation")
+                self.assertEqual(rendered["reason"], "ok")
+                self.assertIsNone(rendered.get("fragment"))
+                self.assertIsNone(rendered.get("source"))
+
+    def test_correlated_slots_are_not_overridden(self):
+        for slot_id, expected in self.CARRIERS.items():
+            talent_id = slot_id.split(":", 1)[0]
+            slot = {
+                "slot_id": slot_id,
+                "kind": "numeric",
+                "status": "correlated",
+                "call": {"fn": "getTalentLevel", "kind": "observation"},
+                "arg_values": {"effective-1": 1.0, "effective-5": 5.0},
+                "transform": [],
+            }
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(talent_id, slot)
+                self.assertNotEqual(
+                    rendered.get("fragment"), expected["fragment"]
+                )
+                self.assertNotEqual(
+                    rendered.get("source"), expected["source"]
+                )
+
+    def test_export_pages_substitute_fragment_and_keep_notes_out_of_desc(self):
+        for slot_id, expected in self.CARRIERS.items():
+            talent_id = slot_id.split(":", 1)[0]
+            directive, token, record_text, suffix = self.FORMAT_CASES[slot_id]
+            with self.subTest(slot=slot_id):
+                row = self._row(
+                    talent_id,
+                    slot_id,
+                    directive,
+                    token,
+                    record_text,
+                    expected["reason"],
+                    value=1.0,
+                )
+                payload = export.build_export([row], [talent_id])
+                talent = payload["talents"][talent_id]
+                self.assertEqual(talent["layout"], "verified")
+                self.assertEqual(talent["placeholders"], 1)
+                self.assertEqual(
+                    talent["description"],
+                    f"Value is #slot{{{slot_id}}}{suffix}.",
+                )
+                self.assertEqual(
+                    pagegen.render_description(talent, payload["slots"]),
+                    f"Value is {expected['fragment']}{suffix}.",
+                )
+                page = pagegen.assemble_page(talent, payload["slots"])
+                self.assertEqual(
+                    page["desc"],
+                    f"Value is {expected['fragment']}{suffix}.",
+                )
+                if expected.get("notes"):
+                    self.assertEqual(len(page["notes"]), 1)
+                    self.assertIn("12/60", page["notes"][0]["text"])
+                    self.assertNotIn(
+                        page["notes"][0]["text"], page["desc"]
+                    )
+                else:
+                    self.assertEqual(page["notes"], [])
+
+    def test_prior_trap_and_dark_carriers_are_unchanged(self):
+        self.assertEqual(
+            len(wiki.SOURCE_REVIEWED_COHORT_V5_CARRIERS), 21
+        )
+        self.assertEqual(
+            len(wiki.SOURCE_REVIEWED_COHORT_V5_SPECIAL_CARRIERS), 13
+        )
+        trap = wiki.render_slot(
+            "T_DISARMING_TRAP",
+            self._slot("T_DISARMING_TRAP:0", "expression_unverified"),
+        )
+        self.assertEqual(trap["status"], "ok")
+        self.assertEqual(trap["fragment"], "(10 + {{trap|25|100|Cun}} * 30)")
+        dark = wiki.render_slot(
+            "T_DARK_VISION",
+            self._slot("T_DARK_VISION:2", "no_source_candidate"),
+        )
+        self.assertEqual(dark["status"], "ok")
+        self.assertEqual(
+            dark["fragment"],
+            self.CARRIERS["T_CREEPING_DARKNESS:3"]["fragment"],
+        )
+        priming = wiki.render_slot(
+            "T_TRAP_PRIMING",
+            self._slot("T_TRAP_PRIMING:3", "expression_unverified"),
+        )
+        self.assertEqual(priming["status"], "ok")
+        self.assertEqual(
+            priming["fragment"],
+            "min(100, {{trap|12|60|Cun}} * 10"
+            " + min(25, Talent Level of Trap Launcher))",
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
