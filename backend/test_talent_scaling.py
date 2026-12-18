@@ -13421,6 +13421,53 @@ class ExactLiteralSourceReviewTests(unittest.TestCase):
                 self.assertIsNone(rendered.get("source"))
                 self.assertEqual(rendered["notes"], [])
 
+    def test_exact_ids_reject_foreign_observation_call_shapes(self):
+        self.assertEqual(
+            wiki.SOURCE_REVIEWED_EXACT_LITERALS["T_SLIME_ROOTS:1"].get("call_fn"),
+            "getTalentRadius",
+        )
+        self.assertEqual(
+            wiki.SOURCE_REVIEWED_EXACT_LITERALS["T_GLYPHS:10"].get("call_fn"),
+            "getTalentRange",
+        )
+        cases = {
+            "T_SHALOREN_SPEED:0": (
+                "T_SHALOREN_SPEED",
+                ("getTalentRadius", "getTalentRange", "getTalentMastery"),
+            ),
+            "T_ELDRITCH_BLOW:0": (
+                "T_ELDRITCH_BLOW",
+                ("getTalentRadius", "getTalentRange", "getTalentMastery"),
+            ),
+            "T_SLIME_ROOTS:1": (
+                "T_SLIME_ROOTS",
+                ("getTalentRange", "getTalentMastery"),
+            ),
+            "T_GLYPHS:10": (
+                "T_GLYPHS",
+                ("getTalentRadius", "getTalentMastery"),
+            ),
+        }
+        for slot_id, (talent_id, foreign_fns) in cases.items():
+            for fn in foreign_fns:
+                with self.subTest(slot=slot_id, fn=fn):
+                    slot = {
+                        "slot_id": slot_id,
+                        "kind": "numeric",
+                        "status": "correlated",
+                        "call": {
+                            "fn": fn,
+                            "kind": "observation",
+                            "ordinal": 6,
+                        },
+                        "transform": ["identity"],
+                        "arg_values": {},
+                    }
+                    rendered = wiki.render_slot(talent_id, slot)
+                    self.assertNotEqual(rendered["status"], "literal")
+                    self.assertIsNone(rendered.get("literal"))
+                    self.assertIsNone(rendered.get("source"))
+
     def test_cohort_v6_prior_exact_rows_are_unchanged(self):
         dream = wiki.render_slot(
             "T_DREAM_CRUSHER",

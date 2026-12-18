@@ -3776,6 +3776,7 @@ SOURCE_REVIEWED_EXACT_LITERALS: dict[str, dict[str, Any]] = {
     },
     "T_SLIME_ROOTS:1": {
         "from_reason": "unsupported",
+        "call_fn": "getTalentRadius",
         "literal": {
             "text": "min(4, max(1, 4 - Talent Level / 2))",
             "source": (
@@ -8413,8 +8414,7 @@ def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | Non
         elif (
             exact_review is not None
             and call_fn == "getTalentRadius"
-            and exact_review.get("call_fn", "getTalentRadius")
-            == "getTalentRadius"
+            and exact_review.get("call_fn") == "getTalentRadius"
             and (slot.get("call") or {}).get("kind") == "observation"
         ):
             from_reason = exact_review.get("from_reason")
@@ -8435,8 +8435,7 @@ def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | Non
             # fail closed.
             exact_review is not None
             and call_fn == "getTalentRange"
-            and exact_review.get("call_fn", "getTalentRange")
-            == "getTalentRange"
+            and exact_review.get("call_fn") == "getTalentRange"
             and (slot.get("call") or {}).get("kind") == "observation"
         ):
             from_reason = exact_review.get("from_reason")
