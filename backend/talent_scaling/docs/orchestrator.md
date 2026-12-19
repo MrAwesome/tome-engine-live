@@ -1,13 +1,15 @@
 # Talent-scaling orchestrator playbook
 
-Status: active playbook; no phase board is active. Phase 11 is complete and
-closed in [`phase11-report.md`](phase11-report.md):
+Status: active playbook. Phase 12 is the current active board:
+[`phase12-tasks.md`](phase12-tasks.md), plan
+[`phase12-plan.md`](phase12-plan.md), and triage
+[`phase12-triage.md`](phase12-triage.md). Phase 11 is complete and closed in
+[`phase11-report.md`](phase11-report.md):
 [`phase11-tasks.md`](phase11-tasks.md), plan
 [`phase11-plan.md`](phase11-plan.md), and triage
 [`phase11-triage.md`](phase11-triage.md). The tracked deferred
 [`unmapped-backlog.md`](unmapped-backlog.md) holds the 51 unmapped failing
-talents / 72 blockers; no page mapping/creation decision is pending, and no
-next phase board is active. Phase 10 is complete and closed in
+talents / 72 blockers; no page mapping/creation decision is pending. Phase 10 is complete and closed in
 [`phase10-report.md`](phase10-report.md): [`phase10-tasks.md`](phase10-tasks.md),
 plan [`phase10-plan.md`](phase10-plan.md), triage
 [`phase10-triage.md`](phase10-triage.md), and cohort manifest

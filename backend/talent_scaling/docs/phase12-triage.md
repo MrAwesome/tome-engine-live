@@ -1,0 +1,148 @@
+# Phase 12 triage: generated-output follow-up polish
+
+Status: active, created 2026-12-19. Source triage for phase-12 cards; computed
+read-only from the frozen phase-11 `ts5-f6` artifacts, the private
+`/tmp/opencode/phase11-current-export` snapshot, and the local read-only wiki
+cache at `/home/glenn/code/tome-wiki-updates/talents` (commit `8a2b5aa4`). No
+wiki page, engine run, tracked artifact, or source tree was changed.
+
+Plan: [`phase12-plan.md`](phase12-plan.md). Board:
+[`phase12-tasks.md`](phase12-tasks.md). Unmapped backlog:
+[`unmapped-backlog.md`](unmapped-backlog.md).
+
+## Baseline
+
+| Measure | Phase-11 final / phase-12 start |
+| --- | ---: |
+| Mapped pages assembling | 1,303 / 1,303 |
+| All-talent pagegen | 1,437 / 1,488 |
+| Combined slots | 3,763 = 3263 ok / 53 no_annotation / 19 needs_manual / 0 unsupported / 342 literal / 86 variable |
+| Base slots | 2,675 = 2332 ok / 21 no_annotation / 19 needs_manual / 0 unsupported / 243 literal / 60 variable |
+| Base pagegen | 1,011 / 1,040 |
+| Quick diff sample (`seed=20261218`, 10 each 1.7.6/no-version/outdated) | 30 pages: 28 changed, 2 unchanged |
+| Unmapped failing backlog | 51 talents / 72 blockers |
+
+## Defect classes and routes
+
+| Class | Measured scope | Route | Card |
+| --- | ---: | --- | ---: |
+| Single-newline collapse | `984/1,303` generated mapped pages have adjacent nonblank lines; `768` cached pages have paragraph/`<br />` separation where generated has no blank line | Convert nonblank line boundaries to visible wiki separation at the pagegen/wiki boundary; preserve templates/placeholders/notes/paragraphs | P12-1 |
+| Loose template-bearing arithmetic before `%`/`points` | `40` mapped slots / `34` pages (`32` `%` + `8` `points`), plus reviewed `T_MEDITATION:0/1` | Parenthesize exact existing arithmetic with exact-id/shape/reason guards; preserve math/status/provenance | P12-2 |
+| Phase-11 residual unparenthesized arithmetic | `T_DUCK_AND_DODGE:0` `15 - Raw Talent Level%` | Include in the same exact reviewed notation repair | P12-2 |
+| Italic pseudo-lists | `104` `''* item''` occurrences / `6` mapped pages | Convert paragraphs to contiguous wiki bullet list lines `* ''item''`; preserve item content/templates/notes | P12-3 |
+
+Counts overlap (one page can contain several classes).
+
+## P12-1: single-newline paragraph/line-break collapse
+
+Engine source description templates commonly use newline + indentation
+(`\n\t\t`) between sentences/paragraphs; P11-4 replaced tab runs with a space
+and stripped indentation, leaving `\n`. P11-5 converted explicit `<p>` blocks
+to blank lines, but did not normalize plain `\n` boundaries. In MediaWiki a
+single newline inside `desc=` is whitespace, not a paragraph or line break;
+cached wiki pages use blank lines or explicit `<br />` where visible
+separation is required.
+
+Observed quick-diff witness rows:
+
+| Page | Generated now | Cached/expected visible behavior |
+| --- | --- | --- |
+| `T_BLOCK` | first four sentences separated by single `\n`; only `Current Bonuses` has a blank line | cached page uses `<br />` between sentence lines and blank line before later content |
+| `T_GOLEM_MOLTEN_SKIN` | five paragraphs separated by single `\n` | cached page uses blank lines between paragraphs |
+| `T_KINETIC_SHIELD` | four paragraphs separated by single `\n` | cached page uses blank lines |
+| `T_MEDITATION` | five paragraphs separated by single `\n` | cached page uses blank lines |
+| `T_FACELESS` | two paragraphs separated by single `\n` | cached page uses blank line |
+| `T_WAR_HOUND` | description/stat lines separated by single `\n` | cached page uses blank lines between paragraphs |
+
+Measured over generated mapped descriptions: `984/1303` contain at least one
+adjacent nonblank line (`lines[i]` and `lines[i+1]` both nonempty);
+`768/1303` have cached paragraph (`\n\n`) or `<br>` separation while the
+generated description has no `\n\n`. This is a rendering defect, not a prose
+error; no prose edits.
+
+Target invariant for P12-1: generated mapped `desc=` has `0` adjacent nonblank
+lines (or explicit reviewed exceptions), remains deterministic/idempotent,
+preserves intentional blank-line paragraphs, existing raw `<p>/<span>/<ul>/
+<li>` and entity scan results remain `0`, and templates/placeholders/links/
+notes remain untouched. Update P11-4/P11-5 fixtures/tests where the old
+single-newline expectation was the defect.
+
+## P12-2: loose template-bearing arithmetic before `%`/`points`
+
+All `40` measured rows currently have status `ok`. Parenthesize the existing
+arithmetic expression without changing operands or template calls, for
+example `(30 + {{ctspd|12|60}})%` and `(100 - {{ctmd|40|50}}) points`.
+`T_HAYMAKER:2/3` use `{{cl|...}} * 100` before `%`, so the reviewed fix is
+`({{cl|...}} * 100)%` unless source verification finds an equivalent exact
+form; do not change the `cl` arguments. `T_DUCK_AND_DODGE:0` is pure arithmetic
+and becomes `(15 - Raw Talent Level)%`.
+
+`%` rows (`32` slots; includes `T_DUCK` and `T_HAYMAKER:2/3`):
+
+`T_ALLOYED_MUNITIONS:6`, `T_BURNING_SACRIFICE:1`, `T_CATALEPSY:2`,
+`T_CLARITY:1`, `T_DUAL_WEAPON_MASTERY:0`, `T_DUCK_AND_DODGE:0`,
+`T_ENTROPIC_GIFT:0`, `T_EXOTIC_MUNITIONS:4`, `T_FRANTIC_SUMMONING:0`,
+`T_GOLEM_MOLTEN_SKIN:2`, `T_HAYMAKER:2`, `T_HAYMAKER:3`, `T_LOCK_ON:0`,
+`T_MEDITATION:2`, `T_MIND_INJECTION:0`, `T_PHANTASMAL_SHIELD:0`,
+`T_PHASE_PULSE:1`, `T_PREMONITION:0`, `T_REPROACH:2`,
+`T_RESONANT_FOCUS:0`, `T_SAWWHEELS:0`, `T_SET_UP:2`, `T_SKATE:1`,
+`T_SKIRMISHER:0`, `T_SLIME_SPIT:2`, `T_STEADY_SHOT:1`, `T_THICK_FUR:0`,
+`T_THICK_FUR:1`, `T_THROWING_KNIVES:14`, `T_TRICK_SHOT:2`,
+`T_TRICK_SHOT:4`, `T_WARDEN_S_CALL:1`.
+
+`points` rows (`8` slots):
+
+`T_ARROW_THREADING:0`, `T_CHARGED_SHIELD:2`, `T_CHARGED_SHIELD:3`,
+`T_DART_LAUNCHER:1`, `T_KINETIC_SHIELD:2`, `T_KINETIC_SHIELD:3`,
+`T_THERMAL_SHIELD:2`, `T_THERMAL_SHIELD:3`.
+
+Additional reviewed siblings on the already-included `T_MEDITATION` page:
+`T_MEDITATION:0` (`0.1 * {{ctmd|20|120}} + 2` before `per turn`) and
+`T_MEDITATION:1` (`5 + {{ctmd|10|40}}` before comma) get visible parentheses
+under the same exact guards. No other loose-arithmetic rows are in P12-2 scope
+unless the generalized scan shows an unreviewed hit on one of these two pages;
+record any extra reviewed row in this triage.
+
+## P12-3: italic pseudo-list normalization
+
+The six affected mapped pages contain repeated paragraphs:
+
+```text
+''* Air Recycler''
+
+''* Back Support''
+```
+
+Engine source shape is `<p><span style="font-style: italic"><span
+class="tstr-font-italic">* Air Recycler</span></span></p>` (not `<ul>/<li>`),
+so P11-5 converted paragraphs/spans but left literal `*` inside italic.
+These are list entries: emit contiguous wiki list lines with italic item text:
+
+```text
+* ''Air Recycler''
+* ''Back Support''
+```
+
+Affected pages and measured occurrences: `T_SMITH` (25), `T_EXPLOSIVES`
+(19), `T_THERAPEUTICS` (17), `T_ELECTRICITY` (16), `T_MECHANICAL` (14),
+`T_CHEMISTRY` (13); total `104`. Preserve item order/text, templates
+(`{{t}}`, links, entities), paragraph separation before/after the list, and
+notes. Target scan: `0` `''* ` pseudo-list hits; lists are contiguous wiki
+bullet lines and idempotent.
+
+## Phase-11 scan gap
+
+Phase-11 QA scanned only raw engine tags/entities/whitespace and
+`PERCENT_ARITH_RES` for literal `Talent Level` arithmetic. It did not test:
+
+- adjacent nonblank lines in generated descriptions against MediaWiki
+  semantics;
+- template-bearing or pure arithmetic before `%`/`points` after a slot
+  placeholder;
+- italic `* ` pseudo-list paragraphs.
+
+Phase-12 QA must add generalized checks over all mapped generated descriptions
+and report exact counts; use the fresh quick diff
+`/tmp/opencode/phase12-quick-talents-wiki.diff` (same 30-page sample) as
+supplementary evidence. No engine rerun, wiki edit, publication, push, new
+template, or tracked artifact.

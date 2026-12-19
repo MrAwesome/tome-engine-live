@@ -92,7 +92,15 @@ not part of the runtime service or the character builder.
 - [`phase11-report.md`](phase11-report.md) — phase-11 closeout: output repair
   outcomes, scans, quick diff, final combined/base buckets and pagegen,
   decisions, artifact hashes, and remaining gaps. Phase 11 is complete and
-  closed; no next phase board is active.
+  closed.
+- [`phase12-plan.md`](phase12-plan.md) — phase-12 plan for generated-output
+  follow-up polish: newline separation, loose template arithmetic
+  parentheses, italic pseudo-lists, decisions, card targets, and measurement
+  path.
+- [`phase12-tasks.md`](phase12-tasks.md) — phase-12 task board for the
+  talent-scaling orchestrator.
+- [`phase12-triage.md`](phase12-triage.md) — phase-12 measured follow-up
+  defect triage and per-slot/page routing.
 - [`unmapped-backlog.md`](unmapped-backlog.md) — tracked deferred 51 unmapped
   failing talents / 72 blockers; no page mapping decided.
 
