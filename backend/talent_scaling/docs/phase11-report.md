@@ -56,7 +56,7 @@ and progress docs `94db50a`, `bf5640b`; P11-6 is the docs closeout commit):
 
 | Card | Commit(s) | Result |
 | --- | --- | --- |
-| P11-1 baseline text/state repair | `fa4da68`, `a126407` | `T_BLOCK:1` no-shield `error!` replaced with reviewed variable text + source note (`misc/objects.lua:277-345`); `11` live-state `None` rows reviewed in `wiki.SOURCE_REVIEWED_TEXT` with source notes; `T_WARD:0` baseline `None` kept as legitimate (`misc/objects.lua:225-233`); generated-desc `error!` guard added; buckets unchanged; 722 tests (3 skipped). |
+| P11-1 baseline text/state repair | `fa4da68`, `a126407` | All `12` static text rows reviewed; `11` converted to reviewed variable/source-note text in `wiki.SOURCE_REVIEWED_TEXT` (`T_BLOCK:1` no-shield `error!` + ten live-state `None` rows, with source notes such as `misc/objects.lua:277-345`); `T_WARD:0` baseline `None` intentionally kept as legitimate (`misc/objects.lua:225-233`); generated-desc `error!` guard added; buckets unchanged; 722 tests (3 skipped). |
 | P11-2 source-faithful formulas + false-fit guard | `e07972c`, `040a604` | `T_STEAMGUN_TURRET:2` reviewed variable text `a Deploy Turret-level-dependent amount of` (`steam/turrets.lua:240-242`) moves `ok→variable`; `T_WAR_HOUND:1/2`, `T_MINOTAUR:1/3`, `T_SPIDER:1` restored source call arguments/coefficients (`gifts/summon-melee.lua:114-115,343-344`; `gifts/summon-utility.lua:253-255`); same-proof source carriers kept `ok`; false-fit guard rejects reference-only and proportional-reassignment fits, including context-only and division paths; combined `3273/.../83 variable`; 733 tests. |
 | P11-3 `ctwd`/formula notation normalization | `0d39f71` | All `22` non-canonical `ctwd` rows source-dispositioned: `8` genuine percentage rewrites, `2` approved keeps (`T_FIERY_GRASP:1` exact `65|139.5` from `corruptions/brutality.lua:79,118-123`; `T_WAVE_OF_POWER:1` carrier `celestial/combat.lua:128,133,137`), `11` false-correlation rows corrected (including `T_UPPERCUT:1` source `cts`), and P11-2 `T_STEAMGUN_TURRET:2` untouched; `14` percent cases + `T_GOLEM_MOLTEN_SKIN` unit case parenthesized; reviewed deltas vs P11-2 recorded above; 740 tests. |
 | P11-4 whitespace normalization | `7d85a66` | Pure deterministic `wikitext.normalize_whitespace` wired at `pagegen._render` after placeholder substitution and sentinel guard; line endings, tabs, trailing/leading indentation, indentation-only lines, and blank-line runs normalized while preserving templates/placeholders/links/notes/paragraphs; raw records unchanged; buckets/pagegen unchanged; 747 tests. |
@@ -68,15 +68,19 @@ and progress docs `94db50a`, `bf5640b`; P11-6 is the docs closeout commit):
 - **D1 — Unmapped backlog stays out of scope and tracked.** The `51` failing
   talents / `72` blockers in [`unmapped-backlog.md`](unmapped-backlog.md) were
   not annotated or page-inferred; no page-mapping decision was made.
-- **D2 — No baseline sentinel/state leaks.** `T_BLOCK:1` renders
-  `Current Bonuses:  equipped shield-dependent bonuses` with the source note
-  outside `desc=`; `T_BLOCK` no-shield sentinel is `getBlockedTypes` returning
-  `"error!"` (`game/modules/tome/data/talents/misc/objects.lua:277-294`,
-  formatted `:344`). The `11` live-state rows emit reviewed variable text (`the
+- **D2 — No baseline sentinel/state leaks.** All `12` static text rows were
+  reviewed: `11` were converted to reviewed variable/source-note text
+  (`T_BLOCK:1` no-shield `error!` plus ten live-state `None` rows), while
+  `T_WARD:0` baseline `None` was intentionally kept because no active wards is
+  the legitimate default (`game/modules/tome/data/talents/misc/objects.lua:225-233`).
+  `T_BLOCK:1` renders `Current Bonuses:  equipped shield-dependent bonuses`
+  with the source note outside `desc=`; its no-shield sentinel is
+  `getBlockedTypes` returning `"error!"`
+  (`game/modules/tome/data/talents/misc/objects.lua:277-294`, formatted
+  `:344`). The ten converted live-state rows emit reviewed variable text (`the
   selected spell`, `the selected prophecy`, `the active cursed aura`, `the held
-  anomaly`) with exact source notes; `T_WARD:0` keeps baseline `None` because no
-  active wards is the legitimate default (`objects.lua:225-233`). Text slots
-  stay outside numeric slot buckets, so counts do not move.
+  anomaly`) with exact source notes. Text slots stay outside numeric slot
+  buckets, so counts do not move.
 - **D3 — Source-faithful formulas outrank grid-simple fits.**
   `T_STEAMGUN_TURRET:2` uses `self:getTalentLevel(self.T_DEPLOY_TURRET)` printed
   `%0.2f` (`game/addons/tome-orcs/tome-orcs/data/talents/steam/turrets.lua:240-242`)
@@ -116,7 +120,7 @@ renderer and frozen `ts5-f6` rows.
 | Defect scan | Before (phase-10 end) | After (phase-11 final) |
 | --- | ---: | ---: |
 | Baseline `error!` text leak | 1 page (`T_BLOCK`) | **0** |
-| Baseline `None` current-state rows | 11 pages / 11 static slots | **12/12 rows dispositioned** (11 reviewed variable text; `T_WARD:0` `None` intentional) |
+| Baseline `None` current-state rows | 11 pages / 11 static slots | **12 static text rows reviewed; 11 converted (`T_BLOCK:1` `error!` + ten live-state `None`); `T_WARD:0` `None` intentionally kept** |
 | Raw engine `<p>/<p>` tags | 130 pages | **0** |
 | Raw `<span>` tags | 86 pages | **0** |
 | Raw `<ul>/<li>` tags | 17 pages | **0** |
@@ -144,9 +148,9 @@ docs-only card): `T_DUCK_AND_DODGE:0` is an existing `ok` expression fragment
 `15 - Raw Talent Level` rendered directly before `%`, producing
 `15 - Raw Talent Level%` in the description. Its source is
 `math.max(10, (15 - getTalentLevelRaw) / 100)` printed `%d%%` in
-`game/modules/tome/data/talents/misc/races.lua:601-612`, but the fragment was
-not among the phase-11 reviewed notation rows; it remains a follow-up source
-review/parenthesization item rather than a hidden rewrite. Recorded here and in
+`game/modules/tome/data/talents/misc/races.lua:604,616-618`, but the fragment
+was not among the phase-11 reviewed notation rows; it remains an unfixed
+follow-up source review/parenthesization item rather than a hidden rewrite. Recorded here and in
 triage so the scan is not overstated as zero unparenthesized arithmetic across
 all pre-existing rows.
 

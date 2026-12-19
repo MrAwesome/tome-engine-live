@@ -226,10 +226,10 @@ skipped). No engine run, wiki edit, push, or tracked artifacts.
 
 Residual scan note: `T_DUCK_AND_DODGE:0` is a pre-existing `ok` expression
 fragment `15 - Raw Talent Level` rendered before `%`
-(`game/modules/tome/data/talents/misc/races.lua:601-612`, source
+(`game/modules/tome/data/talents/misc/races.lua:604,616-618`, source
 `math.max(10, (15 - getTalentLevelRaw) / 100)`). It was outside the reviewed
-14-occurrence list and was not changed in docs-only P11-6; track as a
-follow-up source review/parenthesization item.
+14-occurrence list and remains unfixed/unchanged in docs-only P11-6; track as
+a follow-up source review/parenthesization item.
 
 ## P11-6 outcome (2026-12-19)
 
@@ -249,15 +249,17 @@ run, no push. See [`phase11-report.md`](phase11-report.md).
 
 ## P11-1 outcome (2026-12-19)
 
-P11-1 reviewed all `12` static text rows from the table above. `11` live-state
-rows now use exact-id/baseline-guarded reviewed text in
-`wiki.SOURCE_REVIEWED_TEXT`; the reviewed text replaces the format argument and
-the source note stays in slot `notes` (outside `desc=`) through `export.py`
-(`text_slots` on the talent record) and `pagegen.py`. Reviewed text records are
-not added to the numeric `slots` buckets, so combined/base bucket counts are
-unchanged. `pagegen.py` now fails closed if any generated description still
-contains the `error!` sentinel. `T_WARD:0` keeps its baseline `None` because no
-active wards is the legitimate default (`game/modules/tome/data/talents/misc/objects.lua:225-233`).
+P11-1 reviewed all `12` static text rows from the table above. `11` were
+converted to exact-id/baseline-guarded reviewed variable/source-note text in
+`wiki.SOURCE_REVIEWED_TEXT` (`T_BLOCK:1` `error!` plus ten live-state `None`
+rows); the reviewed text replaces the format argument and the source note stays
+in slot `notes` (outside `desc=`) through `export.py` (`text_slots` on the
+talent record) and `pagegen.py`. `T_WARD:0` baseline `None` was intentionally
+kept because no active wards is the legitimate default
+(`game/modules/tome/data/talents/misc/objects.lua:225-233`). Reviewed text
+records are not added to the numeric `slots` buckets, so combined/base bucket
+counts are unchanged. `pagegen.py` now fails closed if any generated
+description still contains the `error!` sentinel.
 
 | Slot | Page | Baseline | Final disposition |
 | --- | --- | --- | --- |

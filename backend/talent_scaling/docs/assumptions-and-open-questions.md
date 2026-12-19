@@ -358,11 +358,12 @@ answers are recorded in the decision log. What remains:
 - D1 baseline sentinel/state text: `getBlockedTypes` returns the literal
   `"error!"` sentinel when the actor has no shield
   (`game/modules/tome/data/talents/misc/objects.lua:277-294`, formatted `:344`);
-  the with-shield list follows at `:296-345`. Generated `T_BLOCK:1` replaces it
-  with reviewed variable text + source note, while `T_WARD:0` keeps baseline
-  `None` because the ward list legitimately reports no active wards at baseline
-  (`objects.lua:225-233`). The `11` live-state `None` rows likewise use exact-id
-  reviewed text + notes; text rows stay outside numeric slot buckets.
+  the with-shield list follows at `:296-345`. `12` static text rows were
+  reviewed: `11` were converted to reviewed variable/source-note text
+  (`T_BLOCK:1` `error!` plus ten live-state `None` rows), while `T_WARD:0`
+  baseline `None` was intentionally kept because the ward list legitimately
+  reports no active wards at baseline (`objects.lua:225-233`). Text rows stay
+  outside numeric slot buckets.
 - D2 source-faithful formulas outrank coincidental fits: `T_STEAMGUN_TURRET:2`
   is `self:getTalentLevel(self.T_DEPLOY_TURRET)` printed `%0.2f`
   (`game/addons/tome-orcs/tome-orcs/data/talents/steam/turrets.lua:240-242`) and
@@ -396,8 +397,8 @@ answers are recorded in the decision log. What remains:
   untouched; notes stay in `notes`/`existing_notes`, never `desc=`. Residual
   pre-existing `T_DUCK_AND_DODGE:0` (`15 - Raw Talent Level` before `%`;
   source `math.max(10, (15 - getTalentLevelRaw) / 100)` at
-  `game/modules/tome/data/talents/misc/races.lua:601-612`) is recorded as a
-  follow-up outside the reviewed 14-case notation set.
+  `game/modules/tome/data/talents/misc/races.lua:604,616-618`) remains unfixed
+  and is recorded as a follow-up outside the reviewed 14-case notation set.
 
 ### 2026-12-18
 

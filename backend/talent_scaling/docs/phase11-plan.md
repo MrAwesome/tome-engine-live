@@ -172,7 +172,7 @@ Out of scope:
 
 | Card | Work | Primary write set | Expected outcome |
 | --- | --- | --- | --- |
-| P11-1 | Baseline text/state leak repair: `T_BLOCK:1` `error!`; review the 11 `None` state rows; sentinel guard/tests | `export.py`, `wiki.py`, tests | no `error!` in mapped desc; 12 text rows (1 `error!` + 11 `None`) reviewed; buckets unchanged |
+| P11-1 | Baseline text/state leak repair: `T_BLOCK:1` `error!`; review the 11 `None` state rows; sentinel guard/tests | `export.py`, `wiki.py`, tests | no `error!` in mapped desc; 12 static text rows reviewed, 11 converted (`T_BLOCK:1` `error!` + ten live-state `None`), `T_WARD:0` baseline `None` intentionally kept; buckets unchanged |
 | P11-2 | Source-faithful formulas + false-fit guard: `T_STEAMGUN_TURRET:2` variable row; 5 summon formula fixes; regression tests | `expr.py`, `wiki.py`, tests | `ok 3274→3273`, `variable 82→83`; other buckets unchanged; base directories unchanged |
 | P11-3 | `ctwd`/formula notation normalization: 22 non-canonical ctwd rows + 14 unparenthesized percent cases; source-guarded explicit fixes/tests | `wiki.py`, `expr.py`, `record.py`, tests | reviewed rows emitted in percentage/clean notation; measured combined `ok -10`, `literal +7`, `variable +3`, base `ok -3`, `literal +2`, `variable +1` |
 | P11-4 | Whitespace normalization at pagegen boundary: line endings, tabs, trailing spaces, indentation/blank-line runs, paragraph spacing | `pagegen.py`, new helper if needed, tests | whitespace scan clean; descriptions deterministic/idempotent; buckets unchanged |
@@ -234,5 +234,5 @@ clean checks, and remaining backlog/parity work. Remaining work after phase 11:
 `51` unmapped talents tracked in `unmapped-backlog.md`; broad page
 parity/formula-review backlog and `Template:Trap` publication gate remain
 separate; residual pre-existing `T_DUCK_AND_DODGE:0` percent-adjacent
-arithmetic is recorded as a follow-up. No engine run, no wiki edit, no push, no
-tracked artifacts. No next phase board is active.
+arithmetic remains unfixed and is recorded as a follow-up. No engine run, no
+wiki edit, no push, no tracked artifacts. No next phase board is active.

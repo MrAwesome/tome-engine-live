@@ -92,9 +92,10 @@ No engine rerun is needed.
 
 ## Card P11-1 — baseline text/state repair — **done**
 
-Commits: `fa4da68`, `a126407`. Outcome: `T_BLOCK:1` `error!` replaced with
-reviewed variable/baseline text + source note; mapped `error!` 0; 12/12 rows
-dispositioned; buckets/pagegen unchanged; 722 tests (3 skipped).
+Commits: `fa4da68`, `a126407`. Outcome: all `12` static text rows reviewed;
+`11` converted to reviewed variable/source-note text (`T_BLOCK:1` `error!` +
+ten live-state `None` rows); `T_WARD:0` baseline `None` intentionally kept;
+mapped `error!` 0; buckets/pagegen unchanged; 722 tests (3 skipped).
 
 Depends: phase-11 docs committed.
 
@@ -261,8 +262,8 @@ cases clean; fresh quick diff
 `/tmp/opencode/phase11-quick-talents-wiki.diff` same 30 IDs, `28` changed /
 `2` unchanged, defect cleanup verified; pinned `tome-1.7.6` clean; no tracked
 artifacts; report and docs updated. Residual pre-existing
-`T_DUCK_AND_DODGE:0` percent-adjacent arithmetic recorded in report/triage as
-follow-up (outside reviewed 14-case set).
+`T_DUCK_AND_DODGE:0` percent-adjacent arithmetic remains unfixed and is
+recorded in report/triage as follow-up (outside reviewed 14-case set).
 
 Depends: P11-5.
 
