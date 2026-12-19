@@ -66,7 +66,15 @@ in [`phase12-triage.md`](phase12-triage.md).
   `1,437/1,488`; base `1,011/1,040`. Record any reviewed status/bucket delta
   instead of forcing counts. Private evidence under `/tmp/opencode/`.
 
-## Card P12-1 — line/paragraph normalization — **open**
+## Card P12-1 — line/paragraph normalization — **done**
+
+Commit: `6c4d756`. Outcome: boundary-only `wikitext.normalize_whitespace`
+converts single newlines between adjacent nonblank description lines to
+blank-line paragraphs while preserving contiguous wiki list lines and an
+explicit trailing `<br>`; templates/placeholders/links/`<noinclude>` masked
+during splitting and restored verbatim; raw records/notes unchanged; mapped
+adjacent-defect pages `984 -> 0` (`16` contiguous-list/`<br>` exception pages
+with `67` pairs); buckets/pagegen unchanged; 934 tests OK (6 skipped).
 
 Depends: phase-12 docs committed.
 

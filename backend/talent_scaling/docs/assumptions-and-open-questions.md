@@ -385,6 +385,15 @@ answers are recorded in the decision log. What remains:
   `1` in `steam/dread.lua:138,148-153`); source review reclassified 11 such rows
   to exact literal/variable/`cts` outputs rather than wrong `ctwd` folds. Visible
   multi-token arithmetic before `%`/units gets parentheses; no new template.
+- P12-1 newline separation: MediaWiki collapses a single `\n` inside a
+  wiki `desc=` value to whitespace, while engine description templates use
+  `\n\t\t` between sentences/paragraphs. `wikitext.normalize_whitespace`
+  (`backend/talent_scaling/wikitext.py:69`) therefore turns adjacent nonblank
+  line boundaries into blank-line paragraphs after masking protected
+  templates/links/placeholders/`<noinclude>`; contiguous wiki list lines
+  (`*`/`#`/`:`/`;`) and an explicit trailing `<br>` keep single newlines.
+  Raw records/notes are untouched; mapped adjacent-nonblank-line pages dropped
+  from `984` to `0` (16 contiguous-list/`<br>` exception pages, 67 pairs).
 - D4 boundary-only normalization: engine descriptions carry XML-ish `<p>`,
   `<ul>/<li>`, paired `<span style=...>`/`<span class="tstr-...">` wrappers and
   observed entities `&hellip;`, `&mdash;`, `&lt;`, `&gt;`; raw engine style spans
