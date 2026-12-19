@@ -9021,6 +9021,21 @@ def _reviewed_text_slot(
         return None
     if slot.get("reason_code") or slot.get("reason_detail"):
         return None
+    # Text slots carry no recorded call or transform.  Reject any foreign
+    # call-shape metadata instead of letting an exact id override it.
+    if (
+        slot.get("call") is not None
+        or slot.get("transform") is not None
+        or slot.get("arg_transform") is not None
+    ):
+        return None
+    if slot.get("transform_candidates") not in (None, [], ()):
+        return None
+    if any(
+        slot.get(field) is not None
+        for field in ("call_args", "call_args_stable", "call_args_unstable")
+    ):
+        return None
     expected = review.get("from_baseline")
     mappings = [
         mapping

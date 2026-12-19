@@ -24524,6 +24524,8 @@ class BaselineTextRepairTests(unittest.TestCase):
             "values": {"baseline": baseline},
             "call": None,
             "transform": None,
+            "arg_transform": None,
+            "transform_candidates": [],
         }
         slot.update(overrides)
         return slot
@@ -24604,6 +24606,44 @@ class BaselineTextRepairTests(unittest.TestCase):
                     talent_id,
                     self._text_slot(
                         slot_id, baseline, reason_code="foreign_reason"
+                    ),
+                ),
+                "foreign_call": (
+                    talent_id,
+                    self._text_slot(
+                        slot_id,
+                        baseline,
+                        call={
+                            "fn": "combatTalentScale",
+                            "kind": "primitive",
+                            "ordinal": 1,
+                        },
+                    ),
+                ),
+                "foreign_transform": (
+                    talent_id,
+                    self._text_slot(
+                        slot_id, baseline, transform=["identity"]
+                    ),
+                ),
+                "foreign_arg_transform": (
+                    talent_id,
+                    self._text_slot(
+                        slot_id, baseline, arg_transform=["identity"]
+                    ),
+                ),
+                "foreign_transform_candidates": (
+                    talent_id,
+                    self._text_slot(
+                        slot_id,
+                        baseline,
+                        transform_candidates=[{"transform": ["identity"]}],
+                    ),
+                ),
+                "foreign_call_args": (
+                    talent_id,
+                    self._text_slot(
+                        slot_id, baseline, call_args=[slot_id, 1, 2]
                     ),
                 ),
                 "foreign_baseline": (
@@ -24692,6 +24732,29 @@ class BaselineTextRepairTests(unittest.TestCase):
         )
         talent = payload["talents"]["T_BLOCK"]
         self.assertEqual(talent["description"], "Current: error!")
+        with self.assertRaises(pagegen.PageAssemblyError) as caught:
+            pagegen.render_description(talent, payload["slots"])
+        self.assertEqual(caught.exception.slot_id, "T_BLOCK")
+        self.assertIn("error!", caught.exception.reason)
+
+    def test_foreign_call_shaped_block_text_slot_fails_closed(self):
+        payload = export.build_export(
+            [
+                self._row(
+                    "T_BLOCK:1",
+                    "error!",
+                    call={
+                        "fn": "combatTalentScale",
+                        "kind": "primitive",
+                        "ordinal": 1,
+                    },
+                )
+            ],
+            ["T_BLOCK"],
+        )
+        talent = payload["talents"]["T_BLOCK"]
+        self.assertEqual(talent["description"], "Current: error!")
+        self.assertNotIn("text_slots", talent)
         with self.assertRaises(pagegen.PageAssemblyError) as caught:
             pagegen.render_description(talent, payload["slots"])
         self.assertEqual(caught.exception.slot_id, "T_BLOCK")
