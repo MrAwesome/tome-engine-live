@@ -101,6 +101,10 @@ not part of the runtime service or the character builder.
   talent-scaling orchestrator.
 - [`phase12-triage.md`](phase12-triage.md) — phase-12 measured follow-up
   defect triage and per-slot/page routing.
+- [`phase12-report.md`](phase12-report.md) — phase-12 closeout: output-polish
+  outcomes, scans, quick diff, final combined/base buckets and pagegen,
+  decisions, artifact hashes, and remaining gaps. Phase 12 is complete and
+  closed.
 - [`unmapped-backlog.md`](unmapped-backlog.md) — tracked deferred 51 unmapped
   failing talents / 72 blockers; no page mapping decided.
 

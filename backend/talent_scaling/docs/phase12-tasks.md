@@ -1,10 +1,11 @@
 # Phase 12 task board: generated-output follow-up polish
 
-Status: active, created 2026-12-19. Phase 11 is complete and closed at
+Status: complete, closed 2026-12-20. Phase 11 is complete and closed at
 `c3da024` ([`phase11-report.md`](phase11-report.md)). Base:
 `talent-scaling-extraction` branch tip containing this board (on top of
 `c3da024`). Commit these phase-12 docs on the branch tip before creating card
-worktrees; use the current branch tip for every worktree.
+worktrees; use the current branch tip for every worktree. Closeout report:
+[`phase12-report.md`](phase12-report.md).
 
 Playbook: [`orchestrator.md`](orchestrator.md). Plan:
 [`phase12-plan.md`](phase12-plan.md). Triage:
@@ -161,7 +162,32 @@ raw tags/entities/whitespace/non-idempotence; templates/placeholders/notes/
 paragraph separation preserved; no tracked artifacts; commit once with
 `fix(talent-scaling): normalize italic pseudo-lists`.
 
-## Card P12-4 — QA, evidence, and closeout — **open**
+## Card P12-4 — QA, evidence, and closeout — **done**
+
+Commit: docs closeout (this docs commit). Outcome: full suite `943` tests OK
+(`6` skipped), `test_talent_scaling.py` `768` tests OK (`3` skipped); frozen
+`ts5-f6` combined/base projections match D6 exactly (zero bucket deltas;
+combined `3,763 = 3263 ok / 53 no_annotation / 19 needs_manual / 0
+unsupported / 342 literal / 86 variable`; base `2,675 = 2332 / 21 / 19 / 0 /
+243 / 60`; mapped pagegen `1,303/1,303`; all pagegen `1,437/1,488`; base
+`1,011/1,040`). Generalized scans using the pinned `8a2b5aa4` cache snapshot:
+adjacent-defect pages `0` (`16` pre-existing exception pages / `67` pairs plus
+`6` P12-3 bullet-list pages / `98` pairs = `22` pages / `165` pairs);
+`''* ` hits `0` with `104` items preserved across the six bullet pages;
+slot-aware simple/unreviewed loose arithmetic `0` (`40 -> 0`, `35` complex
+rows unchanged/out of scope; raw desc-text regex counts reported separately);
+raw tags/entities/tabs/CR/blank-runs/non-idempotence/placeholders/unresolved
+`<x>`/edge whitespace `0`; `error!` `0`; templates `1,244` pages; notes `88`
+pages / `115` notes; `existing_notes` `11` preserved; `22/22` `ctwd`
+dispositions with only approved fractional `T_FIERY_GRASP:1`. Fresh quick diff
+`/tmp/opencode/phase12-quick-talents-wiki.diff` (`22,572` bytes; sha256
+`8ca46c51…b241efd`): same `30` selected pages, `27` changed / `3` unchanged
+(`1.7.6` `8/2`, `no-version` `10/0`, `outdated` `9/1`), generated-side
+adjacent/pseudo-list defects `0`. Pinned `tome-1.7.6` clean at `624a6732`;
+frozen phase-1 hashes unchanged; no tracked artifacts or code/test/fixture/wiki
+changes. Report: [`phase12-report.md`](phase12-report.md). Remaining: `51`
+unmapped / `72` blockers, `Template:Trap` publication gate, and broad
+parity/formula backlog.
 
 Depends: P12-1, P12-2, P12-3 merged.
 

@@ -1,13 +1,17 @@
 # Phase 12 triage: generated-output follow-up polish
 
-Status: active, created 2026-12-19. Source triage for phase-12 cards; computed
-read-only from the frozen phase-11 `ts5-f6` artifacts, the private
-`/tmp/opencode/phase11-current-export` snapshot, and the local read-only wiki
-cache at `/home/glenn/code/tome-wiki-updates/talents` (commit `8a2b5aa4`). No
-wiki page, engine run, tracked artifact, or source tree was changed.
+Status: complete, closed 2026-12-20. Source triage for phase-12 cards;
+computed read-only from the frozen phase-11 `ts5-f6` artifacts, the private
+`/tmp/opencode/phase11-current-export` snapshot, and the pinned read-only wiki
+cache commit `8a2b5aa4` extracted to
+`/tmp/opencode/phase12-wiki-cache-8a2b5aa4/talents` (the working cache
+`/home/glenn/code/tome-wiki-updates` was dirty and later advanced externally
+to `80b40850`; it was never modified, reset, or cleaned). No wiki page, engine
+run, tracked artifact, or source tree was changed.
 
 Plan: [`phase12-plan.md`](phase12-plan.md). Board:
-[`phase12-tasks.md`](phase12-tasks.md). Unmapped backlog:
+[`phase12-tasks.md`](phase12-tasks.md). Report:
+[`phase12-report.md`](phase12-report.md). Unmapped backlog:
 [`unmapped-backlog.md`](unmapped-backlog.md).
 
 ## Baseline

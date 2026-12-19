@@ -1,9 +1,10 @@
 # Phase 12 plan: generated-output follow-up polish
 
-Status: active, created 2026-12-19. Follows phase 11 complete and closed at
+Status: complete, closed 2026-12-20. Follows phase 11 complete and closed at
 `c3da024` in [`phase11-report.md`](phase11-report.md). Base for all phase-12
 cards is the `talent-scaling-extraction` branch tip containing this plan and
-board (on top of `c3da024`).
+board (on top of `c3da024`). Closeout report:
+[`phase12-report.md`](phase12-report.md).
 
 Board: [`phase12-tasks.md`](phase12-tasks.md). Triage:
 [`phase12-triage.md`](phase12-triage.md). Unmapped backlog:
@@ -151,3 +152,21 @@ pipeline; execute serially in this order.
 
 Acceptance commands and per-card write sets are in
 [`phase12-tasks.md`](phase12-tasks.md). No engine extraction is required.
+
+## Closeout
+
+Phase 12 closed 2026-12-20 with P12-1 `6c4d756`, P12-2 `15bcd4f`, P12-3
+`6ec4ee4`, and the P12-4 docs closeout commit ([`phase12-report.md`](phase12-report.md)).
+All D6 counts are unchanged: combined `3,763 = 3263 ok / 53 no_annotation /
+19 needs_manual / 0 unsupported / 342 literal / 86 variable`; base `2,675 =
+2332 / 21 / 19 / 0 / 243 / 60`; mapped pagegen `1,303/1,303`; all pagegen
+`1,437/1,488`; base pagegen `1,011/1,040`. Zero bucket deltas; mapped
+adjacent-defect pages `984 -> 0`, simple/unreviewed loose arithmetic `40 -> 0`
+(`35` pre-existing complex rows unchanged/out of scope), italic pseudo-list
+`104/6 pages -> 0` with `104` bullet items preserved; fresh quick diff at
+`/tmp/opencode/phase12-quick-talents-wiki.diff` changed/unchanged `27/3`.
+Pinned `tome-1.7.6` is clean at `624a6732`; frozen `ts5-f6` phase-1 hashes are
+unchanged; no tracked artifacts. Remaining: `51` unmapped talents / `72`
+blockers in [`unmapped-backlog.md`](unmapped-backlog.md), `Template:Trap`
+publication gate, and the broad parity/formula-review backlog. No next phase
+board is active.

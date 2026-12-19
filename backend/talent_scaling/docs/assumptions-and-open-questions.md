@@ -345,6 +345,31 @@ answers are recorded in the decision log. What remains:
 
 ### 2026-12-20
 
+- Phase 12 closed: generated-output follow-up polish is complete and closed
+  2026-12-20 (report: `docs/phase12-report.md`). Final combined projection
+  over frozen `ts5-f6` is `3,763` slots = `3,263 ok / 53 no_annotation / 19
+  needs_manual / 0 unsupported / 342 literal / 86 variable`; base is `2,675`
+  slots = `2,332 ok / 21 no_annotation / 19 needs_manual / 0 unsupported / 243
+  literal / 60 variable`; mapped pagegen `1,303/1,303`; all-talent pagegen
+  `1,437/1,488`; base pagegen `1,011/1,040`; zero bucket deltas. P12-1
+  `6c4d756` normalized adjacent generated lines (`984 -> 0` defect pages),
+  P12-2 `15bcd4f` parenthesized the `42` reviewed loose-arithmetic rows
+  (`40 -> 0` simple/unreviewed; `35` pre-existing complex rows unchanged/out
+  of scope), and P12-3 `6ec4ee4` converted `104` italic pseudo-list items on
+  six pages to contiguous wiki bullet lists (`104/6 pages -> 0` pseudo-list
+  hits; counts preserved). P12-4 QA: `943` tests OK (`6` skipped), fresh
+  quick diff `/tmp/opencode/phase12-quick-talents-wiki.diff` changed/unchanged
+  `27/3` on `30` pages, generalized scans clean except `35` out-of-scope
+  complex arithmetic rows and `22/165` allowed contiguous-list/`<br>`
+  exception pairs; `22/22` `ctwd` dispositions with only approved fractional
+  `T_FIERY_GRASP:1`. Evidence used pinned wiki-cache commit `8a2b5aa4`
+  extracted read-only to `/tmp/opencode/phase12-wiki-cache-8a2b5aa4`; the
+  working cache was dirty/advanced externally to `80b40850` and left
+  untouched. Pinned `tome-1.7.6` clean at `624a6732`; frozen phase-1 hashes
+  unchanged; no tracked artifacts, engine run, wiki edit, publication, or
+  push. Remaining: `51` unmapped talents / `72` blockers in
+  `docs/unmapped-backlog.md`, `Template:Trap` publication gate, and the broad
+  parity/formula-review backlog; no next phase board is active.
 - P12-3 italic pseudo-lists: engine `<p><span style="font-style: italic"><span
   class="tstr-font-italic">* item</span></span></p>` paragraphs are list entries,
   not prose; `wikitext._italic_pseudo_list_item` converts only exact italic
