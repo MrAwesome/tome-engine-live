@@ -24493,5 +24493,250 @@ class Phase10CohortV6DestroyerTests(unittest.TestCase):
                 )
 
 
+class BaselineTextRepairTests(unittest.TestCase):
+    """P11-1: reviewed baseline text dispositions and sentinel guard."""
+
+    EXPECTED_TEXT = {
+        "T_BLOCK:1": "equipped shield-dependent bonuses",
+        "T_CONTINGENCY:2": "the selected spell",
+        "T_DEFILING_TOUCH:0": "the active cursed aura",
+        "T_EMPOWER:1": "the selected spell",
+        "T_EXTENSION:1": "the selected spell",
+        "T_GRAND_ORATION:1": "the selected prophecy",
+        "T_MATRIX:1": "the selected spell",
+        "T_QUICKEN:1": "the selected spell",
+        "T_REVELATION:3": "the selected prophecy",
+        "T_TWIST_FATE:1": "the held anomaly",
+        "T_TWOFOLD_CURSE:1": "the selected prophecy",
+    }
+
+    @staticmethod
+    def _text_slot(slot_id, baseline, **overrides):
+        slot = {
+            "slot_id": slot_id,
+            "kind": "text",
+            "status": "static",
+            "reason_code": None,
+            "reason_detail": None,
+            "format_ordinal": 1,
+            "arg_index": 1,
+            "arg_values": {"baseline": baseline},
+            "values": {"baseline": baseline},
+            "call": None,
+            "transform": None,
+        }
+        slot.update(overrides)
+        return slot
+
+    @staticmethod
+    def _row(slot_id, baseline, **slot_overrides):
+        talent_id = slot_id.split(":", 1)[0]
+        slot = BaselineTextRepairTests._text_slot(
+            slot_id, baseline, **slot_overrides
+        )
+        return {
+            "talent_id": talent_id,
+            "name": talent_id,
+            "formats": {
+                "baseline": [
+                    {
+                        "ordinal": 1,
+                        "format": "Current: %s",
+                        "args": [baseline],
+                        "spans": [{"token": baseline, "arg_index": 1}],
+                    }
+                ]
+            },
+            "texts": {"baseline": {"record": f"Current: {baseline}"}},
+            "slots": [slot],
+        }
+
+    def test_reviewed_text_rows_are_exact_and_leave_ward_baseline_kept(self):
+        self.assertEqual(
+            set(wiki.SOURCE_REVIEWED_TEXT), set(self.EXPECTED_TEXT)
+        )
+        self.assertNotIn("T_WARD:0", wiki.SOURCE_REVIEWED_TEXT)
+        ward = wiki.render_slot("T_WARD", self._text_slot("T_WARD:0", "None"))
+        self.assertIsNone(ward)
+
+    def test_reviewed_text_slot_emits_text_source_and_note(self):
+        for slot_id, expected_text in self.EXPECTED_TEXT.items():
+            review = wiki.SOURCE_REVIEWED_TEXT[slot_id]
+            talent_id = slot_id.split(":", 1)[0]
+            slot = self._text_slot(slot_id, review["from_baseline"])
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(talent_id, slot)
+                self.assertEqual(rendered["status"], "variable")
+                self.assertEqual(rendered["variable"]["text"], expected_text)
+                self.assertEqual(
+                    rendered["variable"]["source"],
+                    review["variable"]["source"],
+                )
+                self.assertEqual(rendered["source"], review["variable"]["source"])
+                self.assertEqual(len(rendered["notes"]), 1)
+                note = rendered["notes"][0]
+                self.assertEqual(note["source"], "source_reviewed")
+                self.assertEqual(note["source_ref"], review["variable"]["source"])
+                self.assertIn(review["variable"]["source"], note["text"])
+
+    def test_foreign_and_unreviewed_text_shapes_fail_closed(self):
+        for slot_id, review in wiki.SOURCE_REVIEWED_TEXT.items():
+            talent_id, _ = slot_id.split(":", 1)
+            baseline = review["from_baseline"]
+            cases = {
+                "foreign_id": (
+                    "T_OTHER",
+                    self._text_slot("T_OTHER:0", baseline),
+                ),
+                "wrong_talent": (
+                    "T_X",
+                    self._text_slot(slot_id, baseline),
+                ),
+                "wrong_kind": (
+                    talent_id,
+                    self._text_slot(slot_id, baseline, kind="other"),
+                ),
+                "wrong_status": (
+                    talent_id,
+                    self._text_slot(slot_id, baseline, status="sampled"),
+                ),
+                "foreign_reason": (
+                    talent_id,
+                    self._text_slot(
+                        slot_id, baseline, reason_code="foreign_reason"
+                    ),
+                ),
+                "foreign_baseline": (
+                    talent_id,
+                    self._text_slot(slot_id, "foreign-text"),
+                ),
+                "mixed_contexts": (
+                    talent_id,
+                    self._text_slot(
+                        slot_id,
+                        baseline,
+                        arg_values={
+                            "baseline": baseline,
+                            "effective-1": "foreign-text",
+                        },
+                    ),
+                ),
+            }
+            for name, (called_talent, slot) in cases.items():
+                with self.subTest(slot=slot_id, case=name):
+                    rendered = wiki.render_slot(called_talent, slot)
+                    self.assertIsNone(rendered)
+
+    def test_export_substitutes_reviewed_text_and_keeps_notes_outside_desc(self):
+        for slot_id, expected_text in self.EXPECTED_TEXT.items():
+            baseline = wiki.SOURCE_REVIEWED_TEXT[slot_id]["from_baseline"]
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                payload = export.build_export(
+                    [self._row(slot_id, baseline)], [talent_id]
+                )
+                talent = payload["talents"][talent_id]
+                self.assertEqual(talent["layout"], "verified")
+                self.assertEqual(talent["description"], f"Current: #slot{{{slot_id}}}")
+                self.assertEqual(talent["slots"], [])
+                self.assertEqual(payload["slots"], {})
+                self.assertIn(slot_id, talent["text_slots"])
+                self.assertEqual(talent["placeholders"], 1)
+                page = pagegen.assemble_page(talent, payload["slots"])
+                self.assertEqual(page["desc"], f"Current: {expected_text}")
+                self.assertNotIn(baseline, page["desc"])
+                self.assertNotIn("error!", page["desc"])
+                self.assertEqual(len(page["notes"]), 1)
+                note = page["notes"][0]
+                self.assertEqual(
+                    note["source_ref"],
+                    wiki.SOURCE_REVIEWED_TEXT[slot_id]["variable"]["source"],
+                )
+                self.assertNotIn(note["text"], page["desc"])
+
+    def test_ward_baseline_none_is_intentional_and_unchanged(self):
+        payload = export.build_export(
+            [self._row("T_WARD:0", "None")], ["T_WARD"]
+        )
+        talent = payload["talents"]["T_WARD"]
+        self.assertEqual(talent["layout"], "verified")
+        self.assertEqual(talent["description"], "Current: None")
+        self.assertNotIn("text_slots", talent)
+        self.assertEqual(payload["slots"], {})
+        page = pagegen.assemble_page(talent, payload["slots"])
+        self.assertEqual(page["desc"], "Current: None")
+        self.assertEqual(page["notes"], [])
+
+    def test_generated_desc_guard_rejects_error_sentinel(self):
+        with self.assertRaises(pagegen.PageAssemblyError) as caught:
+            pagegen.render_description(
+                {
+                    "talent_id": "T_BLOCK",
+                    "description": "Current Bonuses:  error!",
+                },
+                {},
+            )
+        self.assertEqual(caught.exception.slot_id, "T_BLOCK")
+        self.assertIn("forbidden sentinel", caught.exception.reason)
+        self.assertIn("error!", caught.exception.reason)
+
+        payload = export.build_export(
+            [
+                self._row(
+                    "T_BLOCK:1",
+                    "error!",
+                    status="sampled",
+                )
+            ],
+            ["T_BLOCK"],
+        )
+        talent = payload["talents"]["T_BLOCK"]
+        self.assertEqual(talent["description"], "Current: error!")
+        with self.assertRaises(pagegen.PageAssemblyError) as caught:
+            pagegen.render_description(talent, payload["slots"])
+        self.assertEqual(caught.exception.slot_id, "T_BLOCK")
+        self.assertIn("error!", caught.exception.reason)
+
+    def test_foreign_text_slot_map_shapes_fail_closed(self):
+        with self.assertRaises(pagegen.PageAssemblyError) as caught:
+            pagegen.render_description(
+                {
+                    "talent_id": "T_X",
+                    "description": "Current: #slot{T_X:0}",
+                    "text_slots": "not-a-mapping",
+                },
+                {},
+            )
+        self.assertEqual(caught.exception.slot_id, "T_X")
+        self.assertIn("text_slots", caught.exception.reason)
+
+        with self.assertRaises(pagegen.PageAssemblyError) as caught:
+            pagegen.render_description(
+                {
+                    "talent_id": "T_X",
+                    "description": "Current: #slot{T_X:0}",
+                    "text_slots": {
+                        "T_X:0": {
+                            "slot_id": "T_X:0",
+                            "status": "variable",
+                            "variable": {
+                                "text": "x",
+                                "source": "x.lua:1",
+                            },
+                        }
+                    },
+                },
+                {
+                    "T_X:0": {
+                        "slot_id": "T_X:0",
+                        "status": "ok",
+                        "fragment": "{{cts|1|2}}",
+                    }
+                },
+            )
+        self.assertEqual(caught.exception.slot_id, "T_X:0")
+        self.assertIn("both slots and text_slots", caught.exception.reason)
+
+
 if __name__ == "__main__":
     unittest.main()

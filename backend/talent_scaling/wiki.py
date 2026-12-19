@@ -8685,10 +8685,386 @@ SOURCE_REVIEWED_VARIABLE: dict[str, dict[str, Any]] = {
     },
 }
 
+# Phase 11 P11-1 (2026-12-19) source review of static text slots whose engine
+# baseline leaks a live-state sentinel or baseline default.  Each row is
+# exact-id and baseline-text guarded: foreign ids, kinds, statuses, reasons, or
+# baseline values fail closed and keep the old unmarked behavior.  The
+# reviewed display text replaces only the slot argument; the precise engine
+# behavior and citation stay in notes outside ``desc=``.  ``T_WARD:0`` is a
+# reviewed baseline-``None`` keep (``objects.lua:225-233``: no active wards is
+# the legitimate default) and therefore has no entry here.
+SOURCE_REVIEWED_TEXT: dict[str, dict[str, Any]] = {
+    "T_BLOCK:1": {
+        "from_baseline": "error!",
+        "variable": {
+            "text": "equipped shield-dependent bonuses",
+            "source": (
+                "game/modules/tome/data/talents/misc/objects.lua:277-345"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "Without a shield, getBlockedTypes returns the sentinel "
+                    "\"error!\" and info formats it after Current Bonuses: "
+                    "(game/modules/tome/data/talents/misc/objects.lua:277-345; "
+                    "return at :294, formatted at :344). With a shield, the "
+                    "line lists damage types whose resistance adds 50% block "
+                    "value, or \"None\" when none qualify; "
+                    "spellplated/reflective/bloodruned shield properties "
+                    "append separate bonus sentences "
+                    "(game/modules/tome/data/talents/misc/objects.lua:296-345)."
+                ),
+                "kind": "equipment_state",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/misc/objects.lua:277-345"
+                ),
+            }
+        ],
+    },
+    "T_CONTINGENCY:2": {
+        "from_baseline": "None",
+        "variable": {
+            "text": "the selected spell",
+            "source": (
+                "game/modules/tome/data/talents/chronomancy/"
+                "chronomancy.lua:151-160"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The active Contingency effect stores the selected spell "
+                    "and info prints its name; while the sustain is inactive "
+                    "the engine prints None "
+                    "(game/modules/tome/data/talents/chronomancy/"
+                    "chronomancy.lua:151-160)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/chronomancy/"
+                    "chronomancy.lua:151-160"
+                ),
+            }
+        ],
+    },
+    "T_DEFILING_TOUCH:0": {
+        "from_baseline": "None",
+        "variable": {
+            "text": "the active cursed aura",
+            "source": (
+                "game/modules/tome/data/talents/cursed/cursed-aura.lua:"
+                "121-128,259-275"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "getCursedAuraName returns None when no cursed aura is "
+                    "selected, otherwise the active curse effect description; "
+                    "info prints that value in the chosen-curse slot "
+                    "(game/modules/tome/data/talents/cursed/cursed-aura.lua:"
+                    "121-128,259-275)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/cursed/cursed-aura.lua:"
+                    "121-128,259-275"
+                ),
+            }
+        ],
+    },
+    "T_EMPOWER:1": {
+        "from_baseline": "None",
+        "variable": {
+            "text": "the selected spell",
+            "source": (
+                "game/modules/tome/data/talents/chronomancy/"
+                "spellbinding.lua:48-56"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The active Empower sustain stores the selected "
+                    "chronomancy spell and info prints its name; while the "
+                    "sustain is inactive the engine prints None "
+                    "(game/modules/tome/data/talents/chronomancy/"
+                    "spellbinding.lua:48-56)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/chronomancy/"
+                    "spellbinding.lua:48-56"
+                ),
+            }
+        ],
+    },
+    "T_EXTENSION:1": {
+        "from_baseline": "None",
+        "variable": {
+            "text": "the selected spell",
+            "source": (
+                "game/modules/tome/data/talents/chronomancy/"
+                "spellbinding.lua:85-93"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The active Extension sustain stores the selected "
+                    "chronomancy spell and info prints its name; while the "
+                    "sustain is inactive the engine prints None "
+                    "(game/modules/tome/data/talents/chronomancy/"
+                    "spellbinding.lua:85-93)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/chronomancy/"
+                    "spellbinding.lua:85-93"
+                ),
+            }
+        ],
+    },
+    "T_GRAND_ORATION:1": {
+        "from_baseline": "None",
+        "variable": {
+            "text": "the selected prophecy",
+            "source": (
+                "game/addons/tome-cults/tome-cults/data/talents/demented/"
+                "doom.lua:324-332"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The active Grand Oration sustain stores the selected "
+                    "prophecy and info prints its name; while the sustain is "
+                    "inactive the engine prints None "
+                    "(game/addons/tome-cults/tome-cults/data/talents/demented/"
+                    "doom.lua:324-332)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/addons/tome-cults/tome-cults/data/talents/demented/"
+                    "doom.lua:324-332"
+                ),
+            }
+        ],
+    },
+    "T_MATRIX:1": {
+        "from_baseline": "None",
+        "variable": {
+            "text": "the selected spell",
+            "source": (
+                "game/modules/tome/data/talents/chronomancy/"
+                "spellbinding.lua:122-130"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The active Matrix sustain stores the selected chronomancy "
+                    "spell and info prints its name; while the sustain is "
+                    "inactive the engine prints None "
+                    "(game/modules/tome/data/talents/chronomancy/"
+                    "spellbinding.lua:122-130)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/chronomancy/"
+                    "spellbinding.lua:122-130"
+                ),
+            }
+        ],
+    },
+    "T_QUICKEN:1": {
+        "from_baseline": "None",
+        "variable": {
+            "text": "the selected spell",
+            "source": (
+                "game/modules/tome/data/talents/chronomancy/"
+                "spellbinding.lua:159-167"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The active Quicken sustain stores the selected "
+                    "chronomancy spell and info prints its name; while the "
+                    "sustain is inactive the engine prints None "
+                    "(game/modules/tome/data/talents/chronomancy/"
+                    "spellbinding.lua:159-167)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/chronomancy/"
+                    "spellbinding.lua:159-167"
+                ),
+            }
+        ],
+    },
+    "T_REVELATION:3": {
+        "from_baseline": "None",
+        "variable": {
+            "text": "the selected prophecy",
+            "source": (
+                "game/addons/tome-cults/tome-cults/data/talents/demented/"
+                "doom.lua:410-423"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The active Revelation sustain stores the selected prophecy "
+                    "and info prints its name; while the sustain is inactive "
+                    "the engine prints None "
+                    "(game/addons/tome-cults/tome-cults/data/talents/demented/"
+                    "doom.lua:410-423)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/addons/tome-cults/tome-cults/data/talents/demented/"
+                    "doom.lua:410-423"
+                ),
+            }
+        ],
+    },
+    "T_TWIST_FATE:1": {
+        "from_baseline": "None",
+        "variable": {
+            "text": "the held anomaly",
+            "source": (
+                "game/modules/tome/data/talents/chronomancy/flux.lua:190-209"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The active Twist Fate effect stores the held anomaly and "
+                    "info prints its name; t_name defaults to None while no "
+                    "anomaly is held, and the following info string is the "
+                    "held anomaly's description "
+                    "(game/modules/tome/data/talents/chronomancy/"
+                    "flux.lua:190-209)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/chronomancy/"
+                    "flux.lua:190-209"
+                ),
+            }
+        ],
+    },
+    "T_TWOFOLD_CURSE:1": {
+        "from_baseline": "None",
+        "variable": {
+            "text": "the selected prophecy",
+            "source": (
+                "game/addons/tome-cults/tome-cults/data/talents/demented/"
+                "doom.lua:370-377"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The active Twofold Curse sustain stores the selected "
+                    "prophecy and info prints its name; while the sustain is "
+                    "inactive the engine prints None "
+                    "(game/addons/tome-cults/tome-cults/data/talents/demented/"
+                    "doom.lua:370-377)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/addons/tome-cults/tome-cults/data/talents/demented/"
+                    "doom.lua:370-377"
+                ),
+            }
+        ],
+    },
+}
+
+
+def _reviewed_text_slot(
+    talent_id: str, slot: Mapping[str, Any]
+) -> dict[str, Any] | None:
+    """Return the exact reviewed text-slot disposition, or fail closed."""
+    slot_id = str(slot.get("slot_id") or "")
+    review = SOURCE_REVIEWED_TEXT.get(slot_id)
+    if review is None:
+        return None
+    if slot_id.split(":", 1)[0] != talent_id:
+        return None
+    if slot.get("kind") != "text" or slot.get("status") != "static":
+        return None
+    if slot.get("reason_code") or slot.get("reason_detail"):
+        return None
+    expected = review.get("from_baseline")
+    mappings = [
+        mapping
+        for field in ("arg_values", "values")
+        for mapping in (slot.get(field),)
+        if isinstance(mapping, Mapping)
+    ]
+    if not mappings or not any("baseline" in mapping for mapping in mappings):
+        return None
+    if any(
+        value != expected
+        for mapping in mappings
+        for value in mapping.values()
+    ):
+        return None
+    return {
+        "slot_id": slot_id,
+        "talent_id": talent_id,
+        "call": None,
+        "transform": [],
+        "notes": _notes(slot) + list(review.get("notes") or []),
+        "evidence": {
+            "baseline": next(
+                mapping.get("baseline")
+                for mapping in mappings
+                if "baseline" in mapping
+            )
+        },
+        "status": "variable",
+        "fragment": None,
+        "template": None,
+        "args": None,
+        "literal": None,
+        "variable": dict(review["variable"]),
+        "source": review["variable"]["source"],
+        "reason": None,
+    }
+
 
 def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | None:
     """Render one slot as a wiki fragment, or explain why it cannot be."""
     if slot.get("kind") != "numeric":
+        if slot.get("kind") == "text":
+            return _reviewed_text_slot(talent_id, slot)
         return None
     slot_id = str(slot.get("slot_id") or f"{talent_id}:?")
     chain = _transform_chain(slot)

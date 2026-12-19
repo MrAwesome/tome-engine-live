@@ -204,3 +204,30 @@ approved source formula differences, not repair targets:
 - Private before/after diff at `/tmp/opencode/phase11-quick-talents-wiki.diff`
   for the same 30-page sample; no tracked artifacts, no wiki edits, no push,
   pinned `tome-1.7.6` clean at `624a67329f`.
+
+## P11-1 outcome (2026-12-19)
+
+P11-1 reviewed all `12` static text rows from the table above. `11` live-state
+rows now use exact-id/baseline-guarded reviewed text in
+`wiki.SOURCE_REVIEWED_TEXT`; the reviewed text replaces the format argument and
+the source note stays in slot `notes` (outside `desc=`) through `export.py`
+(`text_slots` on the talent record) and `pagegen.py`. Reviewed text records are
+not added to the numeric `slots` buckets, so combined/base bucket counts are
+unchanged. `pagegen.py` now fails closed if any generated description still
+contains the `error!` sentinel. `T_WARD:0` keeps its baseline `None` because no
+active wards is the legitimate default (`game/modules/tome/data/talents/misc/objects.lua:225-233`).
+
+| Slot | Page | Baseline | Final disposition |
+| --- | --- | --- | --- |
+| `T_BLOCK:1` | Block | `error!` | Converted to reviewed variable text `equipped shield-dependent bonuses` plus source note citing `game/modules/tome/data/talents/misc/objects.lua:277-345` (no-shield sentinel at `:294`, formatted at `:344`; with-shield list at `:296-345`). |
+| `T_CONTINGENCY:2` | Contingency | `None` | Converted to reviewed variable text `the selected spell` plus source note citing `game/modules/tome/data/talents/chronomancy/chronomancy.lua:151-160`. |
+| `T_DEFILING_TOUCH:0` | Defiling Touch | `None` | Converted to reviewed variable text `the active cursed aura` plus source note citing `game/modules/tome/data/talents/cursed/cursed-aura.lua:121-128,259-275`. |
+| `T_EMPOWER:1` | Empower | `None` | Converted to reviewed variable text `the selected spell` plus source note citing `game/modules/tome/data/talents/chronomancy/spellbinding.lua:48-56`. |
+| `T_EXTENSION:1` | Extension | `None` | Converted to reviewed variable text `the selected spell` plus source note citing `game/modules/tome/data/talents/chronomancy/spellbinding.lua:85-93`. |
+| `T_GRAND_ORATION:1` | Grand Oration | `None` | Converted to reviewed variable text `the selected prophecy` plus source note citing `game/addons/tome-cults/tome-cults/data/talents/demented/doom.lua:324-332`. |
+| `T_MATRIX:1` | Matrix | `None` | Converted to reviewed variable text `the selected spell` plus source note citing `game/modules/tome/data/talents/chronomancy/spellbinding.lua:122-130`. |
+| `T_QUICKEN:1` | Quicken | `None` | Converted to reviewed variable text `the selected spell` plus source note citing `game/modules/tome/data/talents/chronomancy/spellbinding.lua:159-167`. |
+| `T_REVELATION:3` | Revelation | `None` | Converted to reviewed variable text `the selected prophecy` plus source note citing `game/addons/tome-cults/tome-cults/data/talents/demented/doom.lua:410-423`. |
+| `T_TWIST_FATE:1` | Twist Fate | `None` | Converted to reviewed variable text `the held anomaly` plus source note citing `game/modules/tome/data/talents/chronomancy/flux.lua:190-209`. |
+| `T_TWOFOLD_CURSE:1` | Twofold Curse | `None` | Converted to reviewed variable text `the selected prophecy` plus source note citing `game/addons/tome-cults/tome-cults/data/talents/demented/doom.lua:370-377`. |
+| `T_WARD:0` | Ward | `None` | Baseline `None` intentionally kept: `info` lists only active wards with charges and substitutes `None` when none are active, which is the legitimate default (`game/modules/tome/data/talents/misc/objects.lua:225-233`); no reviewed text override. |

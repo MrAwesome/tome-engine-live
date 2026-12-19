@@ -73,6 +73,9 @@ VARIABLE_STATUS = "variable"
 FRAGMENT_STATUSES = frozenset({"ok", "needs_manual"})
 SAMPLED_STATUSES = frozenset({"no_annotation", "unsupported"})
 NOTES_HEADING_RE = re.compile(r"^(={2,4})\s*Notes\s*\1\s*$")
+# Phase 11 D2: the engine's no-shield Block sentinel must never reach a
+# generated description, even when an unreviewed/foreign text slot stays raw.
+FORBIDDEN_DESC_SENTINEL = "error!"
 
 
 class PageAssemblyError(ValueError):
@@ -205,20 +208,53 @@ def _resolve_slot(
     )
 
 
-def _render(
+def _slot_map(
     talent: Mapping[str, Any], slots: Mapping[str, Mapping[str, Any]]
+) -> Mapping[str, Mapping[str, Any]]:
+    """Merge exported reviewed text dispositions with the numeric slot map.
+
+    ``export.py`` keeps reviewed text slots outside the numeric ``slots``
+    buckets so existing bucket counts stay unchanged; their records ride on the
+    talent record under ``text_slots`` for pagegen resolution and notes.
+    """
+    talent_id = str(talent.get("talent_id") or "<unknown>")
+    text_slots = talent.get("text_slots")
+    if text_slots is None:
+        return slots
+    if not isinstance(text_slots, Mapping):
+        raise PageAssemblyError(talent_id, "talent text_slots is not a mapping")
+    merged: dict[str, Mapping[str, Any]] = dict(slots)
+    for key, record in text_slots.items():
+        slot_id = str(key)
+        if slot_id in merged:
+            raise PageAssemblyError(
+                slot_id, "slot is present in both slots and text_slots"
+            )
+        if not isinstance(record, Mapping):
+            raise PageAssemblyError(slot_id, "text slot record is not a mapping")
+        if record.get("slot_id") not in (None, slot_id):
+            raise PageAssemblyError(slot_id, "text slot record id does not match")
+        merged[slot_id] = record
+    return merged
+
+
+def _render(
+    talent: Mapping[str, Any],
+    slots: Mapping[str, Mapping[str, Any]],
+    slot_map: Mapping[str, Mapping[str, Any]] | None = None,
 ) -> tuple[str, list[dict[str, Any]]]:
     talent_id = str(talent.get("talent_id") or "<unknown>")
     description = talent.get("description")
     if not isinstance(description, str):
         raise PageAssemblyError(talent_id, "talent has no description text")
+    available = slot_map if slot_map is not None else _slot_map(talent, slots)
 
     used: list[dict[str, Any]] = []
     seen: set[str] = set()
 
     def replace(match: re.Match[str]) -> str:
         slot_id = match.group(1)
-        resolved = _resolve_slot(talent_id, slot_id, slots)
+        resolved = _resolve_slot(talent_id, slot_id, available)
         if slot_id not in seen:
             seen.add(slot_id)
             used.append(resolved)
@@ -227,6 +263,11 @@ def _render(
     rendered = PLACEHOLDER_RE.sub(replace, description)
     if PLACEHOLDER_RE.search(rendered):
         raise PageAssemblyError(talent_id, "description still has a #slot placeholder")
+    if FORBIDDEN_DESC_SENTINEL in rendered:
+        raise PageAssemblyError(
+            talent_id,
+            f"description contains forbidden sentinel {FORBIDDEN_DESC_SENTINEL!r}",
+        )
     declared = talent.get("slots")
     if isinstance(declared, (list, tuple)):
         for slot_id in declared:
@@ -294,13 +335,14 @@ def assemble_page(
     verbatim, or ``None`` when the page has none.
     """
     talent_id = str(talent.get("talent_id") or "<unknown>")
-    rendered, used = _render(talent, slots)
+    slot_map = _slot_map(talent, slots)
+    rendered, used = _render(talent, slots, slot_map=slot_map)
     return {
         "talent_id": talent_id,
         "name": talent.get("name"),
         "desc": rendered,
         "slots": used,
-        "notes": _collect_notes(used, slots),
+        "notes": _collect_notes(used, slot_map),
         "existing_notes": existing_notes,
     }
 

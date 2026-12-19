@@ -185,11 +185,13 @@ def _resolved_placeholders(
     """Map every pagegen-resolved slot to its recorded format span.
 
     A slot accepted by ``pagegen`` (``ok``, ``needs_manual``, ``literal``, or
-    ``variable``) gets a placeholder.  ``no_annotation``, ``unsupported``, and
-    static/text slots stay unmarked, so their description text is unchanged.
-    A slot without a positive ``format_ordinal``/``arg_index`` is left unmarked;
-    the resulting missing placeholder fails closed in ``pagegen`` rather than
-    guessing a span.  Identical spans are deduplicated; the first slot wins.
+    ``variable``) gets a placeholder.  A reviewed text disposition uses the
+    same placeholder channel so its note stays attached to the resolved slot;
+    unreviewed ``no_annotation``/``unsupported`` and static/text slots stay
+    unmarked, so their description text is unchanged.  A slot without a
+    positive ``format_ordinal``/``arg_index`` is left unmarked; the resulting
+    missing placeholder fails closed in ``pagegen`` rather than guessing a
+    span.  Identical spans are deduplicated; the first slot wins.
     """
     accepted = pagegen.FRAGMENT_STATUSES | {
         pagegen.LITERAL_STATUS,
@@ -334,6 +336,7 @@ def build_export(
         # span, and the description must be rebuilt after the final status is
         # known without duplicating the renderer's decision.
         rendered_slots: list[tuple[Mapping[str, Any], dict[str, Any]]] = []
+        text_slot_records: dict[str, dict[str, Any]] = {}
         excluded_slots: list[dict[str, str]] = []
         for slot in row.get("slots") or []:
             slot_id = str(slot.get("slot_id") or "")
@@ -350,6 +353,14 @@ def build_export(
                 continue
             rendered = wiki.render_slot(talent_id, slot)
             if rendered is None:
+                continue
+            if slot.get("kind") == "text":
+                # Phase 11 P11-1: reviewed text dispositions substitute the
+                # exact format span and carry their notes through pagegen, but
+                # stay outside the numeric slot map/buckets.  Unreviewed text
+                # slots keep the old unchanged text behavior.
+                rendered_slots.append((slot, rendered))
+                text_slot_records[rendered["slot_id"]] = rendered
                 continue
             # The sample pipeline was already context-aware.  A grid fit must
             # not override conditional or unsupported evidence, so only the
@@ -384,7 +395,9 @@ def build_export(
             _resolved_placeholders(rendered_slots),
         )
         slot_ids: list[str] = []
-        for _slot, rendered in rendered_slots:
+        for slot, rendered in rendered_slots:
+            if slot.get("kind") == "text":
+                continue
             slots[rendered["slot_id"]] = rendered
             slot_ids.append(rendered["slot_id"])
         talents[talent_id] = {
@@ -397,6 +410,8 @@ def build_export(
             "description": description["text"],
             "slots": slot_ids,
         }
+        if text_slot_records:
+            talents[talent_id]["text_slots"] = text_slot_records
         if excluded_slots:
             talents[talent_id]["excluded_slots"] = excluded_slots
     return {
