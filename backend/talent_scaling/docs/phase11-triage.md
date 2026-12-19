@@ -360,3 +360,30 @@ dispositions, all 14 percent cases plus `T_GOLEM_MOLTEN_SKIN`, the
 exact-id/shape/reason fail-closed behavior.  Full unit suite: `740` tests ran,
 `3` skipped, OK.  No generated artifacts were tracked, no engine run occurred,
 and no wiki page/prose edits or pushes were made.
+
+## P11-4 outcome (2026-12-19)
+
+P11-4 added the pure deterministic `wikitext.normalize_whitespace` helper
+(`backend/talent_scaling/wikitext.py`) and calls it at the `pagegen._render`
+description boundary, after placeholder substitution and the forbidden-sentinel
+guard.  It normalizes CRLF/CR to LF, replaces tab runs with a single space,
+strips leading/trailing horizontal whitespace per line, collapses
+indentation-only lines to blank lines, collapses blank-line runs to one blank
+line, and trims leading/trailing blank lines.  Raw recorded descriptions, slot
+records, templates, placeholders, links, `<noinclude>`, `notes`,
+`existing_notes`, prose spacing, and intentional paragraph breaks are preserved;
+engine tags/entities remain untouched for P11-5.
+
+Focused `Phase11P4WhitespaceNormalizationTests` cover idempotence,
+determinism, line endings, tabbed/multi-blank-line examples, template/
+placeholder/link/noinclude preservation, notes/existing-notes/record
+immutability through `assemble_page`/`page_json`, markup deferral, and a
+generated mapped-description whitespace scan.  Measured frozen `ts5-f6`
+projections: combined `3,763` slots = `3,263 ok / 53 no_annotation / 19
+needs_manual / 0 unsupported / 342 literal / 86 variable`; base `2,675` =
+`2,332 ok / 21 no_annotation / 19 needs_manual / 0 unsupported / 243 literal /
+60 variable`; mapped pagegen `1,303/1,303`; all pagegen `1,437/1,488`; base
+pagegen `1,011/1,040`.  Mapped generated-desc scan: `0` tabs, `0` trailing
+whitespace/space lines, `0` CRs, `0` blank-line runs, `0` non-idempotent
+descriptions.  Unit suite: `747` tests OK, `3` skipped.  No tracked artifacts,
+no engine run, no wiki/page edits, no push.

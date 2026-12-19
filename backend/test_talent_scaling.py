@@ -27,7 +27,7 @@ REPO_ROOT = BACKEND_DIR.parent
 if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
-from talent_scaling import cli, conditions, export, expr, pagegen, probe, record, scorecard, validate, wiki, xexpr  # noqa: E402
+from talent_scaling import cli, conditions, export, expr, pagegen, probe, record, scorecard, validate, wiki, wikitext, xexpr  # noqa: E402
 
 LUAJIT = os.environ.get("LUAJIT") or shutil.which("luajit")
 SPEC = BACKEND_DIR / "talent_scaling/lua/tests/trace_spec.lua"
@@ -25853,6 +25853,242 @@ class Phase11P3NotationNormalizationTests(unittest.TestCase):
         self.assertEqual(templates, {"ctwd", "cts"})
         allowed = set(wiki.TEMPLATE_BY_FN.values()) | {"trap"}
         self.assertTrue(templates <= allowed)
+
+
+class Phase11P4WhitespaceNormalizationTests(unittest.TestCase):
+    """P11-4: deterministic whitespace normalization at pagegen boundary."""
+
+    T_BLOCK_RAW = (
+        "Raise your shield into blocking position for 2 turns reducing all "
+        "non-Mind damage by 100%. If you block all of an attack's damage, the "
+        "attacker will be vulnerable to a deadly counterstrike (the next weapon "
+        "attack will instead deal 200% damage) for one turn.\n"
+        "\t\t\tCounterstrike can normally only effect one enemy per block.\n"
+        "\t\t\tIf any damage was successfully blocked this effect will be "
+        "removed at the start of your turn.\n"
+        "\t\t\tIf the shield has damage resistance to the blocked damage type "
+        "the block value is increased by 50%.\n"
+        "\t\t\t\n"
+        "\t\t\tCurrent Bonuses:  50%"
+    )
+    T_BLOCK_DESC = (
+        "Raise your shield into blocking position for 2 turns reducing all "
+        "non-Mind damage by 100%. If you block all of an attack's damage, the "
+        "attacker will be vulnerable to a deadly counterstrike (the next weapon "
+        "attack will instead deal 200% damage) for one turn.\n"
+        "Counterstrike can normally only effect one enemy per block.\n"
+        "If any damage was successfully blocked this effect will be removed at "
+        "the start of your turn.\n"
+        "If the shield has damage resistance to the blocked damage type the "
+        "block value is increased by 50%.\n"
+        "\n"
+        "Current Bonuses:  50%"
+    )
+
+    def test_line_endings_tabs_indentation_and_blank_line_runs(self):
+        raw = (
+            "\t\tFirst line  \r\n"
+            " \t\tSecond\tline\t\t\r"
+            "\t\t\r\n"
+            "\t\t\r\n"
+            "\tThird\n"
+            "\t\n"
+            "\t\n"
+            "\tFourth \n"
+            "\t\t"
+        )
+        expected = "First line\nSecond line\n\nThird\n\nFourth"
+        self.assertEqual(wikitext.normalize_whitespace(raw), expected)
+        self.assertEqual(wikitext.normalize_whitespace(expected), expected)
+
+    def test_idempotent_and_deterministic_on_engine_shapes(self):
+        samples = [
+            self.T_BLOCK_RAW,
+            "Your faceless visage is puzzling and emotionless, allowing you to "
+            "more easily resist mind tricks.\n\t\tYou gain {{cts|8|30|0.75}} "
+            "mental save, {{cts|20|60|0.75}}% confusion immunity.",
+            "Summon a War Hound for floor({{cs|Talent Level|5|0|10|5}}) + "
+            "Resilience turns to attack your foes.\n\t\tIt will get "
+            "{{cts|2|10|0.75}} + 0.2 * Mindpower * {{cts|0|1|0.75}} + 15 "
+            "Strength.\n\t\tThe hound's Strength and Dexterity will increase "
+            "with your Mindpower.",
+            "Sear your hatred into the mind of a target.\n\nThe damage "
+            "increases with your Mindpower.",
+        ]
+        for sample in samples:
+            with self.subTest(sample=sample[:40]):
+                once = wikitext.normalize_whitespace(sample)
+                self.assertEqual(wikitext.normalize_whitespace(once), once)
+                self.assertEqual(
+                    {wikitext.normalize_whitespace(sample) for _ in range(5)},
+                    {once},
+                )
+                self.assertNotIn("\t", once)
+                self.assertNotIn("\r", once)
+                self.assertFalse(
+                    any(line != line.lstrip() or line != line.rstrip() for line in once.split("\n"))
+                )
+                self.assertNotIn("\n\n\n", once)
+
+    def test_engine_block_whitespace_preserves_paragraph_and_prose(self):
+        self.assertEqual(
+            wikitext.normalize_whitespace(self.T_BLOCK_RAW),
+            self.T_BLOCK_DESC,
+        )
+        # Internal prose spacing ("Current Bonuses:  error!") is untouched.
+        self.assertIn("Current Bonuses:  50%", self.T_BLOCK_DESC)
+        self.assertIn("\n\nCurrent Bonuses:", self.T_BLOCK_DESC)
+
+    def test_templates_placeholders_links_and_noinclude_untouched(self):
+        raw = (
+            "  \t{{cts|1|4||4A}} #slot{T_X:0} [[Coral Spray|Coral]] "
+            "[[Category: Embers of Rage]] <noinclude>[[Category: X]]</noinclude>\t "
+        )
+        normalized = wikitext.normalize_whitespace(raw)
+        self.assertEqual(
+            normalized,
+            "{{cts|1|4||4A}} #slot{T_X:0} [[Coral Spray|Coral]] "
+            "[[Category: Embers of Rage]] <noinclude>[[Category: X]]</noinclude>",
+        )
+        for token in (
+            "{{cts|1|4||4A}}",
+            "#slot{T_X:0}",
+            "[[Coral Spray|Coral]]",
+            "<noinclude>[[Category: X]]</noinclude>",
+        ):
+            self.assertIn(token, normalized)
+
+    def test_markup_is_left_for_p11_5(self):
+        raw = (
+            "\t<p>First <span style=\"font-style: italic\">italic</span> "
+            "&lt;20%</p><p>Second</p>\n"
+            "\t<ul><li>Item</li></ul>"
+        )
+        self.assertEqual(
+            wikitext.normalize_whitespace(raw),
+            "<p>First <span style=\"font-style: italic\">italic</span> "
+            "&lt;20%</p><p>Second</p>\n"
+            "<ul><li>Item</li></ul>",
+        )
+
+    def test_pagegen_normalizes_desc_and_keeps_records_notes_and_existing_notes(self):
+        raw_description = (
+            "\t\tFirst line  \r\n"
+            "\t\tSecond\tline\n"
+            "\t\t\n"
+            "\t\t\n"
+            "Value #slot{T_X:0}.\n"
+            "\t\t"
+        )
+        talent = {
+            "talent_id": "T_X",
+            "name": "Example",
+            "description": raw_description,
+        }
+        note = {
+            "text": "Reviewed note with\ttab and  spacing.",
+            "kind": "state_dependent",
+            "source": "source_reviewed",
+            "source_ref": "game/modules/tome/data/talents/x.lua:1",
+        }
+        slot = {
+            "slot_id": "T_X:0",
+            "status": "ok",
+            "fragment": "{{cts|1|4}}",
+            "notes": [note],
+        }
+        slots = {"T_X:0": slot}
+        before_slot = json.loads(json.dumps(slot))
+        existing = "===Notes===\n* Keep [[Coral Spray]]'s\tnote.\n"
+        page = pagegen.assemble_page(talent, slots, existing_notes=existing)
+        expected_desc = "First line\nSecond line\n\nValue {{cts|1|4}}."
+        self.assertEqual(page["desc"], expected_desc)
+        self.assertEqual(pagegen.render_description(talent, slots), expected_desc)
+        self.assertEqual(wikitext.normalize_whitespace(page["desc"]), expected_desc)
+        self.assertEqual(page["notes"], [note])
+        self.assertEqual(page["existing_notes"], existing)
+        self.assertEqual(slots["T_X:0"], before_slot)
+        self.assertEqual(talent["description"], raw_description)
+        self.assertEqual(
+            pagegen.page_json(talent, slots, existing_notes=existing),
+            pagegen.page_json(talent, slots, existing_notes=existing),
+        )
+
+    def test_generated_mapped_descriptions_have_clean_whitespace(self):
+        records = [
+            (
+                {
+                    "talent_id": "T_BLOCK",
+                    "description": self.T_BLOCK_RAW,
+                },
+                {},
+            ),
+            (
+                {
+                    "talent_id": "T_FACELESS",
+                    "description": (
+                        "Your faceless visage is puzzling and emotionless, "
+                        "allowing you to more easily resist mind tricks.\n\t\t"
+                        "You gain #slot{T_FACELESS:0} mental save, "
+                        "#slot{T_FACELESS:1}% confusion immunity.\n\t\t"
+                    ),
+                },
+                {
+                    "T_FACELESS:0": {
+                        "slot_id": "T_FACELESS:0",
+                        "status": "ok",
+                        "fragment": "{{cts|8|30|0.75}}",
+                    },
+                    "T_FACELESS:1": {
+                        "slot_id": "T_FACELESS:1",
+                        "status": "ok",
+                        "fragment": "{{cts|20|60|0.75}}",
+                    },
+                },
+            ),
+            (
+                {
+                    "talent_id": "T_AGONY",
+                    "description": (
+                        "Sear your hatred into the mind of a target.\n\n"
+                        "The damage increases with your Mindpower.\n\t\t"
+                    ),
+                },
+                {},
+            ),
+            (
+                {
+                    "talent_id": "T_SAVAGE_HUNTER",
+                    "description": (
+                        "\t<p>Upon making a critical melee attack.</p>"
+                        "<p>Second paragraph.</p>\n\t\t"
+                    ),
+                },
+                {},
+            ),
+        ]
+        for talent, slots in records:
+            with self.subTest(talent=talent["talent_id"]):
+                desc = pagegen.render_description(talent, slots)
+                self.assertNotIn("\t", desc)
+                self.assertNotIn("\r", desc)
+                self.assertEqual(desc, wikitext.normalize_whitespace(desc))
+                self.assertEqual(desc, desc.strip())
+                self.assertNotIn("\n\n\n", desc)
+                lines = desc.split("\n")
+                for line in lines:
+                    self.assertEqual(line, line.strip(), repr(line))
+                    self.assertFalse(line and line.strip(" ") == "", repr(line))
+                for index, line in enumerate(lines):
+                    if line == "":
+                        self.assertTrue(0 < index < len(lines) - 1)
+                        self.assertNotEqual(lines[index - 1], "")
+        block = pagegen.render_description(*records[0])
+        self.assertEqual(block, self.T_BLOCK_DESC)
+        agony = pagegen.render_description(*records[2])
+        self.assertIn("\n\nThe damage increases", agony)
+        savage = pagegen.render_description(*records[3])
+        self.assertIn("<p>", savage)
 
 
 if __name__ == "__main__":

@@ -66,6 +66,8 @@ import json
 import re
 from typing import Any, Mapping
 
+from . import wikitext
+
 PLACEHOLDER_RE = re.compile(r"#slot\{([^{}]+)\}")
 UNRESOLVED_MARKER = "<x>"
 LITERAL_STATUS = "literal"
@@ -276,7 +278,7 @@ def _render(
                     str(slot_id),
                     "talent lists this slot but the description has no placeholder",
                 )
-    return rendered, used
+    return wikitext.normalize_whitespace(rendered), used
 
 
 def _collect_notes(
