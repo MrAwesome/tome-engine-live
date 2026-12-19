@@ -26191,12 +26191,20 @@ class Phase11P5EngineMarkupNormalizationTests(unittest.TestCase):
             "guaranteed it (unless all are known).\n\n"
             "This talent is required for the following tinkers (you still need "
             "to learn/find the schematics):\n\n"
-            "''* Air Recycler''\n\n''* Back Support''\n\n''* Fatal Attractor''"
-            "\n\n''* Hand Cannon''\n\n''* Hook Shell''\n\n''* Iron Grip''\n\n"
-            "''* Kinetic Stabiliser''\n\n''* Rocket Boots''\n\n"
-            "''* Saw Projector''\n\n''* Saw Shell''\n\n''* Spring Grapple''"
-            "\n\n''* Steamsaw''\n\n''* Voltaic Sentry''\n\n"
-            "''* \u2026perhaps more to discover\u2026''",
+            "* ''Air Recycler''\n"
+            "* ''Back Support''\n"
+            "* ''Fatal Attractor''\n"
+            "* ''Hand Cannon''\n"
+            "* ''Hook Shell''\n"
+            "* ''Iron Grip''\n"
+            "* ''Kinetic Stabiliser''\n"
+            "* ''Rocket Boots''\n"
+            "* ''Saw Projector''\n"
+            "* ''Saw Shell''\n"
+            "* ''Spring Grapple''\n"
+            "* ''Steamsaw''\n"
+            "* ''Voltaic Sentry''\n"
+            "* ''\u2026perhaps more to discover\u2026''",
         ),
         "T_ELEMENTAL_DISCORD": (
             "<p>Use elemental damage dealt to you to trigger terrible effects "
@@ -27134,6 +27142,389 @@ class Phase12P2LooseArithmeticParenthesesTests(unittest.TestCase):
         foreign_id = self._slot("T_GOLEM_MOLTEN_SKIN:99", g)
         rendered = wiki.render_slot("T_GOLEM_MOLTEN_SKIN", foreign_id)
         self.assertNotEqual(rendered["fragment"], f"({g['fragment']})")
+
+
+class Phase12P3ItalicPseudoListNormalizationTests(unittest.TestCase):
+    """P12-3: italic ``''* item''`` pseudo-lists become wiki bullet lists."""
+
+    PAGES = {
+        "T_MECHANICAL": (
+            "mechanical",
+            [
+                "Air Recycler",
+                "Back Support",
+                "Fatal Attractor",
+                "Hand Cannon",
+                "Hook Shell",
+                "Iron Grip",
+                "Kinetic Stabiliser",
+                "Rocket Boots",
+                "Saw Projector",
+                "Saw Shell",
+                "Spring Grapple",
+                "Steamsaw",
+                "Voltaic Sentry",
+                "\u2026perhaps more to discover\u2026",
+            ],
+        ),
+        "T_CHEMISTRY": (
+            "chemical",
+            [
+                "Acid Groove",
+                "Alchemist's Helper",
+                "Black Light Emitter",
+                "Corrosive Shell",
+                "Fireproof Coating",
+                "Flash Powder",
+                "Itching Powder",
+                "Rustproof Coating",
+                "Toxic Shell",
+                "Waterproof Coating",
+                "White Light Emitter",
+                "Winterchill Edge",
+                "\u2026perhaps more to discover\u2026",
+            ],
+        ),
+        "T_ELECTRICITY": (
+            "electrical",
+            [
+                "Black Light Emitter",
+                "Deflection Field",
+                "Fatal Attractor",
+                "Galvanic Retributor",
+                "Grounding Strap",
+                "Lightning Coil",
+                "Magnetic Shell",
+                "Mana Coil",
+                "Mental Stimulator",
+                "Power Distributor",
+                "Shocking Edge",
+                "Shocking Touch",
+                "Voltaic Sentry",
+                "Voltaic Shell",
+                "White Light Emitter",
+                "\u2026perhaps more to discover\u2026",
+            ],
+        ),
+        "T_EXPLOSIVES": (
+            "explosive",
+            [
+                "Ablative Armour",
+                "Antimagic Shell",
+                "Botanical Shell",
+                "Corrosive Shell",
+                "Explosive Shell",
+                "Flare Shell",
+                "Hand Cannon",
+                "Headlamp",
+                "Hook Shell",
+                "Incendiary Groove",
+                "Magnetic Shell",
+                "Saw Shell",
+                "Solid Shell",
+                "Steamgun",
+                "Thunderclap Coating",
+                "Thunder Grenade",
+                "Toxic Shell",
+                "Voltaic Shell",
+                "\u2026perhaps more to discover\u2026",
+            ],
+        ),
+        "T_SMITH": (
+            "smithed",
+            [
+                "Ablative Armour",
+                "Acid Groove",
+                "Armour Reinforcement",
+                "Back Support",
+                "Crystal Edge",
+                "Crystal Plating",
+                "Fatal Attractor",
+                "Focus Lens",
+                "Grounding Strap",
+                "Incendiary Groove",
+                "Mana Coil",
+                "Razor Edge",
+                "Rustproof Coating",
+                "Saw Projector",
+                "Shocking Edge",
+                "Silver Filigree",
+                "Solid Shell",
+                "Spike Attachment",
+                "Steamgun",
+                "Steamsaw",
+                "Toxic Cannister Launcher",
+                "Viral Injector",
+                "Viral Needlegun",
+                "Winterchill Edge",
+                "\u2026perhaps more to discover\u2026",
+            ],
+        ),
+        "T_THERAPEUTICS": (
+            "therapeutic",
+            [
+                "Air Recycler",
+                "Alchemist's Helper",
+                "Antimagic Shell",
+                "Botanical Shell",
+                "Fiery Salve",
+                "Frost Salve",
+                "Fungal Web",
+                "Healing Salve",
+                "Moss Tread",
+                "Pain Suppressor Salve",
+                "Poison Groove",
+                "Power Distributor",
+                "Second Skin",
+                "Unstoppable Force Salve",
+                "Viral Injector",
+                "Water Salve",
+                "\u2026perhaps more to discover\u2026",
+            ],
+        ),
+    }
+    COUNTS = {
+        "T_MECHANICAL": 14,
+        "T_CHEMISTRY": 13,
+        "T_ELECTRICITY": 16,
+        "T_EXPLOSIVES": 19,
+        "T_SMITH": 25,
+        "T_THERAPEUTICS": 17,
+    }
+
+    @staticmethod
+    def _raw_item(item):
+        if item.startswith("\u2026"):
+            item = "&hellip;" + item[1:-1] + "&hellip;"
+        return (
+            '<p><span style="font-style: italic"><span '
+            f'class="tstr-font-italic">* {item}</span></span></p>'
+        )
+
+    @classmethod
+    def _raw_description(cls, talent_id, adjective, items):
+        head = (
+            f"<p>Allows you to create {adjective} tinkers of level "
+            f"#slot{{{talent_id}:0}}.</p>"
+            "<p>You will learn a new schematic at level 1.</p>"
+            "<p>Each other talent level, you have a 20% chance to learn one "
+            "more random schematic, if you have not gained it by level 5 you "
+            "are guaranteed it (unless all are known).</p>"
+            "<p>This talent is required for the following tinkers (you still "
+            "need to learn/find the schematics):</p>"
+        )
+        return head + "".join(cls._raw_item(item) for item in items)
+
+    def test_six_mapped_pages_convert_all_104_pseudo_lists(self):
+        for talent_id, (adjective, items) in self.PAGES.items():
+            with self.subTest(talent=talent_id):
+                self.assertEqual(len(items), self.COUNTS[talent_id])
+                raw = self._raw_description(talent_id, adjective, items)
+                expected = (
+                    f"Allows you to create {adjective} tinkers of level "
+                    f"#slot{{{talent_id}:0}}.\n\n"
+                    "You will learn a new schematic at level 1.\n\n"
+                    "Each other talent level, you have a 20% chance to learn "
+                    "one more random schematic, if you have not gained it by "
+                    "level 5 you are guaranteed it (unless all are known).\n\n"
+                    "This talent is required for the following tinkers (you "
+                    "still need to learn/find the schematics):\n\n"
+                    + "\n".join(f"* ''{item}''" for item in items)
+                )
+                normalized = wikitext.normalize_description(raw)
+                self.assertEqual(normalized, expected)
+                self.assertNotIn("''* ", normalized)
+                list_lines = normalized.split("\n\n")[-1].split("\n")
+                self.assertEqual(
+                    list_lines,
+                    [f"* ''{item}''" for item in items],
+                )
+                self.assertIn(
+                    "need to learn/find the schematics):\n\n* ''", normalized
+                )
+                self.assertEqual(wikitext.normalize_description(normalized), expected)
+                self.assertEqual(
+                    {wikitext.normalize_description(raw) for _ in range(5)},
+                    {expected},
+                )
+                for token in ("\t", "\r", "\n\n\n", "<p>", "<span", "</span>"):
+                    self.assertNotIn(token, normalized)
+                for entity in ("&hellip;", "&mdash;", "&lt;", "&gt;"):
+                    self.assertNotIn(entity, normalized)
+
+    def test_six_mapped_pages_through_pagegen_preserve_slots_and_records(self):
+        for talent_id, (adjective, items) in self.PAGES.items():
+            with self.subTest(talent=talent_id):
+                talent = {
+                    "talent_id": talent_id,
+                    "name": talent_id,
+                    "description": self._raw_description(
+                        talent_id, adjective, items
+                    ),
+                    "slots": [f"{talent_id}:0"],
+                }
+                slot = {
+                    "slot_id": f"{talent_id}:0",
+                    "status": "literal",
+                    "literal": {"text": "5", "source": "test.lua:1"},
+                    "notes": [
+                        {
+                            "text": f"{talent_id} note\nwith details.",
+                            "kind": "state_dependent",
+                            "source_ref": "test.lua:2",
+                        }
+                    ],
+                }
+                slots = {slot["slot_id"]: slot}
+                before_talent = json.loads(json.dumps(talent))
+                before_slots = json.loads(json.dumps(slots))
+                existing = "===Notes===\n* Keep {{t|raw}}.\n"
+                page = pagegen.assemble_page(
+                    talent, slots, existing_notes=existing
+                )
+                expected = (
+                    f"Allows you to create {adjective} tinkers of level 5.\n\n"
+                    "You will learn a new schematic at level 1.\n\n"
+                    "Each other talent level, you have a 20% chance to learn "
+                    "one more random schematic, if you have not gained it by "
+                    "level 5 you are guaranteed it (unless all are known).\n\n"
+                    "This talent is required for the following tinkers (you "
+                    "still need to learn/find the schematics):\n\n"
+                    + "\n".join(f"* ''{item}''" for item in items)
+                )
+                self.assertEqual(page["desc"], expected)
+                self.assertEqual(pagegen.render_description(talent, slots), expected)
+                self.assertEqual(wikitext.normalize_description(expected), expected)
+                self.assertEqual(page["notes"], slot["notes"])
+                self.assertEqual(page["existing_notes"], existing)
+                self.assertEqual(talent, before_talent)
+                self.assertEqual(slots, before_slots)
+        self.assertEqual(sum(self.COUNTS.values()), 104)
+        self.assertEqual(
+            sum(len(items) for _a, items in self.PAGES.values()), 104
+        )
+
+    def test_paragraph_separation_notes_templates_entities_and_nested_markup(self):
+        raw = (
+            "<p>Intro with {{t|keep <p>&hellip;}} and #slot{T_X:0} &hellip;.</p>"
+            '<p><span style="font-style: italic"><span '
+            'class="tstr-font-italic">* First {{t|item|a=b}}</span></span></p>'
+            '<p><span style="font-style: italic"><span '
+            'class="tstr-font-italic">* Second &mdash; [[Link|label]]'
+            "</span></span></p>"
+            '<p><span style="font-style: italic"><span '
+            'class="tstr-font-italic">* Third <span style="font-weight: '
+            'bold">bold</span> &hellip;</span></span></p>'
+            "<p>After list.</p>"
+        )
+        expected = (
+            "Intro with {{t|keep <p>&hellip;}} and #slot{T_X:0} \u2026.\n\n"
+            "* ''First {{t|item|a=b}}''\n"
+            "* ''Second \u2014 [[Link|label]]''\n"
+            "* ''Third '''bold''' \u2026''\n\n"
+            "After list."
+        )
+        normalized = wikitext.normalize_description(raw)
+        self.assertEqual(normalized, expected)
+        self.assertEqual(wikitext.normalize_description(normalized), expected)
+        self.assertEqual(
+            {wikitext.normalize_description(raw) for _ in range(5)},
+            {expected},
+        )
+        self.assertNotIn("''* ", normalized)
+        for token in (
+            "{{t|keep <p>&hellip;}}",
+            "#slot{T_X:0}",
+            "{{t|item|a=b}}",
+            "[[Link|label]]",
+            "'''bold'''",
+            "* ''First",
+            "* ''Second",
+            "* ''Third",
+        ):
+            self.assertIn(token, normalized)
+
+        talent = {
+            "talent_id": "T_X",
+            "name": "Example",
+            "description": raw,
+            "slots": ["T_X:0"],
+        }
+        slot = {
+            "slot_id": "T_X:0",
+            "status": "literal",
+            "literal": {"text": "5", "source": "test.lua:1"},
+            "notes": [{"text": "Note with\nline.", "source_ref": "test.lua:2"}],
+        }
+        slots = {"T_X:0": slot}
+        before_talent = json.loads(json.dumps(talent))
+        before_slot = json.loads(json.dumps(slot))
+        existing = "===Notes===\n* Existing\tnote.\n"
+        page = pagegen.assemble_page(talent, slots, existing_notes=existing)
+        self.assertEqual(
+            page["desc"],
+            expected.replace("#slot{T_X:0}", "5"),
+        )
+        self.assertEqual(pagegen.render_description(talent, slots), page["desc"])
+        self.assertEqual(page["notes"], slot["notes"])
+        self.assertEqual(page["existing_notes"], existing)
+        self.assertEqual(talent, before_talent)
+        self.assertEqual(slots["T_X:0"], before_slot)
+
+    def test_legacy_pseudo_list_lines_coalesce_and_other_shapes_fail_closed(self):
+        legacy = (
+            "Intro with {{t|a\tb}}.\n\n"
+            "''* First {{t|x}}''\n\n"
+            "''* Second [[Link|label]]''\n\n"
+            "''* Third &hellip;''\n\n"
+            "After."
+        )
+        expected = (
+            "Intro with {{t|a\tb}}.\n\n"
+            "* ''First {{t|x}}''\n"
+            "* ''Second [[Link|label]]''\n"
+            "* ''Third &hellip;''\n\n"
+            "After."
+        )
+        normalized = wikitext.normalize_whitespace(legacy)
+        self.assertEqual(normalized, expected)
+        self.assertEqual(wikitext.normalize_whitespace(expected), expected)
+        described = expected.replace("&hellip;", "\u2026")
+        self.assertEqual(wikitext.normalize_description(legacy), described)
+        self.assertEqual(wikitext.normalize_description(expected), described)
+        self.assertEqual(wikitext.normalize_description(described), described)
+        self.assertNotIn("''* ", normalized)
+
+        adjacent = "''* A''\n''* B''"
+        self.assertEqual(
+            wikitext.normalize_whitespace(adjacent), "* ''A''\n* ''B''"
+        )
+
+        for raw, keep in (
+            (
+                '<p><span style="font-style: italic">*NoSpace</span></p>',
+                "''*NoSpace''",
+            ),
+            (
+                '<p><span style="font-style: italic">* </span></p>',
+                "''* ''",
+            ),
+            (
+                '<p><span style="font-weight: bold; font-style: italic">'
+                "* Bold</span></p>",
+                "'''''* Bold'''''",
+            ),
+            (
+                '<p><span style="color: red"><span style="font-style: '
+                'italic">* Colored</span></span></p>',
+                "{{color|red|''* Colored''}}",
+            ),
+            ("<p>Plain * text.</p>", "Plain * text."),
+        ):
+            with self.subTest(raw=raw):
+                result = wikitext.normalize_description(raw)
+                self.assertEqual(result, keep)
+                self.assertEqual(wikitext.normalize_description(result), keep)
 
 
 if __name__ == "__main__":

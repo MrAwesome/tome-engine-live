@@ -16,7 +16,9 @@ The module has two deterministic, idempotent stages:
     P11-4 whitespace normalization plus P12-1 line-boundary normalization:
     nonblank description lines separated by a single newline become visible
     blank-line paragraphs, unless both lines are contiguous wiki list lines or
-    the previous line already ends in an explicit ``<br>`` break.
+    the previous line already ends in an explicit ``<br>`` break.  P12-3
+    italic ``''* item''`` pseudo-list lines become bullet lines ``* ''item''``
+    and consecutive entries coalesce into one contiguous wiki list.
 
 ``normalize_description``
     Both stages in order; ``pagegen`` calls this once at the description
@@ -68,6 +70,31 @@ def _keeps_single_line_break(previous: str, current: str) -> bool:
     return bool(_EXPLICIT_BR_END_RE.search(previous))
 
 
+def _italic_pseudo_list_item(text: str) -> str | None:
+    """Return the item text of an italic ``''* item''`` pseudo-list paragraph.
+
+    Engine source paragraphs styled as ``<span style="font-style: italic">* item
+    </span>`` render as ``''* item''``.  Only an exact italic wrapper whose
+    content starts with the bullet marker ``* `` and has non-empty item text is
+    converted; any other markup (bold/italic combinations, color-wrapped text,
+    plain prose with a leading ``*``, empty items) fails closed unchanged.
+    """
+    stripped = text.strip(" \t")
+    if not stripped or "\n" in stripped or "\r" in stripped:
+        return None
+    if not stripped.startswith("''") or not stripped.endswith("''"):
+        return None
+    if stripped.startswith("'''"):
+        return None
+    inner = stripped[2:-2]
+    if not inner.startswith("* "):
+        return None
+    item = inner[2:]
+    if not item.strip():
+        return None
+    return item
+
+
 def normalize_whitespace(text: str) -> str:
     """Return deterministic, idempotent whitespace-normalized wiki text.
 
@@ -91,17 +118,29 @@ def normalize_whitespace(text: str) -> str:
     masked, store = _mask_protected(normalized)
     masked = _TAB_RUN_RE.sub(" ", masked)
     lines: list[str] = []
+    previous_nonblank_pseudo = False
     for raw_line in masked.split("\n"):
         line = raw_line.strip(" ")
         if not line:
             if lines and lines[-1] != "":
                 lines.append("")
             continue
+        pseudo_item = _italic_pseudo_list_item(line)
+        if pseudo_item is not None:
+            line = f"* ''{pseudo_item}''"
+            if (
+                lines
+                and lines[-1] == ""
+                and previous_nonblank_pseudo
+                and len(lines) >= 2
+            ):
+                lines.pop()
         if lines and lines[-1] != "" and not _keeps_single_line_break(
             lines[-1], line
         ):
             lines.append("")
         lines.append(line)
+        previous_nonblank_pseudo = pseudo_item is not None
     while lines and lines[-1] == "":
         lines.pop()
     restored = _restore_protected("\n".join(lines), store)
@@ -375,7 +414,7 @@ def normalize_markup(text: str) -> str:
     decoded = _ENTITY_RE.sub(lambda m: _ENTITY_MAP[m.group(0)], masked)
     tokens = _tokenize(decoded)
 
-    blocks: list[str] = []
+    blocks: list[tuple[bool, str]] = []
     position = 0
     length = len(tokens)
 
@@ -383,8 +422,13 @@ def normalize_markup(text: str) -> str:
         if not inline:
             return
         rendered = _render_inline(inline)
-        if rendered.strip():
-            blocks.append(rendered)
+        if not rendered.strip():
+            return
+        pseudo_item = _italic_pseudo_list_item(rendered)
+        if pseudo_item is not None:
+            blocks.append((True, f"* ''{pseudo_item}''"))
+        else:
+            blocks.append((False, rendered))
 
     while position < length:
         token = tokens[position]
@@ -404,13 +448,13 @@ def normalize_markup(text: str) -> str:
             items, position = _parse_list(tokens, position + 1)
             lines = _render_list(items, 1)
             if lines:
-                blocks.append("\n".join(lines))
+                blocks.append((False, "\n".join(lines)))
             continue
         if token[0] == "open" and token[1] == "li":
             items, position = _parse_list(tokens, position)
             lines = _render_list(items, 1)
             if lines:
-                blocks.append("\n".join(lines))
+                blocks.append((False, "\n".join(lines)))
             continue
         if token[0] == "close" and token[1] in _BLOCK_TAGS:
             position += 1
@@ -427,7 +471,17 @@ def normalize_markup(text: str) -> str:
             position += 1
         flush_inline(inline)
 
-    converted = _BLOCK_TEXT_SEP.join(blocks)
+    parts: list[str] = []
+    for index, (is_pseudo_list, text) in enumerate(blocks):
+        if index:
+            previous_is_pseudo_list = blocks[index - 1][0]
+            parts.append(
+                "\n"
+                if is_pseudo_list and previous_is_pseudo_list
+                else _BLOCK_TEXT_SEP
+            )
+        parts.append(text)
+    converted = "".join(parts)
     return _restore_protected(converted, store)
 
 

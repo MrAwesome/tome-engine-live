@@ -210,3 +210,38 @@ number/template, template/number, and pure-arithmetic hits to `0`; the `35`
 pre-existing complex multi-op/function/template-product expression rows are
 unchanged and out of scope.  `T_MEDITATION:0/1` and `T_DUCK` render
 parenthesized.  No tracked artifacts, engine run, wiki/page edit, or push.
+
+## P12-3 outcome (2026-12-19)
+
+P12-3 converts the six mapped pages' `104` italic `''* item''` pseudo-list
+paragraphs into contiguous wiki bullet lines `* ''item''` at the pagegen/wiki
+boundary only (`wikitext.py`): `normalize_markup` classifies an exact italic
+wrapper whose content starts with `* ` (non-empty item, no newline) and merges
+consecutive pseudo-list paragraph blocks with single newlines, while
+`normalize_whitespace` applies the same conservative conversion to already
+normalized legacy lines and coalesces blank-line-separated consecutive entries.
+Item order/text, protected templates/placeholders/links/`<noinclude>` blocks,
+known entity decoding, nested item styling, paragraph separation before/after
+lists, notes, `existing_notes`, raw recorded descriptions, and slot records are
+preserved; non-`* `, empty, bold-italic, and colored pseudo-list shapes fail
+closed unchanged.  Output remains deterministic and idempotent.
+
+Tests: `Phase12P3ItalicPseudoListNormalizationTests` pins all six pages' item
+lists/counts (`T_MECHANICAL` 14, `T_CHEMISTRY` 13, `T_ELECTRICITY` 16,
+`T_EXPLOSIVES` 19, `T_SMITH` 25, `T_THERAPEUTICS` 17; total `104`) through
+`normalize_description` and `pagegen`, plus generic paragraph-separation/
+template/entity/nested-markup/notes/existing-notes preservation, legacy-line
+coalescing, idempotence, and fail-closed shapes; P11-5's pinned
+`T_MECHANICAL` expected output was updated to the bullet list.  Full suite:
+`943` tests OK, `6` skipped.  Read-only frozen `ts5-f6` projection using
+`overlay` as `source_root` confirms D6 unchanged: combined
+`3,763 = 3263 ok / 53 no_annotation / 19 needs_manual / 0 unsupported /
+342 literal / 86 variable`; base `2,675 = 2332 ok / 21 no_annotation / 19
+needs_manual / 0 unsupported / 243 literal / 60 variable`; mapped pagegen
+`1,303/1,303`; all pagegen `1,437/1,488`; base pagegen `1,011/1,040`.
+Mapped generated-desc scan: `0` `''* ` pseudo-list hits, `0` pages with
+raw tags/known entities/tabs/CR/blank-runs/non-idempotence/placeholders/
+unresolved `<x>`/edge whitespace; all six affected pages render contiguous
+`* ''item''` blocks with paragraph separation before the list and preserved
+templates/links; `1,244` mapped template/link pages unchanged in kind.  No
+tracked artifacts, engine run, wiki/page edit, or push.
