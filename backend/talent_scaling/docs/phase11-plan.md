@@ -1,12 +1,14 @@
 # Phase 11 plan: generated wiki output repair
 
-Status: active. Created 2026-12-19. Follows phase 10 closed at `9566a3c` in
-[`phase10-report.md`](phase10-report.md). Base for all phase-11 cards is the
-`talent-scaling-extraction` branch tip containing this plan and board (on top
-of `9566a3c`).
+Status: complete, closed 2026-12-19 in
+[`phase11-report.md`](phase11-report.md). Created 2026-12-19. Follows phase 10
+closed at `9566a3c` in [`phase10-report.md`](phase10-report.md). Base for all
+phase-11 cards is the `talent-scaling-extraction` branch tip containing this
+plan and board (on top of `9566a3c`).
 
 Board: [`phase11-tasks.md`](phase11-tasks.md). Triage:
-[`phase11-triage.md`](phase11-triage.md). Unmapped backlog:
+[`phase11-triage.md`](phase11-triage.md). Closeout:
+[`phase11-report.md`](phase11-report.md). Unmapped backlog:
 [`unmapped-backlog.md`](unmapped-backlog.md).
 
 ## Purpose
@@ -154,12 +156,17 @@ Out of scope:
 - **D6 — Exact-only fail-closed preservation.** Guards stay exact-id and
   reason-shaped; foreign call shapes and foreign reasons fail closed. Notes stay
   in `notes`/`existing_notes`, never `desc=`. No generated artifacts tracked,
-  no wiki page edits, no push, no engine run. Expected final buckets:
+  no wiki page edits, no push, no engine run. Provisional expected buckets were
   combined `3,763` = `3,273 ok / 53 no_annotation / 19 needs_manual / 0
-  unsupported / 335 literal / 83 variable`; base unchanged `2,675` = `2,335 ok
-  / 21 no_annotation / 19 needs_manual / 0 unsupported / 241 literal / 59
-  variable`. If a reviewed route changes a bucket differently, record the
-  measured delta in the card/report instead of forcing counts.
+  unsupported / 335 literal / 83 variable` and base `2,675` = `2,335 ok / 21
+  no_annotation / 19 needs_manual / 0 unsupported / 241 literal / 59 variable`.
+  **Measured final actuals:** combined `3,763` = `3,263 ok / 53 no_annotation /
+  19 needs_manual / 0 unsupported / 342 literal / 86 variable`; base `2,675` =
+  `2,332 ok / 21 no_annotation / 19 needs_manual / 0 unsupported / 243 literal
+  / 60 variable`. Reviewed delta vs phase 10: combined `ok -11`, `literal +7`,
+  `variable +4`; base `ok -3`, `literal +2`, `variable +1` (P11-2
+  `T_STEAMGUN_TURRET:2` `ok→variable`; P11-3 source-faithful false-correlation
+  reclassifications). See [`phase11-report.md`](phase11-report.md).
 
 ## Cards and target deltas
 
@@ -167,10 +174,10 @@ Out of scope:
 | --- | --- | --- | --- |
 | P11-1 | Baseline text/state leak repair: `T_BLOCK:1` `error!`; review the 11 `None` state rows; sentinel guard/tests | `export.py`, `wiki.py`, tests | no `error!` in mapped desc; 12 text rows (1 `error!` + 11 `None`) reviewed; buckets unchanged |
 | P11-2 | Source-faithful formulas + false-fit guard: `T_STEAMGUN_TURRET:2` variable row; 5 summon formula fixes; regression tests | `expr.py`, `wiki.py`, tests | `ok 3274→3273`, `variable 82→83`; other buckets unchanged; base directories unchanged |
-| P11-3 | `ctwd`/formula notation normalization: 22 non-canonical ctwd rows + 14 unparenthesized percent cases; source-guarded explicit fixes/tests | `wiki.py`, `expr.py`, `record.py`, tests | reviewed rows emitted in percentage/clean notation; buckets unchanged |
+| P11-3 | `ctwd`/formula notation normalization: 22 non-canonical ctwd rows + 14 unparenthesized percent cases; source-guarded explicit fixes/tests | `wiki.py`, `expr.py`, `record.py`, tests | reviewed rows emitted in percentage/clean notation; measured combined `ok -10`, `literal +7`, `variable +3`, base `ok -3`, `literal +2`, `variable +1` |
 | P11-4 | Whitespace normalization at pagegen boundary: line endings, tabs, trailing spaces, indentation/blank-line runs, paragraph spacing | `pagegen.py`, new helper if needed, tests | whitespace scan clean; descriptions deterministic/idempotent; buckets unchanged |
 | P11-5 | Engine markup normalization: paragraphs, lists, entities, style spans/colors to existing wiki syntax; preserve templates/placeholders/notes | `pagegen.py`, new helper if needed, tests | raw `<p>/<span>/<ul>/<li>` and known entities gone; formatting tests pass; buckets unchanged |
-| P11-6 | QA, before/after snapshots, full unit suite, combined/base projections, `phase11-report.md`, docs closeout | phase-11 docs + accepted helper docs | combined `3,273 ok / 53 no_annotation / 19 needs_manual / 0 unsupported / 335 literal / 83 variable`; base unchanged; mapped pagegen `1,303/1,303`; all pagegen `1,437/1,488` |
+| P11-6 | QA, before/after snapshots, full unit suite, combined/base projections, `phase11-report.md`, docs closeout | phase-11 docs + accepted helper docs | measured combined `3,263 ok / 53 no_annotation / 19 needs_manual / 0 unsupported / 342 literal / 86 variable`; base `2,332 / 21 / 19 / 0 / 243 / 60`; mapped pagegen `1,303/1,303`; all pagegen `1,437/1,488`; base pagegen `1,011/1,040` |
 
 All cards edit `backend/test_talent_scaling.py` or share the rendering pipeline,
 so execute serially in the order above. No card edits the frozen artifacts,
@@ -223,7 +230,9 @@ The QA scan should assert:
 
 Closeout writes `phase11-report.md` with measured baseline, card outcomes,
 actual decisions, defect counts before/after, tests, combined/base projections,
-clean checks, and remaining backlog/parity work. Expected remaining work after
-phase 11: `51` unmapped talents tracked in `unmapped-backlog.md`; broad page
+clean checks, and remaining backlog/parity work. Remaining work after phase 11:
+`51` unmapped talents tracked in `unmapped-backlog.md`; broad page
 parity/formula-review backlog and `Template:Trap` publication gate remain
-separate. No engine run, no wiki edit, no push, no tracked artifacts.
+separate; residual pre-existing `T_DUCK_AND_DODGE:0` percent-adjacent
+arithmetic is recorded as a follow-up. No engine run, no wiki edit, no push, no
+tracked artifacts. No next phase board is active.

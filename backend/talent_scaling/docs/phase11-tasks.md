@@ -1,14 +1,16 @@
 # Phase 11 task board: generated wiki output repair
 
-Status: active, created 2026-12-19. Phase 10 is closed at `9566a3c`
-([`phase10-report.md`](phase10-report.md)). Base: `talent-scaling-extraction`
-branch tip containing this board (on top of `9566a3c`). Commit these phase-11
-docs on the branch tip before creating card worktrees; use the current branch
-tip for every worktree.
+Status: complete, closed 2026-12-19 in
+[`phase11-report.md`](phase11-report.md); created 2026-12-19. Phase 10 is
+closed at `9566a3c` ([`phase10-report.md`](phase10-report.md)). Base:
+`talent-scaling-extraction` branch tip containing this board (on top of
+`9566a3c`). Commit these phase-11 docs on the branch tip before creating card
+worktrees; use the current branch tip for every worktree.
 
 Playbook: [`orchestrator.md`](orchestrator.md). Plan:
 [`phase11-plan.md`](phase11-plan.md). Triage:
-[`phase11-triage.md`](phase11-triage.md). Unmapped backlog:
+[`phase11-triage.md`](phase11-triage.md). Closeout:
+[`phase11-report.md`](phase11-report.md). Unmapped backlog:
 [`unmapped-backlog.md`](unmapped-backlog.md).
 
 This is the talent-scaling subproject. Do not use the builder board or
@@ -20,13 +22,20 @@ serially in the order below.
 ## Baseline and artifacts
 
 Frozen extraction: `backend/talent_scaling/.artifacts/ts5-f6/combined-full`
-(1,488 talents / 3,763 slots; phase-10 final `3274 ok / 53 no_annotation / 19
-needs_manual / 0 unsupported / 335 literal / 82 variable`), overlay
-`.artifacts/ts5-f6/overlay`; base artifacts beside them (`2,675` slots =
-`2335 ok / 21 no_annotation / 19 needs_manual / 0 unsupported / 241 literal /
-59 variable`; base pagegen `1011/1040`). All `1,303` mapped pages assemble;
-all-talent pagegen is `1,437/1,488`; only `51` unmapped talents (`72` blockers)
-remain, tracked in [`unmapped-backlog.md`](unmapped-backlog.md).
+(1,488 talents / 3,763 slots; phase-10 baseline `3274 ok / 53 no_annotation /
+19 needs_manual / 0 unsupported / 335 literal / 82 variable`; **phase-11
+final measured `3263 ok / 53 no_annotation / 19 needs_manual / 0 unsupported /
+342 literal / 86 variable`**), overlay `.artifacts/ts5-f6/overlay`; base
+artifacts beside them (`2,675` slots; phase-10 baseline `2335 ok / 21
+no_annotation / 19 needs_manual / 0 unsupported / 241 literal / 59 variable`;
+**phase-11 final measured `2332 ok / 21 no_annotation / 19 needs_manual / 0
+unsupported / 243 literal / 60 variable`**; base pagegen `1011/1040`). All
+`1,303` mapped pages assemble; all-talent pagegen is `1,437/1,488`; only `51`
+unmapped talents (`72` blockers) remain, tracked in
+[`unmapped-backlog.md`](unmapped-backlog.md). Reviewed phase-11 delta vs phase
+10: combined `ok -11`, `literal +7`, `variable +4`; base `ok -3`, `literal
++2`, `variable +1` (P11-2 `T_STEAMGUN_TURRET:2` `ok→variable`; P11-3
+source-faithful false-correlation reclassifications).
 
 Private current-renderer snapshot (not committed):
 `/tmp/opencode/phase11-current-export/{slots,talents}.json`; quick sample:
@@ -70,11 +79,16 @@ No engine rerun is needed.
   prose beyond mechanical markup/whitespace conversion.
 - **D6 — Exact-only/fail-closed preservation.** Exact-id/reason guards stay
   fail-closed; notes stay outside `desc=`; no tracked generated artifacts, no
-  wiki page edits, no push, no engine run. Expected final buckets: combined
-  `3,273 ok / 53 no_annotation / 19 needs_manual / 0 unsupported / 335 literal
-  / 83 variable` over `3,763`; base unchanged `2,335 ok / 21 no_annotation /
-  19 needs_manual / 0 unsupported / 241 literal / 59 variable` over `2,675`;
-  mapped pagegen `1,303/1,303`; all pagegen `1,437/1,488`.
+  wiki page edits, no push, no engine run. Provisional expected buckets were
+  combined `3,273 ok / 53 no_annotation / 19 needs_manual / 0 unsupported / 335
+  literal / 83 variable` over `3,763` and base `2,335 ok / 21 no_annotation /
+  19 needs_manual / 0 unsupported / 241 literal / 59 variable` over `2,675`.
+  **Measured final actuals:** combined `3,263 ok / 53 no_annotation / 19
+  needs_manual / 0 unsupported / 342 literal / 86 variable` over `3,763`; base
+  `2,332 ok / 21 no_annotation / 19 needs_manual / 0 unsupported / 243 literal
+  / 60 variable` over `2,675`; mapped pagegen `1,303/1,303`; all pagegen
+  `1,437/1,488`; base pagegen `1,011/1,040`. See
+  [`phase11-report.md`](phase11-report.md).
 
 ## Card P11-1 — baseline text/state repair — **done**
 
@@ -232,7 +246,23 @@ placeholders, notes, and paragraph separation preserved; combined/base buckets
 and pagegen unchanged; no tracked artifacts. Commit once:
 `fix(talent-scaling): normalize engine wiki markup`.
 
-## Card P11-6 — QA, before/after evidence, and closeout — **open**
+## Card P11-6 — QA, before/after evidence, and closeout — **done**
+
+Commit: docs closeout (`docs(talent-scaling): close phase 11 output repair`).
+Outcome: full suite `929` tests OK (`6` skipped); `test_talent_scaling.py`
+`754` OK (`3` skipped); combined `3,763` = `3,263 ok / 53 no_annotation / 19
+needs_manual / 0 unsupported / 342 literal / 86 variable`; base `2,675` =
+`2,332 ok / 21 no_annotation / 19 needs_manual / 0 unsupported / 243 literal /
+60 variable`; mapped pagegen `1,303/1,303`; all-talent pagegen `1,437/1,488`;
+base pagegen `1,011/1,040`; mapped scan `0` `error!`/raw tags/entities/tabs/
+trailing/blank-runs/non-idempotence; `22/22` `ctwd` dispositions with only
+approved fractional `T_FIERY_GRASP:1`; `14` percent + `T_GOLEM_MOLTEN_SKIN`
+cases clean; fresh quick diff
+`/tmp/opencode/phase11-quick-talents-wiki.diff` same 30 IDs, `28` changed /
+`2` unchanged, defect cleanup verified; pinned `tome-1.7.6` clean; no tracked
+artifacts; report and docs updated. Residual pre-existing
+`T_DUCK_AND_DODGE:0` percent-adjacent arithmetic recorded in report/triage as
+follow-up (outside reviewed 14-case set).
 
 Depends: P11-5.
 
@@ -251,13 +281,13 @@ Write only: `backend/talent_scaling/docs/phase11-report.md` (new),
 `phase11-plan.md`, `phase11-triage.md`, `phase11-tasks.md`,
 `assumptions-and-open-questions.md`, `README.md`, `orchestrator.md`.
 
-Acceptance: tests pass; combined `3,763` slots = `3,273 ok / 53 no_annotation
-/ 19 needs_manual / 0 unsupported / 335 literal / 83 variable`; base `2,675`
-slots = `2,335 ok / 21 no_annotation / 19 needs_manual / 0 unsupported / 241
-literal / 59 variable`; mapped pagegen `1,303/1,303`; all pagegen
-`1,437/1,488`; base pagegen `1,011/1,040`; defect scans meet targets; docs
-scope respected; pinned tree clean; no tracked artifacts. Commit once:
-`docs(talent-scaling): close phase 11 output repair`.
+Acceptance (measured final actuals): tests pass; combined `3,763` slots =
+`3,263 ok / 53 no_annotation / 19 needs_manual / 0 unsupported / 342 literal /
+86 variable`; base `2,675` slots = `2,332 ok / 21 no_annotation / 19
+needs_manual / 0 unsupported / 243 literal / 60 variable`; mapped pagegen
+`1,303/1,303`; all pagegen `1,437/1,488`; base pagegen `1,011/1,040`; defect
+scans meet targets; docs scope respected; pinned tree clean; no tracked
+artifacts. Commit once: `docs(talent-scaling): close phase 11 output repair`.
 
 ## Handoff format
 

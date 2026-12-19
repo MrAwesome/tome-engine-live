@@ -1,7 +1,7 @@
 # Assumptions, caveats, and open questions
 
 Status: living document
-Last updated: 2026-12-18
+Last updated: 2026-12-19
 
 This is the working memory for the talent scaling extraction subproject. Update
 it when a scope decision, engine fact, or unresolved question would otherwise
@@ -342,6 +342,62 @@ answers are recorded in the decision log. What remains:
   C1 starts only after B2 and a wiki-batch go-ahead.
 
 ## Decision log
+
+### 2026-12-19
+
+- Phase 11 closed: mapped-page output repair is complete; final combined
+  projection over frozen `ts5-f6` is `3,763` slots = `3,263 ok / 53
+  no_annotation / 19 needs_manual / 0 unsupported / 342 literal / 86 variable`;
+  base is `2,675` slots = `2,332 ok / 21 no_annotation / 19 needs_manual / 0
+  unsupported / 243 literal / 60 variable`; mapped pagegen `1,303/1,303`;
+  all-talent pagegen `1,437/1,488`; base pagegen `1,011/1,040`. No engine run,
+  wiki edit, push, or tracked artifact; report in
+  `docs/phase11-report.md`. Remaining: 51 unmapped failing talents deferred in
+  `docs/unmapped-backlog.md`, broad parity/formula-review backlog, and
+  `Template:Trap` publication gate.
+- D1 baseline sentinel/state text: `getBlockedTypes` returns the literal
+  `"error!"` sentinel when the actor has no shield
+  (`game/modules/tome/data/talents/misc/objects.lua:277-294`, formatted `:344`);
+  the with-shield list follows at `:296-345`. Generated `T_BLOCK:1` replaces it
+  with reviewed variable text + source note, while `T_WARD:0` keeps baseline
+  `None` because the ward list legitimately reports no active wards at baseline
+  (`objects.lua:225-233`). The `11` live-state `None` rows likewise use exact-id
+  reviewed text + notes; text rows stay outside numeric slot buckets.
+- D2 source-faithful formulas outrank coincidental fits: `T_STEAMGUN_TURRET:2`
+  is `self:getTalentLevel(self.T_DEPLOY_TURRET)` printed `%0.2f`
+  (`game/addons/tome-orcs/tome-orcs/data/talents/steam/turrets.lua:240-242`) and
+  only coincided with the Deploy Turret 0/5 reference grid; it is reviewed
+  variable text + note. Summon rows keep source `combatTalentScale`
+  arguments/coefficients (`game/modules/tome/data/talents/gifts/summon-melee.lua:114-115,343-344`;
+  `gifts/summon-utility.lua:253-255`) even though reassigning arguments is
+  numerically equal because the helper is linear in its endpoints. `expr.py`'s
+  false-fit guard rejects reference-only and proportional-reassignment fits
+  (including context-only and division paths) unless an exact reviewed row
+  applies.
+- D3 percentage notation and false `ctwd` correlations: `combatTalentWeaponDamage(t, 0.65, 1.395)`
+  is printed as `%d%%` (`game/modules/tome/data/talents/corruptions/brutality.lua:79,118-123`),
+  so `{{ctwd|65|139.5}}` is exact and remains the only approved fractional
+  `ctwd`; genuine percentage rows fold the `100` unit factor into integer
+  parameters with structural factors visible. Recorded `combatTalentWeaponDamage`
+  calls can coincide with non-weapon displayed values (constants such as
+  `radius = 2` in `techniques/2h-assault.lua:122,158-160` or `getPsi` returning
+  `1` in `steam/dread.lua:138,148-153`); source review reclassified 11 such rows
+  to exact literal/variable/`cts` outputs rather than wrong `ctwd` folds. Visible
+  multi-token arithmetic before `%`/units gets parentheses; no new template.
+- D4 boundary-only normalization: engine descriptions carry XML-ish `<p>`,
+  `<ul>/<li>`, paired `<span style=...>`/`<span class="tstr-...">` wrappers and
+  observed entities `&hellip;`, `&mdash;`, `&lt;`, `&gt;`; raw engine style spans
+  can be malformed/unbalanced. `pagegen._render` applies
+  `wikitext.normalize_description` only at the generated wiki-description
+  boundary (`backend/talent_scaling/pagegen.py:281`;
+  `backend/talent_scaling/wikitext.py:403`), converting to existing wiki syntax,
+  preserving templates/placeholders/links/notes/`<noinclude>`/paragraph breaks,
+  and stripping malformed spans fail-closed. Raw slot/record descriptions stay
+  untouched; notes stay in `notes`/`existing_notes`, never `desc=`. Residual
+  pre-existing `T_DUCK_AND_DODGE:0` (`15 - Raw Talent Level` before `%`;
+  source `math.max(10, (15 - getTalentLevelRaw) / 100)` at
+  `game/modules/tome/data/talents/misc/races.lua:601-612`) is recorded as a
+  follow-up outside the reviewed 14-case notation set.
 
 ### 2026-12-18
 

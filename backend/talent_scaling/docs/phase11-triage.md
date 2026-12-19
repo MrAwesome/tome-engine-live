@@ -1,12 +1,15 @@
 # Phase 11 triage: generated wiki output repair
 
-Status: active; source triage for the phase-11 cards. Computed read-only from
-the frozen phase-10 `ts5-f6` artifacts and the local read-only wiki cache at
-`/home/glenn/code/tome-wiki-updates/talents` (commit `8a2b5aa4`). No wiki page,
-engine run, tracked artifact, or source tree was changed.
+Status: complete, closed 2026-12-19 in
+[`phase11-report.md`](phase11-report.md); source triage for the phase-11 cards.
+Computed read-only from the frozen phase-10 `ts5-f6` artifacts and the local
+read-only wiki cache at `/home/glenn/code/tome-wiki-updates/talents` (commit
+`8a2b5aa4`). No wiki page, engine run, tracked artifact, or source tree was
+changed.
 
 Plan: [`phase11-plan.md`](phase11-plan.md). Board:
-[`phase11-tasks.md`](phase11-tasks.md). Unmapped backlog:
+[`phase11-tasks.md`](phase11-tasks.md). Closeout:
+[`phase11-report.md`](phase11-report.md). Unmapped backlog:
 [`unmapped-backlog.md`](unmapped-backlog.md).
 
 ## Baseline
@@ -190,20 +193,59 @@ approved source formula differences, not repair targets:
 - `T_LUCENT_WRATH` missing trailing period comes from engine source text; no
   prose edit in this phase.
 
-## P11-6: verification targets
+## P11-6: verification targets and measured actuals
 
 - `1,303/1,303` mapped pages assemble; all-talent pagegen `1,437/1,488`.
-- Combined slots `3,763` = `3,273 ok / 53 no_annotation / 19 needs_manual / 0
-  unsupported / 335 literal / 83 variable` (P11-2 moves
-  `T_STEAMGUN_TURRET:2` `ok→variable`; no other bucket movement).
-- Base slots `2,675` = `2,335 ok / 21 no_annotation / 19 needs_manual / 0
-  unsupported / 241 literal / 59 variable`; base pagegen `1,011/1,040`.
+- Combined slots `3,763` = **measured final `3,263 ok / 53 no_annotation / 19
+  needs_manual / 0 unsupported / 342 literal / 86 variable`**. The earlier
+  provisional target (`3,273 ok / ... / 335 literal / 83 variable` after P11-2)
+  changed by the reviewed P11-3 delta (`ok -10`, `literal +7`, `variable +3`);
+  combined vs phase 10 is `ok -11`, `literal +7`, `variable +4`.
+- Base slots `2,675` = **measured final `2,332 ok / 21 no_annotation / 19
+  needs_manual / 0 unsupported / 243 literal / 60 variable`** (vs phase 10:
+  `ok -3`, `literal +2`, `variable +1` from P11-3); base pagegen
+  `1,011/1,040`.
 - No `error!` in mapped descriptions; raw engine tags/entities and whitespace
   scans meet targets; reviewed `ctwd` rows empty or explicitly approved;
   expression/source regression tests pass.
 - Private before/after diff at `/tmp/opencode/phase11-quick-talents-wiki.diff`
   for the same 30-page sample; no tracked artifacts, no wiki edits, no push,
   pinned `tome-1.7.6` clean at `624a67329f`.
+
+Measured final state over the `1,303` mapped generated descriptions: `0`
+`error!`; `0` raw `<p>/<span>/<ul>/<li>` tags; `0` known entities; `0` tabs,
+CRs, trailing/leading whitespace, blank-line runs, or non-idempotent
+descriptions; `0` leftover `#slot`/`<x>`; `22/22` `ctwd` rows dispositioned
+and the only fractional `ctwd` is approved `T_FIERY_GRASP:1`
+(`{{ctwd|65|139.5}}`); the `14` percent cases and `T_GOLEM_MOLTEN_SKIN:1` are
+parenthesized. Templates, notes, existing notes, and paragraph separation
+remain intact (`175` pages with paragraph breaks, `1,244` with templates, `88`
+with notes / `115` notes, `11` with verbatim existing notes). Full unit suite:
+`929` tests OK (`6` skipped); `test_talent_scaling.py`: `754` tests OK (`3`
+skipped). No engine run, wiki edit, push, or tracked artifacts.
+
+Residual scan note: `T_DUCK_AND_DODGE:0` is a pre-existing `ok` expression
+fragment `15 - Raw Talent Level` rendered before `%`
+(`game/modules/tome/data/talents/misc/races.lua:601-612`, source
+`math.max(10, (15 - getTalentLevelRaw) / 100)`). It was outside the reviewed
+14-occurrence list and was not changed in docs-only P11-6; track as a
+follow-up source review/parenthesization item.
+
+## P11-6 outcome (2026-12-19)
+
+Closed phase 11. Combined `3,763` slots = `3,263 ok / 53 no_annotation / 19
+needs_manual / 0 unsupported / 342 literal / 86 variable`; base `2,675` =
+`2,332 ok / 21 no_annotation / 19 needs_manual / 0 unsupported / 243 literal /
+60 variable`; mapped pagegen `1,303/1,303`; all-talent pagegen `1,437/1,488`;
+base pagegen `1,011/1,040`. Fresh quick diff
+`/tmp/opencode/phase11-quick-talents-wiki.diff` (seed `20261218`, same 30 IDs
+as the old sample) has `28` changed / `2` unchanged, with generated-side raw
+tags/entities/tabs/`error!`/fractional `ctwd`/bad summon formulas all reduced
+to `0`; `T_MAGNETIC_INVERSION` moved `changed→unchanged` (raw `<p>` removed)
+and `T_DECAYING_GUTS` moved `unchanged→changed` (tabs normalized). Pinned
+`tome-1.7.6` clean at `624a67329fe2ad440c5b344785a9c73fcf22ae63`; frozen
+`ts5-f6` hashes unchanged; no tracked artifacts, no wiki page edits, no engine
+run, no push. See [`phase11-report.md`](phase11-report.md).
 
 ## P11-1 outcome (2026-12-19)
 
