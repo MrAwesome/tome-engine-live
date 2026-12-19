@@ -168,7 +168,13 @@ clean or each remaining case explicitly approved in triage; combined/base
 buckets and pagegen unchanged from P11-2 targets; no tracked artifacts. Commit
 once: `fix(talent-scaling): normalize template formula notation`.
 
-## Card P11-4 — whitespace normalization — **open**
+## Card P11-4 — whitespace normalization — **done**
+
+Commit: `7d85a66`. Outcome: pure deterministic `wikitext.normalize_whitespace`
+wired at pagegen description boundary; mapped tabs/trailing spaces/CR/blank-line
+runs/idempotence issues all 0 while preserving templates/placeholders/links/
+notes/paragraph separation; markup untouched for P11-5; combined/base buckets
+and pagegen unchanged; 747 tests (3 skipped).
 
 Depends: P11-3.
 
@@ -192,7 +198,16 @@ separation preserved); templates/placeholders/notes unchanged; buckets/pagegen
 unchanged; base unchanged; no tracked artifacts. Commit once:
 `fix(talent-scaling): normalize generated whitespace`.
 
-## Card P11-5 — engine markup to wiki markup — **open**
+## Card P11-5 — engine markup to wiki markup — **done**
+
+Commits: `3ccd76b`, `16ce606`. Outcome: `wikitext.py` converts engine `<p>`
+paragraphs, `<ul>/<li>` wiki lists, known entities, nested/doubled
+italic/bold/color spans to existing wiki syntax; malformed/unbalanced spans
+strip fail-closed; entity decoding/tokenization idempotence and post-normalize
+`<x>` guards hardened; mapped raw tags/entities/tabs/trailing/blank-runs/
+non-idempotence all 0; templates/placeholders/links/notes/paragraphs preserved;
+buckets `3,263/53/19/0/342/86` combined and `2,332/21/19/0/243/60` base
+unchanged; pagegen unchanged; 754 tests (3 skipped).
 
 Depends: P11-4.
 
