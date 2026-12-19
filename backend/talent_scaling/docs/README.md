@@ -82,5 +82,14 @@ not part of the runtime service or the character builder.
 - [`phase10-report.md`](phase10-report.md) — phase-10 closeout: cohort v6 3/3,
   final combined/base buckets and pagegen, decisions, artifacts/hashes, and
   remaining gaps.
+- [`phase11-plan.md`](phase11-plan.md) — phase-11 plan for generated wiki
+  output repair: defect classes, decisions, card targets, and measurement
+  path.
+- [`phase11-tasks.md`](phase11-tasks.md) — phase-11 task board for the
+  talent-scaling orchestrator.
+- [`phase11-triage.md`](phase11-triage.md) — measured output-defect triage and
+  per-slot routing.
+- [`unmapped-backlog.md`](unmapped-backlog.md) — tracked deferred 51 unmapped
+  failing talents / 72 blockers; no page mapping decided.
 
 Project instructions: [`../AGENTS.md`](../AGENTS.md).
