@@ -131,7 +131,15 @@ all target rows source/guard tested; no status/bucket delta unless recorded
 in triage; no tracked artifacts; commit once with
 `fix(talent-scaling): parenthesize loose template arithmetic`.
 
-## Card P12-3 — italic pseudo-lists — **open**
+## Card P12-3 — italic pseudo-lists — **done**
+
+Commit: `6ec4ee4`. Outcome: exact italic `''* item''` wrapper conversion in
+`wikitext.normalize_markup`/`normalize_whitespace` emits contiguous `* ''item''`
+list lines and coalesces blank-separated consecutive entries while preserving
+item text/order, protected templates/links/placeholders, entities, paragraph
+separation, notes, and raw records; non-exact shapes fail closed unchanged;
+mapped pseudo-list hits `104` items / `6` pages -> `0`; scans clean;
+buckets/pagegen unchanged; 943 tests OK (6 skipped).
 
 Depends: P12-2 merged.
 

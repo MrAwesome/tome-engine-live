@@ -1,7 +1,7 @@
 # Assumptions, caveats, and open questions
 
 Status: living document
-Last updated: 2026-12-19
+Last updated: 2026-12-20
 
 This is the working memory for the talent scaling extraction subproject. Update
 it when a scope decision, engine fact, or unresolved question would otherwise
@@ -342,6 +342,17 @@ answers are recorded in the decision log. What remains:
   C1 starts only after B2 and a wiki-batch go-ahead.
 
 ## Decision log
+
+### 2026-12-20
+
+- P12-3 italic pseudo-lists: engine `<p><span style="font-style: italic"><span
+  class="tstr-font-italic">* item</span></span></p>` paragraphs are list entries,
+  not prose; `wikitext._italic_pseudo_list_item` converts only exact italic
+  wrappers whose content starts with `* ` and has non-empty item text to
+  contiguous wiki bullet lines `* ''item''`, preserving item order/text,
+  protected templates/links/placeholders, entities, paragraph separation, and
+  notes. Non-exact/empty/bold/color shapes fail closed unchanged; mapped
+  `''* ` hits drop `104 -> 0` on six pages; buckets/pagegen unchanged.
 
 ### 2026-12-19
 
