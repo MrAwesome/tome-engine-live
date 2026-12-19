@@ -76,7 +76,11 @@ No engine rerun is needed.
   19 needs_manual / 0 unsupported / 241 literal / 59 variable` over `2,675`;
   mapped pagegen `1,303/1,303`; all pagegen `1,437/1,488`.
 
-## Card P11-1 — baseline text/state repair — **open**
+## Card P11-1 — baseline text/state repair — **done**
+
+Commits: `fa4da68`, `a126407`. Outcome: `T_BLOCK:1` `error!` replaced with
+reviewed variable/baseline text + source note; mapped `error!` 0; 12/12 rows
+dispositioned; buckets/pagegen unchanged; 722 tests (3 skipped).
 
 Depends: phase-11 docs committed.
 
@@ -101,7 +105,13 @@ literal / 82 variable`, total 3763); mapped pagegen `1,303/1,303`; all pagegen
 `1,437/1,488`; base unchanged; no tracked artifacts. Commit once:
 `fix(talent-scaling): repair baseline state text`.
 
-## Card P11-2 — source-faithful formulas and false-fit guard — **open**
+## Card P11-2 — source-faithful formulas and false-fit guard — **done**
+
+Commits: `e07972c`, `040a604`. Outcome: `T_STEAMGUN_TURRET:2` reviewed variable
+row; five summon rows restored source-faithful; same-proof source carriers
+kept `ok`; false-fit guard hardened incl. context-only/division paths; combined
+`3,273 ok / ... / 83 variable`, base unchanged; mapped 1,303/1,303; all
+1,437/1,488; 733 tests (3 skipped).
 
 Depends: P11-1.
 
@@ -126,7 +136,16 @@ combined buckets `ok 3274→3273`, `variable 82→83`, other buckets unchanged
 `1,437/1,488`; no tracked artifacts. Commit once:
 `fix(talent-scaling): repair expression formulas`.
 
-## Card P11-3 — `ctwd` and formula notation normalization — **open**
+## Card P11-3 — `ctwd` and formula notation normalization — **done**
+
+Commit: `0d39f71`. Outcome: all 22 `ctwd` rows source-dispositioned (8 genuine
+percentage rewrites, 2 approved keeps, P11-2 variable untouched, 11
+false-correlation rows corrected to source literal/variable/`cts` forms); 14
+percent + `T_GOLEM_MOLTEN_SKIN` unit cases parenthesized. Reviewed deltas vs
+P11-2: combined `ok -10, literal +7, variable +3` -> `3,263 ok / 53
+no_annotation / 19 needs_manual / 0 unsupported / 342 literal / 86 variable`;
+base `ok -3, literal +2, variable +1` -> `2,332 / 21 / 19 / 0 / 243 / 60`;
+pagegen unchanged; 740 tests (3 skipped).
 
 Depends: P11-2.
 
