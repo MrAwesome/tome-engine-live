@@ -3523,7 +3523,7 @@ SOURCE_REVIEWED_CONDITIONAL: dict[str, dict[str, Any]] = {
     },
     "T_VILE_POISONS:0": {
         "literal": {
-            "text": "20 * Talent Level",
+            "text": "(20 * Talent Level)",
             "source": "game/modules/tome/data/talents/cunning/poisons.lua:285",
         },
     },
@@ -6177,6 +6177,525 @@ SOURCE_REVIEWED_EXPRESSION_CARRIERS: dict[str, dict[str, Any]] = {
         ),
     },
 }
+
+
+# Phase 11 P11-3 (2026-12-19): reviewed source-backed notation for the 22
+# non-canonical ``ctwd`` rows and the unparenthesized percent/unit formulas.
+# Each row is exact-id guarded and shape-checked against the recorded call
+# arguments/transform (or sampled reason); foreign ids, shapes, and reasons
+# fall through to the existing fail-closed paths.  No new template is added:
+# genuine percentage ``ctwd`` rows use the wiki percentage parameter convention
+# with the remaining structural factor kept visible, while misattributed
+# ``ctwd`` fragments are routed to their exact source literal/variable/formula.
+SOURCE_REVIEWED_NOTATION_CARRIERS: dict[str, dict[str, Any]] = {
+    # -- Genuine percentage-style ctwd formulas (source lines cited) --------
+    "T_BLINDSIDE:1": {
+        "source_status": "correlated",
+        "call_fn": "combatTalentWeaponDamage",
+        "call_args": ["T_BLINDSIDE", 0.7, 1.9],
+        "transform": ["scale:30"],
+        "result_status": "ok",
+        "fragment": "({{ctwd|70|190}} * 0.3)",
+        "template": "ctwd",
+        "args": ["70", "190"],
+        "rounding": None,
+        "source": "game/modules/tome/data/talents/cursed/strife.lua:274-277",
+    },
+    "T_CALLED_SHOTS:2": {
+        "source_status": "correlated",
+        "call_fn": "combatTalentWeaponDamage",
+        "call_args": ["T_CALLED_SHOTS", 0.4, 1.0],
+        "transform": ["scale:25"],
+        "result_status": "ok",
+        "fragment": "({{ctwd|40|100}} * 0.25)",
+        "template": "ctwd",
+        "args": ["40", "100"],
+        "rounding": None,
+        "source": (
+            "game/modules/tome/data/talents/techniques/archery.lua:"
+            "593-595,654-660"
+        ),
+    },
+    "T_HAYMAKER:1": {
+        "source_status": "correlated",
+        "call_fn": "combatTalentWeaponDamage",
+        "call_args": ["T_HAYMAKER", 1.2, 3.0],
+        "transform": ["scale:200"],
+        "result_status": "ok",
+        "fragment": "({{ctwd|120|300}} * 2)",
+        "template": "ctwd",
+        "args": ["120", "300"],
+        "rounding": None,
+        "source": (
+            "game/modules/tome/data/talents/techniques/finishing-moves.lua:"
+            "214,257-265"
+        ),
+    },
+    "T_OFFHAND_JAB:1": {
+        "source_status": "correlated",
+        "call_fn": "combatTalentWeaponDamage",
+        "call_args": ["T_OFFHAND_JAB", 1.0, 1.5],
+        "transform": ["scale:125"],
+        "result_status": "ok",
+        "fragment": "({{ctwd|100|150}} * 1.25)",
+        "template": "ctwd",
+        "args": ["100", "150"],
+        "rounding": None,
+        "source": (
+            "game/modules/tome/data/talents/techniques/dualweapon.lua:"
+            "167,203-208"
+        ),
+    },
+    "T_PINCER_STRIKE:0": {
+        "source_status": "correlated",
+        "call_fn": "combatTalentWeaponDamage",
+        "call_args": ["T_PINCER_STRIKE", 0.4, 1.0],
+        "transform": ["scale:200"],
+        "result_status": "ok",
+        "fragment": "({{ctwd|40|100}} * 2)",
+        "template": "ctwd",
+        "args": ["40", "100"],
+        "rounding": None,
+        "source": (
+            "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+            "mecharachnid.lua:832,857-862"
+        ),
+    },
+    "T_TENDRILS_ERUPTION:4": {
+        "source_status": "correlated",
+        "call_fn": "combatTalentWeaponDamage",
+        "call_args": ["T_TENDRILS_ERUPTION", 1.8, 3.0],
+        "transform": ["scale:150"],
+        "result_status": "ok",
+        "fragment": "({{ctwd|180|300}} * 1.5)",
+        "template": "ctwd",
+        "args": ["180", "300"],
+        "rounding": None,
+        "source": (
+            "game/addons/tome-cults/tome-cults/data/talents/demented/"
+            "tentacles.lua:185,227-235"
+        ),
+    },
+    "T_TINKER_SAW_SHELL:1": {
+        "source_status": "correlated",
+        "call_fn": "combatTalentWeaponDamage",
+        "call_args": ["T_TINKER_SAW_SHELL", 0.5, 3.0],
+        "transform": ["scale:50"],
+        "result_status": "ok",
+        "fragment": "({{ctwd|50|300}} * 0.5)",
+        "template": "ctwd",
+        "args": ["50", "300"],
+        "rounding": None,
+        "source": (
+            "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+            "other.lua:1554,1563-1567"
+        ),
+    },
+    "T_VOLLEY:2": {
+        "source_status": "correlated",
+        "call_fn": "combatTalentWeaponDamage",
+        "call_args": ["T_VOLLEY", 0.6, 1.4],
+        "transform": ["scale:75"],
+        "result_status": "ok",
+        "fragment": "({{ctwd|60|140}} * 0.75)",
+        "template": "ctwd",
+        "args": ["60", "140"],
+        "rounding": None,
+        "source": (
+            "game/modules/tome/data/talents/techniques/archery.lua:"
+            "509-511,572-577"
+        ),
+    },
+    # -- Misattributed non-ctwd rows corrected to exact source forms --------
+    "T_CONCUSSIVE_PUNCH:1": {
+        "source_status": "correlated",
+        "call_fn": "combatTalentWeaponDamage",
+        "call_args": ["T_CONCUSSIVE_PUNCH", 0.6, 1.5],
+        "transform": ["floor"],
+        "result_status": "variable",
+        "variable": "1 + active combo points",
+        "source": (
+            "game/modules/tome/data/talents/techniques/finishing-moves.lua:"
+            "94,124-128; game/modules/tome/class/interface/Combat.lua:2742-2748"
+        ),
+        "notes": [
+            {
+                "text": (
+                    "The displayed radius is 1 + getCombo(); getCombo reads "
+                    "active combo points and the baseline has no combo "
+                    "(game/modules/tome/data/talents/techniques/"
+                    "finishing-moves.lua:94,124-128; "
+                    "game/modules/tome/class/interface/Combat.lua:2742-2748)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/techniques/"
+                    "finishing-moves.lua:94,124-128; "
+                    "game/modules/tome/class/interface/Combat.lua:2742-2748"
+                ),
+            }
+        ],
+    },
+    "T_DEATH_DANCE_ASSAULT:0": {
+        "source_status": "correlated",
+        "call_fn": "combatTalentWeaponDamage",
+        "call_args": ["T_DEATH_DANCE_ASSAULT", 1.4, 2.1],
+        "transform": ["round"],
+        "result_status": "literal",
+        "literal": "2",
+        "source": (
+            "game/modules/tome/data/talents/techniques/2h-assault.lua:"
+            "122,158-160"
+        ),
+    },
+    "T_DEMON_SEED_METEOR_SLAM:0": {
+        "source_status": "correlated",
+        "call_fn": "combatTalentWeaponDamage",
+        "call_args": ["T_DEMON_SEED_METEOR_SLAM", 1.5, 2.2],
+        "transform": ["round"],
+        "result_status": "literal",
+        "literal": "2",
+        "source": (
+            "game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/talents/"
+            "corruptions/demon-seeds.lua:1065,1137-1140"
+        ),
+    },
+    "T_FUMIGATE:1": {
+        "source_status": "correlated",
+        "call_fn": "combatTalentWeaponDamage",
+        "call_args": ["T_FUMIGATE", 1.0, 1.8],
+        "transform": ["floor"],
+        "result_status": "variable",
+        "variable": "equal to your equipped steamgun's range",
+        "source": (
+            "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+            "chemical-warfare.lua:139,208-214; "
+            "game/modules/tome/class/interface/Archery.lua:42-53"
+        ),
+        "notes": [
+            {
+                "text": (
+                    "The displayed radius is getTalentRadius(t) = "
+                    "steamgun_range = archery_range(self), which depends on "
+                    "the equipped archery weapon's range and returns 1 with no "
+                    "weapon (game/addons/tome-orcs/tome-orcs/data/talents/"
+                    "steam/chemical-warfare.lua:139,208-214; "
+                    "game/modules/tome/class/interface/Archery.lua:42-53)."
+                ),
+                "kind": "equipment_state",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                    "chemical-warfare.lua:139,208-214; "
+                    "game/modules/tome/class/interface/Archery.lua:42-53"
+                ),
+            }
+        ],
+    },
+    "T_LIGHTNING_WEB:3": {
+        "source_status": "correlated",
+        "call_fn": "combatTalentWeaponDamage",
+        "call_args": ["T_LIGHTNING_WEB", 0.2, 0.6],
+        "transform": ["floor"],
+        "result_status": "variable",
+        "variable": "a shield-block-dependent value",
+        "source": (
+            "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+            "magnetism.lua:274,298-307; "
+            "game/modules/tome/class/interface/Combat.lua:2575-2600"
+        ),
+        "notes": [
+            {
+                "text": (
+                    "The displayed block amount is combatShieldBlock() * "
+                    "combatTalentLimit(t, 100, 15, 50) / 100; it depends on "
+                    "the equipped shield's block value and returns 0 without "
+                    "a shield (game/addons/tome-orcs/tome-orcs/data/talents/"
+                    "steam/magnetism.lua:274,298-307; "
+                    "game/modules/tome/class/interface/Combat.lua:2575-2600)."
+                ),
+                "kind": "equipment_state",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                    "magnetism.lua:274,298-307; "
+                    "game/modules/tome/class/interface/Combat.lua:2575-2600"
+                ),
+            }
+        ],
+    },
+    "T_PIERCING_TENTACLE:0": {
+        "source_status": "correlated",
+        "call_fn": "combatTalentWeaponDamage",
+        "call_args": ["T_PIERCING_TENTACLE", 1.1, 1.7],
+        "transform": ["floor"],
+        "result_status": "literal",
+        "literal": "1",
+        "source": (
+            "game/addons/tome-cults/tome-cults/data/talents/demented/"
+            "writhing-body.lua:130,164-168; "
+            "game/engines/default/engine/interface/ActorTalents.lua:1049-1053"
+        ),
+    },
+    "T_PSY_WORM:2": {
+        "source_status": "correlated",
+        "call_fn": "combatTalentWeaponDamage",
+        "call_args": ["T_PSY_WORM", 0.5, 1.1],
+        "transform": ["round"],
+        "result_status": "literal",
+        "literal": "1",
+        "source": (
+            "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+            "dread.lua:138,148-153"
+        ),
+    },
+    "T_SKIRMISHER_BASH_AND_SMASH:1": {
+        "source_status": "correlated",
+        "call_fn": "combatTalentWeaponDamage",
+        "call_args": ["T_SKIRMISHER_BASH_AND_SMASH", 1.0, 2.0],
+        "transform": ["scale:7/4", "floor"],
+        "result_status": "literal",
+        "literal": "Talent Level >= 3 ? 3 : 2",
+        "source": (
+            "game/modules/tome/data/talents/techniques/buckler-training.lua:"
+            "89-95,163-168"
+        ),
+    },
+    "T_TENDRILS_ERUPTION:0": {
+        "source_status": "correlated",
+        "call_fn": "combatTalentWeaponDamage",
+        "call_args": ["T_TENDRILS_ERUPTION", 1.8, 3.0],
+        "transform": ["ceil"],
+        "result_status": "literal",
+        "literal": "3",
+        "source": (
+            "game/addons/tome-cults/tome-cults/data/talents/demented/"
+            "tentacles.lua:180,227-235"
+        ),
+    },
+    "T_UPPERCUT:1": {
+        "source_status": "correlated",
+        "call_fn": "combatTalentWeaponDamage",
+        "call_args": ["T_UPPERCUT", 1.1, 1.8],
+        "transform": ["scale:7/3", "floor"],
+        "result_status": "ok",
+        "fragment": "2 + ceil({{cts|1|5}} * 0.25)",
+        "template": "cts",
+        "args": ["1", "5"],
+        "rounding": "ceil",
+        "source": (
+            "game/modules/tome/data/talents/techniques/finishing-moves.lua:"
+            "36,64-71"
+        ),
+    },
+    "T_WARBORN:2": {
+        "source_status": "correlated",
+        "call_fn": "combatTalentWeaponDamage",
+        "call_args": ["T_WARBORN", 1.5, 3.0],
+        "transform": ["ceil"],
+        "result_status": "literal",
+        "literal": "3",
+        "source": (
+            "game/addons/tome-cults/tome-cults/data/talents/misc/"
+            "races.lua:341,361-364"
+        ),
+    },
+    # -- Unparenthesized percent/unit formulas ------------------------------
+    "T_ALCHEMIST_PROTECTION:0": {
+        "source_status": "sampled",
+        "from_reason": ("no_transform_fit", "expression_unverified"),
+        "result_status": "ok",
+        "fragment": "(20 * Raw Talent Level)",
+        "source": "game/modules/tome/data/talents/spells/explosives.lua:164-168",
+    },
+    "T_BELLOWING_ROAR:1": {
+        "source_status": "sampled",
+        "from_reason": ("no_transform_fit", "expression_unverified"),
+        "result_status": "ok",
+        "fragment": "(6 * Talent Level + 20)",
+        "source": "game/modules/tome/data/talents/gifts/fire-drake.lua:116-122",
+    },
+    "T_CONGEAL_TIME:0": {
+        "source_status": "sampled",
+        "from_reason": ("no_transform_fit", "expression_unverified"),
+        "result_status": "ok",
+        "fragment": "(8 * Talent Level)",
+        "source": (
+            "game/modules/tome/data/talents/spells/temporal.lua:34-35,47-51"
+        ),
+    },
+    "T_DETONATE:11": {
+        "source_status": "sampled",
+        "from_reason": ("no_transform_fit", "expression_unverified"),
+        "result_status": "ok",
+        "fragment": "(7.7 * Talent Level + 15)",
+        "source": (
+            "game/modules/tome/data/talents/gifts/summon-augmentation.lua:"
+            "79,109-124"
+        ),
+    },
+    "T_DISPLACEMENT_SHIELD:0": {
+        "source_status": "sampled",
+        "from_reason": ("no_transform_fit", "expression_unverified"),
+        "result_status": "ok",
+        "fragment": "(5 * Talent Level + 40)",
+        "source": (
+            "game/modules/tome/data/talents/spells/conveyance.lua:296,312-320"
+        ),
+    },
+    "T_FORCE_SHIELD:0": {
+        "source_status": "sampled",
+        "from_reason": ("no_transform_fit", "expression_unverified"),
+        "result_status": "ok",
+        "fragment": "(100 - 6 * Raw Talent Level)",
+        "source": (
+            "game/addons/tome-possessors/data/talents/psionic/"
+            "psychic-blows.lua:208,238-242"
+        ),
+    },
+    "T_HURRICANE:0": {
+        "source_status": "sampled",
+        "from_reason": ("no_transform_fit", "expression_unverified"),
+        "result_status": "ok",
+        "fragment": "(5 * Talent Level + 30)",
+        "source": "game/modules/tome/data/talents/spells/storm.lua:115,135-144",
+    },
+    "T_PROBABILITY_TRAVEL:1": {
+        "source_status": "sampled",
+        "from_reason": ("no_transform_fit", "expression_unverified"),
+        "result_status": "ok",
+        "fragment": "(450 - 50 * Raw Talent Level)",
+        "source": (
+            "game/modules/tome/data/talents/spells/conveyance.lua:347-353"
+        ),
+    },
+    "T_SPELLCRAFT:1": {
+        "source_status": "sampled",
+        "from_reason": ("no_transform_fit", "expression_unverified"),
+        "result_status": "ok",
+        "fragment": "(20 * Raw Talent Level)",
+        "source": "game/modules/tome/data/talents/spells/meta.lua:128,142-148",
+    },
+    "T_TEMPEST:2": {
+        "source_status": "sampled",
+        "from_reason": ("no_transform_fit", "expression_unverified"),
+        "result_status": "ok",
+        "fragment": "(9 * Talent Level)",
+        "source": "game/modules/tome/data/talents/spells/storm.lua:159,182-188",
+    },
+    "T_TEMPEST:3": {
+        "source_status": "sampled",
+        "from_reason": ("no_transform_fit", "expression_unverified"),
+        "result_status": "ok",
+        "fragment": "(4.5 * Talent Level)",
+        "source": "game/modules/tome/data/talents/spells/storm.lua:159,182-188",
+    },
+    "T_UTTERCOLD:2": {
+        "source_status": "sampled",
+        "from_reason": ("no_transform_fit", "expression_unverified"),
+        "result_status": "ok",
+        "fragment": "(20 * Raw Talent Level)",
+        "source": "game/modules/tome/data/talents/spells/ice.lua:172,199-205",
+    },
+    "T_WILDFIRE:2": {
+        "source_status": "sampled",
+        "from_reason": ("no_transform_fit", "expression_unverified"),
+        "result_status": "ok",
+        "fragment": "(14 * Talent Level)",
+        "source": "game/modules/tome/data/talents/spells/wildfire.lua:148,173-178",
+    },
+    "T_GOLEM_MOLTEN_SKIN:1": {
+        "source_status": "sampled",
+        "from_reason": ("no_transform_fit", "expression_unverified"),
+        "result_status": "ok",
+        "fragment": "(Talent Level + 5)",
+        "source": "game/modules/tome/data/talents/spells/golem.lua:403,423-428",
+    },
+}
+
+
+def _notation_args_equal(actual: Any, expected: Sequence[Any]) -> bool:
+    if not isinstance(actual, (list, tuple)) or len(actual) != len(expected):
+        return False
+    for left, right in zip(actual, expected):
+        if isinstance(right, (int, float)) and not isinstance(right, bool):
+            if isinstance(left, bool) or not isinstance(left, (int, float)):
+                return False
+            if abs(float(left) - float(right)) > 1e-9:
+                return False
+        elif left != right:
+            return False
+    return True
+
+
+def _reviewed_notation(
+    slot_id: str, slot: Mapping[str, Any], base: Mapping[str, Any]
+) -> dict[str, Any] | None:
+    """Apply an exact-id, shape-guarded P11-3 notation disposition."""
+    review = SOURCE_REVIEWED_NOTATION_CARRIERS.get(slot_id)
+    if review is None:
+        return None
+    source_status = review.get("source_status")
+    if slot.get("status") != source_status:
+        return None
+    if source_status == "correlated":
+        call = slot.get("call") or {}
+        if call.get("fn") != review.get("call_fn") or call.get("kind") != "primitive":
+            return None
+        if not _notation_args_equal(slot.get("call_args"), review.get("call_args", ())):
+            return None
+        if _transform_chain(slot) != list(review.get("transform") or ()):
+            return None
+    else:
+        reason = slot.get("reason_code") or slot.get("reason_detail")
+        guards = review.get("from_reason") or ()
+        if isinstance(guards, str):
+            guards = (guards,)
+        if reason not in guards:
+            return None
+    notes = list(base.get("notes") or []) + list(review.get("notes") or [])
+    result_status = review.get("result_status")
+    if result_status == "ok":
+        return {
+            **base,
+            "status": "ok",
+            "fragment": review["fragment"],
+            "template": review.get("template"),
+            "args": review.get("args"),
+            "rounding": review.get("rounding"),
+            "source": review["source"],
+            "notes": notes,
+            "reason": None,
+        }
+    if result_status == "literal":
+        return {
+            **base,
+            "status": LITERAL_STATUS,
+            "fragment": None,
+            "template": None,
+            "args": None,
+            "literal": {"text": review["literal"], "source": review["source"]},
+            "notes": notes,
+            "reason": None,
+        }
+    if result_status == "variable":
+        return {
+            **base,
+            "status": "variable",
+            "fragment": None,
+            "template": None,
+            "args": None,
+            "literal": None,
+            "variable": {"text": review["variable"], "source": review["source"]},
+            "source": review["source"],
+            "notes": notes,
+            "reason": None,
+        }
+    return None
 
 
 # F2d variable text (2026-12-13), extended by F3 and F4 (2026-12-14).  The
@@ -9270,6 +9789,9 @@ def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | Non
         if trap_notes:
             result["notes"] = base["notes"] + list(trap_notes)
         return result
+    notation = _reviewed_notation(slot_id, slot, base)
+    if notation is not None:
+        return notation
     # F3 hard tail (2026-12-13).  Both rows start ``correlated`` in the
     # discovery grid, but the generic path cannot display them: the anomaly
     # slot is the closed stubbed-randomness set ``xexpr`` already names

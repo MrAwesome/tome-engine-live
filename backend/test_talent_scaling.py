@@ -11912,7 +11912,7 @@ class ConditionalSourceReviewTests(unittest.TestCase):
             "game/modules/tome/data/talents/techniques/battle-tactics.lua:52",
         ),
         "T_VILE_POISONS:0": (
-            "20 * Talent Level",
+            "(20 * Talent Level)",
             "game/modules/tome/data/talents/cunning/poisons.lua:285",
         ),
     }
@@ -25413,6 +25413,446 @@ class Phase11P2ExpressionRepairTests(unittest.TestCase):
                 candidate, [series[0]], context_ids, {"c1": 1.0, "c2": 2.0}
             )
         )
+
+
+class Phase11P3NotationNormalizationTests(unittest.TestCase):
+    """P11-3: percentage ctwd notation, false-correlation disposition, and
+    parenthesized multi-token arithmetic before percent/unit prose."""
+
+    CORRELATED = {
+        "T_BLINDSIDE:1": {
+            "fn": "combatTalentWeaponDamage",
+            "call_args": ["T_BLINDSIDE", 0.7, 1.9],
+            "transform": ["scale:30"],
+            "status": "ok",
+            "fragment": "({{ctwd|70|190}} * 0.3)",
+            "template": "ctwd",
+            "args": ["70", "190"],
+            "rounding": None,
+            "source": "game/modules/tome/data/talents/cursed/strife.lua:274-277",
+        },
+        "T_CALLED_SHOTS:2": {
+            "fn": "combatTalentWeaponDamage",
+            "call_args": ["T_CALLED_SHOTS", 0.4, 1.0],
+            "transform": ["scale:25"],
+            "status": "ok",
+            "fragment": "({{ctwd|40|100}} * 0.25)",
+            "template": "ctwd",
+            "args": ["40", "100"],
+            "rounding": None,
+            "source": "game/modules/tome/data/talents/techniques/archery.lua:593-595,654-660",
+        },
+        "T_HAYMAKER:1": {
+            "fn": "combatTalentWeaponDamage",
+            "call_args": ["T_HAYMAKER", 1.2, 3.0],
+            "transform": ["scale:200"],
+            "status": "ok",
+            "fragment": "({{ctwd|120|300}} * 2)",
+            "template": "ctwd",
+            "args": ["120", "300"],
+            "rounding": None,
+            "source": "game/modules/tome/data/talents/techniques/finishing-moves.lua:214,257-265",
+        },
+        "T_OFFHAND_JAB:1": {
+            "fn": "combatTalentWeaponDamage",
+            "call_args": ["T_OFFHAND_JAB", 1.0, 1.5],
+            "transform": ["scale:125"],
+            "status": "ok",
+            "fragment": "({{ctwd|100|150}} * 1.25)",
+            "template": "ctwd",
+            "args": ["100", "150"],
+            "rounding": None,
+            "source": "game/modules/tome/data/talents/techniques/dualweapon.lua:167,203-208",
+        },
+        "T_PINCER_STRIKE:0": {
+            "fn": "combatTalentWeaponDamage",
+            "call_args": ["T_PINCER_STRIKE", 0.4, 1.0],
+            "transform": ["scale:200"],
+            "status": "ok",
+            "fragment": "({{ctwd|40|100}} * 2)",
+            "template": "ctwd",
+            "args": ["40", "100"],
+            "rounding": None,
+            "source": "game/addons/tome-orcs/tome-orcs/data/talents/steam/mecharachnid.lua:832,857-862",
+        },
+        "T_TENDRILS_ERUPTION:4": {
+            "fn": "combatTalentWeaponDamage",
+            "call_args": ["T_TENDRILS_ERUPTION", 1.8, 3.0],
+            "transform": ["scale:150"],
+            "status": "ok",
+            "fragment": "({{ctwd|180|300}} * 1.5)",
+            "template": "ctwd",
+            "args": ["180", "300"],
+            "rounding": None,
+            "source": "game/addons/tome-cults/tome-cults/data/talents/demented/tentacles.lua:185,227-235",
+        },
+        "T_TINKER_SAW_SHELL:1": {
+            "fn": "combatTalentWeaponDamage",
+            "call_args": ["T_TINKER_SAW_SHELL", 0.5, 3.0],
+            "transform": ["scale:50"],
+            "status": "ok",
+            "fragment": "({{ctwd|50|300}} * 0.5)",
+            "template": "ctwd",
+            "args": ["50", "300"],
+            "rounding": None,
+            "source": "game/addons/tome-orcs/tome-orcs/data/talents/steam/other.lua:1554,1563-1567",
+        },
+        "T_VOLLEY:2": {
+            "fn": "combatTalentWeaponDamage",
+            "call_args": ["T_VOLLEY", 0.6, 1.4],
+            "transform": ["scale:75"],
+            "status": "ok",
+            "fragment": "({{ctwd|60|140}} * 0.75)",
+            "template": "ctwd",
+            "args": ["60", "140"],
+            "rounding": None,
+            "source": "game/modules/tome/data/talents/techniques/archery.lua:509-511,572-577",
+        },
+        "T_CONCUSSIVE_PUNCH:1": {
+            "fn": "combatTalentWeaponDamage",
+            "call_args": ["T_CONCUSSIVE_PUNCH", 0.6, 1.5],
+            "transform": ["floor"],
+            "status": "variable",
+            "variable": "1 + active combo points",
+            "source": (
+                "game/modules/tome/data/talents/techniques/finishing-moves.lua:"
+                "94,124-128; game/modules/tome/class/interface/Combat.lua:2742-2748"
+            ),
+        },
+        "T_DEATH_DANCE_ASSAULT:0": {
+            "fn": "combatTalentWeaponDamage",
+            "call_args": ["T_DEATH_DANCE_ASSAULT", 1.4, 2.1],
+            "transform": ["round"],
+            "status": "literal",
+            "literal": "2",
+            "source": "game/modules/tome/data/talents/techniques/2h-assault.lua:122,158-160",
+        },
+        "T_DEMON_SEED_METEOR_SLAM:0": {
+            "fn": "combatTalentWeaponDamage",
+            "call_args": ["T_DEMON_SEED_METEOR_SLAM", 1.5, 2.2],
+            "transform": ["round"],
+            "status": "literal",
+            "literal": "2",
+            "source": "game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/talents/corruptions/demon-seeds.lua:1065,1137-1140",
+        },
+        "T_FUMIGATE:1": {
+            "fn": "combatTalentWeaponDamage",
+            "call_args": ["T_FUMIGATE", 1.0, 1.8],
+            "transform": ["floor"],
+            "status": "variable",
+            "variable": "equal to your equipped steamgun's range",
+            "source": (
+                "game/addons/tome-orcs/tome-orcs/data/talents/steam/chemical-warfare.lua:139,208-214; "
+                "game/modules/tome/class/interface/Archery.lua:42-53"
+            ),
+        },
+        "T_LIGHTNING_WEB:3": {
+            "fn": "combatTalentWeaponDamage",
+            "call_args": ["T_LIGHTNING_WEB", 0.2, 0.6],
+            "transform": ["floor"],
+            "status": "variable",
+            "variable": "a shield-block-dependent value",
+            "source": (
+                "game/addons/tome-orcs/tome-orcs/data/talents/steam/magnetism.lua:274,298-307; "
+                "game/modules/tome/class/interface/Combat.lua:2575-2600"
+            ),
+        },
+        "T_PIERCING_TENTACLE:0": {
+            "fn": "combatTalentWeaponDamage",
+            "call_args": ["T_PIERCING_TENTACLE", 1.1, 1.7],
+            "transform": ["floor"],
+            "status": "literal",
+            "literal": "1",
+            "source": (
+                "game/addons/tome-cults/tome-cults/data/talents/demented/"
+                "writhing-body.lua:130,164-168; "
+                "game/engines/default/engine/interface/ActorTalents.lua:1049-1053"
+            ),
+        },
+        "T_PSY_WORM:2": {
+            "fn": "combatTalentWeaponDamage",
+            "call_args": ["T_PSY_WORM", 0.5, 1.1],
+            "transform": ["round"],
+            "status": "literal",
+            "literal": "1",
+            "source": "game/addons/tome-orcs/tome-orcs/data/talents/steam/dread.lua:138,148-153",
+        },
+        "T_SKIRMISHER_BASH_AND_SMASH:1": {
+            "fn": "combatTalentWeaponDamage",
+            "call_args": ["T_SKIRMISHER_BASH_AND_SMASH", 1.0, 2.0],
+            "transform": ["scale:7/4", "floor"],
+            "status": "literal",
+            "literal": "Talent Level >= 3 ? 3 : 2",
+            "source": "game/modules/tome/data/talents/techniques/buckler-training.lua:89-95,163-168",
+        },
+        "T_TENDRILS_ERUPTION:0": {
+            "fn": "combatTalentWeaponDamage",
+            "call_args": ["T_TENDRILS_ERUPTION", 1.8, 3.0],
+            "transform": ["ceil"],
+            "status": "literal",
+            "literal": "3",
+            "source": "game/addons/tome-cults/tome-cults/data/talents/demented/tentacles.lua:180,227-235",
+        },
+        "T_UPPERCUT:1": {
+            "fn": "combatTalentWeaponDamage",
+            "call_args": ["T_UPPERCUT", 1.1, 1.8],
+            "transform": ["scale:7/3", "floor"],
+            "status": "ok",
+            "fragment": "2 + ceil({{cts|1|5}} * 0.25)",
+            "template": "cts",
+            "args": ["1", "5"],
+            "rounding": "ceil",
+            "source": "game/modules/tome/data/talents/techniques/finishing-moves.lua:36,64-71",
+        },
+        "T_WARBORN:2": {
+            "fn": "combatTalentWeaponDamage",
+            "call_args": ["T_WARBORN", 1.5, 3.0],
+            "transform": ["ceil"],
+            "status": "literal",
+            "literal": "3",
+            "source": "game/addons/tome-cults/tome-cults/data/talents/misc/races.lua:341,361-364",
+        },
+    }
+
+    PERCENT = {
+        "T_ALCHEMIST_PROTECTION:0": (
+            "(20 * Raw Talent Level)",
+            "game/modules/tome/data/talents/spells/explosives.lua:164-168",
+        ),
+        "T_BELLOWING_ROAR:1": (
+            "(6 * Talent Level + 20)",
+            "game/modules/tome/data/talents/gifts/fire-drake.lua:116-122",
+        ),
+        "T_CONGEAL_TIME:0": (
+            "(8 * Talent Level)",
+            "game/modules/tome/data/talents/spells/temporal.lua:34-35,47-51",
+        ),
+        "T_DETONATE:11": (
+            "(7.7 * Talent Level + 15)",
+            "game/modules/tome/data/talents/gifts/summon-augmentation.lua:79,109-124",
+        ),
+        "T_DISPLACEMENT_SHIELD:0": (
+            "(5 * Talent Level + 40)",
+            "game/modules/tome/data/talents/spells/conveyance.lua:296,312-320",
+        ),
+        "T_FORCE_SHIELD:0": (
+            "(100 - 6 * Raw Talent Level)",
+            "game/addons/tome-possessors/data/talents/psionic/psychic-blows.lua:208,238-242",
+        ),
+        "T_HURRICANE:0": (
+            "(5 * Talent Level + 30)",
+            "game/modules/tome/data/talents/spells/storm.lua:115,135-144",
+        ),
+        "T_PROBABILITY_TRAVEL:1": (
+            "(450 - 50 * Raw Talent Level)",
+            "game/modules/tome/data/talents/spells/conveyance.lua:347-353",
+        ),
+        "T_SPELLCRAFT:1": (
+            "(20 * Raw Talent Level)",
+            "game/modules/tome/data/talents/spells/meta.lua:128,142-148",
+        ),
+        "T_TEMPEST:2": (
+            "(9 * Talent Level)",
+            "game/modules/tome/data/talents/spells/storm.lua:159,182-188",
+        ),
+        "T_TEMPEST:3": (
+            "(4.5 * Talent Level)",
+            "game/modules/tome/data/talents/spells/storm.lua:159,182-188",
+        ),
+        "T_UTTERCOLD:2": (
+            "(20 * Raw Talent Level)",
+            "game/modules/tome/data/talents/spells/ice.lua:172,199-205",
+        ),
+        "T_WILDFIRE:2": (
+            "(14 * Talent Level)",
+            "game/modules/tome/data/talents/spells/wildfire.lua:148,173-178",
+        ),
+        "T_GOLEM_MOLTEN_SKIN:1": (
+            "(Talent Level + 5)",
+            "game/modules/tome/data/talents/spells/golem.lua:403,423-428",
+        ),
+    }
+
+    @staticmethod
+    def _correlated(slot_id, data):
+        return {
+            "slot_id": slot_id,
+            "kind": "numeric",
+            "status": "correlated",
+            "call": {
+                "fn": data["fn"],
+                "kind": "primitive",
+                "ordinal": 1,
+            },
+            "call_args": list(data["call_args"]),
+            "transform": list(data["transform"]),
+            "arg_values": {},
+        }
+
+    @staticmethod
+    def _sampled(slot_id, reason="no_transform_fit"):
+        return {
+            "slot_id": slot_id,
+            "kind": "numeric",
+            "status": "sampled",
+            "reason_code": reason,
+            "transform": [],
+            "call": None,
+            "arg_values": {},
+        }
+
+    def test_reviewed_notation_map_accounts_for_all_33_changed_rows(self):
+        self.assertEqual(
+            set(wiki.SOURCE_REVIEWED_NOTATION_CARRIERS),
+            set(self.CORRELATED) | set(self.PERCENT),
+        )
+        self.assertEqual(len(self.CORRELATED), 19)
+        self.assertEqual(len(self.PERCENT), 14)
+        for slot_id, review in wiki.SOURCE_REVIEWED_NOTATION_CARRIERS.items():
+            with self.subTest(slot=slot_id):
+                self.assertRegex(
+                    review["source"].split("; ", 1)[0],
+                    r"^game/[A-Za-z0-9_./-]+\.lua:\d",
+                )
+                self.assertEqual(
+                    review["source"], (self.CORRELATED.get(slot_id) or {}).get("source")
+                    or self.PERCENT.get(slot_id, (None, None))[1],
+                )
+
+    def test_each_correlated_disposition_emits_exact_source_backed_result(self):
+        for slot_id, expected in self.CORRELATED.items():
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    talent_id, self._correlated(slot_id, expected)
+                )
+                self.assertEqual(rendered["status"], expected["status"])
+                if expected["status"] == "ok":
+                    self.assertEqual(rendered["source"], expected["source"])
+                    self.assertEqual(rendered["fragment"], expected["fragment"])
+                    self.assertEqual(rendered["template"], expected["template"])
+                    self.assertEqual(rendered["args"], expected["args"])
+                    self.assertEqual(rendered["rounding"], expected["rounding"])
+                    if expected["template"] == "ctwd":
+                        self.assertTrue(all("." not in item for item in rendered["args"]))
+                        self.assertIn("{{ctwd|", rendered["fragment"])
+                elif expected["status"] == "literal":
+                    self.assertEqual(
+                        rendered["literal"],
+                        {"text": expected["literal"], "source": expected["source"]},
+                    )
+                    self.assertIsNone(rendered["fragment"])
+                    self.assertNotIn("{{ctwd|", expected["literal"])
+                else:
+                    self.assertEqual(rendered["status"], "variable")
+                    self.assertEqual(rendered["source"], expected["source"])
+                    self.assertEqual(
+                        rendered["variable"],
+                        {"text": expected["variable"], "source": expected["source"]},
+                    )
+                    self.assertIsNone(rendered["fragment"])
+                    self.assertNotIn("{{ctwd|", expected["variable"])
+
+    def test_percent_and_unit_rows_are_parenthesized_with_source(self):
+        for slot_id, (fragment, source) in self.PERCENT.items():
+            talent_id = slot_id.split(":", 1)[0]
+            for reason in ("no_transform_fit", "expression_unverified"):
+                with self.subTest(slot=slot_id, reason=reason):
+                    rendered = wiki.render_slot(
+                        talent_id, self._sampled(slot_id, reason)
+                    )
+                    self.assertEqual(rendered["status"], "ok")
+                    self.assertEqual(rendered["fragment"], fragment)
+                    self.assertEqual(rendered["source"], source)
+                    self.assertIsNone(rendered["template"])
+                    self.assertIsNone(rendered["args"])
+                    self.assertTrue(fragment.startswith("(") and fragment.endswith(")"))
+                    self.assertNotIn("<x>", fragment)
+
+    def test_vile_poisons_literal_is_parenthesized(self):
+        rendered = wiki.render_slot(
+            "T_VILE_POISONS", self._sampled("T_VILE_POISONS:0", "conditional_value")
+        )
+        self.assertEqual(rendered["status"], "literal")
+        self.assertEqual(
+            rendered["literal"],
+            {
+                "text": "(20 * Talent Level)",
+                "source": "game/modules/tome/data/talents/cunning/poisons.lua:285",
+            },
+        )
+
+    def test_keep_rows_and_p11_2_variable_are_not_overridden(self):
+        fiery = wiki.render_slot(
+            "T_FIERY_GRASP",
+            {
+                "slot_id": "T_FIERY_GRASP:1",
+                "kind": "numeric",
+                "status": "correlated",
+                "call": {
+                    "fn": "combatTalentWeaponDamage",
+                    "kind": "primitive",
+                    "ordinal": 2,
+                },
+                "call_args": ["T_FIERY_GRASP", 0.65, 1.395],
+                "transform": ["mul100"],
+                "arg_values": {},
+            },
+        )
+        self.assertEqual(fiery["status"], "ok")
+        self.assertEqual(fiery["fragment"], "{{ctwd|65|139.5}}")
+        self.assertEqual(fiery["args"], ["65", "139.5"])
+        self.assertNotIn("T_FIERY_GRASP:1", wiki.SOURCE_REVIEWED_NOTATION_CARRIERS)
+
+        wave = wiki.render_slot(
+            "T_WAVE_OF_POWER",
+            self._sampled("T_WAVE_OF_POWER:1", "no_transform_fit"),
+        )
+        self.assertEqual(wave["status"], "no_annotation")
+        self.assertEqual(wave["reason"], "no_transform_fit")
+        self.assertNotIn("T_WAVE_OF_POWER:1", wiki.SOURCE_REVIEWED_NOTATION_CARRIERS)
+
+        turret = wiki.SOURCE_REVIEWED_VARIABLE["T_STEAMGUN_TURRET:2"]
+        self.assertEqual(
+            turret["variable"]["text"],
+            "a Deploy Turret-level-dependent amount of",
+        )
+        self.assertNotIn("T_STEAMGUN_TURRET:2", wiki.SOURCE_REVIEWED_NOTATION_CARRIERS)
+
+    def test_exact_id_shape_and_reason_guards_fail_closed(self):
+        blindside = self.CORRELATED["T_BLINDSIDE:1"]
+        altered_shape = self._correlated("T_BLINDSIDE:1", blindside)
+        altered_shape["call_args"] = ["T_BLINDSIDE", 0.7, 2.0]
+        rendered = wiki.render_slot("T_BLINDSIDE", altered_shape)
+        self.assertNotEqual(rendered.get("fragment"), blindside["fragment"])
+        self.assertIsNone(rendered.get("source"))
+        altered_id = wiki.render_slot(
+            "T_BLINDSIDE",
+            self._correlated("T_BLINDSIDE:99", blindside),
+        )
+        self.assertNotEqual(altered_id.get("fragment"), blindside["fragment"])
+        self.assertIsNone(altered_id.get("source"))
+
+        for slot_id in ("T_DETONATE:11", "T_GOLEM_MOLTEN_SKIN:1"):
+            expected = self.PERCENT[slot_id][0]
+            foreign_reason = wiki.render_slot(
+                slot_id.split(":", 1)[0],
+                self._sampled(slot_id, "conditional_value"),
+            )
+            self.assertEqual(foreign_reason["status"], "no_annotation")
+            self.assertEqual(foreign_reason["reason"], "conditional_value")
+            self.assertNotEqual(foreign_reason.get("fragment"), expected)
+            self.assertIsNone(foreign_reason.get("source"))
+
+    def test_no_new_template_names_are_introduced(self):
+        templates = {
+            review.get("template")
+            for review in wiki.SOURCE_REVIEWED_NOTATION_CARRIERS.values()
+            if review.get("template")
+        }
+        self.assertEqual(templates, {"ctwd", "cts"})
+        allowed = set(wiki.TEMPLATE_BY_FN.values()) | {"trap"}
+        self.assertTrue(templates <= allowed)
 
 
 if __name__ == "__main__":

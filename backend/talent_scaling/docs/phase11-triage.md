@@ -269,3 +269,94 @@ context-only `allow_no_call` path, and `_scaled_call_keys` marks calls in a
 non-unit or non-numeric division denominator (`num / call`, `call / call`) as
 scaled so proportional reassignments fail closed on division paths. Focused
 regression tests cover both; projection counts are unchanged.
+
+## P11-3 outcome (2026-12-19)
+
+P11-3 reviewed all `22` non-canonical `ctwd` rows from the P11-3 table.
+`T_STEAMGUN_TURRET:2` was left as the P11-2 reviewed variable row.
+`T_FIERY_GRASP:1` was verified exact (`combatTalentWeaponDamage(t, 0.65,
+1.395)` printed as `%d%%` at `brutality.lua:79,118-123`: `65|139.5` is exact),
+and `T_WAVE_OF_POWER:1` keeps its approved documented carrier
+(`celestial/combat.lua:128,133,137`, `wiki-templates.md:322-331`).  Genuine
+`ctwd` formulas now use percentage-form parameters with the exact structural
+factor visible; the `100` unit factor folds into the parameters.  Reviewed
+correlated rows are in `wiki.SOURCE_REVIEWED_NOTATION_CARRIERS`, guarded by
+exact slot id, raw status, call function, recorded arguments, and transform
+chain.  Foreign ids, arguments, transforms, and reasons fall through to the
+existing fail-closed paths.  No new template was added.
+
+Review found that `11` of the `22` rows were false `ctwd` correlations: the
+displayed slot is not a `combatTalentWeaponDamage` formula, despite the
+renderer fitting the recorded call.  Those rows were routed to their exact
+source-backed static literal, reviewed variable, or existing `cts` formula
+rather than being folded into a different `ctwd` argument pair:
+
+| Slot | Final status (delta) | Disposition and source |
+| --- | --- | --- |
+| `T_BLINDSIDE:1` | `ok` | `({{ctwd|70|190}} * 0.3)` from `combatTalentWeaponDamage(t, 0.7, 1.9) * 30` (`cursed/strife.lua:274-277`). |
+| `T_CALLED_SHOTS:2` | `ok` | `({{ctwd|40|100}} * 0.25)` from `dam * 0.25` where `dam = combatTalentWeaponDamage(t, 0.4, 1) * 100` (`techniques/archery.lua:593-595,654-660`). |
+| `T_CONCUSSIVE_PUNCH:1` | `variable` (`ok→variable`) | Radius is `1 + getCombo()`; `getCombo` reads active combo points and baseline has no combo (`techniques/finishing-moves.lua:94,124-128`; `class/interface/Combat.lua:2742-2748`). Text `1 + active combo points`; note outside `desc=`. |
+| `T_DEATH_DANCE_ASSAULT:0` | `literal` (`ok→literal`) | Radius is the constant `radius = 2` (`techniques/2h-assault.lua:122,158-160`), not rounded `ctwd`. |
+| `T_DEMON_SEED_METEOR_SLAM:0` | `literal` (`ok→literal`) | Radius is the constant `radius = 2` (`corruptions/demon-seeds.lua:1065,1137-1140`), not rounded `ctwd`. |
+| `T_FIERY_GRASP:1` | `ok` (unchanged) | Source `100 * combatTalentWeaponDamage(t, 0.65, 1.395)` gives exact `{{ctwd|65|139.5}}` (`corruptions/brutality.lua:79,118-123`). |
+| `T_FUMIGATE:1` | `variable` (`ok→variable`) | Radius is `getTalentRadius(t) = steamgun_range = archery_range(self)`, equipment-dependent and `1` with no weapon (`steam/chemical-warfare.lua:139,208-214`; `class/interface/Archery.lua:42-53`). Text `equal to your equipped steamgun's range`; note outside `desc=`. |
+| `T_HAYMAKER:1` | `ok` | `({{ctwd|120|300}} * 2)` from `maxDamage = getDamage * 100 * 2` (`techniques/finishing-moves.lua:214,257-265`). |
+| `T_LIGHTNING_WEB:3` | `variable` (`ok→variable`) | Second value is `combatShieldBlock() * combatTalentLimit(t, 100, 15, 50) / 100`, shield-block dependent (`steam/magnetism.lua:274,298-307`; `class/interface/Combat.lua:2575-2600`). Text `a shield-block-dependent value`; note outside `desc=`. |
+| `T_OFFHAND_JAB:1` | `ok` | `({{ctwd|100|150}} * 1.25)` from `dam * 1.25` where `dam = combatTalentWeaponDamage(t, 1, 1.5) * 100` (`techniques/dualweapon.lua:167,203-208`). |
+| `T_PIERCING_TENTACLE:0` | `literal` (`ok→literal`) | Engine info calls `self:getTalentRange(self, t)`, passing the actor as the talent so `getTalentRange` returns its default `1`; the intended `range` getter is `floor(combatTalentLimit(t, 7, 3, 6))` (`demented/writhing-body.lua:130,164-168`; `engine/interface/ActorTalents.lua:1049-1053`). Literal `1` matches recorded engine output. |
+| `T_PINCER_STRIKE:0` | `ok` | `({{ctwd|40|100}} * 2)` from `dam * 2` where `dam = combatTalentWeaponDamage(t, 0.4, 1) * 100` (`steam/mecharachnid.lua:832,857-862`). |
+| `T_PSY_WORM:2` | `literal` (`ok→literal`) | `getPsi` returns the constant `1` (`steam/dread.lua:138,148-153`), not rounded `ctwd`. |
+| `T_SKIRMISHER_BASH_AND_SMASH:1` | `literal` (`ok→literal`) | `getDist` returns `3` at talent level 3+ else `2` (`techniques/buckler-training.lua:89-95,163-168`), not scaled `ctwd`. Literal `Talent Level >= 3 ? 3 : 2`. |
+| `T_STEAMGUN_TURRET:2` | `variable` (P11-2) | Kept unchanged as the P11-2 reviewed variable row (`steam/turrets.lua:240-242`). |
+| `T_TENDRILS_ERUPTION:0` | `literal` (`ok→literal`) | Radius is the constant `radius = 3` (`demented/tentacles.lua:180,227-235`), not ceiled `ctwd`. |
+| `T_TENDRILS_ERUPTION:4` | `ok` | `({{ctwd|180|300}} * 1.5)` from `getDamageTentacle * 1.5 * 100` (`demented/tentacles.lua:185,227-235`). |
+| `T_TINKER_SAW_SHELL:1` | `ok` | `({{ctwd|50|300}} * 0.5)` from `50 * getMultiple` where `getMultiple = combatTalentWeaponDamage(t, 0.5, 3)` (`steam/other.lua:1554,1563-1567`). |
+| `T_UPPERCUT:1` | `ok` | Stun duration is `2 + ceil(combatTalentScale(t, 1, 5) * 0.25)` at combo 0 (`techniques/finishing-moves.lua:36,64-71`); replaced false `ctwd` fit with `2 + ceil({{cts|1|5}} * 0.25)`. |
+| `T_VOLLEY:2` | `ok` | `({{ctwd|60|140}} * 0.75)` from `dam * 0.75` where `dam = combatTalentWeaponDamage(t, 0.6, 1.4) * 100` (`techniques/archery.lua:509-511,572-577`). |
+| `T_WARBORN:2` | `literal` (`ok→literal`) | `getDuration` returns constant `3` (`addons/tome-cults/tome-cults/data/talents/misc/races.lua:341,361-364`), not ceiled `ctwd`. |
+| `T_WAVE_OF_POWER:1` | `ok` (unchanged) | Approved carrier `{{ctwd|90|200}} * {{ctl|1|0.4|0.65}}` (`celestial/combat.lua:128,133,137`; `wiki-templates.md:322-331`). |
+
+The `14` unparenthesized percent occurrences and `T_GOLEM_MOLTEN_SKIN` unit
+case were normalized to visible parentheses before the unit/percent sign while
+keeping the existing arithmetic and source provenance.  Existing templates and
+carriers were left intact; template-bearing arithmetic such as
+`T_SPELLCRAFT:0` (`100 * min(...)%`), `T_GOLEM_MOLTEN_SKIN:2`
+(`30 + {{ctspd|12|60}}%`), and `{{cts}}`/`{{ctspd}}` carriers were not among
+the `14` pure-arithmetic occurrences and remain unchanged.
+
+| Slot | Final text |
+| --- | --- |
+| `T_ALCHEMIST_PROTECTION:0` | `(20 * Raw Talent Level)` (`spells/explosives.lua:164-168`) |
+| `T_BELLOWING_ROAR:1` | `(6 * Talent Level + 20)` (`gifts/fire-drake.lua:116-122`) |
+| `T_CONGEAL_TIME:0` | `(8 * Talent Level)` (`spells/temporal.lua:34-35,47-51`) |
+| `T_DETONATE:11` | `(7.7 * Talent Level + 15)` (`gifts/summon-augmentation.lua:79,109-124`) |
+| `T_DISPLACEMENT_SHIELD:0` | `(5 * Talent Level + 40)` (`spells/conveyance.lua:296,312-320`) |
+| `T_FORCE_SHIELD:0` | `(100 - 6 * Raw Talent Level)` (`tome-possessors/data/talents/psionic/psychic-blows.lua:208,238-242`) |
+| `T_HURRICANE:0` | `(5 * Talent Level + 30)` (`spells/storm.lua:115,135-144`) |
+| `T_PROBABILITY_TRAVEL:1` | `(450 - 50 * Raw Talent Level)` (`spells/conveyance.lua:347-353`) |
+| `T_SPELLCRAFT:1` | `(20 * Raw Talent Level)` (`spells/meta.lua:128,142-148`) |
+| `T_TEMPEST:2` | `(9 * Talent Level)` (`spells/storm.lua:159,182-188`) |
+| `T_TEMPEST:3` | `(4.5 * Talent Level)` (`spells/storm.lua:159,182-188`) |
+| `T_UTTERCOLD:2` | `(20 * Raw Talent Level)` (`spells/ice.lua:172,199-205`) |
+| `T_VILE_POISONS:0` | literal `(20 * Talent Level)` (`cunning/poisons.lua:285`) |
+| `T_WILDFIRE:2` | `(14 * Talent Level)` (`spells/wildfire.lua:148,173-178`) |
+| `T_GOLEM_MOLTEN_SKIN:1` | `(Talent Level + 5)` (`spells/golem.lua:403,423-428`) |
+
+Bucket delta from the P11-2 closeout (source-reviewed false correlations moved
+the affected slots to their exact literal/variable channels):
+
+- Combined `3,763` = `3,263 ok / 53 no_annotation / 19 needs_manual / 0
+  unsupported / 342 literal / 86 variable` (from P11-2: ok `3,273→3,263 (-10)`,
+  literal `335→342 (+7)`, variable `83→86 (+3)`).
+- Base `2,675` = `2,332 ok / 21 no_annotation / 19 needs_manual / 0
+  unsupported / 243 literal / 60 variable` (from P11-2: ok `2,335→2,332 (-3)`,
+  literal `241→243 (+2)`, variable `59→60 (+1)`).
+- Mapped pagegen `1,303/1,303`; all-talent pagegen `1,437/1,488`; base
+  pagegen `1,011/1,040` (all unchanged from P11-2).
+
+Focused tests in `Phase11P3NotationNormalizationTests` verify all 22 `ctwd`
+dispositions, all 14 percent cases plus `T_GOLEM_MOLTEN_SKIN`, the
+`T_VILE_POISONS:0` literal, keep-row preservation, source citations, and
+exact-id/shape/reason fail-closed behavior.  Full unit suite: `740` tests ran,
+`3` skipped, OK.  No generated artifacts were tracked, no engine run occurred,
+and no wiki page/prose edits or pushes were made.
