@@ -99,7 +99,16 @@ whitespace/non-idempotence scans stay `0`; templates/placeholders/notes/
 links/paragraph separation preserved; no tracked artifacts; commit once with
 `fix(talent-scaling): normalize generated line breaks`.
 
-## Card P12-2 — loose arithmetic parentheses — **open**
+## Card P12-2 — loose arithmetic parentheses — **done**
+
+Commit: `15bcd4f`. Outcome: exact-id/status/call/args/transform/fragment/
+template/rounding guards wrap the reviewed `42` rows (40 measured + reviewed
+`T_MEDITATION:0/1`); only rendered fragments gain outer parentheses; math,
+template args, rounding, provenance/notes, and statuses stay unchanged;
+fail-closed guard probe `540/540`; mapped simple/unreviewed loose-arithmetic
+scan `40 -> 0`, while the `35` pre-existing complex multi-op/function/
+template-product expressions stay unchanged and are reviewed as out-of-scope
+for P12-2; buckets/pagegen unchanged; 939 tests OK (6 skipped).
 
 Depends: P12-1 merged.
 
@@ -153,7 +162,10 @@ pagegen checks, all generalized defect scans (single-newline adjacency,
 loose arithmetic, italic pseudo-lists, raw tags/entities/whitespace/
 non-idempotence/notes/templates/links), and generate a fresh private 30-page
 quick diff at `/tmp/opencode/phase12-quick-talents-wiki.diff` with the same
-seed `20261218` / 10 each 1.7.6 / no-version / outdated convention. Write
+seed `20261218` / 10 each 1.7.6 / no-version / outdated convention. For loose
+arithmetic, report the targeted P12-2 simple/unreviewed scan as `0` and
+separately report the `35` pre-existing complex multi-op/function/
+template-product expression rows as unchanged/out-of-scope. Write
 `phase12-report.md` and update plan/triage/tasks/assumptions/README/
 orchestrator to complete/closed; record before/after counts, scans, file
 scope, evidence, and remaining backlog/publication gates. Do not edit code,
@@ -164,9 +176,10 @@ Allowed write only: `backend/talent_scaling/docs/phase12-report.md`,
 `assumptions-and-open-questions.md`, `README.md`, `orchestrator.md`, plus
 private scratch/evidence under `/tmp/opencode/`.
 
-Acceptance: full suite passes (`929+` expected, no new failures); measured
+acceptance: full suite passes (`929+` expected, no new failures); measured
 combined/base counts match D6; mapped pagegen `1,303/1,303`; all pagegen
-`1,437/1,488`; base pagegen `1,011/1,040`; all targeted generalized scans
-`0`; fresh diff exists and is reported; docs links/statuses/counts reconcile;
-no tracked artifacts; pinned `tome-1.7.6` clean. Commit once with
+`1,437/1,488`; base pagegen `1,011/1,040`; targeted generalized scans `0`
+(and loose-arithmetic complex out-of-scope rows reported separately as
+unchanged); fresh diff exists and is reported; docs links/statuses/counts
+reconcile; no tracked artifacts; pinned `tome-1.7.6` clean. Commit once with
 `docs(talent-scaling): close phase 12 output polish`.

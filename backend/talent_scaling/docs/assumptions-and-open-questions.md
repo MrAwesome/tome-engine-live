@@ -385,6 +385,14 @@ answers are recorded in the decision log. What remains:
   `1` in `steam/dread.lua:138,148-153`); source review reclassified 11 such rows
   to exact literal/variable/`cts` outputs rather than wrong `ctwd` folds. Visible
   multi-token arithmetic before `%`/units gets parentheses; no new template.
+- P12-2 loose-arithmetic parenthesization: `SOURCE_REVIEWED_LOOSE_PARENTHESES`
+  (`backend/talent_scaling/wiki.py`) wraps exactly the `42` reviewed rows
+  (40 measured simple loose-arithmetic slots plus `T_MEDITATION:0/1`) with
+  exact-id/status/call/args/transform/fragment/template/rounding guards; only
+  the rendered fragment gains parentheses and math/status/provenance stay
+  unchanged. Mapped simple/unreviewed loose-arithmetic hits drop `40 -> 0`;
+  `35` pre-existing complex multi-op/function/template-product expressions are
+  unchanged and reviewed as out-of-scope for this phase.
 - P12-1 newline separation: MediaWiki collapses a single `\n` inside a
   wiki `desc=` value to whitespace, while engine description templates use
   `\n\t\t` between sentences/paragraphs. `wikitext.normalize_whitespace`
