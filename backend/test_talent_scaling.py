@@ -17652,9 +17652,10 @@ class F2dVariableTextTests(unittest.TestCase):
                 "T_THROWING_KNIVES:9",
                 "T_THROWING_KNIVES:10",
                 "T_THROWING_KNIVES:13",
+                "T_STEAMGUN_TURRET:2",
             },
         )
-        self.assertEqual(len(wiki.SOURCE_REVIEWED_VARIABLE), 82)
+        self.assertEqual(len(wiki.SOURCE_REVIEWED_VARIABLE), 83)
 
     def test_each_slot_emits_its_reviewed_variable_text_and_note(self):
         for slot_id, case in self.SLOTS.items():
@@ -19654,7 +19655,7 @@ class Phase7CohortV3VariableTextTests(unittest.TestCase):
         }
 
     def test_map_accounts_for_the_twelve_variable_rows(self):
-        self.assertEqual(len(wiki.SOURCE_REVIEWED_VARIABLE), 82)
+        self.assertEqual(len(wiki.SOURCE_REVIEWED_VARIABLE), 83)
         for slot_id in self.VARIABLES:
             self.assertIn(slot_id, wiki.SOURCE_REVIEWED_VARIABLE)
 
@@ -20086,7 +20087,7 @@ class Phase8CohortV4VariableTextTests(unittest.TestCase):
         }
 
     def test_map_accounts_for_the_eight_variable_rows(self):
-        self.assertEqual(len(wiki.SOURCE_REVIEWED_VARIABLE), 82)
+        self.assertEqual(len(wiki.SOURCE_REVIEWED_VARIABLE), 83)
         for slot_id in self.VARIABLES:
             self.assertIn(slot_id, wiki.SOURCE_REVIEWED_VARIABLE)
 
@@ -22112,7 +22113,7 @@ class Phase9CohortV5VariableTextTests(unittest.TestCase):
         )
 
     def test_map_accounts_for_the_18_variable_rows(self):
-        self.assertEqual(len(wiki.SOURCE_REVIEWED_VARIABLE), 82)
+        self.assertEqual(len(wiki.SOURCE_REVIEWED_VARIABLE), 83)
         for slot_id in self.VARIABLES:
             self.assertIn(slot_id, wiki.SOURCE_REVIEWED_VARIABLE)
         for slot_id in (
@@ -22784,7 +22785,7 @@ class Phase9CohortV5VariableTextIITests(unittest.TestCase):
         return rendered, slots
 
     def test_map_accounts_for_the_18_variable_rows(self):
-        self.assertEqual(len(wiki.SOURCE_REVIEWED_VARIABLE), 82)
+        self.assertEqual(len(wiki.SOURCE_REVIEWED_VARIABLE), 83)
         for slot_id in self.VARIABLES:
             self.assertIn(slot_id, wiki.SOURCE_REVIEWED_VARIABLE)
         for slot_id in (
@@ -24799,6 +24800,500 @@ class BaselineTextRepairTests(unittest.TestCase):
             )
         self.assertEqual(caught.exception.slot_id, "T_X:0")
         self.assertIn("both slots and text_slots", caught.exception.reason)
+
+
+class Phase11P2ExpressionRepairTests(unittest.TestCase):
+    """P11-2: source-faithful formulas and the false-fit fail-closed guard."""
+
+    EXACT_FRAGMENTS = {
+        "T_WAR_HOUND:1": (
+            "15 + 2 * Mindpower * {{cts|0.2|1|0.75}} + {{cts|2|10|0.75}}",
+            "game/modules/tome/data/talents/gifts/summon-melee.lua:114-115",
+        ),
+        "T_WAR_HOUND:2": (
+            "15 + Mindpower * {{cts|0.2|1|0.75}} + {{cts|2|10|0.75}}",
+            "game/modules/tome/data/talents/gifts/summon-melee.lua:114-115",
+        ),
+        "T_MINOTAUR:1": (
+            "25 + 2.1 * Mindpower * {{cts|0.2|1|0.75}} + {{cts|2|10|0.75}}",
+            "game/modules/tome/data/talents/gifts/summon-melee.lua:343-344",
+        ),
+        "T_MINOTAUR:3": (
+            "10 + 1.8 * Mindpower * {{cts|0.2|1|0.75}} + {{cts|2|10|0.75}}",
+            "game/modules/tome/data/talents/gifts/summon-melee.lua:343-344",
+        ),
+        "T_SPIDER:1": (
+            "15 + 2 * Mindpower * {{cts|0.2|1|0.75}}",
+            "game/modules/tome/data/talents/gifts/summon-utility.lua:253-255",
+        ),
+        "T_STONE_GOLEM:1": (
+            "15 + 2 * Mindpower * {{cts|0.2|1|0.75}} + {{cts|2|10|0.75}}",
+            "game/modules/tome/data/talents/gifts/summon-melee.lua:462-463",
+        ),
+        "T_STONE_GOLEM:3": (
+            "15 + 1.9 * Mindpower * {{cts|0.2|1|0.75}} + {{cts|2|10|0.75}}",
+            "game/modules/tome/data/talents/gifts/summon-melee.lua:462-463",
+        ),
+        "T_HYDRA:1": (
+            "15 + 1.6 * Mindpower * {{cts|0.2|1|0.75}}",
+            "game/modules/tome/data/talents/gifts/summon-distance.lua:547",
+        ),
+        "T_JELLY:1": (
+            "10 + 1.6 * Mindpower * {{cts|0.2|1|0.75}}",
+            "game/modules/tome/data/talents/gifts/summon-melee.lua:223-224",
+        ),
+        "T_TURTLE:1": (
+            "15 + 2.1 * Mindpower * {{cts|0.2|1|0.75}}",
+            "game/modules/tome/data/talents/gifts/summon-utility.lua:121-125",
+        ),
+        "T_SKIRMISHER_TRAINED_REACTIONS:2": (
+            "30 - {{ctl|18|3|10}}",
+            (
+                "game/modules/tome/data/talents/techniques/acrobatics.lua:"
+                "22-24,35,191-197,262"
+            ),
+        ),
+    }
+
+    @staticmethod
+    def _slot(slot_id, reason="no_transform_fit", status="sampled"):
+        return {
+            "slot_id": slot_id,
+            "kind": "numeric",
+            "status": status,
+            "reason_code": reason,
+            "transform": [],
+            "call": None,
+            "transform_candidates": [],
+            "arg_values": {},
+        }
+
+    def test_expression_carrier_map_accounts_for_the_reviewed_rows(self):
+        self.assertEqual(
+            set(wiki.SOURCE_REVIEWED_EXPRESSION_CARRIERS),
+            set(self.EXACT_FRAGMENTS),
+        )
+        for slot_id, (fragment, source) in self.EXACT_FRAGMENTS.items():
+            with self.subTest(slot=slot_id):
+                review = wiki.SOURCE_REVIEWED_EXPRESSION_CARRIERS[slot_id]
+                self.assertEqual(review["fragment"], fragment)
+                self.assertEqual(review["source"], source)
+                self.assertIn("no_transform_fit", review["from_reason"])
+                self.assertIsNone(review["rounding"])
+                self.assertNotIn("{{cts|2|10|0.75}} * Mindpower", fragment)
+                self.assertNotIn("Mindpower * {{cts|2|10|0.75}}", fragment)
+
+    def test_each_expression_carrier_emits_exact_fragment_and_source(self):
+        for slot_id, (fragment, source) in self.EXACT_FRAGMENTS.items():
+            talent_id = slot_id.split(":", 1)[0]
+            for reason in ("no_transform_fit", "expression_unverified"):
+                with self.subTest(slot=slot_id, reason=reason):
+                    rendered = wiki.render_slot(
+                        talent_id, self._slot(slot_id, reason)
+                    )
+                    self.assertEqual(rendered["status"], "ok")
+                    self.assertEqual(rendered["fragment"], fragment)
+                    self.assertEqual(rendered["source"], source)
+                    self.assertEqual(rendered["args"], ["0.2", "1", "0.75"]
+                                     if slot_id != "T_SKIRMISHER_TRAINED_REACTIONS:2"
+                                     else ["18", "3", "10"])
+                    self.assertIsNone(rendered["rounding"])
+                    self.assertIsNone(rendered.get("reason"))
+                    self.assertIsNone(rendered.get("literal"))
+                    self.assertEqual(rendered["notes"], [])
+                    self.assertNotIn("<x>", fragment)
+
+    def test_expression_carrier_exact_id_and_reason_guards_fail_closed(self):
+        for slot_id, (fragment, source) in self.EXACT_FRAGMENTS.items():
+            talent_id = slot_id.split(":", 1)[0]
+            with self.subTest(slot=slot_id):
+                foreign_reason = wiki.render_slot(
+                    talent_id, self._slot(slot_id, "conditional_value")
+                )
+                self.assertEqual(foreign_reason["status"], "no_annotation")
+                self.assertEqual(foreign_reason["reason"], "conditional_value")
+                self.assertIsNone(foreign_reason.get("fragment"))
+                self.assertIsNone(foreign_reason.get("source"))
+                altered_id = f"{talent_id}:99"
+                altered = wiki.render_slot(
+                    talent_id, self._slot(altered_id, "no_transform_fit")
+                )
+                self.assertNotEqual(altered["status"], "ok")
+                self.assertNotEqual(altered.get("fragment"), fragment)
+                self.assertNotEqual(altered.get("source"), source)
+
+    def test_steamgun_turret_variable_row_source_and_note(self):
+        source = (
+            "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+            "turrets.lua:240-242"
+        )
+        review = wiki.SOURCE_REVIEWED_VARIABLE["T_STEAMGUN_TURRET:2"]
+        self.assertEqual(
+            review["variable"],
+            {
+                "text": "a Deploy Turret-level-dependent amount of",
+                "source": source,
+            },
+        )
+        self.assertEqual(len(review["notes"]), 1)
+        note = review["notes"][0]
+        self.assertEqual(note["kind"], "state_dependent")
+        self.assertEqual(note["source"], "source_reviewed")
+        self.assertEqual(note["source_ref"], source)
+        self.assertIn("0.00", note["text"])
+        self.assertIn("5.00", note["text"])
+        self.assertIn("T_DEPLOY_TURRET", note["text"])
+        self.assertIn("turrets.lua:240-242", note["text"])
+
+        for reason in ("no_transform_fit", "expression_unverified"):
+            with self.subTest(reason=reason):
+                rendered = wiki.render_slot(
+                    "T_STEAMGUN_TURRET",
+                    self._slot("T_STEAMGUN_TURRET:2", reason),
+                )
+                self.assertEqual(rendered["status"], "variable")
+                self.assertEqual(
+                    rendered["variable"],
+                    {
+                        "text": "a Deploy Turret-level-dependent amount of",
+                        "source": source,
+                    },
+                )
+                self.assertEqual(rendered["source"], source)
+                self.assertIsNone(rendered["fragment"])
+                self.assertIsNone(rendered["template"])
+                self.assertIsNone(rendered["args"])
+                self.assertIsNone(rendered.get("literal"))
+                self.assertIsNone(rendered.get("reason"))
+                self.assertEqual(rendered["notes"], review["notes"])
+
+        foreign = wiki.render_slot(
+            "T_STEAMGUN_TURRET",
+            self._slot("T_STEAMGUN_TURRET:2", "conditional_value"),
+        )
+        self.assertEqual(foreign["status"], "no_annotation")
+        self.assertEqual(foreign["reason"], "conditional_value")
+        self.assertIsNone(foreign.get("variable"))
+        altered = wiki.render_slot(
+            "T_STEAMGUN_TURRET",
+            self._slot("T_STEAMGUN_TURRET:9", "no_transform_fit"),
+        )
+        self.assertNotEqual(altered["status"], "variable")
+        self.assertIsNone(altered.get("variable"))
+
+    def test_steamgun_turret_variable_flows_through_export_and_pagegen(self):
+        row = {
+            "talent_id": "T_STEAMGUN_TURRET",
+            "name": "Steamgun Turret",
+            "contexts": ["baseline"],
+            "calls": {"baseline": []},
+            "formats": {
+                "baseline": [
+                    {
+                        "ordinal": 1,
+                        "format": (
+                            "The turret gains and %0.2f Steamgun Mastery."
+                        ),
+                        "args": [0.0],
+                        "args_exact": ["0.00"],
+                        "spans": [{"token": "0.00"}],
+                    }
+                ]
+            },
+            "texts": {
+                "baseline": {
+                    "record": "The turret gains and 0.00 Steamgun Mastery."
+                }
+            },
+            "slots": [
+                {
+                    **self._slot("T_STEAMGUN_TURRET:2"),
+                    "format_ordinal": 1,
+                    "arg_index": 1,
+                    "arg_values": {"baseline": 0.0},
+                    "values": {"baseline": "0.00"},
+                }
+            ],
+        }
+        payload = export.build_export([row], ["T_STEAMGUN_TURRET"])
+        talent = payload["talents"]["T_STEAMGUN_TURRET"]
+        self.assertEqual(
+            talent["description"],
+            "The turret gains and #slot{T_STEAMGUN_TURRET:2} Steamgun Mastery.",
+        )
+        slot = payload["slots"]["T_STEAMGUN_TURRET:2"]
+        self.assertEqual(slot["status"], "variable")
+        rendered = pagegen.render_description(talent, payload["slots"])
+        self.assertEqual(
+            rendered,
+            "The turret gains and a Deploy Turret-level-dependent amount of "
+            "Steamgun Mastery.",
+        )
+        self.assertNotIn("turrets.lua:240-242", rendered)
+        self.assertNotIn("0.00", rendered)
+
+    def test_expression_carrier_flows_through_export_and_pagegen(self):
+        row = {
+            "talent_id": "T_WAR_HOUND",
+            "name": "War Hound",
+            "contexts": ["baseline"],
+            "calls": {"baseline": []},
+            "formats": {
+                "baseline": [
+                    {
+                        "ordinal": 1,
+                        "format": "It will get %d Strength.",
+                        "args": [62],
+                        "args_exact": ["62"],
+                        "spans": [{"token": "62"}],
+                    }
+                ]
+            },
+            "texts": {"baseline": {"record": "It will get 62 Strength."}},
+            "slots": [
+                {
+                    **self._slot("T_WAR_HOUND:1"),
+                    "format_ordinal": 1,
+                    "arg_index": 1,
+                    "arg_values": {"baseline": 62},
+                    "values": {"baseline": "62"},
+                }
+            ],
+        }
+        payload = export.build_export([row], ["T_WAR_HOUND"])
+        talent = payload["talents"]["T_WAR_HOUND"]
+        self.assertEqual(
+            talent["description"], "It will get #slot{T_WAR_HOUND:1} Strength."
+        )
+        slot = payload["slots"]["T_WAR_HOUND:1"]
+        self.assertEqual(slot["status"], "ok")
+        self.assertEqual(
+            slot["fragment"],
+            "15 + 2 * Mindpower * {{cts|0.2|1|0.75}} + {{cts|2|10|0.75}}",
+        )
+        rendered = pagegen.render_description(talent, payload["slots"])
+        self.assertEqual(
+            rendered,
+            "It will get 15 + 2 * Mindpower * {{cts|0.2|1|0.75}} + "
+            "{{cts|2|10|0.75}} Strength.",
+        )
+
+    @staticmethod
+    def _context(effective_level, mindpower):
+        return {
+            "effective_level": effective_level,
+            "raw_level": 1.0,
+            "mastery": 1.0,
+            "player": {
+                "level": 10,
+                "max_life": 100,
+                "life": 100,
+                "stats": {
+                    "str": 10,
+                    "dex": 10,
+                    "mag": 10,
+                    "wil": 10,
+                    "cun": 10,
+                    "con": 10,
+                },
+            },
+            "derived": {"mindpower": mindpower},
+        }
+
+    @staticmethod
+    def _render_call(fn, args):
+        fragment = wiki._call_fragment(fn, args)
+        return None if fragment is None else fragment[0]
+
+    def test_reference_endpoint_only_fit_fails_closed(self):
+        context_ids = [
+            "baseline",
+            "effective-1",
+            "effective-3",
+            "T_X:ref-T_DEPLOY_TURRET-0",
+            "T_X:ref-T_DEPLOY_TURRET-5",
+        ]
+        call_values = [1.0, 1.0, 1.0, 1.0, 1.5]
+        targets = [0.0, 0.0, 0.0, 0.0, 5.0]
+        contexts = {
+            context_id: self._context(index + 1.0, 50.0)
+            for index, context_id in enumerate(context_ids)
+        }
+        calls = {
+            context_id: [
+                {
+                    "fn": "combatTalentWeaponDamage",
+                    "ordinal": 1,
+                    "args": ["T_DEPLOY_TURRET", 1, 1.5],
+                    "result": call_value,
+                    "caller": {
+                        "source": "@1.7.6/data-orcs/talents/steam/turrets.lua",
+                        "line": 239,
+                    },
+                }
+            ]
+            for context_id, call_value in zip(context_ids, call_values)
+        }
+        slot = {
+            **self._slot("T_X:2"),
+            "arg_values": dict(zip(context_ids, targets)),
+        }
+        row = {
+            "talent_id": "T_X",
+            "contexts": list(context_ids),
+            "calls": calls,
+            "slots": [slot],
+        }
+        resolution = expr.resolve(
+            slot,
+            row,
+            contexts,
+            render_call=self._render_call,
+            accept_call=lambda fn, _args: fn in wiki.EXPRESSION_CALL_FNS,
+        )
+        self.assertFalse(resolution.verified)
+        self.assertEqual(resolution.reason, expr.REASON_UNVERIFIED)
+        self.assertIn("reference/endpoint", resolution.detail)
+        self.assertIsNone(resolution.expression)
+        rendered = wiki.render_slot("T_X", slot)
+        self.assertEqual(rendered["status"], "no_annotation")
+        result = wiki.verify_expression(
+            "T_X", rendered, slot, row, contexts
+        )
+        self.assertEqual(result["status"], "no_annotation")
+        self.assertIsNone(result["fragment"])
+        self.assertEqual(result["reason"], expr.REASON_UNVERIFIED)
+
+    def test_proportional_combat_talent_scale_reassignment_fails_closed(self):
+        context_ids = ["c1", "c2", "c3", "c4", "c5"]
+        designs = [
+            (0.73, 37.0, 2.2),
+            (1.42, 52.0, 4.7),
+            (2.11, 68.0, 1.3),
+            (0.31, 81.0, 5.0),
+            (1.84, 44.0, 3.1),
+        ]
+        contexts = {
+            context_id: self._context(level, mindpower)
+            for context_id, (_value, mindpower, level) in zip(
+                context_ids, designs
+            )
+        }
+        calls = {}
+        targets = {}
+        for context_id, (value, mindpower, _level) in zip(context_ids, designs):
+            calls[context_id] = [
+                {
+                    "fn": "combatTalentScale",
+                    "ordinal": 1,
+                    "args": ["T_X", 0.2, 1, 0.75],
+                    "result": value,
+                    "caller": {
+                        "source": "@1.7.6/data/talents/gifts/summon-melee.lua",
+                        "line": 114,
+                    },
+                },
+                {
+                    "fn": "combatTalentScale",
+                    "ordinal": 2,
+                    "args": ["T_X", 2, 10, 0.75],
+                    "result": 10.0 * value,
+                    "caller": {
+                        "source": "@1.7.6/data/talents/gifts/summon-melee.lua",
+                        "line": 114,
+                    },
+                },
+            ]
+            targets[context_id] = 15.0 + 2.0 * mindpower * value + 10.0 * value
+        slot = {
+            **self._slot("T_X:0"),
+            "arg_values": targets,
+        }
+        row = {
+            "talent_id": "T_X",
+            "contexts": list(context_ids),
+            "calls": calls,
+            "slots": [slot],
+        }
+        resolution = expr.resolve(
+            slot,
+            row,
+            contexts,
+            render_call=self._render_call,
+            accept_call=lambda fn, _args: fn in wiki.EXPRESSION_CALL_FNS,
+        )
+        self.assertFalse(resolution.verified)
+        self.assertEqual(resolution.reason, expr.REASON_UNVERIFIED)
+        self.assertIn("reassigns combatTalentScale", resolution.detail)
+        self.assertIsNone(resolution.expression)
+        rendered = wiki.render_slot("T_X", slot)
+        result = wiki.verify_expression("T_X", rendered, slot, row, contexts)
+        self.assertEqual(result["status"], "no_annotation")
+        self.assertIsNone(result["fragment"])
+        self.assertEqual(result["reason"], expr.REASON_UNVERIFIED)
+
+    def test_scaled_single_combat_talent_scale_call_without_sibling_still_emits(self):
+        context_ids = ["c1", "c2", "c3", "c4", "c5"]
+        designs = [
+            (0.73, 37.0, 2.2),
+            (1.42, 52.0, 4.7),
+            (2.11, 68.0, 1.3),
+            (0.31, 81.0, 5.0),
+            (1.84, 44.0, 3.1),
+        ]
+        contexts = {
+            context_id: self._context(level, mindpower)
+            for context_id, (_value, mindpower, level) in zip(
+                context_ids, designs
+            )
+        }
+        calls = {}
+        targets = {}
+        for context_id, (value, mindpower, _level) in zip(context_ids, designs):
+            calls[context_id] = [
+                {
+                    "fn": "combatTalentScale",
+                    "ordinal": 1,
+                    "args": ["T_X", 2, 10, 0.75],
+                    "result": 10.0 * value,
+                    "caller": {
+                        "source": "@1.7.6/data/talents/sample.lua",
+                        "line": 2,
+                    },
+                }
+            ]
+            targets[context_id] = 15.0 + 2.0 * mindpower * value + 10.0 * value
+        slot = {
+            **self._slot("T_X:0"),
+            "arg_values": targets,
+        }
+        row = {
+            "talent_id": "T_X",
+            "contexts": list(context_ids),
+            "calls": calls,
+            "slots": [slot],
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            source = (
+                Path(tmp) / "game/modules/tome/data/talents/sample.lua"
+            )
+            source.parent.mkdir(parents=True)
+            source.write_text(
+                "function f(self, t)\n"
+                "  return self:combatTalentScale(t, 2, 10, 0.75)\n"
+                "end\n",
+                encoding="utf-8",
+            )
+            resolution = expr.resolve(
+                slot,
+                row,
+                contexts,
+                render_call=self._render_call,
+                accept_call=lambda fn, _args: fn in wiki.EXPRESSION_CALL_FNS,
+                source_root=Path(tmp),
+            )
+        self.assertTrue(resolution.verified, resolution.detail)
+        self.assertIn("{{cts|2|10|0.75}}", resolution.expression)
 
 
 if __name__ == "__main__":

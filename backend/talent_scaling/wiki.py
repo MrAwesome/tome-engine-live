@@ -6055,6 +6055,130 @@ SOURCE_REVIEWED_PM_EXTENSION_CARRIERS: dict[str, dict[str, Any]] = {
 }
 
 
+# Phase 11 P11-2 (2026-12-19): source-faithful exact expression fragments.
+# The generic grid fit cannot distinguish a source call from a proportional
+# sibling call (or an endpoint-only reference coincidence), so these exact
+# slot ids emit the transcribed engine source formula with its citation.
+# They apply only while the slot's current reason matches ``from_reason``;
+# foreign ids, reasons, correlated slots, and existing ``ok`` rows fail
+# closed.  No new template is introduced; the call arguments and coefficients
+# stay exactly as the source spells them.
+SOURCE_REVIEWED_EXPRESSION_CARRIERS: dict[str, dict[str, Any]] = {
+    "T_WAR_HOUND:1": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": (
+            "15 + 2 * Mindpower * {{cts|0.2|1|0.75}} + {{cts|2|10|0.75}}"
+        ),
+        "template": "cts",
+        "args": ["0.2", "1", "0.75"],
+        "rounding": None,
+        "source": "game/modules/tome/data/talents/gifts/summon-melee.lua:114-115",
+    },
+    "T_WAR_HOUND:2": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": (
+            "15 + Mindpower * {{cts|0.2|1|0.75}} + {{cts|2|10|0.75}}"
+        ),
+        "template": "cts",
+        "args": ["0.2", "1", "0.75"],
+        "rounding": None,
+        "source": "game/modules/tome/data/talents/gifts/summon-melee.lua:114-115",
+    },
+    "T_MINOTAUR:1": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": (
+            "25 + 2.1 * Mindpower * {{cts|0.2|1|0.75}} + {{cts|2|10|0.75}}"
+        ),
+        "template": "cts",
+        "args": ["0.2", "1", "0.75"],
+        "rounding": None,
+        "source": "game/modules/tome/data/talents/gifts/summon-melee.lua:343-344",
+    },
+    "T_MINOTAUR:3": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": (
+            "10 + 1.8 * Mindpower * {{cts|0.2|1|0.75}} + {{cts|2|10|0.75}}"
+        ),
+        "template": "cts",
+        "args": ["0.2", "1", "0.75"],
+        "rounding": None,
+        "source": "game/modules/tome/data/talents/gifts/summon-melee.lua:343-344",
+    },
+    "T_SPIDER:1": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": "15 + 2 * Mindpower * {{cts|0.2|1|0.75}}",
+        "template": "cts",
+        "args": ["0.2", "1", "0.75"],
+        "rounding": None,
+        "source": (
+            "game/modules/tome/data/talents/gifts/summon-utility.lua:253-255"
+        ),
+    },
+    # Same proportional-call reassignment shape (same proof applies).
+    "T_STONE_GOLEM:1": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": (
+            "15 + 2 * Mindpower * {{cts|0.2|1|0.75}} + {{cts|2|10|0.75}}"
+        ),
+        "template": "cts",
+        "args": ["0.2", "1", "0.75"],
+        "rounding": None,
+        "source": "game/modules/tome/data/talents/gifts/summon-melee.lua:462-463",
+    },
+    "T_STONE_GOLEM:3": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": (
+            "15 + 1.9 * Mindpower * {{cts|0.2|1|0.75}} + {{cts|2|10|0.75}}"
+        ),
+        "template": "cts",
+        "args": ["0.2", "1", "0.75"],
+        "rounding": None,
+        "source": "game/modules/tome/data/talents/gifts/summon-melee.lua:462-463",
+    },
+    "T_HYDRA:1": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": "15 + 1.6 * Mindpower * {{cts|0.2|1|0.75}}",
+        "template": "cts",
+        "args": ["0.2", "1", "0.75"],
+        "rounding": None,
+        "source": "game/modules/tome/data/talents/gifts/summon-distance.lua:547",
+    },
+    "T_JELLY:1": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": "10 + 1.6 * Mindpower * {{cts|0.2|1|0.75}}",
+        "template": "cts",
+        "args": ["0.2", "1", "0.75"],
+        "rounding": None,
+        "source": "game/modules/tome/data/talents/gifts/summon-melee.lua:223-224",
+    },
+    "T_TURTLE:1": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": "15 + 2.1 * Mindpower * {{cts|0.2|1|0.75}}",
+        "template": "cts",
+        "args": ["0.2", "1", "0.75"],
+        "rounding": None,
+        "source": (
+            "game/modules/tome/data/talents/gifts/summon-utility.lua:121-125"
+        ),
+    },
+    # Endpoint/reference-only coincidence: the source uses the referenced
+    # talent's combatTalentLimit directly (acrobatics.lua:22-24,35,197,262), so
+    # this exact row preserves the verified 30 - ctl formula while the generic
+    # reference-only fit fails closed.
+    "T_SKIRMISHER_TRAINED_REACTIONS:2": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": "30 - {{ctl|18|3|10}}",
+        "template": "ctl",
+        "args": ["18", "3", "10"],
+        "rounding": None,
+        "source": (
+            "game/modules/tome/data/talents/techniques/acrobatics.lua:"
+            "22-24,35,191-197,262"
+        ),
+    },
+}
+
+
 # F2d variable text (2026-12-13), extended by F3 and F4 (2026-12-14).  The
 # equipment/state slots below cannot be expressed as a fixed formula: the
 # displayed value changes with the worn inscription, active Molten Points,
@@ -8683,6 +8807,44 @@ SOURCE_REVIEWED_VARIABLE: dict[str, dict[str, Any]] = {
             }
         ],
     },
+    # Phase 11 P11-2 (2026-12-19): the Steamgun Turret's third display argument is
+    # ``self:getTalentLevel(self.T_DEPLOY_TURRET)`` formatted ``%0.2f``
+    # (game/addons/tome-orcs/tome-orcs/data/talents/steam/turrets.lua:240-242),
+    # not a combatTalentWeaponDamage expression.  The old
+    # ``10 * {{ctwd|1|1.5}} - 10`` fit only coincides at Deploy Turret levels
+    # 0 and 5 (recorded baseline 0.00, reference 5.00).  Emit reviewed
+    # variable text and keep the exact dependency + citation in notes.
+    "T_STEAMGUN_TURRET:2": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "variable": {
+            "text": "a Deploy Turret-level-dependent amount of",
+            "source": (
+                "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                "turrets.lua:240-242"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The displayed Steamgun Mastery is "
+                    "self:getTalentLevel(self.T_DEPLOY_TURRET) printed as %0.2f; "
+                    "the recorded baseline is 0.00 and the reference Deploy "
+                    "Turret level 5 is 5.00.  The recorded "
+                    "combatTalentWeaponDamage call only coincides at those "
+                    "endpoints, so the expression fit is not used "
+                    "(game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                    "turrets.lua:240-242)."
+                ),
+                "kind": "state_dependent",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+                    "turrets.lua:240-242"
+                ),
+            }
+        ],
+    },
 }
 
 # Phase 11 P11-1 (2026-12-19) source review of static text slots whose engine
@@ -9616,6 +9778,27 @@ def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | Non
                     "source": cohort_carrier["source"],
                     "notes": base["notes"]
                     + list(cohort_carrier.get("notes") or []),
+                    "reason": None,
+                }
+        expression_carrier = SOURCE_REVIEWED_EXPRESSION_CARRIERS.get(slot_id)
+        if expression_carrier is not None:
+            from_reason = expression_carrier.get("from_reason")
+            guards = (
+                from_reason
+                if isinstance(from_reason, (list, tuple, set))
+                else (from_reason,)
+            )
+            if reason in guards:
+                return {
+                    **base,
+                    "status": "ok",
+                    "fragment": expression_carrier["fragment"],
+                    "template": expression_carrier["template"],
+                    "args": list(expression_carrier["args"]),
+                    "rounding": expression_carrier["rounding"],
+                    "source": expression_carrier["source"],
+                    "notes": base["notes"]
+                    + list(expression_carrier.get("notes") or []),
                     "reason": None,
                 }
         # ``SOURCE_PROVEN_STATIC`` reclassifies an ``assumed_static`` slot to

@@ -231,3 +231,35 @@ active wards is the legitimate default (`game/modules/tome/data/talents/misc/obj
 | `T_TWIST_FATE:1` | Twist Fate | `None` | Converted to reviewed variable text `the held anomaly` plus source note citing `game/modules/tome/data/talents/chronomancy/flux.lua:190-209`. |
 | `T_TWOFOLD_CURSE:1` | Twofold Curse | `None` | Converted to reviewed variable text `the selected prophecy` plus source note citing `game/addons/tome-cults/tome-cults/data/talents/demented/doom.lua:370-377`. |
 | `T_WARD:0` | Ward | `None` | Baseline `None` intentionally kept: `info` lists only active wards with charges and substitutes `None` when none are active, which is the legitimate default (`game/modules/tome/data/talents/misc/objects.lua:225-233`); no reviewed text override. |
+
+## P11-2 outcome (2026-12-19)
+
+P11-2 added the fail-closed false-fit guard in `expr.py` and the exact
+source-reviewed rows in `wiki.py`. The guard rejects an expression fit whose
+target only moves in reference/endpoint contexts (`:ref-...`), and an expression
+fit that scales a `combatTalentScale` term whose recorded call has a
+proportional sibling call. The generic grid fit fails closed; only an exact
+id/reason-gated reviewed row may emit `ok`. Foreign ids, reasons, correlated
+slots, and existing `ok` rows keep their prior fail-closed behavior.
+
+| Slot | Final status | Disposition |
+| --- | --- | --- |
+| `T_STEAMGUN_TURRET:2` | `variable` (`ok→variable`) | `SOURCE_REVIEWED_VARIABLE` text `a Deploy Turret-level-dependent amount of`; note cites `game/addons/tome-orcs/tome-orcs/data/talents/steam/turrets.lua:240-242`, baseline `0.00`, reference Deploy Turret level 5 `5.00`. |
+| `T_WAR_HOUND:1` | `ok` | `15 + 2 * Mindpower * {{cts|0.2|1|0.75}} + {{cts|2|10|0.75}}` (`gifts/summon-melee.lua:114-115`). |
+| `T_WAR_HOUND:2` | `ok` | `15 + Mindpower * {{cts|0.2|1|0.75}} + {{cts|2|10|0.75}}` (`gifts/summon-melee.lua:114-115`). |
+| `T_MINOTAUR:1` | `ok` | `25 + 2.1 * Mindpower * {{cts|0.2|1|0.75}} + {{cts|2|10|0.75}}` (`gifts/summon-melee.lua:343-344`). |
+| `T_MINOTAUR:3` | `ok` | `10 + 1.8 * Mindpower * {{cts|0.2|1|0.75}} + {{cts|2|10|0.75}}` (`gifts/summon-melee.lua:343-344`). |
+| `T_SPIDER:1` | `ok` | `15 + 2 * Mindpower * {{cts|0.2|1|0.75}}` (`gifts/summon-utility.lua:253-255`). |
+| `T_STONE_GOLEM:1`, `T_STONE_GOLEM:3`, `T_HYDRA:1`, `T_JELLY:1`, `T_TURTLE:1` | `ok` | Same proportional `combatTalentScale` reassignment proof as the five summon rows; exact source-faithful rows added (`summon-melee.lua:223-224,462-463`, `summon-distance.lua:547`, `summon-utility.lua:121-125`). |
+| `T_SKIRMISHER_TRAINED_REACTIONS:2` | `ok` | Exact reviewed row preserves `30 - {{ctl|18|3|10}}` (`techniques/acrobatics.lua:22-24,35,191-197,262`) while the generic reference-only fit fails closed. |
+
+Regression tests in `Phase11P2ExpressionRepairTests` cover exact fragments,
+status, sources/notes, export/pagegen substitution, exact-id/reason guards,
+foreign-shape failure, reference-only fail-closed, proportional reassignment
+fail-closed, and the non-proportional single-call control. Measured frozen
+`ts5-f6` projections: combined `3,763` slots = `3,273 ok / 53 no_annotation /
+19 needs_manual / 0 unsupported / 335 literal / 83 variable`; base `2,675` =
+`2,335 ok / 21 no_annotation / 19 needs_manual / 0 unsupported / 241 literal /
+59 variable`; mapped pagegen `1,303/1,303`; all pagegen `1,437/1,488`; base
+pagegen `1,011/1,040`. Unit suite: `731` tests OK, `3` skipped. No tracked
+artifacts, no wiki/page edits, and no engine run occurred.

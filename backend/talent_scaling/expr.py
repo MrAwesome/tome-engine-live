@@ -3493,6 +3493,178 @@ def _hate_endpoint_resolution(
 
 
 # ---------------------------------------------------------------------------
+# False-fit guard for expression synthesis (Phase 11 P11-2)
+#
+# Two grid-only coincidences must never become an ``ok`` annotation without an
+# exact source-reviewed row:
+#
+# * an affine fit whose target only moves in the reference contexts
+#   (``<talent>:ref-<other_talent>-0/5``), where a call happens to recover the
+#   referenced talent level at the two endpoints (``T_STEAMGUN_TURRET:2``:
+#   ``10 * {{ctwd|1|1.5}} - 10`` reproduces ``getTalentLevel(T_DEPLOY_TURRET)``
+#   only at Deploy Turret levels 0 and 5; the source at
+#   ``game/addons/tome-orcs/tome-orcs/data/talents/steam/turrets.lua:240-242``
+#   prints that level directly);
+# * a scaled ``combatTalentScale`` term whose call has a proportional recorded
+#   sibling (``{{cts|0.2|1|0.75}}`` and ``{{cts|2|10|0.75}}`` in
+#   ``game/modules/tome/data/talents/gifts/summon-melee.lua:114-115,343-344``
+#   and ``summon-utility.lua:253-255``).  The grid cannot tell which call the
+#   source used, so a coefficient reassigned into the other call must fail
+#   closed instead of emitting a rescaled argument list.
+#
+# The guard is deliberately about the fit shape, not a guessed source formula.
+# Exact reviewed rows in ``wiki.py`` are the only route that may still emit
+# those slots, and foreign ids/reasons/shapes keep their prior fail-closed path.
+
+
+def _is_reference_context(context_id: str) -> bool:
+    return context_id.startswith("ref-") or ":ref-" in context_id
+
+
+def _scaled_call_keys(node: Node, scaled: bool = False) -> set[tuple]:
+    """Return call keys multiplied by a numeric factor other than +/-1."""
+    kind = node[0]
+    if kind == "call":
+        return {node[1]} if scaled else set()
+    if kind == "num" or kind == "atom":
+        return set()
+    if kind == "mul":
+        children = node[1]
+        nonunit = any(
+            child[0] == "num" and abs(child[1]) != 1 for child in children
+        )
+        found: set[tuple] = set()
+        for child in children:
+            found.update(_scaled_call_keys(child, scaled or nonunit))
+        return found
+    if kind in ("add", "min", "max"):
+        found = set()
+        for child in node[1]:
+            found.update(_scaled_call_keys(child, scaled))
+        return found
+    if kind == "div":
+        denominator_scaled = node[2][0] == "num" and abs(node[2][1]) != 1
+        found = _scaled_call_keys(node[1], scaled or denominator_scaled)
+        found.update(_scaled_call_keys(node[2], scaled))
+        return found
+    if kind in ("neg", "floor", "ceil", "sqrt"):
+        return _scaled_call_keys(node[1], scaled)
+    return set()
+
+
+def _values_proportional(
+    left: Mapping[str, float],
+    right: Mapping[str, float],
+    context_ids: Sequence[str],
+) -> bool:
+    """True when two call series differ by one non-unit constant factor."""
+    ratio: float | None = None
+    for context_id in context_ids:
+        left_value = left[context_id]
+        right_value = right[context_id]
+        if abs(left_value) <= TOLERANCE or abs(right_value) <= TOLERANCE:
+            if abs(left_value - right_value) > TOLERANCE:
+                return False
+            continue
+        current = left_value / right_value
+        if ratio is None:
+            ratio = current
+        elif abs(current - ratio) > 1e-9 * max(1.0, abs(current), abs(ratio)):
+            return False
+    if ratio is None or abs(ratio) <= 1e-9:
+        return False
+    return abs(ratio - 1.0) > 1e-9
+
+
+def _false_fit_rejection(
+    chosen: Candidate,
+    series: Sequence[CallSeries],
+    context_ids: Sequence[str],
+    targets: Mapping[str, float],
+) -> Resolution | None:
+    """Return a fail-closed resolution when ``chosen`` has a false-fit shape."""
+    reference_ids = [
+        context_id for context_id in context_ids if _is_reference_context(context_id)
+    ]
+    other_ids = [
+        context_id for context_id in context_ids if context_id not in reference_ids
+    ]
+    if reference_ids and other_ids:
+        other_values = {round(targets[context_id], 9) for context_id in other_ids}
+        reference_values = {
+            round(targets[context_id], 9) for context_id in reference_ids
+        }
+        call_flat_outside = all(
+            len({round(call.values[context_id], 9) for context_id in other_ids}) == 1
+            for call in chosen.calls
+        )
+        if (
+            len(other_values) == 1
+            and len(reference_values) > 1
+            and call_flat_outside
+        ):
+            return Resolution(
+                False,
+                REASON_UNVERIFIED,
+                detail=(
+                    "expression fit only varies in reference/endpoint contexts; "
+                    "fail closed instead of emitting a coincidental formula"
+                ),
+                checked=len(context_ids),
+                calls=[
+                    {
+                        "fn": call.fn,
+                        "args": list(call.args),
+                        "source": call.source,
+                        "line": call.line,
+                    }
+                    for call in chosen.calls
+                ],
+                atoms=list(chosen.atoms),
+                candidate=chosen.text,
+            )
+
+    scaled_keys = _scaled_call_keys(chosen.node)
+    if scaled_keys:
+        for key in scaled_keys:
+            call = next(
+                (item for item in series if item.key == key),
+                None,
+            )
+            if call is None or call.fn != "combatTalentScale":
+                continue
+            for sibling in series:
+                if sibling.key == call.key or sibling.fn != call.fn:
+                    continue
+                if not _values_proportional(
+                    call.values, sibling.values, context_ids
+                ):
+                    continue
+                return Resolution(
+                    False,
+                    REASON_UNVERIFIED,
+                    detail=(
+                        "expression fit reassigns combatTalentScale arguments or "
+                        "coefficients across proportional recorded calls; "
+                        "fail closed instead of emitting a rescaled call"
+                    ),
+                    checked=len(context_ids),
+                    calls=[
+                        {
+                            "fn": item.fn,
+                            "args": list(item.args),
+                            "source": item.source,
+                            "line": item.line,
+                        }
+                        for item in chosen.calls
+                    ],
+                    atoms=list(chosen.atoms),
+                    candidate=chosen.text,
+                )
+    return None
+
+
+# ---------------------------------------------------------------------------
 # Public entry point
 
 
@@ -3837,6 +4009,9 @@ def resolve(
     )
     chosen, ambiguous = _unique(bounded)
     if chosen is not None:
+        false_fit = _false_fit_rejection(chosen, series, context_ids, targets)
+        if false_fit is not None:
+            return false_fit
         guarded = _helper_guard(chosen.calls, source_root)
         if guarded is not None:
             state, fn, detail = guarded
@@ -3903,6 +4078,11 @@ def resolve(
             if extended_chosen is not None:
                 break
         if extended_chosen is not None:
+            false_fit = _false_fit_rejection(
+                extended_chosen, series, context_ids, targets
+            )
+            if false_fit is not None:
+                return false_fit
             # A call-backed extension must not pre-empt the context-only retry
             # that verify_expression performs for an unattributed slot.  If the
             # closed math family already explains the grid uniquely, keep that
