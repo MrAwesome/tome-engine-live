@@ -18817,7 +18817,8 @@ class Phase6NestedFormatArtifactTests(unittest.TestCase):
         )
         self.assertEqual(
             pagegen.render_description(talent, payload["slots"]),
-            self.RECORD,
+            "Infuse your body with untethered aether forces for 6 turns.\n\n"
+            "*At level 1: Aether Avatar",
         )
         # The raw extractor row stays private and unmodified.
         self.assertEqual(row["slots"][0]["slot_id"], "T_AETHER_AVATAR:0")
@@ -20387,7 +20388,7 @@ class Phase8ArtifactExclusionTests(unittest.TestCase):
         )
         self.assertEqual(
             pagegen.render_description(talent, payload["slots"]),
-            self.DREAM_RECORD,
+            "Craft a hammer for 184% weapon damage.\n\nUses stat: 120% Wil",
         )
         # The raw extractor row stays private and unmodified.
         self.assertEqual(row["slots"][0]["slot_id"], "T_DREAM_HAMMER:0")
@@ -23145,7 +23146,7 @@ class Phase9ArtifactExclusionTests(unittest.TestCase):
         )
         self.assertEqual(
             pagegen.render_description(talent, payload["slots"]),
-            self.MUTATED_RECORD,
+            "Reach out with your mutated hand for 100% weapon damage.\n\n100% Mag",
         )
         # The raw extractor row stays private and unmodified.
         self.assertEqual(row["slots"][0]["slot_id"], "T_MUTATED_HAND:0")
@@ -26088,7 +26089,311 @@ class Phase11P4WhitespaceNormalizationTests(unittest.TestCase):
         agony = pagegen.render_description(*records[2])
         self.assertIn("\n\nThe damage increases", agony)
         savage = pagegen.render_description(*records[3])
-        self.assertIn("<p>", savage)
+        self.assertEqual(savage, "Upon making a critical melee attack.\n\nSecond paragraph.")
+        self.assertNotIn("<p>", savage)
+        self.assertEqual(desc, wikitext.normalize_description(desc))
+
+
+class Phase11P5EngineMarkupNormalizationTests(unittest.TestCase):
+    """P11-5: engine markup/entities to existing wiki syntax at pagegen boundary."""
+
+    PINNED = {
+        "T_SAVAGE_HUNTER": (
+            "<p>Upon making a critical melee attack the savagery of your "
+            "predation causes a Cursed Miasma to begin permeating your hunting "
+            "grounds.</p><p>The miasma will seep from "
+            "#slot{T_SAVAGE_HUNTER:0} locations, including your own, within "
+            "radius #slot{T_SAVAGE_HUNTER:1}, deals #slot{T_SAVAGE_HUNTER:2} "
+            "damage split between Darkness and Mind and blocks sight.</p><p>"
+            "Prey lost within your miasma have a #slot{T_SAVAGE_HUNTER:3}% "
+            "chance to lose track of you and may mistake friends for foe.</p>"
+            "<p>Savage Hunter costs <span style=\"color: #FFA0FF\"><span "
+            "class=\"tstr-color-FFA0FF\">8 Hate</span></span> on trigger and "
+            "does not trigger when you're in Cursed Miasma.</p>",
+            "Upon making a critical melee attack the savagery of your predation "
+            "causes a Cursed Miasma to begin permeating your hunting grounds.\n\n"
+            "The miasma will seep from #slot{T_SAVAGE_HUNTER:0} locations, "
+            "including your own, within radius #slot{T_SAVAGE_HUNTER:1}, deals "
+            "#slot{T_SAVAGE_HUNTER:2} damage split between Darkness and Mind "
+            "and blocks sight.\n\n"
+            "Prey lost within your miasma have a #slot{T_SAVAGE_HUNTER:3}% "
+            "chance to lose track of you and may mistake friends for foe.\n\n"
+            "Savage Hunter costs {{color|#FFA0FF|8 Hate}} on trigger and does "
+            "not trigger when you're in Cursed Miasma.",
+        ),
+        "T_TAKE_A_BITE": (
+            "<p>You try to bite off your foe with your <span style=\"font-style: "
+            "italic\"><span class=\"tstr-font-italic\">head</span></span> for "
+            "#slot{T_TAKE_A_BITE:0}% blight weapon damage.</p><p>If the target "
+            "falls under 20% life you have #slot{T_TAKE_A_BITE:1}% chances to "
+            "outright kill it (bosses are immune).</p><p>Whenever you "
+            "succesfully bite a foe you regenerate #slot{T_TAKE_A_BITE:2} life "
+            "per turn for 5 turns.</p><p>Instant kill chances and regeneration "
+            "increase with your Constitution stat and weapon damage increases "
+            "with the highest of your Strength, Dexterity or Magic stat.</p>",
+            "You try to bite off your foe with your ''head'' for "
+            "#slot{T_TAKE_A_BITE:0}% blight weapon damage.\n\n"
+            "If the target falls under 20% life you have "
+            "#slot{T_TAKE_A_BITE:1}% chances to outright kill it (bosses are "
+            "immune).\n\n"
+            "Whenever you succesfully bite a foe you regenerate "
+            "#slot{T_TAKE_A_BITE:2} life per turn for 5 turns.\n\n"
+            "Instant kill chances and regeneration increase with your "
+            "Constitution stat and weapon damage increases with the highest of "
+            "your Strength, Dexterity or Magic stat.",
+        ),
+        "T_MECHANICAL": (
+            "<p>Allows you to create mechanical tinkers of level "
+            "#slot{T_MECHANICAL:0}.</p><p>You will learn a new schematic at "
+            "level 1.</p><p>Each other talent level, you have a 20% chance to "
+            "learn one more random schematic, if you have not gained it by "
+            "level 5 you are guaranteed it (unless all are known).</p><p>This "
+            "talent is required for the following tinkers (you still need to "
+            "learn/find the schematics):</p><p><span style=\"font-style: "
+            "italic\"><span class=\"tstr-font-italic\">* Air Recycler</span>"
+            "</span></p><p><span style=\"font-style: italic\"><span "
+            "class=\"tstr-font-italic\">* Back Support</span></span></p><p>"
+            "<span style=\"font-style: italic\"><span class=\"tstr-font-italic\">"
+            "* Fatal Attractor</span></span></p><p><span style=\"font-style: "
+            "italic\"><span class=\"tstr-font-italic\">* Hand Cannon</span>"
+            "</span></p><p><span style=\"font-style: italic\"><span "
+            "class=\"tstr-font-italic\">* Hook Shell</span></span></p><p>"
+            "<span style=\"font-style: italic\"><span class=\"tstr-font-italic\">"
+            "* Iron Grip</span></span></p><p><span style=\"font-style: italic\">"
+            "<span class=\"tstr-font-italic\">* Kinetic Stabiliser</span>"
+            "</span></p><p><span style=\"font-style: italic\"><span "
+            "class=\"tstr-font-italic\">* Rocket Boots</span></span></p><p>"
+            "<span style=\"font-style: italic\"><span class=\"tstr-font-italic\">"
+            "* Saw Projector</span></span></p><p><span style=\"font-style: "
+            "italic\"><span class=\"tstr-font-italic\">* Saw Shell</span>"
+            "</span></p><p><span style=\"font-style: italic\"><span "
+            "class=\"tstr-font-italic\">* Spring Grapple</span></span></p><p>"
+            "<span style=\"font-style: italic\"><span class=\"tstr-font-italic\">"
+            "* Steamsaw</span></span></p><p><span style=\"font-style: italic\">"
+            "<span class=\"tstr-font-italic\">* Voltaic Sentry</span></span>"
+            "</p><p><span style=\"font-style: italic\"><span "
+            "class=\"tstr-font-italic\">* &hellip;perhaps more to discover"
+            "&hellip;</span></span></p>",
+            "Allows you to create mechanical tinkers of level "
+            "#slot{T_MECHANICAL:0}.\n\n"
+            "You will learn a new schematic at level 1.\n\n"
+            "Each other talent level, you have a 20% chance to learn one more "
+            "random schematic, if you have not gained it by level 5 you are "
+            "guaranteed it (unless all are known).\n\n"
+            "This talent is required for the following tinkers (you still need "
+            "to learn/find the schematics):\n\n"
+            "''* Air Recycler''\n\n''* Back Support''\n\n''* Fatal Attractor''"
+            "\n\n''* Hand Cannon''\n\n''* Hook Shell''\n\n''* Iron Grip''\n\n"
+            "''* Kinetic Stabiliser''\n\n''* Rocket Boots''\n\n"
+            "''* Saw Projector''\n\n''* Saw Shell''\n\n''* Spring Grapple''"
+            "\n\n''* Steamsaw''\n\n''* Voltaic Sentry''\n\n"
+            "''* \u2026perhaps more to discover\u2026''",
+        ),
+        "T_ELEMENTAL_DISCORD": (
+            "<p>Use elemental damage dealt to you to trigger terrible effects "
+            "on the source:</p><ul><li> Fire: burn for "
+            "#slot{T_ELEMENTAL_DISCORD:0} fire damage over 5 turns</li><li> "
+            "Cold: freeze for 3 turns with #slot{T_ELEMENTAL_DISCORD:1} "
+            "iceblock power</li><li> Acid: blind for "
+            "#slot{T_ELEMENTAL_DISCORD:2} turns</li><li> Lightning: daze for "
+            "#slot{T_ELEMENTAL_DISCORD:3} turns</li><li> Nature: "
+            "#slot{T_ELEMENTAL_DISCORD:4}% slow for 4 turns</li></ul><p>This "
+            "effect can only happen once every 10 turns per damage type.</p><p>"
+            "The damage will increase with your Spellpower.</p>",
+            "Use elemental damage dealt to you to trigger terrible effects on "
+            "the source:\n\n"
+            "*Fire: burn for #slot{T_ELEMENTAL_DISCORD:0} fire damage over 5 "
+            "turns\n"
+            "*Cold: freeze for 3 turns with #slot{T_ELEMENTAL_DISCORD:1} "
+            "iceblock power\n"
+            "*Acid: blind for #slot{T_ELEMENTAL_DISCORD:2} turns\n"
+            "*Lightning: daze for #slot{T_ELEMENTAL_DISCORD:3} turns\n"
+            "*Nature: #slot{T_ELEMENTAL_DISCORD:4}% slow for 4 turns\n\n"
+            "This effect can only happen once every 10 turns per damage type."
+            "\n\nThe damage will increase with your Spellpower.",
+        ),
+        "T_DEFILING_TOUCH": (
+            "<p>Your defiling touch permeates everything around you, "
+            "permanently imparting a random curse on each item you find. When "
+            "you equip a cursed item, you gain the effects of that curse "
+            "(shown as a beneficial effect). Each item with the same curse that "
+            "is equipped increases the curse's power.  Initially curses are "
+            "harmful, but powerful benefits accumulate as the power of the "
+            "curse increases.</p><p>The Dark Gifts talent unlocks higher level "
+            "curse effects and increases their power.</p><p>Your aura permeates "
+            "your equipment more thoroughly with talent level and can affect "
+            "items as follows:</p><ul><li>Level 1  &mdash; weapons</li><li>"
+            "Level 2  &mdash; body armor and cloaks</li><li>Level 3  &mdash; "
+            "shields and helmets</li><li>Level 4  &mdash; gloves, boots and "
+            "belts</li><li>Level 6  &mdash; rings</li><li>Level 7  &mdash; "
+            "amulets/necklaces</li><li>Level 8  &mdash; lites</li><li>Level 9  "
+            "&mdash; tools/totems/torques/wands</li><li>level 1"
+            "#slot{T_DEFILING_TOUCH:1} &mdash; ammunition</li></ul><p>At level "
+            "5, you can activate this talent to surround yourself with an aura "
+            "that adds 2 levels to a curse of your choosing. (None chosen)</p>"
+            "<p>Also, talent levels above 5 reduce the negative effects of "
+            "your curses (currently 0% reduction).</p>",
+            "Your defiling touch permeates everything around you, permanently "
+            "imparting a random curse on each item you find. When you equip a "
+            "cursed item, you gain the effects of that curse (shown as a "
+            "beneficial effect). Each item with the same curse that is equipped "
+            "increases the curse's power.  Initially curses are harmful, but "
+            "powerful benefits accumulate as the power of the curse increases."
+            "\n\nThe Dark Gifts talent unlocks higher level curse effects and "
+            "increases their power.\n\n"
+            "Your aura permeates your equipment more thoroughly with talent "
+            "level and can affect items as follows:\n\n"
+            "*Level 1  \u2014 weapons\n"
+            "*Level 2  \u2014 body armor and cloaks\n"
+            "*Level 3  \u2014 shields and helmets\n"
+            "*Level 4  \u2014 gloves, boots and belts\n"
+            "*Level 6  \u2014 rings\n"
+            "*Level 7  \u2014 amulets/necklaces\n"
+            "*Level 8  \u2014 lites\n"
+            "*Level 9  \u2014 tools/totems/torques/wands\n"
+            "*level 1#slot{T_DEFILING_TOUCH:1} \u2014 ammunition\n\n"
+            "At level 5, you can activate this talent to surround yourself "
+            "with an aura that adds 2 levels to a curse of your choosing. "
+            "(None chosen)\n\n"
+            "Also, talent levels above 5 reduce the negative effects of your "
+            "curses (currently 0% reduction).",
+        ),
+    }
+
+    def test_pinned_before_after_and_idempotence(self):
+        for talent_id, (raw, expected) in self.PINNED.items():
+            with self.subTest(talent=talent_id):
+                normalized = wikitext.normalize_description(raw)
+                self.assertEqual(normalized, expected)
+                self.assertEqual(wikitext.normalize_description(normalized), expected)
+                self.assertEqual(
+                    {wikitext.normalize_description(raw) for _ in range(5)},
+                    {expected},
+                )
+                self.assertNotIn("\t", normalized)
+                self.assertNotIn("\r", normalized)
+                self.assertNotIn("\n\n\n", normalized)
+                self.assertNotIn("</?p", normalized)
+                self.assertNotIn("<span", normalized)
+                self.assertNotIn("</span>", normalized)
+                self.assertNotIn("<ul", normalized)
+                self.assertNotIn("<li", normalized)
+                self.assertNotIn("&hellip;", normalized)
+                self.assertNotIn("&mdash;", normalized)
+                self.assertNotIn("&lt;", normalized)
+                self.assertNotIn("&gt;", normalized)
+
+    def test_paragraphs_lists_entities_and_nested_lists(self):
+        raw = (
+            "\t<p>A &hellip; B &mdash; C &lt;20% &gt; 10% &amp; kept</p>\r\n"
+            "<p>Before list:</p><ul><li> One </li><li>Two<ul>"
+            "<li>Two A</li><li>Two B</li></ul></li></ul><p>After.</p>\t"
+        )
+        expected = (
+            "A \u2026 B \u2014 C <20% > 10% &amp; kept\n\n"
+            "Before list:\n\n"
+            "*One\n*Two\n**Two A\n**Two B\n\n"
+            "After."
+        )
+        normalized = wikitext.normalize_description(raw)
+        self.assertEqual(normalized, expected)
+        self.assertEqual(wikitext.normalize_description(normalized), expected)
+        self.assertEqual(
+            wikitext.normalize_description(
+                "<p>x</p><p></p><ul><li></li><li>y</li></ul><p>z</p>"
+            ),
+            "x\n\n*\n*y\n\nz",
+        )
+
+    def test_doubled_and_nested_style_spans(self):
+        raw = (
+            "<p><span style=\"color: #FFA0FF\"><span "
+            "class=\"tstr-color-FFA0FF\">8 Hate</span></span>, "
+            "<span style=\"font-style: italic\"><span "
+            "class=\"tstr-font-italic\">head</span></span>, "
+            "<span style=\"font-weight: bold\"><span "
+            "class=\"tstr-font-bold\">bold</span></span>.</p>"
+            "<p><span style=\"color: #7f7f7f\"><span "
+            "class=\"tstr-color-GREY\"><span style=\"font-style: italic\">"
+            "<span class=\"tstr-font-italic\">note</span></span></span></span>"
+            " and <span style=\"color: #c90000\"><span "
+            "class=\"tstr-color-RED\">red</span></span>.</p>"
+        )
+        expected = (
+            "{{color|#FFA0FF|8 Hate}}, ''head'', '''bold'''.\n\n"
+            "{{color|#7f7f7f|''note''}} and {{color|#c90000|red}}."
+        )
+        normalized = wikitext.normalize_description(raw)
+        self.assertEqual(normalized, expected)
+        self.assertEqual(wikitext.normalize_description(normalized), expected)
+
+    def test_malformed_unbalanced_and_placeholder_color_spans_are_stripped(self):
+        raw = (
+            "<p>Intro.</p><p><span style=\"color: #c90000\"><span "
+            "class=\"tstr-color-RED\">Talent Level 1:  Reduces physical "
+            "power by 3</p><p>Next.</p>"
+            "<p><span style=\"color: #ff#slot{T_X:0}068\"><span "
+            "class=\"tstr-color-LIGHT_RED\">fire</span></span> damage</p>"
+            "<p>A stray </span> and <span>plain</span> wrapper.</p>"
+        )
+        expected = (
+            "Intro.\n\n"
+            "{{color|#c90000|Talent Level 1:  Reduces physical power by 3}}"
+            "\n\nNext.\n\nfire damage\n\n"
+            "A stray  and plain wrapper."
+        )
+        normalized = wikitext.normalize_description(raw)
+        self.assertEqual(normalized, expected)
+        self.assertEqual(wikitext.normalize_description(normalized), expected)
+        self.assertNotIn("<span", normalized)
+        self.assertNotIn("</span>", normalized)
+
+    def test_templates_placeholders_links_and_noinclude_are_not_html(self):
+        raw = (
+            "<p>{{color|red|keep <p>tag &hellip; ''x''}}</p>"
+            "<p>{{t|outer {{t|inner <span>y</span>}}}} "
+            "#slot{T_X:0} [[Link|<span>text</span> &mdash;]] "
+            "<noinclude><p>{{t|X}}</p>[[Category:X]]</noinclude></p>"
+        )
+        expected = (
+            "{{color|red|keep <p>tag &hellip; ''x''}}\n\n"
+            "{{t|outer {{t|inner <span>y</span>}}}} #slot{T_X:0} "
+            "[[Link|<span>text</span> &mdash;]] "
+            "<noinclude><p>{{t|X}}</p>[[Category:X]]</noinclude>"
+        )
+        normalized = wikitext.normalize_description(raw)
+        self.assertEqual(normalized, expected)
+        self.assertEqual(wikitext.normalize_description(normalized), expected)
+
+    def test_pagegen_normalizes_engine_markup_and_preserves_records(self):
+        raw_description = (
+            "<p>First <span style=\"color: #FFA0FF\"><span "
+            "class=\"tstr-color-FFA0FF\">value</span></span> &hellip;</p>"
+            "<ul><li>Item #slot{T_X:0}</li></ul>"
+        )
+        talent = {
+            "talent_id": "T_X",
+            "name": "Example",
+            "description": raw_description,
+        }
+        slot = {
+            "slot_id": "T_X:0",
+            "status": "ok",
+            "fragment": "{{cts|1|4}}",
+            "notes": [{"text": "note", "source_ref": "x.lua:1"}],
+        }
+        slots = {"T_X:0": slot}
+        before_slot = json.loads(json.dumps(slot))
+        existing = "===Notes===\n* Keep <p>raw</p>.\n"
+        page = pagegen.assemble_page(talent, slots, existing_notes=existing)
+        expected_desc = "First {{color|#FFA0FF|value}} \u2026\n\n*Item {{cts|1|4}}"
+        self.assertEqual(page["desc"], expected_desc)
+        self.assertEqual(pagegen.render_description(talent, slots), expected_desc)
+        self.assertEqual(wikitext.normalize_description(page["desc"]), expected_desc)
+        self.assertEqual(page["notes"], slot["notes"])
+        self.assertEqual(page["existing_notes"], existing)
+        self.assertEqual(slots["T_X:0"], before_slot)
+        self.assertEqual(talent["description"], raw_description)
 
 
 if __name__ == "__main__":

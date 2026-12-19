@@ -387,3 +387,29 @@ pagegen `1,011/1,040`.  Mapped generated-desc scan: `0` tabs, `0` trailing
 whitespace/space lines, `0` CRs, `0` blank-line runs, `0` non-idempotent
 descriptions.  Unit suite: `747` tests OK, `3` skipped.  No tracked artifacts,
 no engine run, no wiki/page edits, no push.
+
+## P11-5 outcome (2026-12-19)
+
+P11-5 extended `wikitext.py` with deterministic, idempotent
+`normalize_markup`/`normalize_description` and switched `pagegen._render` to
+it after placeholder substitution and the forbidden-sentinel guard.  Engine
+`<p>` blocks become single-blank-line-separated paragraphs; `<ul>/<li>` lists
+become `*`/`**` lines; observed entities `&hellip;`, `&mdash;`, `&lt;`,
+`&gt;` decode to literal `…`, `—`, `<`, `>`; paired style/class spans become
+`{{color|#RRGGBB|...}}`, `''italic''`, `'''bold'''` (nested safely), and
+malformed/unbalanced spans are stripped without guessing a color.  Templates,
+placeholders, links, `<noinclude>`, notes, `existing_notes`, raw records, and
+intentional paragraph breaks are preserved; `normalize_whitespace` remains a
+pure P11-4 stage.  Tests pin before/after/idempotence for
+`T_SAVAGE_HUNTER`, `T_TAKE_A_BITE`, `T_MECHANICAL`, `T_ELEMENTAL_DISCORD`,
+`T_DEFILING_TOUCH`, plus generic markup/entity/nested-span/template cases.
+
+Measured frozen `ts5-f6` projections: combined `3,763` slots = `3,263 ok / 53
+no_annotation / 19 needs_manual / 0 unsupported / 342 literal / 86 variable`;
+base `2,675` = `2,332 ok / 21 no_annotation / 19 needs_manual / 0 unsupported /
+243 literal / 60 variable`; mapped pagegen `1,303/1,303`; all pagegen
+`1,437/1,488`; base pagegen `1,011/1,040`.  Mapped generated-desc scan:
+`0` raw `<p>/<span>/<ul>/<li>`, `0` known entities, `0` tabs/trailing spaces/
+blank-line runs, `0` non-idempotent descriptions.  Full unit suite: `753`
+tests OK, `3` skipped.  No tracked artifacts, no engine run, no wiki/page edits,
+no push.

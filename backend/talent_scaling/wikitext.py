@@ -2,9 +2,22 @@
 
 Phase 11 D5 normalizes engine output at the pagegen/wiki boundary only.  Raw
 recorded descriptions, slot records, templates, placeholders, links, notes
-(``notes``/``existing_notes``), and prose stay untouched.  P11-4 owns
-whitespace only; the later markup card extends this module rather than adding
-a second helper.
+(``notes``/``existing_notes``), and prose stay untouched.
+
+The module has two deterministic, idempotent stages:
+
+``normalize_markup``
+    Convert the engine's HTML-ish markup (``<p>`` paragraphs, ``<ul>/<li>``
+    lists, paired ``<span>`` style wrappers, and the known HTML entities) to
+    existing wiki syntax while masking templates, placeholders, links, and
+    ``<noinclude>`` blocks so their text is never interpreted as markup.
+
+``normalize_whitespace``
+    P11-4 whitespace normalization.
+
+``normalize_description``
+    Both stages in order; ``pagegen`` calls this once at the description
+    boundary.
 """
 
 from __future__ import annotations
@@ -12,6 +25,28 @@ from __future__ import annotations
 import re
 
 _TAB_RUN_RE = re.compile(r"\t+")
+
+# HTML entities observed in the engine's recorded descriptions.  Keep this an
+# explicit map so unknown entities are not silently rewritten.
+_ENTITY_MAP = {
+    "&hellip;": "\u2026",
+    "&mdash;": "\u2014",
+    "&lt;": "<",
+    "&gt;": ">",
+}
+_ENTITY_RE = re.compile("|".join(re.escape(key) for key in _ENTITY_MAP))
+
+_NOINCLUDE_RE = re.compile(r"<noinclude\b[^>]*>.*?</noinclude\s*>", re.I | re.S)
+_SLOT_RE = re.compile(r"#slot\{[^{}]*\}")
+_TAG_RE = re.compile(r"<(/?)([A-Za-z][A-Za-z0-9]*)([^>]*)>", re.S)
+_ATTR_RE = re.compile(
+    r"""([A-Za-z_:][-A-Za-z0-9_:.]*)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))"""
+)
+_HEX_COLOR_RE = re.compile(r"^#[0-9A-Fa-f]{6}$")
+_NAMED_COLOR_RE = re.compile(r"^[A-Za-z]+$")
+_MASK_RE = re.compile(r"\x01WIKI(\d+)\x02")
+_BLOCK_TAGS = frozenset({"p", "ul", "li"})
+_BLOCK_TEXT_SEP = "\n\n"
 
 
 def normalize_whitespace(text: str) -> str:
@@ -39,3 +74,312 @@ def normalize_whitespace(text: str) -> str:
     while lines and lines[-1] == "":
         lines.pop()
     return "\n".join(lines)
+
+
+def _mask_balanced(text: str, opener: str, closer: str, store: list[str]) -> str:
+    """Replace balanced ``opener``/``closer`` regions with inert tokens."""
+    width = len(opener)
+    out: list[str] = []
+    index = 0
+    length = len(text)
+    while index < length:
+        start = text.find(opener, index)
+        if start < 0:
+            out.append(text[index:])
+            break
+        out.append(text[index:start])
+        depth = 1
+        cursor = start + width
+        while cursor < length and depth:
+            next_open = text.find(opener, cursor)
+            next_close = text.find(closer, cursor)
+            if next_close < 0:
+                break
+            if 0 <= next_open < next_close:
+                depth += 1
+                cursor = next_open + width
+            else:
+                depth -= 1
+                cursor = next_close + width
+        if depth:
+            # Unbalanced opener: preserve it literally rather than guessing.
+            out.append(text[start:])
+            break
+        store.append(text[start:cursor])
+        out.append(f"\x01WIKI{len(store) - 1}\x02")
+        index = cursor
+    return "".join(out)
+
+
+def _mask_protected(text: str) -> tuple[str, list[str]]:
+    """Mask templates, links, placeholders, and noinclude blocks."""
+    store: list[str] = []
+
+    def mask_match(match: re.Match[str]) -> str:
+        store.append(match.group(0))
+        return f"\x01WIKI{len(store) - 1}\x02"
+
+    masked = _NOINCLUDE_RE.sub(mask_match, text)
+    masked = _mask_balanced(masked, "{{", "}}", store)
+    masked = _mask_balanced(masked, "[[", "]]", store)
+    masked = _SLOT_RE.sub(mask_match, masked)
+    return masked, store
+
+
+def _restore_protected(text: str, store: list[str]) -> str:
+    restored = text
+    # Later masks can wrap earlier masks; restore in LIFO order.
+    for index in range(len(store) - 1, -1, -1):
+        restored = restored.replace(f"\x01WIKI{index}\x02", store[index])
+    return restored
+
+
+def _parse_attrs(raw: str) -> dict[str, str]:
+    attrs: dict[str, str] = {}
+    for match in _ATTR_RE.finditer(raw):
+        name = match.group(1).lower()
+        value = match.group(2)
+        if value is None:
+            value = match.group(3)
+        if value is None:
+            value = match.group(4) or ""
+        attrs[name] = value
+    return attrs
+
+
+def _style_frame(attrs: dict[str, str]) -> tuple[str, str]:
+    """Return the wiki prefix/suffix for one engine ``<span>`` wrapper.
+
+    Engine style spans come as a styled outer span plus a duplicate
+    ``tstr-*`` class wrapper; the class wrapper carries no style of its own and
+    is stripped (empty frame).  Unsupported or malformed style values fall
+    back to an empty frame rather than guessing a color.
+    """
+    style = attrs.get("style") or ""
+    color: str | None = None
+    italic = False
+    bold = False
+    for declaration in style.split(";"):
+        if ":" not in declaration:
+            continue
+        name, value = declaration.split(":", 1)
+        name = name.strip().lower()
+        value = value.strip()
+        lowered = value.lower()
+        if name == "color":
+            if _HEX_COLOR_RE.match(value) or _NAMED_COLOR_RE.match(value):
+                color = value
+        elif name == "font-style" and lowered in ("italic", "oblique"):
+            italic = True
+        elif name == "font-weight":
+            if lowered in ("bold", "bolder"):
+                bold = True
+            elif lowered.isdigit() and int(lowered) >= 600:
+                bold = True
+
+    prefix = ""
+    suffix = ""
+    if color is not None:
+        prefix += f"{{{{color|{color}|"
+        suffix = "}}" + suffix
+    if bold:
+        prefix += "'''"
+        suffix = "'''" + suffix
+    if italic:
+        prefix += "''"
+        suffix = "''" + suffix
+    return prefix, suffix
+
+
+def _render_inline(tokens: list[tuple]) -> str:
+    out: list[str] = []
+    stack: list[str] = []
+    for token in tokens:
+        kind = token[0]
+        if kind == "text":
+            out.append(token[1])
+        elif kind == "open" and token[1] == "span":
+            prefix, suffix = _style_frame(token[2])
+            out.append(prefix)
+            stack.append(suffix)
+        elif kind == "close" and token[1] == "span":
+            if stack:
+                out.append(stack.pop())
+        elif kind == "open" and token[1] == "br":
+            pass
+        elif kind == "close" and token[1] == "br":
+            pass
+        # Other tags and block tags inside inline content are transparent.
+    while stack:
+        out.append(stack.pop())
+    return "".join(out)
+
+
+def _tokenize(masked: str) -> list[tuple]:
+    tokens: list[tuple] = []
+    position = 0
+    for match in _TAG_RE.finditer(masked):
+        if match.start() > position:
+            tokens.append(("text", masked[position : match.start()]))
+        closing = bool(match.group(1))
+        name = match.group(2).lower()
+        if closing:
+            tokens.append(("close", name))
+        else:
+            tokens.append(("open", name, _parse_attrs(match.group(3))))
+        position = match.end()
+    if position < len(masked):
+        tokens.append(("text", masked[position:]))
+    return tokens
+
+
+def _parse_list(tokens: list[tuple], position: int) -> tuple[list[list[tuple]], int]:
+    """Parse ``<ul>`` items, supporting nested lists inside ``<li>``."""
+    items: list[list[tuple]] = []
+    length = len(tokens)
+    while position < length:
+        token = tokens[position]
+        if token[0] == "close" and token[1] == "ul":
+            return items, position + 1
+        if token[0] == "open" and token[1] == "li":
+            position += 1
+            parts: list[tuple] = []
+            inline: list[tuple] = []
+            while position < length:
+                current = tokens[position]
+                if current[0] == "close" and current[1] == "li":
+                    position += 1
+                    break
+                if current[0] == "open" and current[1] == "ul":
+                    if inline:
+                        parts.append(("inline", inline))
+                        inline = []
+                    nested, position = _parse_list(tokens, position + 1)
+                    parts.append(("list", nested))
+                    continue
+                if current[0] == "close" and current[1] == "ul":
+                    # Unclosed item at list end; stop before the outer closer.
+                    break
+                if current[0] == "open" and current[1] == "li":
+                    # A sibling item means this item was not explicitly closed.
+                    if inline:
+                        parts.append(("inline", inline))
+                        inline = []
+                    parts.append(("inline", []))
+                    break
+                inline.append(current)
+                position += 1
+            if inline:
+                parts.append(("inline", inline))
+            items.append(parts)
+            continue
+        position += 1
+    return items, position
+
+
+def _render_list(items: list[list[tuple]], depth: int) -> list[str]:
+    lines: list[str] = []
+    marker = "*" * depth
+    for parts in items:
+        inline: list[tuple] = []
+        emitted = False
+        for kind, value in parts:
+            if kind == "inline":
+                inline.extend(value)
+            else:
+                if inline:
+                    text = _render_inline(inline).strip()
+                    if text:
+                        lines.append(f"{marker}{text}")
+                        emitted = True
+                    inline = []
+                lines.extend(_render_list(value, depth + 1))
+                emitted = True
+        if inline:
+            text = _render_inline(inline).strip()
+            if text:
+                lines.append(f"{marker}{text}")
+                emitted = True
+        if not emitted:
+            lines.append(marker)
+    return lines
+
+
+def normalize_markup(text: str) -> str:
+    """Convert observed engine markup to existing wiki syntax.
+
+    Deterministic and idempotent.  Protected templates, placeholders, links,
+    and ``<noinclude>`` blocks are masked before parsing and restored
+    verbatim.  Paragraph blocks become single blank-line-separated blocks;
+    lists become ``*`` lines; paired style spans become ``{{color|...}}``,
+    ``'''bold'''`` and ``''italic''``; known entities become literal
+    characters.  Unbalanced or malformed spans are stripped (with valid inner
+    style frames closed at the block boundary) rather than leaking raw tags.
+    """
+    if not isinstance(text, str):
+        raise TypeError("normalize_markup expects a str")
+    masked, store = _mask_protected(text)
+    tokens = _tokenize(masked)
+
+    blocks: list[str] = []
+    position = 0
+    length = len(tokens)
+
+    def flush_inline(inline: list[tuple]) -> None:
+        if not inline:
+            return
+        rendered = _render_inline(inline)
+        if rendered.strip():
+            blocks.append(rendered)
+
+    while position < length:
+        token = tokens[position]
+        if token[0] == "open" and token[1] == "p":
+            position += 1
+            inline: list[tuple] = []
+            while position < length:
+                current = tokens[position]
+                if current[0] == "close" and current[1] == "p":
+                    position += 1
+                    break
+                inline.append(current)
+                position += 1
+            flush_inline(inline)
+            continue
+        if token[0] == "open" and token[1] == "ul":
+            items, position = _parse_list(tokens, position + 1)
+            lines = _render_list(items, 1)
+            if lines:
+                blocks.append("\n".join(lines))
+            continue
+        if token[0] == "open" and token[1] == "li":
+            items, position = _parse_list(tokens, position)
+            lines = _render_list(items, 1)
+            if lines:
+                blocks.append("\n".join(lines))
+            continue
+        if token[0] == "close" and token[1] in _BLOCK_TAGS:
+            position += 1
+            continue
+
+        inline = []
+        while position < length:
+            current = tokens[position]
+            if current[0] == "open" and current[1] in _BLOCK_TAGS:
+                break
+            if current[0] == "close" and current[1] in _BLOCK_TAGS:
+                break
+            inline.append(current)
+            position += 1
+        flush_inline(inline)
+
+    converted = _BLOCK_TEXT_SEP.join(blocks)
+    converted = _ENTITY_RE.sub(lambda m: _ENTITY_MAP[m.group(0)], converted)
+    return _restore_protected(converted, store)
+
+
+def normalize_description(text: str) -> str:
+    """Apply engine markup conversion and whitespace normalization."""
+    if not isinstance(text, str):
+        raise TypeError("normalize_description expects a str")
+    return normalize_whitespace(normalize_markup(text))

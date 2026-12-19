@@ -278,7 +278,7 @@ def _render(
                     str(slot_id),
                     "talent lists this slot but the description has no placeholder",
                 )
-    return wikitext.normalize_whitespace(rendered), used
+    return wikitext.normalize_description(rendered), used
 
 
 def _collect_notes(
