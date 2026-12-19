@@ -25296,5 +25296,124 @@ class Phase11P2ExpressionRepairTests(unittest.TestCase):
         self.assertIn("{{cts|2|10|0.75}}", resolution.expression)
 
 
+    def test_context_only_reference_endpoint_fit_fails_closed(self):
+        context_ids = [
+            "baseline",
+            "effective-1",
+            "effective-3",
+            "T_X:ref-T_OTHER-0",
+            "T_X:ref-T_OTHER-5",
+        ]
+        levels = [1.0, 1.0, 1.0, 0.0, 5.0]
+        targets = [2.0, 2.0, 2.0, 0.0, 10.0]
+        contexts = {
+            context_id: self._context(level, 50.0)
+            for context_id, level in zip(context_ids, levels)
+        }
+        slot = {
+            **self._slot("T_X:0", "no_recorded_call"),
+            "arg_values": dict(zip(context_ids, targets)),
+        }
+        row = {
+            "talent_id": "T_X",
+            "contexts": list(context_ids),
+            "calls": {context_id: [] for context_id in context_ids},
+            "slots": [slot],
+        }
+        # Without the false-fit guard this context-only formula is a verified
+        # 2 * Talent Level fit; it varies only in the reference contexts.
+        resolution = expr.resolve(
+            slot,
+            row,
+            contexts,
+            render_call=self._render_call,
+            allow_no_call=True,
+        )
+        self.assertFalse(resolution.verified)
+        self.assertEqual(resolution.reason, expr.REASON_UNVERIFIED)
+        self.assertIn("reference/endpoint", resolution.detail)
+        self.assertIsNone(resolution.expression)
+        rendered = wiki.render_slot("T_X", slot)
+        self.assertEqual(rendered["status"], "no_annotation")
+        result = wiki.verify_expression("T_X", rendered, slot, row, contexts)
+        self.assertEqual(result["status"], "no_annotation")
+        self.assertIsNone(result["fragment"])
+        self.assertNotEqual(result.get("status"), "ok")
+
+    def test_scaled_call_keys_marks_division_denominator_calls(self):
+        key = (
+            "combatTalentScale",
+            "@1.7.6/data/talents/gifts/summon-melee.lua",
+            114,
+            0,
+        )
+        call_node = (
+            "call",
+            key,
+            "combatTalentScale",
+            ("T_X", 0.2, 1, 0.75),
+        )
+        unit_div = ("div", call_node, ("num", expr.Fraction(1)))
+        self.assertNotIn(key, expr._scaled_call_keys(unit_div))
+        for node in (
+            ("div", ("num", expr.Fraction(1)), call_node),
+            ("div", ("num", expr.Fraction(2)), call_node),
+            ("div", call_node, ("num", expr.Fraction(2))),
+            ("div", call_node, call_node),
+        ):
+            with self.subTest(node=node):
+                self.assertIn(key, expr._scaled_call_keys(node))
+
+        context_ids = ["c1", "c2"]
+        sibling_key = (
+            "combatTalentScale",
+            "@1.7.6/data/talents/gifts/summon-melee.lua",
+            114,
+            1,
+        )
+        series = [
+            expr.CallSeries(
+                fn="combatTalentScale",
+                source="@1.7.6/data/talents/gifts/summon-melee.lua",
+                line=114,
+                position=0,
+                args=("T_X", 0.2, 1, 0.75),
+                values={"c1": 1.0, "c2": 2.0},
+                stable_args=True,
+            ),
+            expr.CallSeries(
+                fn="combatTalentScale",
+                source="@1.7.6/data/talents/gifts/summon-melee.lua",
+                line=114,
+                position=1,
+                args=("T_X", 2, 10, 0.75),
+                values={"c1": 10.0, "c2": 20.0},
+                stable_args=True,
+            ),
+        ]
+        node = ("div", ("num", expr.Fraction(1)), call_node)
+        candidate = expr.Candidate(
+            rank=(),
+            text="1 / {{cts|0.2|1|0.75}}",
+            node=node,
+            calls=[series[0]],
+            atoms=[],
+            depth=2,
+            intercept=expr.Fraction(0),
+            terms=1,
+        )
+        rejected = expr._false_fit_rejection(
+            candidate, series, context_ids, {"c1": 1.0, "c2": 2.0}
+        )
+        self.assertIsNotNone(rejected)
+        self.assertEqual(rejected.reason, expr.REASON_UNVERIFIED)
+        self.assertIn("reassigns combatTalentScale", rejected.detail)
+        self.assertIsNone(
+            expr._false_fit_rejection(
+                candidate, [series[0]], context_ids, {"c1": 1.0, "c2": 2.0}
+            )
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

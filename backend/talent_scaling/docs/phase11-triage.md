@@ -263,3 +263,9 @@ fail-closed, and the non-proportional single-call control. Measured frozen
 59 variable`; mapped pagegen `1,303/1,303`; all pagegen `1,437/1,488`; base
 pagegen `1,011/1,040`. Unit suite: `731` tests OK, `3` skipped. No tracked
 artifacts, no wiki/page edits, and no engine run occurred.
+
+Follow-up hardening (2026-12-19): the false-fit guard also runs on the
+context-only `allow_no_call` path, and `_scaled_call_keys` marks calls in a
+non-unit or non-numeric division denominator (`num / call`, `call / call`) as
+scaled so proportional reassignments fail closed on division paths. Focused
+regression tests cover both; projection counts are unchanged.

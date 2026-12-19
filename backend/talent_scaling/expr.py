@@ -3543,9 +3543,24 @@ def _scaled_call_keys(node: Node, scaled: bool = False) -> set[tuple]:
             found.update(_scaled_call_keys(child, scaled))
         return found
     if kind == "div":
-        denominator_scaled = node[2][0] == "num" and abs(node[2][1]) != 1
-        found = _scaled_call_keys(node[1], scaled or denominator_scaled)
-        found.update(_scaled_call_keys(node[2], scaled))
+        denominator_is_num = node[2][0] == "num"
+        denominator_nonunit = (
+            denominator_is_num and abs(node[2][1]) != 1
+        )
+        # A non-unit numeric denominator scales the numerator, and any call in
+        # a non-numeric denominator (``num / call`` or ``call / call``) is a
+        # reciprocal/ratio coefficient that can be reassigned across
+        # proportional sibling calls.  Mark both sides when the denominator is
+        # not a unit literal.
+        numerator_scaled = (
+            scaled or denominator_nonunit or not denominator_is_num
+        )
+        found = _scaled_call_keys(node[1], numerator_scaled)
+        found.update(
+            _scaled_call_keys(
+                node[2], scaled or not denominator_is_num
+            )
+        )
         return found
     if kind in ("neg", "floor", "ceil", "sqrt"):
         return _scaled_call_keys(node[1], scaled)
@@ -3951,6 +3966,11 @@ def resolve(
                 context_ambiguous = True
     if context_chosen is not None and not attributed:
         if allow_no_call:
+            false_fit = _false_fit_rejection(
+                context_chosen, series, context_ids, targets
+            )
+            if false_fit is not None:
+                return false_fit
             return Resolution(
                 True,
                 None,
