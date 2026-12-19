@@ -18854,6 +18854,11 @@ class Phase7ConditionalFragmentArtifactTests(unittest.TestCase):
         "harder to detect.\nYou cannot enter stealth if there are foes in "
         "sight within range 8."
     )
+    RENDERED_RECORD = (
+        "Enters stealth mode (power 36, based on Cunning), making you "
+        "harder to detect.\n\nYou cannot enter stealth if there are foes in "
+        "sight within range 8."
+    )
     TEXT_RECORD = (
         "<p>Enters stealth mode (power 36, based on Cunning), making you "
         "harder to detect.</p><p>You cannot enter stealth if there are foes "
@@ -18942,7 +18947,7 @@ class Phase7ConditionalFragmentArtifactTests(unittest.TestCase):
         )
         self.assertEqual(
             pagegen.render_description(talent, payload["slots"]),
-            self.RECORD,
+            self.RENDERED_RECORD,
         )
         # The raw extractor row stays private and unmodified.
         self.assertEqual(row["slots"][0]["slot_id"], "T_STEALTH:0")
@@ -20273,6 +20278,10 @@ class Phase8ArtifactExclusionTests(unittest.TestCase):
         "Current exoskeleton life: 0/203\n"
         "You craft armor with 203 life."
     )
+    EXO_RENDERED = (
+        "Current exoskeleton life: 0/203\n\n"
+        "You craft armor with 203 life."
+    )
 
     def _dream_row(self, talent_id="T_DREAM_HAMMER"):
         inner = "120% Wil"
@@ -20424,7 +20433,7 @@ class Phase8ArtifactExclusionTests(unittest.TestCase):
         )
         self.assertEqual(
             pagegen.render_description(talent, payload["slots"]),
-            self.EXO_RECORD,
+            self.EXO_RENDERED,
         )
         # The raw extractor row stays private and unmodified.
         self.assertEqual(row["slots"][0]["slot_id"], "T_EXOSKELETON:0")
@@ -23576,8 +23585,8 @@ class Phase10CohortV6KnifeVariablesTests(unittest.TestCase):
     )
     RENDERED = (
         "Net Damage: a live character-dependent minimum - "
-        "a live character-dependent maximum\n"
-        "Accuracy: a live character-dependent accuracy (knife)\n"
+        "a live character-dependent maximum\n\n"
+        "Accuracy: a live character-dependent accuracy (knife)\n\n"
         "Crit Chance: a live character-dependent crit chance%"
     )
 
@@ -25876,13 +25885,12 @@ class Phase11P4WhitespaceNormalizationTests(unittest.TestCase):
         "Raise your shield into blocking position for 2 turns reducing all "
         "non-Mind damage by 100%. If you block all of an attack's damage, the "
         "attacker will be vulnerable to a deadly counterstrike (the next weapon "
-        "attack will instead deal 200% damage) for one turn.\n"
-        "Counterstrike can normally only effect one enemy per block.\n"
+        "attack will instead deal 200% damage) for one turn.\n\n"
+        "Counterstrike can normally only effect one enemy per block.\n\n"
         "If any damage was successfully blocked this effect will be removed at "
-        "the start of your turn.\n"
+        "the start of your turn.\n\n"
         "If the shield has damage resistance to the blocked damage type the "
-        "block value is increased by 50%.\n"
-        "\n"
+        "block value is increased by 50%.\n\n"
         "Current Bonuses:  50%"
     )
 
@@ -25898,7 +25906,7 @@ class Phase11P4WhitespaceNormalizationTests(unittest.TestCase):
             "\tFourth \n"
             "\t\t"
         )
-        expected = "First line\nSecond line\n\nThird\n\nFourth"
+        expected = "First line\n\nSecond line\n\nThird\n\nFourth"
         self.assertEqual(wikitext.normalize_whitespace(raw), expected)
         self.assertEqual(wikitext.normalize_whitespace(expected), expected)
 
@@ -25968,7 +25976,7 @@ class Phase11P4WhitespaceNormalizationTests(unittest.TestCase):
         self.assertEqual(
             wikitext.normalize_whitespace(raw),
             "<p>First <span style=\"font-style: italic\">italic</span> "
-            "&lt;20%</p><p>Second</p>\n"
+            "&lt;20%</p><p>Second</p>\n\n"
             "<ul><li>Item</li></ul>",
         )
 
@@ -26002,7 +26010,7 @@ class Phase11P4WhitespaceNormalizationTests(unittest.TestCase):
         before_slot = json.loads(json.dumps(slot))
         existing = "===Notes===\n* Keep [[Coral Spray]]'s\tnote.\n"
         page = pagegen.assemble_page(talent, slots, existing_notes=existing)
-        expected_desc = "First line\nSecond line\n\nValue {{cts|1|4}}."
+        expected_desc = "First line\n\nSecond line\n\nValue {{cts|1|4}}."
         self.assertEqual(page["desc"], expected_desc)
         self.assertEqual(pagegen.render_description(talent, slots), expected_desc)
         self.assertEqual(wikitext.normalize_whitespace(page["desc"]), expected_desc)
@@ -26428,6 +26436,397 @@ class Phase11P5EngineMarkupNormalizationTests(unittest.TestCase):
         self.assertEqual(page["existing_notes"], existing)
         self.assertEqual(slots["T_X:0"], before_slot)
         self.assertEqual(talent["description"], raw_description)
+
+
+class Phase12P1LineBreakNormalizationTests(unittest.TestCase):
+    """P12-1: single newlines become visible wiki separation at the boundary."""
+
+    @staticmethod
+    def _assert_clean_line_boundaries(test, desc):
+        lines = desc.split("\n")
+        test.assertTrue(lines and lines[0] != "")
+        test.assertEqual(lines[-1] != "", True)
+        test.assertNotIn("\n\n\n", desc)
+        for previous, current in zip(lines, lines[1:]):
+            if not previous or not current:
+                continue
+            if re.match(r"^[*#:;]", previous) and re.match(r"^[*#:;]", current):
+                continue
+            if re.search(r"<br\s*/?>$", previous, re.I):
+                continue
+            test.fail(
+                f"adjacent nonblank lines without visible separation: "
+                f"{previous!r} / {current!r}"
+            )
+
+    def test_board_witness_descriptions_render_as_separated_paragraphs(self):
+        witnesses = {
+            "T_BLOCK": (
+                "Raise your shield into blocking position for 2 turns reducing "
+                "all non-Mind damage by #slot{T_BLOCK:0}. If you block all of "
+                "an attack's damage, the attacker will be vulnerable to a "
+                "deadly counterstrike (the next weapon attack will instead deal "
+                "200% damage) for one turn.\n\t\t\tCounterstrike can normally "
+                "only effect one enemy per block.\n\t\t\tIf any damage was "
+                "successfully blocked this effect will be removed at the start "
+                "of your turn.\n\t\t\tIf the shield has damage resistance to "
+                "the blocked damage type the block value is increased by "
+                "50%.\n\t\t\t\n\t\t\tCurrent Bonuses:  "
+                "#slot{T_BLOCK:1}",
+                {
+                    "T_BLOCK:0": {
+                        "slot_id": "T_BLOCK:0",
+                        "status": "variable",
+                        "variable": {
+                            "text": "a shield-dependent amount",
+                            "source": "objects.lua:276",
+                        },
+                    },
+                    "T_BLOCK:1": {
+                        "slot_id": "T_BLOCK:1",
+                        "status": "variable",
+                        "variable": {
+                            "text": "equipped shield-dependent bonuses",
+                            "source": "objects.lua:277",
+                        },
+                    },
+                },
+                5,
+                ("Raise your shield", "Current Bonuses:  equipped shield"),
+            ),
+            "T_GOLEM_MOLTEN_SKIN": (
+                "Turns the golem's skin into molten rock. The heat generated "
+                "sets ablaze everything inside a radius of 3, doing "
+                "#slot{T_GOLEM_MOLTEN_SKIN:0} fire damage in 3 turns for "
+                "#slot{T_GOLEM_MOLTEN_SKIN:1} turns.\n\t\tBurning is "
+                "cumulative; the longer they stay within range, they higher "
+                "the fire damage they take.\n\t\tIn addition the golem gains "
+                "#slot{T_GOLEM_MOLTEN_SKIN:2}% fire resistance.\n\t\tMolten "
+                "Skin damage will not affect friendly creatures.\n\t\tThe "
+                "damage and resistance will increase with your Spellpower.",
+                {
+                    "T_GOLEM_MOLTEN_SKIN:0": {
+                        "slot_id": "T_GOLEM_MOLTEN_SKIN:0",
+                        "status": "ok",
+                        "fragment": "{{ctspd|12|120}}",
+                    },
+                    "T_GOLEM_MOLTEN_SKIN:1": {
+                        "slot_id": "T_GOLEM_MOLTEN_SKIN:1",
+                        "status": "ok",
+                        "fragment": "(Talent Level + 5)",
+                    },
+                    "T_GOLEM_MOLTEN_SKIN:2": {
+                        "slot_id": "T_GOLEM_MOLTEN_SKIN:2",
+                        "status": "ok",
+                        "fragment": "30 + {{ctspd|12|60}}",
+                    },
+                },
+                5,
+                (
+                    "Turns the golem's skin",
+                    "damage and resistance will increase with your Spellpower.",
+                ),
+            ),
+            "T_KINETIC_SHIELD": (
+                "Surround yourself with a shield that will absorb "
+                "#slot{T_KINETIC_SHIELD:0}% of any "
+                "physical/acid/nature/temporal attack, up to a maximum of "
+                "#slot{T_KINETIC_SHIELD:1} damage per attack.\n\t\tEvery time "
+                "your shield absorbs damage, you convert some of the attack "
+                "into energy, gaining one point of Psi, plus an additional "
+                "point for every #slot{T_KINETIC_SHIELD:2} points of damage "
+                "absorbed, up to a maximum #slot{T_KINETIC_SHIELD:3} points "
+                "each turn.\n\t\tAt talent level 3, when you de-activate the "
+                "shield twice the absorbed damage (if any) in the last 3 turns "
+                "is released as a full psionic shield (absorbing all damage)."
+                "\n\t\tThe maximum amount of damage your shield can absorb and "
+                "the efficiency of the psi gain scale with your mindpower."
+                "\n\t\tYou can only have two of these shields active at once.",
+                {
+                    "T_KINETIC_SHIELD:0": {
+                        "slot_id": "T_KINETIC_SHIELD:0",
+                        "status": "literal",
+                        "literal": {"text": "40", "source": "absorption.lua:26"},
+                    },
+                    "T_KINETIC_SHIELD:1": {
+                        "slot_id": "T_KINETIC_SHIELD:1",
+                        "status": "ok",
+                        "fragment": "{{ctmd|20|100}}",
+                    },
+                    "T_KINETIC_SHIELD:2": {
+                        "slot_id": "T_KINETIC_SHIELD:2",
+                        "status": "ok",
+                        "fragment": "100 - {{ctmd|40|50}}",
+                    },
+                    "T_KINETIC_SHIELD:3": {
+                        "slot_id": "T_KINETIC_SHIELD:3",
+                        "status": "ok",
+                        "fragment": "2 + {{cts|0.3|1}}",
+                    },
+                },
+                5,
+                (
+                    "Surround yourself with a shield",
+                    "active at once.",
+                ),
+            ),
+            "T_MEDITATION": (
+                "Meditate on your link with Nature.\n\t\tWhile meditating, "
+                "your equilibrium decreases by #slot{T_MEDITATION:0} per turn, "
+                "your Mental Save is increased by #slot{T_MEDITATION:1}, and "
+                "your healing factor increases by #slot{T_MEDITATION:2}%."
+                "\n\t\tYour deep meditation does not let you deal damage "
+                "correctly, reducing the damage you and your summons deal by "
+                "50%.\n\t\tAlso, any time you are resting (even with "
+                "Meditation not sustained) you enter a simple meditative state "
+                "that decreases your equilibrium by #slot{T_MEDITATION:3} per "
+                "turn.\n\t\tThe activated effects increase with your "
+                "Mindpower.",
+                {
+                    "T_MEDITATION:0": {
+                        "slot_id": "T_MEDITATION:0",
+                        "status": "ok",
+                        "fragment": "0.1 * {{ctmd|20|120}} + 2",
+                    },
+                    "T_MEDITATION:1": {
+                        "slot_id": "T_MEDITATION:1",
+                        "status": "ok",
+                        "fragment": "5 + {{ctmd|10|40}}",
+                    },
+                    "T_MEDITATION:2": {
+                        "slot_id": "T_MEDITATION:2",
+                        "status": "ok",
+                        "fragment": "5 + {{ctmd|12|30}}",
+                    },
+                    "T_MEDITATION:3": {
+                        "slot_id": "T_MEDITATION:3",
+                        "status": "ok",
+                        "fragment": "{{cts|0.5|2.5|0.75}}",
+                    },
+                },
+                5,
+                (
+                    "Meditate on your link with Nature.",
+                    "The activated effects increase with your Mindpower.",
+                ),
+            ),
+            "T_FACELESS": (
+                "Your faceless visage is puzzling and emotionless, allowing "
+                "you to more easily resist mind tricks.\n\t\tYou gain "
+                "#slot{T_FACELESS:0} mental save, #slot{T_FACELESS:1}% "
+                "confusion immunity.",
+                {
+                    "T_FACELESS:0": {
+                        "slot_id": "T_FACELESS:0",
+                        "status": "ok",
+                        "fragment": "{{cts|8|30|0.75}}",
+                    },
+                    "T_FACELESS:1": {
+                        "slot_id": "T_FACELESS:1",
+                        "status": "ok",
+                        "fragment": "{{cts|20|60|0.75}}",
+                    },
+                },
+                2,
+                (
+                    "Your faceless visage is puzzling",
+                    "You gain {{cts|8|30|0.75}} mental save",
+                ),
+            ),
+            "T_WAR_HOUND": (
+                "Summon a War Hound for #slot{T_WAR_HOUND:0} turns to attack "
+                "your foes. War hounds are good basic melee attackers."
+                "\n\t\tIt will get #slot{T_WAR_HOUND:1} Strength, "
+                "#slot{T_WAR_HOUND:2} Dexterity and #slot{T_WAR_HOUND:3} "
+                "Constitution.\n\t\tYour summons inherit some of your stats: "
+                "increased damage%, resistance penetration %, "
+                "stun/pin/confusion/blindness resistance, armour penetration."
+                "\n\t\tThe hound's Strength and Dexterity will increase with "
+                "your Mindpower.",
+                {
+                    "T_WAR_HOUND:0": {
+                        "slot_id": "T_WAR_HOUND:0",
+                        "status": "ok",
+                        "fragment": (
+                            "floor({{cs|Talent Level|5|0|10|5}}) + Resilience"
+                        ),
+                    },
+                    "T_WAR_HOUND:1": {
+                        "slot_id": "T_WAR_HOUND:1",
+                        "status": "ok",
+                        "fragment": "15 + 2 * Mindpower * {{cts|0.2|1|0.75}}",
+                    },
+                    "T_WAR_HOUND:2": {
+                        "slot_id": "T_WAR_HOUND:2",
+                        "status": "ok",
+                        "fragment": "15 + Mindpower * {{cts|0.2|1|0.75}}",
+                    },
+                    "T_WAR_HOUND:3": {
+                        "slot_id": "T_WAR_HOUND:3",
+                        "status": "literal",
+                        "literal": {"text": "15", "source": "summon.lua:111"},
+                    },
+                },
+                4,
+                (
+                    "Summon a War Hound",
+                    "The hound's Strength and Dexterity will increase",
+                ),
+            ),
+        }
+        for talent_id, (raw, slots, count, markers) in witnesses.items():
+            with self.subTest(talent=talent_id):
+                talent = {
+                    "talent_id": talent_id,
+                    "name": talent_id,
+                    "description": raw,
+                    "slots": list(slots),
+                }
+                before_talent = json.loads(json.dumps(talent))
+                before_slots = json.loads(json.dumps(slots))
+                desc = pagegen.render_description(talent, slots)
+                paragraphs = desc.split("\n\n")
+                self.assertEqual(len(paragraphs), count)
+                for paragraph in paragraphs:
+                    self.assertNotIn("\n", paragraph)
+                    self.assertTrue(paragraph.strip())
+                for marker in markers:
+                    self.assertIn(marker, desc)
+                self._assert_clean_line_boundaries(self, desc)
+                self.assertEqual(wikitext.normalize_description(desc), desc)
+                self.assertEqual(
+                    {wikitext.normalize_description(desc) for _ in range(5)},
+                    {desc},
+                )
+                self.assertEqual(talent, before_talent)
+                self.assertEqual(slots, before_slots)
+
+    def test_lists_and_explicit_breaks_keep_single_newline_and_remain_idempotent(
+        self,
+    ):
+        raw = (
+            "Intro line\n"
+            "* First {{cts|1|2}}\n"
+            "** Nested\n"
+            "* Second\n"
+            "Outro line\n"
+            "Hard break<br />\n"
+            "Next line"
+        )
+        expected = (
+            "Intro line\n\n"
+            "* First {{cts|1|2}}\n"
+            "** Nested\n"
+            "* Second\n\n"
+            "Outro line\n\n"
+            "Hard break<br />\n"
+            "Next line"
+        )
+        normalized = wikitext.normalize_whitespace(raw)
+        self.assertEqual(normalized, expected)
+        self.assertEqual(wikitext.normalize_whitespace(expected), expected)
+        self.assertEqual(
+            {wikitext.normalize_whitespace(raw) for _ in range(5)},
+            {expected},
+        )
+        self._assert_clean_line_boundaries(self, normalized)
+
+    def test_protected_constructs_existing_paragraphs_and_notes_preserved(self):
+        raw = (
+            "  \tFirst line with {{t|a\tb}} and #slot{T_X:0} and "
+            "[[Link|label]].\n"
+            "\t\tSecond line with {{multi|\n"
+            "  first arg\n"
+            "  second arg\n"
+            "}} ify.\n\n"
+            "\t\tThird line keeps two\n\n\n\n"
+            "Fourth line <noinclude>{{t|X}}\n</noinclude> tail."
+        )
+        expected = (
+            "First line with {{t|a\tb}} and #slot{T_X:0} and "
+            "[[Link|label]].\n\n"
+            "Second line with {{multi|\n"
+            "  first arg\n"
+            "  second arg\n"
+            "}} ify.\n\n"
+            "Third line keeps two\n\n"
+            "Fourth line <noinclude>{{t|X}}\n</noinclude> tail."
+        )
+        normalized = wikitext.normalize_whitespace(raw)
+        self.assertEqual(normalized, expected)
+        self.assertEqual(wikitext.normalize_whitespace(expected), expected)
+        self.assertEqual(
+            {wikitext.normalize_whitespace(raw) for _ in range(5)},
+            {expected},
+        )
+        for token in (
+            "{{t|a\tb}}",
+            "#slot{T_X:0}",
+            "[[Link|label]]",
+            "{{multi|\n  first arg\n  second arg\n}}",
+            "<noinclude>{{t|X}}\n</noinclude>",
+        ):
+            self.assertIn(token, normalized)
+
+    def test_pagegen_boundary_preserves_records_templates_notes_and_existing_notes(
+        self,
+    ):
+        raw_description = (
+            "\t<p>First <span style=\"color: #FFA0FF\"><span "
+            "class=\"tstr-color-FFA0FF\">value</span></span> &hellip;</p>\n"
+            "\t<ul><li>Item #slot{T_X:0}</li><li>Other</li></ul>"
+            "<p>Last line.</p>"
+        )
+        talent = {
+            "talent_id": "T_X",
+            "name": "Example",
+            "description": raw_description,
+        }
+        note = {
+            "text": "Reviewed note\nwith a single newline and\ttab.",
+            "kind": "state_dependent",
+            "source": "source_reviewed",
+            "source_ref": "game/modules/tome/data/talents/x.lua:1",
+        }
+        slot = {
+            "slot_id": "T_X:0",
+            "status": "ok",
+            "fragment": "{{cts|1|4}}",
+            "notes": [note],
+        }
+        slots = {"T_X:0": slot}
+        before_talent = json.loads(json.dumps(talent))
+        before_slot = json.loads(json.dumps(slot))
+        existing = "===Notes===\n* Keep [[Coral Spray]]'s\tnote.\n\n* Line two.\n"
+        page = pagegen.assemble_page(talent, slots, existing_notes=existing)
+        expected_desc = (
+            "First {{color|#FFA0FF|value}} \u2026\n\n"
+            "*Item {{cts|1|4}}\n"
+            "*Other\n\n"
+            "Last line."
+        )
+        self.assertEqual(page["desc"], expected_desc)
+        self.assertEqual(pagegen.render_description(talent, slots), expected_desc)
+        self.assertEqual(wikitext.normalize_description(expected_desc), expected_desc)
+        self.assertEqual(page["notes"], [note])
+        self.assertEqual(page["notes"][0]["text"], note["text"])
+        self.assertEqual(page["existing_notes"], existing)
+        self.assertEqual(talent, before_talent)
+        self.assertEqual(slots["T_X:0"], before_slot)
+        self.assertEqual(
+            pagegen.page_json(talent, slots, existing_notes=existing),
+            pagegen.page_json(talent, slots, existing_notes=existing),
+        )
+        self._assert_clean_line_boundaries(self, page["desc"])
+
+    def test_p11_5_pinned_outputs_keep_separation_and_syntax(self):
+        for talent_id, (_raw, expected) in (
+            Phase11P5EngineMarkupNormalizationTests.PINNED.items()
+        ):
+            with self.subTest(talent=talent_id):
+                normalized = wikitext.normalize_description(expected)
+                self.assertEqual(normalized, expected)
+                self._assert_clean_line_boundaries(self, normalized)
 
 
 if __name__ == "__main__":

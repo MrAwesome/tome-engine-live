@@ -146,3 +146,34 @@ and report exact counts; use the fresh quick diff
 `/tmp/opencode/phase12-quick-talents-wiki.diff` (same 30-page sample) as
 supplementary evidence. No engine rerun, wiki edit, publication, push, new
 template, or tracked artifact.
+
+## P12-1 outcome (2026-12-19)
+
+P12-1 extended the boundary-only `wikitext.normalize_whitespace` stage (called
+by `normalize_description` from `pagegen._render`; no `pagegen.py` edit was
+needed): adjacent nonblank lines separated by a single newline now become
+blank-line paragraphs, while contiguous wiki list lines (`*`/`#`/`:`/`;`) and
+an explicit trailing `<br>` keep their single newline.  Templates, links,
+placeholders, and `<noinclude>` blocks are masked while splitting lines so
+multiline constructs are restored verbatim; existing blank-line paragraphs,
+whitespace/entity/markup normalization, idempotence, and deterministic output
+are preserved.  Raw recorded descriptions, slot records, notes,
+`existing_notes`, and frozen artifacts remain untouched.
+
+Tests: `Phase12P1LineBreakNormalizationTests` covers `T_BLOCK`,
+`T_GOLEM_MOLTEN_SKIN`, `T_KINETIC_SHIELD`, `T_MEDITATION`, `T_FACELESS`,
+`T_WAR_HOUND`, list/`<br>` preservation, multiline protected constructs,
+notes/existing-notes/record immutability, and P11-5 pinned outputs; old P11-4
+single-newline expectations (plus three earlier pagegen expectations) were
+updated.  Full suite: `934` tests OK, `6` skipped.  Read-only frozen `ts5-f6`
+projection/pagegen check confirms D6: combined `3,763 = 3263 ok / 53
+no_annotation / 19 needs_manual / 0 unsupported / 342 literal / 86 variable`,
+all pagegen `1,437/1,488`; base `2,675 = 2332 ok / 21 no_annotation / 19
+needs_manual / 0 unsupported / 243 literal / 60 variable`, base pagegen
+`1,011/1,040`; mapped pagegen `1,303/1,303`.  Mapped generated-desc scan:
+`0` adjacent-nonblank defect pages (`16` pages have only contiguous list lines;
+`0` nonlist adjacent pages), `0` tabs/CR/blank-line runs/raw tags/known
+entities/placeholders/unresolved `<x>`/non-idempotent/outer/trailing/leading
+whitespace; `1244` template pages, `88` note pages / `115` notes, `11`
+`existing_notes` pages preserved.  No tracked artifacts, engine run, wiki/page
+edit, or push.

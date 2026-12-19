@@ -13,7 +13,10 @@ The module has two deterministic, idempotent stages:
     ``<noinclude>`` blocks so their text is never interpreted as markup.
 
 ``normalize_whitespace``
-    P11-4 whitespace normalization.
+    P11-4 whitespace normalization plus P12-1 line-boundary normalization:
+    nonblank description lines separated by a single newline become visible
+    blank-line paragraphs, unless both lines are contiguous wiki list lines or
+    the previous line already ends in an explicit ``<br>`` break.
 
 ``normalize_description``
     Both stages in order; ``pagegen`` calls this once at the description
@@ -48,6 +51,21 @@ _MASK_RE = re.compile(r"\x01WIKI(\d+)\x02")
 _BLOCK_TAGS = frozenset({"p", "ul", "li"})
 _ENGINE_TAGS = frozenset({"p", "ul", "li", "span"})
 _BLOCK_TEXT_SEP = "\n\n"
+_WIKI_LIST_LINE_RE = re.compile(r"^[*#:;]")
+_EXPLICIT_BR_END_RE = re.compile(r"<br\s*/?>$", re.I)
+
+
+def _keeps_single_line_break(previous: str, current: str) -> bool:
+    """Return whether an adjacent nonblank line boundary stays a single newline.
+
+    Contiguous wiki list lines (``*``/``#``/``:``/``;``) form one list block and
+    an explicit trailing ``<br>`` already supplies visible separation.  Every
+    other nonblank-line boundary becomes a paragraph blank line because
+    MediaWiki collapses a lone newline to whitespace.
+    """
+    if _WIKI_LIST_LINE_RE.match(previous) and _WIKI_LIST_LINE_RE.match(current):
+        return True
+    return bool(_EXPLICIT_BR_END_RE.search(previous))
 
 
 def normalize_whitespace(text: str) -> str:
@@ -57,24 +75,37 @@ def normalize_whitespace(text: str) -> str:
     - replace tabs with a single space (leading indentation is then stripped);
     - strip leading/trailing horizontal whitespace from every line;
     - turn indentation-only lines into blank lines;
+    - convert a single newline between adjacent nonblank lines into a
+      blank-line paragraph, preserving contiguous wiki list lines and existing
+      explicit ``<br>`` line breaks;
     - collapse blank-line runs to one blank line, preserving intentional
       paragraph separation;
-    - trim leading/trailing blank lines.
+    - trim leading/trailing blank lines;
+    - mask templates, placeholders, links, and ``<noinclude>`` blocks while
+      splitting lines so their contents (including multiline constructs) are
+      restored verbatim.
     """
     if not isinstance(text, str):
         raise TypeError("normalize_whitespace expects a str")
     normalized = text.replace("\r\n", "\n").replace("\r", "\n")
-    normalized = _TAB_RUN_RE.sub(" ", normalized)
+    masked, store = _mask_protected(normalized)
+    masked = _TAB_RUN_RE.sub(" ", masked)
     lines: list[str] = []
-    for raw_line in normalized.split("\n"):
+    for raw_line in masked.split("\n"):
         line = raw_line.strip(" ")
-        if line:
-            lines.append(line)
-        elif lines and lines[-1] != "":
+        if not line:
+            if lines and lines[-1] != "":
+                lines.append("")
+            continue
+        if lines and lines[-1] != "" and not _keeps_single_line_break(
+            lines[-1], line
+        ):
             lines.append("")
+        lines.append(line)
     while lines and lines[-1] == "":
         lines.pop()
-    return "\n".join(lines)
+    restored = _restore_protected("\n".join(lines), store)
+    return restored
 
 
 def _mask_balanced(text: str, opener: str, closer: str, store: list[str]) -> str:
