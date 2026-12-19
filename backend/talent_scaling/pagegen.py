@@ -278,7 +278,15 @@ def _render(
                     str(slot_id),
                     "talent lists this slot but the description has no placeholder",
                 )
-    return wikitext.normalize_description(rendered), used
+    normalized = wikitext.normalize_description(rendered)
+    if UNRESOLVED_MARKER in normalized:
+        raise PageAssemblyError(
+            talent_id,
+            f"description contains unresolved placeholder {UNRESOLVED_MARKER}",
+        )
+    if PLACEHOLDER_RE.search(normalized):
+        raise PageAssemblyError(talent_id, "description still has a #slot placeholder")
+    return normalized, used
 
 
 def _collect_notes(

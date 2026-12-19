@@ -395,14 +395,17 @@ P11-5 extended `wikitext.py` with deterministic, idempotent
 it after placeholder substitution and the forbidden-sentinel guard.  Engine
 `<p>` blocks become single-blank-line-separated paragraphs; `<ul>/<li>` lists
 become `*`/`**` lines; observed entities `&hellip;`, `&mdash;`, `&lt;`,
-`&gt;` decode to literal `…`, `—`, `<`, `>`; paired style/class spans become
-`{{color|#RRGGBB|...}}`, `''italic''`, `'''bold'''` (nested safely), and
-malformed/unbalanced spans are stripped without guessing a color.  Templates,
-placeholders, links, `<noinclude>`, notes, `existing_notes`, raw records, and
-intentional paragraph breaks are preserved; `normalize_whitespace` remains a
-pure P11-4 stage.  Tests pin before/after/idempotence for
-`T_SAVAGE_HUNTER`, `T_TAKE_A_BITE`, `T_MECHANICAL`, `T_ELEMENTAL_DISCORD`,
-`T_DEFILING_TOUCH`, plus generic markup/entity/nested-span/template cases.
+`&gt;` decode to literal `…`, `—`, `<`, `>` before tag tokenization; paired
+style/class spans become `{{color|#RRGGBB|...}}`, `''italic''`, `'''bold'''`
+(nested safely); and any block with unbalanced span tags strips every span
+wrapper without guessing a color or auto-closing formatting.  Unknown tags
+such as decoded `<x>` stay literal text and `pagegen` re-checks the unresolved
+`<x>`/placeholder guards after normalization.  Templates, placeholders, links,
+`<noinclude>`, notes, `existing_notes`, raw records, and intentional paragraph
+breaks are preserved; `normalize_whitespace` remains a pure P11-4 stage.
+Tests pin before/after/idempotence for `T_SAVAGE_HUNTER`, `T_TAKE_A_BITE`,
+`T_MECHANICAL`, `T_ELEMENTAL_DISCORD`, `T_DEFILING_TOUCH`, plus generic
+markup/entity/nested-span/template cases.
 
 Measured frozen `ts5-f6` projections: combined `3,763` slots = `3,263 ok / 53
 no_annotation / 19 needs_manual / 0 unsupported / 342 literal / 86 variable`;

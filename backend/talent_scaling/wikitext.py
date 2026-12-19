@@ -46,6 +46,7 @@ _HEX_COLOR_RE = re.compile(r"^#[0-9A-Fa-f]{6}$")
 _NAMED_COLOR_RE = re.compile(r"^[A-Za-z]+$")
 _MASK_RE = re.compile(r"\x01WIKI(\d+)\x02")
 _BLOCK_TAGS = frozenset({"p", "ul", "li"})
+_ENGINE_TAGS = frozenset({"p", "ul", "li", "span"})
 _BLOCK_TEXT_SEP = "\n\n"
 
 
@@ -191,27 +192,40 @@ def _style_frame(attrs: dict[str, str]) -> tuple[str, str]:
     return prefix, suffix
 
 
+def _spans_balanced(tokens: list[tuple]) -> bool:
+    depth = 0
+    for token in tokens:
+        if token[1] != "span":
+            continue
+        if token[0] == "open":
+            depth += 1
+        elif token[0] == "close":
+            depth -= 1
+            if depth < 0:
+                return False
+    return depth == 0
+
+
 def _render_inline(tokens: list[tuple]) -> str:
+    balanced = _spans_balanced(tokens)
     out: list[str] = []
     stack: list[str] = []
     for token in tokens:
         kind = token[0]
         if kind == "text":
             out.append(token[1])
-        elif kind == "open" and token[1] == "span":
-            prefix, suffix = _style_frame(token[2])
-            out.append(prefix)
-            stack.append(suffix)
-        elif kind == "close" and token[1] == "span":
-            if stack:
+        elif token[1] == "span":
+            if not balanced:
+                # Malformed/unbalanced span block: strip every wrapper without
+                # inventing or auto-closing formatting.
+                continue
+            if kind == "open":
+                prefix, suffix = _style_frame(token[2])
+                out.append(prefix)
+                stack.append(suffix)
+            elif kind == "close":
                 out.append(stack.pop())
-        elif kind == "open" and token[1] == "br":
-            pass
-        elif kind == "close" and token[1] == "br":
-            pass
-        # Other tags and block tags inside inline content are transparent.
-    while stack:
-        out.append(stack.pop())
+        # Block tags inside inline content are transparent.
     return "".join(out)
 
 
@@ -223,7 +237,12 @@ def _tokenize(masked: str) -> list[tuple]:
             tokens.append(("text", masked[position : match.start()]))
         closing = bool(match.group(1))
         name = match.group(2).lower()
-        if closing:
+        if name not in _ENGINE_TAGS:
+            # Unknown tags (including decoded ``<x>``) stay literal text so
+            # normalization is idempotent and unresolved-marker guards can see
+            # them.
+            tokens.append(("text", match.group(0)))
+        elif closing:
             tokens.append(("close", name))
         else:
             tokens.append(("open", name, _parse_attrs(match.group(3))))
@@ -313,13 +332,17 @@ def normalize_markup(text: str) -> str:
     verbatim.  Paragraph blocks become single blank-line-separated blocks;
     lists become ``*`` lines; paired style spans become ``{{color|...}}``,
     ``'''bold'''`` and ``''italic''``; known entities become literal
-    characters.  Unbalanced or malformed spans are stripped (with valid inner
-    style frames closed at the block boundary) rather than leaking raw tags.
+    characters.  Entities are decoded before tag tokenization so decoded tags
+    are handled in the same pass and normalization stays idempotent; unknown
+    tags such as ``<x>`` stay literal text for upstream fail-closed guards.
+    A block with unbalanced span tags strips every span wrapper (no
+    auto-closing or guessed formatting) rather than leaking raw tags.
     """
     if not isinstance(text, str):
         raise TypeError("normalize_markup expects a str")
     masked, store = _mask_protected(text)
-    tokens = _tokenize(masked)
+    decoded = _ENTITY_RE.sub(lambda m: _ENTITY_MAP[m.group(0)], masked)
+    tokens = _tokenize(decoded)
 
     blocks: list[str] = []
     position = 0
@@ -374,7 +397,6 @@ def normalize_markup(text: str) -> str:
         flush_inline(inline)
 
     converted = _BLOCK_TEXT_SEP.join(blocks)
-    converted = _ENTITY_RE.sub(lambda m: _ENTITY_MAP[m.group(0)], converted)
     return _restore_protected(converted, store)
 
 

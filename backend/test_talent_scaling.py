@@ -26332,21 +26332,55 @@ class Phase11P5EngineMarkupNormalizationTests(unittest.TestCase):
             "<p>Intro.</p><p><span style=\"color: #c90000\"><span "
             "class=\"tstr-color-RED\">Talent Level 1:  Reduces physical "
             "power by 3</p><p>Next.</p>"
+            "<p><span style=\"color: #7f7f7f\"><span "
+            "class=\"tstr-color-GREY\"><span style=\"font-style: italic\">"
+            "<span class=\"tstr-font-italic\">Mixed unclosed</span></span></p>"
             "<p><span style=\"color: #ff#slot{T_X:0}068\"><span "
             "class=\"tstr-color-LIGHT_RED\">fire</span></span> damage</p>"
             "<p>A stray </span> and <span>plain</span> wrapper.</p>"
+            "<p><span style=\"font-weight: bold\">unclosed bold</p>"
         )
         expected = (
             "Intro.\n\n"
-            "{{color|#c90000|Talent Level 1:  Reduces physical power by 3}}"
-            "\n\nNext.\n\nfire damage\n\n"
-            "A stray  and plain wrapper."
+            "Talent Level 1:  Reduces physical power by 3"
+            "\n\nNext.\n\nMixed unclosed\n\nfire damage\n\n"
+            "A stray  and plain wrapper.\n\nunclosed bold"
         )
         normalized = wikitext.normalize_description(raw)
         self.assertEqual(normalized, expected)
         self.assertEqual(wikitext.normalize_description(normalized), expected)
         self.assertNotIn("<span", normalized)
         self.assertNotIn("</span>", normalized)
+        self.assertNotIn("{{color|#c90000|", normalized)
+        self.assertNotIn("''Mixed unclosed''", normalized)
+        self.assertNotIn("'''unclosed bold'''", normalized)
+
+    def test_decoded_entities_are_idempotent_and_do_not_bypass_x_guard(self):
+        raw = (
+            "<p>Less &lt;20% and &gt; 10%.</p>"
+            "<p>A &lt;span&gt;literal&lt;/span&gt; and &lt;x&gt; marker.</p>"
+            "<p>&lt;span style=\"font-style: italic\"&gt;styled&lt;/span&gt;"
+            "</p>"
+        )
+        expected = (
+            "Less <20% and > 10%.\n\n"
+            "A literal and <x> marker.\n\n"
+            "''styled''"
+        )
+        normalized = wikitext.normalize_description(raw)
+        self.assertEqual(normalized, expected)
+        self.assertEqual(wikitext.normalize_description(normalized), expected)
+        self.assertEqual(
+            wikitext.normalize_description("<p>&lt;span&gt;foo&lt;/span&gt;</p>"),
+            "foo",
+        )
+        self.assertEqual(wikitext.normalize_description("<p>&lt;x&gt;</p>"), "<x>")
+        with self.assertRaises(pagegen.PageAssemblyError) as caught:
+            pagegen.render_description(
+                {"talent_id": "T_X", "description": "<p>&lt;x&gt;</p>"}, {}
+            )
+        self.assertEqual(caught.exception.slot_id, "T_X")
+        self.assertIn("unresolved placeholder <x>", caught.exception.reason)
 
     def test_templates_placeholders_links_and_noinclude_are_not_html(self):
         raw = (
