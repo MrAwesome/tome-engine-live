@@ -177,3 +177,36 @@ entities/placeholders/unresolved `<x>`/non-idempotent/outer/trailing/leading
 whitespace; `1244` template pages, `88` note pages / `115` notes, `11`
 `existing_notes` pages preserved.  No tracked artifacts, engine run, wiki/page
 edit, or push.
+
+## P12-2 outcome (2026-12-19)
+
+P12-2 added exact-id/shape/reason-guarded parenthesization in `wiki.py` for all
+`42` reviewed rows: the `40` measured loose-arithmetic slots (`32` `%`, `8`
+`points`, including `T_DUCK_AND_DODGE:0` and `T_HAYMAKER:2/3`) plus reviewed
+siblings `T_MEDITATION:0/1`.  `SOURCE_REVIEWED_LOOSE_PARENTHESES` checks raw
+slot status, call function/arguments (including unstable-argument shape for
+`T_HAYMAKER`), transform chain, and the rendered fragment/template/args/
+rounding; foreign ids, shapes, and sampled reasons fail closed unchanged.
+Only the rendered fragment gains outer parentheses; arithmetic, template
+arguments, rounding, source/evidence/notes, and `ok` status are preserved.
+The wrapper runs on `render_slot` results and after `verify_expression`/
+`verify_x_expression`, covering the sampled expression rows.
+
+Tests: 5 focused `Phase12P2LooseArithmeticParenthesesTests` cover all `42`
+rows, source citations/provenance, parenthesized rendered descriptions,
+fail-closed id/shape/reason mutations, and sampled verification integration;
+the existing Haymaker carrier test expectation was updated for P12-2.  Full
+suite: `939` tests OK, `6` skipped.  Read-only frozen `ts5-f6` projection
+using `overlay` as `source_root` confirms D6 unchanged: combined
+`3,763 = 3263 ok / 53 no_annotation / 19 needs_manual / 0 unsupported /
+342 literal / 86 variable`; base `2,675 = 2332 ok / 21 no_annotation / 19
+needs_manual / 0 unsupported / 243 literal / 60 variable`; mapped pagegen
+`1,303/1,303`; all pagegen `1,437/1,488`; base pagegen `1,011/1,040`.
+Combined vs phase-11 snapshot changes exactly the `42` reviewed fragments
+(`(fragment)` wrapping only) with `0` non-fragment field/talent-record
+changes; base wraps all `33` map rows present.  Mapped generated-desc
+loose-arithmetic scan before `%`/`points` drops from `40` simple
+number/template, template/number, and pure-arithmetic hits to `0`; the `35`
+pre-existing complex multi-op/function/template-product expression rows are
+unchanged and out of scope.  `T_MEDITATION:0/1` and `T_DUCK` render
+parenthesized.  No tracked artifacts, engine run, wiki/page edit, or push.

@@ -21042,9 +21042,10 @@ class Phase9RoutineCarrierSourceReviewTests(unittest.TestCase):
             with self.subTest(slot=slot_id):
                 rendered = wiki.render_slot("T_HAYMAKER", slot)
                 self.assertEqual(rendered["status"], "ok")
+                # P12-2 wraps the reviewed loose arithmetic before `%`.
                 self.assertEqual(
                     rendered["fragment"],
-                    self.CARRIERS[slot_id]["fragment"],
+                    f"({self.CARRIERS[slot_id]['fragment']})",
                 )
                 self.assertEqual(
                     rendered["source"], self.CARRIERS[slot_id]["source"]
@@ -26827,6 +26828,312 @@ class Phase12P1LineBreakNormalizationTests(unittest.TestCase):
                 normalized = wikitext.normalize_description(expected)
                 self.assertEqual(normalized, expected)
                 self._assert_clean_line_boundaries(self, normalized)
+
+
+class Phase12P2LooseArithmeticParenthesesTests(unittest.TestCase):
+    """P12-2: reviewed parentheses for loose arithmetic before %/points."""
+
+    MEASURED_PERCENT = (
+        "T_ALLOYED_MUNITIONS:6 T_BURNING_SACRIFICE:1 T_CATALEPSY:2 "
+        "T_CLARITY:1 T_DUAL_WEAPON_MASTERY:0 T_DUCK_AND_DODGE:0 "
+        "T_ENTROPIC_GIFT:0 T_EXOTIC_MUNITIONS:4 T_FRANTIC_SUMMONING:0 "
+        "T_GOLEM_MOLTEN_SKIN:2 T_HAYMAKER:2 T_HAYMAKER:3 T_LOCK_ON:0 "
+        "T_MEDITATION:2 T_MIND_INJECTION:0 T_PHANTASMAL_SHIELD:0 "
+        "T_PHASE_PULSE:1 T_PREMONITION:0 T_REPROACH:2 "
+        "T_RESONANT_FOCUS:0 T_SAWWHEELS:0 T_SET_UP:2 T_SKATE:1 "
+        "T_SKIRMISHER:0 T_SLIME_SPIT:2 T_STEADY_SHOT:1 T_THICK_FUR:0 "
+        "T_THICK_FUR:1 T_THROWING_KNIVES:14 T_TRICK_SHOT:2 "
+        "T_TRICK_SHOT:4 T_WARDEN_S_CALL:1"
+    ).split()
+    MEASURED_POINTS = (
+        "T_ARROW_THREADING:0 T_CHARGED_SHIELD:2 T_CHARGED_SHIELD:3 "
+        "T_DART_LAUNCHER:1 T_KINETIC_SHIELD:2 T_KINETIC_SHIELD:3 "
+        "T_THERMAL_SHIELD:2 T_THERMAL_SHIELD:3"
+    ).split()
+    MEDITATION_SIBLINGS = ("T_MEDITATION:0", "T_MEDITATION:1")
+
+    @classmethod
+    def setUpClass(cls):
+        cls.targets = set(wiki.SOURCE_REVIEWED_LOOSE_PARENTHESES)
+
+    def _slot(self, slot_id, review):
+        if review["source_status"] == "sampled":
+            return {
+                "slot_id": slot_id,
+                "kind": "numeric",
+                "status": "sampled",
+                "reason_code": review["reason_code"],
+                "call": None,
+                "transform": None,
+                "arg_values": {},
+            }
+        slot = {
+            "slot_id": slot_id,
+            "kind": "numeric",
+            "status": "correlated",
+            "call": {
+                "fn": review["call_fn"],
+                "kind": "primitive",
+                "ordinal": 1,
+            },
+            "call_args_stable": review.get("call_args_stable", True),
+            "transform": list(review.get("transform") or ()),
+            "arg_values": {},
+        }
+        if "call_args" in review:
+            slot["call_args"] = list(review["call_args"])
+        else:
+            slot["call_args"] = [2, 0.5, 0, 0, 0.2, 10]
+        if "call_args_unstable" in review:
+            slot["call_args_unstable"] = list(review["call_args_unstable"])
+        return slot
+
+    @staticmethod
+    def _resolution(review, slot_id):
+        calls = []
+        if slot_id == "T_MEDITATION:0":
+            calls = [
+                {
+                    "fn": "combatTalentMindDamage",
+                    "args": ["T_MEDITATION", 20, 120],
+                    "source": "@1.7.6/data/talents/gifts/call.lua",
+                    "line": 36,
+                }
+            ]
+        return expr.Resolution(
+            True,
+            expression=review["fragment"],
+            checked=1,
+            calls=calls,
+            candidate=review["fragment"],
+        )
+
+    def _verify_sampled(self, slot_id, review, slot, rendered=None):
+        talent_id = slot_id.split(":", 1)[0]
+        if rendered is None:
+            rendered = wiki.render_slot(talent_id, slot)
+        resolution = self._resolution(review, slot_id)
+        row = {"talent_id": talent_id}
+        with mock.patch.object(wiki.expr_module, "resolve", return_value=resolution):
+            return wiki.verify_expression(
+                talent_id, rendered, slot, row, {"baseline": {}}
+            )
+
+    def _rendered(self, slot_id, review):
+        slot = self._slot(slot_id, review)
+        rendered = wiki.render_slot(slot_id.split(":", 1)[0], slot)
+        if review["source_status"] == "sampled":
+            rendered = self._verify_sampled(slot_id, review, slot, rendered)
+        return slot, rendered
+
+    @staticmethod
+    def _suffix(slot_id):
+        if slot_id in Phase12P2LooseArithmeticParenthesesTests.MEASURED_POINTS:
+            return " points."
+        if slot_id == "T_MEDITATION:0":
+            return " per turn."
+        if slot_id == "T_MEDITATION:1":
+            return ", and more."
+        return "%."
+
+    def test_map_accounts_for_exact_42_reviewed_rows_and_sources(self):
+        expected = (
+            set(self.MEASURED_PERCENT)
+            | set(self.MEASURED_POINTS)
+            | set(self.MEDITATION_SIBLINGS)
+        )
+        self.assertEqual(len(self.MEASURED_PERCENT), 32)
+        self.assertEqual(len(self.MEASURED_POINTS), 8)
+        self.assertEqual(len(expected), 42)
+        self.assertEqual(self.targets, expected)
+        for slot_id, review in wiki.SOURCE_REVIEWED_LOOSE_PARENTHESES.items():
+            with self.subTest(slot=slot_id):
+                self.assertRegex(
+                    review["source"],
+                    r"^game/(?:modules|addons)/[A-Za-z0-9_./-]+\.lua:\d",
+                )
+                self.assertIn(review["source_status"], ("correlated", "sampled"))
+                self.assertFalse(
+                    review["fragment"].startswith("(")
+                    and review["fragment"].endswith(")")
+                )
+                if review["template"] is not None:
+                    templates = (
+                        review["template"]
+                        if isinstance(review["template"], list)
+                        else [review["template"]]
+                    )
+                    allowed = set(wiki.TEMPLATE_BY_FN.values())
+                    self.assertTrue(set(templates) <= allowed)
+        for excluded in (
+            "T_AEGIS:1",
+            "T_UNFLINCHING_RESOLVE:0",
+            "T_WAVE_OF_POWER:1",
+        ):
+            self.assertNotIn(excluded, wiki.SOURCE_REVIEWED_LOOSE_PARENTHESES)
+
+    def test_each_target_renders_parenthesized_and_preserves_fields(self):
+        for slot_id in sorted(self.targets):
+            review = wiki.SOURCE_REVIEWED_LOOSE_PARENTHESES[slot_id]
+            with self.subTest(slot=slot_id):
+                _slot, rendered = self._rendered(slot_id, review)
+                self.assertIsNotNone(rendered)
+                self.assertEqual(rendered["status"], "ok")
+                self.assertEqual(
+                    rendered["fragment"], f"({review['fragment']})"
+                )
+                self.assertEqual(rendered["template"], review.get("template"))
+                self.assertEqual(rendered["args"], review.get("args"))
+                self.assertEqual(rendered["rounding"], review.get("rounding"))
+                self.assertEqual(
+                    rendered.get("source"),
+                    review["source"]
+                    if slot_id.startswith("T_HAYMAKER:")
+                    else None,
+                )
+                self.assertNotIn("<x>", rendered["fragment"])
+                if review["source_status"] == "sampled":
+                    self.assertEqual(rendered.get("reason"), None)
+                    self.assertEqual(
+                        rendered.get("evidence", {}).get("expression"),
+                        review["fragment"],
+                    )
+                wrapped_again = wiki._apply_reviewed_parentheses(
+                    slot_id, _slot, rendered
+                )
+                self.assertEqual(wrapped_again["fragment"], rendered["fragment"])
+
+    def test_rendered_descriptions_show_parenthesized_arithmetic(self):
+        for slot_id in sorted(self.targets):
+            review = wiki.SOURCE_REVIEWED_LOOSE_PARENTHESES[slot_id]
+            with self.subTest(slot=slot_id):
+                _slot, rendered = self._rendered(slot_id, review)
+                talent_id = slot_id.split(":", 1)[0]
+                talent = {
+                    "talent_id": talent_id,
+                    "name": talent_id,
+                    "description": f"Value #slot{{{slot_id}}}"
+                    + self._suffix(slot_id),
+                    "slots": [slot_id],
+                }
+                desc = pagegen.render_description(talent, {slot_id: rendered})
+                self.assertEqual(
+                    desc,
+                    f"Value ({review['fragment']})" + self._suffix(slot_id),
+                )
+
+    def test_exact_id_shape_and_reason_guards_fail_closed(self):
+        for slot_id in sorted(self.targets):
+            review = wiki.SOURCE_REVIEWED_LOOSE_PARENTHESES[slot_id]
+            with self.subTest(slot=slot_id):
+                slot, rendered = self._rendered(slot_id, review)
+                unwrapped = dict(rendered)
+                unwrapped["fragment"] = review["fragment"]
+                # Foreign id never matches the reviewed map.
+                self.assertEqual(
+                    wiki._apply_reviewed_parentheses(
+                        "T_FOREIGN:99", slot, unwrapped
+                    )["fragment"],
+                    review["fragment"],
+                )
+                # Wrong status, fragment, template, args, or rounding fail closed.
+                for mutation in (
+                    {"status": "needs_manual"},
+                    {"fragment": review["fragment"] + " + 1"},
+                    {"template": "cts" if review.get("template") != "cts" else "ctl"},
+                    {"args": ["0"]},
+                    {"rounding": "ceil" if review.get("rounding") != "ceil" else None},
+                ):
+                    changed = dict(unwrapped)
+                    changed.update(mutation)
+                    result = wiki._apply_reviewed_parentheses(slot_id, slot, changed)
+                    self.assertEqual(
+                        result["fragment"],
+                        changed["fragment"],
+                        msg=f"{slot_id} mutation {mutation}",
+                    )
+                if review["source_status"] == "correlated":
+                    for mutation in (
+                        {"status": "sampled"},
+                        {"reason_code": "no_transform_fit"},
+                        {"call": {"fn": "foreign", "kind": "primitive"}},
+                        {"call": {"fn": review["call_fn"], "kind": "observation"}},
+                        {"transform": ["identity"]},
+                        {"call_args_stable": not review.get("call_args_stable", True)},
+                    ):
+                        changed_slot = dict(slot)
+                        changed_slot.update(mutation)
+                        result = wiki._apply_reviewed_parentheses(
+                            slot_id, changed_slot, unwrapped
+                        )
+                        self.assertEqual(
+                            result["fragment"],
+                            review["fragment"],
+                            msg=f"{slot_id} raw mutation {mutation}",
+                        )
+                    if "call_args" in review:
+                        changed_slot = dict(slot)
+                        changed_args = list(review["call_args"])
+                        changed_args[-1] = "foreign"
+                        changed_slot["call_args"] = changed_args
+                        self.assertEqual(
+                            wiki._apply_reviewed_parentheses(
+                                slot_id, changed_slot, unwrapped
+                            )["fragment"],
+                            review["fragment"],
+                        )
+                    if "call_args_unstable" in review:
+                        changed_slot = dict(slot)
+                        changed_slot["call_args_unstable"] = []
+                        self.assertEqual(
+                            wiki._apply_reviewed_parentheses(
+                                slot_id, changed_slot, unwrapped
+                            )["fragment"],
+                            review["fragment"],
+                        )
+                else:
+                    for mutation in (
+                        {"status": "correlated"},
+                        {"reason_code": "conditional_value"},
+                        {"call": {"fn": "combatTalentScale", "kind": "primitive"}},
+                        {"transform": ["offset:1"]},
+                    ):
+                        changed_slot = dict(slot)
+                        changed_slot.update(mutation)
+                        result = wiki._apply_reviewed_parentheses(
+                            slot_id, changed_slot, unwrapped
+                        )
+                        self.assertEqual(
+                            result["fragment"],
+                            review["fragment"],
+                            msg=f"{slot_id} raw mutation {mutation}",
+                        )
+
+    def test_sampled_reason_guard_and_foreign_shape_fail_closed_end_to_end(self):
+        review = wiki.SOURCE_REVIEWED_LOOSE_PARENTHESES["T_DUCK_AND_DODGE:0"]
+        foreign = self._slot("T_DUCK_AND_DODGE:0", review)
+        foreign["reason_code"] = "conditional_value"
+        rendered = wiki.render_slot("T_DUCK_AND_DODGE", foreign)
+        self.assertEqual(rendered["status"], "no_annotation")
+        self.assertEqual(rendered["reason"], "conditional_value")
+        verified = self._verify_sampled(
+            "T_DUCK_AND_DODGE:0", review, foreign, rendered
+        )
+        self.assertEqual(verified["status"], "ok")
+        self.assertEqual(verified["fragment"], review["fragment"])
+
+        # Altered call args fail closed for a correlated target end-to-end.
+        g = wiki.SOURCE_REVIEWED_LOOSE_PARENTHESES["T_GOLEM_MOLTEN_SKIN:2"]
+        altered = self._slot("T_GOLEM_MOLTEN_SKIN:2", g)
+        altered["call_args"] = ["T_GOLEM_MOLTEN_SKIN", 12, 99]
+        rendered = wiki.render_slot("T_GOLEM_MOLTEN_SKIN", altered)
+        self.assertNotEqual(rendered["fragment"], f"({g['fragment']})")
+        self.assertIsNone(rendered.get("source"))
+
+        # A foreign id still renders generic arithmetic without wrapping.
+        foreign_id = self._slot("T_GOLEM_MOLTEN_SKIN:99", g)
+        rendered = wiki.render_slot("T_GOLEM_MOLTEN_SKIN", foreign_id)
+        self.assertNotEqual(rendered["fragment"], f"({g['fragment']})")
 
 
 if __name__ == "__main__":

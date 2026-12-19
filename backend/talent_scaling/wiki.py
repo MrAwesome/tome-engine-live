@@ -6698,6 +6698,605 @@ def _reviewed_notation(
     return None
 
 
+# Phase 12 P12-2 (2026-12-19): reviewed parenthesization for loose arithmetic
+# directly before ``%``/``points`` plus the reviewed ``T_MEDITATION:0/1``
+# siblings.  Each row is exact-id and shape guarded (raw status, call fn/args,
+# transform, rendered fragment/template/args/rounding); a foreign id, shape, or
+# sampled reason falls through unchanged.  The arithmetic and template
+# arguments are kept verbatim: only the already-rendered fragment is wrapped
+# in parentheses.  ``source`` records the engine expression line for tests.
+SOURCE_REVIEWED_LOOSE_PARENTHESES: dict[str, dict[str, Any]] = {
+    "T_ALLOYED_MUNITIONS:6": {
+        "source_status": "correlated",
+        "call_fn": "combatTalentLimit",
+        "call_args": ["T_ALLOYED_MUNITIONS", 25, 5, 15],
+        "call_args_stable": True,
+        "transform": ["offset:5"],
+        "fragment": "5 + {{ctl|25|5|15}}",
+        "template": "ctl",
+        "args": ["25", "5", "15"],
+        "source": "game/modules/tome/data/talents/techniques/munitions.lua:431",
+    },
+    "T_BURNING_SACRIFICE:1": {
+        "source_status": "correlated",
+        "call_fn": "combatTalentScale",
+        "call_args": ["T_BURNING_SACRIFICE", 25, 90, 0.75],
+        "call_args_stable": True,
+        "transform": ["ceil", "offset:100"],
+        "fragment": "100 + {{cts|25|90|0.75}}",
+        "template": "cts",
+        "args": ["25", "90", "0.75"],
+        "rounding": "ceil",
+        "source": (
+            "game/addons/tome-ashes-urhrok/tome-ashes-urhrok/data/talents/"
+            "corruptions/heart-of-fire.lua:29"
+        ),
+    },
+    "T_CATALEPSY:2": {
+        "source_status": "correlated",
+        "call_fn": "combatTalentSpellDamage",
+        "call_args": ["T_CATALEPSY", 0, 50],
+        "call_args_stable": True,
+        "transform": ["offset:100"],
+        "fragment": "100 + {{ctspd|0|50}}",
+        "template": "ctspd",
+        "args": ["0", "50"],
+        "source": "game/modules/tome/data/talents/corruptions/plague.lua:209",
+    },
+    "T_CLARITY:1": {
+        "source_status": "correlated",
+        "call_fn": "combatTalentLimit",
+        "call_args": ["T_CLARITY", 0, 0.85, 0.6],
+        "call_args_stable": True,
+        "transform": ["mul100", "subfrom:100"],
+        "fragment": "100 - {{ctl|0|85|60}}",
+        "template": "ctl",
+        "args": ["0", "85", "60"],
+        "source": "game/modules/tome/data/talents/psionic/solipsism.lua:137",
+    },
+    "T_DUAL_WEAPON_MASTERY:0": {
+        "source_status": "correlated",
+        "call_fn": "combatTalentLimit",
+        "call_args": ["T_DUAL_WEAPON_MASTERY", 1, 0.6, 0.85],
+        "call_args_stable": True,
+        "transform": ["mul100", "subfrom:100"],
+        "fragment": "100 - {{ctl|100|60|85}}",
+        "template": "ctl",
+        "args": ["100", "60", "85"],
+        "source": "game/modules/tome/data/talents/techniques/duelist.lua:69",
+    },
+    "T_DUCK_AND_DODGE:0": {
+        "source_status": "sampled",
+        "reason_code": "no_transform_fit",
+        "fragment": "15 - Raw Talent Level",
+        "template": None,
+        "args": None,
+        "source": "game/modules/tome/data/talents/misc/races.lua:604",
+    },
+    "T_ENTROPIC_GIFT:0": {
+        "source_status": "correlated",
+        "call_fn": "combatTalentScale",
+        "call_args": ["T_ENTROPIC_GIFT", 70, 120],
+        "call_args_stable": True,
+        "transform": ["offset:40"],
+        "fragment": "40 + {{cts|70|120}}",
+        "template": "cts",
+        "args": ["70", "120"],
+        "source": (
+            "game/addons/tome-cults/tome-cults/data/talents/demented/"
+            "entropy.lua:38"
+        ),
+    },
+    "T_EXOTIC_MUNITIONS:4": {
+        "source_status": "correlated",
+        "call_fn": "combatTalentLimit",
+        "call_args": ["T_EXOTIC_MUNITIONS", 25, 5, 15],
+        "call_args_stable": True,
+        "transform": ["offset:5"],
+        "fragment": "5 + {{ctl|25|5|15}}",
+        "template": "ctl",
+        "args": ["25", "5", "15"],
+        "source": "game/modules/tome/data/talents/techniques/munitions.lua:44",
+    },
+    "T_FRANTIC_SUMMONING:0": {
+        "source_status": "correlated",
+        "call_fn": "combatTalentLimit",
+        "call_args": ["T_FRANTIC_SUMMONING", 85, 35, 65],
+        "call_args_stable": True,
+        "transform": ["subfrom:100"],
+        "fragment": "100 - {{ctl|85|35|65}}",
+        "template": "ctl",
+        "args": ["85", "35", "65"],
+        "source": (
+            "game/modules/tome/data/talents/gifts/summon-utility.lua:349"
+        ),
+    },
+    "T_GOLEM_MOLTEN_SKIN:2": {
+        "source_status": "correlated",
+        "call_fn": "combatTalentSpellDamage",
+        "call_args": ["T_GOLEM_MOLTEN_SKIN", 12, 60],
+        "call_args_stable": True,
+        "transform": ["offset:30"],
+        "fragment": "30 + {{ctspd|12|60}}",
+        "template": "ctspd",
+        "args": ["12", "60"],
+        "source": "game/modules/tome/data/talents/spells/golem.lua:428",
+    },
+    "T_HAYMAKER:2": {
+        "source_status": "correlated",
+        "call_fn": "combatLimit",
+        "call_args_stable": False,
+        "call_args_unstable": [0],
+        "transform": ["mul100"],
+        "fragment": "{{cl|Talent Level|0.5|0|0|0.2|10}} * 100",
+        "template": "cl",
+        "args": ["Talent Level", "0.5", "0", "0", "0.2", "10"],
+        "source": (
+            "game/modules/tome/data/talents/techniques/finishing-moves.lua:"
+            "216-218,260,265; game/modules/tome/class/interface/Combat.lua:"
+            "1521-1534"
+        ),
+    },
+    "T_HAYMAKER:3": {
+        "source_status": "correlated",
+        "call_fn": "combatLimit",
+        "call_args_stable": False,
+        "call_args_unstable": [0],
+        "transform": ["mul100"],
+        "fragment": "{{cl|Talent Level + 5|0.5|0|0|0.2|10}} * 100",
+        "template": "cl",
+        "args": ["Talent Level + 5", "0.5", "0", "0", "0.2", "10"],
+        "source": (
+            "game/modules/tome/data/talents/techniques/finishing-moves.lua:"
+            "215-218,261,265; game/modules/tome/class/interface/Combat.lua:"
+            "1521-1534"
+        ),
+    },
+    "T_LOCK_ON:0": {
+        "source_status": "correlated",
+        "call_fn": "combatTalentScale",
+        "call_args": ["T_LOCK_ON", 40, 120],
+        "call_args_stable": True,
+        "transform": ["floor", "offset:40"],
+        "fragment": "40 + {{cts|40|120}}",
+        "template": "cts",
+        "args": ["40", "120"],
+        "rounding": "floor",
+        "source": (
+            "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+            "artillery.lua:118"
+        ),
+    },
+    "T_MEDITATION:2": {
+        "source_status": "correlated",
+        "call_fn": "combatTalentMindDamage",
+        "call_args": ["T_MEDITATION", 12, 30],
+        "call_args_stable": True,
+        "transform": ["offset:5"],
+        "fragment": "5 + {{ctmd|12|30}}",
+        "template": "ctmd",
+        "args": ["12", "30"],
+        "source": "game/modules/tome/data/talents/gifts/call.lua:80",
+    },
+    "T_MIND_INJECTION:0": {
+        "source_status": "correlated",
+        "call_fn": "combatTalentScale",
+        "call_args": ["T_MIND_INJECTION", 10, 50],
+        "call_args_stable": True,
+        "transform": ["floor", "offset:60"],
+        "fragment": "60 + {{cts|10|50}}",
+        "template": "cts",
+        "args": ["10", "50"],
+        "rounding": "floor",
+        "source": (
+            "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+            "thoughts-of-iron.lua:174"
+        ),
+    },
+    "T_PHANTASMAL_SHIELD:0": {
+        "source_status": "correlated",
+        "call_fn": "combatTalentSpellDamage",
+        "call_args": ["T_PHANTASMAL_SHIELD", 1, 16],
+        "call_args_stable": True,
+        "transform": ["offset:5"],
+        "fragment": "5 + {{ctspd|1|16}}",
+        "template": "ctspd",
+        "args": ["1", "16"],
+        "source": "game/modules/tome/data/talents/spells/phantasm.lua:76",
+    },
+    "T_PHASE_PULSE:1": {
+        "source_status": "correlated",
+        "call_fn": "combatTalentScale",
+        "call_args": ["T_PHASE_PULSE", 2, 10],
+        "call_args_stable": True,
+        "transform": ["floor", "offset:2"],
+        "fragment": "2 + {{cts|2|10}}",
+        "template": "cts",
+        "args": ["2", "10"],
+        "rounding": "floor",
+        "source": (
+            "game/modules/tome/data/talents/chronomancy/"
+            "spacetime-weaving.lua:259"
+        ),
+    },
+    "T_PREMONITION:0": {
+        "source_status": "correlated",
+        "call_fn": "combatTalentSpellDamage",
+        "call_args": ["T_PREMONITION", 2, 25],
+        "call_args_stable": True,
+        "transform": ["offset:10"],
+        "fragment": "10 + {{ctspd|2|25}}",
+        "template": "ctspd",
+        "args": ["2", "25"],
+        "source": "game/modules/tome/data/talents/spells/divination.lua:126",
+    },
+    "T_REPROACH:2": {
+        "source_status": "correlated",
+        "call_fn": "combatTalentLimit",
+        "call_args": ["T_REPROACH", 0.95, 0.7, 0.85],
+        "call_args_stable": True,
+        "transform": ["mul100", "subfrom:100"],
+        "fragment": "100 - {{ctl|95|70|85}}",
+        "template": "ctl",
+        "args": ["95", "70", "85"],
+        "source": "game/modules/tome/data/talents/cursed/punishments.lua:63",
+    },
+    "T_RESONANT_FOCUS:0": {
+        "source_status": "correlated",
+        "call_fn": "combatTalentScale",
+        "call_args": ["T_RESONANT_FOCUS", 10, 40],
+        "call_args_stable": True,
+        "transform": ["offset:60"],
+        "fragment": "60 + {{cts|10|40}}",
+        "template": "cts",
+        "args": ["10", "40"],
+        "source": (
+            "game/modules/tome/data/talents/psionic/"
+            "finer-energy-manipulations.lua:177"
+        ),
+    },
+    "T_SAWWHEELS:0": {
+        "source_status": "correlated",
+        "call_fn": "combatTalentSteamDamage",
+        "call_args": ["T_SAWWHEELS", 50, 320],
+        "call_args_stable": True,
+        "transform": ["offset:100"],
+        "fragment": "100 + {{ctstmd|50|320}}",
+        "template": "ctstmd",
+        "args": ["50", "320"],
+        "source": (
+            "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+            "battlefield-management.lua:61"
+        ),
+    },
+    "T_SET_UP:2": {
+        "source_status": "correlated",
+        "call_fn": "combatTalentStatDamage",
+        "call_args": ["T_SET_UP", "cun", 1, 25],
+        "call_args_stable": True,
+        "transform": ["offset:5"],
+        "fragment": "5 + {{ctstd|Cun|1|25}}",
+        "template": "ctstd",
+        "args": ["Cun", "1", "25"],
+        "source": "game/modules/tome/data/talents/cunning/tactical.lua:128",
+    },
+    "T_SKATE:1": {
+        "source_status": "correlated",
+        "call_fn": "combatTalentLimit",
+        "call_args": ["T_SKATE", 1, 0.55, 0.85],
+        "call_args_stable": True,
+        "transform": ["mul100", "subfrom:100"],
+        "fragment": "100 - {{ctl|100|55|85}}",
+        "template": "ctl",
+        "args": ["100", "55", "85"],
+        "source": (
+            "game/modules/tome/data/talents/psionic/"
+            "augmented-mobility.lua:32"
+        ),
+    },
+    "T_SKIRMISHER:0": {
+        "source_status": "correlated",
+        "call_fn": "combatTalentStatDamage",
+        "call_args": ["T_SKIRMISHER", "con", 3, 10],
+        "call_args_stable": True,
+        "transform": ["offset:5"],
+        "fragment": "5 + {{ctstd|Con|3|10}}",
+        "template": "ctstd",
+        "args": ["Con", "3", "10"],
+        "source": "game/modules/tome/data/talents/misc/races.lua:779",
+    },
+    "T_SLIME_SPIT:2": {
+        "source_status": "correlated",
+        "call_fn": "combatTalentLimit",
+        "call_args": ["T_SLIME_SPIT", 100, 45, 70],
+        "call_args_stable": True,
+        "transform": ["subfrom:100"],
+        "fragment": "100 - {{ctl|100|45|70}}",
+        "template": "ctl",
+        "args": ["100", "45", "70"],
+        "source": "game/modules/tome/data/talents/gifts/slime.lua:46",
+    },
+    "T_STEADY_SHOT:1": {
+        "source_status": "correlated",
+        "call_fn": "combatTalentScale",
+        "call_args": ["T_STEADY_SHOT", 2, 10],
+        "call_args_stable": True,
+        "transform": ["floor", "offset:20"],
+        "fragment": "20 + {{cts|2|10}}",
+        "template": "cts",
+        "args": ["2", "10"],
+        "rounding": "floor",
+        "source": "game/modules/tome/data/talents/techniques/archery.lua:155",
+    },
+    "T_THICK_FUR:0": {
+        "source_status": "correlated",
+        "call_fn": "combatTalentScale",
+        "call_args": ["T_THICK_FUR", 3, 20],
+        "call_args_stable": True,
+        "transform": ["offset:10"],
+        "fragment": "10 + {{cts|3|20}}",
+        "template": "cts",
+        "args": ["3", "20"],
+        "source": (
+            "game/addons/tome-orcs/tome-orcs/data/talents/misc/races.lua:54"
+        ),
+    },
+    "T_THICK_FUR:1": {
+        "source_status": "correlated",
+        "call_fn": "combatTalentScale",
+        "call_args": ["T_THICK_FUR", 3, 10],
+        "call_args_stable": True,
+        "transform": ["offset:10"],
+        "fragment": "10 + {{cts|3|10}}",
+        "template": "cts",
+        "args": ["3", "10"],
+        "source": (
+            "game/addons/tome-orcs/tome-orcs/data/talents/misc/races.lua:55"
+        ),
+    },
+    "T_THROWING_KNIVES:14": {
+        "source_status": "correlated",
+        "call_fn": "combatTalentScale",
+        "call_args": ["T_PRECISE_AIM", 7, 20],
+        "call_args_stable": True,
+        "transform": ["offset:150"],
+        "fragment": "150 + {{cts|7|20}}",
+        "template": "cts",
+        "args": ["7", "20"],
+        "source": (
+            "game/modules/tome/data/talents/techniques/"
+            "throwing-knives.lua:58"
+        ),
+    },
+    "T_TRICK_SHOT:2": {
+        "source_status": "correlated",
+        "call_fn": "combatTalentLimit",
+        "call_args": ["T_TRICK_SHOT", 1, 0.65, 0.88],
+        "call_args_stable": True,
+        "transform": ["mul100", "subfrom:100"],
+        "fragment": "100 - {{ctl|100|65|88}}",
+        "template": "ctl",
+        "args": ["100", "65", "88"],
+        "source": (
+            "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+            "gunslinging.lua:254"
+        ),
+    },
+    "T_TRICK_SHOT:4": {
+        "source_status": "correlated",
+        "call_fn": "combatTalentLimit",
+        "call_args": ["T_TRICK_SHOT", 1, 0.56, 0.85],
+        "call_args_stable": True,
+        "transform": ["mul100", "subfrom:100"],
+        "fragment": "100 - {{ctl|100|56|85}}",
+        "template": "ctl",
+        "args": ["100", "56", "85"],
+        "source": (
+            "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
+            "gunslinging.lua:249"
+        ),
+    },
+    "T_WARDEN_S_CALL:1": {
+        "source_status": "correlated",
+        "call_fn": "combatTalentLimit",
+        "call_args": ["T_WARDEN_S_CALL", 95, 60, 80],
+        "call_args_stable": True,
+        "transform": ["subfrom:100"],
+        "fragment": "100 - {{ctl|95|60|80}}",
+        "template": "ctl",
+        "args": ["95", "60", "80"],
+        "source": (
+            "game/modules/tome/data/talents/chronomancy/"
+            "threaded-combat.lua:274"
+        ),
+    },
+    "T_ARROW_THREADING:0": {
+        "source_status": "correlated",
+        "call_fn": "combatTalentLimit",
+        "call_args": ["T_ARROW_THREADING", 12, 0, 6],
+        "call_args_stable": True,
+        "transform": ["offset:1"],
+        "fragment": "1 + {{ctl|12|0|6}}",
+        "template": "ctl",
+        "args": ["12", "0", "6"],
+        "source": (
+            "game/modules/tome/data/talents/chronomancy/"
+            "bow-threading.lua:290"
+        ),
+    },
+    "T_CHARGED_SHIELD:2": {
+        "source_status": "correlated",
+        "call_fn": "combatTalentMindDamage",
+        "call_args": ["T_CHARGED_SHIELD", 40, 50],
+        "call_args_stable": True,
+        "transform": ["subfrom:100"],
+        "fragment": "100 - {{ctmd|40|50}}",
+        "template": "ctmd",
+        "args": ["40", "50"],
+        "source": "game/modules/tome/data/talents/psionic/absorption.lua:35",
+    },
+    "T_CHARGED_SHIELD:3": {
+        "source_status": "correlated",
+        "call_fn": "combatTalentScale",
+        "call_args": ["T_CHARGED_SHIELD", 0.3, 1],
+        "call_args_stable": True,
+        "transform": ["offset:2"],
+        "fragment": "2 + {{cts|0.3|1}}",
+        "template": "cts",
+        "args": ["0.3", "1"],
+        "source": "game/modules/tome/data/talents/psionic/absorption.lua:31",
+    },
+    "T_DART_LAUNCHER:1": {
+        "source_status": "correlated",
+        "call_fn": "combatTalentStatDamage",
+        "call_args": ["T_DART_LAUNCHER", "cun", 15, 180],
+        "call_args_stable": True,
+        "transform": ["offset:15"],
+        "fragment": "15 + {{ctstd|Cun|15|180}}",
+        "template": "ctstd",
+        "args": ["Cun", "15", "180"],
+        "source": "game/modules/tome/data/talents/cunning/artifice.lua:621",
+    },
+    "T_KINETIC_SHIELD:2": {
+        "source_status": "correlated",
+        "call_fn": "combatTalentMindDamage",
+        "call_args": ["T_KINETIC_SHIELD", 40, 50],
+        "call_args_stable": True,
+        "transform": ["subfrom:100"],
+        "fragment": "100 - {{ctmd|40|50}}",
+        "template": "ctmd",
+        "args": ["40", "50"],
+        "source": "game/modules/tome/data/talents/psionic/absorption.lua:35",
+    },
+    "T_KINETIC_SHIELD:3": {
+        "source_status": "correlated",
+        "call_fn": "combatTalentScale",
+        "call_args": ["T_KINETIC_SHIELD", 0.3, 1],
+        "call_args_stable": True,
+        "transform": ["offset:2"],
+        "fragment": "2 + {{cts|0.3|1}}",
+        "template": "cts",
+        "args": ["0.3", "1"],
+        "source": "game/modules/tome/data/talents/psionic/absorption.lua:31",
+    },
+    "T_THERMAL_SHIELD:2": {
+        "source_status": "correlated",
+        "call_fn": "combatTalentMindDamage",
+        "call_args": ["T_THERMAL_SHIELD", 40, 50],
+        "call_args_stable": True,
+        "transform": ["subfrom:100"],
+        "fragment": "100 - {{ctmd|40|50}}",
+        "template": "ctmd",
+        "args": ["40", "50"],
+        "source": "game/modules/tome/data/talents/psionic/absorption.lua:35",
+    },
+    "T_THERMAL_SHIELD:3": {
+        "source_status": "correlated",
+        "call_fn": "combatTalentScale",
+        "call_args": ["T_THERMAL_SHIELD", 0.3, 1],
+        "call_args_stable": True,
+        "transform": ["offset:2"],
+        "fragment": "2 + {{cts|0.3|1}}",
+        "template": "cts",
+        "args": ["0.3", "1"],
+        "source": "game/modules/tome/data/talents/psionic/absorption.lua:31",
+    },
+    "T_MEDITATION:0": {
+        "source_status": "sampled",
+        "reason_code": "no_transform_fit",
+        "fragment": "0.1 * {{ctmd|20|120}} + 2",
+        "template": "ctmd",
+        "args": ["20", "120"],
+        "source": "game/modules/tome/data/talents/gifts/call.lua:36",
+    },
+    "T_MEDITATION:1": {
+        "source_status": "correlated",
+        "call_fn": "combatTalentMindDamage",
+        "call_args": ["T_MEDITATION", 10, 40],
+        "call_args_stable": True,
+        "transform": ["offset:5"],
+        "fragment": "5 + {{ctmd|10|40}}",
+        "template": "ctmd",
+        "args": ["10", "40"],
+        "source": "game/modules/tome/data/talents/gifts/call.lua:79",
+    },
+}
+
+
+def _parenthesis_args_equal(actual: Any, expected: Any) -> bool:
+    if expected is None:
+        return actual is None
+    if not isinstance(actual, (list, tuple)) or not isinstance(
+        expected, (list, tuple)
+    ):
+        return False
+    return list(actual) == list(expected)
+
+
+def _apply_reviewed_parentheses(
+    slot_id: str, slot: Mapping[str, Any], result: Mapping[str, Any]
+) -> Mapping[str, Any]:
+    """Wrap one reviewed rendered fragment in parentheses, or fail closed."""
+    review = SOURCE_REVIEWED_LOOSE_PARENTHESES.get(slot_id)
+    if review is None or not isinstance(result, Mapping):
+        return result
+    if slot.get("kind") != "numeric" or result.get("status") != "ok":
+        return result
+    source_status = review.get("source_status")
+    if slot.get("status") != source_status:
+        return result
+    if source_status == "correlated":
+        if slot.get("reason_code") or slot.get("reason_detail"):
+            return result
+        call = slot.get("call") or {}
+        if (
+            call.get("fn") != review.get("call_fn")
+            or call.get("kind") != "primitive"
+        ):
+            return result
+        if "call_args" in review and not _notation_args_equal(
+            slot.get("call_args"), review["call_args"]
+        ):
+            return result
+        if "call_args_stable" in review and (
+            slot.get("call_args_stable") is not review["call_args_stable"]
+        ):
+            return result
+        if "call_args_unstable" in review:
+            unstable = slot.get("call_args_unstable")
+            if not isinstance(unstable, list) or unstable != list(
+                review["call_args_unstable"]
+            ):
+                return result
+        try:
+            chain = _transform_chain(slot)
+        except (TypeError, ValueError):
+            return result
+        if chain != list(review.get("transform") or ()):
+            return result
+    else:
+        if (
+            slot.get("call") is not None
+            or slot.get("call_args") is not None
+            or slot.get("transform") not in (None, [], ())
+        ):
+            return result
+        reason = slot.get("reason_code") or slot.get("reason_detail")
+        if reason != review.get("reason_code"):
+            return result
+    if result.get("fragment") != review.get("fragment"):
+        return result
+    if result.get("template") != review.get("template"):
+        return result
+    if not _parenthesis_args_equal(result.get("args"), review.get("args")):
+        return result
+    if result.get("rounding") != review.get("rounding"):
+        return result
+    wrapped = dict(result)
+    wrapped["fragment"] = f"({result['fragment']})"
+    return wrapped
+
+
 # F2d variable text (2026-12-13), extended by F3 and F4 (2026-12-14).  The
 # equipment/state slots below cannot be expressed as a fixed formula: the
 # displayed value changes with the worn inscription, active Molten Points,
@@ -9758,6 +10357,15 @@ def _reviewed_text_slot(
 
 def render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | None:
     """Render one slot as a wiki fragment, or explain why it cannot be."""
+    rendered = _render_slot(talent_id, slot)
+    if rendered is None:
+        return None
+    slot_id = str(slot.get("slot_id") or rendered.get("slot_id") or f"{talent_id}:?")
+    return _apply_reviewed_parentheses(slot_id, slot, rendered)
+
+
+def _render_slot(talent_id: str, slot: Mapping[str, Any]) -> dict[str, Any] | None:
+    """Render one slot before exact reviewed parenthesization."""
     if slot.get("kind") != "numeric":
         if slot.get("kind") == "text":
             return _reviewed_text_slot(talent_id, slot)
@@ -11287,7 +11895,8 @@ def verify_expression(
     if resolution.verified:
         applied = _apply_verified(result, evidence, resolution)
         if applied is not None:
-            return applied
+            slot_id = str(slot.get("slot_id") or applied.get("slot_id") or "")
+            return _apply_reviewed_parentheses(slot_id, slot, applied)
 
     evidence["expression_reason"] = resolution.reason
     if resolution.detail:
@@ -11348,4 +11957,7 @@ def verify_x_expression(
     evidence = dict(result.get("evidence") or {})
     evidence["expression_checked"] = resolution.checked
     applied = _apply_verified(result, evidence, resolution)
-    return applied if applied is not None else result
+    if applied is None:
+        return result
+    slot_id = str(slot.get("slot_id") or applied.get("slot_id") or "")
+    return _apply_reviewed_parentheses(slot_id, slot, applied)
