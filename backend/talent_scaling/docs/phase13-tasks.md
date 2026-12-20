@@ -1,10 +1,11 @@
 # Phase 13 task board: resolved-slot talent symbol links
 
-Status: active, created 2026-12-20. Phase 12 is complete and closed at
+Status: complete, closed 2026-12-20. Phase 12 is complete and closed at
 `b3eefbf` ([`phase12-report.md`](phase12-report.md)). Base:
 `talent-scaling-extraction` branch tip containing this board (on top of
 `b3eefbf`). Commit these phase-13 docs on the branch tip before creating card
-worktrees; use the current branch tip for every worktree.
+worktrees; use the current branch tip for every worktree. Closeout report:
+[`phase13-report.md`](phase13-report.md).
 
 Playbook: [`orchestrator.md`](orchestrator.md). Plan:
 [`phase13-plan.md`](phase13-plan.md). Triage:
@@ -92,7 +93,28 @@ raw-tag/entity/tab/CR/blank-run/non-idempotence/placeholder scans stay `0`;
 templates/notes/existing_notes preserved; no tracked artifacts; commit once:
 `feat(talent-scaling): link resolved-slot talent symbols`.
 
-## Card P13-2 — QA/evidence and closeout — **open**
+## Card P13-2 — QA/evidence and closeout — **done**
+
+Commit: docs closeout (this docs commit). Outcome: full suite `951` tests OK
+(`6` skipped), `test_talent_scaling.py` `776` tests OK (`3` skipped); frozen
+`ts5-f6` combined/base projections match D4 exactly (zero bucket deltas;
+combined `3,763 = 3263 ok / 53 no_annotation / 19 needs_manual / 0
+unsupported / 342 literal / 86 variable`; base `2,675 = 2332 / 21 / 19 / 0 /
+243 / 60`; mapped pagegen `1,303/1,303`; all pagegen `1,437/1,488`; base
+`1,011/1,040`). Mapped generated-desc link scan over the `1,303` pages with the
+pinned `8a2b5aa4` cache snapshot: exactly `47` links on `44` pages (`Extension`
+`37`/`34`; `Resilience` `10`/`10`), exact aliases, `0` malformed/other links,
+`0` bare mapped symbol in resolved-slot text, `0` raw-prose links;
+`T_STONE_FORTRESS` prose `"Resilience of the Dwarves"` remains bare; raw
+tags/known+any entities/tabs/CR/blank-runs/non-idempotence/placeholders/
+unresolved `<x>`/edge whitespace/`error!` all `0`; templates `1,244` pages,
+notes `88` pages / `115` notes, `existing_notes` `11` pages preserved; raw
+records and slot fragments unchanged. Worktree commit `5728a01` changes only
+`pagegen.py`, `wikitext.py`, `test_talent_scaling.py`, and triage; pinned
+`tome-1.7.6` clean at `624a6732`; frozen phase-1 hashes unchanged; no tracked
+artifacts; wiki cache untouched. Report: [`phase13-report.md`](phase13-report.md).
+Remaining: `51` unmapped / `72` blockers, `Template:Trap` publication gate, and
+broad parity/formula backlog; no active phase board.
 
 Depends: P13-1 merged.
 

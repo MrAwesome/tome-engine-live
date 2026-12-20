@@ -345,6 +345,25 @@ answers are recorded in the decision log. What remains:
 
 ### 2026-12-20
 
+- Phase 13 closed: resolved-slot talent symbol links are complete and closed
+  2026-12-20 (report: `docs/phase13-report.md`). P13-1 `5728a01` linked
+  `Extension`/`Resilience` only in resolved slot text; P13-2 QA (this docs
+  commit) re-measured `951` tests OK (`6` skipped), frozen combined/base
+  projections unchanged (`3,763 = 3,263 ok / 53 no_annotation / 19
+  needs_manual / 0 unsupported / 342 literal / 86 variable`; base `2,675 =
+  2,332 / 21 / 19 / 0 / 243 / 60`; mapped pagegen `1,303/1,303`; all pagegen
+  `1,437/1,488`; base `1,011/1,040`), and mapped generated-desc links exactly
+  `47` on `44` pages (`Extension` `37`/`34`, `Resilience` `10`/`10`) with
+  exact aliases, `0` malformed/other links, `0` bare mapped symbols in
+  resolved-slot text, `0` raw-prose links, and `T_STONE_FORTRESS` prose
+  `"Resilience of the Dwarves"` bare. Raw tags/entities/tabs/CR/blank-runs/
+  non-idempotence/placeholders/`<x>`/edge whitespace/`error!` all `0`;
+  templates/notes/`existing_notes` preserved; raw records/slot fragments
+  unchanged; pinned `tome-1.7.6` clean at `624a6732`; frozen phase-1 hashes
+  unchanged; no tracked artifacts, engine run, wiki edit, publication, or
+  push. Remaining: `51` unmapped talents / `72` blockers in
+  `docs/unmapped-backlog.md`, `Template:Trap` publication gate, and the broad
+  parity/formula-review backlog; no next phase board is active.
 - P13-1 resolved-slot talent symbol links: `wikitext.TALENT_SYMBOL_TITLES`
   maps `Extension` -> `Extension (talent)` and `Resilience` ->
   `Resilience (talent)` (pinned cache metadata `wiki_title`s).

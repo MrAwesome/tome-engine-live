@@ -1,9 +1,10 @@
 # Phase 13 plan: resolved-slot talent symbol links
 
-Status: active, created 2026-12-20. Follows phase 12 complete and closed at
+Status: complete, closed 2026-12-20. Follows phase 12 complete and closed at
 `b3eefbf` in [`phase12-report.md`](phase12-report.md). Base for all phase-13
 cards is the `talent-scaling-extraction` branch tip containing this plan and
-board (on top of `b3eefbf`).
+board (on top of `b3eefbf`). Closeout report:
+[`phase13-report.md`](phase13-report.md).
 
 Board: [`phase13-tasks.md`](phase13-tasks.md). Triage:
 [`phase13-triage.md`](phase13-triage.md). Unmapped backlog:

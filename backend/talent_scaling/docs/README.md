@@ -111,6 +111,10 @@ not part of the runtime service or the character builder.
   talent-scaling orchestrator.
 - [`phase13-triage.md`](phase13-triage.md) — phase-13 measured symbol/slot/
   page scope, canonical wiki titles, and false-positive exclusion.
+- [`phase13-report.md`](phase13-report.md) — phase-13 closeout: resolved-slot
+  symbol link outcomes, scan evidence, final combined/base buckets and pagegen,
+  decisions, clean checks, and remaining gaps. Phase 13 is complete and
+  closed; no phase board is active.
 - [`unmapped-backlog.md`](unmapped-backlog.md) — tracked deferred 51 unmapped
   failing talents / 72 blockers; no page mapping decided.
 
