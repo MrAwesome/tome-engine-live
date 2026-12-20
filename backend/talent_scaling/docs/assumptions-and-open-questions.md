@@ -345,6 +345,15 @@ answers are recorded in the decision log. What remains:
 
 ### 2026-12-20
 
+- P13-1 resolved-slot talent symbol links: `wikitext.TALENT_SYMBOL_TITLES`
+  maps `Extension` -> `Extension (talent)` and `Resilience` ->
+  `Resilience (talent)` (pinned cache metadata `wiki_title`s).
+  `wikitext.link_talent_symbols` masks templates/links/placeholders/
+  `<noinclude>`, replaces whole-word symbols with `[[Title|Symbol]]`, restores
+  protected text, and runs only on resolved slot text in `pagegen._render`.
+  Raw description prose (`T_STONE_FORTRESS` `"Resilience of the Dwarves"`),
+  raw records, and notes stay untouched; mapped generated desc has `47` links
+  on `44` pages; buckets/pagegen unchanged.
 - Phase 12 closed: generated-output follow-up polish is complete and closed
   2026-12-20 (report: `docs/phase12-report.md`). Final combined projection
   over frozen `ts5-f6` is `3,763` slots = `3,263 ok / 53 no_annotation / 19

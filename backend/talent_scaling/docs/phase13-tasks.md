@@ -50,7 +50,16 @@ remain unlinked. Details/per-slot list are in
 - **D5 — Triage/closeout evidence.** Card appends outcome to triage; P13-2
   measures links/scans and closes docs without code edits.
 
-## Card P13-1 — resolved-slot talent symbol links — **open**
+## Card P13-1 — resolved-slot talent symbol links — **done**
+
+Commit: `5728a01`. Outcome: explicit `wikitext.TALENT_SYMBOL_TITLES` map and
+masked/idempotent `link_talent_symbols` applied only to resolved slot text in
+`pagegen._render`; raw prose/templates/links/placeholders/`<noinclude>`,
+records, notes, and existing notes preserved; mapped generated desc has
+exactly `47` aliases on `44` pages (`Extension` `37`/`34`, `Resilience`
+`10`/`10`), `T_STONE_FORTRESS` raw prose stays bare, 0 malformed/other/raw-
+prose links or existing scan regressions; D4 buckets/pagegen unchanged; 951
+tests OK (6 skipped).
 
 Depends: phase-13 docs committed.
 
