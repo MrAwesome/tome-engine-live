@@ -23,6 +23,12 @@ The module has two deterministic, idempotent stages:
 ``normalize_description``
     Both stages in order; ``pagegen`` calls this once at the description
     boundary.
+
+``link_talent_symbols``
+    Phase 13 explicit map from resolved-slot talent symbols to wiki links.
+    Applied only to resolved slot text in ``pagegen._render``; raw prose,
+    templates, links, placeholders, notes, and ``<noinclude>`` blocks are
+    never rewritten.
 """
 
 from __future__ import annotations
@@ -55,6 +61,40 @@ _ENGINE_TAGS = frozenset({"p", "ul", "li", "span"})
 _BLOCK_TEXT_SEP = "\n\n"
 _WIKI_LIST_LINE_RE = re.compile(r"^[*#:;]")
 _EXPLICIT_BR_END_RE = re.compile(r"<br\s*/?>$", re.I)
+
+# Phase 13 D1: explicit resolved-slot talent symbols and their pinned wiki
+# titles (metadata.json ``wiki_title`` from the pinned wiki cache).  Only these
+# exact symbols are linked; no general talent-name or prose matching.
+TALENT_SYMBOL_TITLES = {
+    "Extension": "Extension (talent)",
+    "Resilience": "Resilience (talent)",
+}
+_TALENT_SYMBOL_RE = re.compile(
+    r"(?<![A-Za-z0-9_])("
+    + "|".join(re.escape(symbol) for symbol in sorted(TALENT_SYMBOL_TITLES))
+    + r")(?![A-Za-z0-9_])"
+)
+
+
+def link_talent_symbols(text: str) -> str:
+    """Link mapped resolved-slot talent symbols deterministically.
+
+    Templates, links, placeholders, and ``<noinclude>`` blocks are masked
+    while whole-word mapped symbols are replaced with ``[[Title|Symbol]]``
+    and then restored verbatim.  Unmapped symbols, substrings inside longer
+    words, and already-linked text stay unchanged, so repeated calls are
+    idempotent.
+    """
+    if not isinstance(text, str):
+        raise TypeError("link_talent_symbols expects a str")
+    masked, store = _mask_protected(text)
+
+    def replace(match: re.Match[str]) -> str:
+        symbol = match.group(1)
+        return f"[[{TALENT_SYMBOL_TITLES[symbol]}|{symbol}]]"
+
+    linked = _TALENT_SYMBOL_RE.sub(replace, masked)
+    return _restore_protected(linked, store)
 
 
 def _keeps_single_line_break(previous: str, current: str) -> bool:

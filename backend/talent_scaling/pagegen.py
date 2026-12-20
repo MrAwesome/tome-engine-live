@@ -3,15 +3,18 @@
 The input is one ``talents.json`` record plus the ``slots.json`` records it
 references.  The description already carries ``#slot{TALENT:ordinal}``
 placeholders (``export.py``); this module only substitutes the resolved value
-for each placeholder.  It never copies wiki prose and never fits a formula.
+for each placeholder and links the explicit resolved-slot talent symbol map
+(``wikitext.link_talent_symbols``).  It never copies wiki prose and never fits
+a formula.
 
 Three resolved representations are accepted:
 
 ``fragment``
     An ordinary slot whose ``status`` is ``ok`` or ``needs_manual``.  Its
-    ``fragment`` is engine-derived wikitext and is inserted unchanged.  A
-    fragment that still contains ``<x>`` or another slot placeholder is
-    rejected, so a half-resolved slot cannot disappear into the page.
+    ``fragment`` is engine-derived wikitext; mapped resolved-slot talent
+    symbols are linked at insertion (raw records stay unchanged).  A fragment
+    that still contains ``<x>`` or another slot placeholder is rejected, so a
+    half-resolved slot cannot disappear into the page.
 
 ``literal``
     A proven formula emitted as plain text, never as a new wiki template::
@@ -260,7 +263,7 @@ def _render(
         if slot_id not in seen:
             seen.add(slot_id)
             used.append(resolved)
-        return resolved["text"]
+        return wikitext.link_talent_symbols(resolved["text"])
 
     rendered = PLACEHOLDER_RE.sub(replace, description)
     if PLACEHOLDER_RE.search(rendered):

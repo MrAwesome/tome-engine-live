@@ -12311,7 +12311,9 @@ class RemainingConditionalSourceReviewTests(unittest.TestCase):
         self.assertEqual(talent["placeholders"], 1)
         self.assertEqual(
             pagegen.render_description(talent, payload["slots"]),
-            "Each turn, for the next " + self.ENTROPY["fragment"] + " turns.",
+            "Each turn, for the next "
+            "max(1, ceil(floor(floor({{cts|1|7}}) * PM) * "
+            "[[Extension (talent)|Extension]])) turns.",
         )
 
 
@@ -14685,7 +14687,9 @@ class Phase7RoutineCarrierSourceReviewTests(unittest.TestCase):
                 )
                 self.assertEqual(
                     pagegen.render_description(talent, payload["slots"]),
-                    f"Value is {expected['fragment']}{suffix}.",
+                    "Value is "
+                    + wikitext.link_talent_symbols(expected["fragment"])
+                    + f"{suffix}.",
                 )
 
     def test_prior_carrier_maps_are_unchanged(self):
@@ -15118,7 +15122,9 @@ class Phase8RoutineCarrierSourceReviewTests(unittest.TestCase):
                 )
                 self.assertEqual(
                     pagegen.render_description(talent, payload["slots"]),
-                    f"Value is {expected['fragment']}{suffix}.",
+                    "Value is "
+                    + wikitext.link_talent_symbols(expected["fragment"])
+                    + f"{suffix}.",
                 )
 
     def test_prior_carrier_maps_are_unchanged(self):
@@ -16136,7 +16142,7 @@ class Phase6SpecialSourceReviewTests(unittest.TestCase):
                 )
                 self.assertEqual(
                     pagegen.render_description(talent, payload["slots"]),
-                    f"Value is {expected_text}.",
+                    f"Value is {wikitext.link_talent_symbols(expected_text)}.",
                 )
 
 
@@ -16964,7 +16970,8 @@ class PmExtensionCarrierSourceReviewTests(unittest.TestCase):
         self.assertEqual(
             pagegen.render_description(talent, payload["slots"]),
             "You may explore each for "
-            "max(1, ceil(floor(floor({{cts|4|16}}) * PM) * Extension)) turns.",
+            "max(1, ceil(floor(floor({{cts|4|16}}) * PM) * "
+            "[[Extension (talent)|Extension]])) turns.",
         )
 
 
@@ -18440,13 +18447,15 @@ class F4LastSixPagesTests(unittest.TestCase):
             "T_ENTROPY": (
                 "Each turn, for the next #slot{T_ENTROPY:0} turns.",
                 "T_ENTROPY:0",
-                self.PM["T_ENTROPY:0"]["fragment"] + " turns",
+                "max(1, ceil(floor(floor({{cts|1|7}}) * PM) * "
+                "[[Extension (talent)|Extension]])) turns",
             ),
             "T_TIME_STOP": (
                 "Gain #slot{T_TIME_STOP:0} turns.  During this time your "
                 "damage will be reduced by #slot{T_TIME_STOP:1}%.",
                 "T_TIME_STOP:0",
-                self.PM["T_TIME_STOP:0"]["fragment"] + " turns",
+                "max(1, ceil(floor(floor({{ctl|4|1|3}}) * PM) * "
+                "[[Extension (talent)|Extension]])) turns",
             ),
         }
         reasons = {
@@ -21093,7 +21102,9 @@ class Phase9RoutineCarrierSourceReviewTests(unittest.TestCase):
                 )
                 self.assertEqual(
                     pagegen.render_description(talent, payload["slots"]),
-                    f"Value is {expected['fragment']}{suffix}.",
+                    "Value is "
+                    + wikitext.link_talent_symbols(expected["fragment"])
+                    + f"{suffix}.",
                 )
 
     def test_prior_carriers_and_adjacent_rows_are_unchanged(self):
@@ -27525,6 +27536,383 @@ class Phase12P3ItalicPseudoListNormalizationTests(unittest.TestCase):
                 result = wikitext.normalize_description(raw)
                 self.assertEqual(result, keep)
                 self.assertEqual(wikitext.normalize_description(result), keep)
+
+
+class Phase13P1TalentSymbolLinkTests(unittest.TestCase):
+    """P13-1: link mapped resolved-slot talent symbols at the pagegen boundary."""
+
+    EXTENSION_LINK = "[[Extension (talent)|Extension]]"
+    RESILIENCE_LINK = "[[Resilience (talent)|Resilience]]"
+    EXTENSION_SLOTS = {
+        "T_ARROW_ECHOES:0",
+        "T_ARROW_ECHOES:1",
+        "T_ATTENUATE:1",
+        "T_BANISH:2",
+        "T_BRAID_LIFELINES:0",
+        "T_BREACH:1",
+        "T_CELERITY:1",
+        "T_COMMAND_BREATHE:3",
+        "T_DIMENSIONAL_ANCHOR:0",
+        "T_ENTROPY:0",
+        "T_GRAVITY_WELL:1",
+        "T_GUARDIAN_UNITY:3",
+        "T_HASTE:1",
+        "T_INVIGORATE:0",
+        "T_MATERIALIZE_BARRIER:1",
+        "T_PHASE_PULSE:2",
+        "T_PRECOGNITION:1",
+        "T_REDUX:1",
+        "T_SEAL_FATE:0",
+        "T_SEE_THE_THREADS:0",
+        "T_SPATIAL_TETHER:0",
+        "T_STATIC_HISTORY:0",
+        "T_STOP:2",
+        "T_TEMPORAL_FUGUE:0",
+        "T_TEMPORAL_REPRIEVE:0",
+        "T_TIME_DILATION:1",
+        "T_TIME_SKIP:1",
+        "T_TIME_STOP:0",
+        "T_TWIST_FATE:0",
+        "T_WARDEN_S_FOCUS:1",
+        "T_WARP_BLADE:1",
+        "T_WARP_MINES:4",
+        "T_WEAPON_MANIFOLD:12",
+        "T_WEAPON_MANIFOLD:4",
+        "T_WEAPON_MANIFOLD:8",
+        "T_WEBS_OF_FATE:0",
+        "T_WORMHOLE:2",
+    }
+    RESILIENCE_SLOTS = {
+        "T_FIRE_DRAKE:0",
+        "T_HYDRA:0",
+        "T_JELLY:0",
+        "T_MINOTAUR:0",
+        "T_RIMEBARK:0",
+        "T_RITCH_FLAMESPITTER:0",
+        "T_SPIDER:0",
+        "T_STONE_GOLEM:0",
+        "T_TURTLE:0",
+        "T_WAR_HOUND:0",
+    }
+
+    def test_explicit_map_and_measured_scope_counts(self):
+        self.assertEqual(
+            wikitext.TALENT_SYMBOL_TITLES,
+            {
+                "Extension": "Extension (talent)",
+                "Resilience": "Resilience (talent)",
+            },
+        )
+        self.assertEqual(len(self.EXTENSION_SLOTS), 37)
+        self.assertEqual(
+            len({slot_id.split(":")[0] for slot_id in self.EXTENSION_SLOTS}),
+            34,
+        )
+        self.assertEqual(len(self.RESILIENCE_SLOTS), 10)
+        self.assertEqual(
+            len({slot_id.split(":")[0] for slot_id in self.RESILIENCE_SLOTS}),
+            10,
+        )
+        self.assertNotIn("T_STONE_FORTRESS:0", self.EXTENSION_SLOTS)
+        self.assertNotIn("T_STONE_FORTRESS:0", self.RESILIENCE_SLOTS)
+
+    def test_whole_word_map_protects_constructs_and_is_idempotent(self):
+        text = (
+            "{{Extension|{{Resilience}}}} [[Extension (talent)|Extension]] "
+            "#slot{T_X:Resilience} "
+            "<noinclude>Resilience Extension</noinclude> "
+            "Extension Resilience "
+            "ExtensionModifier getExtensionModifier T_EXTENSION Extensions "
+            "Resilience2 _Resilience PM Range Talent Level extension "
+            "resilience"
+        )
+        expected = (
+            "{{Extension|{{Resilience}}}} [[Extension (talent)|Extension]] "
+            "#slot{T_X:Resilience} "
+            "<noinclude>Resilience Extension</noinclude> "
+            "[[Extension (talent)|Extension]] "
+            "[[Resilience (talent)|Resilience]] "
+            "ExtensionModifier getExtensionModifier T_EXTENSION Extensions "
+            "Resilience2 _Resilience PM Range Talent Level extension "
+            "resilience"
+        )
+        linked = wikitext.link_talent_symbols(text)
+        self.assertEqual(linked, expected)
+        self.assertEqual(wikitext.link_talent_symbols(linked), linked)
+        self.assertEqual(
+            {wikitext.link_talent_symbols(text) for _ in range(5)},
+            {expected},
+        )
+        self.assertEqual(wikitext.link_talent_symbols(""), "")
+        with self.assertRaises(TypeError):
+            wikitext.link_talent_symbols(None)
+
+    def test_pagegen_links_extension_witnesses_and_multiple_slots(self):
+        talent = {
+            "talent_id": "T_STOP",
+            "description": (
+                "Inflicts #slot{T_STOP:0} temporal damage, and attempts to "
+                "stun all targets in a radius #slot{T_STOP:1} ball for "
+                "#slot{T_STOP:2} turns."
+            ),
+        }
+        slots = {
+            "T_STOP:0": {
+                "slot_id": "T_STOP:0",
+                "status": "ok",
+                "fragment": "{{ctspd|20|220}}",
+            },
+            "T_STOP:1": {
+                "slot_id": "T_STOP:1",
+                "status": "ok",
+                "fragment": "{{cts|1.3|2.7}}",
+            },
+            "T_STOP:2": {
+                "slot_id": "T_STOP:2",
+                "status": "ok",
+                "fragment": (
+                    "max(1, ceil(floor(ceil({{cts|2.3|4.3}}) * PM) * "
+                    "Extension))"
+                ),
+            },
+        }
+        self.assertEqual(
+            pagegen.render_description(talent, slots),
+            "Inflicts {{ctspd|20|220}} temporal damage, and attempts to stun "
+            "all targets in a radius {{cts|1.3|2.7}} ball for "
+            "max(1, ceil(floor(ceil({{cts|2.3|4.3}}) * PM) * "
+            "[[Extension (talent)|Extension]])) turns.",
+        )
+
+        manifold = {
+            "talent_id": "T_WEAPON_MANIFOLD",
+            "description": (
+                "Fold Fate #slot{T_WEAPON_MANIFOLD:4}, Fold Warp "
+                "#slot{T_WEAPON_MANIFOLD:8}, Fold Gravity "
+                "#slot{T_WEAPON_MANIFOLD:12}."
+            ),
+        }
+        manifold_slots = {
+            f"T_WEAPON_MANIFOLD:{ordinal}": {
+                "slot_id": f"T_WEAPON_MANIFOLD:{ordinal}",
+                "status": "ok",
+                "fragment": "ceil(floor(2 * PM) * Extension)",
+            }
+            for ordinal in (4, 8, 12)
+        }
+        rendered = pagegen.render_description(manifold, manifold_slots)
+        linked = "ceil(floor(2 * PM) * [[Extension (talent)|Extension]])"
+        self.assertEqual(
+            rendered,
+            f"Fold Fate {linked}, Fold Warp {linked}, Fold Gravity {linked}.",
+        )
+        self.assertEqual(rendered.count(self.EXTENSION_LINK), 3)
+        self.assertNotIn(" Extension", rendered)
+
+        echoes = {
+            "talent_id": "T_ARROW_ECHOES",
+            "description": (
+                "Over the next #slot{T_ARROW_ECHOES:0} turns you'll fire up "
+                "to #slot{T_ARROW_ECHOES:1} arrows."
+            ),
+        }
+        echo_slots = {
+            "T_ARROW_ECHOES:0": {
+                "slot_id": "T_ARROW_ECHOES:0",
+                "status": "ok",
+                "fragment": "ceil(floor(4 * PM) * Extension)",
+            },
+            "T_ARROW_ECHOES:1": {
+                "slot_id": "T_ARROW_ECHOES:1",
+                "status": "ok",
+                "fragment": "ceil(floor(4 * PM) * Extension)",
+            },
+        }
+        echo_rendered = pagegen.render_description(echoes, echo_slots)
+        echo_linked = "ceil(floor(4 * PM) * [[Extension (talent)|Extension]])"
+        self.assertEqual(
+            echo_rendered,
+            f"Over the next {echo_linked} turns you'll fire up to "
+            f"{echo_linked} arrows.",
+        )
+        self.assertEqual(echo_rendered.count(self.EXTENSION_LINK), 2)
+
+    def test_pagegen_links_resilience_summon_witness(self):
+        talent = {
+            "talent_id": "T_WAR_HOUND",
+            "description": (
+                "Summon a War Hound for #slot{T_WAR_HOUND:0} turns to attack "
+                "your foes."
+            ),
+        }
+        slots = {
+            "T_WAR_HOUND:0": {
+                "slot_id": "T_WAR_HOUND:0",
+                "status": "ok",
+                "fragment": (
+                    "floor({{cs|Talent Level|5|0|10|5}}) + Resilience"
+                ),
+            }
+        }
+        self.assertEqual(
+            pagegen.render_description(talent, slots),
+            "Summon a War Hound for "
+            "floor({{cs|Talent Level|5|0|10|5}}) + "
+            "[[Resilience (talent)|Resilience]] turns to attack your foes.",
+        )
+
+    def test_mapped_scope_links_47_across_44_pages(self):
+        affected = {}
+        for slot_id in sorted(self.EXTENSION_SLOTS):
+            talent_id = slot_id.split(":", 1)[0]
+            affected.setdefault(talent_id, []).append(
+                (slot_id, "ceil(floor(2 * PM) * Extension)", self.EXTENSION_LINK)
+            )
+        for slot_id in sorted(self.RESILIENCE_SLOTS):
+            talent_id = slot_id.split(":", 1)[0]
+            affected.setdefault(talent_id, []).append(
+                (
+                    slot_id,
+                    "floor({{cs|Talent Level|5|0|10|5}}) + Resilience",
+                    self.RESILIENCE_LINK,
+                )
+            )
+        self.assertEqual(len(affected), 44)
+        linked_total = 0
+        for talent_id, entries in sorted(affected.items()):
+            with self.subTest(talent=talent_id):
+                description = " / ".join(
+                    f"#slot{{{slot_id}}}" for slot_id, _raw, _link in entries
+                )
+                slots = {
+                    slot_id: {
+                        "slot_id": slot_id,
+                        "status": "ok",
+                        "fragment": raw,
+                    }
+                    for slot_id, raw, _link in entries
+                }
+                rendered = pagegen.render_description(
+                    {"talent_id": talent_id, "description": description},
+                    slots,
+                )
+                expected_parts = []
+                for slot_id, raw, link in entries:
+                    self.assertIn(link, rendered)
+                    self.assertIn(link, wikitext.link_talent_symbols(raw))
+                    expected_parts.append(wikitext.link_talent_symbols(raw))
+                self.assertEqual(rendered, " / ".join(expected_parts))
+                page_links = rendered.count("[[")
+                self.assertEqual(
+                    page_links,
+                    sum(1 for _slot, _raw, _link in entries),
+                )
+                linked_total += page_links
+                self.assertEqual(
+                    rendered, wikitext.normalize_description(rendered)
+                )
+        self.assertEqual(linked_total, 47)
+
+    def test_raw_prose_notes_and_slot_records_stay_unlinked(self):
+        talent = {
+            "talent_id": "T_STONE_FORTRESS",
+            "description": (
+                "<p>When you use your Resilience of the Dwarves racial power "
+                "your skin becomes so tough that it even absorbs damage from "
+                "non-physical attacks.</p><p>An Extension of that effect "
+                "reduces damage by #slot{T_STONE_FORTRESS:0}% of your total "
+                "armour value.</p>"
+            ),
+            "slots": ["T_STONE_FORTRESS:0"],
+        }
+        note = {
+            "text": "Keep Resilience and Extension notes raw.",
+            "kind": "state_dependent",
+            "source_ref": "test.lua:1",
+        }
+        slot = {
+            "slot_id": "T_STONE_FORTRESS:0",
+            "status": "ok",
+            "fragment": "{{cts|60|100|log}}",
+            "notes": [note],
+        }
+        slots = {slot["slot_id"]: slot}
+        existing = "===Notes===\n* Resilience of the Dwarves stays raw.\n"
+        before_talent = json.loads(json.dumps(talent))
+        before_slots = json.loads(json.dumps(slots))
+        page = pagegen.assemble_page(talent, slots, existing_notes=existing)
+        self.assertNotIn("[[", page["desc"])
+        self.assertIn("Resilience of the Dwarves", page["desc"])
+        self.assertIn("An Extension of that effect", page["desc"])
+        self.assertIn(
+            "reduces damage by {{cts|60|100|log}}% of your total armour value.",
+            page["desc"],
+        )
+        self.assertEqual(page["notes"], [note])
+        self.assertEqual(page["existing_notes"], existing)
+        self.assertNotIn("[[", page["notes"][0]["text"])
+        self.assertNotIn("[[", page["existing_notes"])
+        self.assertEqual(pagegen.render_description(talent, slots), page["desc"])
+        self.assertEqual(talent, before_talent)
+        self.assertEqual(slots, before_slots)
+
+    def test_pagegen_protects_constructs_and_leaves_raw_slot_text_intact(self):
+        fragment = (
+            "{{ctl|2|Extension}} + [[Existing|Resilience]] + "
+            "<noinclude>Resilience raw</noinclude> + Extension"
+        )
+        talent = {
+            "talent_id": "T_X",
+            "description": "Value #slot{T_X:0}.",
+            "slots": ["T_X:0"],
+        }
+        slot = {
+            "slot_id": "T_X:0",
+            "status": "ok",
+            "fragment": fragment,
+        }
+        slots = {"T_X:0": slot}
+        before_talent = json.loads(json.dumps(talent))
+        before_slots = json.loads(json.dumps(slots))
+        page = pagegen.assemble_page(talent, slots)
+        self.assertEqual(
+            page["desc"],
+            "Value {{ctl|2|Extension}} + [[Existing|Resilience]] + "
+            "<noinclude>Resilience raw</noinclude> + "
+            "[[Extension (talent)|Extension]].",
+        )
+        self.assertEqual(page["slots"][0]["text"], fragment)
+        self.assertEqual(pagegen.render_description(talent, slots), page["desc"])
+        self.assertEqual(talent, before_talent)
+        self.assertEqual(slots, before_slots)
+
+    def test_resolved_literal_and_variable_texts_are_linked(self):
+        talent = {
+            "talent_id": "T_X",
+            "description": "Literal #slot{T_X:0}, variable #slot{T_X:1}.",
+        }
+        slots = {
+            "T_X:0": {
+                "slot_id": "T_X:0",
+                "status": "literal",
+                "literal": {"text": "Extension-based", "source": "test.lua:1"},
+            },
+            "T_X:1": {
+                "slot_id": "T_X:1",
+                "status": "variable",
+                "variable": {
+                    "text": "Resilience-dependent",
+                    "source": "test.lua:2",
+                },
+            },
+        }
+        before_slots = json.loads(json.dumps(slots))
+        self.assertEqual(
+            pagegen.render_description(talent, slots),
+            "Literal [[Extension (talent)|Extension]]-based, variable "
+            "[[Resilience (talent)|Resilience]]-dependent.",
+        )
+        self.assertEqual(slots, before_slots)
 
 
 if __name__ == "__main__":

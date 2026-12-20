@@ -115,3 +115,34 @@ bare symbols are updated to the linked forms.
   placeholders/unresolved `<x>`/edge whitespace/`error!` scans remain `0`;
   templates/notes/existing notes preserved.
 - Pinned `tome-1.7.6` clean; no tracked artifacts; cache repo untouched.
+
+## P13-1 outcome (2026-12-20)
+
+P13-1 added the explicit `TALENT_SYMBOL_TITLES` map and
+`wikitext.link_talent_symbols` boundary helper (`Extension` ->
+`[[Extension (talent)|Extension]]`, `Resilience` ->
+`[[Resilience (talent)|Resilience]]`).  The helper masks templates, links,
+placeholders, and `<noinclude>` blocks, replaces whole-word mapped symbols,
+and restores protected text verbatim; `pagegen._render` calls it only on
+resolved slot text before `normalize_description`, leaving raw descriptions,
+prose, slot records, notes, and `existing_notes` untouched.  Tests:
+`Phase13P1TalentSymbolLinkTests` covers the explicit map, 37/34 and 10/10
+scope, `T_STOP`/`T_WEAPON_MANIFOLD`/`T_ARROW_ECHOES` Extension witnesses,
+`T_WAR_HOUND` Resilience witness, protected constructs, longer-word/unmapped
+tokens, `T_STONE_FORTRESS` raw prose exclusion, raw immutability, notes, and
+idempotence; old pagegen expectations for affected witness rows were updated.
+Full suite: `951` tests OK, `6` skipped.  Read-only frozen `ts5-f6` projection
+(combined `source_root=overlay`, base pinned `tome-1.7.6`) confirms D4
+unchanged: combined `3,763 = 3263 ok / 53 no_annotation / 19 needs_manual /
+0 unsupported / 342 literal / 86 variable`, base `2,675 = 2332 / 21 / 19 /
+0 / 243 / 60`, all pagegen combined `1,437/1,488`, base `1,011/1,040`,
+mapped pagegen `1,303/1,303`.  Mapped generated-desc link scan: exactly `47`
+well-formed links on `44` pages (`37` Extension / `34` pages, `10` Resilience
+/ `10` pages), exact aliases and expected per-page scope; `0` other or
+malformed links; `1` bare mapped symbol outside links (`T_STONE_FORTRESS` raw
+prose `Resilience of the Dwarves`), `0` raw-prose links; raw tags, known
+entities, tabs, CR, blank runs, placeholders, unresolved `<x>`, edge
+whitespace, non-idempotence, pseudo-lists, and `error!` all `0`; templates
+(`1,244` pages), notes (`88` pages / `115` notes), and `existing_notes` (`11`
+pages) preserved with no mismatches.  No tracked artifacts, engine run, wiki
+edit, or push.
