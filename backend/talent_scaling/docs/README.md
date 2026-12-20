@@ -105,6 +105,12 @@ not part of the runtime service or the character builder.
   outcomes, scans, quick diff, final combined/base buckets and pagegen,
   decisions, artifact hashes, and remaining gaps. Phase 12 is complete and
   closed.
+- [`phase13-plan.md`](phase13-plan.md) — phase-13 plan for linking resolved-
+  slot talent symbols (`Extension`, `Resilience`) at the pagegen boundary.
+- [`phase13-tasks.md`](phase13-tasks.md) — phase-13 task board for the
+  talent-scaling orchestrator.
+- [`phase13-triage.md`](phase13-triage.md) — phase-13 measured symbol/slot/
+  page scope, canonical wiki titles, and false-positive exclusion.
 - [`unmapped-backlog.md`](unmapped-backlog.md) — tracked deferred 51 unmapped
   failing talents / 72 blockers; no page mapping decided.
 

@@ -1,10 +1,12 @@
 # Talent-scaling orchestrator playbook
 
-Status: active playbook. Phase 12 is complete and closed in
+Status: active playbook. Phase 13 is the current active board:
+[`phase13-tasks.md`](phase13-tasks.md), plan
+[`phase13-plan.md`](phase13-plan.md), and triage
+[`phase13-triage.md`](phase13-triage.md). Phase 12 is complete and closed in
 [`phase12-report.md`](phase12-report.md): [`phase12-tasks.md`](phase12-tasks.md),
 plan [`phase12-plan.md`](phase12-plan.md), and triage
-[`phase12-triage.md`](phase12-triage.md). No next phase board is active; start
-any next phase only with a new board/decision. Phase 11 is complete and closed
+[`phase12-triage.md`](phase12-triage.md). Phase 11 is complete and closed
 in [`phase11-report.md`](phase11-report.md): [`phase11-tasks.md`](phase11-tasks.md),
 plan [`phase11-plan.md`](phase11-plan.md), and triage
 [`phase11-triage.md`](phase11-triage.md). The tracked deferred
