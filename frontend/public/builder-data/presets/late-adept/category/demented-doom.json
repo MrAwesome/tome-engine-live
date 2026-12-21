@@ -1,0 +1,125 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Foretell the dire fate of your enemies.",
+    "generic": true,
+    "id": "demented/doom",
+    "name": "doom",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_PROPHECY",
+      "T_GRAND_ORATION",
+      "T_TWOFOLD_CURSE",
+      "T_REVELATION"
+    ],
+    "type": "demented"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>By bringing the forces of entropy to bear on a target, you prophesize their inevitable doom. Each point in this talent unlocks additional prophecies. A target can only be affected by a single prophecy at a time.</p><ul><li>Level 1: Prophecy of Ruin. Deals 97.15 damage on falling below 75%, 50% or 25% of maximum life.</li><li>Level 3: Prophecy of Treason. 33% chance each turn to attack an ally or themselves.</li><li>Level 5: Prophecy of Madness. Increases talent cooldowns by 53%.</li></ul>",
+      "effectiveLevel": 8.45,
+      "id": "T_PROPHECY",
+      "image": "prophecy.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>By bringing the forces of entropy to bear on a target, you prophesize their inevitable doom. Each point in this talent unlocks additional prophecies. A target can only be affected by a single prophecy at a time.</p><ul><li>Level 1: Prophecy of Ruin. Deals 85.74 damage on falling below 75%, 50% or 25% of maximum life.</li><li>Level 3: Prophecy of Treason. 28% chance each turn to attack an ally or themselves.</li><li>Level 5: Prophecy of Madness. Increases talent cooldowns by 46%.</li></ul>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>By bringing the forces of entropy to bear on a target, you prophesize their inevitable doom. Each point in this talent unlocks additional prophecies. A target can only be affected by a single prophecy at a time.</p><ul><li>Level 1: Prophecy of Ruin. Deals 97.15 damage on falling below 75%, 50% or 25% of maximum life.</li><li>Level 3: Prophecy of Treason. 33% chance each turn to attack an ally or themselves.</li><li>Level 5: Prophecy of Madness. Increases talent cooldowns by 53%.</li></ul>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Prophecy",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You speak a chosen prophecy to the masses. When applying this prophecy, it will spread to all targets in radius 3.</p><p>A prophecy can only be affected by one of Grand Oration, Twofold Curse or Revelation.</p><p></p><p>Current prophecy: None</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_GRAND_ORATION",
+      "image": "grand_oration.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You speak a chosen prophecy to the masses. When applying this prophecy, it will spread to all targets in radius 3.</p><p>A prophecy can only be affected by one of Grand Oration, Twofold Curse or Revelation.</p><p></p><p>Current prophecy: None</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You speak a chosen prophecy to the masses. When applying this prophecy, it will spread to all targets in radius 3.</p><p>A prophecy can only be affected by one of Grand Oration, Twofold Curse or Revelation.</p><p></p><p>Current prophecy: None</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Grand Oration",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Weave your chosen prophecy into your speech, dooming your foe twice over. The chosen prophecy will apply instantly to your primary target whenever you cast any other prophecy at talent level 8.</p><p>A prophecy can only be affected by one of Grand Oration, Twofold Curse or Revelation.</p><p></p><p>Current prophecy: None</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_TWOFOLD_CURSE",
+      "image": "twofold_curse.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Weave your chosen prophecy into your speech, dooming your foe twice over. The chosen prophecy will apply instantly to your primary target whenever you cast any other prophecy at talent level 6.</p><p>A prophecy can only be affected by one of Grand Oration, Twofold Curse or Revelation.</p><p></p><p>Current prophecy: None</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Weave your chosen prophecy into your speech, dooming your foe twice over. The chosen prophecy will apply instantly to your primary target whenever you cast any other prophecy at talent level 8.</p><p>A prophecy can only be affected by one of Grand Oration, Twofold Curse or Revelation.</p><p></p><p>Current prophecy: None</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Twofold Curse",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>As you speak the chosen prophecy whispers from the void guide you in how to bring about the downfall of your foe. The chosen prophecy will grant one of the following effects.</p><p>Prophecy of Madness. Each time the target uses a talent one of your talents on cooldown has its cooldown reduced by 6 turns.</p><p>Prophecy of Ruin. Each time the target takes damage you are healed for 20% of the damage dealt.</p><p>Prophecy of Treason: 28% of all damage you take is redirected to a random target affected by Prophecy of Treason.</p><p>A prophecy can only be affected by one of Grand Oration, Twofold Curse or Revelation.</p><p></p><p>Current prophecy: None</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_REVELATION",
+      "image": "revelation.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>As you speak the chosen prophecy whispers from the void guide you in how to bring about the downfall of your foe. The chosen prophecy will grant one of the following effects.</p><p>Prophecy of Madness. Each time the target uses a talent one of your talents on cooldown has its cooldown reduced by 5 turns.</p><p>Prophecy of Ruin. Each time the target takes damage you are healed for 17% of the damage dealt.</p><p>Prophecy of Treason: 23% of all damage you take is redirected to a random target affected by Prophecy of Treason.</p><p>A prophecy can only be affected by one of Grand Oration, Twofold Curse or Revelation.</p><p></p><p>Current prophecy: None</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>As you speak the chosen prophecy whispers from the void guide you in how to bring about the downfall of your foe. The chosen prophecy will grant one of the following effects.</p><p>Prophecy of Madness. Each time the target uses a talent one of your talents on cooldown has its cooldown reduced by 6 turns.</p><p>Prophecy of Ruin. Each time the target takes damage you are healed for 20% of the damage dealt.</p><p>Prophecy of Treason: 28% of all damage you take is redirected to a random target affected by Prophecy of Treason.</p><p>A prophecy can only be affected by one of Grand Oration, Twofold Curse or Revelation.</p><p></p><p>Current prophecy: None</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Revelation",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

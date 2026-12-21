@@ -1,0 +1,126 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Use energy to move yourself and others.",
+    "generic": true,
+    "id": "psionic/augmented-mobility",
+    "name": "augmented mobility",
+    "sourceKinds": [
+      "class",
+      "optional-escort"
+    ],
+    "talentIds": [
+      "T_SKATE",
+      "T_QUICK_AS_THOUGHT",
+      "T_MINDHOOK",
+      "T_TELEKINETIC_LEAP"
+    ],
+    "type": "psionic"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>You telekinetically float just off the ground.</p><p>This allows you to slide around the battle quickly, increasing your movement speed by 59%.</p><p>It also makes you more vulnerable to being pushed around (-15% knockback resistance).</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_SKATE",
+      "image": "skate.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You telekinetically float just off the ground.</p><p>This allows you to slide around the battle quickly, increasing your movement speed by 49%.</p><p>It also makes you more vulnerable to being pushed around (-19% knockback resistance).</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You telekinetically float just off the ground.</p><p>This allows you to slide around the battle quickly, increasing your movement speed by 59%.</p><p>It also makes you more vulnerable to being pushed around (-15% knockback resistance).</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Skate",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Encase your body in a sheath of thought-quick forces, allowing you to control your body's movements directly without the inefficiency of dealing with crude mechanisms like nerves and muscles.</p><p>Increases Accuracy by 29, your critical strike chance by 14.8% and your global speed by 47% for 5 turns.</p><p>The duration improves with your Mindpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_QUICK_AS_THOUGHT",
+      "image": "quick_as_thought.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Encase your body in a sheath of thought-quick forces, allowing you to control your body's movements directly without the inefficiency of dealing with crude mechanisms like nerves and muscles.</p><p>Increases Accuracy by 26, your critical strike chance by 13.5% and your global speed by 40% for 5 turns.</p><p>The duration improves with your Mindpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Encase your body in a sheath of thought-quick forces, allowing you to control your body's movements directly without the inefficiency of dealing with crude mechanisms like nerves and muscles.</p><p>Increases Accuracy by 29, your critical strike chance by 14.8% and your global speed by 47% for 5 turns.</p><p>The duration improves with your Mindpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Quick as Thought",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Briefly extend your telekinetic reach to grab an enemy, haul them towards you and daze them for 1 turn.</p><p>Works on enemies up to 7 squares away.</p><p>The cooldown decreases, and the range increases, with additional talent points spent.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_MINDHOOK",
+      "image": "mindhook.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Briefly extend your telekinetic reach to grab an enemy, haul them towards you and daze them for 1 turn.</p><p>Works on enemies up to 6 squares away.</p><p>The cooldown decreases, and the range increases, with additional talent points spent.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Briefly extend your telekinetic reach to grab an enemy, haul them towards you and daze them for 1 turn.</p><p>Works on enemies up to 7 squares away.</p><p>The cooldown decreases, and the range increases, with additional talent points spent.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Mindhook",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You perform a precise, telekinetically-enhanced leap, landing up to 7 squares from your starting point.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_TELEKINETIC_LEAP",
+      "image": "telekinetic_leap.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You perform a precise, telekinetically-enhanced leap, landing up to 6 squares from your starting point.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You perform a precise, telekinetically-enhanced leap, landing up to 7 squares from your starting point.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Telekinetic Leap",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

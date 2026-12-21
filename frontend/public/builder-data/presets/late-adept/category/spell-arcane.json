@@ -1,0 +1,125 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Arcane studies manipulate the raw magic energies to shape them into both offensive and defensive spells.",
+    "generic": false,
+    "id": "spell/arcane",
+    "name": "arcane",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_MANATHRUST",
+      "T_ARCANE_POWER",
+      "T_ARCANE_VORTEX",
+      "T_DISRUPTION_SHIELD"
+    ],
+    "type": "spell"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Conjures up mana into a powerful bolt doing 218.57 arcane damage.</p><p>At level 3, it becomes a beam.</p><p>The damage will increase with your Spellpower.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_MANATHRUST",
+      "image": "manathrust.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Conjures up mana into a powerful bolt doing 192.90 arcane damage.</p><p>At level 3, it becomes a beam.</p><p>The damage will increase with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Conjures up mana into a powerful bolt doing 218.57 arcane damage.</p><p>At level 3, it becomes a beam.</p><p>The damage will increase with your Spellpower.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Manathrust",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Your mastery of magic allows you to enter a state of deep concentration, increasing your Spellpower by 30 and arcane resistance by 30%.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_ARCANE_POWER",
+      "image": "arcane_power.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Your mastery of magic allows you to enter a state of deep concentration, increasing your Spellpower by 24 and arcane resistance by 27%.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Your mastery of magic allows you to enter a state of deep concentration, increasing your Spellpower by 30 and arcane resistance by 30%.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Arcane Power",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Creates a vortex of arcane energies on the target for 6 turns. Each turn the vortex will look for another foe in sight and fire a manathrust doing 54.70 arcane damage to all foes in line.</p><p>If no foes are found, the target will take 50% more arcane damage.</p><p>If the target dies, the vortex explodes, releasing all remaining damage in a radius 2 ball of arcane force.</p><p>The damage will increase with your Spellpower.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_ARCANE_VORTEX",
+      "image": "arcane_vortex.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Creates a vortex of arcane energies on the target for 6 turns. Each turn the vortex will look for another foe in sight and fire a manathrust doing 48.28 arcane damage to all foes in line.</p><p>If no foes are found, the target will take 50% more arcane damage.</p><p>If the target dies, the vortex explodes, releasing all remaining damage in a radius 2 ball of arcane force.</p><p>The damage will increase with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Creates a vortex of arcane energies on the target for 6 turns. Each turn the vortex will look for another foe in sight and fire a manathrust doing 54.70 arcane damage to all foes in line.</p><p>If no foes are found, the target will take 50% more arcane damage.</p><p>If the target dies, the vortex explodes, releasing all remaining damage in a radius 2 ball of arcane force.</p><p>The damage will increase with your Spellpower.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Arcane Vortex",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Surround yourself with arcane forces, disrupting any attempts to harm you by creating a shield of pure aether which can absorb 498 damage.</p><p>In combat, the mental focus required to maintain and monitor the shield is too much and you let it run on its own. In this state once the shield power is depleted it will start using your mana to absorb hits, at a ratio of 0.30 mana per damage.</p><p>Whenever mana is used by the shield it stores a remnant of this energy (up to 200 max). When the shield is deactivated any stored energy is released in a radius 5 arcane storm that lasts 5 turns, dealing 20% of the total stored damage each turn.</p><p>Outside of combat the shield regenerates 10% of its power each turn and stored energy quickly dissipates.</p><p>Dropping below 50% mana or reaching max energy storage will automatically deactivate this talent.</p><p>The shield power improves with your Spellpower.</p><p>The maximum energy storage is based on your total mana (ignoring sustained spells), with a limit at 1059 effective mana.</p><p></p><p>Current shield power: 0</p><p>Current stored energy: 0</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_DISRUPTION_SHIELD",
+      "image": "disruption_shield.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Surround yourself with arcane forces, disrupting any attempts to harm you by creating a shield of pure aether which can absorb 439 damage.</p><p>In combat, the mental focus required to maintain and monitor the shield is too much and you let it run on its own. In this state once the shield power is depleted it will start using your mana to absorb hits, at a ratio of 0.35 mana per damage.</p><p>Whenever mana is used by the shield it stores a remnant of this energy (up to 200 max). When the shield is deactivated any stored energy is released in a radius 5 arcane storm that lasts 5 turns, dealing 20% of the total stored damage each turn.</p><p>Outside of combat the shield regenerates 10% of its power each turn and stored energy quickly dissipates.</p><p>Dropping below 50% mana or reaching max energy storage will automatically deactivate this talent.</p><p>The shield power improves with your Spellpower.</p><p>The maximum energy storage is based on your total mana (ignoring sustained spells), with a limit at 999 effective mana.</p><p></p><p>Current shield power: 0</p><p>Current stored energy: 0</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Surround yourself with arcane forces, disrupting any attempts to harm you by creating a shield of pure aether which can absorb 498 damage.</p><p>In combat, the mental focus required to maintain and monitor the shield is too much and you let it run on its own. In this state once the shield power is depleted it will start using your mana to absorb hits, at a ratio of 0.30 mana per damage.</p><p>Whenever mana is used by the shield it stores a remnant of this energy (up to 200 max). When the shield is deactivated any stored energy is released in a radius 5 arcane storm that lasts 5 turns, dealing 20% of the total stored damage each turn.</p><p>Outside of combat the shield regenerates 10% of its power each turn and stored energy quickly dissipates.</p><p>Dropping below 50% mana or reaching max energy storage will automatically deactivate this talent.</p><p>The shield power improves with your Spellpower.</p><p>The maximum energy storage is based on your total mana (ignoring sustained spells), with a limit at 1059 effective mana.</p><p></p><p>Current shield power: 0</p><p>Current stored energy: 0</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Disruption Shield",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

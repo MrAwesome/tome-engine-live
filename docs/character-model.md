@@ -138,7 +138,9 @@ Per level gained:
 - Prodigy point at levels 25 and 42.
 - Level 50: `+10` stat points, `+3` class points, `+3` generic points.
 - Learning a category or raising its mastery by 0.2 each spends one category
-  point (`game/modules/tome/dialogs/LevelupDialog.lua`, `learnType`).
+  point (`game/modules/tome/dialogs/LevelupDialog.lua`, `learnType`). The
+  builder treats pool totals as estimates and never refuses a purchase because
+  a remaining category, talent, stat, or prodigy count is zero or negative.
 
 Overrides:
 
@@ -234,6 +236,36 @@ format, which is why the vault parser can only recover a lossy subset.
 Use it as the field-name reference when extending the API, but prefer live
 engine values when accuracy matters.
 
+- Vault charsheets keep the English table headings but localise damage-type
+  labels to the uploading player's game language; a missing alias drops the row
+  and `derived_damage_value` then falls back to the `all` value
+  (`backend/vault.py:_DAMAGE_ALIASES`,
+  `backend/lua/tome_descriptions.lua:derived_damage_value`). Japanese 火炎/冷気
+  /暗黒, Russian Огонь/Тьма/Молнии, and Korean 화염 were missing aliases.
+- Vault `Offense: Mind`, `Offense: Damage Bonus`, and `Defense: Resistances`
+  cells are final displayed values (already include the `all` row). The parser
+  puts them in `derived`; recomputing from the legacy raw `player` tables would
+  aggregate `all` twice (`backend/vault.py:parse_vault_html`, `API.md` §Derived
+  scalar fields).
+- `vaultToCharacterDoc` imports `base` stats/talents and stores `/vault`
+  `derived` as `vaultDerived.anchor`; the sheet displays
+  `anchor + (current snapshot - baseline)`, so imported powers/resists/damage
+  start at the vault values instead of engine recomputations
+  (`frontend/src/features/character/import/vault.ts:vaultToCharacterDoc`,
+  `frontend/src/features/character/state/vault-derived.ts`).
+- Primary stats can be genuinely fractional even though the game prints them as
+  integers: `PlayerDumpJSON.lua` dumps raw `getStr()` values, and Dark Gifts
+  raises curse power by a fractional `combatTalentScale` amount
+  (`data/talents/cursed/cursed-aura.lua:curseBonusLevel`), which curse stat
+  bonuses such as `getStrChange = level` inherit
+  (`data/timed_effects/other.lua:CURSE_OF_CORPSES`). The parser truncates stats
+  to match the sheet's `%d` display (`backend/vault.py:parse_vault_html`).
+- Vault primary-stat cells read `current (base N)`. `base.stats` stays the
+  current display/replay anchor; the parenthesised value is imported separately
+  into `base.base_stats` and shown by the Talents stat rail
+  (`backend/vault.py:_BASE_STAT_RE`,
+  `frontend/src/features/talents/stats.ts:baseStatValue`).
+
 ## Renderer integration
 
 The talent worker is a single Lua VM with one `game.player`. `apply_character`
@@ -247,7 +279,8 @@ touched field on exit.
 - `player.getStat` and `player.combat*` use `derived` first, then engine
   computation, then a baseline.
 - Cache keys include talent id, raw/effective level, mastery, `show_points`,
-  `adept`, and the Python `context_key` hash of canonical `player`/`derived`.
+  `adept`, `character_name`, and the Python `context_key` hash of canonical
+  `player`/`derived`.
   Any new field must be included in both the whitelist and the cache key.
 - Restore touched fields on error paths too.
 
@@ -267,8 +300,17 @@ equipment). A new UI feature may need engine bootstrap changes in
   must seed those before the user spends points. Every actor also starts with
   `T_ATTACK = 1`, and some classes add mandatory talents (for example
   Solipsist starts with one point in Solipsism).
-- `no_unlearn_last` talents cannot be reduced below 1 through the normal
-  in-game UI. A builder that allows it is deliberately non-canonical.
+- `no_unlearn_last` is talent-level only and means "never refundable", not
+  "cannot go below 1": `Actor:learnTalent` skips the refund tracker when the
+  flag is set, so no point of that talent can be unlearned at any level
+  (`game/modules/tome/class/Actor.lua:5131`); the UI tooltip calls it
+  "This talent can alter the world in a permanent way; as such, you can never
+  unlearn it once known." (`game/modules/tome/dialogs/LevelupDialog.lua:983`).
+  The builder still permits refunds for planning; the flag only drives the
+  informational mechanics copy.
+  Heavy Armour Training and Solipsism both set it
+  (`data/talents/techniques/combat-training.lua:43`,
+  `data/talents/psionic/solipsism.lua:26`); there is no category-level flag.
 - Mastery is an arbitrary additive bonus; the engine enforces no 0.2 cap.
   Common sources grant 0.1 or 0.2, which is where that UI convention comes
   from.
@@ -341,6 +383,16 @@ equipment). A new UI feature may need engine bootstrap changes in
 
 The engine is authoritative; the vault parser is best-effort.
 
+- Golden vault accuracy: `backend/test_vault_golden.py` compares the `/vault`
+  `player`, `derived`, and `base.stats` for real checked-in pages under
+  `backend/fixtures/vault/golden/` against values scraped from the same HTML by
+  a test-local parser. Refresh the pages with
+  `python3 backend/tools/refresh_vault_goldens.py`; the URL index lives in
+  `backend/vault_goldens.py`.
+- Physical power is not always a vault row. When missing, the parser
+  approximates it from Strength plus equipment `combat_dam`; the golden test
+  allows that approximation as an extra value rather than treating it as
+  displayed truth.
 - Render with `POST /talents/{id}` and inspect `source_code` and `warnings`.
 - Compare a computed value against the engine function, not against the vault
   sheet. The vault import loses equipment, talent bonuses, and some derived
@@ -378,6 +430,10 @@ one cited line here rather than leaving it in a chat or a commit message.
 - Live actor layer order (shadow, base, lower body, upper body, then hands/quiver
   /weapon fronts) comes from `Actor:updateModdableTile`; equipment tiles resolve
   through `resolvers.moddable_tile`, so starter kits decide the doll's gear.
+- Healing factor is a raw actor field (`Actor.lua` defaults it to `1`; Con adds
+  a temporary `healing_factor` bonus in `onStatChange`). A vault sheet shows the
+  final multiplier, so imports keep it in `CharacterDoc.base.healing_factor`
+  instead of `derived`.
 - Talent catalog display names come from `backend/talent_names.json`; ids in
   `categories[].talentIds` without a `talents[]` entry have no resolved name
   (249 of 2,094 in ToME 1.7.6) and are the "internal talents" the builder hides.
@@ -392,3 +448,7 @@ one cited line here rather than leaving it in a chat or a commit message.
   (`backend/lua/tip/engine.lua:56-60`), so tooltips that use `rng.avg` (for
   example `getAnomalyDuration`, `data/talents/chronomancy/anomalies.lua:44`)
   render a deterministic stand-in, not the in-game random value.
+- In-game category order is `ActorTalents.talents_types_def` insertion order and
+  talent order is each type's `talents` array insertion order
+  (`engine/interface/ActorTalents.lua` `newTalentType`/`newTalent`); the catalog
+  must preserve that order rather than sorting by id or tier.

@@ -1,0 +1,147 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.2,
+      1.3
+    ],
+    "description": "Chant the glory of the Sun.",
+    "generic": true,
+    "id": "celestial/chants",
+    "name": "chants",
+    "sourceKinds": [
+      "class",
+      "optional-escort"
+    ],
+    "talentIds": [
+      "T_CHANT_ACOLYTE",
+      "T_CHANT_ILLUMINATE",
+      "T_CHANT_ADEPT",
+      "T_CHANT_RADIANT"
+    ],
+    "type": "celestial"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>You have learned to sing the praises of the Sun, in the form of three defensive Chants.</p><p>Chant of Fortitude: Increases your mental save by 3 and maximum life by 8%.</p><p>Chant of Fortress: Increases your physical save by 3, your physical resistance by 1%, your armour by 1 and your armour hardiness by 15%.</p><p>Chant of Resistance: Increases you spell save by 3, your fire/cold/lightning/acid resistances by 1% and reduces all damage that comes from distant enemies (3 spaces or more) by -6%.</p><p>You may only have one Chant active at a time.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_CHANT_ACOLYTE",
+      "image": "chant_acolyte.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You have learned to sing the praises of the Sun, in the form of three defensive Chants.</p><p>Chant of Fortitude: Increases your mental save by 3 and maximum life by 8%.</p><p>Chant of Fortress: Increases your physical save by 3, your physical resistance by 1%, your armour by 1 and your armour hardiness by 15%.</p><p>Chant of Resistance: Increases you spell save by 3, your fire/cold/lightning/acid resistances by 1% and reduces all damage that comes from distant enemies (3 spaces or more) by -6%.</p><p>You may only have one Chant active at a time.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You have learned to sing the praises of the Sun, in the form of three defensive Chants.</p><p>Chant of Fortitude: Increases your mental save by 3 and maximum life by 8%.</p><p>Chant of Fortress: Increases your physical save by 3, your physical resistance by 1%, your armour by 1 and your armour hardiness by 15%.</p><p>Chant of Resistance: Increases you spell save by 3, your fire/cold/lightning/acid resistances by 1% and reduces all damage that comes from distant enemies (3 spaces or more) by -6%.</p><p>You may only have one Chant active at a time.</p>",
+          "effectiveLevel": 6.0,
+          "mastery": 1.2
+        },
+        {
+          "description": "<p>You have learned to sing the praises of the Sun, in the form of three defensive Chants.</p><p>Chant of Fortitude: Increases your mental save by 3 and maximum life by 8%.</p><p>Chant of Fortress: Increases your physical save by 3, your physical resistance by 1%, your armour by 1 and your armour hardiness by 15%.</p><p>Chant of Resistance: Increases you spell save by 3, your fire/cold/lightning/acid resistances by 1% and reduces all damage that comes from distant enemies (3 spaces or more) by -6%.</p><p>You may only have one Chant active at a time.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Chant Acolyte",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Your Chants now bathe you in a cloak of light, which increases your stamina and mana regenerations by 1.43 per turn and does 35.69 light damage to anyone who hits you in melee.</p><p>These values scale with your Spellpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_CHANT_ILLUMINATE",
+      "image": "chant_illuminate.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Your Chants now bathe you in a cloak of light, which increases your stamina and mana regenerations by 1.26 per turn and does 31.54 light damage to anyone who hits you in melee.</p><p>These values scale with your Spellpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Your Chants now bathe you in a cloak of light, which increases your stamina and mana regenerations by 1.38 per turn and does 34.36 light damage to anyone who hits you in melee.</p><p>These values scale with your Spellpower.</p>",
+          "effectiveLevel": 6.0,
+          "mastery": 1.2
+        },
+        {
+          "description": "<p>Your Chants now bathe you in a cloak of light, which increases your stamina and mana regenerations by 1.43 per turn and does 35.69 light damage to anyone who hits you in melee.</p><p>These values scale with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Chant Illuminate",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Your skill at Chanting now extends the cloak of light, increasing your light radius by 4.</p><p>Also, when you start a new Chant, you will be cured of all cross-tier effects and cured of up to 2 debuffs.</p><p>Chant of Fortitude cures mental effects.</p><p>Chant of Fortress cures physical effects.</p><p>Chant of Resistance cures magical effects.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_CHANT_ADEPT",
+      "image": "chant_adept.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Your skill at Chanting now extends the cloak of light, increasing your light radius by 3.</p><p>Also, when you start a new Chant, you will be cured of all cross-tier effects and cured of up to 1 debuffs.</p><p>Chant of Fortitude cures mental effects.</p><p>Chant of Fortress cures physical effects.</p><p>Chant of Resistance cures magical effects.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Your skill at Chanting now extends the cloak of light, increasing your light radius by 4.</p><p>Also, when you start a new Chant, you will be cured of all cross-tier effects and cured of up to 1 debuffs.</p><p>Chant of Fortitude cures mental effects.</p><p>Chant of Fortress cures physical effects.</p><p>Chant of Resistance cures magical effects.</p>",
+          "effectiveLevel": 6.0,
+          "mastery": 1.2
+        },
+        {
+          "description": "<p>Your skill at Chanting now extends the cloak of light, increasing your light radius by 4.</p><p>Also, when you start a new Chant, you will be cured of all cross-tier effects and cured of up to 2 debuffs.</p><p>Chant of Fortitude cures mental effects.</p><p>Chant of Fortress cures physical effects.</p><p>Chant of Resistance cures magical effects.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Chant Adept",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Your passion for singing the praises of the Sun reaches its zenith.</p><p>Your Chanting now increases your light and fire damage by 21% and, up to 3 times per turn when you are hit by a weapon attack, you will gain 5.8 Positive Energy.</p><p>These values scale with your Spellpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_CHANT_RADIANT",
+      "image": "chant_radiant.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Your passion for singing the praises of the Sun reaches its zenith.</p><p>Your Chanting now increases your light and fire damage by 19% and, up to 3 times per turn when you are hit by a weapon attack, you will gain 5.0 Positive Energy.</p><p>These values scale with your Spellpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Your passion for singing the praises of the Sun reaches its zenith.</p><p>Your Chanting now increases your light and fire damage by 20% and, up to 3 times per turn when you are hit by a weapon attack, you will gain 5.5 Positive Energy.</p><p>These values scale with your Spellpower.</p>",
+          "effectiveLevel": 6.0,
+          "mastery": 1.2
+        },
+        {
+          "description": "<p>Your passion for singing the praises of the Sun reaches its zenith.</p><p>Your Chanting now increases your light and fire damage by 21% and, up to 3 times per turn when you are hit by a weapon attack, you will gain 5.8 Positive Energy.</p><p>These values scale with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Chant Radiant",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

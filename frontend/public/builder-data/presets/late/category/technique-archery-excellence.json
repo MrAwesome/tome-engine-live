@@ -1,0 +1,75 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0
+    ],
+    "description": "Specialized archery techniques that result from honed training.",
+    "generic": false,
+    "id": "technique/archery-excellence",
+    "min_lev": 10,
+    "name": "archery excellence",
+    "sourceKinds": [],
+    "talentIds": [
+      "T_SHOOT_DOWN_OLD",
+      "T_BULL_SHOT_OLD",
+      "T_INTUITIVE_SHOTS_OLD",
+      "T_STRANGLING_SHOT"
+    ],
+    "type": "technique"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Your reflexes are lightning-fast, if you spot a projectile (arrow, shot, spell, &hellip;) you can instantly shoot at it without taking a turn to take it down.</p><p>You can shoot down up to 5 projectiles.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_SHOOT_DOWN_OLD",
+      "image": "shoot_down_old.png",
+      "mastery": 1.0,
+      "name": "Shoot Down",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You rush toward your foe, readying your shot. If you reach the enemy, you release the shot, imbuing it with great power.</p><p>The shot does 280% weapon damage and knocks back your target by 7.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_BULL_SHOT_OLD",
+      "image": "bull_shot_old.png",
+      "mastery": 1.0,
+      "name": "Bull Shot",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Activating this talent enhances your reflexes to incredible levels.  Each time you are attacked in melee, you have a 36% chance get a defensive shot off in time to intercept the attack, fully disrupting it (including extra blows from certain talents), dealing 90% archery damage, and knocking the attacker back 2 tiles.</p><p>Activating this talent will not interrupt reloading.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_INTUITIVE_SHOTS_OLD",
+      "image": "intuitive_shots_old.png",
+      "mastery": 1.0,
+      "name": "Intuitive Shots",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You fire a shot at your target's throat, mouth, or equivalent body part, doing 170% damage and silencing it for 6 turns.</p><p>The silence chance increases with your Accuracy.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_STRANGLING_SHOT",
+      "image": "strangling_shot.png",
+      "mastery": 1.0,
+      "name": "Strangling Shot",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

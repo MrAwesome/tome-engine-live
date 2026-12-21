@@ -11,9 +11,15 @@ export {
   endgamifyOps,
   endgamifySaved,
   openSavedIntoStore,
+  reloadCurrentFromVault,
+  reloadSavedFromVault,
   resetSavedToVault,
 } from "./saved-actions";
 export type {
+  ReloadCurrentOptions,
+  ReloadCurrentResult,
+  ReloadSavedOptions,
+  ReloadSavedResult,
   ResetSavedOptions,
   ResetSavedResult,
   SavedActionOptions,

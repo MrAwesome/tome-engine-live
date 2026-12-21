@@ -51,6 +51,14 @@ PERMANENT_ACTIONS = {
     "elixir_foundations",
     "elixir_brawn",
     "elixir_stoneskin",
+    "elixir_fox",
+    "elixir_avoidance",
+    "elixir_precision",
+    "elixir_mysticism",
+    "elixir_savior",
+    "elixir_mastery",
+    "elixir_explosive_force",
+    "elixir_serendipity",
     "antimagic",
     "antimagic_adept",
     "orb_undeath",
@@ -313,6 +321,7 @@ def check_character_doc(check: Checker, value, path: str = "$") -> None:
         check.number_map(base.get("stats"), f"{path}.base.stats")
         check.number_map(base.get("inc_stats"), f"{path}.base.inc_stats")
         check.number_map(base.get("talents"), f"{path}.base.talents")
+        check.number(base, "healing_factor", f"{path}.base", optional=True)
         _check_talents_types(check, base.get("talents_types"), f"{path}.base.talents_types")
         check.string_array(base, "permanent_items", f"{path}.base")
 
@@ -352,6 +361,14 @@ def check_character_doc(check: Checker, value, path: str = "$") -> None:
             "elixir_foundations",
             "elixir_brawn",
             "elixir_stoneskin",
+            "elixir_fox",
+            "elixir_avoidance",
+            "elixir_precision",
+            "elixir_mysticism",
+            "elixir_savior",
+            "elixir_mastery",
+            "elixir_explosive_force",
+            "elixir_serendipity",
         ):
             check.boolean(toggles, key, toggles_path)
         check.enum(toggles, "heart", toggles_path, {"none", "corrupted", "eaten", "corrupted_eaten"})
@@ -541,6 +558,7 @@ def check_catalog(check: Checker, value, path: str = "$") -> None:
             check.string(item, "image", item_path, optional=True)
             check.boolean(item, "generic", item_path)
             check.boolean(item, "hidden", item_path)
+            check.boolean(item, "levelup_screen_break_line", item_path, optional=True)
             check.string_array(item, "sourceKinds", item_path)
 
     prodigies = check.arr(doc.get("prodigies"), f"{path}.prodigies")
@@ -557,6 +575,7 @@ def check_catalog(check: Checker, value, path: str = "$") -> None:
             check.string(item, "image", item_path, optional=True)
             check.string_array(item, "grantedTalents", item_path, optional=True)
             check.string_array(item, "grantedCategories", item_path, optional=True)
+            check.string(item, "classEvolution", item_path, optional=True)
 
     optional = check.arr(doc.get("optionalCategories"), f"{path}.optionalCategories")
     if optional is not None:
@@ -611,6 +630,11 @@ def check_preset_index(check: Checker, value, path: str = "$") -> None:
     check_engine_identity(check, doc, path)
     check.enum(doc, "preset", path, PRESETS)
     check.boolean(doc, "adept", path)
+    if "context" in doc:
+        context = check.obj(doc["context"], f"{path}.context")
+        if context is not None:
+            check.obj(context.get("player"), f"{path}.context.player")
+            check.obj(context.get("derived"), f"{path}.context.derived")
     categories = check.arr(doc.get("categories"), f"{path}.categories")
     if categories is not None:
         for index, value_item in enumerate(categories):
@@ -657,6 +681,33 @@ def check_preset_category(check: Checker, value, path: str = "$") -> None:
                     for warning_index, warning in enumerate(warnings):
                         if not isinstance(warning, str):
                             check._wrong(f"{item_path}.warnings[{warning_index}]", "string", warning)
+            if "masteryVariants" in item:
+                variants = check.arr(
+                    item["masteryVariants"], f"{item_path}.masteryVariants"
+                )
+                if variants is not None:
+                    for variant_index, variant_value in enumerate(variants):
+                        variant_path = f"{item_path}.masteryVariants[{variant_index}]"
+                        variant = check.obj(variant_value, variant_path)
+                        if variant is None:
+                            continue
+                        check.number(variant, "mastery", variant_path)
+                        check.number(variant, "effectiveLevel", variant_path)
+                        check.string(variant, "description", variant_path)
+                        if "warnings" in variant:
+                            variant_warnings = check.arr(
+                                variant["warnings"], f"{variant_path}.warnings"
+                            )
+                            if variant_warnings is not None:
+                                for warning_index, warning in enumerate(
+                                    variant_warnings
+                                ):
+                                    if not isinstance(warning, str):
+                                        check._wrong(
+                                            f"{variant_path}.warnings[{warning_index}]",
+                                            "string",
+                                            warning,
+                                        )
 
 
 def _check_random_character(check: Checker, value, path: str) -> None:

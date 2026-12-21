@@ -1,0 +1,126 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Harness the power of ice to freeze and shatter your foes.",
+    "generic": false,
+    "id": "spell/ice",
+    "min_lev": 10,
+    "name": "ice",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_FREEZE",
+      "T_FROZEN_GROUND",
+      "T_SHATTER",
+      "T_UTTERCOLD"
+    ],
+    "type": "spell"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Condenses ambient water on a target, freezing it for 9 turns and damaging it for 303.00.</p><p>If this is used on a friendly target the cooldown is reduced by 33%.</p><p>The damage will increase with your Spellpower.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_FREEZE",
+      "image": "freeze.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Condenses ambient water on a target, freezing it for 8 turns and damaging it for 267.41.</p><p>If this is used on a friendly target the cooldown is reduced by 33%.</p><p>The damage will increase with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Condenses ambient water on a target, freezing it for 9 turns and damaging it for 303.00.</p><p>If this is used on a friendly target the cooldown is reduced by 33%.</p><p>The damage will increase with your Spellpower.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Freeze",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Blast a wave of cold all around you with a radius of 8, doing 251.89 cold damage and freezing creatures to the ground for 4 turns.</p><p>Affected creatures can still act, but cannot move.</p><p>For each affected creature that is also wet the cooldown of Shatter decreases by 2.</p><p>The damage will increase with your Spellpower.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_FROZEN_GROUND",
+      "image": "frozen_ground.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Blast a wave of cold all around you with a radius of 7, doing 222.30 cold damage and freezing creatures to the ground for 4 turns.</p><p>Affected creatures can still act, but cannot move.</p><p>For each affected creature that is also wet the cooldown of Shatter decreases by 2.</p><p>The damage will increase with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Blast a wave of cold all around you with a radius of 8, doing 251.89 cold damage and freezing creatures to the ground for 4 turns.</p><p>Affected creatures can still act, but cannot move.</p><p>For each affected creature that is also wet the cooldown of Shatter decreases by 2.</p><p>The damage will increase with your Spellpower.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Frozen Ground",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Shatter all frozen targets in your line of sight, doing 289.41 cold damage.</p><p>Depending on the target's rank, there will also be an additional effect:</p><ul><li> Critters will be instantly killed</li><li> +50% critical chance against Normal rank</li><li> +25% critical chance against Elites or Bosses</li></ul><p>All affected foes will get the wet effect.</p><p>At most, it will affect 11 foes.</p><p>If you are yourself Frozen, it will instantly be destroyed.</p><p>The damage will increase with your Spellpower.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_SHATTER",
+      "image": "shatter.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Shatter all frozen targets in your line of sight, doing 255.42 cold damage.</p><p>Depending on the target's rank, there will also be an additional effect:</p><ul><li> Critters will be instantly killed</li><li> +50% critical chance against Normal rank</li><li> +25% critical chance against Elites or Bosses</li></ul><p>All affected foes will get the wet effect.</p><p>At most, it will affect 9 foes.</p><p>If you are yourself Frozen, it will instantly be destroyed.</p><p>The damage will increase with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Shatter all frozen targets in your line of sight, doing 289.41 cold damage.</p><p>Depending on the target's rank, there will also be an additional effect:</p><ul><li> Critters will be instantly killed</li><li> +50% critical chance against Normal rank</li><li> +25% critical chance against Elites or Bosses</li></ul><p>All affected foes will get the wet effect.</p><p>At most, it will affect 11 foes.</p><p>If you are yourself Frozen, it will instantly be destroyed.</p><p>The damage will increase with your Spellpower.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Shatter",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Surround yourself with Uttercold, increasing all your cold damage by 14.1% and ignoring 52% cold resistance of your targets</p><p>In addition you pierce through iceblocks easily, reducing damage absorbed from your attacks by iceblocks by 100%.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_UTTERCOLD",
+      "image": "uttercold.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Surround yourself with Uttercold, increasing all your cold damage by 11.9% and ignoring 49% cold resistance of your targets</p><p>In addition you pierce through iceblocks easily, reducing damage absorbed from your attacks by iceblocks by 100%.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Surround yourself with Uttercold, increasing all your cold damage by 14.1% and ignoring 52% cold resistance of your targets</p><p>In addition you pierce through iceblocks easily, reducing damage absorbed from your attacks by iceblocks by 100%.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Uttercold",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

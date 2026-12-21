@@ -1,0 +1,125 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Summon the power of the Sun to burn your foes.",
+    "generic": false,
+    "id": "celestial/sun",
+    "name": "sun",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_SUN_BEAM",
+      "T_PATH_OF_THE_SUN",
+      "T_SUN_VENGEANCE",
+      "T_SUNCLOAK"
+    ],
+    "type": "celestial"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Calls forth a ray of light from the Sun, doing 184.2 Light damage to the target.</p><p>At level 3 the ray will be so intense it will also blind the target and everyone in a radius 2 around it for 4 turns.</p><p>The damage dealt will increase with your Spellpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_SUN_BEAM",
+      "image": "sun_beam.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Calls forth a ray of light from the Sun, doing 162.8 Light damage to the target.</p><p>At level 3 the ray will be so intense it will also blind the target and everyone in a radius 2 around it for 4 turns.</p><p>The damage dealt will increase with your Spellpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Calls forth a ray of light from the Sun, doing 184.2 Light damage to the target.</p><p>At level 3 the ray will be so intense it will also blind the target and everyone in a radius 2 around it for 4 turns.</p><p>The damage dealt will increase with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Sun Ray",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>A path of sunlight appears in front of you for 5 turns. All foes standing inside take 49.4 Light damage per turn.</p><p>While standing in the path, your movement takes no time and can not trigger traps.</p><p>The damage done will increase with your Spellpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_PATH_OF_THE_SUN",
+      "image": "path_of_the_sun.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>A path of sunlight appears in front of you for 5 turns. All foes standing inside take 43.7 Light damage per turn.</p><p>While standing in the path, your movement takes no time and can not trigger traps.</p><p>The damage done will increase with your Spellpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>A path of sunlight appears in front of you for 5 turns. All foes standing inside take 49.4 Light damage per turn.</p><p>While standing in the path, your movement takes no time and can not trigger traps.</p><p>The damage done will increase with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Path of the Sun",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Infuse yourself with the raging fury of the Sun, increasing your physical and spell critical chance by 12%.</p><p>Each time you crit with a physical attack or a spell you have 75% chance to gain Sun's Vengeance for 2 turns.</p><p>While affected by Sun's Vengeance, your Sun Ray will take no time to use and will deal 25% more damage.</p><p>If Sun Ray was on cooldown, the remaining turns are reduced by one instead.</p><p>This effect can only happen once per turn.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_SUN_VENGEANCE",
+      "image": "sun_vengeance.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Infuse yourself with the raging fury of the Sun, increasing your physical and spell critical chance by 10%.</p><p>Each time you crit with a physical attack or a spell you have 69% chance to gain Sun's Vengeance for 2 turns.</p><p>While affected by Sun's Vengeance, your Sun Ray will take no time to use and will deal 25% more damage.</p><p>If Sun Ray was on cooldown, the remaining turns are reduced by one instead.</p><p>This effect can only happen once per turn.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Infuse yourself with the raging fury of the Sun, increasing your physical and spell critical chance by 12%.</p><p>Each time you crit with a physical attack or a spell you have 75% chance to gain Sun's Vengeance for 2 turns.</p><p>While affected by Sun's Vengeance, your Sun Ray will take no time to use and will deal 25% more damage.</p><p>If Sun Ray was on cooldown, the remaining turns are reduced by one instead.</p><p>This effect can only happen once per turn.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Sun's Vengeance",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You wrap yourself in a cloak of sunlight that empowers your magic and protects you for 6 turns.</p><p>While the cloak is active, your spell casting speed is increased by 22%, your spell cooldowns are reduced by 38%, and you cannot take more than 55% of your maximum life from a single blow.</p><p>The effects will increase with your Spellpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_SUNCLOAK",
+      "image": "suncloak.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You wrap yourself in a cloak of sunlight that empowers your magic and protects you for 6 turns.</p><p>While the cloak is active, your spell casting speed is increased by 19%, your spell cooldowns are reduced by 36%, and you cannot take more than 59% of your maximum life from a single blow.</p><p>The effects will increase with your Spellpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You wrap yourself in a cloak of sunlight that empowers your magic and protects you for 6 turns.</p><p>While the cloak is active, your spell casting speed is increased by 22%, your spell cooldowns are reduced by 38%, and you cannot take more than 55% of your maximum life from a single blow.</p><p>The effects will increase with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Suncloak",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

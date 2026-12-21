@@ -1,0 +1,126 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Use small automated devices to control the battlefield.",
+    "generic": false,
+    "id": "steamtech/automation",
+    "min_lev": 10,
+    "name": "automation",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_PULSE_DETONATOR",
+      "T_FLYING_GRAPPLE",
+      "T_NET_PROJECTOR",
+      "T_SAWFIELD"
+    ],
+    "type": "steamtech"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Sends a pulse detonator to the target. Upon arrival it explodes in radius 4 cone, dealing 192.90 physical damage, knocking back foes by 3 and dazing them for 7 turns.</p><p>Damage increases with your steampower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_PULSE_DETONATOR",
+      "image": "pulse_detonator.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Sends a pulse detonator to the target. Upon arrival it explodes in radius 4 cone, dealing 170.49 physical damage, knocking back foes by 3 and dazing them for 5 turns.</p><p>Damage increases with your steampower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Sends a pulse detonator to the target. Upon arrival it explodes in radius 4 cone, dealing 192.90 physical damage, knocking back foes by 3 and dazing them for 7 turns.</p><p>Damage increases with your steampower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Pulse Detonator",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You send a small steam-powered flying grapple to a target. The drone is homing so if the target moves it will follow.</p><p>When it reaches its target it deploys grapples in all directions around it in radius 4.</p><p>The grapples latch onto any foes and pull them toward the target. If they are stopped by a creature (or the target) both them and the creature take 149.49 physical damage.</p><p></p>",
+      "effectiveLevel": 6.5,
+      "id": "T_FLYING_GRAPPLE",
+      "image": "flying_grapple.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You send a small steam-powered flying grapple to a target. The drone is homing so if the target moves it will follow.</p><p>When it reaches its target it deploys grapples in all directions around it in radius 4.</p><p>The grapples latch onto any foes and pull them toward the target. If they are stopped by a creature (or the target) both them and the creature take 132.13 physical damage.</p><p></p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You send a small steam-powered flying grapple to a target. The drone is homing so if the target moves it will follow.</p><p>When it reaches its target it deploys grapples in all directions around it in radius 4.</p><p>The grapples latch onto any foes and pull them toward the target. If they are stopped by a creature (or the target) both them and the creature take 149.49 physical damage.</p><p></p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Flying Grapple",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Sends a lightly electrified net of radius 2 toward a target, all creatures caught inside will be pinned in place for 5 turns.</p><p>While the electricity is not enough to do damage it does shock their body, reducing all resistances by 50%.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_NET_PROJECTOR",
+      "image": "net_projector.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Sends a lightly electrified net of radius 2 toward a target, all creatures caught inside will be pinned in place for 5 turns.</p><p>While the electricity is not enough to do damage it does shock their body, reducing all resistances by 45%.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Sends a lightly electrified net of radius 2 toward a target, all creatures caught inside will be pinned in place for 5 turns.</p><p>While the electricity is not enough to do damage it does shock their body, reducing all resistances by 50%.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Net Projector",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>For 4 turns many small saws circle around the target in radius 4, making any creature caught inside bleed for 158.14 physical damage.</p><p>Damage increases with your steampower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_SAWFIELD",
+      "image": "sawfield.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>For 4 turns many small saws circle around the target in radius 4, making any creature caught inside bleed for 139.77 physical damage.</p><p>Damage increases with your steampower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>For 4 turns many small saws circle around the target in radius 4, making any creature caught inside bleed for 158.14 physical damage.</p><p>Damage increases with your steampower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Sawfield",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

@@ -1,0 +1,126 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "A blend of ranged and dual-weapon combat.",
+    "generic": false,
+    "id": "chronomancy/threaded-combat",
+    "min_lev": 10,
+    "name": "Threaded Combat",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_THREAD_WALK",
+      "T_BLENDED_THREADS",
+      "T_THREAD_THE_NEEDLE",
+      "T_WARDEN_S_CALL"
+    ],
+    "type": "chronomancy"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Attack with your bow or dual-weapons for 165% damage.  If you shoot an arrow you'll teleport near the target location.  If you use your dual-weapons you'll teleport up to your bow's range away.</p><p>Additionally you now go Out of Phase for five turns after any teleport, gaining 23 defense and 14% resist all.</p><p>The Out of Phase bonuses will scale with your Magic stat.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_THREAD_WALK",
+      "image": "thread_walk.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Attack with your bow or dual-weapons for 157% damage.  If you shoot an arrow you'll teleport near the target location.  If you use your dual-weapons you'll teleport up to your bow's range away.</p><p>Additionally you now go Out of Phase for five turns after any teleport, gaining 21 defense and 13% resist all.</p><p>The Out of Phase bonuses will scale with your Magic stat.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Attack with your bow or dual-weapons for 165% damage.  If you shoot an arrow you'll teleport near the target location.  If you use your dual-weapons you'll teleport up to your bow's range away.</p><p>Additionally you now go Out of Phase for five turns after any teleport, gaining 23 defense and 14% resist all.</p><p>The Out of Phase bonuses will scale with your Magic stat.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Thread Walk",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Each time you hit with an arrow you reduce the cooldown of one Blade Threading talent on cooldown by one turn.</p><p>Each time you hit with a melee weapon you reduce the cooldown of one Bow Threading talent on cooldown by one turn.</p><p>This effect can only occur 9 times per turn.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_BLENDED_THREADS",
+      "image": "blended_threads.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Each time you hit with an arrow you reduce the cooldown of one Blade Threading talent on cooldown by one turn.</p><p>Each time you hit with a melee weapon you reduce the cooldown of one Bow Threading talent on cooldown by one turn.</p><p>This effect can only occur 7 times per turn.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Each time you hit with an arrow you reduce the cooldown of one Blade Threading talent on cooldown by one turn.</p><p>Each time you hit with a melee weapon you reduce the cooldown of one Bow Threading talent on cooldown by one turn.</p><p>This effect can only occur 9 times per turn.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Blended Threads",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Attack with your bow or dual-weapons for 253% damage.  If you use your bow you'll shoot all targets in a beam.  If you use your dual-weapons you'll attack all targets within a radius of one around you.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_THREAD_THE_NEEDLE",
+      "image": "thread_the_needle.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Attack with your bow or dual-weapons for 235% damage.  If you use your bow you'll shoot all targets in a beam.  If you use your dual-weapons you'll attack all targets within a radius of one around you.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Attack with your bow or dual-weapons for 253% damage.  If you use your bow you'll shoot all targets in a beam.  If you use your dual-weapons you'll attack all targets within a radius of one around you.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Thread the Needle",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>When you hit with a melee or arrow attack, there is a 52% chance that a warden will appear from another timeline to attack a random enemy.</p><p>The summoned warden will attempt a melee attack if you made an arrow attack, or an arrow attack if you made a melee attack.</p><p>These wardens are out of phase with your reality and deal 17% less damage, and their arrows will pass through friendly targets.</p><p>A warden can only be summoned this way once per turn and they return to their own timeline after attacking.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_WARDEN_S_CALL",
+      "image": "warden_s_call.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>When you hit with a melee or arrow attack, there is a 50% chance that a warden will appear from another timeline to attack a random enemy.</p><p>The summoned warden will attempt a melee attack if you made an arrow attack, or an arrow attack if you made a melee attack.</p><p>These wardens are out of phase with your reality and deal 20% less damage, and their arrows will pass through friendly targets.</p><p>A warden can only be summoned this way once per turn and they return to their own timeline after attacking.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>When you hit with a melee or arrow attack, there is a 52% chance that a warden will appear from another timeline to attack a random enemy.</p><p>The summoned warden will attempt a melee attack if you made an arrow attack, or an arrow attack if you made a melee attack.</p><p>These wardens are out of phase with your reality and deal 17% less damage, and their arrows will pass through friendly targets.</p><p>A warden can only be summoned this way once per turn and they return to their own timeline after attacking.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Warden's Call",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

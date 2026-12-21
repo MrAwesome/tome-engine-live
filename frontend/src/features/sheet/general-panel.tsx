@@ -20,6 +20,7 @@ import {
   currentPoolValues,
   formatSheetNumber,
   poolValue,
+  optionalPlayerNumber,
   resourceRows,
   statValue,
   type PoolId,
@@ -147,6 +148,7 @@ function VitalsSection({ snapshot }: { snapshot: Snapshot | null }) {
   const rows = resourceRows(snapshot);
   const life = rows.find((row) => row.id === "life");
   const resources = rows.filter((row) => row.id !== "life");
+  const healingFactor = optionalPlayerNumber(snapshot, "healing_factor");
 
   return (
     <section className="sheet-section" aria-labelledby={headingId}>
@@ -187,6 +189,12 @@ function VitalsSection({ snapshot }: { snapshot: Snapshot | null }) {
           ) : null}
 
           <dl className="sheet-resources">
+            {healingFactor !== null ? (
+              <div>
+                <dt>Healing factor</dt>
+                <dd>{formatSheetNumber(healingFactor * 100)}%</dd>
+              </div>
+            ) : null}
             {resources.map((row) => (
               <div key={row.id}>
                 <dt>{row.label}</dt>

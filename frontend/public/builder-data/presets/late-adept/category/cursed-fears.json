@@ -1,0 +1,125 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Use the fear that lies at the heart of your curse to attack the minds of your enemies.",
+    "generic": false,
+    "id": "cursed/fears",
+    "name": "fears",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_INSTILL_FEAR",
+      "T_HEIGHTEN_FEAR",
+      "T_TYRANT",
+      "T_PANIC"
+    ],
+    "type": "cursed"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Instill fear in your foes within 2 radius of a target location dealing 33.50 mind and 33.50 darkness damage and causing one of 4 possible fears that last for 8 turns.</p><p>The targets can save vs your Mindpower to resist the effect.</p><p>Fear effects improve with your Mindpower.</p><p></p><p>Possible fears are:</p><p><span style=\"color: #ff7700\"><span class=\"tstr-color-ORANGE\">Paranoid:</span></span> Gives the target an 36% chance to physically attack a nearby creature, friend or foe. If hit, their target will be afflicted with Paranoia as well.</p><p><span style=\"color: #ff7700\"><span class=\"tstr-color-ORANGE\">Despair:</span></span> Reduces mind resist, mindsave, armour and defence by 35.</p><p><span style=\"color: #ff7700\"><span class=\"tstr-color-ORANGE\">Terrified:</span></span> Deals 8.00 mind and 8.00 darkness damage per turn and increases cooldowns by 57%.</p><p><span style=\"color: #ff7700\"><span class=\"tstr-color-ORANGE\">Haunted:</span></span> Causes the target to suffer 12.95 mind and 12.95 darkness damage for each detrimental mental effect every turn.</p><p></p>",
+      "effectiveLevel": 8.45,
+      "id": "T_INSTILL_FEAR",
+      "image": "instill_fear.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Instill fear in your foes within 2 radius of a target location dealing 29.50 mind and 29.50 darkness damage and causing one of 4 possible fears that last for 8 turns.</p><p>The targets can save vs your Mindpower to resist the effect.</p><p>Fear effects improve with your Mindpower.</p><p></p><p>Possible fears are:</p><p><span style=\"color: #ff7700\"><span class=\"tstr-color-ORANGE\">Paranoid:</span></span> Gives the target an 32% chance to physically attack a nearby creature, friend or foe. If hit, their target will be afflicted with Paranoia as well.</p><p><span style=\"color: #ff7700\"><span class=\"tstr-color-ORANGE\">Despair:</span></span> Reduces mind resist, mindsave, armour and defence by 31.</p><p><span style=\"color: #ff7700\"><span class=\"tstr-color-ORANGE\">Terrified:</span></span> Deals 7.00 mind and 7.00 darkness damage per turn and increases cooldowns by 50%.</p><p><span style=\"color: #ff7700\"><span class=\"tstr-color-ORANGE\">Haunted:</span></span> Causes the target to suffer 11.43 mind and 11.43 darkness damage for each detrimental mental effect every turn.</p><p></p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Instill fear in your foes within 2 radius of a target location dealing 33.50 mind and 33.50 darkness damage and causing one of 4 possible fears that last for 8 turns.</p><p>The targets can save vs your Mindpower to resist the effect.</p><p>Fear effects improve with your Mindpower.</p><p></p><p>Possible fears are:</p><p><span style=\"color: #ff7700\"><span class=\"tstr-color-ORANGE\">Paranoid:</span></span> Gives the target an 36% chance to physically attack a nearby creature, friend or foe. If hit, their target will be afflicted with Paranoia as well.</p><p><span style=\"color: #ff7700\"><span class=\"tstr-color-ORANGE\">Despair:</span></span> Reduces mind resist, mindsave, armour and defence by 35.</p><p><span style=\"color: #ff7700\"><span class=\"tstr-color-ORANGE\">Terrified:</span></span> Deals 8.00 mind and 8.00 darkness damage per turn and increases cooldowns by 57%.</p><p><span style=\"color: #ff7700\"><span class=\"tstr-color-ORANGE\">Haunted:</span></span> Causes the target to suffer 12.95 mind and 12.95 darkness damage for each detrimental mental effect every turn.</p><p></p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Instill Fear",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Heighten the fears of those near to you. Any foe you attempt to inflict a fear upon and who remains in a radius of 8 and in sight of you for 4 (non-consecutive) turns, will take 21.00 mind and 21.00 darkness damage and gain a new fear that lasts for 8 turns.</p><p>This effect completely ignores fear resistance, but can be saved against.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_HEIGHTEN_FEAR",
+      "image": "heighten_fear.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Heighten the fears of those near to you. Any foe you attempt to inflict a fear upon and who remains in a radius of 8 and in sight of you for 4 (non-consecutive) turns, will take 18.50 mind and 18.50 darkness damage and gain a new fear that lasts for 8 turns.</p><p>This effect completely ignores fear resistance, but can be saved against.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Heighten the fears of those near to you. Any foe you attempt to inflict a fear upon and who remains in a radius of 8 and in sight of you for 4 (non-consecutive) turns, will take 21.00 mind and 21.00 darkness damage and gain a new fear that lasts for 8 turns.</p><p>This effect completely ignores fear resistance, but can be saved against.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Heighten Fear",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Impose your tyranny on the minds of those who fear you. When a foe gains a new fear, you have a 52% chance to increase the duration of their heightened fear and one random existing fear effect by 5 turns, to a maximum of 8 turns.</p><p>Additionally, you gain 2 Mindpower and Physical power for 5 turns every time you apply a fear, stacking up to 27 times.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_TYRANT",
+      "image": "tyrant.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Impose your tyranny on the minds of those who fear you. When a foe gains a new fear, you have a 49% chance to increase the duration of their heightened fear and one random existing fear effect by 4 turns, to a maximum of 8 turns.</p><p>Additionally, you gain 2 Mindpower and Physical power for 5 turns every time you apply a fear, stacking up to 23 times.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Impose your tyranny on the minds of those who fear you. When a foe gains a new fear, you have a 52% chance to increase the duration of their heightened fear and one random existing fear effect by 5 turns, to a maximum of 8 turns.</p><p>Additionally, you gain 2 Mindpower and Physical power for 5 turns every time you apply a fear, stacking up to 27 times.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Tyrant",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Panic your enemies within a range of 4 for 9 turns. Anyone who fails to make a mental save against your Mindpower has a 48% chance each turn of trying to run away from you.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_PANIC",
+      "image": "panic.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Panic your enemies within a range of 4 for 8 turns. Anyone who fails to make a mental save against your Mindpower has a 43% chance each turn of trying to run away from you.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Panic your enemies within a range of 4 for 9 turns. Anyone who fails to make a mental save against your Mindpower has a 48% chance each turn of trying to run away from you.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Panic",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

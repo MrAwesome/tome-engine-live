@@ -1,0 +1,125 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "That Old Black Magic.",
+    "generic": true,
+    "id": "corruption/black-magic",
+    "name": "black-magic",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_BLEAK_OUTCOME",
+      "T_STRIPPED_LIFE",
+      "T_GRIM_FUTURE",
+      "T_OMINOUS_SHADOW"
+    ],
+    "type": "corruption"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Your actions foreshadow a bleak outcome for your foes.</p><p>Each time you deal darkness, fire, blight or acid damage you curse your foe with an effect that stacks up to 13 times (this can happen only once per creature per turn).</p><p>The vim you get for killing the creature is increased by 100% for every stack of Bleak Outcome.</p><p>The vim's worth of a creature depends on your Willpower.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_BLEAK_OUTCOME",
+      "image": "bleak_outcome.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Your actions foreshadow a bleak outcome for your foes.</p><p>Each time you deal darkness, fire, blight or acid damage you curse your foe with an effect that stacks up to 11 times (this can happen only once per creature per turn).</p><p>The vim you get for killing the creature is increased by 100% for every stack of Bleak Outcome.</p><p>The vim's worth of a creature depends on your Willpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Your actions foreshadow a bleak outcome for your foes.</p><p>Each time you deal darkness, fire, blight or acid damage you curse your foe with an effect that stacks up to 13 times (this can happen only once per creature per turn).</p><p>The vim you get for killing the creature is increased by 100% for every stack of Bleak Outcome.</p><p>The vim's worth of a creature depends on your Willpower.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Bleak Outcome",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>For each stack of Bleak Outcome up to 13 the afflicted creatures are weakened, reducing their resistances by 2%.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_STRIPPED_LIFE",
+      "image": "stripped_life.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>For each stack of Bleak Outcome up to 11 the afflicted creatures are weakened, reducing their resistances by 2%.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>For each stack of Bleak Outcome up to 13 the afflicted creatures are weakened, reducing their resistances by 2%.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Weakened Soul",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>The future looks grim indeed&hellip; for your foes.</p><p>You can target a creature affected by Bleak Outcome to consume up to 13 stacks, dealing 18.90 darkness damage to it for every stack and increasing your Spellpower by 4 per stacks for 6 turns.</p><p>While powered-up you can not apply new Bleak Outcome stacks.\t\t</p><p>Damage is based on your Spellpower.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_GRIM_FUTURE",
+      "image": "grim_future.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>The future looks grim indeed&hellip; for your foes.</p><p>You can target a creature affected by Bleak Outcome to consume up to 11 stacks, dealing 16.68 darkness damage to it for every stack and increasing your Spellpower by 4 per stacks for 6 turns.</p><p>While powered-up you can not apply new Bleak Outcome stacks.\t\t</p><p>Damage is based on your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>The future looks grim indeed&hellip; for your foes.</p><p>You can target a creature affected by Bleak Outcome to consume up to 13 stacks, dealing 18.90 darkness damage to it for every stack and increasing your Spellpower by 4 per stacks for 6 turns.</p><p>While powered-up you can not apply new Bleak Outcome stacks.\t\t</p><p>Damage is based on your Spellpower.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Grim Future",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>By gorging yourself on up to 13 stacks of Bleak Outcome from a creature, you turn into an Ominous Shadow for one turn per stack.</p><p>While transformed you are invisible (power 59), convert 100% of all damage done to darkness and gain darkness resistance penetration and damage increase equal to your highest.</p><p>While transformed you can not apply new Bleak Outcome stacks.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_OMINOUS_SHADOW",
+      "image": "ominous_shadow.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>By gorging yourself on up to 11 stacks of Bleak Outcome from a creature, you turn into an Ominous Shadow for one turn per stack.</p><p>While transformed you are invisible (power 52), convert 100% of all damage done to darkness and gain darkness resistance penetration and damage increase equal to your highest.</p><p>While transformed you can not apply new Bleak Outcome stacks.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>By gorging yourself on up to 13 stacks of Bleak Outcome from a creature, you turn into an Ominous Shadow for one turn per stack.</p><p>While transformed you are invisible (power 59), convert 100% of all damage done to darkness and gain darkness resistance penetration and damage increase equal to your highest.</p><p>While transformed you can not apply new Bleak Outcome stacks.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Ominous Shadow",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

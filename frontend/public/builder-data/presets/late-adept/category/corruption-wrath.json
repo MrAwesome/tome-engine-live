@@ -1,0 +1,126 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Destroy your enemies with intense two-handed physical attacks fueled by demonic power.",
+    "generic": false,
+    "id": "corruption/wrath",
+    "min_lev": 10,
+    "name": "wrath",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_OBLITERATING_SMASH",
+      "T_DETONATING_CHARGE",
+      "T_VORACIOUS_BLADE",
+      "T_DESTROYER"
+    ],
+    "type": "corruption"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Swing your weapon with incredible force, striking all enemies in a radius 3 semicircle, dealing 223% weapon damage to all targets.</p><p>Starting from talent level 5, all targets hit will have their armour and saves reduced by 26.</p><p>This attack can not miss.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_OBLITERATING_SMASH",
+      "image": "obliterating_smash.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Swing your weapon with incredible force, striking all enemies in a radius 3 semicircle, dealing 199% weapon damage to all targets.</p><p>Starting from talent level 5, all targets hit will have their armour and saves reduced by 23.</p><p>This attack can not miss.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Swing your weapon with incredible force, striking all enemies in a radius 3 semicircle, dealing 223% weapon damage to all targets.</p><p>Starting from talent level 5, all targets hit will have their armour and saves reduced by 26.</p><p>This attack can not miss.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Obliterating Smash",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Launch yourself toward a target. If the target is reached you get a free attack doing 231% weapon damage.</p><p>If the attack hits you release a massive burst of fire in radius 6, knocking away all enemies except your target and dealing 188 damage.</p><p>You must charge from at least 2 tiles away.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_DETONATING_CHARGE",
+      "image": "detonating_charge.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Launch yourself toward a target. If the target is reached you get a free attack doing 209% weapon damage.</p><p>If the attack hits you release a massive burst of fire in radius 5, knocking away all enemies except your target and dealing 166 damage.</p><p>You must charge from at least 2 tiles away.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Launch yourself toward a target. If the target is reached you get a free attack doing 231% weapon damage.</p><p>If the attack hits you release a massive burst of fire in radius 6, knocking away all enemies except your target and dealing 188 damage.</p><p>You must charge from at least 2 tiles away.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Detonating Charge",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Your blade drinks in death. Whenever you score a kill with this talent off cooldown, your next 5 melee attacks within 6 turns will always critically strike, and you gain 41% critical multiplier for the duration.</p><p>Additionally, you gain an extra 7 vim per kill.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_VORACIOUS_BLADE",
+      "image": "voracious_blade.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Your blade drinks in death. Whenever you score a kill with this talent off cooldown, your next 4 melee attacks within 6 turns will always critically strike, and you gain 35% critical multiplier for the duration.</p><p>Additionally, you gain an extra 5 vim per kill.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Your blade drinks in death. Whenever you score a kill with this talent off cooldown, your next 5 melee attacks within 6 turns will always critically strike, and you gain 41% critical multiplier for the duration.</p><p>Additionally, you gain an extra 7 vim per kill.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Voracious Blade",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Your body overflows with the power of the Fearscape, turning you into a powerful demon for 8 turns. This increases your stamina regen and physical power by 29, and your disarm and stun immunity by 73%.</p><p>The physical power, stamina regen, and status resistances increase with your spellpower.</p><p>Your other talents also gain a variety of bonuses:</p><ul><li>Draining Assault: Reduces cooldown by 2.</li><li>Reckless Strike: Gain 50% resistance penetration for all elements for 6 turns.</li><li>Obliterating Smash: Increases range by 2.</li><li>Abduction: If it hits, get an additional 3 attacks at 35% weapon damage.</li><li>Incinerating Blows: Increases chance of bonus damage to 75%.</li><li>Fearfeast: Gain 2.0 vim per stack.</li><li>Maw of Urh'rok: Increases cone width by 50 degrees.</li></ul>",
+      "effectiveLevel": 8.45,
+      "id": "T_DESTROYER",
+      "image": "destroyer.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Your body overflows with the power of the Fearscape, turning you into a powerful demon for 7 turns. This increases your stamina regen and physical power by 27, and your disarm and stun immunity by 68%.</p><p>The physical power, stamina regen, and status resistances increase with your spellpower.</p><p>Your other talents also gain a variety of bonuses:</p><ul><li>Draining Assault: Reduces cooldown by 2.</li><li>Reckless Strike: Gain 50% resistance penetration for all elements for 6 turns.</li><li>Obliterating Smash: Increases range by 2.</li><li>Abduction: If it hits, get an additional 3 attacks at 35% weapon damage.</li><li>Incinerating Blows: Increases chance of bonus damage to 75%.</li><li>Fearfeast: Gain 2.0 vim per stack.</li><li>Maw of Urh'rok: Increases cone width by 50 degrees.</li></ul>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Your body overflows with the power of the Fearscape, turning you into a powerful demon for 8 turns. This increases your stamina regen and physical power by 29, and your disarm and stun immunity by 73%.</p><p>The physical power, stamina regen, and status resistances increase with your spellpower.</p><p>Your other talents also gain a variety of bonuses:</p><ul><li>Draining Assault: Reduces cooldown by 2.</li><li>Reckless Strike: Gain 50% resistance penetration for all elements for 6 turns.</li><li>Obliterating Smash: Increases range by 2.</li><li>Abduction: If it hits, get an additional 3 attacks at 35% weapon damage.</li><li>Incinerating Blows: Increases chance of bonus damage to 75%.</li><li>Fearfeast: Gain 2.0 vim per stack.</li><li>Maw of Urh'rok: Increases cone width by 50 degrees.</li></ul>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Destroyer",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

@@ -1,0 +1,125 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Take on the defining aspects of a Cold Drake.",
+    "generic": false,
+    "id": "wild-gift/cold-drake",
+    "name": "cold drake aspect",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_ICE_CLAW",
+      "T_ICY_SKIN",
+      "T_ICE_WALL",
+      "T_ICE_BREATH"
+    ],
+    "type": "wild-gift"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>You call upon the mighty claw of a cold drake and rake a wave of freezing cold in front of you, doing 188% weapon damage as Ice damage in a cone of radius 3. Ice damage gives a chance of freezing the target.</p><p>Every level in Ice Claw additionally raises your Physical Save by 2.</p><p>Each point in cold drake talents also increases your cold resistance by 1%.</p><p></p><p>This talent will also attack with your shield, if you have one equipped.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_ICE_CLAW",
+      "image": "ice_claw.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You call upon the mighty claw of a cold drake and rake a wave of freezing cold in front of you, doing 178% weapon damage as Ice damage in a cone of radius 3. Ice damage gives a chance of freezing the target.</p><p>Every level in Ice Claw additionally raises your Physical Save by 2.</p><p>Each point in cold drake talents also increases your cold resistance by 1%.</p><p></p><p>This talent will also attack with your shield, if you have one equipped.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You call upon the mighty claw of a cold drake and rake a wave of freezing cold in front of you, doing 188% weapon damage as Ice damage in a cone of radius 3. Ice damage gives a chance of freezing the target.</p><p>Every level in Ice Claw additionally raises your Physical Save by 2.</p><p>Each point in cold drake talents also increases your cold resistance by 1%.</p><p></p><p>This talent will also attack with your shield, if you have one equipped.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Ice Claw",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Your skin forms icy scales and your flesh toughens, increasing your Maximum Life by 17% and your Armour by 20.</p><p>You also deal 35.90 cold damage to any enemies that physically strike you.</p><p>Each point in cold drake talents also increases your cold resistance by 1%.</p><p>The life increase will scale with your Talent Level, and your Armour and retaliation cold damage will scale with Mindpower.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_ICY_SKIN",
+      "image": "icy_skin.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Your skin forms icy scales and your flesh toughens, increasing your Maximum Life by 15% and your Armour by 18.</p><p>You also deal 32.86 cold damage to any enemies that physically strike you.</p><p>Each point in cold drake talents also increases your cold resistance by 1%.</p><p>The life increase will scale with your Talent Level, and your Armour and retaliation cold damage will scale with Mindpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Your skin forms icy scales and your flesh toughens, increasing your Maximum Life by 17% and your Armour by 20.</p><p>You also deal 35.90 cold damage to any enemies that physically strike you.</p><p>Each point in cold drake talents also increases your cold resistance by 1%.</p><p>The life increase will scale with your Talent Level, and your Armour and retaliation cold damage will scale with Mindpower.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Icy Skin",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Summons an icy wall of 11 length for 10 turns. Ice walls are transparent, but block projectiles and enemies.</p><p>Ice walls also emit freezing cold, dealing 12.01 damage for each ice wall within radius 2 of an enemy, and with each wall giving a 25% chance to freeze an enemy. This cold cannot hurt the talent user or their allies.</p><p>Each point in cold drake talents also increases your cold resistance by 1%.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_ICE_WALL",
+      "image": "ice_wall.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Summons an icy wall of 9 length for 9 turns. Ice walls are transparent, but block projectiles and enemies.</p><p>Ice walls also emit freezing cold, dealing 10.60 damage for each ice wall within radius 2 of an enemy, and with each wall giving a 25% chance to freeze an enemy. This cold cannot hurt the talent user or their allies.</p><p>Each point in cold drake talents also increases your cold resistance by 1%.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Summons an icy wall of 11 length for 10 turns. Ice walls are transparent, but block projectiles and enemies.</p><p>Ice walls also emit freezing cold, dealing 12.01 damage for each ice wall within radius 2 of an enemy, and with each wall giving a 25% chance to freeze an enemy. This cold cannot hurt the talent user or their allies.</p><p>Each point in cold drake talents also increases your cold resistance by 1%.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Ice Wall",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You breathe ice in a frontal cone of radius 11. Any target caught in the area will take 353.40 cold damage and be frozen for 3 turns.</p><p>The damage will increase with your Strength, the critical chance is based on your Mental crit rate, and the Freeze apply power is based on your Mindpower.</p><p>Each point in cold drake talents also increases your cold resistance by 1%.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_ICE_BREATH",
+      "image": "ice_breath.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You breathe ice in a frontal cone of radius 10. Any target caught in the area will take 317.59 cold damage and be frozen for 3 turns.</p><p>The damage will increase with your Strength, the critical chance is based on your Mental crit rate, and the Freeze apply power is based on your Mindpower.</p><p>Each point in cold drake talents also increases your cold resistance by 1%.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You breathe ice in a frontal cone of radius 11. Any target caught in the area will take 353.40 cold damage and be frozen for 3 turns.</p><p>The damage will increase with your Strength, the critical chance is based on your Mental crit rate, and the Freeze apply power is based on your Mindpower.</p><p>Each point in cold drake talents also increases your cold resistance by 1%.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Ice Breath",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

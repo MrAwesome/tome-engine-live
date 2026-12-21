@@ -248,6 +248,13 @@ local function initialise_base(player, character, warnings)
     player.talents_types = {}
     player.talents_types_mastery = player.talents_types_mastery or {}
 
+    -- The vault sheet exposes the final healing factor, while the engine would
+    -- otherwise start every fresh actor at 1. Keep it as a raw actor field so
+    -- the snapshot context and talent descriptions use the imported value.
+    if is_number(base.healing_factor) then
+        player.healing_factor = base.healing_factor
+    end
+
     local con = call_number(player, 'getCon', DEFAULT_STATS.con)
     player.max_life = 100 + player.level * 10 + con * 5
     player.life = player.max_life
@@ -591,6 +598,50 @@ local function apply_permanent_action(player, action, warnings, index)
     if action == 'elixir_stoneskin' then
         player.combat_armor = (tonumber(player.combat_armor) or 0) + 4
         player._builder_toggles.elixir_stoneskin = true
+        return
+    end
+    if action == 'elixir_fox' then
+        add_inc_stat(player, 'dex', 3)
+        add_inc_stat(player, 'cun', 3)
+        player._builder_toggles.elixir_fox = true
+        return
+    end
+    if action == 'elixir_avoidance' then
+        player.combat_def = (tonumber(player.combat_def) or 0) + 6
+        player._builder_toggles.elixir_avoidance = true
+        return
+    end
+    if action == 'elixir_precision' then
+        player.combat_physcrit = (tonumber(player.combat_physcrit) or 0) + 4
+        player._builder_toggles.elixir_precision = true
+        return
+    end
+    if action == 'elixir_mysticism' then
+        add_inc_stat(player, 'mag', 3)
+        add_inc_stat(player, 'wil', 3)
+        player._builder_toggles.elixir_mysticism = true
+        return
+    end
+    if action == 'elixir_savior' then
+        player.combat_physresist = (tonumber(player.combat_physresist) or 0) + 4
+        player.combat_spellresist = (tonumber(player.combat_spellresist) or 0) + 4
+        player.combat_mentalresist = (tonumber(player.combat_mentalresist) or 0) + 4
+        player._builder_toggles.elixir_savior = true
+        return
+    end
+    if action == 'elixir_mastery' then
+        add_pool_bonus(player, 'stats', 4)
+        player._builder_toggles.elixir_mastery = true
+        return
+    end
+    if action == 'elixir_explosive_force' then
+        player.combat_spellcrit = (tonumber(player.combat_spellcrit) or 0) + 4
+        player._builder_toggles.elixir_explosive_force = true
+        return
+    end
+    if action == 'elixir_serendipity' then
+        add_inc_stat(player, 'lck', 5)
+        player._builder_toggles.elixir_serendipity = true
         return
     end
     if action == 'antimagic' or action == 'antimagic_adept' then

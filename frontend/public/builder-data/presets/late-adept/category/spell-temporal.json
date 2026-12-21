@@ -1,0 +1,125 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "The school of time manipulation.",
+    "generic": false,
+    "id": "spell/temporal",
+    "name": "temporal",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_CONGEAL_TIME",
+      "T_TIME_SHIELD",
+      "T_TIME_PRISON",
+      "T_ESSENCE_OF_SPEED"
+    ],
+    "type": "spell"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Project a bolt of time distortion, decreasing the target's global speed by 60% and all projectiles it fires by 67% for 7 turns.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_CONGEAL_TIME",
+      "image": "congeal_time.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Project a bolt of time distortion, decreasing the target's global speed by 52% and all projectiles it fires by 60% for 7 turns.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Project a bolt of time distortion, decreasing the target's global speed by 60% and all projectiles it fires by 67% for 7 turns.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Congeal Time",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>This intricate spell instantly erects a time shield around the caster, preventing any incoming damage and sending it forward in time.</p><p>Once either the maximum damage (498) is absorbed, or the time runs out (13 turns), the stored damage will return as a temporal restoration field over time (5 turns).</p><p>Each turn the restoration field is active, you get healed for 10% of the absorbed damage (Aegis Shielding talent affects the percentage).</p><p>The shield's max absorption will increase with your Spellpower.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_TIME_SHIELD",
+      "image": "time_shield.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>This intricate spell instantly erects a time shield around the caster, preventing any incoming damage and sending it forward in time.</p><p>Once either the maximum damage (439) is absorbed, or the time runs out (11 turns), the stored damage will return as a temporal restoration field over time (5 turns).</p><p>Each turn the restoration field is active, you get healed for 10% of the absorbed damage (Aegis Shielding talent affects the percentage).</p><p>The shield's max absorption will increase with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>This intricate spell instantly erects a time shield around the caster, preventing any incoming damage and sending it forward in time.</p><p>Once either the maximum damage (498) is absorbed, or the time runs out (13 turns), the stored damage will return as a temporal restoration field over time (5 turns).</p><p>Each turn the restoration field is active, you get healed for 10% of the absorbed damage (Aegis Shielding talent affects the percentage).</p><p>The shield's max absorption will increase with your Spellpower.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Temporal Shield",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Removes the target from the flow of time for 14 turns. In this state, the target can neither act nor be harmed.</p><p>Time does not pass at all for the target, no talents will cooldown, no resources will regen, and so forth.</p><p>The duration will increase with your Spellpower.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_TIME_PRISON",
+      "image": "time_prison.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Removes the target from the flow of time for 13 turns. In this state, the target can neither act nor be harmed.</p><p>Time does not pass at all for the target, no talents will cooldown, no resources will regen, and so forth.</p><p>The duration will increase with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Removes the target from the flow of time for 14 turns. In this state, the target can neither act nor be harmed.</p><p>Time does not pass at all for the target, no talents will cooldown, no resources will regen, and so forth.</p><p>The duration will increase with your Spellpower.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Time Prison",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Increases the caster's global speed by 34%.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_ESSENCE_OF_SPEED",
+      "image": "essence_of_speed.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Increases the caster's global speed by 30%.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Increases the caster's global speed by 34%.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Essence of Speed",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

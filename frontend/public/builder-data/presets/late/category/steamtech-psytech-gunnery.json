@@ -1,0 +1,125 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Meld your psionic powers with awesome steamtech! For mayhem!",
+    "generic": false,
+    "id": "steamtech/psytech-gunnery",
+    "name": "psytech gunnery",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_PSYSHOT",
+      "T_BOILING_SHOT",
+      "T_BLUNT_SHOT",
+      "T_VACUUM_SHOT"
+    ],
+    "type": "steamtech"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Increases weapon damage by 76% and Physical Power by 30 when using steamguns.</p><p>When your bullets hit a target you instinctively reach out to the impact and use the kinetic force to project a mindstar attack doing 275% damage (guaranteed hit), if you wield one in the offhand.</p><p>This projection requires a pure mindstar; it will not work if extended into a psiblade.</p><p></p><p>Also activable for a shot that deals 204% weapon damage as mind damage.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_PSYSHOT",
+      "image": "psyshot.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Increases weapon damage by 66% and Physical Power by 30 when using steamguns.</p><p>When your bullets hit a target you instinctively reach out to the impact and use the kinetic force to project a mindstar attack doing 250% damage (guaranteed hit), if you wield one in the offhand.</p><p>This projection requires a pure mindstar; it will not work if extended into a psiblade.</p><p></p><p>Also activable for a shot that deals 190% weapon damage as mind damage.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Increases weapon damage by 76% and Physical Power by 30 when using steamguns.</p><p>When your bullets hit a target you instinctively reach out to the impact and use the kinetic force to project a mindstar attack doing 275% damage (guaranteed hit), if you wield one in the offhand.</p><p>This projection requires a pure mindstar; it will not work if extended into a psiblade.</p><p></p><p>Also activable for a shot that deals 204% weapon damage as mind damage.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Psyshot",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Using psionic energies you overheat your shot, making it deal 216% damage.</p><p>If the shot hits a wet foe it will vaporize, removing the wet effect and dealing 342.99 fire damage in a radius 4.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_BOILING_SHOT",
+      "image": "boiling_shot.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Using psionic energies you overheat your shot, making it deal 200% damage.</p><p>If the shot hits a wet foe it will vaporize, removing the wet effect and dealing 303.14 fire damage in a radius 4.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Using psionic energies you overheat your shot, making it deal 216% damage.</p><p>If the shot hits a wet foe it will vaporize, removing the wet effect and dealing 342.99 fire damage in a radius 4.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Boiling Shot",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Fire a relatively low-powered shot at a foe doing 164% weapon damage, if it hits a cone-shaped shockwave of radius 4 emanates from the impact, stunning it and all creatures caught inside for 7 turns.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_BLUNT_SHOT",
+      "image": "blunt_shot.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Fire a relatively low-powered shot at a foe doing 150% weapon damage, if it hits a cone-shaped shockwave of radius 4 emanates from the impact, stunning it and all creatures caught inside for 6 turns.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Fire a relatively low-powered shot at a foe doing 164% weapon damage, if it hits a cone-shaped shockwave of radius 4 emanates from the impact, stunning it and all creatures caught inside for 7 turns.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Blunt Shot",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Attach a psionic steam device to a shot doing 235% weapon damage.</p><p>When it hits a foe the device activates, violently sucking all the air nearby, pulling in all creatures in radius 7.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_VACUUM_SHOT",
+      "image": "vacuum_shot.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Attach a psionic steam device to a shot doing 220% weapon damage.</p><p>When it hits a foe the device activates, violently sucking all the air nearby, pulling in all creatures in radius 6.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Attach a psionic steam device to a shot doing 235% weapon damage.</p><p>When it hits a foe the device activates, violently sucking all the air nearby, pulling in all creatures in radius 7.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Vacuum Shot",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

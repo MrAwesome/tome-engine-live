@@ -1,0 +1,126 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Take on the defining aspects of an Undead Drake.",
+    "generic": false,
+    "id": "spell/undead-drake",
+    "name": "undead drake",
+    "sourceKinds": [
+      "class",
+      "optional-campaign"
+    ],
+    "talentIds": [
+      "T_RAZE",
+      "T_INFECTIOUS_MIASMA",
+      "T_VAMPIRIC_SURGE",
+      "T_NECROTIC_BREATH"
+    ],
+    "type": "spell"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>You revel in death, devouring the souls of your victims. Whenever you inflict damage to a target, you deal an additional 15.00 darkness damage.</p><p>Additionally, you gain 2 souls whenever you score a kill.</p><p>The damage will scale with the highest of your spell or mind power and can only occur up to 25 times per turn.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_RAZE",
+      "image": "raze.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You revel in death, devouring the souls of your victims. Whenever you inflict damage to a target, you deal an additional 13.25 darkness damage.</p><p>Additionally, you gain 2 souls whenever you score a kill.</p><p>The damage will scale with the highest of your spell or mind power and can only occur up to 25 times per turn.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You revel in death, devouring the souls of your victims. Whenever you inflict damage to a target, you deal an additional 15.00 darkness damage.</p><p>Additionally, you gain 2 souls whenever you score a kill.</p><p>The damage will scale with the highest of your spell or mind power and can only occur up to 25 times per turn.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Raze",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Release a cloud of deadly miasma over a targeted area, dealing 31.77 darkness damage to all units inside it with a 20% chance of inflicting a disease that will do blight damage and weaken either Constitution, Strength or Dexterity for 7 turns.</p><p>The damage will scale with the highest of your spell or mind power.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_INFECTIOUS_MIASMA",
+      "image": "infectious_miasma.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Release a cloud of deadly miasma over a targeted area, dealing 28.08 darkness damage to all units inside it with a 20% chance of inflicting a disease that will do blight damage and weaken either Constitution, Strength or Dexterity for 6 turns.</p><p>The damage will scale with the highest of your spell or mind power.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Release a cloud of deadly miasma over a targeted area, dealing 31.77 darkness damage to all units inside it with a 20% chance of inflicting a disease that will do blight damage and weaken either Constitution, Strength or Dexterity for 7 turns.</p><p>The damage will scale with the highest of your spell or mind power.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Infectious Miasma",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You surge with a life draining energy for 6 turns.</p><p>While the effect lasts, you heal yourself for 12% of all damage you deal.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_VAMPIRIC_SURGE",
+      "image": "vampiric_surge.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You surge with a life draining energy for 6 turns.</p><p>While the effect lasts, you heal yourself for 10% of all damage you deal.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You surge with a life draining energy for 6 turns.</p><p>While the effect lasts, you heal yourself for 12% of all damage you deal.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Vampiric Surge",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You breathe a wave of deathly miasma in a cone of radius 10. Any target caught in the area will take 345.69 darkness damage over 4 turns and receive either a bane of confusion or a bane of blindness for 4 turns.</p><p>The damage will increase with your Magic, and the critical chance is based on your Spell crit rate.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_NECROTIC_BREATH",
+      "image": "necrotic_breath.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You breathe a wave of deathly miasma in a cone of radius 9. Any target caught in the area will take 311.03 darkness damage over 4 turns and receive either a bane of confusion or a bane of blindness for 4 turns.</p><p>The damage will increase with your Magic, and the critical chance is based on your Spell crit rate.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You breathe a wave of deathly miasma in a cone of radius 10. Any target caught in the area will take 345.69 darkness damage over 4 turns and receive either a bane of confusion or a bane of blindness for 4 turns.</p><p>The damage will increase with your Magic, and the critical chance is based on your Spell crit rate.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Necrotic Breath",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

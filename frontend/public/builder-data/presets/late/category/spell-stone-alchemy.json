@@ -1,0 +1,126 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Alchemical control over stone and gems.",
+    "generic": true,
+    "id": "spell/stone-alchemy",
+    "name": "stone alchemy",
+    "sourceKinds": [
+      "class",
+      "optional-escort"
+    ],
+    "talentIds": [
+      "T_EXTRACT_GEMS",
+      "T_IMBUE_ITEM",
+      "T_GEM_PORTAL",
+      "T_STONE_TOUCH"
+    ],
+    "type": "spell"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Extract magical gems from metal weapons and armours. At this skill level you can work with metals of at maximum tier 5.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_EXTRACT_GEMS",
+      "image": "extract_gems.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Extract magical gems from metal weapons and armours. At this skill level you can work with metals of at maximum tier 5.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Extract magical gems from metal weapons and armours. At this skill level you can work with metals of at maximum tier 5.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Extract Gems",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Imbue a body armour with a gem (up to tier 5), granting it additional powers.</p><p>You can only imbue items once, and it is permanent.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_IMBUE_ITEM",
+      "image": "imbue_item.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Imbue a body armour with a gem (up to tier 5), granting it additional powers.</p><p>You can only imbue items once, and it is permanent.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Imbue a body armour with a gem (up to tier 5), granting it additional powers.</p><p>You can only imbue items once, and it is permanent.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Imbue Item",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Crush 5 alchemist gems into dust to mark impassable terrain next to you. You immediately enter it and appear on the other side of the obstacle, up to 22 grids away.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_GEM_PORTAL",
+      "image": "gem_portal.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Crush 5 alchemist gems into dust to mark impassable terrain next to you. You immediately enter it and appear on the other side of the obstacle, up to 19 grids away.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Crush 5 alchemist gems into dust to mark impassable terrain next to you. You immediately enter it and appear on the other side of the obstacle, up to 22 grids away.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Gem Portal",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Touch your foe and turn it to stone for 6 turns.</p><p>Stoned creatures are unable to act or regen life, and are very brittle.</p><p>If a stoned creature is hit by an attack that deals more than 30% of its life, it will shatter and be destroyed.</p><p>Stoned creatures are highly resistant to fire and lightning, and somewhat resistant to physical attacks.</p><p>At level 3 the touch will become a beam.</p><p>This spell may fail against creatures resistant to being stunned, that are specifically immune to stoning, or certain bosses.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_STONE_TOUCH",
+      "image": "stone_touch.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Touch your foe and turn it to stone for 6 turns.</p><p>Stoned creatures are unable to act or regen life, and are very brittle.</p><p>If a stoned creature is hit by an attack that deals more than 30% of its life, it will shatter and be destroyed.</p><p>Stoned creatures are highly resistant to fire and lightning, and somewhat resistant to physical attacks.</p><p>At level 3 the touch will become a beam.</p><p>This spell may fail against creatures resistant to being stunned, that are specifically immune to stoning, or certain bosses.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Touch your foe and turn it to stone for 6 turns.</p><p>Stoned creatures are unable to act or regen life, and are very brittle.</p><p>If a stoned creature is hit by an attack that deals more than 30% of its life, it will shatter and be destroyed.</p><p>Stoned creatures are highly resistant to fire and lightning, and somewhat resistant to physical attacks.</p><p>At level 3 the touch will become a beam.</p><p>This spell may fail against creatures resistant to being stunned, that are specifically immune to stoning, or certain bosses.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Stone Touch",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

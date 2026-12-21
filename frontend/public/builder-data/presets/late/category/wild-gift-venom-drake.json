@@ -1,0 +1,125 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Take on the defining aspects of a Venom Drake.",
+    "generic": false,
+    "id": "wild-gift/venom-drake",
+    "name": "venom drake aspect",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_ACIDIC_SPRAY",
+      "T_CORROSIVE_MIST",
+      "T_DISSOLVE",
+      "T_CORROSIVE_BREATH"
+    ],
+    "type": "wild-gift"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Spray forth a glob of acidic moisture at your enemy.</p><p>The target will take 224.66 Mindpower-based acid damage.</p><p>Enemies struck have a 25% chance to be Disarmed for three turns, as their weapon is rendered useless by an acid coating.</p><p>At Talent Level 5, this becomes a piercing line of acid.</p><p>Every level in Acidic Spray additionally raises your Mindpower by 4, passively.</p><p>Each point in acid drake talents also increases your acid resistance by 1%.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_ACIDIC_SPRAY",
+      "image": "acidic_spray.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Spray forth a glob of acidic moisture at your enemy.</p><p>The target will take 198.56 Mindpower-based acid damage.</p><p>Enemies struck have a 25% chance to be Disarmed for three turns, as their weapon is rendered useless by an acid coating.</p><p>At Talent Level 5, this becomes a piercing line of acid.</p><p>Every level in Acidic Spray additionally raises your Mindpower by 4, passively.</p><p>Each point in acid drake talents also increases your acid resistance by 1%.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Spray forth a glob of acidic moisture at your enemy.</p><p>The target will take 224.66 Mindpower-based acid damage.</p><p>Enemies struck have a 25% chance to be Disarmed for three turns, as their weapon is rendered useless by an acid coating.</p><p>At Talent Level 5, this becomes a piercing line of acid.</p><p>Every level in Acidic Spray additionally raises your Mindpower by 4, passively.</p><p>Each point in acid drake talents also increases your acid resistance by 1%.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Acidic Spray",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Exhale a mist of lingering acid, dealing 56.85 acid damage that can critical in a radius of 5 each turn for 7 turns.</p><p>Enemies in this mist will be corroded for 4 turns, lowering their Accuracy, their Armour and their Defense by 14.</p><p>The damage and duration will increase with your Mindpower, and the radius will increase with talent level.</p><p>Each point in acid drake talents also increases your acid resistance by 1%.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_CORROSIVE_MIST",
+      "image": "corrosive_mist.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Exhale a mist of lingering acid, dealing 50.24 acid damage that can critical in a radius of 4 each turn for 7 turns.</p><p>Enemies in this mist will be corroded for 3 turns, lowering their Accuracy, their Armour and their Defense by 12.</p><p>The damage and duration will increase with your Mindpower, and the radius will increase with talent level.</p><p>Each point in acid drake talents also increases your acid resistance by 1%.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Exhale a mist of lingering acid, dealing 56.85 acid damage that can critical in a radius of 5 each turn for 7 turns.</p><p>Enemies in this mist will be corroded for 4 turns, lowering their Accuracy, their Armour and their Defense by 14.</p><p>The damage and duration will increase with your Mindpower, and the radius will increase with talent level.</p><p>Each point in acid drake talents also increases your acid resistance by 1%.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Corrosive Mist",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You strike the enemy with a rain of fast, acidic blows. You strike four times for pure acid damage. Every blow does 67% damage.</p><p>Every two talent levels, one of your strikes becomes blinding acid instead of normal acid, blinding the target 25% of the time if it hits.</p><p>Each point in acid drake talents also increases your acid resistance by 1%.</p><p></p><p>This talent will also attack with your shield, if you have one equipped.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_DISSOLVE",
+      "image": "dissolve.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You strike the enemy with a rain of fast, acidic blows. You strike four times for pure acid damage. Every blow does 60% damage.</p><p>Every two talent levels, one of your strikes becomes blinding acid instead of normal acid, blinding the target 25% of the time if it hits.</p><p>Each point in acid drake talents also increases your acid resistance by 1%.</p><p></p><p>This talent will also attack with your shield, if you have one equipped.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You strike the enemy with a rain of fast, acidic blows. You strike four times for pure acid damage. Every blow does 67% damage.</p><p>Every two talent levels, one of your strikes becomes blinding acid instead of normal acid, blinding the target 25% of the time if it hits.</p><p>Each point in acid drake talents also increases your acid resistance by 1%.</p><p></p><p>This talent will also attack with your shield, if you have one equipped.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Dissolve",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You breathe acid in a frontal cone of radius 10. Any target caught in the area will take 328.87 acid damage.</p><p>Enemies caught in the acid are disarmed for 3 turns.</p><p>The damage will increase with your Strength, the critical chance is based on your Mental crit rate, and the Disarm apply power is based on your Mindpower.</p><p>Each point in acid drake talents also increases your acid resistance by 1%.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_CORROSIVE_BREATH",
+      "image": "corrosive_breath.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You breathe acid in a frontal cone of radius 9. Any target caught in the area will take 295.88 acid damage.</p><p>Enemies caught in the acid are disarmed for 3 turns.</p><p>The damage will increase with your Strength, the critical chance is based on your Mental crit rate, and the Disarm apply power is based on your Mindpower.</p><p>Each point in acid drake talents also increases your acid resistance by 1%.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You breathe acid in a frontal cone of radius 10. Any target caught in the area will take 328.87 acid damage.</p><p>Enemies caught in the acid are disarmed for 3 turns.</p><p>The damage will increase with your Strength, the critical chance is based on your Mental crit rate, and the Disarm apply power is based on your Mindpower.</p><p>Each point in acid drake talents also increases your acid resistance by 1%.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Corrosive Breath",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

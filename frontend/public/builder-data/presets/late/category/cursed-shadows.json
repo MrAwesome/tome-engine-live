@@ -1,0 +1,125 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Summon shadows from the darkness to aid you.",
+    "generic": false,
+    "id": "cursed/shadows",
+    "name": "shadows",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_CALL_SHADOWS",
+      "T_SHADOW_WARRIORS",
+      "T_SHADOW_MAGES",
+      "T_FOCUS_SHADOWS"
+    ],
+    "type": "cursed"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>While this ability is active, you will continually call up to 3 level 50 shadows to aid you in battle. Each shadow costs 5 hate to summon. Shadows are weak combatants that can: Use Arcane Reconstruction to heal themselves (level 5), Blindside their opponents (level 5), and Phase Door from place to place.</p><p>Shadows ignore 100% of the damage dealt to them by their master.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_CALL_SHADOWS",
+      "image": "call_shadows.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>While this ability is active, you will continually call up to 2 level 50 shadows to aid you in battle. Each shadow costs 5 hate to summon. Shadows are weak combatants that can: Use Arcane Reconstruction to heal themselves (level 5), Blindside their opponents (level 5), and Phase Door from place to place.</p><p>Shadows ignore 85% of the damage dealt to them by their master.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>While this ability is active, you will continually call up to 3 level 50 shadows to aid you in battle. Each shadow costs 5 hate to summon. Shadows are weak combatants that can: Use Arcane Reconstruction to heal themselves (level 5), Blindside their opponents (level 5), and Phase Door from place to place.</p><p>Shadows ignore 100% of the damage dealt to them by their master.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Call Shadows",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Instill hate in your shadows, strengthening their attacks. They gain 47% extra Accuracy and 71% extra damage. The fury of their attacks gives them the ability to try to Dominate their foes, increasing all damage taken by that foe for 4 turns (level 5, 17% chance at range 1). They also gain the ability to Fade when hit, avoiding all damage until their next turn (3 turn cooldown).</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_SHADOW_WARRIORS",
+      "image": "shadow_warriors.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Instill hate in your shadows, strengthening their attacks. They gain 39% extra Accuracy and 60% extra damage. The fury of their attacks gives them the ability to try to Dominate their foes, increasing all damage taken by that foe for 4 turns (level 5, 15% chance at range 1). They also gain the ability to Fade when hit, avoiding all damage until their next turn (3 turn cooldown).</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Instill hate in your shadows, strengthening their attacks. They gain 47% extra Accuracy and 71% extra damage. The fury of their attacks gives them the ability to try to Dominate their foes, increasing all damage taken by that foe for 4 turns (level 5, 17% chance at range 1). They also gain the ability to Fade when hit, avoiding all damage until their next turn (3 turn cooldown).</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Shadow Warriors",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Infuse magic into your shadows to give them fearsome spells. Your shadows receive a bonus of 18 to their Spellpower.</p><p>Your shadows can strike adjacent foes with Lightning (level 5, 17% chance at range 1).</p><p>At level 3 your shadows can sear their enemies from a distance with Flames (level 5, 17% chance at range 2 to 6).</p><p>At level 5 when your shadows are struck down they will attempt to Reform, becoming whole again (50% chance).</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_SHADOW_MAGES",
+      "image": "shadow_mages.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Infuse magic into your shadows to give them fearsome spells. Your shadows receive a bonus of 15 to their Spellpower.</p><p>Your shadows can strike adjacent foes with Lightning (level 5, 15% chance at range 1).</p><p>At level 3 your shadows can sear their enemies from a distance with Flames (level 5, 15% chance at range 2 to 6).</p><p>At level 5 when your shadows are struck down they will attempt to Reform, becoming whole again (50% chance).</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Infuse magic into your shadows to give them fearsome spells. Your shadows receive a bonus of 18 to their Spellpower.</p><p>Your shadows can strike adjacent foes with Lightning (level 5, 17% chance at range 1).</p><p>At level 3 your shadows can sear their enemies from a distance with Flames (level 5, 17% chance at range 2 to 6).</p><p>At level 5 when your shadows are struck down they will attempt to Reform, becoming whole again (50% chance).</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Shadow Mages",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Focus your shadows on a single target. Friendly targets will be defended for 11 turns. Hostile targets will be attacked, with a 80% chance the shadows will blindside the target.</p><p>If you have less than maximum shadows available, they will automatically be summoned before focusing.</p><p>This talent has no cost.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_FOCUS_SHADOWS",
+      "image": "focus_shadows.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Focus your shadows on a single target. Friendly targets will be defended for 10 turns. Hostile targets will be attacked, with a 74% chance the shadows will blindside the target.</p><p>If you have less than maximum shadows available, they will automatically be summoned before focusing.</p><p>This talent has no cost.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Focus your shadows on a single target. Friendly targets will be defended for 11 turns. Hostile targets will be attacked, with a 80% chance the shadows will blindside the target.</p><p>If you have less than maximum shadows available, they will automatically be summoned before focusing.</p><p>This talent has no cost.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Focus Shadows",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 ---
 description: Runs engine scans and produces deterministic data files for the builder
 mode: subagent
-steps: 50
+steps: 60
 permissions:
   - action: "*"
     resource: "*"

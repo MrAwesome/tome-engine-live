@@ -31,7 +31,8 @@ import type {
   SourceKind,
 } from "../../../lib/types";
 import {
-  CATEGORY_ROW_HEIGHT,
+  BODY_PADDING,
+  TALENT_ROW_HEIGHT,
   TYPE_ROW_HEIGHT,
   browseTotalHeight,
   buildBrowseRows,
@@ -44,6 +45,7 @@ import {
   type BrowseIcon,
   type BrowseRow,
 } from "./category-tree";
+import { hasTalentDisplayName } from "../filters/availability";
 import "./browse.css";
 
 export interface BrowseCategoryLoadResult {
@@ -76,10 +78,82 @@ export interface CategoryBrowserProps {
   onCategoryToggle?: (categoryId: string, expanded: boolean) => void;
   /** Optional click-through from an expanded preset talent to the detail panel. */
   onSelectTalent?: (talentId: string, categoryId: string) => void;
+  /**
+   * Category to reveal in the scroller. Deep links use this instead of setting
+   * the DOM offset from outside; the browser owns the virtualised scroll state.
+   */
+  revealCategoryId?: string | null;
+  /**
+   * Bumped when the same category should be revealed again, e.g. after the
+   * user scrolled away or collapsed it.
+   */
+  revealVersion?: number;
+  /** Scroll offset restored from a history entry on Back. */
+  restoreScrollTop?: number | null;
+  /**
+   * Raw character talent levels keyed by talent id. When supplied, Browse shows
+   * the character's levels instead of the preset bundle's maxed placeholders.
+   */
+  talentLevels?: Readonly<Record<string, number>>;
 }
 
 const DEFAULT_VIEWPORT_HEIGHT = 640;
 const OVERSCAN = 220;
+
+function categoryNavKey(categoryId: string): string {
+  return `category:${categoryId}`;
+}
+
+function talentNavKey(talentId: string): string {
+  return `talent:${talentId}`;
+}
+
+/** One arrow-key stop: a category header or a talent row in an open body. */
+type BrowseNavItem =
+  | {
+      key: string;
+      kind: "category";
+      categoryId: string;
+      top: number;
+      height: number;
+    }
+  | {
+      key: string;
+      kind: "talent";
+      categoryId: string;
+      talentId: string;
+      top: number;
+      height: number;
+    };
+
+function buildNavItems(rows: readonly BrowseRow[]): BrowseNavItem[] {
+  const items: BrowseNavItem[] = [];
+
+  for (const row of rows) {
+    if (row.kind === "category") {
+      items.push({
+        key: categoryNavKey(row.category.id),
+        kind: "category",
+        categoryId: row.category.id,
+        top: row.top,
+        height: row.height,
+      });
+    } else if (row.kind === "body" && row.body.status === "ready") {
+      row.body.talents.forEach((talent, index) => {
+        items.push({
+          key: talentNavKey(talent.id),
+          kind: "talent",
+          categoryId: row.categoryId,
+          talentId: talent.id,
+          top: row.top + BODY_PADDING + index * TALENT_ROW_HEIGHT,
+          height: TALENT_ROW_HEIGHT,
+        });
+      });
+    }
+  }
+
+  return items;
+}
 
 function bodyDomId(categoryId: string): string {
   return `browse-body-${categoryId.replace(/[^a-zA-Z0-9_-]+/g, "-")}`;
@@ -107,7 +181,14 @@ function IconPreview({
       {category.icons.map((icon: BrowseIcon) => (
         <span key={icon.id} className="browse-category__icon" title={icon.name}>
           {icon.image && iconUrl ? (
-            <img src={iconUrl(icon.image)} alt="" loading="lazy" />
+            <img
+              src={iconUrl(icon.image)}
+              alt=""
+              width={28}
+              height={28}
+              loading="lazy"
+              decoding="async"
+            />
           ) : (
             <span>{icon.name.charAt(0).toUpperCase()}</span>
           )}
@@ -120,8 +201,33 @@ function IconPreview({
   );
 }
 
+function TalentRowIcon({
+  talent,
+  iconUrl,
+}: {
+  talent: PresetCategory["talents"][number];
+  iconUrl?: (image: string) => string;
+}) {
+  return (
+    <span className="browse-talent__icon" aria-hidden="true">
+      {talent.image && iconUrl ? (
+        <img
+          src={iconUrl(talent.image)}
+          alt=""
+          width={40}
+          height={40}
+          loading="lazy"
+          decoding="async"
+        />
+      ) : (
+        talent.name.charAt(0).toUpperCase()
+      )}
+    </span>
+  );
+}
+
 function SourceBadges({ kinds, categoryId }: { kinds: SourceKind[]; categoryId: string }) {
-  const badges = sourceBadges(kinds);
+  const badges = sourceBadges(kinds, categoryId);
   if (badges.length === 0) return null;
 
   return (
@@ -148,6 +254,10 @@ export function CategoryBrowser({
   iconUrl,
   onCategoryToggle,
   onSelectTalent,
+  revealCategoryId,
+  revealVersion = 0,
+  restoreScrollTop,
+  talentLevels,
 }: CategoryBrowserProps) {
   const tree = useMemo(() => buildBrowseTree(catalog, index), [catalog, index]);
   const categoryOrder = useMemo(() => flattenCategories(tree), [tree]);
@@ -162,9 +272,16 @@ export function CategoryBrowser({
   const [bodies, setBodies] = useState<BrowseBodyMap>({});
   const [measuredHeight, setMeasuredHeight] = useState(DEFAULT_VIEWPORT_HEIGHT);
   const [scrollTop, setScrollTop] = useState(0);
-  const [activeCategoryId, setActiveCategoryId] = useState<string | undefined>(
-    categoryOrder[0]?.id,
+  const [activeKey, setActiveKey] = useState<string | undefined>(() =>
+    categoryOrder[0] ? categoryNavKey(categoryOrder[0].id) : undefined,
   );
+
+  const rows = useMemo(
+    () => buildBrowseRows(tree, { expanded, bodies, context }),
+    [tree, expanded, bodies, context],
+  );
+  const navItems = useMemo(() => buildNavItems(rows), [rows]);
+  const totalHeight = browseTotalHeight(rows);
 
   const scrollerRef = useRef<HTMLDivElement | null>(null);
   const keyboardHintId = useId();
@@ -172,6 +289,7 @@ export function CategoryBrowser({
   const loaderRef = useRef<BrowseCategoryLoader>(loadCategory);
   const inFlightRef = useRef<Set<string>>(new Set());
   const focusRequestRef = useRef<string | null>(null);
+  const revealedRef = useRef<string | null>(null);
 
   const viewportPx = viewportHeight ?? measuredHeight;
 
@@ -192,9 +310,16 @@ export function CategoryBrowser({
       if (!force && existing?.context === targetContext) return;
 
       inFlightRef.current.add(key);
+      // Switching preset/Adept context keeps the previous ready rows mounted
+      // until the replacement bundle resolves; blanking them to a loading line
+      // makes an expanded category visibly jump and flicker.
+      const placeholder: BrowseBodyState =
+        existing?.body.status === "ready"
+          ? existing.body
+          : { status: "loading" };
       setBodies((previous) => ({
         ...previous,
-        [categoryId]: { context: targetContext, body: { status: "loading" } },
+        [categoryId]: { context: targetContext, body: placeholder },
       }));
 
       void loaderRef
@@ -202,7 +327,10 @@ export function CategoryBrowser({
         .then((result) => {
           const body: BrowseBodyState =
             result.status === "ready" && result.data
-              ? { status: "ready", talents: result.data.talents }
+              ? {
+                  status: "ready",
+                  talents: result.data.talents.filter(hasTalentDisplayName),
+                }
               : {
                   status: "error",
                   message: result.error?.error ?? `Could not load ${categoryId}.`,
@@ -237,11 +365,12 @@ export function CategoryBrowser({
   }, [context, expanded, startLoad]);
 
   useEffect(() => {
-    setActiveCategoryId((current) => {
-      if (current && categoryById.has(current)) return current;
-      return categoryOrder[0]?.id;
-    });
-  }, [categoryById, categoryOrder]);
+    setActiveKey((current) =>
+      current && navItems.some((item) => item.key === current)
+        ? current
+        : navItems[0]?.key,
+    );
+  }, [navItems]);
 
   useEffect(() => {
     const element = scrollerRef.current;
@@ -275,25 +404,89 @@ export function CategoryBrowser({
     focusRequestRef.current = null;
 
     const scroller = scrollerRef.current;
-    const button = scroller?.querySelector<HTMLButtonElement>(
-      `[data-category-id="${requested}"]`,
-    );
-    button?.focus();
-  }, [activeCategoryId, scrollTop]);
+    if (!scroller) return;
+    const target = Array.from(
+      scroller.querySelectorAll<HTMLElement>("[data-nav-key]"),
+    ).find((element) => element.dataset.navKey === requested);
+    target?.focus();
+  }, [activeKey, scrollTop]);
 
-  const rows = buildBrowseRows(tree, { expanded, bodies, context });
-  const totalHeight = browseTotalHeight(rows);
   const windowStart = Math.max(0, scrollTop - OVERSCAN);
   const windowEnd = scrollTop + viewportPx + OVERSCAN;
   const visibleRows = rows.filter(
     (row) => row.top + row.height > windowStart && row.top < windowEnd,
   );
 
-  const resolvedActiveId = categoryOrder.some(
-    (category) => category.id === activeCategoryId,
-  )
-    ? activeCategoryId
-    : categoryOrder[0]?.id;
+  useEffect(() => {
+    if (!revealCategoryId) return;
+    setActiveKey(categoryNavKey(revealCategoryId));
+    setExpanded((previous) => {
+      if (previous.has(revealCategoryId)) return previous;
+      const next = new Set(previous);
+      next.add(revealCategoryId);
+      return next;
+    });
+  }, [revealCategoryId, revealVersion]);
+
+  // Reveal a deep-linked category by moving the virtualised window to its top.
+  // Search used to write `scroller.scrollTop` directly, but a StrictMode effect
+  // replay could reset it to this component's initial zero offset before the
+  // native scroll event was handled. Keeping the target in component state makes
+  // the reveal survive that replay.
+  useEffect(() => {
+    if (!revealCategoryId) {
+      revealedRef.current = null;
+      return;
+    }
+
+    const revealKey = `${revealCategoryId}\u0000${revealVersion}`;
+    if (revealedRef.current === revealKey) return;
+
+    const categoryRow = rows.find(
+      (row): row is Extract<BrowseRow, { kind: "category" }> =>
+        row.kind === "category" && row.category.id === revealCategoryId,
+    );
+    if (!categoryRow) return;
+
+    const bodyRow = rows.find(
+      (row): row is Extract<BrowseRow, { kind: "body" }> =>
+        row.kind === "body" && row.categoryId === revealCategoryId,
+    );
+    if (
+      !expanded.has(revealCategoryId) ||
+      bodyRow?.body.status === "loading"
+    ) {
+      // The expanded body changes the content height. Place the category now,
+      // then recompute once the bundle lands so the final clamp is accurate.
+      const provisionalMax = Math.max(0, totalHeight - viewportPx);
+      setScrollTop(
+        Math.min(provisionalMax, Math.max(0, categoryRow.top - TYPE_ROW_HEIGHT)),
+      );
+      return;
+    }
+
+    revealedRef.current = revealKey;
+    const maximum = Math.max(0, totalHeight - viewportPx);
+    setScrollTop(
+      Math.min(maximum, Math.max(0, categoryRow.top - TYPE_ROW_HEIGHT)),
+    );
+  }, [
+    revealCategoryId,
+    revealVersion,
+    rows,
+    totalHeight,
+    viewportPx,
+    expanded,
+  ]);
+
+  useEffect(() => {
+    if (restoreScrollTop === null || restoreScrollTop === undefined) return;
+    setScrollTop(Math.max(0, restoreScrollTop));
+  }, [restoreScrollTop]);
+
+  const resolvedActiveKey = navItems.some((item) => item.key === activeKey)
+    ? activeKey
+    : navItems[0]?.key;
 
   const toggleCategory = (categoryId: string) => {
     const willExpand = !expanded.has(categoryId);
@@ -306,7 +499,7 @@ export function CategoryBrowser({
       }
       return next;
     });
-    setActiveCategoryId(categoryId);
+    setActiveKey(categoryNavKey(categoryId));
     onCategoryToggle?.(categoryId, willExpand);
   };
 
@@ -314,22 +507,17 @@ export function CategoryBrowser({
     startLoad(context, categoryId, true);
   };
 
-  const moveActiveTo = (categoryId: string) => {
-    const target = rows.find(
-      (row): row is Extract<BrowseRow, { kind: "category" }> =>
-        row.kind === "category" && row.category.id === categoryId,
-    );
-    setActiveCategoryId(categoryId);
-    focusRequestRef.current = categoryId;
-    if (!target) return;
+  const moveActiveTo = (item: BrowseNavItem) => {
+    setActiveKey(item.key);
+    focusRequestRef.current = item.key;
 
-    const targetBottom = target.top + target.height;
+    const targetBottom = item.top + item.height;
     const outsideWindow =
-      target.top < scrollTop + 4 || targetBottom > scrollTop + viewportPx - 4;
+      item.top < scrollTop + 4 || targetBottom > scrollTop + viewportPx - 4;
     if (!outsideWindow) return;
 
     const maximum = Math.max(0, totalHeight - viewportPx);
-    setScrollTop(Math.min(maximum, Math.max(0, target.top - TYPE_ROW_HEIGHT)));
+    setScrollTop(Math.min(maximum, Math.max(0, item.top - TYPE_ROW_HEIGHT)));
   };
 
   const handleKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
@@ -345,18 +533,18 @@ export function CategoryBrowser({
     ]);
     if (!navigationKeys.has(event.key)) return;
 
-    const currentIndex = categoryOrder.findIndex(
-      (category) => category.id === resolvedActiveId,
+    const currentIndex = navItems.findIndex(
+      (item) => item.key === resolvedActiveKey,
     );
     if (currentIndex < 0) return;
 
     event.preventDefault();
-    const pageSize = Math.max(1, Math.floor(viewportPx / CATEGORY_ROW_HEIGHT));
+    const pageSize = Math.max(1, Math.floor(viewportPx / TALENT_ROW_HEIGHT));
     let nextIndex = currentIndex;
 
     switch (event.key) {
       case "ArrowDown":
-        nextIndex = Math.min(categoryOrder.length - 1, currentIndex + 1);
+        nextIndex = Math.min(navItems.length - 1, currentIndex + 1);
         break;
       case "ArrowUp":
         nextIndex = Math.max(0, currentIndex - 1);
@@ -365,18 +553,18 @@ export function CategoryBrowser({
         nextIndex = 0;
         break;
       case "End":
-        nextIndex = categoryOrder.length - 1;
+        nextIndex = navItems.length - 1;
         break;
       case "PageDown":
-        nextIndex = Math.min(categoryOrder.length - 1, currentIndex + pageSize);
+        nextIndex = Math.min(navItems.length - 1, currentIndex + pageSize);
         break;
       case "PageUp":
         nextIndex = Math.max(0, currentIndex - pageSize);
         break;
     }
 
-    const next = categoryOrder[nextIndex];
-    if (next) moveActiveTo(next.id);
+    const next = navItems[nextIndex];
+    if (next) moveActiveTo(next);
   };
 
   const handleScroll = (event: ReactUIEvent<HTMLDivElement>) => {
@@ -384,18 +572,16 @@ export function CategoryBrowser({
   };
 
   return (
-    <section className="browse" role="region" aria-label="Category browser">
-      <div className="browse__header">
-        <h2 className="browse__title">Categories</h2>
-        <p className="browse__summary">
-          {categoryOrder.length} categories · {index.preset}
-          {index.adept ? " · Adept" : ""}
-        </p>
-      </div>
-
+    <section
+      className="browse"
+      role="region"
+      aria-label="Category browser"
+      data-preset={index.preset}
+      data-adept={index.adept ? "true" : "false"}
+    >
       <p className="visually-hidden" id={keyboardHintId}>
-        Use the up and down arrow keys to move between categories, then Enter or
-        Space to expand the focused category.
+        Use the up and down arrow keys to move between categories and visible
+        talents. Enter or Space expands a category or opens a talent.
       </p>
 
       {categoryOrder.length === 0 ? (
@@ -433,7 +619,7 @@ export function CategoryBrowser({
               if (row.kind === "category") {
                 const { category } = row;
                 const isExpanded = expanded.has(category.id);
-                const badges = sourceBadges(category.sourceKinds);
+                const badges = sourceBadges(category.sourceKinds, category.id);
                 const sourceSummary =
                   badges.length > 0
                     ? `, sources: ${badges.map((badge) => badge.label).join(", ")}`
@@ -453,9 +639,12 @@ export function CategoryBrowser({
                       aria-controls={isExpanded ? bodyDomId(category.id) : undefined}
                       aria-label={`${category.name}, ${category.talentCount} talents${sourceSummary}`}
                       data-category-id={category.id}
+                      data-nav-key={categoryNavKey(category.id)}
                       data-testid={`browse-category-${category.id}`}
-                      tabIndex={resolvedActiveId === category.id ? 0 : -1}
-                      onFocus={() => setActiveCategoryId(category.id)}
+                      tabIndex={
+                        resolvedActiveKey === categoryNavKey(category.id) ? 0 : -1
+                      }
+                      onFocus={() => setActiveKey(categoryNavKey(category.id))}
                       onClick={() => toggleCategory(category.id)}
                     >
                       <span className="browse-category__chevron" aria-hidden="true">
@@ -513,20 +702,26 @@ export function CategoryBrowser({
                     </div>
                   ) : row.body.talents.length === 0 ? (
                     <p className="browse-category__status">
-                      No talents in this preset.
+                      No talents available in this category.
                     </p>
                   ) : (
                     <ul role="list" className="browse-talents">
                       {row.body.talents.map((talent) => {
+                        const rawLevel = talentLevels
+                          ? talentLevels[talent.id] ?? 0
+                          : 0;
                         const content = (
                           <>
+                            <TalentRowIcon talent={talent} iconUrl={iconUrl} />
                             <span className="browse-talent__name">{talent.name}</span>
-                            <span
-                              className="browse-talent__level"
-                              aria-label={`talent level ${talent.rawLevel} of ${talent.points}`}
-                            >
-                              {talent.rawLevel > 0 ? talent.rawLevel : "_"}/{talent.points}
-                            </span>
+                            {talentLevels ? (
+                              <span
+                                className="browse-talent__level"
+                                aria-label={`talent level ${rawLevel} of ${talent.points}`}
+                              >
+                                {rawLevel > 0 ? rawLevel : "_"}/{talent.points}
+                              </span>
+                            ) : null}
                             <span
                               className="browse-talent__mastery"
                               aria-label={`mastery ${talent.mastery}`}
@@ -546,14 +741,24 @@ export function CategoryBrowser({
                                 type="button"
                                 className="browse-talent__open"
                                 aria-label={`Open ${talent.name}`}
-                                onClick={() =>
-                                  onSelectTalent(talent.id, row.categoryId)
+                                data-nav-key={talentNavKey(talent.id)}
+                                tabIndex={
+                                  resolvedActiveKey === talentNavKey(talent.id)
+                                    ? 0
+                                    : -1
                                 }
+                                onFocus={() =>
+                                  setActiveKey(talentNavKey(talent.id))
+                                }
+                                onClick={() => {
+                                  setActiveKey(talentNavKey(talent.id));
+                                  onSelectTalent(talent.id, row.categoryId);
+                                }}
                               >
                                 {content}
                               </button>
                             ) : (
-                              content
+                              <span className="browse-talent__row">{content}</span>
                             )}
                           </li>
                         );

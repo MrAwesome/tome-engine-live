@@ -1,0 +1,74 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0
+    ],
+    "description": "A blend of chronomancy and ranged combat.",
+    "generic": false,
+    "id": "chronomancy/temporal-archery",
+    "name": "Temporal Archery",
+    "sourceKinds": [],
+    "talentIds": [
+      "T_PHASE_SHOT",
+      "T_UNERRING_SHOT",
+      "T_PERFECT_AIM",
+      "T_QUICK_SHOT"
+    ],
+    "type": "chronomancy"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>You fire a shot that phases out of time and space allowing it to virtually ignore armor.  The shot will deal 201% weapon damage as temporal damage to its target.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_PHASE_SHOT",
+      "image": "phase_shot.png",
+      "mastery": 1.0,
+      "name": "Phase Shot",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You focus your aim and fire a shot with great accuracy, inflicting 201% weapon damage.  Afterwords your attack will remain improved for one turn as the chronomantic effects linger.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_UNERRING_SHOT",
+      "image": "unerring_shot.png",
+      "mastery": 1.0,
+      "name": "Unerring Shot",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You focus your aim, increasing your critical damage multiplier by 39% and your physical and spell critical strike chance by 19%</p><p>The effect will scale with your Spellpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_PERFECT_AIM",
+      "image": "perfect_aim.png",
+      "mastery": 1.0,
+      "name": "Perfect Aim",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You pause time around you long enough to fire a single shot, doing 157% damage.</p><p>The damage will scale with your Paradox and the cooldown will go down with more talent points invested.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_QUICK_SHOT",
+      "image": "quick_shot.png",
+      "mastery": 1.0,
+      "name": "Quick Shot",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

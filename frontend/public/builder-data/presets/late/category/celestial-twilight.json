@@ -1,0 +1,125 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Stand between the darkness and the light, harnessing both.",
+    "generic": false,
+    "id": "celestial/twilight",
+    "name": "twilight",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_TWILIGHT",
+      "T_JUMPGATE",
+      "T_MIND_BLAST",
+      "T_SHADOW_SIMULACRUM"
+    ],
+    "type": "celestial"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>You stand between the darkness and the light, allowing you to convert 15 positive energy into 260 negative energy.</p><p>The negative energy gain will increase with your Cunning.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_TWILIGHT",
+      "image": "twilight.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You stand between the darkness and the light, allowing you to convert 15 positive energy into 220 negative energy.</p><p>The negative energy gain will increase with your Cunning.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You stand between the darkness and the light, allowing you to convert 15 positive energy into 260 negative energy.</p><p>The negative energy gain will increase with your Cunning.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Twilight",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Create a shadow jumpgate at your current location. As long as you sustain this spell, you can use 'Jumpgate: Teleport' to instantly travel to the jumpgate, as long as you are within 19 tiles of it.</p><p>Note that any stairs underneath the jumpgate will be unusable while the spell is sustained, and you may need to cancel this sustain in order to leave certain locations.</p><p>At talent level 4, you learn to create and sustain a second jumpgate.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_JUMPGATE",
+      "image": "jumpgate.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Create a shadow jumpgate at your current location. As long as you sustain this spell, you can use 'Jumpgate: Teleport' to instantly travel to the jumpgate, as long as you are within 18 tiles of it.</p><p>Note that any stairs underneath the jumpgate will be unusable while the spell is sustained, and you may need to cancel this sustain in order to leave certain locations.</p><p>At talent level 4, you learn to create and sustain a second jumpgate.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Create a shadow jumpgate at your current location. As long as you sustain this spell, you can use 'Jumpgate: Teleport' to instantly travel to the jumpgate, as long as you are within 19 tiles of it.</p><p>Note that any stairs underneath the jumpgate will be unusable while the spell is sustained, and you may need to cancel this sustain in order to leave certain locations.</p><p>At talent level 4, you learn to create and sustain a second jumpgate.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Jumpgate",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Let out a mental cry that shatters the will of your targets within radius 10, dealing 70.93 darkness damage and confusing (50% to act randomly) them for 10 turns.</p><p>The damage will improve with your spellpower and the duration will improve with your Cunning.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_MIND_BLAST",
+      "image": "mind_blast.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Let out a mental cry that shatters the will of your targets within radius 10, dealing 62.69 darkness damage and confusing (45% to act randomly) them for 10 turns.</p><p>The damage will improve with your spellpower and the duration will improve with your Cunning.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Let out a mental cry that shatters the will of your targets within radius 10, dealing 70.93 darkness damage and confusing (50% to act randomly) them for 10 turns.</p><p>The damage will improve with your spellpower and the duration will improve with your Cunning.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Mind Blast",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Creates a shadowy copy of a hostile target. The copy will attack its progenitor immediately and lasts for 10 turns.</p><p>The duplicate has 56% of the target's life, +50% darkness resistance, -50% light resistance, and deals 50% less damage.</p><p>The duration and life scale with your Cunning.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_SHADOW_SIMULACRUM",
+      "image": "shadow_simulacrum.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Creates a shadowy copy of a hostile target. The copy will attack its progenitor immediately and lasts for 9 turns.</p><p>The duplicate has 50% of the target's life, +50% darkness resistance, -50% light resistance, and deals 50% less damage.</p><p>The duration and life scale with your Cunning.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Creates a shadowy copy of a hostile target. The copy will attack its progenitor immediately and lasts for 10 turns.</p><p>The duplicate has 56% of the target's life, +50% darkness resistance, -50% light resistance, and deals 50% less damage.</p><p>The duration and life scale with your Cunning.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Shadow Simulacrum",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

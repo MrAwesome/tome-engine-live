@@ -1,7 +1,126 @@
 # Builder task board
 
-Status: active; Wave 0 and Wave 1 done, Wave 2 in progress; Wave 4 (UX feedback
-pass) planned and dispatchable.
+Status: active; Wave 0–5 done; broad Wave 6 backlog still unplanned. Wave 6A
+(static frontend data + backend-hosted dolls) is **done 2026-12-03**; see
+[`builder-wave6a-plan.md`](builder-wave6a-plan.md). Wave 6B (interface cleanup
+mini phase) is **done 2026-12-04**; dispatch source was
+[`builder-wave6b-plan.md`](builder-wave6b-plan.md). Wave 6C (review revision
+mini phase) is **done 2026-12-04**; dispatch source was
+[`builder-wave6c-plan.md`](builder-wave6c-plan.md). Wave 7 (advanced display
+descriptions, P2) is **done 2026-12-06**; see §Wave 7 at the end of this board.
+Wave 9 (Talents page refinement) is **done 2026-12-09**; see §Wave 9 at the end
+of this board. Wave 10 (character lifecycle/saved vaults/permanent actions) is
+**done 2026-12-10**; Wave 11 (shared Talents/Search detail) is
+**planned 2026-12-10**. Their dispatch sources are
+[`builder-wave10-plan.md`](builder-wave10-plan.md) and
+[`builder-wave11-plan.md`](builder-wave11-plan.md).
+
+> Historical wave close-outs below sometimes mention `scripts/sync-vps.sh` and
+> the old WireGuard VPS. That deployment is retired; the current live deploy is
+> `scripts/deploy-live.sh` (Fly + Pages). Keep the historical notes as written.
+
+Wave 6A cards (dispatch source is the wave plan; statuses are rolled up here):
+
+| Card | Scope | Status |
+| --- | --- | --- |
+| W6A.1 | Freeze contract and wave decisions | done |
+| W6A.2a | Backend preset mastery variants | done |
+| W6A.2b | Static data generator | done |
+| W6A.3 | Generate and commit Late-only static data | done |
+| W6A.4 | Static data client | done |
+| W6A.5 | Wire static data, health, and route guards | done |
+| W6A.6 | Image URL helper and feature adoption | done |
+| W6A.7 | Backend doll image route and sync destination | done |
+| W6A.8 | Build, Pages, and deployment docs | done |
+| W6A.9 | Offline search and image-origin QA | done |
+
+Wave 6A close-out (2026-12-03):
+
+- Static data committed under `frontend/public/builder-data/`: 782 files,
+  6,196,662 B raw / 1,179,086 B gzip (5.91 MiB / 1.12 MiB), 389 categories and
+  2,087 talent rows per Late context, 2,302 mastery variants per context.
+  `--verify` and `--check` pass; dataVersion `6759f5df…`.
+- Frontend: 365 unit tests in 46 files; 66 mocked e2e (33 per project) including
+  ten Wave 6A static/offline flows; no-ToME build passes with a 26 MiB `dist`,
+  committed builder-data/icons, and no `gfx-*`.
+- Backend: 195 tests (3 skipped); `/images/gfx-*` serves from `DOLL_IMAGES_DIR`
+  with immutable cache, traversal rejection, HEAD support; `/health.engine`
+  matches the Lua identity (1.7.6 / `56056ea6`).
+- Deviations/follow-ups: initial static search load is 153.6 KiB gzip, above the
+  125 KiB target (manifest sha256 table is 45.7 KiB gzip) — accepted for 6A,
+  slim the manifest later. Early/Mid static bundles remain deferred; they use
+  the backend while healthy and show the switch-to-Late state when down.
+  `frontend/e2e/support.ts` gained the shared health/static helpers outside the
+  card write lists. Search result hits now carry catalog images so talent icons
+  render from the frontend origin while offline.
+
+Wave 6B — interface cleanup (dispatch source is the wave plan; statuses are
+rolled up here). W6B.1 froze copy, identity, and interaction rules in the
+contract; W6B.2–W6B.9 implemented and verified them.
+
+| Card | Scope | Status |
+| --- | --- | --- |
+| W6B.1 | Freeze copy, identity, and interaction decisions | done |
+| W6B.2 | Unified character header and identity | done |
+| W6B.3 | Import default and import-row behavior | done |
+| W6B.4 | Preset selection and Adept semantics | done |
+| W6B.5a | Vault import fidelity audit | done |
+| W6B.5b | Derived stats update and display | done |
+| W6B.6 | Talent tab and category overflow polish | done |
+| W6B.7 | Search icon consistency | done |
+| W6B.8 | In-game interface direction and agent workflow | done |
+| W6B.9 | QA and close-out | done |
+
+Wave 6B close-out (2026-12-04):
+
+- Import was the landing route (`#/import`); Search and all direct hash URLs
+  still resolve. **Superseded by Wave 6C:** Search is now the landing route and
+  Import is Character's default tab. Import rows load the character (through the
+  replace guard when a document is loaded); a separate “Go to vault” button
+  opens the vault in a new tab without loading.
+- Create/imported/saved/preset characters share the contract identity view.
+  An un-started preset shows `<Tier> preset` and an E/M/L monogram tile (no
+  preset art ships yet); a started preset is a normal `created` character with
+  the class icon. Name fallback never fabricates a race or class.
+- Selecting a preset with a loaded character always opens the existing replace
+  confirmation; confirm switches context/identity, cancel keeps the document.
+  “Start from this preset” materialises through the existing path.
+- Adept has one user-facing name. With no document it switches the preset
+  context; with a document it learns/unlearns real `T_ADEPT` through the normal
+  prodigy rules and point cost, with a short disabled reason when invalid or
+  unaffordable.
+- Category advanced controls (mastery +0.2, exact mastery, reset) live behind a
+  keyboard/Escape/click-outside overflow menu; Learn/Forget and the mastery
+  summary stay visible. The initially selected talent renders its description
+  without a list click; right and left search icons share one resolver and a
+  stable fallback.
+- Vault fidelity: localized damage/resist labels were missing aliases in
+  `backend/vault.py` (ja/ko/ru fixtures and tests added). The reported 86-vs-53
+  mindpower mismatch was the frontend import path discarding `vault.derived`,
+  not the parser. Imported values now use an optional
+  `CharacterDoc.vaultDerived` anchor plus import-time snapshot baseline:
+  display is `anchor + (current - baseline)`, vault-marked and removable;
+  absent values render “unknown”.
+- Verification: 410 unit tests in 49 files; 82 mocked e2e (41 per project);
+  backend 199 tests (3 skipped); build passes at 530.65 KB raw / 158.48 KB gzip
+  JS, 75.13 KB / 10.15 KB gzip CSS; no-ToME `dist` is 26 MiB with no `gfx-*`.
+  Request delta: one class-icon per rendered identity and one listing request
+  per username; “Go to vault” sends no API request.
+- [`builder-ui-direction.md`](builder-ui-direction.md) proposes the visual
+  system and a sequenced W6V.1–W6V.8 restyle queue; none of those cards are
+  scheduled in Wave 6B.
+- Deviations/follow-ups: no preset-tier art exists, so the contract now
+  specifies the monogram tile; `CharacterDoc.vaultDerived` is a documented
+  optional field added to `frontend/src/lib/types.ts`; W6B.3’s router-level
+  `ImportScreen` duplicates CharacterScreen’s save/replace controller
+  (consolidate later); saved `CharacterSummary` rows still lack race/class, so
+  they show `Level n` until opened; create/import forms keep their own compact
+  headings; W6B.7 left `talentImageUrl` in `results-list.tsx` rather than
+  `lib/assets.ts`; W6B.5b backfills a missing baseline after load, so edits
+  made in that short window can be swallowed by the baseline; the replace dialog
+  still says “has unsaved changes” when the contract forces confirmation for a
+  clean document; W6B.8 could not read the engine tree in its sandbox and cites
+  reference paths rather than verified engine facts.
 
 This is the dispatch surface for parallel subagents. The authoritative
 interfaces live in [`builder-contract.md`](builder-contract.md); the product
@@ -71,6 +190,8 @@ route, method, and response type in its handoff. The integration owner adds the
 | 1 | T1.1–T1.10 | 8–9 agents |
 | 2 | T2.1–T2.12 | 8–10 agents, frozen shell |
 | 3 | T3.1–T3.5 | 3–4 agents |
+| 4 | T4.1–T4.16 | 8 parallel, then 4, then 3 |
+| 5 | T5.1–T5.7 | 4 parallel, then 2, then QA |
 
 Suggested dispatch order:
 
@@ -698,7 +819,7 @@ are integrated; that avoids measuring performance of a moving target.
 
 Status: done 2026-11-29 (all 16 cards merged; see each card's Status line).
 Maps to the item IDs in `/tmp/opencode/builder-ui-feedback.md`
-(rev 7). Wave 5 holds **P1**/**P1a** (presets editable), **P2** (advanced-display
+(rev 7). Wave 6 holds **P1**/**P1a** (presets editable), **P2** (advanced-display
 descriptions), and the backlog items; do not start those here.
 
 Order: T4.1, T4.2, T4.3, T4.4, T4.5, T4.6, T4.7, T4.14 in parallel; then T4.8;
@@ -905,14 +1026,16 @@ after T4.4 + T4.9; T4.16 last.
 - Do not read: app screens, backend generators
 - Output: hide the `misc/objects`, `other/objects`, and `inscriptions/*` families
   and every id in `internal_talents.json` from search and availability; keep them
-  available to a future advanced-search toggle; label `race/parasite` as
-  `omnomnom` via a display override instead of a new source kind; quest gating
-  keeps the plain `quest` wording
+  available to a future advanced-search toggle; for `race/parasite` only the
+  `optional-trainer` badge word `trainer` becomes `omnomnom` (category name
+  stays `parasite`), without a new source kind; quest gating keeps the plain
+  `quest` wording
 - Accept: `npm test -- --run`
 - Context: M
 - Status: done 2026-11-29. Advanced families and 249 internal ids hidden behind
-  `includeAdvanced`; `race/parasite` displays as `omnomnom`; subclass-gated
-  optional categories marked unavailable. Follow-up: the hide list is
+  `includeAdvanced`; `race/parasite` trainer badges display `omnomnom` while the
+  category stays `parasite`; subclass-gated optional categories marked
+  unavailable. Follow-up: the hide list is
   duplicated in `talents/model.ts` instead of importing from
   `search/filters/availability`.
 
@@ -1075,6 +1198,804 @@ after T4.4 + T4.9; T4.16 last.
   tests, 30/30 e2e, build 503.42 kB / 150.48 kB gzip.
 
 ---
+
+# Wave 5 — UX follow-up pass
+
+Status: done 2026-12-01. Seven cards merged; final suite 329 unit tests in 43
+files, 46/46 mocked e2e (23 desktop + 23 mobile), build 506.52 kB / 151.61 kB
+gzip JS. Source: `/tmp/opencode/next-phase-notes.md` (answered copy).
+No HTTP, fixture, or document shape changes in this wave; contract reads are for
+shape reference only.
+
+Order: T5.1, T5.2, T5.4 in parallel; then T5.3 (needs T5.2 labels) and T5.5
+(needs T5.4's import-result convention); T5.6 is integration-owner work and can
+run any time; T5.7 last.
+
+Scope boundaries: keep `frontend/src/app/builder-state.tsx`, the router, and
+`docs/builder-contract.md` untouched. The `file:///` security error stays parked
+by the user; do not chase it.
+
+## T5.1 — Creation: combined race and class pickers
+
+- Size: M
+- Depends: —
+- Parallel: yes
+- Write: `frontend/src/features/character/create/form.ts`,
+  `form.test.ts`, `character-create.tsx`, `character-create.test.tsx`,
+  `character-create.css`, `index.ts`
+- Read: catalog `races[]`/`classes[]` shape in `frontend/fixtures/catalog.json`;
+  `rg -n 'raceNames|subraceNames|classNames|subclassNames|setRace|setSubrace|setClass|setSubclass' frontend/src/features/character/create`
+- Do not read: app screens, other feature folders
+- Output: Race and Subrace become one `Race` select, Class and Subclass become
+  one `Class` select; each list is `<optgroup>`-sectioned by superclass with one
+  entry per subrace/subclass (the Birther grouping). Hide the `Tutorial
+  Adventurer` and `None` class groups and any section with no entries
+  (`Tutorial Human` race); keep `Adventurer` as its own group with `Adventurer`
+  and `Wanderer` entries. Selecting an entry updates both `identity.race` and
+  `identity.subrace` (and class/subclass) through new `setRaceEntry` /
+  `setClassEntry` helpers; the form state and `CharacterDoc` shape are unchanged,
+  so the header chip, random reroll, and preset seeding keep working.
+- Accept: `npm test -- --run`; `npm run build`
+- Context: M
+- Status: done 2026-12-01 (295 tests; merged as `840ba15`)
+
+## T5.2 — Preset tier labels and dead selector removal
+
+- Size: S
+- Depends: —
+- Parallel: yes
+- Write: `frontend/src/components/preset-selector.tsx`,
+  `frontend/src/components/character-chip.tsx`,
+  `frontend/src/components/character-chip.test.tsx`,
+  `frontend/src/app/shell.test.tsx`,
+  `frontend/src/styles/components.css`
+- Read: `rg -n 'PRESET_OPTIONS|presetLabel|preset-selector' frontend/src`
+- Do not read: `frontend/src/features/**`, `frontend/e2e/**`
+- Output: tier labels become `Early Game` / `Mid Game` / `Late Game`; dropdown
+  rows read exactly that label with no ` preset` suffix, under the unchanged
+  `Presets` group header; delete the unused `PresetSelector` component and the
+  `.preset-selector*` rules in `components.css`; keep the `PRESET_OPTIONS` and
+  `presetLabel` exports the chip consumes.
+- Accept: `npm test -- --run`; `npm run build`
+- Context: S
+- Note: e2e label selectors are updated by T5.3, so a red `builder.spec.ts` in
+  between is expected.
+- Status: done 2026-12-01 (291 tests; merged as `072aab3`). Follow-up folded
+  into T5.3: the create screen's preset-tier radios still read
+  `Early`/`Mid`/`Late`.
+
+## T5.3 — Adept toggle at the top of Search
+
+- Size: S
+- Depends: T5.2 (same e2e file)
+- Parallel: yes (after T5.2)
+- Write: `frontend/src/features/search/filters/adept-toggle.tsx`,
+  `adept-toggle.test.tsx`, `filters.css`, `index.ts`,
+  `frontend/src/app/screens/search.tsx`,
+  `frontend/src/features/character/create/character-create.tsx`,
+  `character-create.test.tsx`, `frontend/e2e/builder.spec.ts`
+- Read: `rg -n 'adept|setAdept|presetContext' frontend/src/app/builder-state.tsx
+  frontend/src/app/screens/search.tsx`; `filters/search-scope-controls.tsx`
+- Do not read: character screen, backend
+- Output: a prominent, labelled `Adept` checkbox above the scope controls on
+  Search, bound to `useBuilderState().adept`/`setAdept`, with a one-line hint
+  that it swaps the cached preset bundle; keep the chip dropdown's Adept
+  checkbox. Update `builder.spec.ts`: scope the chip checkbox to the character
+  menu (two `Adept` checkboxes now exist) and refresh the `Late preset` label to
+  `Late Game`. Also bring the create screen's preset-tier radios from
+  `Early`/`Mid`/`Late` to the same `Early Game`/`Mid Game`/`Late Game` labels
+  (T5.2 follow-up) and update their test. Unit test asserts toggling calls
+  `setAdept`.
+- Accept: `npm test -- --run`; `npm run build`;
+  `npx playwright test e2e/builder.spec.ts`
+- Context: S/M
+- Status: done 2026-12-01 (299 tests, 14 e2e; merged as `e010525`). Deviations:
+  the toggle's accessible name is `Adept preset bundle` (visible label `Adept`)
+  so the chip's unscoped test query stays unique; nits for later: hint is a
+  sibling of the label and `aria-label` overrides the `<label>` name source.
+
+## T5.4 — Character subtabs, tab persistence, replace prompt
+
+- Size: L
+- Depends: —
+- Parallel: yes
+- Write: `frontend/src/app/screens/character.tsx`,
+  `frontend/src/app/screens/character-tabs.ts`,
+  `character-tabs.test.ts`, `replace-character.ts`,
+  `replace-character.test.ts`, `replace-character-dialog.tsx`,
+  `replace-character-dialog.test.tsx`, `frontend/src/styles/screens.css`
+- Read: `rg -n 'mode|dirty|doc' frontend/src/features/character/state/store.ts`
+  (state fields only); `rg -n 'localStorage' frontend/src/features/search/filters/storage.ts`;
+  `frontend/src/components/modal.tsx` (import only, do not edit)
+- Do not read: `features/character/import/**`, `features/character/saved/**`,
+  backend
+- Output: Create / Import / Saved become three subtabs with the current-character
+  summary and Save button above them; the selected tab persists under
+  `tome-builder.character-tab` and is restored on reload, with invalid or
+  missing values falling back to Create. A successful import switches to Create;
+  opening a saved character stays on Saved. Before create, import, or opening a
+  saved character would replace a *different* loaded character that is dirty and
+  not a preset, show a modal prompt with `Save and continue` / `Replace without
+  saving` / `Cancel`; preset documents are replaced silently; a failed save
+  aborts the replacement and reuses the existing error line. The screen's import
+  callback resolves `false` when the user cancels and `true` when applied
+  (T5.5 reads this).
+- Accept: `npm test -- --run`; `npm run build`
+- Context: L; split tab persistence from the prompt if the diff grows
+- Status: done 2026-12-01 (316 tests; merged as `93c7235`). One review rework
+  round: three-button save/replace prompt, preset + different-character guard,
+  import→Create switch, `tome-builder.character-tab` key, rendered hidden panels.
+  Pending T5.5: drop the `as unknown as` import-handler cast in `character.tsx`.
+
+## T5.5 — Vault link imports immediately and copy cleanup
+
+- Size: M
+- Depends: T5.4 (import-result convention)
+- Parallel: no (after T5.4)
+- Write: `frontend/src/features/character/import/character-import.tsx`,
+  `character-import.css`, `character-import.test.tsx`, `types.ts`,
+  `frontend/src/app/screens/character.tsx` (drop the T5.4 return-type cast only)
+- Read: contract §Vault additions;
+  `rg -n 'preview|handleVault|isVaultUrl|ImportHandler' frontend/src/features/character/import`;
+  the `importHandler` cast in `frontend/src/app/screens/character.tsx` only
+- Do not read: other app screens, db layer, backend
+- Output: submitting a vault URL loads and imports it in one step, with no
+  preview row and no "select the row" stage; a username still lists rows with
+  load-more and whole-row import. A bad/404/dead URL shows the error inline,
+  keeps the typed value, and does not fall back to a row list. Copy becomes
+  heading `Import a character`, one field labelled `te4.org username or vault
+  URL:`, the placeholder as the only hint, and button `Import`; delete the hint
+  paragraph, the dead/winner colour sentence, and the `Imported talents are not
+  re-learnt` sentence. `ImportHandler` may return `false` (declined by the
+  screen) and the component then shows no success status. Tests: URL submit
+  calls `onImport` once without any extra click; a failing URL preserves the
+  input and shows the error; the username listing path still imports a row.
+- Accept: `npm test -- --run`; `npm run build`
+- Context: M
+- Status: done 2026-12-01 (327 tests; merged as `c70c9b2`). T5.4 cast removed;
+  review clean apart from the expected `wave4.spec.ts` drift, repaired by T5.7.
+
+## T5.6 — Image sync in the build tooling
+
+- Size: S
+- Depends: —
+- Parallel: yes (sole writer of `frontend/package.json` and `README.md`)
+- Write: `scripts/sync-images.py`, `frontend/package.json`, `README.md`,
+  `AGENTS.md`
+- Read: `rg -n 'add_argument|resolve_root|return 1' scripts/sync-images.py`;
+  `AGENTS.md` §Run
+- Output: a `--if-available` flag that prints a one-line note and exits 0 when
+  the ToME tree cannot be found, while `--check` stays strict; a `prebuild` npm
+  hook running `python3 ../scripts/sync-images.py --if-available`; a
+  `sync:images` script for manual and `--check` runs; README and AGENTS §Run say
+  the icons/dolls materialise at build time and name the script. No `predev`
+  hook: the sync hashes ~22k files and would slow every dev start.
+- Accept: `python3 scripts/sync-images.py --if-available --tome-root
+  /nonexistent` exits 0 with the skip note; `python3 scripts/sync-images.py
+  --check --tome-root /nonexistent` exits non-zero; `cd frontend && npm run
+  build` passes and `frontend/dist/images/talents/` is non-empty where the engine
+  exists; `npm test -- --run`
+- Context: S
+- Note: this is the only card allowed to touch `frontend/package.json`; no other
+  child may edit it during Wave 5.
+- Status: done 2026-12-01 (build-time sync, `--if-available`, docs; merged as
+  `16361c5`). Review LOW notes: `prebuild` needs `python3` on PATH; no dedicated
+  check script (use `npm run sync:images -- --check`).
+
+## T5.7 — Wave 5 QA gate
+
+- Size: M
+- Depends: T5.1–T5.6
+- Parallel: no
+- Write: `frontend/e2e/wave5.spec.ts`, `frontend/e2e/wave4.spec.ts`,
+  `docs/builder-perf.md`
+- Read: `frontend/e2e/support.ts` helpers; existing specs for selector style;
+  `docs/builder-perf.md` budgets
+- Do not read: feature source
+- Output: mocked flows for the combined race/class picker (`Tutorial Adventurer`
+  absent, `Wanderer` reachable under `Adventurer`), the new tier labels, the
+  Search Adept toggle swapping the bundle, Character subtab persistence across
+  reload, one-step vault URL import landing on Create, a bad vault URL keeping
+  the typed text, and the replace prompt's Save / Replace / Cancel branches;
+  record request counts against existing budgets and note the new build-time
+  image sync cost.
+- Regression repair in `wave4.spec.ts` (known failures on `main` today, 3 tests
+  × 2 projects): `choose()` must select the combined picker's subrace/subclass
+  values (`Cornac`, `Arcane Blade`, `Female`) instead of `Human`/`Warrior`; the
+  rename test must open the `Saved` subtab before touching
+  `.saved-characters__name`; the vault row test becomes a one-step URL import
+  (open the `Import` subtab, fill the URL, click `Import`, expect the avatar and
+  `GET /vault` count 1) with no `Load character`/row-button stage.
+- Accept: `npm test -- --run`; `npm run test:e2e`; `npm run build`
+- Context: M
+- Status: done 2026-12-01 (327 unit tests, 46 e2e, build 506.39 kB / 151.61 kB
+  gzip; merged as `d57e65b`). Repaired three `wave4.spec.ts` regressions
+  (combined picker values, Saved tab, one-step vault import) and refreshed
+  `docs/builder-perf.md`. Close-out by the integration owner: `/vault` error
+  bodies have no contract `code`, so `lib/api.ts` now shows their `error`
+  message instead of raw JSON (unit-tested); final suite 329 unit tests.
+
+## Wave 5 close-out (T5.8–T5.10)
+
+Status: done 2026-12-03. Three follow-ups merged; wrong-but-quiet errors now carry
+the contract `code`, the Adept toggle is named by its visible label with a
+clickable hint, and the replace dialog cannot double-save.
+
+## T5.8 — Contract error codes for `/vault`
+
+- Size: S
+- Depends: —
+- Parallel: yes
+- Write: `backend/vault.py`, `backend/test_vault.py`
+- Read: contract §Errors; `rg -n 'class VaultError|raise VaultError'
+  backend/vault.py`
+- Do not read: frontend, Lua renderer, `backend/server.py` (integration-owned)
+- Output: `VaultError` carries a stable `code` derived from its status (400
+  `invalid_vault_url`, 404 `vault_not_found`, 502 `vault_upstream_error`, 504
+  `timeout`, otherwise `vault_error`), with an optional constructor override and
+  unchanged message/status behaviour. Tests pin the mapping and the override.
+  The route wiring in `backend/server.py` and its route test are the integration
+  owner's follow-up, because that file is not writable by task agents.
+- Accept: `python3 -m unittest discover -s backend -p 'test_*.py'`;
+  `python3 -m py_compile backend/vault.py`
+- Context: S
+- Status: done 2026-12-03 (158 backend tests; merged as `d16537c`). Integration
+  wiring in `backend/server.py` sends `exc.code` from both `/vault` handlers and
+  gives the neighbouring `RequestError`/timeout/`CharactersError`/503/404
+  branches codes; verified live with `PORT=8123` against `POST`/`GET /vault`
+  (`invalid_vault_url`, `invalid_request`) and an unknown talent (`not_found`).
+
+## T5.9 — Adept toggle accessible name and clickable hint
+
+- Size: S
+- Depends: —
+- Parallel: yes
+- Write: `frontend/src/features/search/filters/adept-toggle.tsx`,
+  `adept-toggle.test.tsx`, `filters.css`, `frontend/src/app/shell.test.tsx`,
+  `frontend/e2e/builder.spec.ts`, `frontend/e2e/wave5.spec.ts`
+- Read: `rg -n 'Adept preset bundle|name: "Adept"' frontend/src frontend/e2e`
+- Do not read: character screen, backend
+- Output: the checkbox takes its accessible name from the visible `Adept`
+  label (drop `aria-label="Adept preset bundle"`), and the hint text becomes a
+  clickable `<label htmlFor>` so clicking it toggles the box; keep
+  `aria-describedby` pointing at the hint and keep the current styling. Update
+  the unit test names and add a hint-click case; scope the shell test's chip
+  query to `getByRole("group", { name: "Current character" })` since two `Adept`
+  checkboxes now share that name; refresh the e2e accessible-name assertions.
+- Accept: `npm test -- --run`; `npm run build`;
+  `npx playwright test e2e/builder.spec.ts e2e/wave5.spec.ts`
+- Context: S
+- Status: done 2026-12-03 (330 tests, 28 e2e; merged as `e5b03f9`). Close-out nit:
+  the hint-click test now also pins a single call.
+
+## T5.10 — Replace dialog cannot double-save
+
+- Size: S
+- Depends: —
+- Parallel: yes
+- Write: `frontend/src/app/screens/replace-character-dialog.tsx`,
+  `replace-character-dialog.test.tsx`, `frontend/src/app/screens/character.tsx`
+- Read: `rg -n 'saving|saveAndContinue|ReplaceCharacterDialog'
+  frontend/src/app/screens/character.tsx`
+- Do not read: import/create/saved features, backend
+- Output: the dialog takes a `saving` prop; while true every action button is
+  disabled (Save reads `Saving…`), Escape/close are ignored so a cancel cannot
+  race the in-flight save, and a failed save re-enables the actions. The screen
+  passes its existing `saving` state. Tests cover the disabled state (a click
+  does not call the handler) and the re-enabled state.
+- Accept: `npm test -- --run`; `npm run build`
+- Context: S
+- Status: done 2026-12-03 (332 tests; merged as `34babd2`). `saving` defaults to
+  false; notes: the modal is unrecoverable while a save never settles (IndexedDB
+  only, no network hang path), and the inert close control stays enabled-looking.
+
+---
+
+# Wave 6C — review revision mini phase
+
+Status: **done 2026-12-04**. Dispatch source is
+[`builder-wave6c-plan.md`](builder-wave6c-plan.md); the cards below are the
+authoritative instructions until the wave closes. This is a correction pass over
+the merged Wave 6B build, not a new feature wave.
+
+| Card | Scope | Status |
+| --- | --- | --- |
+| W6C.1 | Freeze revision rules in the contract | done |
+| W6C.2 | Search landing route and Character/Import tab | done |
+| W6C.3 | Remove the empty “No character” chip state | done |
+| W6C.4 | “Go to vault” on character surfaces | done |
+| W6C.5 | Deduplicate identity line words | done |
+| W6C.6 | Preset start uses the correct tier seed | done |
+| W6C.7 | Adept context switch renders without stale values | done |
+| W6C.8 | Backend continuity and one outage banner | done |
+| W6C.9 | QA and close-out | done |
+
+Order: W6C.1; then W6C.2, W6C.3, W6C.5, W6C.6, W6C.7 in parallel; W6C.4 after
+W6C.3; W6C.8 after W6C.2 and W6C.6; W6C.9 last.
+
+Wave 6C close-out (2026-12-04):
+
+- Search (`#/search`) is the landing route; `/`, empty hashes, and unknown
+  top-level hashes resolve to Search. Top-level nav is Search, Character, Sheet,
+  Talents, Prodigies. Character opens on Import, and legacy `#/import` replaces
+  the hash with `#/character` and selects the Import tab.
+- The empty chip shows `Presets: <tier> preset`; “No character” is gone.
+  Imported documents expose “Go to vault” in the chip kebab and
+  `.character-screen__current`; `CharacterSummary.vaultUrl` is the display-only
+  projection. Identity lines collapse adjacent duplicate words.
+- Preset starts use the tier seed (Early 10/10, Mid 25/50, Late 50/100) through
+  the shared `frontend/src/data/presets/seed.ts` helper, and both the start
+  button and Create → Preset path are pinned by tests.
+- Adept context changes key detail state by talent + preset/document context;
+  stale async results are discarded and same-key requests deduplicated.
+- Backend down/unknown no longer unmounts routes or clears catalog/preset/
+  document/import state. One shell banner reports the outage; engine-mismatch
+  blocking is unchanged. Import refuses new `/vault` or `/players*` requests
+  while down but keeps the typed field and listing.
+- Verification: 446 unit tests in 50 files; 94 mocked e2e (47 per project);
+  backend 199 tests (3 skipped); build 531.05 KB raw / 159.01 KB gzip JS,
+  76.20 KB / 10.23 KB gzip CSS. Request delta: no new API endpoints; the
+  top-level Import route is replaced by Character → Import.
+- E2E repairs outside the nominal W6C.9 Write list (authorized by the
+  integration owner): `wave4.spec.ts`, `wave5.spec.ts`, `wave6a.spec.ts`, and
+  `wave6b.spec.ts` were updated for the Search landing route, Character →
+  Import, the preset chip label, and mounted-route outage behaviour.
+- Deferred: none for Wave 6C.
+
+# Wave 7 — advanced display descriptions
+
+Status: done 2026-12-06. Source: **P2** in the Wave 4 feedback list. This closes
+the P2 backlog item without using `talent_scaling` data yet.
+
+## W7.1 — Five-value descriptions and current-level bold
+
+- Size: M
+- Depends: —
+- Parallel: yes
+- Write: `frontend/src/app/screens/search.tsx`,
+  `frontend/src/features/search/detail/*`,
+  `frontend/src/features/talents/talents-tab.tsx`,
+  `frontend/src/app/screens/talents.tsx`,
+  `frontend/src/data/presets/render-context.ts`,
+  `frontend/src/lib/api.ts`, `frontend/src/lib/types.ts`,
+  `backend/preset_service.py`, `backend/builder_presets.py`,
+  `backend/test_preset_service.py`, `backend/tools/validate_fixtures.py`,
+  `frontend/public/builder-data/` (index context + manifest),
+  `frontend/src/data/static/client.ts`, contract/plan/task docs
+- Read: `docs/builder-contract.md` §Advanced display descriptions,
+  §Preset bundles; `API.md` §`show_points`
+- Output: character and preset detail render `show_points: true`; current raw
+  level gets `talent-detail__description--raw-<n>`; raw 0 and no-character
+  contexts have no bold value; `acronym.talent-points` and its `title` survive
+  sanitization. Preset mode uses the synthetic context carried by the preset
+  index and keeps the static single-level description when the backend is down.
+- Accept: `npm test -- --run`; `python3 -m unittest discover -s backend -p
+  'test_*.py'`; `npm run test:e2e`; `npm run build`
+- Status: done 2026-12-06. 450 unit tests, 94 mocked e2e, backend 202 tests.
+  Static indexes gained the inline synthetic context (+5.1 KB each; total
+  builder-data 6,206,956 B raw / 1,180,851 B gzip; dataVersion
+  `a21bfc27…`). Tooltip is the renderer title; `talent_scaling` can replace it
+  with richer scaling text later.
+
+# Wave 8 — compact talent grid (proposal)
+
+Status: **done 2026-12-09; deployed**. Source: talent-screen parity review
+against the in-game level-up menu. W8.1 froze the contract; all cards W8.0–W8.7
+are done, and `scripts/sync-vps.sh` rebuilt and restarted the VPS stack.
+
+Goal: replace the tall per-talent row list with the game's four-column icon
+grid, make investing/refunding fast on desktop, and keep it safe and obvious on
+touch. The backend needs no new endpoints: `serialize_talent` already returns
+`mode`, `points`, `no_unlearn_last`, `require`, `multi_require`, `range`,
+`cooldown`, `cost`, `use_speed`, `image`, and `dlc`.
+
+## Decisions (proposed defaults)
+
+- Desktop pointer: left click a tile adds one raw point; right click removes
+  one. Clicking the talent name opens detail. Hover may preview, but no
+  description request runs on hover alone.
+- Coarse pointer (mobile/tablet): tap opens detail; add/remove happen through a
+  large `−`/`+` level control in the detail panel, with a visible `+` badge on
+  the tile for one-tap invest. No long-press refund.
+- Keyboard: focus selects, Enter/Space adds, Delete/Backspace removes; the
+  `−`/`+` controls remain reachable from the tile context menu.
+- Tiles show icon and `raw/points` only; effective level moves to the detail
+  panel (matches the game and saves horizontal space).
+- Pool affordability becomes a disabled state with a reason: class-point
+  categories spend `pools.class`, generic categories spend `pools.generic`,
+  `learn_category` spends `pools.category`.
+- Category descriptions, optional/source metadata, and hidden-talent counts move
+  out of the card body into a header tooltip or the detail panel.
+- Unlearned categories stay hidden by default behind a collapsed
+  “Unlearned categories” section (W8.5), not mixed into the known grid.
+
+## W8.1 — Contract revision (integration owner)
+
+- Size: S
+- Depends: —
+- Parallel: no
+- Write: `docs/builder-contract.md`, `docs/builder-tasks.md`
+- Read: §Interface behavior → Category advanced controls; §Advanced display
+  descriptions; this section
+- Output: replace §Category advanced controls with the frozen text; add the
+  detail-mechanics paragraph to §Advanced display descriptions. Freeze before
+  any Wave 8 code card is dispatched.
+- Status: done 2026-12-08 by the orchestrator acting as integration-owner proxy.
+  Both sections now carry the four-column grid, desktop/coarse/keyboard
+  interaction rules, test-id requirement, and detail mechanics/scaling text.
+
+## W8.0 — Unblock: icon resolver and typed mechanics fields
+
+- Size: S
+- Depends: —
+- Parallel: yes
+- Write: `frontend/src/features/talents/talents-tab.tsx`,
+  `frontend/src/features/talents/talents-tab.test.tsx`,
+  `frontend/src/features/search/detail/index.ts`, `frontend/src/lib/api.ts`
+- Read: `rg -n 'talentImageUrl|TalentDescription' frontend/src`
+- Do not read: app shell, backend
+- Output: `TalentsTab` defaults `iconUrl` to the shared `talentImageUrl` resolver
+  so grid/rows render `/images/talents/<image>` instead of initials; the
+  detail index re-exports the resolver; `TalentDescription` types the
+  `serialize_talent` fields (`type`, `mode`, `points`, `no_unlearn_last`,
+  `require`, `multi_require`, `range`, `cooldown`, `cost`, `use_speed`, `image`,
+  `dlc`, `source_code`) with a note that the display fields are HTML under
+  `show_points`.
+- Accept: `npm test -- --run`; `npm run build`
+- Status: done 2026-12-08. 464 unit tests in 51 files; build 533.35 KB raw /
+  159.74 KB gzip JS, 75.91 KB / 10.27 KB gzip CSS. No e2e or sync run;
+  behavior change is icon rendering only.
+
+## W8.2 — Four-column talent grid
+
+- Size: L
+- Depends: W8.0, W8.1
+- Parallel: no
+- Write: `frontend/src/features/talents/talents-tab.tsx`,
+  `frontend/src/features/talents/model.ts`,
+  `frontend/src/features/talents/talents.css`,
+  `frontend/src/features/talents/talents-tab.test.tsx`, and new files under
+  `frontend/src/features/talents/` for the tile/board components
+- Read: contract §Category advanced controls; `rg -n 'planTalentPoint|canAdd|poolSources' frontend/src/features/talents`
+- Do not read: app shell, backend
+- Output: category card = header row (name, mastery, overflow menu, optional
+  badge) plus a wrapping `repeat(4, …)` tile grid; tile = icon, `raw/points`,
+  state styling for zero/maxed/protected/unaffordable, and selected ring.
+  Left click adds, right click removes, name opens detail. Blocked actions
+  render/announce the `planTalentPoint` reason. Category counts and per-row
+  effective labels leave the grid. Keep the overflow menu behavior and test
+  ids; update `talents-tab.test.tsx` for the new DOM.
+- Accept: `npm test -- --run`; `npm run build`
+- Status: done 2026-12-08. 472 unit tests in 51 files; build 534.87 KB raw /
+  160.25 KB gzip JS, 76.81 KB / 10.40 KB gzip CSS. Review fixes: warning-tier
+  `no_unlearn_last` note restored, stepper focus selects, Space/icon-click
+  tests added. Dead CSS and e2e deferred to W8.6/W8.3.
+
+## W8.3 — Touch interaction model
+
+- Size: M
+- Depends: W8.2, W8.4
+- Parallel: no
+- Write: `frontend/src/features/talents/*` (tile/grid components,
+  `talents-tab.tsx`, `talents.css`, tests), `frontend/e2e/wave6b.spec.ts` if its
+  Talents assertions change
+- Read: contract §Category advanced controls; `docs/builder-perf.md` viewports
+- Do not read: app shell, backend
+- Output: coarse-pointer branch (`(hover: none)` / `matchMedia`) disables
+  `contextmenu` refund, tile tap selects and switches to detail, tile add badge
+  is ≥44 px and only shown for coarse pointers, detail gets a sticky large
+  `−`/`+` and five-pip level control, and the mobile stepper drops to
+  Class / Generic / Details with pools as a compact summary row. No hover-only
+  information.
+- Accept: `npm test -- --run`; `npm run test:e2e`; `npm run build`
+- Status: done 2026-12-09. 492 unit tests in 51 files; 98 e2e tests (desktop +
+  mobile); build 542.31 KB raw / 162.04 KB gzip JS, 81.35 KB / 10.97 KB gzip CSS.
+  Touch taps select, the ≥44px badge adds, detail gets `−`/`+` plus pips, and
+  compact drops the Pools step for a remaining-pool summary. Review fixes:
+  pool-limited pips disabled, touch controls carry the contract test ids, coarse
+  label matches Enter/Space add, sticky overlap mitigated.
+
+## W8.4 — Detail mechanics and scaling rows
+
+- Size: M
+- Depends: W8.2
+- Parallel: no
+- Write: `frontend/src/features/search/detail/*`
+  (`talent-detail-panel.tsx`, `types.ts`, `detail.css`, tests),
+  `frontend/src/features/talents/talents-tab.tsx`,
+  `frontend/src/app/screens/search.tsx` and its test
+- Read: contract §Advanced display descriptions; `API.md` §`/talents`;
+  `rg -n 'postTalent|DetailTalent|serialize_talent|show_points' frontend/src/features/talents frontend/src/app/screens/search.tsx backend/lua/tome_descriptions.lua`
+- Do not read: auth, vault, unrelated feature folders
+- Output: detail renders use mode, cost, range, cooldown, usage speed, the `Is:`
+  tags when a serialized field exists (none is serialized today; omit the row
+  until one does), one requirement row per raw level, current raw level, unlearn
+  prose, and computed effective levels for raw 1–5. Sanitize pre-rendered
+  mechanics values. Extend `DetailTalent` with the optional mechanics fields and
+  map the `postTalent` response in every character and preset-point path (talents
+  tab and search screen); static preset bundles omit mechanics, so render only
+  when present. Keep the category codex free of per-talent mechanics. Omit
+  absent fields; no invented formulas.
+- Accept: `npm test -- --run`; `npm run build`
+- Status: done 2026-12-09. 479 unit tests in 51 files; build 538.31 KB raw /
+  161.07 KB gzip JS, 77.90 KB / 10.55 KB gzip CSS. Mechanics map through
+  `mechanicsFromDescription` in the Talents tab and Search point paths;
+  `TalentCategoryPanel` stays mechanics-free. Follow-up: serialize real
+  `is_a_type` flags before adding an `Is:` row.
+
+## W8.5 — Unlearned categories and category-point spending
+
+- Size: M
+- Depends: W8.3
+- Parallel: no (same files as the grid)
+- Write: `frontend/src/features/talents/*` (model/tab/components/css/tests)
+- Read: contract §Category advanced controls; `rg -n 'learnCategoryOp|canLearn|unknown|optional' frontend/src/features/talents`
+- Do not read: app shell, backend
+- Output: collapsed “Unlearned categories” section using `board.unknown` and
+  `board.optional`; dimmed tiles; `Learn category` spends one category point
+  through `learnCategoryOp`, disabled with a reason when
+  `snapshot.pools.category < 1`; no hide/show toggle unless the contract adds
+  one.
+- Accept: `npm test -- --run`; `npm run build`
+- Status: done 2026-12-09. 502 unit tests in 51 files; build 545.57 KB raw /
+  162.61 KB gzip JS, 83.09 KB / 11.16 KB gzip CSS. Unknown + optional categories
+  combine into collapsed Class/Generic disclosures; locked tiles stay
+  selectable; `Learn category` spends through `learn_category` with a real
+  category-pool gate and an in-flight guard. Review fixes: rapid double-click
+  guard, stable `aria-controls`, category-specific learn labels.
+
+## W8.6 — Wave 8 QA gate
+
+- Size: S
+- Depends: W8.2, W8.3, W8.4, W8.5
+- Parallel: no
+- Write: `docs/builder-tasks.md` close-out, `docs/builder-perf.md` if budgets
+  move, affected `frontend/e2e/*.spec.ts`
+- Read: contract §Category advanced controls, §Advanced display descriptions;
+  `docs/builder-perf.md`
+- Output: full unit/e2e/build pass; tile and description request counts within
+  budget; screenshots at 1280×720 and Pixel 5 360×640; close-out records test
+  counts, bundle size, and the sync result.
+- Accept: `npm test -- --run`; `npm run test:e2e`; `npm run build`;
+  `scripts/sync-vps.sh` (behavior change)
+- Status: done 2026-12-09. 503 unit tests in 51 files; 98 e2e tests
+  (49/project); build 545.63 KB raw / 162.62 KB gzip JS, 83.27 KB / 11.14 KB
+  gzip CSS. Perf doc records the Wave 8 budget and request counts; hover posts
+  are 0. Visual findings were fixed in W8.7. Deployed via `scripts/sync-vps.sh`
+  (VPS build 545.72 KB / 162.67 KB gzip JS); backend and frontend containers
+  rebuilt and restarted.
+
+## W8.7 — Talents visual polish from QA
+
+- Size: S
+- Depends: W8.6
+- Parallel: no
+- Write: `frontend/src/features/talents/talents-tab.tsx`,
+  `frontend/src/features/talents/talent-tile.tsx`,
+  `frontend/src/features/talents/talents.css`,
+  `frontend/src/features/talents/talents-tab.test.tsx`
+- Read: contract §Category advanced controls; QA screenshots
+  `/tmp/opencode/w8-talents-desktop.png` and
+  `/tmp/opencode/w8-talents-mobile-grid.png`
+- Do not read: backend, app shell, `frontend/src/features/search/detail/`
+- Output: keep the category overflow trigger on the header's first line at
+  desktop and 360px; the heading shrinks and the name ellipsizes instead of
+  wrapping the menu onto its own row. Move the touch add control out of the
+  icon overlay into a ≥44px tile-footer `+` so the whole icon stays tappable
+  for Details; keep `talent-add-<id>` on the touch add control and
+  `talent-remove-<id>` on the touch detail minus. Add tests for an
+  icon-center tap opening Details, footer `+` adding a point, and the header
+  menu staying in the header. Re-capture 1280x720 and 360x640 screenshots.
+- Accept: `npm test -- --run`; `npm run test:e2e`; `npm run build`
+- Status: done 2026-12-09. 503 unit tests in 51 files; 98 e2e tests; build
+  545.63 KB / 162.62 KB gzip JS, 83.27 KB / 11.14 KB gzip CSS. Category menu
+  stays in the header at 320/360/1280; the touch `+` moved to the tile footer
+  and the icon is fully tappable. Screenshots refreshed at 1280x720 and
+  360x640.
+
+Order: W8.1, W8.2, W8.4, W8.3, W8.5, W8.6, W8.7. W8.2/W8.3/W8.4/W8.5/W8.7
+share `talents-tab.tsx`, so they land serially on one worktree chain. W8.4's
+panel rendering is file-disjoint from the grid, but surfacing mechanics requires
+the parent mapping in `talents-tab.tsx`, so it cannot run parallel with W8.2.
+Deploy (`scripts/sync-vps.sh`) after W8.7 passes.
+
+Wave 8 close-out (2026-12-09, deployed):
+
+- Talents is a four-column icon grid with desktop add/refund, touch tap-to-detail
+  plus a footer `+`, a detail `−`/`+` and 1–5 pips, detail mechanics/requirements
+  and computed effective levels, and collapsed unlearned categories with
+  category-point spending.
+- Final checks: 503 unit tests in 51 files; 98 mocked e2e tests (49 desktop, 49
+  mobile); local build 545.63 KB raw / 162.62 KB gzip JS, 83.27 KB / 11.14 KB
+  gzip CSS. Request counts: Talents open loads visible icons + one detail
+  description, no catalog/preset/snapshot; selection is one description POST; a
+  point change is one snapshot + one description; hovering 8 tiles issues 0
+  requests.
+- Deployed 2026-12-09 with `scripts/sync-vps.sh`: rsync, both images rebuilt,
+  containers recreated, frontend on `http://10.9.0.1:6969/`, backend on
+  `http://10.9.0.1:6970/`. VPS build 545.72 KB / 162.67 KB gzip JS.
+- Known follow-ups, not blockers: serialize the real `is_a_type` flags before
+  showing an `Is:` row; the first `snapshot.known.talents` key can be a hidden
+  prodigy (`T_ADEPT`), costing one invisible description on open; dead CSS from
+  the old row layout can be removed in a later cleanup; long tile names ellipsize
+  in the four-column grid.
+
+# Wave 9 — Talents page refinement (proposal)
+
+Status: **done 2026-12-09**; W9.1–W9.6 merged and verified, W9.7 not needed.
+Dispatch source: [`builder-wave9-plan.md`](builder-wave9-plan.md).
+
+| Card | Scope | Status |
+| --- | --- | --- |
+| W9.1 | Freeze Wave 9 contract | done |
+| W9.2 | Category pane bug, header copy, badges | done |
+| W9.3 | Density pass and desktop height | done |
+| W9.4 | Stat rail and stat detail | done |
+| W9.5 | Game-style mechanics and current bold | done |
+| W9.6 | QA, screenshots, perf, deploy | done |
+| W9.7 | Conditional QA polish | not needed |
+
+Wave 9 close-out (2026-12-09):
+
+- Category panes now follow the catalog `generic` flag alone. Optional class
+  categories (`spell/undead-drake`, `cunning/poisons`, `cunning/stealth`, …)
+  stay in Class; the reported undead-drake regression is covered by a fixture
+  e2e flow.
+- Talents chrome is reduced: no badges, tile steppers, pips, visible
+  `.talents-level__reason` paragraphs, panel/group headings, pool panel, or
+  compact pool summary. Screen-reader reasons, `aria-describedby`, and the live
+  announcement remain. The category header shows `×1.3` (aria label keeps
+  “Mastery”), the menu says `Invest cat point (+0.2)`, and the desktop grid
+  fills the viewport with internally scrolling panels.
+- Stats & pools is replaced by the six-icon stat rail in STR/DEX/CON/MAG/WIL/CUN
+  order, with non-editable value boxes, `set_stat` add/remove (bounds 1–100,
+  stat-pool gate), desktop fine-pointer + hover detail, coarse tap-to-detail and
+  footer `+`, and the exact `load.lua` stat descriptions. The compact stepper is
+  Stats / Class / Generic / Details.
+- Mechanics render grouped hyphen requirements with no heading, inline
+  effective-level numbers, and current-raw-level bold in requirements,
+  effective levels, and scaled range/cooldown/cost. The detail panel is shared
+  with Search.
+- Final checks: 519 Vitest tests in 52 files; 104 mocked e2e passed with 6
+  project-skipped (110 slots: 55 per project, 22.8 s); build 549.76 KB raw /
+  163.85 KB gzip JS, 82.09 KB / 11.01 KB gzip CSS, 137 modules. The six stat
+  PNGs add 22,602 B outside the bundle. `docs/builder-perf.md` records the Wave
+  9 budget and request counts.
+- QA screenshots: `/tmp/opencode/w9-talents-desktop.png`,
+  `/tmp/opencode/w9-talents-mobile.png`,
+  `/tmp/opencode/w9-talents-stat-detail.png`, and
+  `/tmp/opencode/w9-mechanics.png`.
+- Deployed 2026-12-09 with `scripts/sync-vps.sh`: VPS build 549.86 KB raw /
+  163.88 KB gzip JS, 82.09 KB / 11.01 KB gzip CSS; both images built, backend
+  and frontend containers healthy. Live checks: `http://10.9.0.1:6969/` returned
+  HTTP 200 and `http://10.9.0.1:6970/health` returned `status: ok`. Last two
+  sync lines: `Frontend: http://10.9.0.1:6969/` and
+  `Backend:  http://10.9.0.1:6970/health`.
+
+Known follow-ups, not blockers:
+
+- The desktop height offset assumes the shell header stays at
+  `--header-height`; near the 761px breakpoint a wrapped header could overshoot
+  the viewport. W9.6 found no defect at 1280×720 or 1440×900.
+- The mobile stat rail is intentionally tall (icon + value + 44px footer `+`
+  per stat) and scrolls; all six icons remain reachable.
+- `require` is still parsed from display strings; unparseable special prose
+  falls back to per-level lines. A future backend field could make it structural.
+- The six stat icons are tracked like talent/class icons; `scripts/sync-images.py`
+  does not refresh them yet.
+
+# Wave 10 — Character lifecycle, saved vaults, and permanent actions
+
+Status: **done 2026-12-10**. Contract frozen, all cards merged, QA and VPS sync
+complete. Dispatch source: [`builder-wave10-plan.md`](builder-wave10-plan.md).
+
+| Card | Scope | Status |
+| --- | --- | --- |
+| W10.1 | Contract freeze | done |
+| W10.2 | Import return, mobile chip, preset→Search | done |
+| W10.3 | Character save pill states | done |
+| W10.4 | Saved rows: Use, identity click, layout, auto-refresh | done |
+| W10.5 | Local saved-vault reset vs te4.org reload | done |
+| W10.6 | Native unload guard + next-load recovery | done |
+| W10.7 | Charsheet names and Search deep links | done |
+| W10.8 | All twelve Brotherhood elixirs | done |
+| W10.9 | Permanent-actions entry point | done |
+| W10.10 | Title “ToME Live” | done |
+| W10.11 | Unlearn semantics and catalog flag | done |
+| W10.12 | QA gate and deploy | done |
+
+Wave 10 close-out (2026-12-10):
+
+- Frontend: 571 Vitest tests in 58 files; 106 mocked e2e passed, 8 skipped
+  (114 slots; the two new screenshot tests each run in one project only).
+- Build: 557.74 KB raw / 165.86 KB gzip JS, 84.24 KB / 11.27 KB gzip CSS,
+  139 modules; catalog fixture 849,338 B / static catalog 850,077 B / 105,351 B
+  gzip; 187 talents carry `no_unlearn_last`.
+- Backend: 210 tests, 5 skipped.
+- Screenshots: `/tmp/opencode/w10-character-save-states.png`,
+  `w10-chip-mobile.png`, `w10-saved-use.png`, `w10-sheet-links.png`,
+  `w10-elixirs.png`.
+- Deployed 2026-12-10 with `scripts/sync-vps.sh`: both images built,
+  containers recreated and healthy. Last two lines:
+  `Frontend: http://10.9.0.1:6969/` and
+  `Backend:  http://10.9.0.1:6970/health`.
+- Deviations: `Catalog.talents.no_unlearn_last` is optional and omitted when
+  false; W10.8 split into backend/frontend halves. The compact-stepper subset
+  of Wave 11 landed early at the user's request.
+
+Key decisions already frozen in the plan:
+
+- `no_unlearn_last` is absolute: it is never refundable, not “cannot go below
+  1”. Heavy Armour Training and Solipsism both use it.
+- “Reset to saved vault” is local. “Reload from te4.org vault” is the network
+  action. Keep them separate in copy, code, and tests.
+- The browser’s native unload prompt cannot host or reveal a custom
+  save/discard dialog. Wave 10 uses the native prompt plus a localStorage
+  snapshot and a next-load recovery dialog.
+- All twelve elixirs are modelled, including stats, defense/armor, critical
+  chance, saving throws, luck, and the stat-pool elixir.
+
+# Wave 11 — Shared Talents/Search detail and deep links
+
+Status: **done 2026-12-10**. Contract frozen, all cards merged, QA and VPS sync
+complete. Dispatch source: [`builder-wave11-plan.md`](builder-wave11-plan.md).
+
+| Card | Scope | Status |
+| --- | --- | --- |
+| W11.1 | Contract freeze | done |
+| W11.2 | Stat rail density, base values, formatting, compact stepper | done |
+| W11.3 | Learned-tile blue and hover delay | done |
+| W11.4 | Mechanics order, labels, context-menu cleanup | done |
+| W11.5a | Shared category pane + clipboard helper | done |
+| W11.5b | Search uses shared category pane | done |
+| W11.5c | Talents category mode and mastery controls | done |
+| W11.6 | Page-native deep links and cross-page navigation | done |
+| W11.7 | Search icons, Adept placement, icon measurement | done |
+| W11.8 | QA gate and deploy | done |
+
+Wave 11 close-out (2026-12-10):
+
+- Frontend: 631 Vitest tests in 60 files; 113 Playwright passed, 15 skipped
+  (128 slots across desktop and 360x640); backend 210 tests, 5 skipped.
+- Build: 565.82 KB raw / 167.94 KB gzip JS (2,551.56 KB map), 87.64 KB /
+  11.58 KB gzip CSS; catalog fixture 849,338 B / static catalog 850,077 B /
+  105,351 B gzip; 187 talents carry `no_unlearn_last`.
+- Screenshots: `/tmp/opencode/w11-talents-desktop.png`,
+  `w11-talents-mobile.png`, `w11-category-detail.png`,
+  `w11-search-category-menu.png`, `w11-search-icons.png`,
+  `w11-mechanics-order.png`.
+- Deployed 2026-12-10 with `scripts/sync-vps.sh`: both images built,
+  containers recreated and healthy. Last two lines:
+  `Frontend: http://10.9.0.1:6969/` and
+  `Backend:  http://10.9.0.1:6970/health`.
+- Deviations: W11.3 also updated `unlearned-categories.tsx` to honor the hover
+  delay; `TalentGrid`/`CategoryCard` keep inert `hoverDelayMs` props (behavior
+  is correct through the callbacks). W11.5a's `lib/clipboard.ts` was
+  integration-owned. W11.5b also added Search tests and copies canonical URLs
+  without `?q=` (reviewed as acceptable). W11.6 added two dependent test-file
+  updates and relied on the integration-owned router href/parse helpers; stat
+  selection now pushes `#/talents` so Back preserves the prior deep link.
+  Search uses 28px category previews and 40px expanded-row icons from the same
+  64px source files; all four previews stay visible at mobile widths. The
+  earlier 64px-preview measurement is recorded in `docs/builder-perf.md`.
+- Compact stepper landed as four tabs only (no Back/Next, no step numbers).
+- Search category deep links continue to expand Browse; the shared category
+  pane appears once a talent is selected. This is unchanged from the Search
+  route design.
+
+Deferred after Wave 11 (not yet cards):
+
+- Show individually learned talents (not learned through a category) on the
+  Talents page.
+- Rework exact-mastery/cat-point controls into a more intuitive model.
+- Finish full right-pane parity between Search and Talents in character mode.
+- Icon prefetch/background fetch/compressed blob; revisit after the 64px
+  measurement, with the tometips 32px set as a candidate source.
+- Keyboard navigation in Search (result/browse rows, arrows, Enter/Escape).
+- Remove the inert `hoverDelayMs` props on `TalentGrid`/`CategoryCard` now that
+  the hover callbacks own the delay.
+- Consider showing the shared category pane directly for Search category deep
+  links instead of only expanding Browse.
 
 # Handoff format
 

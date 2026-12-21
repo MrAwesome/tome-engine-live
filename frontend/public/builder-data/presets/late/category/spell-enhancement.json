@@ -1,0 +1,125 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Magical enhancement of your body.",
+    "generic": false,
+    "id": "spell/enhancement",
+    "name": "enhancement",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_EARTHEN_BARRIER",
+      "T_FIERY_HANDS",
+      "T_SHOCK_HANDS",
+      "T_INNER_POWER"
+    ],
+    "type": "spell"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Strike twice with your mainhand weapon dealing 105% Arcane damage.</p><p>If either of these attacks hit you gain 44 mana.</p><p>The mana gain will increase with your Spellpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_EARTHEN_BARRIER",
+      "image": "arcane_strike.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Strike twice with your mainhand weapon dealing 100% Arcane damage.</p><p>If either of these attacks hit you gain 39 mana.</p><p>The mana gain will increase with your Spellpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Strike twice with your mainhand weapon dealing 105% Arcane damage.</p><p>If either of these attacks hit you gain 44 mana.</p><p>The mana gain will increase with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Arcane Strike",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Engulfs your hands (and weapons) in a sheath of fire, dealing 28.29 fire damage per melee attack and increasing all fire damage dealt by 9%.</p><p>Each hit will also regenerate 2.17 stamina.</p><p>The effects will increase with your Spellpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_FIERY_HANDS",
+      "image": "fiery_hands.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Engulfs your hands (and weapons) in a sheath of fire, dealing 25.01 fire damage per melee attack and increasing all fire damage dealt by 8%.</p><p>Each hit will also regenerate 1.67 stamina.</p><p>The effects will increase with your Spellpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Engulfs your hands (and weapons) in a sheath of fire, dealing 28.29 fire damage per melee attack and increasing all fire damage dealt by 9%.</p><p>Each hit will also regenerate 2.17 stamina.</p><p>The effects will increase with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Fiery Hands",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Engulfs your hands (and weapons) in a sheath of lightning, dealing 13 lightning damage with a chance to daze (25%) per melee attack and increasing all lightning damage dealt by 9%.</p><p>Each hit will also regenerate 2.17 mana.</p><p>The effects will increase with your Spellpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_SHOCK_HANDS",
+      "image": "shock_hands.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Engulfs your hands (and weapons) in a sheath of lightning, dealing 11 lightning damage with a chance to daze (25%) per melee attack and increasing all lightning damage dealt by 8%.</p><p>Each hit will also regenerate 1.67 mana.</p><p>The effects will increase with your Spellpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Engulfs your hands (and weapons) in a sheath of lightning, dealing 13 lightning damage with a chance to daze (25%) per melee attack and increasing all lightning damage dealt by 9%.</p><p>Each hit will also regenerate 2.17 mana.</p><p>The effects will increase with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Shock Hands",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You concentrate on your inner self, increasing your Strength, Dexterity, Magic, and Cunning by 12.</p><p>Additionally, you gain a shield absorbing 210 damage before you take damage every 10 turns.</p><p>The stat increase and shield will improve with your Spellpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_INNER_POWER",
+      "image": "inner_power.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You concentrate on your inner self, increasing your Strength, Dexterity, Magic, and Cunning by 10.</p><p>Additionally, you gain a shield absorbing 185 damage before you take damage every 10 turns.</p><p>The stat increase and shield will improve with your Spellpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You concentrate on your inner self, increasing your Strength, Dexterity, Magic, and Cunning by 12.</p><p>Additionally, you gain a shield absorbing 210 damage before you take damage every 10 turns.</p><p>The stat increase and shield will improve with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Inner Power",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

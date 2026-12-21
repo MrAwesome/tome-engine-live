@@ -62,7 +62,11 @@ export type ImportSource =
       character: PlayerCharacter;
     };
 
+/**
+ * Return `false` to signal that the screen declined the import; the component
+ * then suppresses the success status.
+ */
 export type ImportHandler = (
   doc: CharacterDoc,
   source: ImportSource,
-) => void | Promise<void>;
+) => boolean | void | Promise<boolean | void>;

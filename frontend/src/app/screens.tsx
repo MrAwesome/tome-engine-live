@@ -10,11 +10,7 @@ export { CharacterScreen };
 
 export function NotFoundScreen() {
   return (
-    <section className="screen" aria-labelledby="screen-title">
-      <h1 id="screen-title" className="screen__title">
-        Not found
-      </h1>
-      <p className="screen__summary">No screen matches this address.</p>
+    <section className="screen">
       <p className="screen__prompt">
         <a href="#/search">Back to Search</a>
       </p>

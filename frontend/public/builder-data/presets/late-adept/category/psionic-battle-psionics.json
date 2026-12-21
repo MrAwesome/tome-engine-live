@@ -1,0 +1,125 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Dual wield a one handed weapon and a mindstar to assail your enemies's minds and bodies!",
+    "generic": false,
+    "id": "psionic/battle-psionics",
+    "name": "battle psionics",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_PSIONIC_DISRUPTION",
+      "T_SHOCKSTAR",
+      "T_DAZZLING_LIGHTS",
+      "T_PSIONIC_BLOCK"
+    ],
+    "type": "psionic"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>You imbue your offhand mindstar with wild psionic forces.</p><p>While active you gain 204% more of your mindstar's mindpower and mind critical chance.</p><p>Each time you make a melee attack you also add a stack of Psionic Disruption to your target.</p><p>Each stack lasts for 5 turns and deals 158.72 mind damage over the duration (max 5 stacks).</p><p>If you do not have a one handed weapon and a mindstar equiped, but have them in your off set, you instantly automatically switch. The wild psionic powers are incompatible with the focused nature of psiblades.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_PSIONIC_DISRUPTION",
+      "image": "psionic_disruption.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You imbue your offhand mindstar with wild psionic forces.</p><p>While active you gain 175% more of your mindstar's mindpower and mind critical chance.</p><p>Each time you make a melee attack you also add a stack of Psionic Disruption to your target.</p><p>Each stack lasts for 5 turns and deals 140.07 mind damage over the duration (max 4 stacks).</p><p>If you do not have a one handed weapon and a mindstar equiped, but have them in your off set, you instantly automatically switch. The wild psionic powers are incompatible with the focused nature of psiblades.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You imbue your offhand mindstar with wild psionic forces.</p><p>While active you gain 204% more of your mindstar's mindpower and mind critical chance.</p><p>Each time you make a melee attack you also add a stack of Psionic Disruption to your target.</p><p>Each stack lasts for 5 turns and deals 158.72 mind damage over the duration (max 5 stacks).</p><p>If you do not have a one handed weapon and a mindstar equiped, but have them in your off set, you instantly automatically switch. The wild psionic powers are incompatible with the focused nature of psiblades.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Psionic Disruption",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You make a first attack with your mainhand for 211% weapon damage.</p><p>If the attack hits the target is distracted and you use that to violently slam your mindstar into it, dealing 610% damage.</p><p>The shock is so powerful the target is stunned for 12 turns and all creatures around in radius 5 are dazed for the same time.</p><p>The stun and daze duration is dependant on the number of psionic disruption charges on the target, the given number is for 4 charges.</p><p>If you do not have a one handed weapon and a mindstar equiped, but have them in your off set, you instantly automatically switch. The wild psionic powers are incompatible with the focused nature of psiblades.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_SHOCKSTAR",
+      "image": "shockstar.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You make a first attack with your mainhand for 199% weapon damage.</p><p>If the attack hits the target is distracted and you use that to violently slam your mindstar into it, dealing 578% damage.</p><p>The shock is so powerful the target is stunned for 12 turns and all creatures around in radius 4 are dazed for the same time.</p><p>The stun and daze duration is dependant on the number of psionic disruption charges on the target, the given number is for 4 charges.</p><p>If you do not have a one handed weapon and a mindstar equiped, but have them in your off set, you instantly automatically switch. The wild psionic powers are incompatible with the focused nature of psiblades.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You make a first attack with your mainhand for 211% weapon damage.</p><p>If the attack hits the target is distracted and you use that to violently slam your mindstar into it, dealing 610% damage.</p><p>The shock is so powerful the target is stunned for 12 turns and all creatures around in radius 5 are dazed for the same time.</p><p>The stun and daze duration is dependant on the number of psionic disruption charges on the target, the given number is for 4 charges.</p><p>If you do not have a one handed weapon and a mindstar equiped, but have them in your off set, you instantly automatically switch. The wild psionic powers are incompatible with the focused nature of psiblades.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Shockstar",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Raising your mindstar in the air you channel a bright flash of light through it. Any creatures in radius 6 is blinded for 7 turns.</p><p>If any foe in melee range is blinded by the effect you quickly use that to your advantage by striking them with a blow of your main hand weapon doing 243% damage.</p><p>If you do not have a one handed weapon and a mindstar equiped, but have them in your off set, you instantly automatically switch. The wild psionic powers are incompatible with the focused nature of psiblades.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_DAZZLING_LIGHTS",
+      "image": "dazzling_lights.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Raising your mindstar in the air you channel a bright flash of light through it. Any creatures in radius 5 is blinded for 6 turns.</p><p>If any foe in melee range is blinded by the effect you quickly use that to your advantage by striking them with a blow of your main hand weapon doing 225% damage.</p><p>If you do not have a one handed weapon and a mindstar equiped, but have them in your off set, you instantly automatically switch. The wild psionic powers are incompatible with the focused nature of psiblades.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Raising your mindstar in the air you channel a bright flash of light through it. Any creatures in radius 6 is blinded for 7 turns.</p><p>If any foe in melee range is blinded by the effect you quickly use that to your advantage by striking them with a blow of your main hand weapon doing 243% damage.</p><p>If you do not have a one handed weapon and a mindstar equiped, but have them in your off set, you instantly automatically switch. The wild psionic powers are incompatible with the focused nature of psiblades.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Dazzling Lights",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You concentrate to create a psionic block field all around you for 5 turns.</p><p>While the effect holds all damage against you have a 54% chance to be fully ignored.</p><p>When damage is cancelled you instinctively make a retaliation mind strike against the source, dealing 227.92 mind damage. (The retaliation may only happen 2 times per turn.)</p><p></p>",
+      "effectiveLevel": 8.45,
+      "id": "T_PSIONIC_BLOCK",
+      "image": "psionic_block.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You concentrate to create a psionic block field all around you for 5 turns.</p><p>While the effect holds all damage against you have a 50% chance to be fully ignored.</p><p>When damage is cancelled you instinctively make a retaliation mind strike against the source, dealing 201.15 mind damage. (The retaliation may only happen 2 times per turn.)</p><p></p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You concentrate to create a psionic block field all around you for 5 turns.</p><p>While the effect holds all damage against you have a 54% chance to be fully ignored.</p><p>When damage is cancelled you instinctively make a retaliation mind strike against the source, dealing 227.92 mind damage. (The retaliation may only happen 2 times per turn.)</p><p></p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Psionic Block",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

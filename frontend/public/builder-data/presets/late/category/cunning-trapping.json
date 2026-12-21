@@ -1,0 +1,125 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "The knowledge of trap laying and assorted trickeries.",
+    "generic": false,
+    "id": "cunning/trapping",
+    "name": "trapping",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_TRAP_MASTERY",
+      "T_LURE",
+      "T_TRAP_LAUNCHER",
+      "T_TRAP_PRIMING"
+    ],
+    "type": "cunning"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>This talent allows you to prepare up to 3 different trap(s) of tier 5 or less for later deployment. (Use this ability to select which to prepare.)</p><p>Designs known:</p><p></p><p></p><p>Traps prepared this way are difficult to detect (82 detection 'power') and disarm (103 disarm 'power') based on your Cunning.  They gain +119% effectiveness, and can be deployed without breaking stealth 100% of the time.</p><p>You are immune to the damage and negative effects of your traps, and traps may critically strike based on your physical crit chance.</p><p>Most traps last 14 turns if not triggered, and refund 80% of their stamina cost on expiration.</p><p>More designs may be discovered via disarming or learned from special instructors in the world.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_TRAP_MASTERY",
+      "image": "trap_mastery.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>This talent allows you to prepare up to 3 different trap(s) of tier 5 or less for later deployment. (Use this ability to select which to prepare.)</p><p>Designs known:</p><p></p><p></p><p>Traps prepared this way are difficult to detect (75 detection 'power') and disarm (93 disarm 'power') based on your Cunning.  They gain +100% effectiveness, and can be deployed without breaking stealth 100% of the time.</p><p>You are immune to the damage and negative effects of your traps, and traps may critically strike based on your physical crit chance.</p><p>Most traps last 13 turns if not triggered, and refund 80% of their stamina cost on expiration.</p><p>More designs may be discovered via disarming or learned from special instructors in the world.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>This talent allows you to prepare up to 3 different trap(s) of tier 5 or less for later deployment. (Use this ability to select which to prepare.)</p><p>Designs known:</p><p></p><p></p><p>Traps prepared this way are difficult to detect (82 detection 'power') and disarm (103 disarm 'power') based on your Cunning.  They gain +119% effectiveness, and can be deployed without breaking stealth 100% of the time.</p><p>You are immune to the damage and negative effects of your traps, and traps may critically strike based on your physical crit chance.</p><p>Most traps last 14 turns if not triggered, and refund 80% of their stamina cost on expiration.</p><p>More designs may be discovered via disarming or learned from special instructors in the world.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Trap Mastery",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Deploy a noisy lure that attracts all creatures within radius 9 to it for 15 turns.</p><p>It has 250 life (based on your Cunning) and is very durable, with 28 armor and 75% resistance to non-physical damage.</p><p>At level 5, when the lure is destroyed, it will trigger some traps in a radius of 2 around it (check individual trap descriptions to see if they are triggered).</p><p>Use of this talent will not break stealth.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_LURE",
+      "image": "lure.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Deploy a noisy lure that attracts all creatures within radius 8 to it for 13 turns.</p><p>It has 230 life (based on your Cunning) and is very durable, with 25 armor and 73% resistance to non-physical damage.</p><p>At level 5, when the lure is destroyed, it will trigger some traps in a radius of 2 around it (check individual trap descriptions to see if they are triggered).</p><p>Use of this talent will not break stealth.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Deploy a noisy lure that attracts all creatures within radius 9 to it for 15 turns.</p><p>It has 250 life (based on your Cunning) and is very durable, with 28 armor and 75% resistance to non-physical damage.</p><p>At level 5, when the lure is destroyed, it will trigger some traps in a radius of 2 around it (check individual trap descriptions to see if they are triggered).</p><p>Use of this talent will not break stealth.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Lure",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You learn new techniques for setting traps.</p><p>Deploying one of your traps is possible up to 5 grids from you, takes 23% less time than normal, and has 6% less chance to break stealth.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_TRAP_LAUNCHER",
+      "image": "trap_launcher.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You learn new techniques for setting traps.</p><p>Deploying one of your traps is possible up to 4 grids from you, takes 19% less time than normal, and has 5% less chance to break stealth.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You learn new techniques for setting traps.</p><p>Deploying one of your traps is possible up to 5 grids from you, takes 23% less time than normal, and has 6% less chance to break stealth.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Advanced Trap Deployment",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You prepare an additional trap (up to tier 5) with a special primed trigger that causes it to activate immediately when deployed. (Use this ability to select the trap.)</p><p>Not all traps can be prepared this way and each trap can have only one type of preparation.</p><p>Known primable designs:</p><p></p><p></p><p>A trap with a primed trigger gains +72% effectiveness (replacing the normal bonus from Trap Mastery) and won't break stealth 86% of the time.</p><p><span style=\"color: #ffff00\"><span class=\"tstr-color-YELLOW\">Current primed trap: none</span></span></p>",
+      "effectiveLevel": 6.5,
+      "id": "T_TRAP_PRIMING",
+      "image": "trap_priming.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You prepare an additional trap (up to tier 5) with a special primed trigger that causes it to activate immediately when deployed. (Use this ability to select the trap.)</p><p>Not all traps can be prepared this way and each trap can have only one type of preparation.</p><p>Known primable designs:</p><p></p><p></p><p>A trap with a primed trigger gains +59% effectiveness (replacing the normal bonus from Trap Mastery) and won't break stealth 80% of the time.</p><p><span style=\"color: #ffff00\"><span class=\"tstr-color-YELLOW\">Current primed trap: none</span></span></p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You prepare an additional trap (up to tier 5) with a special primed trigger that causes it to activate immediately when deployed. (Use this ability to select the trap.)</p><p>Not all traps can be prepared this way and each trap can have only one type of preparation.</p><p>Known primable designs:</p><p></p><p></p><p>A trap with a primed trigger gains +72% effectiveness (replacing the normal bonus from Trap Mastery) and won't break stealth 86% of the time.</p><p><span style=\"color: #ffff00\"><span class=\"tstr-color-YELLOW\">Current primed trap: none</span></span></p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Trap Priming",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

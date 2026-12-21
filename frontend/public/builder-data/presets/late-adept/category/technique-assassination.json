@@ -1,0 +1,126 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Bring death from the shadows.",
+    "generic": false,
+    "id": "technique/assassination",
+    "min_lev": 10,
+    "name": "assassination",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_COUP_DE_GRACE",
+      "T_TERRORIZE",
+      "T_GARROTE",
+      "T_MARKED_FOR_DEATH"
+    ],
+    "type": "technique"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Attempt to finish off a wounded enemy, striking them with both weapons for 165% increased by 50% if their life is below 30%.  A target brought below 20% of its maximum life must make a physical save against your Accuracy or be instantly slain.</p><p>You may take advantage of finishing your foe this way to activate stealth (if known).</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_COUP_DE_GRACE",
+      "image": "coup_de_grace.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Attempt to finish off a wounded enemy, striking them with both weapons for 157% increased by 50% if their life is below 30%.  A target brought below 20% of its maximum life must make a physical save against your Accuracy or be instantly slain.</p><p>You may take advantage of finishing your foe this way to activate stealth (if known).</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Attempt to finish off a wounded enemy, striking them with both weapons for 165% increased by 50% if their life is below 30%.  A target brought below 20% of its maximum life must make a physical save against your Accuracy or be instantly slain.</p><p>You may take advantage of finishing your foe this way to activate stealth (if known).</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Coup de Grace",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>When you exit stealth, you reveal yourself dramatically, intimidating foes around you. </p><p>All foes within radius 6 that witness you leaving stealth will be stricken with terror, which randomly inflicts stun, slow (40% power), or confusion (50% power) for 6 turns.</p><p>The chance to terrorize improves with your combat accuracy.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_TERRORIZE",
+      "image": "terrorize.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>When you exit stealth, you reveal yourself dramatically, intimidating foes around you. </p><p>All foes within radius 5 that witness you leaving stealth will be stricken with terror, which randomly inflicts stun, slow (40% power), or confusion (50% power) for 5 turns.</p><p>The chance to terrorize improves with your combat accuracy.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>When you exit stealth, you reveal yourself dramatically, intimidating foes around you. </p><p>All foes within radius 6 that witness you leaving stealth will be stricken with terror, which randomly inflicts stun, slow (40% power), or confusion (50% power) for 6 turns.</p><p>The chance to terrorize improves with your combat accuracy.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Terrorize",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>When attacking from stealth, you slip a garrote over the target’s neck (or other vulnerable part).  This strangles for 9 turns and silences for 5 turns.  Strangled targets are pinned and suffer an automatic unarmed attack for 72% damage each turn. </p><p>Your chance to apply the garrote increases with your Accuracy and you must stay adjacent to your target to maintain it.</p><p>This talent has a cooldown.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_GARROTE",
+      "image": "garrote.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>When attacking from stealth, you slip a garrote over the target’s neck (or other vulnerable part).  This strangles for 8 turns and silences for 4 turns.  Strangled targets are pinned and suffer an automatic unarmed attack for 65% damage each turn. </p><p>Your chance to apply the garrote increases with your Accuracy and you must stay adjacent to your target to maintain it.</p><p>This talent has a cooldown.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>When attacking from stealth, you slip a garrote over the target’s neck (or other vulnerable part).  This strangles for 9 turns and silences for 5 turns.  Strangled targets are pinned and suffer an automatic unarmed attack for 72% damage each turn. </p><p>Your chance to apply the garrote increases with your Accuracy and you must stay adjacent to your target to maintain it.</p><p>This talent has a cooldown.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Garrote",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You mark a target for death for 4 turns, causing them to take 53% increased damage from all sources. When this effect ends they will immediately take physical damage equal to 141.71 plus 42% of all damage taken while marked.</p><p>If a target dies while marked, the cooldown of this ability is reset and the cost refunded.</p><p>This ability can be used without breaking stealth.</p><p>The base damage dealt will increase with your Dexterity.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_MARKED_FOR_DEATH",
+      "image": "marked_for_death.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You mark a target for death for 4 turns, causing them to take 46% increased damage from all sources. When this effect ends they will immediately take physical damage equal to 127.18 plus 40% of all damage taken while marked.</p><p>If a target dies while marked, the cooldown of this ability is reset and the cost refunded.</p><p>This ability can be used without breaking stealth.</p><p>The base damage dealt will increase with your Dexterity.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You mark a target for death for 4 turns, causing them to take 53% increased damage from all sources. When this effect ends they will immediately take physical damage equal to 141.71 plus 42% of all damage taken while marked.</p><p>If a target dies while marked, the cooldown of this ability is reset and the cost refunded.</p><p>This ability can be used without breaking stealth.</p><p>The base damage dealt will increase with your Dexterity.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Marked for Death",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

@@ -139,6 +139,29 @@ class CharacterRequestTest(unittest.TestCase):
                 {"talents": [{"id": "T_" + "X" * 100}]}
             )
 
+    def test_character_name_is_bounded_and_keys_the_cache(self):
+        prepared = server._prepare_character_request(
+            {
+                "talents": [{"id": "T_FLAME"}],
+                "character_name": "Aerth",
+            }
+        )
+        self.assertEqual(prepared["character_name"], "Aerth")
+        other = server._prepare_character_request(
+            {
+                "talents": [{"id": "T_FLAME"}],
+                "character_name": "Brenn",
+            }
+        )
+        self.assertNotEqual(prepared["context_key"], other["context_key"])
+        with self.assertRaises(server.RequestError):
+            server._prepare_character_request(
+                {
+                    "talents": [{"id": "T_FLAME"}],
+                    "character_name": "x" * (server.MAX_TEXT_LENGTH + 1),
+                }
+            )
+
 
 if __name__ == "__main__":
     unittest.main()

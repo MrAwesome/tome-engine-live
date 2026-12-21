@@ -1,24 +1,24 @@
 ---
 description: "Orchestrates the ToME character builder: contract, task dispatch, review, merge"
-mode: primary
+mode: all
 permissions:
   - action: edit
     resource: "*"
-    effect: ask
+    effect: allow
   - action: edit
     resource: "docs/builder-*"
     effect: allow
+  - action: edit
+    resource: "~/.local/share/opencode/worktree/**"
+    effect: allow
+  - action: external_directory
+    resource: "~/code/**"
+    effect: allow
+  - action: external_directory
+    resource: "~/.local/share/opencode/worktree/**"
+    effect: allow
   - action: shell
     resource: "*"
-    effect: ask
-  - action: shell
-    resource: "git status *"
-    effect: allow
-  - action: shell
-    resource: "git diff *"
-    effect: allow
-  - action: shell
-    resource: "git log *"
     effect: allow
   - action: shell
     resource: "git push *"

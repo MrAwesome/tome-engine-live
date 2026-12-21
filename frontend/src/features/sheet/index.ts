@@ -31,13 +31,16 @@ export {
   poolValue,
   resourceRows,
   resolvedDerived,
+  resolvedDerivedMap,
   statSoftCaps,
   statValue,
 } from "./helpers";
 export type {
   CarriedItem,
   DerivedFieldSpec,
+  DerivedValueSource,
   KnownCategoryRow,
+  ResolvedDerived,
   KnownTalentRow,
   PoolId,
   StatSoftCaps,

@@ -1,11 +1,12 @@
 /**
- * Import screen (T4.11): one field accepts a canonical vault URL or a te4.org
- * username.
+ * Import screen (T4.11, T5.5): one field accepts a canonical vault URL or a
+ * te4.org username.
  *
  * Contract: `docs/builder-contract.md` §Vault additions; the T4.10 payload adds
- * top-level `icon_layers`, ordered back-to-front. The whole character row is
- * the import affordance; its name is a normal link to the vault page, so the
- * import action does not hide the source.
+ * top-level `icon_layers`, ordered back-to-front. A vault URL is loaded and
+ * imported in one step; a username lists rows, and the whole character row is
+ * the import affordance. A separate right-aligned “Go to vault” button opens
+ * the source page without loading the character.
  *
  * The component owns only loading/selection state. It produces a `CharacterDoc`
  * through `vaultToCharacterDoc` and calls `onImport`; the app shell wires that
@@ -14,6 +15,7 @@
 
 import { useId, useState, type FormEvent } from "react";
 
+import { dollImageUrl } from "../../../lib/assets";
 import type { CharacterDoc } from "../../../lib/types";
 import {
   loadPlayerCharacters as defaultLoadPlayers,
@@ -42,12 +44,11 @@ export interface CharacterImportProps {
   idFactory?: () => string;
   /** Maps vault display labels to engine category IDs. */
   categoryIdFor?: (name: string) => string | undefined;
+  /** Confirmed backend outage: keep local state, but do not start requests. */
+  backendDown?: boolean;
 }
 
-interface VaultPreview {
-  vault: VaultResponseWithLayers;
-  layers: string[];
-}
+const OFFLINE_IMPORT = "Backend offline — try again when it is back.";
 
 function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : "Import failed.";
@@ -68,10 +69,6 @@ function safeLayers(value: unknown): string[] {
   );
 }
 
-function vaultName(vault: VaultResponseWithLayers): string {
-  return vault.character.name?.trim() || vault.character.raw_label?.trim() || vault.url;
-}
-
 function Doll({ layers }: { layers: string[] }) {
   if (layers.length === 0) return null;
   return (
@@ -79,7 +76,7 @@ function Doll({ layers }: { layers: string[] }) {
       {layers.map((src, index) => (
         <img
           key={`${src}:${index}`}
-          src={src}
+          src={dollImageUrl(src)}
           alt=""
           width={64}
           height={64}
@@ -131,21 +128,14 @@ function CharacterRow({
       <button
         type="button"
         className="character-import__row-action"
-        aria-label={`Import ${name} from the vault`}
+        aria-label={`Load ${name}`}
         disabled={disabled}
         onClick={onSelect}
       />
       <div className="character-import__entry-content">
         <Doll layers={layers} />
         <div className="character-import__entry-main">
-          <a
-            className="character-import__name"
-            href={vaultUrl}
-            target="_blank"
-            rel="noreferrer"
-          >
-            {name}
-          </a>
+          <span className="character-import__name">{name}</span>
           {meta.length > 0 ? (
             <p className="character-import__meta">{meta.join(" · ")}</p>
           ) : null}
@@ -162,6 +152,19 @@ function CharacterRow({
             </span>
           ) : null}
         </div>
+        {vaultUrl ? (
+          <button
+            type="button"
+            className="character-import__vault"
+            aria-label={`Go to vault for ${name}`}
+            disabled={disabled}
+            onClick={() => {
+              window.open(vaultUrl, "_blank", "noopener,noreferrer");
+            }}
+          >
+            Go to vault
+          </button>
+        ) : null}
       </div>
     </li>
   );
@@ -175,27 +178,29 @@ export function CharacterImport({
   now = () => new Date().toISOString(),
   idFactory,
   categoryIdFor,
+  backendDown = false,
 }: CharacterImportProps) {
-  const headingId = useId();
-  const inputHeadingId = useId();
   const inputId = useId();
-  const hintId = useId();
   const resultsHeadingId = useId();
 
   const [query, setQuery] = useState("");
   const [loadedUsername, setLoadedUsername] = useState<string | null>(null);
   const [listingLimit, setListingLimit] = useState(pageSize);
   const [players, setPlayers] = useState<PlayerCharacter[]>([]);
-  const [preview, setPreview] = useState<VaultPreview | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
 
+  /**
+   * Build the document and hand it to the screen. Returns `null` when the
+   * handler declines the import (for example, a cancelled replace prompt), so
+   * the caller can suppress the success status.
+   */
   async function commit(
     vault: VaultResponseWithLayers,
     character?: PlayerCharacter,
-  ): Promise<CharacterDoc> {
+  ): Promise<CharacterDoc | null> {
     if (!onImport) {
       throw new Error("No import handler configured.");
     }
@@ -205,16 +210,14 @@ export function CharacterImport({
       name: character?.name,
       categoryIdFor,
     });
-    if (character) {
-      await onImport(doc, {
-        kind: "player",
-        vaultUrl: character.character_vault_link,
-        character,
-      });
-    } else {
-      await onImport(doc, { kind: "vault", url: vault.url });
-    }
-    return doc;
+    const result = character
+      ? await onImport(doc, {
+          kind: "player",
+          vaultUrl: character.character_vault_link,
+          character,
+        })
+      : await onImport(doc, { kind: "vault", url: vault.url });
+    return result === false ? null : doc;
   }
 
   async function loadListing(name: string, limit: number): Promise<void> {
@@ -224,16 +227,24 @@ export function CharacterImport({
     setLoadedUsername(name);
   }
 
-  async function handleVault(url: string): Promise<void> {
+  async function handleVaultImport(url: string): Promise<void> {
+    if (backendDown) {
+      setFormError(OFFLINE_IMPORT);
+      return;
+    }
     setBusy("vault");
     try {
       const vault = await loadVault(url);
-      setPreview({ vault, layers: safeLayers(vault.icon_layers) });
-      setPlayers([]);
-      setLoadedUsername(null);
-      setStatus("Vault loaded. Select the row to import.");
+      const doc = await commit(vault);
+      if (doc) {
+        setPlayers([]);
+        setLoadedUsername(null);
+        setStatus(`Imported ${doc.name}.`);
+      }
     } catch (error) {
-      setPreview(null);
+      // Keep the typed field and any listing already on screen. The next
+      // successful request replaces them; a failed one only adds local error
+      // copy.
       setFormError(messageOf(error));
     } finally {
       setBusy(null);
@@ -241,14 +252,16 @@ export function CharacterImport({
   }
 
   async function handleListing(name: string): Promise<void> {
+    if (backendDown) {
+      setFormError(OFFLINE_IMPORT);
+      return;
+    }
     setBusy("listing");
     try {
-      setPreview(null);
       await loadListing(name, pageSize);
       setStatus(`Loaded characters for ${name}. Select a row to import.`);
     } catch (error) {
-      setPlayers([]);
-      setLoadedUsername(null);
+      // Do not clear an existing listing when a refresh fails.
       setFormError(messageOf(error));
     } finally {
       setBusy(null);
@@ -267,7 +280,7 @@ export function CharacterImport({
       return;
     }
     if (isVaultUrl(value)) {
-      await handleVault(value);
+      await handleVaultImport(value);
       return;
     }
     if (looksLikeUrl(value)) {
@@ -281,6 +294,10 @@ export function CharacterImport({
 
   async function handleLoadMore() {
     if (!loadedUsername) return;
+    if (backendDown) {
+      setFormError(OFFLINE_IMPORT);
+      return;
+    }
     setFormError(null);
     setBusy("more");
     try {
@@ -292,29 +309,22 @@ export function CharacterImport({
     }
   }
 
-  async function handlePreviewImport() {
-    if (!preview) return;
-    setActionError(null);
-    setStatus(null);
-    setBusy(`row:${preview.vault.url}`);
-    try {
-      const doc = await commit(preview.vault);
-      setStatus(`Imported ${doc.name}.`);
-    } catch (error) {
-      setActionError(messageOf(error));
-    } finally {
-      setBusy(null);
-    }
-  }
-
   async function handlePlayerImport(character: PlayerCharacter) {
+    if (backendDown) {
+      setActionError(OFFLINE_IMPORT);
+      return;
+    }
     setActionError(null);
     setStatus(null);
     setBusy(`row:${character.character_vault_link}`);
     try {
       const vault = await loadVault(character.character_vault_link);
       const doc = await commit(vault, character);
-      setStatus(`Imported ${doc.name} from ${loadedUsername ?? "the listing"}.`);
+      if (doc) {
+        setStatus(
+          `Imported ${doc.name} from ${loadedUsername ?? "the listing"}.`,
+        );
+      }
     } catch (error) {
       setActionError(messageOf(error));
     } finally {
@@ -328,24 +338,15 @@ export function CharacterImport({
   return (
     <section
       className="character-import"
-      aria-labelledby={headingId}
+      aria-label="Import a character"
       aria-busy={disabled}
     >
-      <header className="character-import__header">
-        <h2 id={headingId}>Import a character</h2>
-        <p>
-          Paste a te4.org vault link or enter a username. Select any character
-          row to import its sheet. Imported talents are not re-learnt.
-        </p>
-      </header>
-
       <section
         className="character-import__section"
-        aria-labelledby={inputHeadingId}
+        aria-label="Import a character form"
       >
-        <h3 id={inputHeadingId}>Vault or username</h3>
         <form className="character-import__form" onSubmit={handleSubmit} noValidate>
-          <label htmlFor={inputId}>Vault URL or te4.org username</label>
+          <label htmlFor={inputId}>te4.org username or vault URL:</label>
           <input
             id={inputId}
             type="text"
@@ -354,17 +355,11 @@ export function CharacterImport({
             autoCapitalize="off"
             spellCheck={false}
             value={query}
-            aria-describedby={hintId}
             placeholder="https://te4.org/characters/… or username"
             onChange={(event) => setQuery(event.target.value)}
           />
-          <p id={hintId} className="character-import__hint">
-            A vault link opens that character directly; a username lists recent
-            vault entries. Dead and winning characters are marked by colour and
-            text.
-          </p>
           <button type="submit" disabled={disabled}>
-            Load character
+            Import
           </button>
         </form>
         {formError ? (
@@ -374,42 +369,18 @@ export function CharacterImport({
         ) : null}
       </section>
 
-      {preview || loadedUsername ? (
+      {loadedUsername ? (
         <section
           className="character-import__section"
           aria-labelledby={resultsHeadingId}
         >
-          <h3 id={resultsHeadingId}>
-            {preview ? "Vault character" : `Characters for ${loadedUsername}`}
-          </h3>
+          <h3 id={resultsHeadingId}>Characters for {loadedUsername}</h3>
 
-          {preview ? (
-            <ul className="character-import__list" aria-label="Vault character">
-              <CharacterRow
-                name={vaultName(preview.vault)}
-                vaultUrl={preview.vault.url}
-                meta={
-                  preview.vault.character.raw_label
-                    ? [preview.vault.character.raw_label]
-                    : []
-                }
-                layers={preview.layers}
-                disabled={disabled}
-                busy={busy === `row:${preview.vault.url}`}
-                onSelect={() => {
-                  void handlePreviewImport();
-                }}
-              />
-            </ul>
-          ) : null}
-
-          {!preview && loadedUsername && players.length === 0 ? (
+          {players.length === 0 ? (
             <p className="character-import__meta">
               No characters found for {loadedUsername}.
             </p>
-          ) : null}
-
-          {!preview && players.length > 0 ? (
+          ) : (
             <ul
               className="character-import__list"
               aria-label={`Characters for ${loadedUsername}`}
@@ -442,7 +413,7 @@ export function CharacterImport({
                 );
               })}
             </ul>
-          ) : null}
+          )}
 
           {hasMore ? (
             <button
@@ -470,7 +441,7 @@ export function CharacterImport({
           : busy === "more"
             ? "Loading more characters…"
             : busy === "vault"
-              ? "Reading vault character…"
+              ? "Importing vault character…"
               : busy
                 ? "Importing character…"
                 : status ?? ""}

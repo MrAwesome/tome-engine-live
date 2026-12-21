@@ -13,6 +13,7 @@ import {
   categoryMatchesScope,
   filterCategoriesForScope,
   filterTalentsForScope,
+  hasTalentDisplayName,
   preferredSourceKind,
   talentMatchesScope,
 } from "./availability";
@@ -82,6 +83,14 @@ function makeCharacter(
       elixir_foundations: false,
       elixir_brawn: false,
       elixir_stoneskin: false,
+      elixir_fox: false,
+      elixir_avoidance: false,
+      elixir_precision: false,
+      elixir_mysticism: false,
+      elixir_savior: false,
+      elixir_mastery: false,
+      elixir_explosive_force: false,
+      elixir_serendipity: false,
     },
     meta: { createdAt: now, updatedAt: now, engineVersion: "1.7.6", dlcs: [] },
   };
@@ -234,6 +243,88 @@ describe("buildSearchAvailability", () => {
     });
   });
 
+  it("gates Alchemist golem variants by class", () => {
+    const nonAlchemist = buildSearchAvailability(
+      catalog,
+      makeCharacter(),
+      "available",
+    );
+    expect(nonAlchemist.availableCategoryIds.has("golem/glass")).toBe(false);
+    expect(nonAlchemist.availableCategoryIds.has("golem/drolem")).toBe(false);
+
+    const golemancer = buildSearchAvailability(catalog, alchemist(), "available");
+    expect(golemancer.availableCategoryIds.has("golem/glass")).toBe(true);
+    expect(golemancer.availableCategoryIds.has("golem/drolem")).toBe(true);
+  });
+
+  it("makes prodigy trees available and gates only class evolutions", () => {
+    const adventurer = buildSearchAvailability(
+      catalog,
+      makeCharacter(),
+      "available",
+    );
+
+    for (const categoryId of catalog.prodigies.map(
+      (prodigy) => prodigy.categoryId,
+    )) {
+      expect(adventurer.availableCategoryIds.has(categoryId)).toBe(true);
+    }
+
+    expect(
+      talentMatchesScope(adventurer, {
+        id: "T_ADEPT",
+        categoryId: "uber/cunning",
+      }),
+    ).toBe(true);
+    expect(
+      talentMatchesScope(adventurer, {
+        id: "T_HIGH_THAUMATURGIST",
+        categoryId: "uber/magic",
+      }),
+    ).toBe(false);
+    expect(
+      talentMatchesScope(adventurer, {
+        id: "T_FALLEN",
+        categoryId: "uber/willpower",
+      }),
+    ).toBe(false);
+
+    const archmage = makeCharacter({
+      race: "Mage",
+      subrace: "Archmage",
+      className: "Mage",
+      subclass: "Archmage",
+    });
+    const archmageAvailability = buildSearchAvailability(
+      catalog,
+      archmage,
+      "available",
+    );
+    expect(
+      talentMatchesScope(archmageAvailability, {
+        id: "T_HIGH_THAUMATURGIST",
+        categoryId: "uber/magic",
+      }),
+    ).toBe(true);
+    expect(
+      talentMatchesScope(archmageAvailability, {
+        id: "T_FALLEN",
+        categoryId: "uber/willpower",
+      }),
+    ).toBe(false);
+
+    // A known class evolution stays visible even if the current identity no
+    // longer matches its gate.
+    const known = makeCharacter({ talents: { T_HIGH_THAUMATURGIST: 1 } });
+    const knownAvailability = buildSearchAvailability(catalog, known, "available");
+    expect(
+      talentMatchesScope(knownAvailability, {
+        id: "T_HIGH_THAUMATURGIST",
+        categoryId: "uber/magic",
+      }),
+    ).toBe(true);
+  });
+
   it("hides advanced families and internal ids unless advanced search is enabled", () => {
     const availability = buildSearchAvailability(catalog, null, "known");
 
@@ -290,6 +381,21 @@ describe("buildSearchAvailability", () => {
       ).length,
     );
     expect(categoryMatchesScope(availability, "spell/fire")).toBe(true);
+  });
+});
+
+describe("hasTalentDisplayName", () => {
+  it("rejects preset talents that fall back to the raw engine id", () => {
+    expect(
+      hasTalentDisplayName({ id: "T_FLAME", name: "Flame" }),
+    ).toBe(true);
+    expect(
+      hasTalentDisplayName({
+        id: "T_SHERTUL_FORTRESS_BEAM",
+        name: "T_SHERTUL_FORTRESS_BEAM",
+      }),
+    ).toBe(false);
+    expect(hasTalentDisplayName({ id: "T_YEEK_ID" })).toBe(false);
   });
 });
 

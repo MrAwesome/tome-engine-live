@@ -1,0 +1,76 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0
+    ],
+    "description": "The various racial bonuses a character can have.",
+    "generic": true,
+    "id": "race/orc",
+    "name": "orc",
+    "sourceKinds": [
+      "race"
+    ],
+    "talentIds": [
+      "T_ORC_FURY",
+      "T_HOLD_THE_GROUND",
+      "T_SKIRMISHER",
+      "T_PRIDE_OF_THE_ORCS"
+    ],
+    "type": "race"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Summons your lust for blood and destruction; especially when the odds are against you.  </p><p>You increase your damage by 10% + 6.0% per enemy you can see in line of sight of you (maximum 5 enemies, 40.0% bonus) for 3 turns.</p><p>The damage bonus will increase with your Constitution.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_ORC_FURY",
+      "image": "orc_fury.png",
+      "mastery": 1.0,
+      "name": "Orcish Fury",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Orcs have been the prey of the other races for thousands of years, with or without justification. They have learnt to withstand things that would break weaker races.</p><p>When your life goes below 50% your sheer determination cleanses you of 5 mental debuff(s) based on talent level and Willpower.  This can only happen once every 12 turns.</p><p>Also increases physical save by 19.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_HOLD_THE_GROUND",
+      "image": "hold_the_ground.png",
+      "mastery": 1.0,
+      "name": "Hold the Ground",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Orcs have seen countless battles, and won many of them.</p><p>You revel in the defeat of your foes, gaining 14% damage resistance for 2 turns each time you kill an enemy.</p><p>The resistance will scale with talent level and your Constitution.</p><p>Additionally, passively increase all damage penetration by 16%.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_SKIRMISHER",
+      "image": "skirmisher.png",
+      "mastery": 1.0,
+      "name": "Skirmisher",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Call upon the will of all of the Orc Prides to survive this battle.</p><p>You remove up to 4 detrimental effect(s) then heal for 367 life.</p><p>The healing will increase with talent level and your Willpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_PRIDE_OF_THE_ORCS",
+      "image": "pride_of_the_orcs.png",
+      "mastery": 1.0,
+      "name": "Pride of the Orcs",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

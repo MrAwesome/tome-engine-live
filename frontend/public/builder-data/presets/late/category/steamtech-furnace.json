@@ -1,0 +1,125 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Harness the power of fire.",
+    "generic": false,
+    "id": "steamtech/furnace",
+    "name": "furnace",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_FURNACE",
+      "T_MOLTEN_METAL",
+      "T_FURNACE_VENT",
+      "T_MELTING_POINT"
+    ],
+    "type": "steamtech"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>You add a portable furnace to your steam generators.</p><p>While it is active your fire and physical damage increases by 11% and your fire and physical resistance penetration by 25%.</p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">Burninate all with awesome Steam power!</span></span></p><p></p>",
+      "effectiveLevel": 6.5,
+      "id": "T_FURNACE",
+      "image": "furnace.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You add a portable furnace to your steam generators.</p><p>While it is active your fire and physical damage increases by 10% and your fire and physical resistance penetration by 21%.</p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">Burninate all with awesome Steam power!</span></span></p><p></p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You add a portable furnace to your steam generators.</p><p>While it is active your fire and physical damage increases by 11% and your fire and physical resistance penetration by 25%.</p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">Burninate all with awesome Steam power!</span></span></p><p></p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Furnace",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>While Furnace is on your armour is so hot from the furnace it dissipates parts of all energy based attacks against you.</p><p>All non physical, non mind damage is reduced by 55 (current 55).</p><p>Each turn this happens you gain a molten point (up to 10), decreasing the efficiency of the reduction by 25%.</p><p>Molten points are removed upon running or resting.</p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">Hot liquid metal, the fun!</span></span></p><p></p>",
+      "effectiveLevel": 6.5,
+      "id": "T_MOLTEN_METAL",
+      "image": "molten_metal.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>While Furnace is on your armour is so hot from the furnace it dissipates parts of all energy based attacks against you.</p><p>All non physical, non mind damage is reduced by 45 (current 45).</p><p>Each turn this happens you gain a molten point (up to 10), decreasing the efficiency of the reduction by 25%.</p><p>Molten points are removed upon running or resting.</p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">Hot liquid metal, the fun!</span></span></p><p></p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>While Furnace is on your armour is so hot from the furnace it dissipates parts of all energy based attacks against you.</p><p>All non physical, non mind damage is reduced by 55 (current 55).</p><p>Each turn this happens you gain a molten point (up to 10), decreasing the efficiency of the reduction by 25%.</p><p>Molten points are removed upon running or resting.</p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">Hot liquid metal, the fun!</span></span></p><p></p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Molten Metal",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Open the vents on your furnace, creating a conic blast dealing up to 322.14 fire damage at 10 molten points (currently 0.00).</p><p>All molten points are consumed.</p><p>The damage will increase with your Steampower.</p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">By fire be purged!</span></span></p><p></p>",
+      "effectiveLevel": 6.5,
+      "id": "T_FURNACE_VENT",
+      "image": "furnace_vent.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Open the vents on your furnace, creating a conic blast dealing up to 284.71 fire damage at 10 molten points (currently 0.00).</p><p>All molten points are consumed.</p><p>The damage will increase with your Steampower.</p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">By fire be purged!</span></span></p><p></p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Open the vents on your furnace, creating a conic blast dealing up to 322.14 fire damage at 10 molten points (currently 0.00).</p><p>All molten points are consumed.</p><p>The damage will increase with your Steampower.</p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">By fire be purged!</span></span></p><p></p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Furnace Vent",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>When you reach 10 molten points your armour overheats, reaching temperatures so high that they cauterize up to 6 detrimental physical effects on you.</p><p>A special medical injector injects you with a fire immunity serum at that precise moment to make you immune to the burning effect.</p><p>When this happens all molten points are consumed and trigger a Furnace Vent at the creature that triggered the last molten point.</p><p>This effect drains 15 steam when triggered, and will not trigger if steam is too low.</p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">It's only a flesh burn!</span></span></p><p></p>",
+      "effectiveLevel": 6.5,
+      "id": "T_MELTING_POINT",
+      "image": "melting_point.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>When you reach 10 molten points your armour overheats, reaching temperatures so high that they cauterize up to 5 detrimental physical effects on you.</p><p>A special medical injector injects you with a fire immunity serum at that precise moment to make you immune to the burning effect.</p><p>When this happens all molten points are consumed and trigger a Furnace Vent at the creature that triggered the last molten point.</p><p>This effect drains 15 steam when triggered, and will not trigger if steam is too low.</p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">It's only a flesh burn!</span></span></p><p></p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>When you reach 10 molten points your armour overheats, reaching temperatures so high that they cauterize up to 6 detrimental physical effects on you.</p><p>A special medical injector injects you with a fire immunity serum at that precise moment to make you immune to the burning effect.</p><p>When this happens all molten points are consumed and trigger a Furnace Vent at the creature that triggered the last molten point.</p><p>This effect drains 15 steam when triggered, and will not trigger if steam is too low.</p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">It's only a flesh burn!</span></span></p><p></p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Melting Point",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

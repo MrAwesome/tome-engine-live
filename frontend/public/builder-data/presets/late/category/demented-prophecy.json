@@ -1,0 +1,63 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0
+    ],
+    "description": "The various prophecies you can tell.",
+    "generic": false,
+    "id": "demented/prophecy",
+    "name": "prophecy",
+    "sourceKinds": [],
+    "talentIds": [
+      "T_PROPHECY_OF_MADNESS",
+      "T_PROPHECY_OF_RUIN",
+      "T_PROPHECY_OF_TREASON"
+    ],
+    "type": "demented"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Utter a prophecy of the impending madness of your target, increasing the cooldown of all their talents by 1% for 6 turns.</p><p>A target can only be affected by a single prophecy at a time.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_PROPHECY_OF_MADNESS",
+      "image": "prophecy_of_madness.png",
+      "mastery": 1.0,
+      "name": "Prophecy of Madness",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Utter a prophecy of the impending demise of your target that lasts 6 turns.</p><p>Each time their life falls below 75%, 50% or 25% of maximum the power of the prophecy will echo outwards, inflicting 6.95 darkness damage to them.</p><p>A target can only be affected by a single prophecy at a time.</p><p>The damage increase will increase with your Spellpower.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_PROPHECY_OF_RUIN",
+      "image": "prophecy_of_ruin.png",
+      "mastery": 1.0,
+      "name": "Prophecy of Ruin",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Utter a prophecy of the impending treachery of your target. For the next 6 turns, they will have a 1% each turn to waste their turn attempting to attack an adjacent creature for 10% weapon damage, or even themself if no creature is present.</p><p>A target can only be affected by a single prophecy at a time.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_PROPHECY_OF_TREASON",
+      "image": "prophecy_of_treason.png",
+      "mastery": 1.0,
+      "name": "Prophecy of Treason",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

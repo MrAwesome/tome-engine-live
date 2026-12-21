@@ -41,9 +41,13 @@ RUNTIME_DIR = BACKEND_DIR / ".runtime"
 FRONTEND_DIST_DIR = Path(
     os.environ.get("FRONTEND_DIR", str(BACKEND_DIR.parent / "frontend" / "dist"))
 ).expanduser().resolve()
-FRONTEND_LEGACY_DIR = (BACKEND_DIR.parent / "frontend-legacy").resolve()
 # Backwards-compatible name for the configured primary static root.
 FRONTEND_DIR = FRONTEND_DIST_DIR
+# Doll layers live on the backend; the frontend build never copies `gfx-*`.
+DOLL_IMAGES_DIR = Path(
+    os.environ.get("DOLL_IMAGES_DIR", str(RUNTIME_DIR / "images"))
+).expanduser().resolve()
+IMMUTABLE_CACHE_CONTROL = "public, max-age=31536000, immutable"
 
 STATIC_MIME_TYPES = {
     ".css": "text/css; charset=utf-8",
@@ -72,11 +76,9 @@ MAX_WORKER_LINE_BYTES = 16 * 1024 * 1024
 
 
 def static_root() -> Path | None:
-    """Serve the built builder UI, else the legacy UI, else nothing."""
+    """Serve the built builder UI, else nothing."""
     if FRONTEND_DIR.is_dir():
         return FRONTEND_DIR
-    if FRONTEND_LEGACY_DIR.is_dir():
-        return FRONTEND_LEGACY_DIR
     return None
 
 
@@ -419,9 +421,9 @@ def _talent_options(item: dict, defaults: dict, path: str, adept: bool = False) 
     }
 
 
-def _context_key(player: dict, derived: dict) -> str:
+def _context_key(player: dict, derived: dict, character_name: str = "") -> str:
     canonical = json.dumps(
-        {"player": player, "derived": derived},
+        {"player": player, "derived": derived, "character_name": character_name},
         sort_keys=True,
         separators=(",", ":"),
         allow_nan=False,
@@ -431,7 +433,16 @@ def _context_key(player: dict, derived: dict) -> str:
 
 def _prepare_character_request(payload: dict, single_id: str | None = None) -> dict:
     payload = _as_mapping(payload, "request body")
-    allowed = {"player", "derived", "mastery", "effective_level", "raw_level", "show_points", "adept"}
+    allowed = {
+        "player",
+        "derived",
+        "mastery",
+        "effective_level",
+        "raw_level",
+        "show_points",
+        "adept",
+        "character_name",
+    }
     if single_id is None:
         allowed.add("talents")
     unknown = set(payload) - allowed
@@ -445,6 +456,12 @@ def _prepare_character_request(payload: dict, single_id: str | None = None) -> d
     adept = payload.get("adept", False)
     if not isinstance(adept, bool):
         raise RequestError("adept must be a boolean")
+
+    character_name = _bounded_text(
+        payload.get("character_name", ""),
+        "character_name",
+        MAX_TEXT_LENGTH,
+    )
 
     player = _normalize_player(payload.get("player"))
     derived = _normalize_derived(payload.get("derived"))
@@ -475,7 +492,8 @@ def _prepare_character_request(payload: dict, single_id: str | None = None) -> d
     return {
         "player": player,
         "derived": derived,
-        "context_key": _context_key(player, derived),
+        "context_key": _context_key(player, derived, character_name),
+        "character_name": character_name,
         "show_points": show_points,
         "adept": adept,
         "talents": talents,
@@ -524,6 +542,45 @@ def parse_lua_version(text: str, field: str) -> str | None:
     return ".".join(parts) if parts else None
 
 
+def _doll_image_file(relative: str) -> Path | None:
+    """Resolve a doll layer across packs.
+
+    DLC packs only ship their own overrides, so a layer such as
+    ``gfx-ashes/.../base_shadow_01.png`` is usually a base-game file. Try the
+    requested pack first (so DLC overrides win), then ``gfx-tome`` and the other
+    installed packs. This mirrors the frontend's per-image pack fallback and
+    keeps the browser from probing dozens of 404s.
+    """
+    root = DOLL_IMAGES_DIR
+    requested, _, rest = relative.partition("/")
+    if not rest:
+        return None
+
+    pack_order = [requested]
+    if requested != "gfx-tome":
+        pack_order.append("gfx-tome")
+    try:
+        installed = sorted(
+            entry.name
+            for entry in root.iterdir()
+            if entry.is_dir() and entry.name.startswith("gfx-")
+        )
+    except OSError:
+        installed = []
+    pack_order.extend(name for name in installed if name not in pack_order)
+
+    for pack in pack_order:
+        pack_root = (root / pack).resolve()
+        candidate = (pack_root / rest).resolve()
+        try:
+            candidate.relative_to(pack_root)
+        except ValueError:
+            continue
+        if candidate.is_file():
+            return candidate
+    return None
+
+
 def discover_addons(root: Path) -> list[tuple[str, Path]]:
     """Find ToME addons and return (versioned key, addon source directory)."""
     addons_dir = root / "game/addons"
@@ -548,6 +605,16 @@ def discover_addons(root: Path) -> list[tuple[str, Path]]:
         key = f"{short_name}-{version}"
         found[key] = (key, init.parent)
     return [found[k] for k in sorted(found)]
+
+
+def engine_identity(version: str, root: Path) -> dict[str, object]:
+    """Return the same engine identity the Lua catalog/snapshot render."""
+    dlcs = [key for key, _ in discover_addons(root)]
+    payload = version + "\n" + "\n".join(dlcs)
+    hash_value = 5381
+    for byte in payload.encode("utf-8"):
+        hash_value = (hash_value * 33 + byte) % 4294967296
+    return {"version": version, "dlcs": dlcs, "dlcHash": f"{hash_value:08x}"}
 
 
 def prepare_runtime(root: Path, version: str) -> tuple[Path, list[str]]:
@@ -786,7 +853,7 @@ class ApiHandler(BaseHTTPRequestHandler):
         return _as_mapping(payload, "request body")
 
     def serve_static(self, path: str, *, spa_fallback: bool = False) -> bool:
-        """Serve a file from the built UI, falling back to ``frontend-legacy/``.
+        """Serve a file from the built UI.
 
         ``spa_fallback`` serves ``index.html`` for extensionless paths so hash
         routes and future path routes still boot the app.
@@ -827,6 +894,62 @@ class ApiHandler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
         return True
+
+    def serve_doll_image(self, path: str, *, head_only: bool = False) -> bool:
+        """Serve a backend doll layer from ``DOLL_IMAGES_DIR``.
+
+        Only ``/images/gfx-*`` paths are eligible; traversal is rejected. A
+        layer missing from the requested DLC pack falls back to the base game
+        (and then the other packs), matching the frontend's candidate order. A
+        layer missing everywhere returns False so the caller can send a 404
+        instead of the SPA fallback.
+        """
+        decoded = unquote(path)
+        if not decoded.startswith("/images/gfx-"):
+            return False
+        relative = decoded[len("/images/") :]
+        parts = relative.split("/")
+        if not relative or any(part in {"", ".", ".."} for part in parts):
+            return False
+
+        root = DOLL_IMAGES_DIR
+        try:
+            (root / relative).resolve().relative_to(root)
+        except (OSError, ValueError):
+            return False
+        candidate = _doll_image_file(relative)
+        if candidate is None:
+            return False
+
+        content_type = STATIC_MIME_TYPES.get(candidate.suffix.lower())
+        if not content_type:
+            content_type = mimetypes.guess_type(candidate.name)[0] or "application/octet-stream"
+        body = candidate.read_bytes()
+
+        self.send_response(HTTPStatus.OK)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", IMMUTABLE_CACHE_CONTROL)
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.end_headers()
+        if not head_only:
+            self.wfile.write(body)
+        return True
+
+    def do_HEAD(self) -> None:  # noqa: N802
+        path = urlparse(self.path).path.rstrip("/") or "/"
+        if path.startswith("/images/gfx-"):
+            if self.serve_doll_image(path, head_only=True):
+                return
+            self.send_response(HTTPStatus.NOT_FOUND)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", "0")
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.end_headers()
+            return
+        self.send_response(HTTPStatus.METHOD_NOT_ALLOWED)
+        self.send_header("Content-Length", "0")
+        self.end_headers()
 
     def do_POST(self) -> None:  # noqa: N802
         parsed = urlparse(self.path)
@@ -881,22 +1004,33 @@ class ApiHandler(BaseHTTPRequestHandler):
                 if not result.get("ok"):
                     self.send_json(
                         HTTPStatus.NOT_FOUND,
-                        {"error": result.get("error", "unknown talent")},
+                        {
+                            "error": result.get("error", "unknown talent"),
+                            "code": "not_found",
+                        },
                     )
                 else:
                     self.send_json(HTTPStatus.OK, result["talent"])
             else:
-                self.send_json(HTTPStatus.NOT_FOUND, {"error": "not found"})
+                self.send_json(HTTPStatus.NOT_FOUND, {"error": "not found", "code": "not_found"})
         except VaultError as exc:
-            self.send_json(exc.status, {"error": str(exc)})
+            self.send_json(exc.status, {"error": str(exc), "code": exc.code})
         except RequestError as exc:
-            self.send_json(exc.status, {"error": str(exc)})
+            self.send_json(
+                exc.status, {"error": str(exc), "code": "invalid_request"}
+            )
         except TimeoutError as exc:
-            self.send_json(HTTPStatus.GATEWAY_TIMEOUT, {"error": str(exc)})
+            self.send_json(
+                HTTPStatus.GATEWAY_TIMEOUT,
+                {"error": str(exc), "code": "timeout"},
+            )
         except WorkerPoolError as exc:
             self.send_json(exc.status, {"error": str(exc), "code": exc.code})
         except Exception as exc:
-            self.send_json(HTTPStatus.SERVICE_UNAVAILABLE, {"error": str(exc)})
+            self.send_json(
+                HTTPStatus.SERVICE_UNAVAILABLE,
+                {"error": str(exc), "code": "internal_error"},
+            )
 
     def do_GET(self) -> None:  # noqa: N802
         parsed = urlparse(self.path)
@@ -904,6 +1038,15 @@ class ApiHandler(BaseHTTPRequestHandler):
         query = parse_qs(parsed.query)
 
         try:
+            if path.startswith("/images/gfx-"):
+                if self.serve_doll_image(path):
+                    return
+                self.send_json(
+                    HTTPStatus.NOT_FOUND,
+                    {"error": "not found", "code": "not_found"},
+                )
+                return
+
             if path == "/builder/random-character":
                 unknown = set(query) - {"campaign"}
                 if unknown:
@@ -1001,6 +1144,7 @@ class ApiHandler(BaseHTTPRequestHandler):
                 pool_health.update(
                     {
                         "version": self.server.version,  # type: ignore[attr-defined]
+                        "engine": self.server.engine,  # type: ignore[attr-defined]
                         "tome_root": str(self.server.tome_root),  # type: ignore[attr-defined]
                         "uptime_s": round(time.monotonic() - self.server.started_at, 1),  # type: ignore[attr-defined]
                     }
@@ -1076,26 +1220,39 @@ class ApiHandler(BaseHTTPRequestHandler):
                 if not response.get("ok"):
                     self.send_json(
                         HTTPStatus.NOT_FOUND,
-                        {"error": response.get("error", "unknown talent")},
+                        {
+                            "error": response.get("error", "unknown talent"),
+                            "code": "not_found",
+                        },
                     )
                 else:
                     self.send_json(HTTPStatus.OK, response["talent"])
             else:
                 if self.serve_static(path, spa_fallback=True):
                     return
-                self.send_json(HTTPStatus.NOT_FOUND, {"error": "not found"})
+                self.send_json(HTTPStatus.NOT_FOUND, {"error": "not found", "code": "not_found"})
         except VaultError as exc:
-            self.send_json(exc.status, {"error": str(exc)})
+            self.send_json(exc.status, {"error": str(exc), "code": exc.code})
         except CharactersError as exc:
-            self.send_json(exc.status, {"error": str(exc)})
+            self.send_json(
+                exc.status, {"error": str(exc), "code": "characters_error"}
+            )
         except RequestError as exc:
-            self.send_json(exc.status, {"error": str(exc)})
+            self.send_json(
+                exc.status, {"error": str(exc), "code": "invalid_request"}
+            )
         except TimeoutError as exc:
-            self.send_json(HTTPStatus.GATEWAY_TIMEOUT, {"error": str(exc)})
+            self.send_json(
+                HTTPStatus.GATEWAY_TIMEOUT,
+                {"error": str(exc), "code": "timeout"},
+            )
         except WorkerPoolError as exc:
             self.send_json(exc.status, {"error": str(exc), "code": exc.code})
         except Exception as exc:
-            self.send_json(HTTPStatus.SERVICE_UNAVAILABLE, {"error": str(exc)})
+            self.send_json(
+                HTTPStatus.SERVICE_UNAVAILABLE,
+                {"error": str(exc), "code": "internal_error"},
+            )
 
 
 class ApiServer(ThreadingHTTPServer):
@@ -1104,6 +1261,7 @@ class ApiServer(ThreadingHTTPServer):
     worker: LuaWorker | WorkerPool
     pool: WorkerPool
     version: str
+    engine: dict[str, object]
     tome_root: Path
     started_at: float
     characters_timeout: float
@@ -1147,6 +1305,7 @@ def main() -> int:
     server.worker = worker
     server.pool = worker
     server.version = version
+    server.engine = engine_identity(version, root)
     server.tome_root = root
     server.started_at = time.monotonic()
     server.characters_timeout = args.characters_timeout

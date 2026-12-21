@@ -1,0 +1,125 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Wield powerful steamtech tools of destruction.",
+    "generic": false,
+    "id": "steamtech/heavy-weapons",
+    "name": "heavy weapons",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_HEAVY_WEAPONS",
+      "T_HEAVY_WEAPON_EXPERTISE",
+      "T_AUTOMATED_DEFENSES",
+      "T_SAFETY_OVERRIDE"
+    ],
+    "type": "steamtech"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>You gain the ability to equip one of 3 heavy weapons listed below, temporarily granting you a special attack. Heavy weapons are significantly more powerful than a steamgun, but require heavy ammunition to fire. You can store up to 5 ammunition at a time, and regenerate 1 every 3 turns while a heavy weapon is not equipped.</p><p></p><p><span style=\"color: #7fffd4\"><span class=\"tstr-color-AQUAMARINE\">Flamethrower</span></span>: An incendiary device which projects streams of liquid flame at your foes. Deals 165% steamgun fire damage over 3 turns to those in radius 5. The flamethrower ignores armor, always hits, and counts as a steamgun shot for the purpose of on-hits.</p><p><span style=\"color: #7fffd4\"><span class=\"tstr-color-AQUAMARINE\">Shockstaff</span></span>: An electrically charged baton wielded in close combat. Deals 159% lightning damage to enemies in a frontal arc, as well as reducing the damage they deal by 27% for 3 turns. This counts as a melee attack but triggers ammunition on-hit effects. All shockstaff attacks will also make a shield attack for the same damage as lightning. You can charge up to your steamgun's range to make shockstaff attacks.</p><p><span style=\"color: #7fffd4\"><span class=\"tstr-color-AQUAMARINE\">Boltgun</span></span>: A multi-barreled steamgun that launches efficient, chemical infused bolts. Fires twice for 125% steamgun acid damage and generates 4 steam per hit.</p><p></p><p>The damage dealt by your Heavy Weapons is based off your currently equipped ammunition, and are treated as Steamguns for the purposes of weapon mastery talents and other effects.</p><p>Firing your Steamgun will immediately unequip your heavy weapon.\t\t</p><p></p>",
+      "effectiveLevel": 8.45,
+      "id": "T_HEAVY_WEAPONS",
+      "image": "hw_flamethrower.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You gain the ability to equip one of 3 heavy weapons listed below, temporarily granting you a special attack. Heavy weapons are significantly more powerful than a steamgun, but require heavy ammunition to fire. You can store up to 5 ammunition at a time, and regenerate 1 every 3 turns while a heavy weapon is not equipped.</p><p></p><p><span style=\"color: #7fffd4\"><span class=\"tstr-color-AQUAMARINE\">Flamethrower</span></span>: An incendiary device which projects streams of liquid flame at your foes. Deals 157% steamgun fire damage over 3 turns to those in radius 5. The flamethrower ignores armor, always hits, and counts as a steamgun shot for the purpose of on-hits.</p><p><span style=\"color: #7fffd4\"><span class=\"tstr-color-AQUAMARINE\">Shockstaff</span></span>: An electrically charged baton wielded in close combat. Deals 154% lightning damage to enemies in a frontal arc, as well as reducing the damage they deal by 24% for 3 turns. This counts as a melee attack but triggers ammunition on-hit effects. All shockstaff attacks will also make a shield attack for the same damage as lightning. You can charge up to your steamgun's range to make shockstaff attacks.</p><p><span style=\"color: #7fffd4\"><span class=\"tstr-color-AQUAMARINE\">Boltgun</span></span>: A multi-barreled steamgun that launches efficient, chemical infused bolts. Fires twice for 117% steamgun acid damage and generates 3 steam per hit.</p><p></p><p>The damage dealt by your Heavy Weapons is based off your currently equipped ammunition, and are treated as Steamguns for the purposes of weapon mastery talents and other effects.</p><p>Firing your Steamgun will immediately unequip your heavy weapon.\t\t</p><p></p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You gain the ability to equip one of 3 heavy weapons listed below, temporarily granting you a special attack. Heavy weapons are significantly more powerful than a steamgun, but require heavy ammunition to fire. You can store up to 5 ammunition at a time, and regenerate 1 every 3 turns while a heavy weapon is not equipped.</p><p></p><p><span style=\"color: #7fffd4\"><span class=\"tstr-color-AQUAMARINE\">Flamethrower</span></span>: An incendiary device which projects streams of liquid flame at your foes. Deals 165% steamgun fire damage over 3 turns to those in radius 5. The flamethrower ignores armor, always hits, and counts as a steamgun shot for the purpose of on-hits.</p><p><span style=\"color: #7fffd4\"><span class=\"tstr-color-AQUAMARINE\">Shockstaff</span></span>: An electrically charged baton wielded in close combat. Deals 159% lightning damage to enemies in a frontal arc, as well as reducing the damage they deal by 27% for 3 turns. This counts as a melee attack but triggers ammunition on-hit effects. All shockstaff attacks will also make a shield attack for the same damage as lightning. You can charge up to your steamgun's range to make shockstaff attacks.</p><p><span style=\"color: #7fffd4\"><span class=\"tstr-color-AQUAMARINE\">Boltgun</span></span>: A multi-barreled steamgun that launches efficient, chemical infused bolts. Fires twice for 125% steamgun acid damage and generates 4 steam per hit.</p><p></p><p>The damage dealt by your Heavy Weapons is based off your currently equipped ammunition, and are treated as Steamguns for the purposes of weapon mastery talents and other effects.</p><p>Firing your Steamgun will immediately unequip your heavy weapon.\t\t</p><p></p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Heavy Weapons",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Your advanced training unlocks specialised techniques, triggering an effect based on your current heavy weapon at the cost of 1 heavy weapon ammunition.</p><p><span style=\"color: #7fffd4\"><span class=\"tstr-color-AQUAMARINE\">Flamethrower</span></span>: Sweep your flamethrower across the ground, dealing 155% steamgun damage as fire and raising a length 7 wall of fire for 5 turns. Those inside the wall take 77.37 fire damage and have their fire resistance reduced by 37% for 2 turns.</p><p><span style=\"color: #7fffd4\"><span class=\"tstr-color-AQUAMARINE\">Shockstaff</span></span>: Slam your staff into the target, creating a radius 3 shockwave that deals 186% shockstaff damage as lightning and stuns those within for 6 turns.</p><p><span style=\"color: #7fffd4\"><span class=\"tstr-color-AQUAMARINE\">Boltgun</span></span>: Fire 4 boltgun shots dealing 37% steamgun damage as acid and disarming the target for 5 turns.</p><p>The damage dealt by the fire wall and the chance to apply effects will increase with your Steampower.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_HEAVY_WEAPON_EXPERTISE",
+      "image": "heavy_weapon_expertise.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Your advanced training unlocks specialised techniques, triggering an effect based on your current heavy weapon at the cost of 1 heavy weapon ammunition.</p><p><span style=\"color: #7fffd4\"><span class=\"tstr-color-AQUAMARINE\">Flamethrower</span></span>: Sweep your flamethrower across the ground, dealing 149% steamgun damage as fire and raising a length 7 wall of fire for 5 turns. Those inside the wall take 68.28 fire damage and have their fire resistance reduced by 35% for 2 turns.</p><p><span style=\"color: #7fffd4\"><span class=\"tstr-color-AQUAMARINE\">Shockstaff</span></span>: Slam your staff into the target, creating a radius 3 shockwave that deals 179% shockstaff damage as lightning and stuns those within for 5 turns.</p><p><span style=\"color: #7fffd4\"><span class=\"tstr-color-AQUAMARINE\">Boltgun</span></span>: Fire 4 boltgun shots dealing 35% steamgun damage as acid and disarming the target for 5 turns.</p><p>The damage dealt by the fire wall and the chance to apply effects will increase with your Steampower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Your advanced training unlocks specialised techniques, triggering an effect based on your current heavy weapon at the cost of 1 heavy weapon ammunition.</p><p><span style=\"color: #7fffd4\"><span class=\"tstr-color-AQUAMARINE\">Flamethrower</span></span>: Sweep your flamethrower across the ground, dealing 155% steamgun damage as fire and raising a length 7 wall of fire for 5 turns. Those inside the wall take 77.37 fire damage and have their fire resistance reduced by 37% for 2 turns.</p><p><span style=\"color: #7fffd4\"><span class=\"tstr-color-AQUAMARINE\">Shockstaff</span></span>: Slam your staff into the target, creating a radius 3 shockwave that deals 186% shockstaff damage as lightning and stuns those within for 6 turns.</p><p><span style=\"color: #7fffd4\"><span class=\"tstr-color-AQUAMARINE\">Boltgun</span></span>: Fire 4 boltgun shots dealing 37% steamgun damage as acid and disarming the target for 5 turns.</p><p>The damage dealt by the fire wall and the chance to apply effects will increase with your Steampower.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Heavy Weapon Expertise",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You augment your shield with your heavy weapon technology, causing an effect when you Block with a heavy weapon equipped.</p><p><span style=\"color: #7fffd4\"><span class=\"tstr-color-AQUAMARINE\">Flamethrower</span></span>: Vent choking, burning smoke in an area of the same radius as your flamethrower. Enemies caught within take 280% shield damage as fire and are silenced for 5 turns.</p><p><span style=\"color: #7fffd4\"><span class=\"tstr-color-AQUAMARINE\">Shockstaff</span></span>: Sheathe your shield in lightning and attack all enemies in radius 3, dealing 525% shield damage as lightning and gaining a barrier absorbing an amount of damage equal to 100% of the highest damage dealt for 6 turns.</p><p><span style=\"color: #7fffd4\"><span class=\"tstr-color-AQUAMARINE\">Boltgun</span></span>: Fire a blast of flechettes from your shield at all enemies in radius 7, dealing 118% shield damage as acid. 16 flechettes remain embedded in each target for 6 turns, and when struck by a melee or ranged attack a flechette will detonate and cause acid damage equal to 50% of the shield damage dealt.</p><p>These attacks will not trigger Counterstrike.</p><p>The chance to silence will increase with your Steampower.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_AUTOMATED_DEFENSES",
+      "image": "automated_defenses.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You augment your shield with your heavy weapon technology, causing an effect when you Block with a heavy weapon equipped.</p><p><span style=\"color: #7fffd4\"><span class=\"tstr-color-AQUAMARINE\">Flamethrower</span></span>: Vent choking, burning smoke in an area of the same radius as your flamethrower. Enemies caught within take 264% shield damage as fire and are silenced for 5 turns.</p><p><span style=\"color: #7fffd4\"><span class=\"tstr-color-AQUAMARINE\">Shockstaff</span></span>: Sheathe your shield in lightning and attack all enemies in radius 3, dealing 485% shield damage as lightning and gaining a barrier absorbing an amount of damage equal to 100% of the highest damage dealt for 6 turns.</p><p><span style=\"color: #7fffd4\"><span class=\"tstr-color-AQUAMARINE\">Boltgun</span></span>: Fire a blast of flechettes from your shield at all enemies in radius 7, dealing 108% shield damage as acid. 14 flechettes remain embedded in each target for 6 turns, and when struck by a melee or ranged attack a flechette will detonate and cause acid damage equal to 50% of the shield damage dealt.</p><p>These attacks will not trigger Counterstrike.</p><p>The chance to silence will increase with your Steampower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You augment your shield with your heavy weapon technology, causing an effect when you Block with a heavy weapon equipped.</p><p><span style=\"color: #7fffd4\"><span class=\"tstr-color-AQUAMARINE\">Flamethrower</span></span>: Vent choking, burning smoke in an area of the same radius as your flamethrower. Enemies caught within take 280% shield damage as fire and are silenced for 5 turns.</p><p><span style=\"color: #7fffd4\"><span class=\"tstr-color-AQUAMARINE\">Shockstaff</span></span>: Sheathe your shield in lightning and attack all enemies in radius 3, dealing 525% shield damage as lightning and gaining a barrier absorbing an amount of damage equal to 100% of the highest damage dealt for 6 turns.</p><p><span style=\"color: #7fffd4\"><span class=\"tstr-color-AQUAMARINE\">Boltgun</span></span>: Fire a blast of flechettes from your shield at all enemies in radius 7, dealing 118% shield damage as acid. 16 flechettes remain embedded in each target for 6 turns, and when struck by a melee or ranged attack a flechette will detonate and cause acid damage equal to 50% of the shield damage dealt.</p><p>These attacks will not trigger Counterstrike.</p><p>The chance to silence will increase with your Steampower.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Automated Defenses",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Push your heavy weapon beyond its normal limits to trigger a powerful effect. This will immediately disable your heavy weapon and expends all remaining ammunition.</p><p><span style=\"color: #7fffd4\"><span class=\"tstr-color-AQUAMARINE\">Flamethrower</span></span>: Detonate your fuel tanks, creating a radius 4 explosion that launches you to a chosen tile in range 11. Enemies caught within the explosion take 268.19 fire damage, and further fire damage equal to 157% of their current burning damage from the volatile fuel.</p><p><span style=\"color: #7fffd4\"><span class=\"tstr-color-AQUAMARINE\">Shockstaff</span></span>: Drive your staff into the ground, discharging all remaining power to deal 304% shockstaff damage as lightning in radius 5. Those struck will be knocked back 12 tiles, and if they strike a wall they will emit a static pulse dealing 189.01 lightning damage in radius 1 and stunning them for 5 turns.</p><p><span style=\"color: #7fffd4\"><span class=\"tstr-color-AQUAMARINE\">Boltgun</span></span>: Overcharge your boltgun, firing a single deadly bolt dealing 304% steamgun damage as acid in a piercing line. For each negative physical, magical, or mental effect on the target, they take an additional 28% damage (to a maximum of 140%) and the duration of each negative effect is increased by 5 turns.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_SAFETY_OVERRIDE",
+      "image": "safety_override.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Push your heavy weapon beyond its normal limits to trigger a powerful effect. This will immediately disable your heavy weapon and expends all remaining ammunition.</p><p><span style=\"color: #7fffd4\"><span class=\"tstr-color-AQUAMARINE\">Flamethrower</span></span>: Detonate your fuel tanks, creating a radius 4 explosion that launches you to a chosen tile in range 10. Enemies caught within the explosion take 236.69 fire damage, and further fire damage equal to 137% of their current burning damage from the volatile fuel.</p><p><span style=\"color: #7fffd4\"><span class=\"tstr-color-AQUAMARINE\">Shockstaff</span></span>: Drive your staff into the ground, discharging all remaining power to deal 275% shockstaff damage as lightning in radius 5. Those struck will be knocked back 11 tiles, and if they strike a wall they will emit a static pulse dealing 166.81 lightning damage in radius 1 and stunning them for 5 turns.</p><p><span style=\"color: #7fffd4\"><span class=\"tstr-color-AQUAMARINE\">Boltgun</span></span>: Overcharge your boltgun, firing a single deadly bolt dealing 275% steamgun damage as acid in a piercing line. For each negative physical, magical, or mental effect on the target, they take an additional 23% damage (to a maximum of 119%) and the duration of each negative effect is increased by 5 turns.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Push your heavy weapon beyond its normal limits to trigger a powerful effect. This will immediately disable your heavy weapon and expends all remaining ammunition.</p><p><span style=\"color: #7fffd4\"><span class=\"tstr-color-AQUAMARINE\">Flamethrower</span></span>: Detonate your fuel tanks, creating a radius 4 explosion that launches you to a chosen tile in range 11. Enemies caught within the explosion take 268.19 fire damage, and further fire damage equal to 157% of their current burning damage from the volatile fuel.</p><p><span style=\"color: #7fffd4\"><span class=\"tstr-color-AQUAMARINE\">Shockstaff</span></span>: Drive your staff into the ground, discharging all remaining power to deal 304% shockstaff damage as lightning in radius 5. Those struck will be knocked back 12 tiles, and if they strike a wall they will emit a static pulse dealing 189.01 lightning damage in radius 1 and stunning them for 5 turns.</p><p><span style=\"color: #7fffd4\"><span class=\"tstr-color-AQUAMARINE\">Boltgun</span></span>: Overcharge your boltgun, firing a single deadly bolt dealing 304% steamgun damage as acid in a piercing line. For each negative physical, magical, or mental effect on the target, they take an additional 28% damage (to a maximum of 140%) and the duration of each negative effect is increased by 5 turns.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Safety Override",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0
+    ],
+    "description": "You, like your weapons, are tainted forever.",
+    "generic": false,
+    "id": "cursed/bloodstained",
+    "name": "Bloodstained",
+    "sourceKinds": [
+      "optional-prodigy"
+    ],
+    "talentIds": [
+      "T_BLOOD_RUSH",
+      "T_BLOOD_RAGE",
+      "T_BLOOD_BATH",
+      "T_BLOOD_THIRST"
+    ],
+    "type": "cursed"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Teleport to an enemy, striking them for 100% weapon damage, bleeding them for 210% weapon damage over five turns, and marking them for six turns. You will not teleport if you are already adjacent.</p><p></p><p>When the marked enemy dies, the cooldown of this talent will be reduced by two turns for every turn the mark had remaining.</p><p></p><p>Each point in Bloodstained talents reduces the amount of damage you take from bleed effects by 2%</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_BLOOD_RUSH",
+      "image": "blood_rush.png",
+      "mastery": 1.0,
+      "name": "Blood Rush",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Cut into an enemy and twist the blade, dealing 200% damage and increasing the intensity of their existing bleed effects by 279%.</p><p></p><p>Each point in Bloodstained talents reduces the amount of damage you take from bleed effects by 2%</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_BLOOD_RAGE",
+      "image": "blood_rage.png",
+      "mastery": 1.0,
+      "name": "Blood Rage",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Your melee attacks also cause the target to bleed for 95% of the damage dealt over five turns.</p><p></p><p>Each point in Bloodstained talents reduces the amount of damage you take from bleed effects by 2%</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_BLOOD_BATH",
+      "image": "blood_bath.png",
+      "mastery": 1.0,
+      "name": "Blood Bath",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Your hunger for violence and suffering sustains you.  All damage you do heals you for a portion of the damage done, from 1% (at 0 Hate to) 9% (at max Hate).  You can recover no more than 1/6 of your max life each turn this way.</p><p></p><p>Each point in Bloodstained talents reduces the amount of damage you take from bleed effects by 2%</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_BLOOD_THIRST",
+      "image": "blood_thirst.png",
+      "mastery": 1.0,
+      "name": "Blood Thirst",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

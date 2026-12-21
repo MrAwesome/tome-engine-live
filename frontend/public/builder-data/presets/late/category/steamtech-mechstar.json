@@ -1,0 +1,125 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Control your mindstar and infuse it with steamtech.",
+    "generic": false,
+    "id": "steamtech/mechstar",
+    "name": "mechstar",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_METALSTAR",
+      "T_BLOODSTAR",
+      "T_STEAMSTAR",
+      "T_DEATHSTAR"
+    ],
+    "type": "steamtech"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Quickly aggregate particles of metal around your mindstar and focus psionic energies into it.</p><p>The metal explodes like shrapnel, knocking back (5 away) and dazing (11 duration) all foes in radius 9.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_METALSTAR",
+      "image": "metalstar.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Quickly aggregate particles of metal around your mindstar and focus psionic energies into it.</p><p>The metal explodes like shrapnel, knocking back (4 away) and dazing (9 duration) all foes in radius 7.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Quickly aggregate particles of metal around your mindstar and focus psionic energies into it.</p><p>The metal explodes like shrapnel, knocking back (5 away) and dazing (11 duration) all foes in radius 9.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Metalstar",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>When you fire your metalstar, your also establish a psionic bloodlink with the shrapnel still inside for 8 turns.</p><p>Each turn the victims are drained for 36.00 physical damage, half of which heals you (each additional victim healing is reduced by half).</p><p>If the victim move more than twice away from the radius of Metalstar (currently 2) the effect stops.</p><p>This damage does not break daze and increases with your Steampower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_BLOODSTAR",
+      "image": "bloodstar.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>When you fire your metalstar, your also establish a psionic bloodlink with the shrapnel still inside for 6 turns.</p><p>Each turn the victims are drained for 31.82 physical damage, half of which heals you (each additional victim healing is reduced by half).</p><p>If the victim move more than twice away from the radius of Metalstar (currently 2) the effect stops.</p><p>This damage does not break daze and increases with your Steampower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>When you fire your metalstar, your also establish a psionic bloodlink with the shrapnel still inside for 8 turns.</p><p>Each turn the victims are drained for 36.00 physical damage, half of which heals you (each additional victim healing is reduced by half).</p><p>If the victim move more than twice away from the radius of Metalstar (currently 2) the effect stops.</p><p>This damage does not break daze and increases with your Steampower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Bloodstar",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Your bloodstar effect also burns part of your victim's flesh, dealing 36.00 fire damage.</p><p>The intensity of the fire generates steam which you psionically absorb through gestalt, providing 12 steam each turn (each additional victim steam generation is reduced by 66%).</p><p>This damage does not break daze and increases with your Steampower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_STEAMSTAR",
+      "image": "steamstar.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Your bloodstar effect also burns part of your victim's flesh, dealing 31.82 fire damage.</p><p>The intensity of the fire generates steam which you psionically absorb through gestalt, providing 10 steam each turn (each additional victim steam generation is reduced by 66%).</p><p>This damage does not break daze and increases with your Steampower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Your bloodstar effect also burns part of your victim's flesh, dealing 36.00 fire damage.</p><p>The intensity of the fire generates steam which you psionically absorb through gestalt, providing 12 steam each turn (each additional victim steam generation is reduced by 66%).</p><p>This damage does not break daze and increases with your Steampower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Steamstar",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>When you use a shoot class talent to hit a creature affected by bloodstar an other shoot talent will have its current cooldown reduced by 6 turns.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_DEATHSTAR",
+      "image": "deathstar.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>When you use a shoot class talent to hit a creature affected by bloodstar an other shoot talent will have its current cooldown reduced by 5 turns.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>When you use a shoot class talent to hit a creature affected by bloodstar an other shoot talent will have its current cooldown reduced by 6 turns.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Deathstar",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

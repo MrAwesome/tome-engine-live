@@ -1,0 +1,52 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0
+    ],
+    "description": "Control the battlefield using various techniques.",
+    "generic": true,
+    "id": "technique/field-control",
+    "name": "field control",
+    "sourceKinds": [],
+    "talentIds": [
+      "T_HEAVE",
+      "T_SLOW_MOTION"
+    ],
+    "type": "technique"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>A mighty kick that pushes your target away 7 grids.</p><p>If another creature is in the way, it will also be pushed away.</p><p>The Knockback chance increases with your Accuracy or your Physical Power, whichever is greater.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_HEAVE",
+      "image": "heave.png",
+      "mastery": 1.0,
+      "name": "Heave",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Your great dexterity allows you to see incoming projectiles (spells, arrows, &hellip;), effectively slowing them down by 65%.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_SLOW_MOTION",
+      "image": "slow_motion.png",
+      "mastery": 1.0,
+      "name": "Slow Motion",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  sanitizeTalentDescription,
-  talentPointVariants,
-} from "./description";
+import { sanitizeTalentDescription } from "./description";
 
 describe("sanitizeTalentDescription", () => {
   it("keeps paragraph markup, talent-point classes, and a safe colour", () => {
@@ -15,6 +12,19 @@ describe("sanitizeTalentDescription", () => {
     expect(safe).toContain('class="talent-point talent-point-3"');
     expect(safe).toMatch(/style="color:\s*[^";]+;?"/);
     expect(safe).toContain("42");
+  });
+
+  it("keeps the advanced-display point group and its tooltip", () => {
+    const safe = sanitizeTalentDescription(
+      '<p>Does <acronym class="talent-points" title="Values for&#10;talent levels 1-5&#10;talent mastery 1.30"><span class="talent-point talent-point-2">42</span>, <span class="talent-point talent-point-3">51</span></acronym> damage.</p>',
+    );
+
+    expect(safe).toContain("<acronym");
+    expect(safe).toContain('class="talent-points"');
+    expect(safe).toContain(
+      'title="Values for\ntalent levels 1-5\ntalent mastery 1.30"',
+    );
+    expect(safe).toContain('class="talent-point talent-point-3"');
   });
 
   it("strips scripts, event handlers, links, and unknown classes", () => {
@@ -44,16 +54,5 @@ describe("sanitizeTalentDescription", () => {
 
   it("returns an empty string for empty input", () => {
     expect(sanitizeTalentDescription("")).toBe("");
-  });
-});
-
-describe("talentPointVariants", () => {
-  it("lists the point variants present in rendered HTML in order", () => {
-    expect(
-      talentPointVariants(
-        '<span class="talent-point talent-point-5">a</span><span class="talent-point talent-point-2">b</span>',
-      ),
-    ).toEqual([2, 5]);
-    expect(talentPointVariants("<p>plain</p>")).toEqual([]);
   });
 });

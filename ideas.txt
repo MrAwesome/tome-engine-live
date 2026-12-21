@@ -1,3 +1,4 @@
-[] Pass in character vault entries
 [] Test accuracy of our backend by comparing against cached character vault talent descriptions
 [] Add scraping protection to keep bandwidth/compute costs low
+[] Full-text fuzzy search for cached talents
+[] some equivalent of a console or advanced mode where any known field on the character can be changed, for advanced users

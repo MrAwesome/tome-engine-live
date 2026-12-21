@@ -1,0 +1,125 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Use steam powered engines to tilt the battle in your favour.",
+    "generic": false,
+    "id": "steamtech/battle-machinery",
+    "name": "battle machinery",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_EXPLOSIVE_STEAM_ENGINE",
+      "T_LINGERING_CLOUD",
+      "T_TREMOR_ENGINE",
+      "T_SEISMIC_ACTIVITY"
+    ],
+    "type": "steamtech"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Throw a small, unstable steam engine on the battlefield that will go critical after 2 turns.</p><p>It will then create an explosion of hot vapour in radius 3, burning all foes for 254.30 fire damage.</p><p>Any bleeding foe caught in the flames will take 40% more damage.</p><p>Damage scales with your Steampower.</p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">Tick Tock Tick BOOM!</span></span></p>",
+      "effectiveLevel": 6.5,
+      "id": "T_EXPLOSIVE_STEAM_ENGINE",
+      "image": "explosive_steam_engine.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Throw a small, unstable steam engine on the battlefield that will go critical after 2 turns.</p><p>It will then create an explosion of hot vapour in radius 3, burning all foes for 224.76 fire damage.</p><p>Any bleeding foe caught in the flames will take 40% more damage.</p><p>Damage scales with your Steampower.</p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">Tick Tock Tick BOOM!</span></span></p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Throw a small, unstable steam engine on the battlefield that will go critical after 2 turns.</p><p>It will then create an explosion of hot vapour in radius 3, burning all foes for 254.30 fire damage.</p><p>Any bleeding foe caught in the flames will take 40% more damage.</p><p>Damage scales with your Steampower.</p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">Tick Tock Tick BOOM!</span></span></p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Explosive Steam Engine",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Explosive Steam Engine vapour now lingers for 5 turns.</p><p>Each turn, bleeding foes inside the cloud will take 68.60 fire damage.</p><p>Any steamtech-using creature will also regenerate 6 additional steam per turn while inside the cloud.</p><p>Damage scales with your Steampower.</p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">Modern technology at the service of burnination!</span></span></p>",
+      "effectiveLevel": 6.5,
+      "id": "T_LINGERING_CLOUD",
+      "image": "lingering_cloud.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Explosive Steam Engine vapour now lingers for 5 turns.</p><p>Each turn, bleeding foes inside the cloud will take 60.63 fire damage.</p><p>Any steamtech-using creature will also regenerate 5 additional steam per turn while inside the cloud.</p><p>Damage scales with your Steampower.</p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">Modern technology at the service of burnination!</span></span></p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Explosive Steam Engine vapour now lingers for 5 turns.</p><p>Each turn, bleeding foes inside the cloud will take 68.60 fire damage.</p><p>Any steamtech-using creature will also regenerate 6 additional steam per turn while inside the cloud.</p><p>Damage scales with your Steampower.</p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">Modern technology at the service of burnination!</span></span></p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Lingering Cloud",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Throw a tremor engine on the battlefield that will trigger after 2 turns.</p><p>For 5 turns after triggering, it will constantly shake the ground and stun, pin, or disarm any creature in radius 3 for 7 turns.</p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">The ground is mere paper to you!</span></span></p>",
+      "effectiveLevel": 6.5,
+      "id": "T_TREMOR_ENGINE",
+      "image": "tremor_engine.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Throw a tremor engine on the battlefield that will trigger after 2 turns.</p><p>For 5 turns after triggering, it will constantly shake the ground and stun, pin, or disarm any creature in radius 3 for 6 turns.</p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">The ground is mere paper to you!</span></span></p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Throw a tremor engine on the battlefield that will trigger after 2 turns.</p><p>For 5 turns after triggering, it will constantly shake the ground and stun, pin, or disarm any creature in radius 3 for 7 turns.</p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">The ground is mere paper to you!</span></span></p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Tremor Engine",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>On its last pulse, your Tremor Engine shakes violently, raising a volcano for 7 turns.</p><p>Each turn, the volcano will send out fiery boulders that deal 78.33 fire and 78.33 physical damage.</p><p>Damage scales with your Steampower.</p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">All the fury of fire at your disposal!</span></span></p>",
+      "effectiveLevel": 6.5,
+      "id": "T_SEISMIC_ACTIVITY",
+      "image": "seismic_activity.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>On its last pulse, your Tremor Engine shakes violently, raising a volcano for 6 turns.</p><p>Each turn, the volcano will send out fiery boulders that deal 69.23 fire and 69.23 physical damage.</p><p>Damage scales with your Steampower.</p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">All the fury of fire at your disposal!</span></span></p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>On its last pulse, your Tremor Engine shakes violently, raising a volcano for 7 turns.</p><p>Each turn, the volcano will send out fiery boulders that deal 78.33 fire and 78.33 physical damage.</p><p>Damage scales with your Steampower.</p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">All the fury of fire at your disposal!</span></span></p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Seismic Activity",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

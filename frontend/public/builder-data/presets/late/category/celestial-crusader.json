@@ -1,0 +1,125 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Forgo your shield for the chance to crush your foes with a mighty two handed weapon.",
+    "generic": false,
+    "id": "celestial/crusader",
+    "name": "crusader",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_ABSORPTION_STRIKE",
+      "T_MARK_OF_LIGHT",
+      "T_RIGHTEOUS_STRENGTH",
+      "T_FLASH_OF_THE_BLADE"
+    ],
+    "type": "celestial"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>You strike your foe with your two handed weapon, dealing 246% weapon damage.</p><p>If the attack hits, all foes in radius 2 will have their light resistance reduced by 24% and their damage reduced by 19% for 5 turns.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_ABSORPTION_STRIKE",
+      "image": "absorption_strike.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You strike your foe with your two handed weapon, dealing 229% weapon damage.</p><p>If the attack hits, all foes in radius 2 will have their light resistance reduced by 20% and their damage reduced by 15% for 5 turns.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You strike your foe with your two handed weapon, dealing 246% weapon damage.</p><p>If the attack hits, all foes in radius 2 will have their light resistance reduced by 24% and their damage reduced by 19% for 5 turns.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Absorption Strike",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You mark a target with light for 3 turns, causing all melee hits you deal to it to heal you for 49% of the damage done.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_MARK_OF_LIGHT",
+      "image": "mark_of_light.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You mark a target with light for 3 turns, causing all melee hits you deal to it to heal you for 44% of the damage done.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You mark a target with light for 3 turns, causing all melee hits you deal to it to heal you for 49% of the damage done.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Mark of Light",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>While wielding a two handed weapon, your critical strike chance is increased by 12%, and your melee criticals instill you with righteous strength, increasing all physical and light damage you deal by 17%, stacking up to 3 times.</p><p>In addition, your melee critical strikes leave a lasting lightburn on the target, dealing 92.10 light damage over 5 turns and reducing opponents armour by 36.</p><p>The damage increases with your Spellpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_RIGHTEOUS_STRENGTH",
+      "image": "righteous_strength.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>While wielding a two handed weapon, your critical strike chance is increased by 10%, and your melee criticals instill you with righteous strength, increasing all physical and light damage you deal by 15%, stacking up to 3 times.</p><p>In addition, your melee critical strikes leave a lasting lightburn on the target, dealing 81.40 light damage over 5 turns and reducing opponents armour by 30.</p><p>The damage increases with your Spellpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>While wielding a two handed weapon, your critical strike chance is increased by 12%, and your melee criticals instill you with righteous strength, increasing all physical and light damage you deal by 17%, stacking up to 3 times.</p><p>In addition, your melee critical strikes leave a lasting lightburn on the target, dealing 92.10 light damage over 5 turns and reducing opponents armour by 36.</p><p>The damage increases with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Righteous Strength",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Infuse your two handed weapon with light while spinning around.</p><p>All creatures in radius one take 141% weapon damage.</p><p>In addition while spinning your weapon shines so much it deals 166% light weapon damage to all foes in radius 2.</p><p>At level 4 your spinning blade creates a shield that blocks all damage for 1 turn.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_FLASH_OF_THE_BLADE",
+      "image": "flash_of_the_blade.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Infuse your two handed weapon with light while spinning around.</p><p>All creatures in radius one take 130% weapon damage.</p><p>In addition while spinning your weapon shines so much it deals 150% light weapon damage to all foes in radius 2.</p><p>At level 4 your spinning blade creates a shield that blocks all damage for 1 turn.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Infuse your two handed weapon with light while spinning around.</p><p>All creatures in radius one take 141% weapon damage.</p><p>In addition while spinning your weapon shines so much it deals 166% light weapon damage to all foes in radius 2.</p><p>At level 4 your spinning blade creates a shield that blocks all damage for 1 turn.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Flash of the Blade",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0
+    ],
+    "description": "The various racial bonuses a character can have.",
+    "generic": true,
+    "id": "race/halfling",
+    "name": "halfling",
+    "sourceKinds": [
+      "race"
+    ],
+    "talentIds": [
+      "T_HALFLING_LUCK",
+      "T_DUCK_AND_DODGE",
+      "T_MILITANT_MIND",
+      "T_INDOMITABLE"
+    ],
+    "type": "race"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Call upon the luck and cunning of the Little Folk to increase your critical strike chance by 59% and your saves by 59 for 5 turns.</p><p>The bonus will increase with your Cunning.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_HALFLING_LUCK",
+      "image": "halfling_luck.png",
+      "mastery": 1.0,
+      "name": "Luck of the Little Folk",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Halfling's incredible luck always kicks in at just the right moment to save their skin.</p><p>Whenever you take 10% or more of your life from a single attack, you gain 50% Evasion and 15 additional defense for the next 4 turns. The defense increases based on your luck and other defensive stats.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_DUCK_AND_DODGE",
+      "image": "duck_and_dodge.png",
+      "mastery": 1.0,
+      "name": "Duck and Dodge",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Halflings have always been a very organised and methodical race; the more foes they face, the more organised they are.</p><p>If two or more foes are in sight your Physical Power, Physical Save, Spellpower, Spell Save, Mental Save, and Mindpower are increased by 10.0 per foe (up to 5 foes).</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_MILITANT_MIND",
+      "image": "militant_mind.png",
+      "mastery": 1.0,
+      "name": "Militant Mind",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Halflings have one of the most powerful military forces in the known world and have been at war with most other races for thousands of years.</p><p>Removes 6 stun, daze, or pin effects and grants immunity to stuns, dazes and pins for 6 turns.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_INDOMITABLE",
+      "image": "indomitable.png",
+      "mastery": 1.0,
+      "name": "Indomitable",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

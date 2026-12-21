@@ -7,16 +7,6 @@
   max-width: 48rem;
 }
 
-.screen__title {
-  font-size: var(--text-2xl);
-  color: var(--color-accent-strong);
-}
-
-.screen__summary {
-  color: var(--color-text-muted);
-  line-height: var(--leading-loose);
-}
-
 .screen__next {
   color: var(--color-text-faint);
   font-size: var(--text-sm);
@@ -46,6 +36,20 @@
   gap: var(--space-4);
 }
 
+.search-screen__controls {
+  display: flex;
+  flex: 1 1 26rem;
+  flex-wrap: nowrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.search-screen__controls .search-screen__query {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
 .search-screen__query {
   display: flex;
   flex-direction: column;
@@ -67,6 +71,8 @@
 }
 
 .search-screen__body {
+  --search-pane-height: clamp(20rem, 68vh, 44rem);
+
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4);
@@ -80,6 +86,31 @@
 .search-screen__results,
 .search-screen__detail {
   min-width: 0;
+}
+
+.search-screen__detail {
+  height: var(--search-pane-height);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--color-bg-sunken);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+/* The shared category pane supplies its own spacing, so the outer scroll pane
+   owns only the chrome. This keeps Search aligned with Browse's scroller. */
+.search-screen__detail > .talent-detail {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+}
+
+.search-screen__detail > .talent-detail__placeholder {
+  padding: var(--space-4);
+}
+
+.search-screen__back {
+  margin: var(--space-3);
 }
 
 .screen__status,
@@ -98,6 +129,12 @@
 @media (max-width: 900px) {
   .search-screen__body[data-has-detail="true"] {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 40rem) {
+  .search-screen__body {
+    --search-pane-height: clamp(16rem, 60vh, 44rem);
   }
 }
 
@@ -139,10 +176,6 @@
   gap: var(--space-5);
 }
 
-.character-screen .screen__header {
-  align-items: center;
-}
-
 .character-screen__current {
   display: flex;
   flex-wrap: wrap;
@@ -153,6 +186,21 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   background: var(--color-bg-raised);
+}
+
+.character-screen__identity {
+  flex: 1 1 22rem;
+  min-width: 0;
+}
+
+.character-screen__actions {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 100%;
+  margin-left: auto;
 }
 
 .character-screen__current-title {
@@ -168,8 +216,152 @@
   font-size: var(--text-sm);
 }
 
+.character-screen__vault-link {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  min-height: var(--tap-target);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  color: var(--color-accent-strong);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.character-screen__vault-link:hover {
+  background: var(--color-surface-hover);
+  border-color: var(--color-accent);
+  text-decoration: underline;
+}
+
+.character-screen__vault-link:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.character-screen__save {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--tap-target);
+  padding: var(--space-1) var(--space-4);
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-accent-strong);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.character-screen__save:hover:not(:disabled) {
+  background: var(--color-surface-hover);
+}
+
+.character-screen__save:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.character-screen__save[data-save-state="unsaved"] {
+  background: color-mix(in srgb, var(--color-accent) 16%, var(--color-surface));
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--color-accent) 55%, transparent),
+    0 0 10px color-mix(in srgb, var(--color-accent) 35%, transparent);
+  animation: character-save-glow 2.4s ease-in-out infinite;
+}
+
+.character-screen__save[data-save-state="dirty"] {
+  border-color: var(--color-accent);
+  color: var(--color-accent-strong);
+}
+
+.character-screen__save[data-save-state="saved"] {
+  border-color: var(--color-border);
+  background: var(--color-bg-sunken);
+  color: var(--color-text-faint);
+  cursor: default;
+  opacity: 0.72;
+}
+
+@keyframes character-save-glow {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--color-accent) 45%, transparent),
+      0 0 8px color-mix(in srgb, var(--color-accent) 25%, transparent);
+  }
+
+  50% {
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--color-accent) 75%, transparent),
+      0 0 18px color-mix(in srgb, var(--color-accent) 45%, transparent);
+  }
+}
+
 @media (max-width: 760px) {
   .character-screen__current {
     padding: var(--space-3);
   }
+
+  .character-screen__identity,
+  .character-screen__actions {
+    flex-basis: 100%;
+  }
+
+  .character-screen__actions {
+    margin-left: 0;
+  }
+}
+
+/* Character subtabs: Create / Import / Saved. */
+.character-screen__tabs {
+  display: flex;
+  gap: var(--space-1);
+  overflow-x: auto;
+  border-bottom: 1px solid var(--color-border);
+  scrollbar-width: thin;
+}
+
+.character-screen__tab {
+  flex: none;
+  min-height: var(--tap-target);
+  margin-bottom: -1px;
+  padding: 0 var(--space-3);
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  color: var(--color-text-muted);
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.character-screen__tab:hover {
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.character-screen__tab[aria-selected="true"] {
+  border-bottom-color: var(--color-accent);
+  color: var(--color-accent-strong);
+  font-weight: 600;
+}
+
+.character-screen__tab:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: calc(-1 * var(--focus-ring-width));
+}
+
+.character-screen__panel {
+  min-width: 0;
+}
+
+.character-screen__panel:focus-visible {
+  outline-offset: var(--space-1);
 }

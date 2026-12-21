@@ -16,7 +16,7 @@ export PORT
 
 if [[ ! -d frontend/dist ]]; then
     cat <<EOF
-frontend/dist is missing, so "/" will serve frontend-legacy/ as a fallback.
+frontend/dist is missing, so "/" will not serve a UI yet.
 For the builder UI start Vite in a second terminal:
 
   (cd frontend && npm install && npm run dev)

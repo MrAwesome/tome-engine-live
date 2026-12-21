@@ -1,0 +1,125 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Imbue your melee attacks with lethal demonic powers.",
+    "generic": false,
+    "id": "corruption/infernal-combat",
+    "name": "infernal combat",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_FLAME_LEASH",
+      "T_DEMON_BLADE",
+      "T_LINK_OF_PAIN",
+      "T_DEMON_HORNS"
+    ],
+    "type": "corruption"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Tendrils of flame fire from your hands in a narrow cone. Any foes caught inside will be pulled in towards you and have its movement speed reduced by 42% for 4 turns.</p><p>Each tendril will leave a trail of fire in its path dealing 62.91 fire damage for 4 turns.</p><p>The damage increases with spellpower.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_FLAME_LEASH",
+      "image": "flame_leash.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Tendrils of flame fire from your hands in a narrow cone. Any foes caught inside will be pulled in towards you and have its movement speed reduced by 40% for 4 turns.</p><p>Each tendril will leave a trail of fire in its path dealing 55.52 fire damage for 4 turns.</p><p>The damage increases with spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Tendrils of flame fire from your hands in a narrow cone. Any foes caught inside will be pulled in towards you and have its movement speed reduced by 42% for 4 turns.</p><p>Each tendril will leave a trail of fire in its path dealing 62.91 fire damage for 4 turns.</p><p>The damage increases with spellpower.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Flame Leash",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Imbue your weapon with fire for 5 turns. During this time all your melee hits will trigger a ball of fire of radius 1 dealing 91.33 fire damage.</p><p>This effect can only happen once per turn.</p><p>The damage increases with spellpower.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_DEMON_BLADE",
+      "image": "demon_blade.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Imbue your weapon with fire for 5 turns. During this time all your melee hits will trigger a ball of fire of radius 1 dealing 81.19 fire damage.</p><p>This effect can only happen once per turn.</p><p>The damage increases with spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Imbue your weapon with fire for 5 turns. During this time all your melee hits will trigger a ball of fire of radius 1 dealing 91.33 fire damage.</p><p>This effect can only happen once per turn.</p><p>The damage increases with spellpower.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Demon Blade",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Using demonic forces you create a link of pain from a source creature to a victim for 10 turns.</p><p>Each time the source creature takes damage the victim takes 84% of the damage.</p><p>If the victim dies from the effect you gain a burst of energy, reducing all remaining cooldowns by 1.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_LINK_OF_PAIN",
+      "image": "link_of_pain.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Using demonic forces you create a link of pain from a source creature to a victim for 9 turns.</p><p>Each time the source creature takes damage the victim takes 80% of the damage.</p><p>If the victim dies from the effect you gain a burst of energy, reducing all remaining cooldowns by 1.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Using demonic forces you create a link of pain from a source creature to a victim for 10 turns.</p><p>Each time the source creature takes damage the victim takes 84% of the damage.</p><p>If the victim dies from the effect you gain a burst of energy, reducing all remaining cooldowns by 1.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Link of Pain",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Demon horns temporarily grow on your shield as you bash a foe with it for 229% damage.</p><p>If the attack hits the creature is impaled by the horns, causing it to bleed black blood for 50% of the damage done as darkness over 5 turns.</p><p>Any time you damage this foe in melee while it bleeds you get healed for 129 (this can only happen once per turn).</p><p>The healing power increases with your spellpower.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_DEMON_HORNS",
+      "image": "demon_horns.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Demon horns temporarily grow on your shield as you bash a foe with it for 214% damage.</p><p>If the attack hits the creature is impaled by the horns, causing it to bleed black blood for 50% of the damage done as darkness over 5 turns.</p><p>Any time you damage this foe in melee while it bleeds you get healed for 115 (this can only happen once per turn).</p><p>The healing power increases with your spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Demon horns temporarily grow on your shield as you bash a foe with it for 229% damage.</p><p>If the attack hits the creature is impaled by the horns, causing it to bleed black blood for 50% of the damage done as darkness over 5 turns.</p><p>Any time you damage this foe in melee while it bleeds you get healed for 129 (this can only happen once per turn).</p><p>The healing power increases with your spellpower.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Demon Horns",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

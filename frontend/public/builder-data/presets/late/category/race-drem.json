@@ -1,0 +1,76 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0
+    ],
+    "description": "The various racial bonuses a character can have.",
+    "generic": true,
+    "id": "race/drem",
+    "name": "drem",
+    "sourceKinds": [
+      "race"
+    ],
+    "talentIds": [
+      "T_DREM_FRENZY",
+      "T_SPIKESKIN",
+      "T_FACELESS",
+      "T_FROM_BELOW_IT_DEVOURS"
+    ],
+    "type": "race"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Enter a killing frenzy for 3 turns.</p><p>During the frenzy the first time you use a class talent it has no cooldown (but does if used twice).</p><p>This does not work for inscriptions, talents that take no turn to use, passives, or talents with fixed cooldowns.</p><p></p>",
+      "effectiveLevel": 5.0,
+      "id": "T_DREM_FRENZY",
+      "image": "drem_frenzy.png",
+      "mastery": 1.0,
+      "name": "Frenzy",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Your skin grows small spikes coated in dark blight.</p><p>When you are hit in melee the attacker starts bleeding black blood for 5 turns that deals 30.00 darkness damage each turn. This effect may only happen once per turn.</p><p>You are empowered by the sight of the black blood, for each bleeding creature in radius 2 you gain 5% all resistances, limited to 5 creatures.</p><p>The damage will scale with your Magic stat.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_SPIKESKIN",
+      "image": "spikeskin.png",
+      "mastery": 1.0,
+      "name": "Spikeskin",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Your faceless visage is puzzling and emotionless, allowing you to more easily resist mind tricks.</p><p>You gain 30 mental save, 60% confusion immunity.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_FACELESS",
+      "image": "faceless.png",
+      "mastery": 1.0,
+      "name": "Faceless",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Your affinity with things that dwell deep beneath the surface allows you to summon a hungering mouth.</p><p>The mouth has 1600 bonus life, lasts for 9 turns, and deals no damage.</p><p>Each turn the mouth will draw all enemies in radius 10 2 spaces towards itself.</p><p>Its bonus life depends on your Constitution stat and talent level.  Many other stats will scale with level.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_FROM_BELOW_IT_DEVOURS",
+      "image": "from_below_it_devours.png",
+      "mastery": 1.0,
+      "name": "From Below It Devours",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

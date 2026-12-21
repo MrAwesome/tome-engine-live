@@ -11,6 +11,7 @@ export {
   learnProdigyOp,
   plainProdigyText,
   prodigyCost,
+  prodigyCostBadge,
   prodigyCostLabel,
   prodigyView,
   slotsForLevel,

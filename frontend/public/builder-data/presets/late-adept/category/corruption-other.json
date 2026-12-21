@@ -1,0 +1,74 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0
+    ],
+    "description": "Talents of the various entities of the world.",
+    "generic": false,
+    "id": "corruption/other",
+    "name": "other",
+    "sourceKinds": [],
+    "talentIds": [
+      "T_BLIGHTZONE",
+      "T_BONE_NOVA",
+      "T_DEMON_SOUL_EATER",
+      "T_WORM_THAT_WALKS_LINK"
+    ],
+    "type": "corruption"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Corrupted vapour rises at the target location (radius 4) doing 46.88 blight damage every turn for 8 turns.</p><p>The damage increases with Spellpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_BLIGHTZONE",
+      "image": "blightzone.png",
+      "mastery": 1.0,
+      "name": "Blightzone",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Fire bone spears in all directions, hitting all foes within radius 6 for 138.39 physical damage, and inflicting bleeding for another 69.19 damage over 5 turns.</p><p>The damage will increase with your Spellpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_BONE_NOVA",
+      "image": "bone_nova.png",
+      "mastery": 1.0,
+      "name": "Bone Nova",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Any nearby allied creature that is not a summon will be bound to your will.</p><p>Each time a creature bound to your will dies it is resurrected as a demonic husk.</p><p>Demonic husks have:</p><ul><li> slow movement speed</li><li> more life</li><li> new demonic talents</li></ul>",
+      "effectiveLevel": 6.5,
+      "id": "T_DEMON_SOUL_EATER",
+      "image": "demon_soul_eater.png",
+      "mastery": 1.0,
+      "name": "Soul Eater",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Link to the summoner.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_WORM_THAT_WALKS_LINK",
+      "image": "worm_that_walks_link.png",
+      "mastery": 1.0,
+      "name": "Worm that Walks Link",
+      "points": 1,
+      "rawLevel": 5
+    }
+  ]
+}

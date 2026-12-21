@@ -112,6 +112,78 @@
       "eligibility": "Reward from the Brotherhood of Alchemists quest (Maj'Eyal)."
     },
     {
+      "id": "elixir_fox",
+      "name": "Elixir of the Fox",
+      "kind": "consumable",
+      "description": "Drink to permanently increase dexterity and cunning by three.",
+      "icon": "object/elixir_of_the_fox.png",
+      "logLine": "You drink the elixir and feel forever transformed!",
+      "eligibility": "Reward from the Brotherhood of Alchemists quest (Maj'Eyal)."
+    },
+    {
+      "id": "elixir_avoidance",
+      "name": "Elixir of Avoidance",
+      "kind": "consumable",
+      "description": "Drink to permanently increase defense by six.",
+      "icon": "object/elixir_of_avoidance.png",
+      "logLine": "You drink the elixir and feel forever transformed!",
+      "eligibility": "Reward from the Brotherhood of Alchemists quest (Maj'Eyal)."
+    },
+    {
+      "id": "elixir_precision",
+      "name": "Elixir of Precision",
+      "kind": "consumable",
+      "description": "Drink to permanently increase physical critical strike chance by 4%.",
+      "icon": "object/elixir_of_precision.png",
+      "logLine": "You drink the elixir and feel forever transformed!",
+      "eligibility": "Reward from the Brotherhood of Alchemists quest (Maj'Eyal)."
+    },
+    {
+      "id": "elixir_mysticism",
+      "name": "Elixir of Mysticism",
+      "kind": "consumable",
+      "description": "Drink to permanently increase magic and willpower by three.",
+      "icon": "object/elixir_of_mysticism.png",
+      "logLine": "You drink the elixir and feel forever transformed!",
+      "eligibility": "Reward from the Brotherhood of Alchemists quest (Maj'Eyal)."
+    },
+    {
+      "id": "elixir_savior",
+      "name": "Elixir of the Savior",
+      "kind": "consumable",
+      "description": "Drink to permanently increase all saving throws by four.",
+      "icon": "object/elixir_of_the_saviour.png",
+      "logLine": "You drink the elixir and feel forever transformed!",
+      "eligibility": "Reward from the Brotherhood of Alchemists quest (Maj'Eyal)."
+    },
+    {
+      "id": "elixir_mastery",
+      "name": "Elixir of Mastery",
+      "kind": "consumable",
+      "description": "Drink to gain four additional stat points.",
+      "icon": "object/elixir_of_mastery.png",
+      "logLine": "You drink the elixir and feel forever transformed!",
+      "eligibility": "Reward from the Brotherhood of Alchemists quest (Maj'Eyal)."
+    },
+    {
+      "id": "elixir_explosive_force",
+      "name": "Elixir of Explosive Force",
+      "kind": "consumable",
+      "description": "Drink to permanently increase the chance to critically strike with spells by 4%.",
+      "icon": "object/elixir_of_explosive_force.png",
+      "logLine": "You drink the elixir and feel forever transformed!",
+      "eligibility": "Reward from the Brotherhood of Alchemists quest (Maj'Eyal)."
+    },
+    {
+      "id": "elixir_serendipity",
+      "name": "Elixir of Serendipity",
+      "kind": "consumable",
+      "description": "Drink to permanently increase luck by five.",
+      "icon": "object/elixir_of_serendipity.png",
+      "logLine": "You drink the elixir and feel forever transformed!",
+      "eligibility": "Reward from the Brotherhood of Alchemists quest (Maj'Eyal)."
+    },
+    {
       "id": "antimagic",
       "name": "Antimagic",
       "kind": "antimagic",

@@ -1,0 +1,126 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Learn to channel your mental power through mindstars, forming powerful psionic blades.",
+    "generic": true,
+    "id": "wild-gift/mindstar-mastery",
+    "name": "mindstar mastery",
+    "sourceKinds": [
+      "class",
+      "optional-trainer"
+    ],
+    "talentIds": [
+      "T_PSIBLADES",
+      "T_THORN_GRAB",
+      "T_LEAVES_TIDE",
+      "T_NATURE_S_EQUILIBRIUM"
+    ],
+    "type": "wild-gift"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Channel your mental power through your wielded mindstars, generating psionic blades.</p><p>Mindstar psiblades have their damage modifiers (how much damage they gain from stats) multiplied by 2.02, their armour penetration by 2.13 and mindpower, willpower and cunning by 2.02.</p><p>Also passively increases weapon damage by 86% and physical power by 30 when using mindstars.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_PSIBLADES",
+      "image": "psiblades.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Channel your mental power through your wielded mindstars, generating psionic blades.</p><p>Mindstar psiblades have their damage modifiers (how much damage they gain from stats) multiplied by 1.90, their armour penetration by 1.95 and mindpower, willpower and cunning by 1.90.</p><p>Also passively increases weapon damage by 76% and physical power by 30 when using mindstars.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Channel your mental power through your wielded mindstars, generating psionic blades.</p><p>Mindstar psiblades have their damage modifiers (how much damage they gain from stats) multiplied by 2.02, their armour penetration by 2.13 and mindpower, willpower and cunning by 2.02.</p><p>Also passively increases weapon damage by 86% and physical power by 30 when using mindstars.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Psiblades",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You touch the target with your psiblade, bringing the forces of nature to bear on your foe.</p><p>Thorny vines will grab the target, slowing it by 49% and dealing 24.21 nature damage each turn for 10 turns.</p><p>Damage will increase with your Mindpower and Mindstar power (requires two mindstars, multiplier  1).</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_THORN_GRAB",
+      "image": "thorn_grab.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You touch the target with your psiblade, bringing the forces of nature to bear on your foe.</p><p>Thorny vines will grab the target, slowing it by 45% and dealing 21.36 nature damage each turn for 10 turns.</p><p>Damage will increase with your Mindpower and Mindstar power (requires two mindstars, multiplier  1).</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You touch the target with your psiblade, bringing the forces of nature to bear on your foe.</p><p>Thorny vines will grab the target, slowing it by 49% and dealing 24.21 nature damage each turn for 10 turns.</p><p>Damage will increase with your Mindpower and Mindstar power (requires two mindstars, multiplier  1).</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Thorn Grab",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Smash your psiblades into the ground, creating a tide of crystallized leaves circling you in a radius of 3 for 7 turns.</p><p>All foes hit by the leaves will start bleeding for 34.41 per turn (cumulative).</p><p>All allies hit will be covered in leaves, granting them 30% chance to completely avoid any damaging attack.</p><p>Damage and avoidance will increase with your Mindpower and Mindstar power (requires two mindstars, multiplier 1.00).</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_LEAVES_TIDE",
+      "image": "leaves_tide.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Smash your psiblades into the ground, creating a tide of crystallized leaves circling you in a radius of 3 for 7 turns.</p><p>All foes hit by the leaves will start bleeding for 30.95 per turn (cumulative).</p><p>All allies hit will be covered in leaves, granting them 28% chance to completely avoid any damaging attack.</p><p>Damage and avoidance will increase with your Mindpower and Mindstar power (requires two mindstars, multiplier 1.00).</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Smash your psiblades into the ground, creating a tide of crystallized leaves circling you in a radius of 3 for 7 turns.</p><p>All foes hit by the leaves will start bleeding for 34.41 per turn (cumulative).</p><p>All allies hit will be covered in leaves, granting them 30% chance to completely avoid any damaging attack.</p><p>Damage and avoidance will increase with your Mindpower and Mindstar power (requires two mindstars, multiplier 1.00).</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Leaves Tide",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You hit a foe with your mainhand psiblade doing 445% weapon damage, channeling all the damage done through your offhand psiblade with which you touch a friendly creature to heal it.</p><p>The maximum heal possible is 277. Equilibrium of the healed target will also decrease by 10% of the heal power.</p><p>Max heal will increase with your Mindpower and Mindstar power (requires two mindstars, multiplier  1).</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_NATURE_S_EQUILIBRIUM",
+      "image": "nature_s_equilibrium.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You hit a foe with your mainhand psiblade doing 421% weapon damage, channeling all the damage done through your offhand psiblade with which you touch a friendly creature to heal it.</p><p>The maximum heal possible is 250. Equilibrium of the healed target will also decrease by 10% of the heal power.</p><p>Max heal will increase with your Mindpower and Mindstar power (requires two mindstars, multiplier  1).</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You hit a foe with your mainhand psiblade doing 445% weapon damage, channeling all the damage done through your offhand psiblade with which you touch a friendly creature to heal it.</p><p>The maximum heal possible is 277. Equilibrium of the healed target will also decrease by 10% of the heal power.</p><p>Max heal will increase with your Mindpower and Mindstar power (requires two mindstars, multiplier  1).</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Nature's Equilibrium",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

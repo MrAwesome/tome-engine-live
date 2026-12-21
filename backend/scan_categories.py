@@ -87,6 +87,14 @@ LUA_KEYWORD_RE = re.compile(
 # the scan cannot prove the descriptor it grants.  Keep the curated cases here.
 CURATED_EVOLUTION_ELIGIBILITY = {"undead/lich": "Lich"}
 
+# Cosmetic golem variants are unlocked from the Alchemist birth descriptor but
+# are granted at runtime by ``makeAlchemistGolem``, outside a class guard.  The
+# scanner therefore cannot attribute them to Alchemist on its own.
+CURATED_CLASS_GATED_CATEGORIES = {
+    "golem/drolem": "Alchemist",
+    "golem/glass": "Alchemist",
+}
+
 
 def _strip_comments(text: str) -> str:
     """Remove Lua line comments while preserving newlines and strings."""
@@ -650,6 +658,12 @@ def scan_engine(engine_root: Path | str) -> tuple[dict, dict]:
         orphan_masteries[category] = sorted(values)
 
     for category, descriptor in CURATED_EVOLUTION_ELIGIBILITY.items():
+        if category in grants:
+            eligibility[category] = descriptor
+        else:
+            warnings.add(f"curated eligibility skipped: {category} is not optional")
+
+    for category, descriptor in CURATED_CLASS_GATED_CATEGORIES.items():
         if category in grants:
             eligibility[category] = descriptor
         else:

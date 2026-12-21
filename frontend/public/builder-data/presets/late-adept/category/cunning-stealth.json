@@ -1,0 +1,126 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Allows the user to enter stealth.",
+    "generic": false,
+    "id": "cunning/stealth",
+    "name": "stealth",
+    "sourceKinds": [
+      "class",
+      "optional-prodigy"
+    ],
+    "talentIds": [
+      "T_STEALTH",
+      "T_SHADOWSTRIKE",
+      "T_SOOTHING_DARKNESS",
+      "T_SHADOW_DANCE"
+    ],
+    "type": "cunning"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Enters stealth mode (power 76, based on Cunning), making you harder to detect.</p><p>If successful (re-checked each turn), enemies will not know exactly where you are, or may not notice you at all.</p><p>Stealth reduces your light radius to 0, increases your infravision by 3, and will not work with heavy or massive armours.</p><p>You cannot enter stealth if there are foes in sight within range 4.</p><p>Any non-instant, non-movement action will break stealth if not otherwise specified.</p><p></p><p>Enemies uncertain of your location will still make educated guesses at it.</p><p>While stealthed, enemies cannot share information about your location with each other and will be delayed in telling their allies that you exist at all.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_STEALTH",
+      "image": "stealth.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Enters stealth mode (power 70, based on Cunning), making you harder to detect.</p><p>If successful (re-checked each turn), enemies will not know exactly where you are, or may not notice you at all.</p><p>Stealth reduces your light radius to 0, increases your infravision by 3, and will not work with heavy or massive armours.</p><p>You cannot enter stealth if there are foes in sight within range 5.</p><p>Any non-instant, non-movement action will break stealth if not otherwise specified.</p><p></p><p>Enemies uncertain of your location will still make educated guesses at it.</p><p>While stealthed, enemies cannot share information about your location with each other and will be delayed in telling their allies that you exist at all.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Enters stealth mode (power 76, based on Cunning), making you harder to detect.</p><p>If successful (re-checked each turn), enemies will not know exactly where you are, or may not notice you at all.</p><p>Stealth reduces your light radius to 0, increases your infravision by 3, and will not work with heavy or massive armours.</p><p>You cannot enter stealth if there are foes in sight within range 4.</p><p>Any non-instant, non-movement action will break stealth if not otherwise specified.</p><p></p><p>Enemies uncertain of your location will still make educated guesses at it.</p><p>While stealthed, enemies cannot share information about your location with each other and will be delayed in telling their allies that you exist at all.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Stealth",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You know how to make the most out of being unseen.</p><p>When striking from stealth, your attacks are automatically critical if the target does not notice you just before you land it.  (Spell and mind attacks critically strike even if the target notices you.)</p><p>Your critical multiplier against targets that cannot see you is increased by up to 49%. (You must be able to see your target and the bonus is reduced from its full value at range 3 to 0 at range 10.)</p><p>Also, after exiting stealth for any reason, the critical multiplier persists for 4 turns (with no range limitation).</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_SHADOWSTRIKE",
+      "image": "shadowstrike.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You know how to make the most out of being unseen.</p><p>When striking from stealth, your attacks are automatically critical if the target does not notice you just before you land it.  (Spell and mind attacks critically strike even if the target notices you.)</p><p>Your critical multiplier against targets that cannot see you is increased by up to 44%. (You must be able to see your target and the bonus is reduced from its full value at range 3 to 0 at range 10.)</p><p>Also, after exiting stealth for any reason, the critical multiplier persists for 4 turns (with no range limitation).</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You know how to make the most out of being unseen.</p><p>When striking from stealth, your attacks are automatically critical if the target does not notice you just before you land it.  (Spell and mind attacks critically strike even if the target notices you.)</p><p>Your critical multiplier against targets that cannot see you is increased by up to 49%. (You must be able to see your target and the bonus is reduced from its full value at range 3 to 0 at range 10.)</p><p>Also, after exiting stealth for any reason, the critical multiplier persists for 4 turns (with no range limitation).</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Shadowstrike",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You have a special affinity for darkness and shadows.</p><p>When standing in an unlit grid, the minimum range to your foes for activating stealth or for maintaining it after a Shadow Dance is reduced by 5.</p><p>While stealthed, your life regeneration is increased by 13.1 (based on your Cunning) and your stamina regeneration is increased by 3.3.  The regeneration effects persist for 4 turns after exiting stealth, with 5 times the normal rate.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_SOOTHING_DARKNESS",
+      "image": "soothing_darkness.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You have a special affinity for darkness and shadows.</p><p>When standing in an unlit grid, the minimum range to your foes for activating stealth or for maintaining it after a Shadow Dance is reduced by 4.</p><p>While stealthed, your life regeneration is increased by 11.4 (based on your Cunning) and your stamina regeneration is increased by 2.9.  The regeneration effects persist for 4 turns after exiting stealth, with 5 times the normal rate.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You have a special affinity for darkness and shadows.</p><p>When standing in an unlit grid, the minimum range to your foes for activating stealth or for maintaining it after a Shadow Dance is reduced by 5.</p><p>While stealthed, your life regeneration is increased by 13.1 (based on your Cunning) and your stamina regeneration is increased by 3.3.  The regeneration effects persist for 4 turns after exiting stealth, with 5 times the normal rate.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Soothing Darkness",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Your mastery of stealth allows you to vanish from sight at any time.</p><p>You automatically enter stealth and cause it to not break from unstealthy actions for 5 turns.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_SHADOW_DANCE",
+      "image": "shadow_dance.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Your mastery of stealth allows you to vanish from sight at any time.</p><p>You automatically enter stealth and cause it to not break from unstealthy actions for 5 turns.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Your mastery of stealth allows you to vanish from sight at any time.</p><p>You automatically enter stealth and cause it to not break from unstealthy actions for 5 turns.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Shadow Dance",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

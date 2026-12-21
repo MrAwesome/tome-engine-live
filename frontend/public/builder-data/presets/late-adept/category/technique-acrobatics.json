@@ -1,0 +1,74 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0
+    ],
+    "description": "For light footed Rogues who prefer flight to fighting fair!",
+    "generic": true,
+    "id": "technique/acrobatics",
+    "name": "Acrobatics",
+    "sourceKinds": [],
+    "talentIds": [
+      "T_SKIRMISHER_VAULT",
+      "T_SKIRMISHER_CUNNING_ROLL",
+      "T_SKIRMISHER_TRAINED_REACTIONS",
+      "T_SKIRMISHER_SUPERB_AGILITY"
+    ],
+    "type": "technique"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Use an adjacent friend or foe as a springboard, vaulting over them to another tile within range.</p><p>This maneuver grants you a burst of speed from your momentum, allowing you run 112% faster (movement speed bonus) in the same direction you vaulted for 3 turns.</p><p>The increased speed ends if you change directions or stop moving.</p><p></p>",
+      "effectiveLevel": 6.5,
+      "id": "T_SKIRMISHER_VAULT",
+      "image": "skirmisher_vault.png",
+      "mastery": 1.0,
+      "name": "Vault",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Move to a spot within range, bounding around, over, or through any enemies in the way.</p><p>This maneuver can surprise your foes and improves your tactical position, improving your physical critical chance by 9% for 1 turn.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_SKIRMISHER_CUNNING_ROLL",
+      "image": "skirmisher_cunning_roll.png",
+      "mastery": 1.0,
+      "name": "Tumble",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>While this talent is sustained, you anticipate deadly attacks against you.</p><p>Any time you would lose more than 24% of your maximum life in a single hit, you instead duck out of the way and assume a defensive posture.</p><p>This reduces the triggering damage and all further damage in the same turn by 29%.</p><p>You need 30.2 Stamina and an adjacent open tile to perform this feat (though it does not cause you to move).</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_SKIRMISHER_TRAINED_REACTIONS",
+      "image": "skirmisher_trained_reactions.png",
+      "mastery": 1.0,
+      "name": "Trained Reactions",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You gain greater facility with your acrobatic moves, lowering the cooldowns of Vault, Tumble, and Trained Reactions by 5, and their stamina costs by 10.0.</p><p>At Rank 3 you also gain 10% global speed for 1 turn after Trained Reactions activates. At rank 5 this speed bonus improves to 20% and lasts for 2 turns.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_SKIRMISHER_SUPERB_AGILITY",
+      "image": "skirmisher_superb_agility.png",
+      "mastery": 1.0,
+      "name": "Superb Agility",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

@@ -1,0 +1,126 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Build and deploy a powerful mechanical arachnid to assist you.",
+    "generic": false,
+    "id": "steamtech/mecharachnid",
+    "min_lev": 10,
+    "name": "mecharachnid",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_MECHARACHNID",
+      "T_STORMCOIL_GENERATOR",
+      "T_MECHARACHNID_CHASSIS",
+      "T_MECHARACHNID_PILOTING"
+    ],
+    "type": "steamtech"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>You build a mighty mechanical arachnid to assist you in combat. You can equip the mecharachnid with 2 steamguns, ammunition, and armor of your choice.</p><p>If your mecharachnid is dead, this will resurrect it with 62% of its maximum life. Your mecharachnid is automatically rebuilt at full life when combat ends.</p><p>Your mecharachnid has level 5 Steamgun Mastery, Combat Accuracy and Armor Training. The mecharachnid uses Dexterity instead of Strength to equip armor.</p><p>The mecharachnid has an inbuilt teleportation device that will recall it to you when combat ends if it is not nearby.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_MECHARACHNID",
+      "image": "mecharachnid.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You build a mighty mechanical arachnid to assist you in combat. You can equip the mecharachnid with 2 steamguns, ammunition, and armor of your choice.</p><p>If your mecharachnid is dead, this will resurrect it with 56% of its maximum life. Your mecharachnid is automatically rebuilt at full life when combat ends.</p><p>Your mecharachnid has level 5 Steamgun Mastery, Combat Accuracy and Armor Training. The mecharachnid uses Dexterity instead of Strength to equip armor.</p><p>The mecharachnid has an inbuilt teleportation device that will recall it to you when combat ends if it is not nearby.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You build a mighty mechanical arachnid to assist you in combat. You can equip the mecharachnid with 2 steamguns, ammunition, and armor of your choice.</p><p>If your mecharachnid is dead, this will resurrect it with 62% of its maximum life. Your mecharachnid is automatically rebuilt at full life when combat ends.</p><p>Your mecharachnid has level 5 Steamgun Mastery, Combat Accuracy and Armor Training. The mecharachnid uses Dexterity instead of Strength to equip armor.</p><p>The mecharachnid has an inbuilt teleportation device that will recall it to you when combat ends if it is not nearby.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Mecharachnid",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You equip your mecharachnid with a stormcoil generator, a mechanical device that projects a powerful electrical field. On taking a hit greater than 15% of its maximum life, the excess damage will be reduced by 65% and converted into energy, giving your mecharachnid 29% increased global speed for 2 turns.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_STORMCOIL_GENERATOR",
+      "image": "stormcoil_generator.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You equip your mecharachnid with a stormcoil generator, a mechanical device that projects a powerful electrical field. On taking a hit greater than 15% of its maximum life, the excess damage will be reduced by 58% and converted into energy, giving your mecharachnid 26% increased global speed for 2 turns.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You equip your mecharachnid with a stormcoil generator, a mechanical device that projects a powerful electrical field. On taking a hit greater than 15% of its maximum life, the excess damage will be reduced by 65% and converted into energy, giving your mecharachnid 29% increased global speed for 2 turns.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Stormcoil Generator",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You craft a new chassis for your mecharachnid, allowing you to tailor it to different situations. Each chassis grants the mecharachnid a new talent category, the ability to attach a weapon to their tail, as well as granting them 15 class talent points to spend in a new category based off their chassis.</p><p></p><p>You can choose from the 2 chassis below by activating this talent outside of combat (default chassis: Assault)</p><ul><li> Assault: An armored chassis focused on close combat and defenses, specialising in wielding a steamsaw.</li><li> Armament: A heavily armed chassis focused on ranged combat, specialising in wielding an additional steamgun.</li></ul><p></p><p>Tail weapons do not attack by default, and are instead used for special talents.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_MECHARACHNID_CHASSIS",
+      "image": "mecharachnid_chassis.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You craft a new chassis for your mecharachnid, allowing you to tailor it to different situations. Each chassis grants the mecharachnid a new talent category, the ability to attach a weapon to their tail, as well as granting them 15 class talent points to spend in a new category based off their chassis.</p><p></p><p>You can choose from the 2 chassis below by activating this talent outside of combat (default chassis: Assault)</p><ul><li> Assault: An armored chassis focused on close combat and defenses, specialising in wielding a steamsaw.</li><li> Armament: A heavily armed chassis focused on ranged combat, specialising in wielding an additional steamgun.</li></ul><p></p><p>Tail weapons do not attack by default, and are instead used for special talents.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You craft a new chassis for your mecharachnid, allowing you to tailor it to different situations. Each chassis grants the mecharachnid a new talent category, the ability to attach a weapon to their tail, as well as granting them 15 class talent points to spend in a new category based off their chassis.</p><p></p><p>You can choose from the 2 chassis below by activating this talent outside of combat (default chassis: Assault)</p><ul><li> Assault: An armored chassis focused on close combat and defenses, specialising in wielding a steamsaw.</li><li> Armament: A heavily armed chassis focused on ranged combat, specialising in wielding an additional steamgun.</li></ul><p></p><p>Tail weapons do not attack by default, and are instead used for special talents.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Mecharachnid Chassis",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Leap into your mecharachnid, assuming direct control of it for 11 turns. While piloting it, all damage dealt is increased by 50%, resistances are increased by 40%, and all of its talents cooldown twice as fast.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_MECHARACHNID_PILOTING",
+      "image": "mecharachnid_piloting.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Leap into your mecharachnid, assuming direct control of it for 10 turns. While piloting it, all damage dealt is increased by 43%, resistances are increased by 34%, and all of its talents cooldown twice as fast.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Leap into your mecharachnid, assuming direct control of it for 11 turns. While piloting it, all damage dealt is increased by 50%, resistances are increased by 40%, and all of its talents cooldown twice as fast.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Mecharachnid Piloting",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

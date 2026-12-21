@@ -1,0 +1,76 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0
+    ],
+    "description": "Signature magics of the Fallen.  The sun shines for the guilty and the innocent alike.",
+    "generic": false,
+    "id": "celestial/darkside",
+    "name": "Darkside",
+    "sourceKinds": [
+      "optional-prodigy"
+    ],
+    "talentIds": [
+      "T_BRUTALIZE",
+      "T_LUNACY",
+      "T_FLEE_THE_SUN",
+      "T_FINAL_SUNBEAM"
+    ],
+    "type": "celestial"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Hits the target with your weapon, doing 64% damage. If the attack hits, the target is stunned for 8 turns and has their bleed resistance reduced by 50%.</p><p>The stun chance increases with your Physical Power.</p><p></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">It may not bleed, exactly, but you'll make it hurt.</span></span></p>",
+      "effectiveLevel": 6.5,
+      "id": "T_BRUTALIZE",
+      "image": "brutalize.png",
+      "mastery": 1.0,
+      "name": "Brutalize",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Your curse feeds on the magic, which in turn is powered by the curse.</p><p>You gain a bonus to Spellpower equal to 46% of your Willpower.</p><p>You gain a bonus to Mindpower equal to 57% of your Magic.</p><p></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">Something is not quite right inside you.  Your solar spells are somehow twisted, but your bloody rites make things clear as day.</span></span></p>",
+      "effectiveLevel": 6.5,
+      "id": "T_LUNACY",
+      "image": "lunacy.png",
+      "mastery": 1.0,
+      "name": "Lunacy",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Fade into the darkness and reappear elsewhere within range 8.  When you emerge from the shadows, you are accompanied by a bright flash, dealing 173.79 light damage to enemies in radius 1.</p><p> The damage will increase with your Spellpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_FLEE_THE_SUN",
+      "image": "flee_the_sun.png",
+      "mastery": 1.0,
+      "name": "Flee the Sun",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Put all of your physical and magical might into one devastating attack.</p><p>Strike all adjacent enemies for 157% weapon damage and daze them (using your highest power) for 3 turns.</p><p></p><p>Using this talent consumes all of your Positive Energy and prevents you from generating positive energy for 5 turns.</p><p>Every point of positive energy increases the damage by 2.25%.</p><p>Every 15 points of positive energy increase the radius by 1 (up to 10).</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_FINAL_SUNBEAM",
+      "image": "final_sunbeam.png",
+      "mastery": 1.0,
+      "name": "Final Sunbeam",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

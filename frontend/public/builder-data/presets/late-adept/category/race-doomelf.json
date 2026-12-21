@@ -1,0 +1,76 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0
+    ],
+    "description": "The various racial bonuses a character can have.",
+    "generic": true,
+    "id": "race/doomelf",
+    "name": "doomelf",
+    "sourceKinds": [
+      "race"
+    ],
+    "talentIds": [
+      "T_HASTE_OF_THE_DOOMED",
+      "T_RESILIENCE_OF_THE_DOOMED",
+      "T_CORRUPTION_OF_THE_DOOMED",
+      "T_PITILESS"
+    ],
+    "type": "race"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Hasten yourself out of phase, teleporting you to a specific location up to 4 spaces away.</p><p>You can activate this talent up to twice within the same turn, but the second activation will not be instant.</p><p>Afterwards you stay out of phase for 5 turns. In this state your defense is increased by 25 and all your resistances by 25%.</p><p>The bonus will increase with your Willpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_HASTE_OF_THE_DOOMED",
+      "image": "haste_of_the_doomed.png",
+      "mastery": 1.0,
+      "name": "Haste of the Doomed",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>The tortures you had to endure on the Fearscape have increased your resilience.</p><p>All detrimental status effects last 23% less on you and all direct critical hits (physical, mental, spells) against you have a 38% lower critical multiplier (but always do at least normal damage).</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_RESILIENCE_OF_THE_DOOMED",
+      "image": "resilience_of_the_doomed.png",
+      "mastery": 1.0,
+      "name": "Resilience of the Doomed",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Your original invisibility talent was corrupted and twisted.</p><p>You have 44% chance to turn into a dúathedlen for 5 turns, when hit by a blow doing at least 10% of your total life.</p><p>While in this form you gain the following effects:</p><ul><li> you have permanent stealth (power 25)</li><li> your darkness damage is increased by 15%</li><li> any non mind and non physical damage you deal above 70 triggers a darkness explosion of radius 1 for half the damage (this can only happen once per turn)</li><li> when you transform the cooldowns of Haste of the Doomed and Pitiless are reset</li></ul><p></p>",
+      "effectiveLevel": 6.5,
+      "id": "T_CORRUPTION_OF_THE_DOOMED",
+      "image": "corruption_of_the_doomed.png",
+      "mastery": 1.0,
+      "name": "Corruption of the Doomed",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You launch a mental assault on the target.</p><p>The assult increases the cooldown of any already cooling down talents by 5, the duration of any magical, physical or mental detrimental effects by 6 (max 4x duration) and decreases the duration of any magical, physical or mental beneficial effects by 5.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_PITILESS",
+      "image": "pitiless.png",
+      "mastery": 1.0,
+      "name": "Pitiless",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

@@ -1,10 +1,29 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { staticData } from "../data/static";
 import { parseHash, ROUTES, routeFromHash } from "./router";
 import { Shell } from "./shell";
 
-const DESTINATIONS = ["Search", "Character", "Sheet", "Talents", "Prodigies"];
+const DESTINATIONS = ["Search", "Character", "Charsheet", "Talents", "Prodigies"];
+
+function jsonResponse(body: unknown, status = 200): Response {
+  return {
+    ok: status >= 200 && status < 300,
+    status,
+    statusText: status === 200 ? "OK" : "error",
+    text: async () => JSON.stringify(body),
+  } as unknown as Response;
+}
+
+const originalStaticFetch = (staticData as unknown as { fetchImpl: unknown })
+  .fetchImpl;
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  (staticData as unknown as { fetchImpl: unknown }).fetchImpl =
+    originalStaticFetch;
+});
 
 function routeFor(label: string) {
   const route = ROUTES.find((candidate) => candidate.label === label);
@@ -20,10 +39,14 @@ describe("routeFromHash", () => {
     }
   });
 
-  it("treats an empty hash as the default screen", () => {
+  it("treats root and empty hashes as the Search landing screen", () => {
     expect(routeFromHash("").label).toBe("Search");
     expect(routeFromHash("#").label).toBe("Search");
     expect(routeFromHash("#/").label).toBe("Search");
+  });
+
+  it("resolves the legacy import hash to Character", () => {
+    expect(routeFromHash("#/import").label).toBe("Character");
   });
 
   it("keeps nested paths on their destination screen", () => {
@@ -41,20 +64,27 @@ describe("routeFromHash", () => {
     expect(location.query.get("q")).toBe("flame");
   });
 
-  it("falls back to not-found for unknown hashes", () => {
-    expect(routeFromHash("#/nope").id).toBe("not-found");
-    expect(routeFromHash("#/gear").id).toBe("not-found");
+  it("falls back to Search for unknown top-level hashes", () => {
+    expect(routeFromHash("#/nope").id).toBe("search");
+    expect(routeFromHash("#/gear").id).toBe("search");
   });
 });
 
 describe("Shell", () => {
-  it("renders five destinations in header and bottom tabs", () => {
+  it("lands on Search and keeps Import out of the top-level navigation", () => {
+    window.location.hash = "";
+
     render(<Shell />);
 
     const nav = screen.getByRole("navigation", { name: "Main" });
     for (const label of DESTINATIONS) {
       expect(within(nav).getByRole("link", { name: label })).toBeInTheDocument();
     }
+    expect(within(nav).queryByRole("link", { name: "Import" })).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "ToME Live" })).toHaveAttribute(
+      "href",
+      "#/search",
+    );
 
     const bottom = screen.getByRole("navigation", { name: "Sections" });
     expect(within(bottom).getAllByRole("link")).toHaveLength(5);
@@ -62,15 +92,25 @@ describe("Shell", () => {
       expect(within(bottom).getByRole("link", { name: label })).toBeInTheDocument();
     }
 
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Search");
+    expect(screen.getByRole("searchbox")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Preset: Late Game" }),
+    ).toBeInTheDocument();
+    for (const label of ["Charsheet", "Talents", "Prodigies"]) {
+      const link = within(nav).getByRole("link", { name: label });
+      expect(link).toHaveAttribute("href", "#/character");
+      expect(link).toHaveAttribute("data-preset-locked", "true");
+    }
+    expect(
+      within(nav).getByRole("link", { name: "Character" }),
+    ).not.toHaveAttribute("data-preset-locked");
     expect(within(nav).getByRole("link", { name: "Search" })).toHaveAttribute(
       "aria-current",
       "page",
     );
-    expect(within(bottom).getByRole("link", { name: "Search" })).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
+    expect(
+      within(bottom).getByRole("link", { name: "Search" }),
+    ).toHaveAttribute("aria-current", "page");
   });
 
   it.each(DESTINATIONS)("renders the %s screen selected by the hash", (label) => {
@@ -78,11 +118,47 @@ describe("Shell", () => {
     render(<Shell />);
 
     const nav = screen.getByRole("navigation", { name: "Main" });
-    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(label);
+    const bottom = screen.getByRole("navigation", { name: "Sections" });
+    if (label === "Search") {
+      expect(screen.getByRole("searchbox")).toBeInTheDocument();
+    }
     expect(within(nav).getByRole("link", { name: label })).toHaveAttribute(
       "aria-current",
       "page",
     );
+    expect(within(bottom).getByRole("link", { name: label })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+  });
+});
+
+describe("backend outage banner", () => {
+  it("shows exactly one offline banner and keeps the route mounted", async () => {
+    window.location.hash = "#/character";
+    const fetchImpl = vi.fn(async () =>
+      jsonResponse({ error: "engine unavailable", code: "worker_unavailable" }, 503),
+    );
+    vi.stubGlobal("fetch", fetchImpl);
+    (staticData as unknown as { fetchImpl: unknown }).fetchImpl = fetchImpl;
+
+    render(<Shell />);
+
+    const banner = await screen.findByText(
+      "Backend offline — some descriptions and snapshots may be out of date.",
+    );
+    expect(banner).toHaveAttribute("role", "alert");
+    expect(
+      screen.getAllByText(
+        "Backend offline — some descriptions and snapshots may be out of date.",
+      ),
+    ).toHaveLength(1);
+    expect(
+      screen.getByRole("tablist", { name: "Character sections" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText("Character tools are unavailable while the backend is offline."),
+    ).not.toBeInTheDocument();
   });
 });
 
@@ -129,7 +205,7 @@ describe("character dropdown", () => {
     render(<Shell />);
 
     const chip = screen.getByRole("group", { name: "Current character" });
-    const trigger = within(chip).getByRole("button", { name: /^Character:/ });
+    const trigger = within(chip).getByRole("button", { name: /^Preset:/ });
     expect(trigger).toHaveAttribute("aria-expanded", "false");
 
     fireEvent.click(trigger);
@@ -147,22 +223,23 @@ describe("character dropdown", () => {
   it("selects a preset and keeps Adept in the dropdown", () => {
     render(<Shell />);
 
-    fireEvent.click(screen.getByRole("button", { name: /^Character:/ }));
+    fireEvent.click(screen.getByRole("button", { name: /^Preset:/ }));
     const openPresets = screen.getByRole("group", { name: "Presets" });
-    fireEvent.click(within(openPresets).getByRole("button", { name: "Late preset" }));
+    fireEvent.click(within(openPresets).getByRole("button", { name: "Late Game" }));
 
-    fireEvent.click(screen.getByRole("button", { name: /^Character:/ }));
+    fireEvent.click(screen.getByRole("button", { name: /^Preset:/ }));
     const presets = screen.getByRole("group", { name: "Presets" });
-    expect(within(presets).getByRole("button", { name: "Late preset" })).toHaveAttribute(
+    expect(within(presets).getByRole("button", { name: "Late Game" })).toHaveAttribute(
       "aria-pressed",
       "true",
     );
-    expect(within(presets).getByRole("button", { name: "Early preset" })).toHaveAttribute(
+    expect(within(presets).getByRole("button", { name: "Early Game" })).toHaveAttribute(
       "aria-pressed",
       "false",
     );
 
-    const adept = screen.getByRole("checkbox", { name: "Adept" });
+    const chip = screen.getByRole("group", { name: "Current character" });
+    const adept = within(chip).getByRole("checkbox", { name: "Adept" });
     expect(adept).not.toBeChecked();
     fireEvent.click(adept);
     expect(adept).toBeChecked();
@@ -171,17 +248,17 @@ describe("character dropdown", () => {
   it("keeps reset actions behind the 3-dot menu", () => {
     render(<Shell />);
 
-    fireEvent.click(screen.getByRole("button", { name: /^Character:/ }));
+    fireEvent.click(screen.getByRole("button", { name: /^Preset:/ }));
     expect(
       screen.queryByRole("button", { name: "Reset to preset" }),
     ).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: "Actions for Early preset" }));
+    fireEvent.click(screen.getByRole("button", { name: "Actions for Early Game" }));
 
-    const actions = screen.getByRole("group", { name: "Actions for Early preset" });
+    const actions = screen.getByRole("group", { name: "Actions for Early Game" });
     expect(within(actions).getByRole("button", { name: "Reset to preset" })).toBeEnabled();
     expect(within(actions).getByRole("button", { name: "Reset to saved" })).toBeDisabled();
-    expect(within(actions).getByRole("button", { name: "Reset to vault" })).toBeDisabled();
+    expect(within(actions).getByRole("button", { name: "Reset to saved vault" })).toBeDisabled();
   });
 });
 
@@ -216,7 +293,7 @@ describe("header tab order", () => {
     expect(focusable[0]).toHaveAttribute("href", "#main");
     expect(focusable).toContain(screen.getByRole("button", { name: "Options" }));
     expect(focusable).toContain(
-      screen.getByRole("button", { name: /^Character:/ }),
+      screen.getByRole("button", { name: /^Preset:/ }),
     );
     expect(focusable.every((element) => element.tabIndex >= 0)).toBe(true);
 

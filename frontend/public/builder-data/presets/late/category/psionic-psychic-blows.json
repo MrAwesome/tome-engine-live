@@ -1,0 +1,125 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Wield a two handed weapon to channel your psionics into your foes' faces!",
+    "generic": false,
+    "id": "psionic/psychic-blows",
+    "name": "psychic blows",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_PSYCHIC_CRUSH",
+      "T_FORCE_SHIELD",
+      "T_UNLEASHED_MIND",
+      "T_SEISMIC_MIND"
+    ],
+    "type": "psionic"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Using both your mind and your arms you propel your two handed weapon to deal a huge strike doing 199% weapon mind damage.</p><p>If the blow connects and the target fails a mental save there is 75% chance that the blow was so powerful it ripped a psychic imprint off the target.</p><p>It will appear nearby and serve you for 7 turns.</p><p>If you do not have a two handed weapon equiped, but have it in your off set, you instantly automatically switch.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_PSYCHIC_CRUSH",
+      "image": "psychic_crush.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Using both your mind and your arms you propel your two handed weapon to deal a huge strike doing 190% weapon mind damage.</p><p>If the blow connects and the target fails a mental save there is 65% chance that the blow was so powerful it ripped a psychic imprint off the target.</p><p>It will appear nearby and serve you for 6 turns.</p><p>If you do not have a two handed weapon equiped, but have it in your off set, you instantly automatically switch.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Using both your mind and your arms you propel your two handed weapon to deal a huge strike doing 199% weapon mind damage.</p><p>If the blow connects and the target fails a mental save there is 75% chance that the blow was so powerful it ripped a psychic imprint off the target.</p><p>It will appear nearby and serve you for 7 turns.</p><p>If you do not have a two handed weapon equiped, but have it in your off set, you instantly automatically switch.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Psychic Crush",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You create a psionic shield from your weapon that prevents you from ever taking blows that deal more than 70% of your maximum life and gives you 15% evasion.</p><p>In addition, each time you take a melee hit the attacker automatically takes revenge strike that deals 65% weapon damage as mind damage. (This effect can only happen once per turn)</p><p>If you do not have a two handed weapon equiped, but have it in your off set, you instantly automatically switch.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_FORCE_SHIELD",
+      "image": "force_shield.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You create a psionic shield from your weapon that prevents you from ever taking blows that deal more than 70% of your maximum life and gives you 14% evasion.</p><p>In addition, each time you take a melee hit the attacker automatically takes revenge strike that deals 60% weapon damage as mind damage. (This effect can only happen once per turn)</p><p>If you do not have a two handed weapon equiped, but have it in your off set, you instantly automatically switch.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You create a psionic shield from your weapon that prevents you from ever taking blows that deal more than 70% of your maximum life and gives you 15% evasion.</p><p>In addition, each time you take a melee hit the attacker automatically takes revenge strike that deals 65% weapon damage as mind damage. (This effect can only happen once per turn)</p><p>If you do not have a two handed weapon equiped, but have it in your off set, you instantly automatically switch.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Force Shield",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You concentrate your powerful psionic powers on your weapon and briefly unleash your fury.</p><p>All foes in radius 6 will take a melee attack dealing 202% weapon damage as mind damage.</p><p>Any psionic clones in the radius will have its remaining time extended by 11 turns.</p><p>If you do not have a two handed weapon equiped, but have it in your off set, you instantly automatically switch.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_UNLEASHED_MIND",
+      "image": "unleashed_mind.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You concentrate your powerful psionic powers on your weapon and briefly unleash your fury.</p><p>All foes in radius 6 will take a melee attack dealing 190% weapon damage as mind damage.</p><p>Any psionic clones in the radius will have its remaining time extended by 10 turns.</p><p>If you do not have a two handed weapon equiped, but have it in your off set, you instantly automatically switch.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You concentrate your powerful psionic powers on your weapon and briefly unleash your fury.</p><p>All foes in radius 6 will take a melee attack dealing 202% weapon damage as mind damage.</p><p>Any psionic clones in the radius will have its remaining time extended by 11 turns.</p><p>If you do not have a two handed weapon equiped, but have it in your off set, you instantly automatically switch.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Unleashed Mind",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You shatter your weapon in the ground, projecting a psionic shockwave in a cone of radius 6.</p><p>Any foes in the area will take 194% weapon damage as mind damage.</p><p>Any psionic clones hit will instantly shatter, exploding for 155.75 physical damage in radius 1.</p><p>If you do not have a two handed weapon equiped, but have it in your off set, you instantly automatically switch.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_SEISMIC_MIND",
+      "image": "seismic_mind.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You shatter your weapon in the ground, projecting a psionic shockwave in a cone of radius 6.</p><p>Any foes in the area will take 180% weapon damage as mind damage.</p><p>Any psionic clones hit will instantly shatter, exploding for 137.66 physical damage in radius 1.</p><p>If you do not have a two handed weapon equiped, but have it in your off set, you instantly automatically switch.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You shatter your weapon in the ground, projecting a psionic shockwave in a cone of radius 6.</p><p>Any foes in the area will take 194% weapon damage as mind damage.</p><p>Any psionic clones hit will instantly shatter, exploding for 155.75 physical damage in radius 1.</p><p>If you do not have a two handed weapon equiped, but have it in your off set, you instantly automatically switch.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Seismic Mind",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

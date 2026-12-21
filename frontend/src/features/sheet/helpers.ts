@@ -195,12 +195,27 @@ export function derivedNumber(
   return readNumber(snapshot?.context.derived, id, fallback);
 }
 
+function optionalDerivedNumber(
+  snapshot: Snapshot | null,
+  id: string,
+): number | null {
+  return readOptionalNumber(snapshot?.context.derived, id);
+}
+
 export function playerNumber(
   snapshot: Snapshot | null,
   id: string,
   fallback = 0,
 ): number {
   return readNumber(snapshot?.context.player, id, fallback);
+}
+
+/** Read an optional raw player field without inventing a zero. */
+export function optionalPlayerNumber(
+  snapshot: Snapshot | null,
+  id: string,
+): number | null {
+  return readOptionalNumber(snapshot?.context.player, id);
 }
 
 export function derivedOverride(
@@ -211,27 +226,143 @@ export function derivedOverride(
   return typeof value === "number" && Number.isFinite(value) ? value : null;
 }
 
+function vaultAnchorNumber(doc: CharacterDoc, id: string): number | null {
+  return readOptionalNumber(doc.vaultDerived?.anchor, id);
+}
+
+function vaultBaselineNumber(doc: CharacterDoc, id: string): number | null {
+  return readOptionalNumber(doc.vaultDerived?.baseline ?? undefined, id);
+}
+
+export type DerivedValueSource = "manual" | "vault" | "computed" | "unknown";
+
+export interface ResolvedDerived {
+  /** Current engine value; null when the snapshot has no finite value. */
+  computed: number | null;
+  /** Explicit manual override only, not a vault anchor. */
+  override: number | null;
+  /** Imported vault value, or null. */
+  anchor: number | null;
+  /** Engine value captured at import, or null before the baseline loads. */
+  baseline: number | null;
+  value: number | null;
+  source: DerivedValueSource;
+}
+
+/**
+ * Resolve one scalar derived field.
+ *
+ * Imported vault values are anchors, not frozen overrides: the displayed value
+ * is `anchor + (current engine value - engine value at import)`. Until the
+ * import baseline arrives the current computed engine value is shown, so a
+ * later talent change cannot leave a stale anchor. Missing values stay `null`
+ * so the sheet can render “Unknown” instead of a fake zero.
+ */
 export function resolvedDerived(
   doc: CharacterDoc,
   snapshot: Snapshot | null,
   id: string,
-): { computed: number; override: number | null; value: number } {
-  const computed = derivedNumber(snapshot, id);
+): ResolvedDerived {
+  const computed = optionalDerivedNumber(snapshot, id);
   const override = derivedOverride(doc, id);
-  return { computed, override, value: override ?? computed };
+  const anchor = vaultAnchorNumber(doc, id);
+  const baseline = vaultBaselineNumber(doc, id);
+
+  if (override !== null) {
+    return { computed, override, anchor, baseline, value: override, source: "manual" };
+  }
+  if (anchor !== null) {
+    // A missing baseline must not freeze the imported number after later talent
+    // changes. Use the current engine value until the import baseline arrives.
+    const value =
+      baseline !== null && computed !== null
+        ? anchor + (computed - baseline)
+        : computed ?? anchor;
+    return { computed, override: null, anchor, baseline, value, source: "vault" };
+  }
+  if (computed !== null) {
+    return {
+      computed,
+      override: null,
+      anchor: null,
+      baseline: null,
+      value: computed,
+      source: "computed",
+    };
+  }
+  return {
+    computed: null,
+    override: null,
+    anchor: null,
+    baseline: null,
+    value: null,
+    source: "unknown",
+  };
+}
+
+function numericRecord(
+  source: Record<string, unknown> | undefined,
+  key: string,
+): Record<string, number> {
+  const record = readRecord(source, key);
+  return Object.fromEntries(
+    Object.entries(record).flatMap(([id, value]) =>
+      typeof value === "number" && Number.isFinite(value)
+        ? [[id, value]]
+        : [],
+    ),
+  );
+}
+
+/**
+ * Resolve a nested derived map (`resists`, `damage_increase`, …).
+ *
+ * Vault anchors and their import baselines are adjusted per entry. A key that
+ * only exists in the current engine snapshot is shown when non-zero; absent
+ * imported entries never become a fabricated `0`.
+ */
+export function resolvedDerivedMap(
+  doc: CharacterDoc,
+  snapshot: Snapshot | null,
+  key: string,
+): Array<{ id: string; value: number }> {
+  const computed = numericRecord(snapshot?.context.derived, key);
+  const anchor = numericRecord(doc.vaultDerived?.anchor, key);
+  const baseline = numericRecord(doc.vaultDerived?.baseline ?? undefined, key);
+  const ids = new Set([
+    ...Object.keys(anchor),
+    ...Object.keys(baseline),
+    ...Object.keys(computed),
+  ]);
+
+  return [...ids]
+    .flatMap((id) => {
+      const anchored = anchor[id];
+      const atImport = baseline[id];
+      const current = computed[id];
+      if (anchored !== undefined) {
+        const value =
+          atImport !== undefined && current !== undefined
+            ? anchored + (current - atImport)
+            : current ?? anchored;
+        return [{ id, value }];
+      }
+      // Match the scalar path: a key present in the current engine map appears
+      // even when it is zero and other anchors exist.
+      if (current !== undefined) {
+        return [{ id, value: current }];
+      }
+      return [];
+    })
+    .sort((left, right) => left.id.localeCompare(right.id));
 }
 
 export function numericMap(
   source: Record<string, unknown> | undefined,
   key: string,
 ): Array<{ id: string; value: number }> {
-  const record = readRecord(source, key);
-  return Object.entries(record)
-    .flatMap(([id, value]) =>
-      typeof value === "number" && Number.isFinite(value)
-        ? [{ id, value }]
-        : [],
-    )
+  return Object.entries(numericRecord(source, key))
+    .map(([id, value]) => ({ id, value }))
     .sort((left, right) => left.id.localeCompare(right.id));
 }
 
@@ -311,12 +442,15 @@ export function statValue(
     : undefined;
   const fromSnapshot = snapshotRecord?.[stat];
   if (typeof fromSnapshot === "number" && Number.isFinite(fromSnapshot)) {
-    return fromSnapshot;
+    // Vault stats are raw floats (fractional curse power, multiplicative
+    // talents). The game's sheet truncates them with `%d`, so the builder
+    // shows and edits integers only.
+    return Math.trunc(fromSnapshot);
   }
 
   const fromBase = doc.base[field][stat];
   if (typeof fromBase === "number" && Number.isFinite(fromBase)) {
-    return fromBase;
+    return Math.trunc(fromBase);
   }
   return field === "stats" && stat === "lck" ? 50 : 0;
 }

@@ -1,7 +1,7 @@
 ---
 description: Runs end-to-end, performance, and full-suite checks for the builder
 mode: subagent
-steps: 35
+steps: 70
 permissions:
   - action: "*"
     resource: "*"

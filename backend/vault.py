@@ -58,6 +58,13 @@ _NUMBER_RE = re.compile(
     r"[+-]?\s*(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?"
 )
 
+# The primary-stat cells print the current sheet value followed by the raw
+# actor stat: ``19 (base 19)``.  Only the parenthesised number is the base.
+_BASE_STAT_RE = re.compile(
+    r"\(\s*base\s+([+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+))",
+    re.IGNORECASE,
+)
+
 # Talent rows use a raw-points cell such as ``0/5`` and a tooltip containing
 # ``Effective talent level: 0.0``.  Category rows instead use a bare mastery
 # value (``1.30``).
@@ -174,10 +181,31 @@ _DAMAGE_ALIASES = {
     "枯萎": "BLIGHT",
     "光系": "LIGHT",
     "光明": "LIGHT",
+    "光": "LIGHT",
     "暗影": "DARKNESS",
     "黑暗": "DARKNESS",
+    "暗黒": "DARKNESS",
     "暗黒生成": "DARKNESS",
     "精神": "MIND",
+    "酸": "ACID",
+    "冷気": "COLD",
+    "腐敗": "BLIGHT",
+    "電撃": "LIGHTNING",
+    "火炎": "FIRE",
+    "神秘": "ARCANE",
+    # ru_RU labels seen on real vault sheets; the section headings stay English
+    "тьма": "DARKNESS",
+    "мор": "BLIGHT",
+    "кислота": "ACID",
+    "физический": "PHYSICAL",
+    "природа": "NATURE",
+    "молнии": "LIGHTNING",
+    "разум": "MIND",
+    "огонь": "FIRE",
+    "свет": "LIGHT",
+    "холод": "COLD",
+    "время": "TEMPORAL",
+    "мистика": "ARCANE",
     "时空": "TEMPORAL",
     "時空": "TEMPORAL",
     "所有": "all",
@@ -191,6 +219,7 @@ _DAMAGE_ALIASES = {
     "산성": "ACID",
     "냉기": "COLD",
     "불": "FIRE",
+    "화염": "FIRE",
     "빛": "LIGHT",
     "정신": "MIND",
     "비전": "ARCANE",
@@ -370,12 +399,27 @@ def _raw_label_from_title(
     return (name or None), raw_label
 
 
+_VAULT_ERROR_CODES = {
+    HTTPStatus.BAD_REQUEST: "invalid_vault_url",
+    HTTPStatus.NOT_FOUND: "vault_not_found",
+    HTTPStatus.BAD_GATEWAY: "vault_upstream_error",
+    HTTPStatus.GATEWAY_TIMEOUT: "timeout",
+}
+
+
 class VaultError(ValueError):
     """A vault import error with an HTTP status suitable for the API."""
 
-    def __init__(self, message: str, status: HTTPStatus = HTTPStatus.BAD_REQUEST):
+    def __init__(
+        self,
+        message: str,
+        status: HTTPStatus = HTTPStatus.BAD_REQUEST,
+        *,
+        code: str | None = None,
+    ):
         super().__init__(message)
         self.status = status
+        self.code = code or _VAULT_ERROR_CODES.get(status, "vault_error")
 
 
 @dataclass(frozen=True)
@@ -1121,12 +1165,18 @@ def _base_fields(
     talents: Iterable[dict],
     categories: Iterable[dict],
     stats: dict | None = None,
+    base_stats: dict | None = None,
+    healing_factor: int | float | None = None,
 ) -> dict:
     """Build the imported CharacterDoc ``base`` seed from parsed vault rows.
 
     Vault data is lossy: equipment and training are already folded into the
     displayed stats and are not re-imported as separate item state.  Mastery is
-    copied verbatim; the builder must not recompute or correct it.
+    copied verbatim; the builder must not recompute or correct it.  ``base_stats``
+    keeps the sheet's parenthesised ``(base N)`` values for display; ``stats``
+    stays the imported current-stat anchor used by the snapshot replay.  Healing
+    factor is a raw actor field used by regeneration and healing talents, so it
+    belongs in ``base`` rather than the derived display anchor.
     """
     talents_base: dict[str, int | float] = {}
     for talent in talents:
@@ -1148,13 +1198,19 @@ def _base_fields(
             "mastery": category.get("mastery"),
         }
 
-    return {
+    result = {
         "stats": dict(stats or {}),
+        "base_stats": dict(base_stats or {}),
         "inc_stats": {},
         "talents": talents_base,
         "talents_types": categories_base,
         "permanent_items": [],
     }
+    if isinstance(healing_factor, (int, float)) and not isinstance(
+        healing_factor, bool
+    ):
+        result["healing_factor"] = healing_factor
+    return result
 
 
 def parse_vault_html(html_text: str, *, url: str = "") -> VaultSheet:
@@ -1267,6 +1323,7 @@ def parse_vault_html(html_text: str, *, url: str = "") -> VaultSheet:
 
     # Primary stats -------------------------------------------------------
     stats: dict = {}
+    base_stats: dict = {}
     for row in _rows(sections, "primary stats"):
         if not row:
             continue
@@ -1274,11 +1331,22 @@ def parse_vault_html(html_text: str, *, url: str = "") -> VaultSheet:
         if key is None:
             warn(f"ignored unknown stat: {row[0].text!r}")
             continue
-        values = _numbers(_cell_text(row, 1))
+        text = _cell_text(row, 1)
+        values = _numbers(text)
         if not values:
             warn(f"could not read stat {row[0].text!r}")
             continue
-        stats[key] = values[0]
+        # Vault stats arrive as raw ``getStr()``-style floats.  Curse power
+        # (Dark Gifts) and a few multiplicative talents make the underlying
+        # values genuinely fractional, but the game prints them with ``%d``,
+        # so display and import them truncated to match the in-game sheet.
+        stats[key] = int(values[0])
+        base_match = _BASE_STAT_RE.search(text)
+        if base_match is not None:
+            try:
+                base_stats[key] = int(float(base_match.group(1)))
+            except ValueError:
+                pass
     if stats:
         player["stats"] = stats
 
@@ -1479,7 +1547,13 @@ def parse_vault_html(html_text: str, *, url: str = "") -> VaultSheet:
         else None
     )
     antimagic_adept = _has_antimagic_adept(talents)
-    base = _base_fields(talents, talent_categories, player.get("stats"))
+    base = _base_fields(
+        talents,
+        talent_categories,
+        player.get("stats"),
+        base_stats,
+        player.get("healing_factor"),
+    )
 
     # Empty containers are noise in API responses.
     for mapping_name in ("player", "derived"):

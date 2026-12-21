@@ -13,12 +13,20 @@
   fixtures, cache keys, and change process.
 - [`builder-tasks.md`](builder-tasks.md) — parallel task board with context
   budgets, file ownership, and acceptance commands.
+- [`builder-wave10-plan.md`](builder-wave10-plan.md) — planned character
+  lifecycle, saved-vault, elixir, permanent-action, and unlearn work.
+- [`builder-wave11-plan.md`](builder-wave11-plan.md) — planned shared
+  Talents/Search detail, deep links, mechanics order, and icon measurement.
 - [`builder-orchestrator.md`](builder-orchestrator.md) — OpenCode V2
   orchestrator playbook: subagents, worktrees, dispatch, review, and merge.
 - [`interesting-statistics.md`](interesting-statistics.md) — generated ToME
   content/mastery statistics (`backend/scan_stats.py --check`).
 - [`builder-perf.md`](builder-perf.md) — builder performance budgets and the
   measured preset/catalog checks.
+- [`deployment.md`](deployment.md) — current Fly + GitHub Pages deploy flow,
+  self-contained backend image, and base rebuild.
+- [`hosting-todo.md`](hosting-todo.md) — phased hosting/distribution todo,
+  starting with a northern-hemisphere test deployment.
 
 Separate subproject:
 

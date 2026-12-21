@@ -1,0 +1,126 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Through your psionic powers you become a nightmare for your foes.",
+    "generic": false,
+    "id": "psionic/deep-horror",
+    "min_lev": 10,
+    "name": "deep horror",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_MIND_STEAL",
+      "T_SPECTRAL_DASH",
+      "T_WRITHING_PSIONIC_MASS",
+      "T_OMINOUS_FORM"
+    ],
+    "type": "psionic"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Your mere presence is a blight in your foes minds. Using this link you are able to reach out and steal a talent from a target.</p><p>For 43 turns you will be able to use a random active (not passive, not sustained) talent from your target, and they will loose it.</p><p>You may not steal a talent which you already know.</p><p>The stolen talent will not use any resources to activate.</p><p>At level 5 you are able to choose which talent to steal.</p><p>The talent stolen will be limited to at most level 8.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_MIND_STEAL",
+      "image": "mind_steal.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Your mere presence is a blight in your foes minds. Using this link you are able to reach out and steal a talent from a target.</p><p>For 36 turns you will be able to use a random active (not passive, not sustained) talent from your target, and they will loose it.</p><p>You may not steal a talent which you already know.</p><p>The stolen talent will not use any resources to activate.</p><p>At level 5 you are able to choose which talent to steal.</p><p>The talent stolen will be limited to at most level 6.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Your mere presence is a blight in your foes minds. Using this link you are able to reach out and steal a talent from a target.</p><p>For 43 turns you will be able to use a random active (not passive, not sustained) talent from your target, and they will loose it.</p><p>You may not steal a talent which you already know.</p><p>The stolen talent will not use any resources to activate.</p><p>At level 5 you are able to choose which talent to steal.</p><p>The talent stolen will be limited to at most level 8.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Mind Steal",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>For a brief moment your whole body becomes etheral and you dash into a nearby creature and all those in straight line behind it (in range 8).</p><p>You reappear on the other side, with 118 more psi and having dealt 214.07 mind damage to your targets.</p><p></p>",
+      "effectiveLevel": 8.45,
+      "id": "T_SPECTRAL_DASH",
+      "image": "spectral_dash.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>For a brief moment your whole body becomes etheral and you dash into a nearby creature and all those in straight line behind it (in range 7).</p><p>You reappear on the other side, with 91 more psi and having dealt 188.93 mind damage to your targets.</p><p></p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>For a brief moment your whole body becomes etheral and you dash into a nearby creature and all those in straight line behind it (in range 8).</p><p>You reappear on the other side, with 118 more psi and having dealt 214.07 mind damage to your targets.</p><p></p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Spectral Dash",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Your physical form is but a mere extension of your mind, you can bend it at will for 6 turns.</p><p>While under the effect you gain 55% all resistances and have 39% chance to ignore all critical hits.</p><p>On activation you also remove up to 2 physical or mental effects.</p><p></p>",
+      "effectiveLevel": 8.45,
+      "id": "T_WRITHING_PSIONIC_MASS",
+      "image": "writhing_psionic_mass.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Your physical form is but a mere extension of your mind, you can bend it at will for 5 turns.</p><p>While under the effect you gain 47% all resistances and have 34% chance to ignore all critical hits.</p><p>On activation you also remove up to 2 physical or mental effects.</p><p></p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Your physical form is but a mere extension of your mind, you can bend it at will for 6 turns.</p><p>While under the effect you gain 55% all resistances and have 39% chance to ignore all critical hits.</p><p>On activation you also remove up to 2 physical or mental effects.</p><p></p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Writhing Psionic Mass",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Your psionic powers have no limits. You are now able to assault a target and clone its body without killing it.</p><p>The form is only temporary, lasting 9 turns and subject to the same restrictions as your normal powers.</p><p>While using a stolen form your health is bound to your target. (Your life% will always be identical to your target's life%)</p><p></p>",
+      "effectiveLevel": 8.45,
+      "id": "T_OMINOUS_FORM",
+      "image": "ominous_form.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Your psionic powers have no limits. You are now able to assault a target and clone its body without killing it.</p><p>The form is only temporary, lasting 8 turns and subject to the same restrictions as your normal powers.</p><p>While using a stolen form your health is bound to your target. (Your life% will always be identical to your target's life%)</p><p></p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Your psionic powers have no limits. You are now able to assault a target and clone its body without killing it.</p><p>The form is only temporary, lasting 9 turns and subject to the same restrictions as your normal powers.</p><p>While using a stolen form your health is bound to your target. (Your life% will always be identical to your target's life%)</p><p></p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Ominous Form",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

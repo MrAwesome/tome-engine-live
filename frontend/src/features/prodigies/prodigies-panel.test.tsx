@@ -67,6 +67,17 @@ describe("ProdigiesPanel", () => {
     expect(screen.getByRole("heading", { name: "magic", level: 3 })).toBeInTheDocument();
   });
 
+  it("pluralises group counts as prodigies", () => {
+    renderPanel();
+
+    const magic = screen
+      .getByRole("heading", { name: "magic", level: 3 })
+      .closest(".prodigies__group");
+    expect(magic).not.toBeNull();
+    expect(within(magic as HTMLElement).getByText("13 prodigies")).toBeInTheDocument();
+    expect(screen.queryByText(/prodigys/)).not.toBeInTheDocument();
+  });
+
   it("adds the Christmas point without changing the snapshot spend", () => {
     renderPanel({ snapshot: withSlots({ christmas: true }) });
 
@@ -100,7 +111,8 @@ describe("ProdigiesPanel", () => {
     renderPanel({ onOperation });
 
     const fallen = prodigyRow("Fallen (Class Evolution)");
-    expect(within(fallen).getByText("1 prodigy point")).toBeInTheDocument();
+    // The ordinary one-point cost is implied, so no badge is rendered.
+    expect(within(fallen).queryByText("1 prodigy point")).not.toBeInTheDocument();
     fireEvent.click(
       within(fallen).getByRole("button", { name: "Learn Fallen (Class Evolution)" }),
     );
@@ -111,7 +123,7 @@ describe("ProdigiesPanel", () => {
     });
 
     const adept = prodigyRow("Adept");
-    expect(within(adept).getByText("Normal prodigy")).toBeInTheDocument();
+    expect(within(adept).queryByText("Normal prodigy")).not.toBeInTheDocument();
     fireEvent.click(within(adept).getByRole("button", { name: "Forget Adept" }));
     expect(onOperation).toHaveBeenCalledWith({
       op: "unlearn_talent",
@@ -123,11 +135,53 @@ describe("ProdigiesPanel", () => {
     renderPanel({ mode: "preset" });
 
     const adept = prodigyRow("Adept");
-    expect(within(adept).getByText("Preset bundle")).toBeInTheDocument();
+    expect(within(adept).getByText("Included in preset")).toBeInTheDocument();
     expect(within(adept).getByRole("button", { name: "Forget Adept" })).toBeDisabled();
     expect(
       screen.getByText(/Preset characters are read-only/),
     ).toBeInTheDocument();
+    expect(screen.getByText(/Start this preset to learn or forget/)).toBeInTheDocument();
+  });
+
+  it("allows non-Adept prodigies when the point estimate is zero", () => {
+    renderPanel({
+      snapshot: withSlots(
+        { level25: false, level42: false },
+        { known: [], points: 0 },
+      ),
+    });
+
+    const fallen = prodigyRow("Fallen (Class Evolution)");
+    const learn = within(fallen).getByRole("button", {
+      name: "Learn Fallen (Class Evolution)",
+    });
+    expect(learn).toBeEnabled();
+    expect(learn).not.toHaveAttribute("title");
+    expect(
+      screen.queryByText("Not enough prodigy points."),
+    ).not.toBeInTheDocument();
+  });
+
+  it("allows Adept without a prodigy point", () => {
+    const onOperation = vi.fn();
+    renderPanel({
+      snapshot: withSlots(
+        { level25: false, level42: false },
+        { known: [], points: 0 },
+      ),
+      onOperation,
+    });
+
+    const learn = within(prodigyRow("Adept")).getByRole("button", {
+      name: "Learn Adept",
+    });
+    expect(learn).toBeEnabled();
+    fireEvent.click(learn);
+    expect(onOperation).toHaveBeenCalledWith({
+      op: "learn_talent",
+      id: "T_ADEPT",
+      level: 1,
+    });
   });
 
   it("links granted talents and categories", () => {
@@ -180,6 +234,14 @@ describe("ProdigiesPanel", () => {
         elixir_foundations: false,
         elixir_brawn: false,
         elixir_stoneskin: false,
+        elixir_fox: false,
+        elixir_avoidance: false,
+        elixir_precision: false,
+        elixir_mysticism: false,
+        elixir_savior: false,
+        elixir_mastery: false,
+        elixir_explosive_force: false,
+        elixir_serendipity: false,
       },
       meta: {
         createdAt: "2026-01-01T00:00:00.000Z",

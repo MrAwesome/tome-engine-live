@@ -1,0 +1,126 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Mastery of pyrokinetic forces.",
+    "generic": false,
+    "id": "psionic/thermal-mastery",
+    "min_lev": 10,
+    "name": "thermal mastery",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_TRANSCENDENT_PYROKINESIS",
+      "T_BRAINFREEZE",
+      "T_HEAT_SHIFT",
+      "T_THERMAL_BALANCE"
+    ],
+    "type": "psionic"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>For 5 turns your pyrokinesis transcends your normal limits, increasing your Fire and Cold damage by 25% and your Fire and Cold resistance penetration by 16%.</p><p>In addition:</p><p>The cooldowns of Thermal Shield, Thermal Leech, Thermal Aura, Thermal Strike and Pyrokinesis are reset.</p><p>Thermal Aura effects will have their radius increased by 1.</p><p>Your Thermal Shield will have 100% absorption efficiency and will absorb twice the normal amount of damage.</p><p>Pyrokinesis will inflict Flameshock.</p><p>Thermal Leech will reduce enemy damage by 55%.</p><p>Thermal Strike will have its secondary cold/freeze explode in radius 1.</p><p>The damage bonus and resistance penetration scale with your Mindpower.</p><p>Only one Transcendent talent may be in effect at a time.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_TRANSCENDENT_PYROKINESIS",
+      "image": "transcendent_pyrokinesis.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>For 5 turns your pyrokinesis transcends your normal limits, increasing your Fire and Cold damage by 22% and your Fire and Cold resistance penetration by 14%.</p><p>In addition:</p><p>The cooldowns of Thermal Shield, Thermal Leech, Thermal Aura, Thermal Strike and Pyrokinesis are reset.</p><p>Thermal Aura effects will have their radius increased by 1.</p><p>Your Thermal Shield will have 100% absorption efficiency and will absorb twice the normal amount of damage.</p><p>Pyrokinesis will inflict Flameshock.</p><p>Thermal Leech will reduce enemy damage by 49%.</p><p>Thermal Strike will have its secondary cold/freeze explode in radius 1.</p><p>The damage bonus and resistance penetration scale with your Mindpower.</p><p>Only one Transcendent talent may be in effect at a time.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>For 5 turns your pyrokinesis transcends your normal limits, increasing your Fire and Cold damage by 25% and your Fire and Cold resistance penetration by 16%.</p><p>In addition:</p><p>The cooldowns of Thermal Shield, Thermal Leech, Thermal Aura, Thermal Strike and Pyrokinesis are reset.</p><p>Thermal Aura effects will have their radius increased by 1.</p><p>Your Thermal Shield will have 100% absorption efficiency and will absorb twice the normal amount of damage.</p><p>Pyrokinesis will inflict Flameshock.</p><p>Thermal Leech will reduce enemy damage by 55%.</p><p>Thermal Strike will have its secondary cold/freeze explode in radius 1.</p><p>The damage bonus and resistance penetration scale with your Mindpower.</p><p>Only one Transcendent talent may be in effect at a time.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Transcendent Pyrokinesis",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Quickly drain the heat from your target's brain, dealing 287.6 Cold damage.</p><p>Affected creatures will also be brainlocked for 4 turns, putting a random talent on cooldown, and freezing cooldowns.</p><p>The damage and chance to brainlock increase with your Mindpower.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_BRAINFREEZE",
+      "image": "brainfreeze.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Quickly drain the heat from your target's brain, dealing 253.8 Cold damage.</p><p>Affected creatures will also be brainlocked for 4 turns, putting a random talent on cooldown, and freezing cooldowns.</p><p>The damage and chance to brainlock increase with your Mindpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Quickly drain the heat from your target's brain, dealing 287.6 Cold damage.</p><p>Affected creatures will also be brainlocked for 4 turns, putting a random talent on cooldown, and freezing cooldowns.</p><p>The damage and chance to brainlock increase with your Mindpower.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Brainfreeze",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Within radius 5, transfer heat from a group of enemies bodies to their equipment, freezing them to the floor while the excess heat disables their weapons and armor.</p><p>Those afflicted will be dealt 71.8 Cold and 71.8 Fire damage, and be pinned (Frozen Feet) and disarmed for 6 turns.</p><p>Targets suffering both types of damage will also have have their Armour and saves reduced by 16.</p><p>The chance to apply the effects and the duration increase with your Mindpower.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_HEAT_SHIFT",
+      "image": "heat_shift.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Within radius 4, transfer heat from a group of enemies bodies to their equipment, freezing them to the floor while the excess heat disables their weapons and armor.</p><p>Those afflicted will be dealt 63.4 Cold and 63.4 Fire damage, and be pinned (Frozen Feet) and disarmed for 5 turns.</p><p>Targets suffering both types of damage will also have have their Armour and saves reduced by 14.</p><p>The chance to apply the effects and the duration increase with your Mindpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Within radius 5, transfer heat from a group of enemies bodies to their equipment, freezing them to the floor while the excess heat disables their weapons and armor.</p><p>Those afflicted will be dealt 71.8 Cold and 71.8 Fire damage, and be pinned (Frozen Feet) and disarmed for 6 turns.</p><p>Targets suffering both types of damage will also have have their Armour and saves reduced by 16.</p><p>The chance to apply the effects and the duration increase with your Mindpower.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Heat Shift",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You seek balance between fire and cold based on your current Psi level.</p><p>You blast your foes with 327.5 Fire damage based on your current Psi, 0.0 Cold damage based on your max Psi minus your current Psi, in a radius 5 ball.</p><p>This sets your current Psi to half of your maximum Psi.</p><p>The damage scales with your Mindpower.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_THERMAL_BALANCE",
+      "image": "thermal_balance.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You seek balance between fire and cold based on your current Psi level.</p><p>You blast your foes with 289.1 Fire damage based on your current Psi, 0.0 Cold damage based on your max Psi minus your current Psi, in a radius 4 ball.</p><p>This sets your current Psi to half of your maximum Psi.</p><p>The damage scales with your Mindpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You seek balance between fire and cold based on your current Psi level.</p><p>You blast your foes with 327.5 Fire damage based on your current Psi, 0.0 Cold damage based on your max Psi minus your current Psi, in a radius 5 ball.</p><p>This sets your current Psi to half of your maximum Psi.</p><p>The damage scales with your Mindpower.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Thermal Balance",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

@@ -7,7 +7,8 @@ import type {
   PresetContext,
   PresetIndex,
 } from "../../lib/types";
-import { PresetBundleClient } from "./client";
+import { PresetBundleClient, PresetContextUnavailableError } from "./client";
+import type { PresetTransport } from "./client";
 import {
   adeptContextKey,
   engineKeyOf,
@@ -278,6 +279,50 @@ describe("PresetBundleClient", () => {
       error: { code: "unknown_category" },
     });
     expect(calls).toHaveLength(1);
+  });
+
+  it("shares cache and dedup with an injected transport", async () => {
+    const loadIndex = vi.fn(async () => lateIndex);
+    const loadCategory = vi.fn(async () => lateFire);
+    const transport: PresetTransport = {
+      source: "static",
+      loadIndex,
+      loadCategory,
+    };
+    const client = new PresetBundleClient(transport);
+
+    const [first, second] = await Promise.all([
+      client.loadIndex("late"),
+      client.loadIndex("late"),
+    ]);
+    expect(first).toBe(second);
+    expect(loadIndex).toHaveBeenCalledTimes(1);
+
+    const firstCategory = await loadReadyCategory(client, "late", "spell/fire");
+    expect(firstCategory.source).toBe("static");
+    const secondCategory = await loadReadyCategory(client, "late", "spell/fire");
+    expect(secondCategory.source).toBe("cache");
+    expect(loadCategory).toHaveBeenCalledTimes(1);
+  });
+
+  it("maps an unavailable injected context to static-miss", async () => {
+    const transport: PresetTransport = {
+      source: "static",
+      async loadIndex(context) {
+        throw new PresetContextUnavailableError(context);
+      },
+      async loadCategory() {
+        throw new Error("unexpected category request");
+      },
+    };
+    const client = new PresetBundleClient(transport);
+
+    const result = await client.loadIndex("mid");
+    expect(result).toMatchObject({
+      status: "static-miss",
+      context: "mid",
+      error: { code: "static_context_unavailable" },
+    });
   });
 });
 

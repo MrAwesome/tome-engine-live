@@ -55,6 +55,12 @@ export interface CharacterSummary {
   schema: number;
   createdAt: string;
   updatedAt: string;
+  /** Canonical vault URL for imported rows; display-only projection. */
+  vaultUrl?: string;
+  /** Stored identity for the shared header avatar; display-only projection. */
+  identity?: CharacterDoc["identity"];
+  /** Ordered vault doll layers; display-only projection. */
+  iconLayers?: string[];
 }
 
 export interface DraftSummary {

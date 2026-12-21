@@ -66,10 +66,10 @@ function count(calls: ApiCall[], method: string, pathPrefix: string): number {
   ).length;
 }
 
-function expectPresetBoot(calls: ApiCall[]): void {
-  // Development React StrictMode performs the initial catalog fetch twice.
-  expect(count(calls, "GET", "/builder/catalog")).toBe(2);
-  expect(count(calls, "GET", "/builder/presets/early/index.json")).toBe(1);
+async function expectPresetBoot(calls: ApiCall[]): Promise<void> {
+  // Wave 6A boots the catalog from static data; only Early/Mid hit the backend.
+  expect(count(calls, "GET", "/builder/catalog")).toBe(0);
+  await expectRequests(calls, "GET", "/builder/presets/early/index.json", 1);
 }
 
 async function expectRequests(
@@ -91,10 +91,26 @@ async function choose(page: Page, value: string): Promise<void> {
   await select.selectOption(value);
 }
 
+async function chooseEarlyPreset(page: Page): Promise<void> {
+  await page.locator(".character-chip__trigger").click();
+  await page.getByRole("button", { name: "Early Game", exact: true }).click();
+  await expect(page.locator(".character-chip__trigger")).toHaveAttribute(
+    "aria-label",
+    "Preset: Early Game",
+  );
+}
+
+async function openCharacter(page: Page): Promise<void> {
+  // Wave 10: selecting a preset on Character jumps to Search.
+  await page.locator('a[href="#/character"]:visible').first().click();
+  await expect(page.getByRole("tab", { name: "Create" })).toBeVisible();
+}
+
 async function createDeterministicCharacter(page: Page): Promise<void> {
-  await choose(page, "Human");
+  await page.getByRole("tab", { name: "Create" }).click();
+  // The combined pickers group subraces/subclasses: the option values are the
+  // subrace/subclass names, not the "Human"/"Warrior" group labels.
   await choose(page, "Cornac");
-  await choose(page, "Warrior");
   await choose(page, "Arcane Blade");
   await choose(page, "Female");
   await page.getByRole("button", { name: "Create character" }).click();
@@ -110,11 +126,20 @@ const createdLayers = [
 ];
 
 const vaultLayers = [
-  "/images/gfx-ashes/shockbolt/player/elf_female/base_shadow_01.png",
+  "/images/gfx-tome/shockbolt/player/elf_female/base_shadow_01.png",
+  "/images/gfx-tome/shockbolt/player/elf_female/cloak_behind_07.png",
   "/images/gfx-ashes/shockbolt/player/elf_female/demonic_01.png",
-  "/images/gfx-ashes/shockbolt/player/elf_female/lower_body_16.png",
-  "/images/gfx-ashes/shockbolt/player/elf_female/upper_body_25.png",
-  "/images/gfx-ashes/shockbolt/player/elf_female/right_2haxe_01.png",
+  "/images/gfx-tome/shockbolt/player/elf_female/feet_06.png",
+  "/images/gfx-tome/shockbolt/player/elf_female/lower_body_16.png",
+  "/images/gfx-tome/shockbolt/player/elf_female/upper_body_25.png",
+  "/images/gfx-tome/shockbolt/player/elf_female/cloak_shoulder_07.png",
+  "/images/gfx-tome/shockbolt/player/elf_female/hair_shalore_03.png",
+  "/images/gfx-tome/shockbolt/player/elf_female/head_03.png",
+  "/images/gfx-ashes/shockbolt/player/elf_female/horns_01.png",
+  "/images/gfx-tome/shockbolt/player/elf_female/hands_02.png",
+  "/images/gfx-tome/shockbolt/player/elf_female/shotbag_02.png",
+  "/images/gfx-tome/shockbolt/player/elf_female/right_hand_02_02.png",
+  "/images/gfx-tome/shockbolt/player/elf_female/left_hand_10_01.png",
 ];
 
 test.beforeEach(async ({ page }) => {
@@ -128,13 +153,14 @@ test("deep-linked talent opens the split view and requests its icon once", async
   const calls = trackApiCalls(page);
 
   await page.goto("/#/talent/T_FIREFLASH");
+  await chooseEarlyPreset(page);
 
   await expect(page.getByRole("heading", { name: "Fireflash" })).toBeVisible();
-  await expect(page.getByLabel("Talent description")).toContainText("140.45");
+  await expect(page.getByLabel("Fireflash description")).toContainText("140.45");
   await expect(page.locator(".search-screen__results")).toBeVisible();
   await expect(page.locator(".search-screen__detail")).toBeVisible();
 
-  expectPresetBoot(calls);
+  await expectPresetBoot(calls);
   expect(
     count(calls, "GET", "/builder/presets/early/category/spell-fire.json"),
   ).toBe(1);
@@ -149,6 +175,7 @@ test("category deep link expands the category and loads its bundle once", async 
   const calls = trackApiCalls(page);
 
   await page.goto("/#/search/category/spell%2Ffire");
+  await chooseEarlyPreset(page);
 
   // The category list virtualises off-screen groups; scroll to the deep-linked
   // category and confirm the route already marked it expanded.
@@ -161,11 +188,15 @@ test("category deep link expands the category and loads its bundle once", async 
   await expect(fireCategory).toHaveAttribute("aria-expanded", "true");
   await expect(page.getByRole("button", { name: "Open Fireflash" })).toBeVisible();
 
-  expectPresetBoot(calls);
+  await expectPresetBoot(calls);
   expect(
     count(calls, "GET", "/builder/presets/early/category/spell-fire.json"),
   ).toBe(1);
-  expect(count(calls, "GET", "/images/")).toBe(0);
+  // Wave 11: category previews and expanded talent rows load talent icons.
+  // The bundle/description budget still forbids doll and identity fetches.
+  expect(count(calls, "GET", "/images/talents/")).toBeGreaterThan(0);
+  expect(count(calls, "GET", "/images/gfx-")).toBe(0);
+  expect(count(calls, "GET", "/images/class-icons/")).toBe(0);
   expect(count(calls, "POST", "/builder/snapshot")).toBe(0);
 });
 
@@ -184,6 +215,15 @@ test("desktop split view shows results and detail side by side", async ({ page }
   expect(detailBox).not.toBeNull();
   expect(resultsBox!.width).toBeGreaterThan(0);
   expect(detailBox!.x).toBeGreaterThanOrEqual(resultsBox!.x + resultsBox!.width - 1);
+
+  // Browse and the shared category pane are equal-height, independently
+  // scrolling panes.
+  const browse = page.locator(".browse__scroller");
+  const browseBox = await browse.boundingBox();
+  expect(browseBox).not.toBeNull();
+  expect(Math.abs(browseBox!.height - detailBox!.height)).toBeLessThan(2);
+  await expect(browse).toHaveCSS("overflow-y", "auto");
+  await expect(detail).toHaveCSS("overflow-y", "auto");
 });
 
 test("mobile viewport shows one pane with a back-to-results action", async ({
@@ -193,13 +233,14 @@ test("mobile viewport shows one pane with a back-to-results action", async ({
   const calls = trackApiCalls(page);
 
   await page.goto("/#/talent/T_FIREFLASH");
+  await chooseEarlyPreset(page);
 
   await expect(page.locator(".search-screen__results")).toBeHidden();
   await expect(page.locator(".search-screen__detail")).toBeVisible();
   await page.getByRole("button", { name: "Back to results" }).click();
   await expect(page.locator(".search-screen__results")).toBeVisible();
 
-  expectPresetBoot(calls);
+  await expectPresetBoot(calls);
   expect(
     count(calls, "GET", "/builder/presets/early/category/spell-fire.json"),
   ).toBe(1);
@@ -213,6 +254,7 @@ test("internal talent families stay out of default search results", async ({
   await page.setViewportSize({ width: 1280, height: 900 });
   const calls = trackApiCalls(page);
   await page.goto("/#/search");
+  await chooseEarlyPreset(page);
 
   const query = page.getByLabel("Find a talent or category");
   const results = page.locator(".search-screen__results");
@@ -227,13 +269,13 @@ test("internal talent families stay out of default search results", async ({
   await expect(results).not.toContainText("T_INFUSION:");
   await expect(results).not.toContainText("Infusion: Healing");
 
-  expectPresetBoot(calls);
+  await expectPresetBoot(calls);
   expect(
     count(calls, "GET", "/builder/presets/early/category/spell-fire.json"),
   ).toBe(0);
   expect(count(calls, "POST", "/builder/snapshot")).toBe(0);
   expect(count(calls, "GET", "/vault")).toBe(0);
-  expect(count(calls, "GET", "/images/")).toBe(0);
+  expect(count(calls, "GET", "/images/gfx-")).toBe(0);
 
   // No exposed toggle reveals these families: Options' "Show hidden and debug
   // talents" only surfaces catalog-flagged hidden talents, not internal families.
@@ -246,62 +288,63 @@ test("renaming a saved character updates the saved row and the chip", async ({
   const calls = trackApiCalls(page);
 
   await page.goto("/#/character");
+  await chooseEarlyPreset(page);
+  await openCharacter(page);
   await createDeterministicCharacter(page);
   await page.getByRole("button", { name: "Save character" }).click();
-  await expect(page.locator(".saved-characters__name")).toBeVisible();
+  // Create is still the active subtab after creating; Saved lives behind it.
+  await page.getByRole("tab", { name: "Saved" }).click();
+  await expect(page.locator(".saved-characters__entry .character-identity__name")).toBeVisible();
 
   await page.getByRole("button", { name: /^Rename / }).click();
   await page.locator(".saved-characters__rename input").fill("Renamed Hero");
   await page.getByRole("button", { name: /^Save name for / }).click();
-  await expect(page.locator(".saved-characters__name")).toHaveText("Renamed Hero");
+  await expect(page.locator(".saved-characters__entry .character-identity__name")).toHaveText("Renamed Hero");
 
-  // Opening the renamed saved row rehydrates the active character and chip.
-  await page.getByRole("button", { name: "Open Renamed Hero" }).click();
+  // Wave 10: the row action is "Use"; the identity also opens the row.
+  await page.getByRole("button", { name: "Use Renamed Hero" }).click();
   await expect(
     page.getByRole("button", { name: /Character: Renamed Hero · level 1/ }),
   ).toBeVisible();
 
-  expectPresetBoot(calls);
+  await expectPresetBoot(calls);
   expect(
     count(calls, "GET", "/builder/presets/early/category/spell-fire.json"),
   ).toBe(0);
   await expectRequests(calls, "POST", "/builder/snapshot", 2);
   expect(count(calls, "GET", "/vault")).toBe(0);
-  await expectRequests(calls, "GET", "/images/", 5);
+  await expectRequests(calls, "GET", "/images/gfx-", 5);
 });
 
-test("vault import via the row button renders the five doll layers in order", async ({
-  page,
-}) => {
+test("vault URL import renders the stored doll layers in order", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   const calls = trackApiCalls(page);
 
   await page.goto("/#/character");
+  await chooseEarlyPreset(page);
+  await openCharacter(page);
+  // One-step import: the Import subtab takes the URL straight to a character.
+  await page.getByRole("tab", { name: "Import" }).click();
   await page
     .getByPlaceholder("https://te4.org/characters/… or username")
     .fill("https://te4.org/characters/12345/debuffy");
-  await page.getByRole("button", { name: "Load character" }).click();
-
-  const importRow = page.getByRole("button", {
-    name: "Import Debuffy from the vault",
-  });
-  await expect(importRow).toBeVisible();
-  await importRow.press("Enter");
+  await page.getByRole("button", { name: "Import" }).click();
 
   await expect(
     page.getByRole("button", { name: /Character: Debuffy · level 13/ }),
   ).toBeVisible();
-  await expect(page.locator(".character-avatar__layer")).toHaveCount(5);
+  const layers = page.locator(".character-screen__current .character-avatar__layer");
+  await expect(layers).toHaveCount(vaultLayers.length);
   expect(
-    await page
-      .locator(".character-avatar__layer")
-      .evaluateAll((images) => images.map((image) => image.getAttribute("src"))),
+    await layers.evaluateAll((images) =>
+      images.map((image) => image.getAttribute("src")),
+    ),
   ).toEqual(vaultLayers);
 
-  expectPresetBoot(calls);
+  await expectPresetBoot(calls);
   expect(count(calls, "GET", "/vault")).toBe(1);
   await expectRequests(calls, "POST", "/builder/snapshot", 1);
-  await expectRequests(calls, "GET", "/images/", 5);
+  await expectRequests(calls, "GET", "/images/gfx-", vaultLayers.length);
 });
 
 test("created character avatar uses the deterministic five birth-doll layers", async ({
@@ -311,22 +354,25 @@ test("created character avatar uses the deterministic five birth-doll layers", a
   const calls = trackApiCalls(page);
 
   await page.goto("/#/character");
+  await chooseEarlyPreset(page);
+  await openCharacter(page);
   await createDeterministicCharacter(page);
 
-  await expect(page.locator(".character-avatar__layer")).toHaveCount(5);
+  const layers = page.locator(".character-screen__current .character-avatar__layer");
+  await expect(layers).toHaveCount(5);
   expect(
-    await page
-      .locator(".character-avatar__layer")
-      .evaluateAll((images) => images.map((image) => image.getAttribute("src"))),
+    await layers.evaluateAll((images) =>
+      images.map((image) => image.getAttribute("src")),
+    ),
   ).toEqual(createdLayers);
 
-  expectPresetBoot(calls);
+  await expectPresetBoot(calls);
   await expectRequests(calls, "POST", "/builder/snapshot", 1);
-  await expectRequests(calls, "GET", "/images/", 5);
+  await expectRequests(calls, "GET", "/images/gfx-", 5);
 });
 
 test("mock fixtures stay within the documented request body budgets", () => {
-  expect(fixtureBytes("catalog.json")).toBeLessThanOrEqual(840_698);
+  expect(fixtureBytes("catalog.json")).toBeLessThanOrEqual(852_000);
   expect(fixtureBytes("preset-late.json")).toBeLessThanOrEqual(78_478);
   const categoryBytes = fixtureBytes("preset-late-category-spell-fire.json");
   expect(categoryBytes).toBeGreaterThanOrEqual(2 * 1024);

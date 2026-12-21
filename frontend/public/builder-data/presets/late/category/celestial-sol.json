@@ -1,0 +1,125 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "",
+    "generic": false,
+    "id": "celestial/sol",
+    "name": "Sol",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_SOLAR_ORB",
+      "T_SOLAR_WIND",
+      "T_LUCENT_WRATH",
+      "T_LIGHTSPEED"
+    ],
+    "type": "celestial"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Fire out an orb of light that deals 111.76 light damage and then returns, dealing the same amount of damage again and reducing the cooldown by half (3) when it reaches you. The damage will increase with your spellpower. The ball will travel at most 28 distance to return to you.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_SOLAR_ORB",
+      "image": "solar_orb.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Fire out an orb of light that deals 98.78 light damage and then returns, dealing the same amount of damage again and reducing the cooldown by half (4) when it reaches you. The damage will increase with your spellpower. The ball will travel at most 28 distance to return to you.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Fire out an orb of light that deals 111.76 light damage and then returns, dealing the same amount of damage again and reducing the cooldown by half (3) when it reaches you. The damage will increase with your spellpower. The ball will travel at most 28 distance to return to you.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Solar Orb",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>While sustained, this ability speeds up outgoing projectiles by 98% while slowing incoming projectiles by 33%. The increase and decrease improve with your spellpower</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_SOLAR_WIND",
+      "image": "solar_wind.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>While sustained, this ability speeds up outgoing projectiles by 86% while slowing incoming projectiles by 31%. The increase and decrease improve with your spellpower</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>While sustained, this ability speeds up outgoing projectiles by 98% while slowing incoming projectiles by 33%. The increase and decrease improve with your spellpower</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Solar Wind",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>After 2 turns, the target area in (radius 2) is blasted with a beam of light, dealing 278.67 damage and lighting the area</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_LUCENT_WRATH",
+      "image": "lucent_wrath.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>After 3 turns, the target area in (radius 2) is blasted with a beam of light, dealing 246.29 damage and lighting the area</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>After 2 turns, the target area in (radius 2) is blasted with a beam of light, dealing 278.67 damage and lighting the area</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Lucent Wrath",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Instantly gain 108% percent of a turn.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_LIGHTSPEED",
+      "image": "lightspeed.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Instantly gain 100% percent of a turn.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Instantly gain 108% percent of a turn.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Lightspeed",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

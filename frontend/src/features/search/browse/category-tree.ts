@@ -15,7 +15,6 @@ import type {
   SourceKind,
 } from "../../../lib/types";
 import {
-  displayCategoryName,
   isSearchCategoryVisible,
   isSearchTalentVisible,
   type VisibilityOptions,
@@ -107,8 +106,27 @@ const SOURCE_LABELS: Record<SourceKind, string> = {
   "optional-campaign": "Optional · campaign",
 };
 
+/**
+ * Display-only trainer name for one category. Do not use this as a category
+ * name; it replaces only the trainer word in that category's optional badge.
+ */
+const TRAINER_LABEL_OVERRIDES: Readonly<Record<string, string>> = {
+  "race/parasite": "omnomnom",
+};
+
+function badgeLabel(kind: SourceKind, categoryId?: string): string {
+  const fallback = SOURCE_LABELS[kind] ?? kind;
+  if (kind !== "optional-trainer" || !categoryId) return fallback;
+
+  const override = TRAINER_LABEL_OVERRIDES[categoryId];
+  return override ? `Optional · ${override}` : fallback;
+}
+
 /** Human-readable badge list for a category's source kinds. */
-export function sourceBadges(kinds: SourceKind[]): BrowseBadge[] {
+export function sourceBadges(
+  kinds: SourceKind[],
+  categoryId?: string,
+): BrowseBadge[] {
   const seen = new Set<SourceKind>();
   const badges: BrowseBadge[] = [];
 
@@ -117,7 +135,7 @@ export function sourceBadges(kinds: SourceKind[]): BrowseBadge[] {
     seen.add(kind);
     badges.push({
       kind,
-      label: SOURCE_LABELS[kind] ?? kind,
+      label: badgeLabel(kind, categoryId),
       optional: kind.startsWith("optional-"),
     });
   }
@@ -191,19 +209,24 @@ export function buildBrowseTree(
 
     const meta = catalogCategories.get(entry.id);
     const type = entry.type || meta?.type || "other";
+    // Engine-declared placeholder types (for example `cunning/stealth-base`)
+    // have no talents and would only open an empty bucket.
+    const indexTalentCount = Math.max(
+      0,
+      entry.talentCount ?? meta?.talentIds.length ?? 0,
+    );
+    if (indexTalentCount === 0) continue;
+
     const hiddenTalents = (meta?.talentIds ?? []).filter(
       (id) => !isSearchTalentVisible({ id, categoryId: entry.id }, options),
     ).length;
     const category: BrowseCategory = {
       id: entry.id,
-      name: displayCategoryName(entry.id, entry.name || meta?.name || entry.id),
+      name: entry.name || meta?.name || entry.id,
       type,
       generic: entry.generic || meta?.generic || false,
       description: meta?.description ?? "",
-      talentCount: Math.max(
-        0,
-        (entry.talentCount ?? meta?.talentIds.length ?? 0) - hiddenTalents,
-      ),
+      talentCount: Math.max(0, indexTalentCount - hiddenTalents),
       sourceKinds: meta?.sourceKinds ?? [],
       commonMasteries: meta?.commonMasteries ?? [1.0],
       minLevel: meta?.min_lev,
@@ -287,8 +310,16 @@ export function buildBrowseRows(
       if (!expanded.has(category.id)) continue;
 
       const entry = bodies[category.id];
+      // During a preset/Adept switch the previous ready body stays visible
+      // until the replacement resolves. `CategoryBrowser` only swaps its body
+      // context after the async load, so this render happens at least once
+      // before that effect runs.
       const body: BrowseBodyState =
-        entry && entry.context === context ? entry.body : { status: "loading" };
+        entry?.context === context
+          ? entry.body
+          : entry?.body.status === "ready"
+            ? entry.body
+            : { status: "loading" };
       const height = bodyHeight(body);
 
       rows.push({

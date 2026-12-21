@@ -23,14 +23,15 @@ Replace `frontend/` with a web builder that:
 - stores characters locally in the browser, with no account system;
 - keeps the lookup path fast even when no backend is reachable.
 
-The default visit is a preset lookup. Character creation is one click away and
-must not slow down normal searching.
+The default visit is Import (Wave 6B). Search and preset lookup stay one click
+away, keep working without a character, and must not slow down normal
+searching.
 
 ## 2. Scope
 
 ### v1
 
-- Search landing page with Browse and Results.
+- Search with Browse and Results, one click from the Import landing route.
 - Preset mode: early/mid/late, each with and without Adept, served from
   statically cacheable bundles.
 - Preset-only cached operation when the backend is down, using normal HTTP
@@ -79,12 +80,12 @@ must not slow down normal searching.
 | Area | Decision |
 | --- | --- |
 | Framework | React + Vite + TypeScript. |
-| Old UI | Replaced: `frontend/` is the builder; the PoC moved to `frontend-legacy/` (`ea2e5a5`) and stays as the served fallback until parity. |
+| Old UI | Replaced: `frontend/` is the builder. The PoC fallback (`frontend-legacy/`) was removed during cleanup. |
 | Top-level destinations | Search, Character, Sheet, Talents, Prodigies. Options behind a gear. |
-| Default mode | Preset mode, Search → Browse, search box focused on desktop. |
+| Default mode | Import landing route; Search one click away, presets usable without a character. |
 | Presets | Early level 10 / 10 stats; Mid level 25 / 50 stats; Late level 50 / 100 stats. Luck 50. |
-| Preset Adept | Toggling Adept on an untouched preset swaps to the cached Adept bundle and does not create a character. |
-| Preset materialisation | The first non-Adept edit creates a character with the preset stats; default sandbox race/class is Cornac Adventurer. Show a gentle “custom presets may be slower” note. |
+| Preset Adept | With no character, Adept switches between the normal and Adept preset values and does not create a character. |
+| Starting from a preset | The first non-Adept edit, or “Start from this preset”, creates a character with the preset values; default sandbox race/class is Cornac Adventurer. Show a gentle “custom presets may be slower” note. |
 | New character | Random non-Adventurer, non-Wanderer race/class combination, random name; reroll button. |
 | Campaigns | Maj'Eyal and Orcs only. Default Maj'Eyal / Insane / Roguelike. |
 | Unlocks | Ignore race/class/category unlock state; show everything. |
@@ -95,7 +96,7 @@ must not slow down normal searching.
 | Derived values | User-overridable with a visible indicator and per-field reset. |
 | Level | No level-down UI. |
 | Prodigy points | Derived at levels 25 and 42. |
-| Adept | Real prodigy in character mode; cached display variant in preset mode. |
+| Adept | Real prodigy with normal point cost in character mode; with no character, switches preset values. |
 | Christmas | A checkbox that adds one fake prodigy point. No label, no event research in v1. |
 | Writhing Ring | Separate ring-granted prodigy slot, not an extra point. |
 | Antimagic | A permanent-action button, not a search checkbox. Full Zigur package. |
@@ -149,9 +150,9 @@ preset ──(Adept toggle)──> preset + adept bundle
 - `preset: early | mid | late`, `adept: boolean`.
 - No character document.
 - Renders from static preset bundles.
-- Adept only swaps the bundle.
-- Changing any other value materialises a character from the preset stats and
-  switches to character mode.
+- With no character, Adept switches between the normal and Adept preset values.
+- “Start from this preset”, or changing any other value, starts a character from
+  the preset values and switches to character mode.
 
 **Character mode**
 
@@ -169,6 +170,13 @@ Preset materialisation defaults to Cornac Adventurer as a neutral sandbox
 unless the user has already chosen a race/class. The UI must make it obvious
 that the character is now custom and that searches may be slower than the
 cached presets.
+
+**Interface naming (Wave 6B).** User-facing text says “preset”, never “preset
+template”, “materialise”, or “cached bundle”. A selected preset shows the shared
+character header (preset name and icon, level, Cornac Adventurer default) with a
+“Start from this preset” action; it is not a character until started. The copy
+glossary and identity shape are in
+[`builder-contract.md`](builder-contract.md#interface-copy).
 
 ### 4.3 Character document and snapshot
 
@@ -199,8 +207,16 @@ There are six preset contexts: `early|mid|late` × `adept: false|true`.
   cache headers.
 - The catalog and fuzzy index are also immutable per version.
 - The client loads the index once, then category bundles on demand.
-- If the backend is down, preset search/browse still works for categories the
-  browser has cached. This is not a full offline promise.
+- Wave 6A ships the catalog and the Late/Late-Adept indexes and category bundles
+  as committed static files under `frontend/public/builder-data/`, preferred
+  over backend endpoints in every environment. Early/Mid use backend endpoints
+  while healthy; their static bundles are deferred to a later wave.
+- With the backend down, Late/Late-Adept search/browse works from static data.
+  Early/Mid are unavailable with an explicit switch to Late. Routes stay
+  mounted; existing documents, preset selection, saved rows, and import state
+  are preserved and marked possibly stale, and one shell banner reports the
+  outage. Recovery on a `/health` success clears the banner without a reload.
+  This is not a full offline promise.
 - No service worker.
 
 Bundle size must be measured in the spike. If a full category bundle is too
@@ -272,9 +288,13 @@ warnings, not 500s.
 ### 6.1 Shell
 
 - Product name / home.
-- Global search entry.
+- Global search entry. Search is the landing route (`#/search`); top-level
+  navigation is Search, Character, Sheet, Talents, Prodigies. Import is not a
+  destination; it is Character's default tab.
 - Preset selector (Early/Mid/Late + Adept).
-- Character chip with autosave/dirty state and “back to preset”.
+- Character chip with autosave/dirty state and “back to preset”. With no
+  document it shows the active preset (`Presets: Late preset`), never a fake
+  empty character line.
 - Campaign selector in Character.
 - Gear → Options.
 - Toasts now; game-log drawer later.
@@ -283,8 +303,9 @@ Five destinations. Narrow screens use a bottom bar or horizontal tab strip.
 Do not hide the character chip behind a menu.
 
 With no character, Search/preset mode is fully usable; Character, Sheet,
-Talents, and Prodigies show a start-or-import prompt. Only the Adept toggle is
-available as a preset control.
+Talents, and Prodigies show a start-or-import prompt. The preset selector and
+“Start from this preset” are available as preset controls. Starting a preset is
+tier-faithful: Early 10/10, Mid 25/50, Late 50/100 (level / each core stat).
 
 ### 6.2 Search
 
@@ -304,7 +325,12 @@ Subtabs: Browse (default until results) and Results.
 - Results group by category only when the category has ≤ 8 matching members;
   otherwise flat list.
 - Detail panel updates on hover with a configurable delay; hover updates freeze
-  while the pointer is over the detail panel. Touch is tap-only.
+  while the pointer is over the detail panel. Touch is tap-only. Selecting a
+  talent shows its entire category in tier order with every description
+  expanded, highlighting the selected talent.
+- Descriptions use the advanced-display style: differing values for raw levels
+  1–5 are visible at once, with the character's current raw level bolded. The
+  point-group tooltip is the renderer title; richer scaling text is deferred.
 - Per-category common-mastery buttons (`1.0`, `1.3`, …).
 - Talent menu: Learn / Forget / set raw level / set exact effective TL / copy
   deep link. Category menu: Learn / Forget / set exact mastery / reset
@@ -317,11 +343,14 @@ Subtabs: Browse (default until results) and Results.
 
 ### 6.3 Character
 
-Three paths:
+Three tabs, opening on Import every time (`DEFAULT_CHARACTER_TAB = import`).
+The legacy `#/import` URL redirects to Character → Import.
 
 1. **New character**: random valid race/class (never Adventurer/Wanderer),
    random name, reroll combo and name.
-2. **Preset template**: pick early/mid/late, then race/class.
+2. **Preset**: pick early/mid/late, then race/class. “Start from this preset”
+   and the Create → Preset path seed level and core stats from the tier
+   (Early 10/10, Mid 25/50, Late 50/100).
 3. **Import**: te4 username listing with load-more and dead/winner colours, or
    vault link.
 
@@ -329,13 +358,17 @@ Campaign (Maj'Eyal/Orcs), difficulty, permadeath, race/subrace, class/subclass,
 sex, name.
 
 Saving: autosaved draft, explicit save, UUID-keyed list, duplicate/rename/
-delete, reset-to-vault with confirmation. “Endgamify” lives here.
+delete, reset-to-vault with confirmation. “Endgamify” lives here. Imported
+characters show “Go to vault” in the chip kebab and the current-character block.
 
 ### 6.4 Sheet
 
 Subtabs: General, Attack, Defense, Talents, Equipment.
 
-- General: level, identity, life, resources, pools.
+- General: level, identity, life, resources, pools. The identity header uses
+  the shared view from contract §Character identity view: name fallback,
+  `Level <n> · <race> <class>` line, and one icon treatment for created,
+  imported, saved, and preset-started characters.
 - Attack/Defense: derived values, editable with override marker and reset.
 - Talents: summary and link to Talents.
 - Equipment: read-only placeholder plus “carried quest items” for the four
@@ -347,8 +380,8 @@ Desktop groups: stats/pools, class categories, generic/optional categories,
 detail panel.
 
 - Data-driven category sizes.
-- Known categories in descriptor order; unknown/available categories
-  collapsed with a Learn action.
+- Known categories in engine talent-type order (the in-game order); unknown or
+  available categories collapsed with a Learn action.
 - Optional categories shown with source badges.
 - “Hide unknown” toggle; Adventurer defaults to collapsed unknown groups.
 - Left click adds a point, right click removes on desktop; detail panel always
@@ -363,7 +396,7 @@ detail panel.
 - Slots at 25 and 42; Christmas adds one fake point; Writhing Ring is a
   separate ring-granted slot.
 - All `uber/*` prodigies grouped by category, requirements shown.
-- Adept is a normal prodigy here; in preset mode it is the cached variant.
+- Adept is a normal prodigy here; with no character it switches preset values.
 - Prodigies that grant talents link to them.
 
 ### 6.7 Permanent actions
@@ -462,14 +495,15 @@ the approximation and allow easy bumping. Negative pools are allowed.
 - Protect the last point of class/category-granted `no_unlearn_last` talents.
 - Category Learn spends a fake category point if unknown.
 - One `+0.2` mastery purchase per category; exact mastery is advanced and
-  labelled non-canonical.
+  labelled “Set exact mastery”. Both live behind the category overflow menu
+  (contract §Category advanced controls).
 - Reset category returns to the race/class default state.
 - Optional categories are available in search/Browse with a source badge.
 
 ### 7.5 Effective levels
 
 - Normal editing sets raw; engine computes effective.
-- “Set exact effective TL” is an advanced render override; label it.
+- “Set exact effective TL” is an advanced render override; label it “custom”.
 - Adept adds 1.5 before mastery. Call `updateAllTalentsPassives()` after
   applying Adept when the “Adept Passive Fix” toggle is on (post-1.7.6
   behaviour); when off, emulate 1.7.6.
@@ -480,7 +514,7 @@ the approximation and allow easy bumping. Negative pools are allowed.
   prodigies, assume zero unspent.
 - Learning spends; forgetting returns.
 - Prodigies may grant talents/categories; engine replay handles it.
-- Adept spends a point in character mode; preset Adept is the cached bundle.
+- Adept spends a point in character mode; with no character it is the preset-values switch.
 - Christmas: +1 fake point, no label/research.
 - Writhing Ring: separate slot; enable picks a prodigy, disable removes it.
 - No level-down.
@@ -564,7 +598,7 @@ Carried forward from the design discussion; none block Wave 0.
   exceptions.
 - **Undead/arcane detection**: keep the `p:attr("undead")` /
   `has_arcane_knowledge` rules cited.
-- **Category order**: descriptor order for known class/race categories,
+- **Category order**: engine talent-type order for known class/race categories,
   alphabetical for Browse.
 - **Hidden/debug talents**: identify tutorial-only and non-player-usable
   entries for the “show hidden” option.

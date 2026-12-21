@@ -2,10 +2,10 @@
  * Sheet > Attack and Defense (T2.7).
  *
  * Scalar derived fields are renderer inputs, so edits are explicit
- * `set_override`-style values with a visible marker and a reset action. Nested
- * maps (`resists`, `damage_increase`, …) are read-only here: the contract's
- * `overrides.derived` is a flat numeric record and does not define a nested key
- * syntax.
+ * `set_override`-style values with a visible marker and a reset action. Imported
+ * vault values are anchors, not frozen overrides: they move with talent changes
+ * and are marked “From vault”. Nested maps (`resists`, `damage_increase`, …)
+ * are read-only here but use the same anchor-plus-delta projection.
  */
 
 import { useId } from "react";
@@ -16,8 +16,8 @@ import {
   DEFENSE_FIELDS,
   formatKeyLabel,
   formatSheetNumber,
-  numericMap,
   resolvedDerived,
+  resolvedDerivedMap,
   type DerivedFieldSpec,
 } from "./helpers";
 import { NumberField } from "./number-field";
@@ -49,19 +49,29 @@ function DerivedGroup({
       </header>
       <div className="sheet-field-grid">
         {fields.map((field) => {
-          const { computed, override, value } = resolvedDerived(
+          const { computed, value, source, baseline } = resolvedDerived(
             doc,
             snapshot,
             field.id,
           );
+          const fromVault = source === "vault";
+          const overridden = source === "manual" || fromVault;
           return (
             <NumberField
               key={field.id}
               label={field.label}
               suffix={field.suffix}
               value={value}
-              overridden={override !== null}
+              overridden={overridden}
+              overrideLabel={fromVault ? "From vault" : "Override"}
               computedValue={computed}
+              hint={
+                fromVault
+                  ? baseline === null
+                    ? "Imported vault value; showing the current engine value until the import baseline is ready."
+                    : "Imported vault value, adjusted for later talent and stat changes."
+                  : undefined
+              }
               disabled={!snapshot || !onSetDerivedOverride}
               onCommit={(next) => onSetDerivedOverride?.(field.id, next)}
               onReset={
@@ -81,10 +91,12 @@ function ValueMap({
   title,
   values,
   suffix,
+  imported = false,
 }: {
   title: string;
   values: Array<{ id: string; value: number }>;
   suffix?: string;
+  imported?: boolean;
 }) {
   const headingId = useId();
 
@@ -92,9 +104,12 @@ function ValueMap({
     <section className="sheet-section sheet-section--compact" aria-labelledby={headingId}>
       <header className="sheet-section__header">
         <h3 id={headingId}>{title}</h3>
+        {imported ? (
+          <span className="sheet-number__badge">From vault</span>
+        ) : null}
       </header>
       {values.length === 0 ? (
-        <p className="sheet-empty">No snapshot values.</p>
+        <p className="sheet-empty">Unknown.</p>
       ) : (
         <dl className="sheet-value-map">
           {values.map((entry) => (
@@ -114,8 +129,10 @@ function ValueMap({
 
 export function AttackPanel(props: DerivedPanelProps) {
   const { doc, snapshot, onSetDerivedOverride, onClearDerivedOverride } = props;
-  const derived = snapshot?.context.derived;
   const noteId = useId();
+  const importedDamage =
+    doc.vaultDerived?.anchor.damage_increase !== undefined;
+  const importedPen = doc.vaultDerived?.anchor.resist_pen !== undefined;
 
   return (
     <div className="sheet-panel-stack">
@@ -131,18 +148,20 @@ export function AttackPanel(props: DerivedPanelProps) {
         onClearDerivedOverride={onClearDerivedOverride}
       />
       <p className="sheet-note" id={noteId}>
-        Composite damage values are read-only; the contract does not define a
-        nested override key for them.
+        Damage bonuses follow later talent and stat changes and are read-only
+        here.
       </p>
       <ValueMap
         title="Damage increase"
-        values={numericMap(derived, "damage_increase")}
+        values={resolvedDerivedMap(doc, snapshot, "damage_increase")}
         suffix="%"
+        imported={importedDamage}
       />
       <ValueMap
         title="Resist penetration"
-        values={numericMap(derived, "resist_pen")}
+        values={resolvedDerivedMap(doc, snapshot, "resist_pen")}
         suffix="%"
+        imported={importedPen}
       />
     </div>
   );
@@ -150,8 +169,10 @@ export function AttackPanel(props: DerivedPanelProps) {
 
 export function DefensePanel(props: DerivedPanelProps) {
   const { doc, snapshot, onSetDerivedOverride, onClearDerivedOverride } = props;
-  const derived = snapshot?.context.derived;
   const noteId = useId();
+  const importedResists = doc.vaultDerived?.anchor.resists !== undefined;
+  const importedAffinity =
+    doc.vaultDerived?.anchor.damage_affinity !== undefined;
 
   return (
     <div className="sheet-panel-stack">
@@ -167,18 +188,19 @@ export function DefensePanel(props: DerivedPanelProps) {
         onClearDerivedOverride={onClearDerivedOverride}
       />
       <p className="sheet-note" id={noteId}>
-        Composite resistance values are read-only; the contract does not define a
-        nested override key for them.
+        Resistances follow later talent and stat changes and are read-only here.
       </p>
       <ValueMap
         title="Elemental resists"
-        values={numericMap(derived, "resists")}
+        values={resolvedDerivedMap(doc, snapshot, "resists")}
         suffix="%"
+        imported={importedResists}
       />
       <ValueMap
         title="Damage affinity"
-        values={numericMap(derived, "damage_affinity")}
+        values={resolvedDerivedMap(doc, snapshot, "damage_affinity")}
         suffix="%"
+        imported={importedAffinity}
       />
       <p className="sheet-note">
         Armor hardiness and fatigue use the renderer-derived values. Equipment is

@@ -1,7 +1,7 @@
 ---
 description: Implements one Python/Lua builder task in its own file set
 mode: subagent
-steps: 70
+steps: 90
 permissions:
   - action: "*"
     resource: "*"

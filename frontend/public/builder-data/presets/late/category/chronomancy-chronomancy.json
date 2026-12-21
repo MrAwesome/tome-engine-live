@@ -1,0 +1,126 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Allows you to glimpse the future, or become more aware of the present.",
+    "generic": true,
+    "id": "chronomancy/chronomancy",
+    "name": "Chronomancy",
+    "sourceKinds": [
+      "class",
+      "optional-escort"
+    ],
+    "talentIds": [
+      "T_PRECOGNITION",
+      "T_FORESIGHT",
+      "T_CONTINGENCY",
+      "T_SEE_THE_THREADS"
+    ],
+    "type": "chronomancy"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>You peer into the future, sensing creatures and traps in a radius of 27 for 12 turns.</p><p>If you know Foresight you'll gain additional defense and chance to shrug off critical hits (equal to your Foresight bonuses) while Precognition is active.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_PRECOGNITION",
+      "image": "precognition.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You peer into the future, sensing creatures and traps in a radius of 23 for 10 turns.</p><p>If you know Foresight you'll gain additional defense and chance to shrug off critical hits (equal to your Foresight bonuses) while Precognition is active.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You peer into the future, sensing creatures and traps in a radius of 27 for 12 turns.</p><p>If you know Foresight you'll gain additional defense and chance to shrug off critical hits (equal to your Foresight bonuses) while Precognition is active.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Precognition",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Gain 39 defense and 9% chance to shrug off critical hits.</p><p>If you have Precognition or See the Threads active these bonuses will be added to those effects, granting additional defense and chance to shrug off critical hits.</p><p>These bonuses scale with your Magic stat.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_FORESIGHT",
+      "image": "foresight.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Gain 35 defense and 8% chance to shrug off critical hits.</p><p>If you have Precognition or See the Threads active these bonuses will be added to those effects, granting additional defense and chance to shrug off critical hits.</p><p>These bonuses scale with your Magic stat.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Gain 39 defense and 9% chance to shrug off critical hits.</p><p>If you have Precognition or See the Threads active these bonuses will be added to those effects, granting additional defense and chance to shrug off critical hits.</p><p>These bonuses scale with your Magic stat.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Foresight",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Choose an activatable spell that affects only you, does not require a target, and does not have a fixed cooldown.  When you take damage that reduces your life below 50% the spell will automatically cast.</p><p>This spell will cast even if it is currently on cooldown, will not consume a turn or resources, and uses the talent level of Contingency or its own, whichever is lower.</p><p>This effect can only occur once every 50 turns and takes place after the damage is resolved.</p><p></p><p>Current Contingency Spell: None</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_CONTINGENCY",
+      "image": "contingency.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Choose an activatable spell that affects only you, does not require a target, and does not have a fixed cooldown.  When you take damage that reduces your life below 44% the spell will automatically cast.</p><p>This spell will cast even if it is currently on cooldown, will not consume a turn or resources, and uses the talent level of Contingency or its own, whichever is lower.</p><p>This effect can only occur once every 50 turns and takes place after the damage is resolved.</p><p></p><p>Current Contingency Spell: None</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Choose an activatable spell that affects only you, does not require a target, and does not have a fixed cooldown.  When you take damage that reduces your life below 50% the spell will automatically cast.</p><p>This spell will cast even if it is currently on cooldown, will not consume a turn or resources, and uses the talent level of Contingency or its own, whichever is lower.</p><p>This effect can only occur once every 50 turns and takes place after the damage is resolved.</p><p></p><p>Current Contingency Spell: None</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Contingency",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You peer into three possible futures, allowing you to explore each for 19 turns.  When the effect expires, you'll choose which of the three futures becomes your present.</p><p>If you know Foresight you'll gain additional defense and chance to shrug off critical hits (equal to your Foresight values) while See the Threads is active.</p><p>This spell splits the timeline.  Attempting to use another spell that also splits the timeline while this effect is active will be unsuccessful.</p><p>If you die in any thread you'll revert the timeline to the point when you first cast the spell and the effect will end.</p><p>This spell may only be used once per zone level.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_SEE_THE_THREADS",
+      "image": "see_the_threads.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You peer into three possible futures, allowing you to explore each for 15 turns.  When the effect expires, you'll choose which of the three futures becomes your present.</p><p>If you know Foresight you'll gain additional defense and chance to shrug off critical hits (equal to your Foresight values) while See the Threads is active.</p><p>This spell splits the timeline.  Attempting to use another spell that also splits the timeline while this effect is active will be unsuccessful.</p><p>If you die in any thread you'll revert the timeline to the point when you first cast the spell and the effect will end.</p><p>This spell may only be used once per zone level.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You peer into three possible futures, allowing you to explore each for 19 turns.  When the effect expires, you'll choose which of the three futures becomes your present.</p><p>If you know Foresight you'll gain additional defense and chance to shrug off critical hits (equal to your Foresight values) while See the Threads is active.</p><p>This spell splits the timeline.  Attempting to use another spell that also splits the timeline while this effect is active will be unsuccessful.</p><p>If you die in any thread you'll revert the timeline to the point when you first cast the spell and the effect will end.</p><p>This spell may only be used once per zone level.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "See the Threads",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

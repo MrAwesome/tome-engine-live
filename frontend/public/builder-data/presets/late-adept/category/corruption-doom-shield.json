@@ -1,0 +1,125 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Imbue yourself with the forces of Mal'Rok, the demon's homeworld, to protect and enhance.",
+    "generic": false,
+    "id": "corruption/doom-shield",
+    "name": "doom shield",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_OSMOSIS_SHIELD",
+      "T_HARDENED_CORE",
+      "T_DEMONIC_MADNESS",
+      "T_BLIGHTED_SHIELD"
+    ],
+    "type": "corruption"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>You infuse your shield with the energies of Urh'Rok, bringing about a magical shield that heals you for the first points of all damage you receive (based on your shield's block value) over 3 turns. This effect stacks.</p><p>Amount is 5 + 42% of your shield block value (currently 5).</p><p>At level 3 if a damage dealt is at least twice as high you have 76% chance to also remove a physical detrimental effect. This effect can only happen once per turn.</p><p>This spell disabled automatically on rest or run.</p><p><span style=\"font-weight: bold\"><span class=\"tstr-font-bold\">Activating the shield takes no time but de-activating it does.</span></span></p><p>The damage increases with spellpower.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_OSMOSIS_SHIELD",
+      "image": "osmosis_shield.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You infuse your shield with the energies of Urh'Rok, bringing about a magical shield that heals you for the first points of all damage you receive (based on your shield's block value) over 3 turns. This effect stacks.</p><p>Amount is 5 + 40% of your shield block value (currently 5).</p><p>At level 3 if a damage dealt is at least twice as high you have 70% chance to also remove a physical detrimental effect. This effect can only happen once per turn.</p><p>This spell disabled automatically on rest or run.</p><p><span style=\"font-weight: bold\"><span class=\"tstr-font-bold\">Activating the shield takes no time but de-activating it does.</span></span></p><p>The damage increases with spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You infuse your shield with the energies of Urh'Rok, bringing about a magical shield that heals you for the first points of all damage you receive (based on your shield's block value) over 3 turns. This effect stacks.</p><p>Amount is 5 + 42% of your shield block value (currently 5).</p><p>At level 3 if a damage dealt is at least twice as high you have 76% chance to also remove a physical detrimental effect. This effect can only happen once per turn.</p><p>This spell disabled automatically on rest or run.</p><p><span style=\"font-weight: bold\"><span class=\"tstr-font-bold\">Activating the shield takes no time but de-activating it does.</span></span></p><p>The damage increases with spellpower.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Osmosis Shield",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Taking example from Mal'Rok, the demon's homeworld you harden yourself.</p><p>Increases total armour by 46% + 10 and spellpower by 53.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_HARDENED_CORE",
+      "image": "hardened_core.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Taking example from Mal'Rok, the demon's homeworld you harden yourself.</p><p>Increases total armour by 37% + 10 and spellpower by 46.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Taking example from Mal'Rok, the demon's homeworld you harden yourself.</p><p>Increases total armour by 46% + 10 and spellpower by 53.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Hardened Core",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You spin around madly with your shield, bashing all those around you for 250% shield damage as darkness, confusing your foes for 5 turns.</p><p>At level 4 you also automatically block at the end.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_DEMONIC_MADNESS",
+      "image": "demonic_madness.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You spin around madly with your shield, bashing all those around you for 234% shield damage as darkness, confusing your foes for 5 turns.</p><p>At level 4 you also automatically block at the end.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You spin around madly with your shield, bashing all those around you for 250% shield damage as darkness, confusing your foes for 5 turns.</p><p>At level 4 you also automatically block at the end.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Demonic Madness",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Your shield is infused with a powerful blight. Anytime you block and apply a counterstrike effect the target is also afflicted by a curse of impotence.</p><p>Cursed creatures have all their damage decreased by 22% for 5 turns.</p><p>The effects will improve with your Spellpower.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_BLIGHTED_SHIELD",
+      "image": "blighted_shield.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Your shield is infused with a powerful blight. Anytime you block and apply a counterstrike effect the target is also afflicted by a curse of impotence.</p><p>Cursed creatures have all their damage decreased by 20% for 5 turns.</p><p>The effects will improve with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Your shield is infused with a powerful blight. Anytime you block and apply a counterstrike effect the target is also afflicted by a curse of impotence.</p><p>Cursed creatures have all their damage decreased by 22% for 5 turns.</p><p>The effects will improve with your Spellpower.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Blighted Shield",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

@@ -1,0 +1,126 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Physical conditioning.",
+    "generic": true,
+    "id": "technique/conditioning",
+    "name": "conditioning",
+    "sourceKinds": [
+      "class",
+      "optional-escort"
+    ],
+    "talentIds": [
+      "T_VITALITY",
+      "T_UNFLINCHING_RESOLVE",
+      "T_DAUNTING_PRESENCE",
+      "T_ADRENALINE_SURGE"
+    ],
+    "type": "technique"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>You recover faster from poisons, diseases and wounds, reducing the duration of all such effects by 52%.  </p><p>Whenever your life falls below 50%, your life regeneration increases by 155.8 for 8 turns (1246 total). This effect can only happen once every 15 turns.</p><p>The regeneration scales with your Constitution.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_VITALITY",
+      "image": "vitality.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You recover faster from poisons, diseases and wounds, reducing the duration of all such effects by 49%.  </p><p>Whenever your life falls below 50%, your life regeneration increases by 139.8 for 8 turns (1118 total). This effect can only happen once every 15 turns.</p><p>The regeneration scales with your Constitution.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You recover faster from poisons, diseases and wounds, reducing the duration of all such effects by 52%.  </p><p>Whenever your life falls below 50%, your life regeneration increases by 155.8 for 8 turns (1246 total). This effect can only happen once every 15 turns.</p><p>The regeneration scales with your Constitution.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Vitality",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You've learned to recover quickly from effects that would disable you. Each turn, you have a 62% chance to recover from a single stun effect.</p><p>At talent level 2 you may also recover from Blindness, at level 3 Confusion and Pins, and level 4 Disarms and Slows.</p><p>Effects will be cleansed with the priority order Stun &gt; Blind &gt; Confusion &gt; Pin &gt; Disarm &gt; Slow.</p><p>Only one effect may be recovered from each turn, and the chance to recover from an effect scales with your Constitution.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_UNFLINCHING_RESOLVE",
+      "image": "unflinching_resolve.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You've learned to recover quickly from effects that would disable you. Each turn, you have a 59% chance to recover from a single stun effect.</p><p>At talent level 2 you may also recover from Blindness, at level 3 Confusion and Pins, and level 4 Disarms and Slows.</p><p>Effects will be cleansed with the priority order Stun &gt; Blind &gt; Confusion &gt; Pin &gt; Disarm &gt; Slow.</p><p>Only one effect may be recovered from each turn, and the chance to recover from an effect scales with your Constitution.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You've learned to recover quickly from effects that would disable you. Each turn, you have a 62% chance to recover from a single stun effect.</p><p>At talent level 2 you may also recover from Blindness, at level 3 Confusion and Pins, and level 4 Disarms and Slows.</p><p>Effects will be cleansed with the priority order Stun &gt; Blind &gt; Confusion &gt; Pin &gt; Disarm &gt; Slow.</p><p>Only one effect may be recovered from each turn, and the chance to recover from an effect scales with your Constitution.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Unflinching Resolve",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Enemies are intimidated by your very presence.</p><p>Enemies within radius 6 have their Physical Power, Mindpower, and Spellpower reduced by 28.</p><p>The power of the intimidation effect improves with your Physical power</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_DAUNTING_PRESENCE",
+      "image": "daunting_presence.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Enemies are intimidated by your very presence.</p><p>Enemies within radius 6 have their Physical Power, Mindpower, and Spellpower reduced by 25.</p><p>The power of the intimidation effect improves with your Physical power</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Enemies are intimidated by your very presence.</p><p>Enemies within radius 6 have their Physical Power, Mindpower, and Spellpower reduced by 28.</p><p>The power of the intimidation effect improves with your Physical power</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Daunting Presence",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You release a surge of adrenaline that increases your Physical Power by 40 for 7 turns. While the effect is active, you may continue to fight beyond the point of exhaustion.</p><p>You may continue to use stamina based talents while at zero stamina at the cost of life.</p><p>The Physical Power increase will scale with your Constitution.</p><p>Using this talent does not take a turn.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_ADRENALINE_SURGE",
+      "image": "adrenaline_surge.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You release a surge of adrenaline that increases your Physical Power by 36 for 7 turns. While the effect is active, you may continue to fight beyond the point of exhaustion.</p><p>You may continue to use stamina based talents while at zero stamina at the cost of life.</p><p>The Physical Power increase will scale with your Constitution.</p><p>Using this talent does not take a turn.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You release a surge of adrenaline that increases your Physical Power by 40 for 7 turns. While the effect is active, you may continue to fight beyond the point of exhaustion.</p><p>You may continue to use stamina based talents while at zero stamina at the cost of life.</p><p>The Physical Power increase will scale with your Constitution.</p><p>Using this talent does not take a turn.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Adrenaline Surge",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

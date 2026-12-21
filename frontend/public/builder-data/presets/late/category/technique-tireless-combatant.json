@@ -1,0 +1,125 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Your will carries you through the most difficult struggles, allowing you to fight on when others would have collapsed from exhaustion.",
+    "generic": false,
+    "id": "technique/tireless-combatant",
+    "name": "Tireless Combatant",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_SKIRMISHER_BREATHING_ROOM",
+      "T_SKIRMISHER_PACE_YOURSELF",
+      "T_SKIRMISHER_DAUNTLESS_CHALLENGER",
+      "T_SKIRMISHER_THE_ETERNAL_WARRIOR"
+    ],
+    "type": "technique"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Any time you do not have an opponent in a square adjacent to you, you gain 7.4 Stamina regeneration. At talent level 3 or more, you also gain an equal amount of life regen when Breathing Room is active.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_SKIRMISHER_BREATHING_ROOM",
+      "image": "skirmisher_breathing_room.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Any time you do not have an opponent in a square adjacent to you, you gain 6.0 Stamina regeneration. At talent level 3 or more, you also gain an equal amount of life regen when Breathing Room is active.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Any time you do not have an opponent in a square adjacent to you, you gain 7.4 Stamina regeneration. At talent level 3 or more, you also gain an equal amount of life regen when Breathing Room is active.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Breathing Room",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Control your movements to increase your defenses. This allows you to shrug off minor damage and, if you have a shield equipped, preemptively Block in reaction to incoming damage.  </p><p>While this talent is activated, you are globally slowed by 5.0% and all damage you take is reduced by a flat 21.2.</p><p>If you have a shield equipped and Block is not on cooldown, any blockable damage that is greater than 33% of your block value (before resistances) will have a 40% chance to instantly activate Block.</p><p>The flat damage reduction will increase with your defense.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_SKIRMISHER_PACE_YOURSELF",
+      "image": "skirmisher_pace_yourself.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Control your movements to increase your defenses. This allows you to shrug off minor damage and, if you have a shield equipped, preemptively Block in reaction to incoming damage.  </p><p>While this talent is activated, you are globally slowed by 6.4% and all damage you take is reduced by a flat 18.7.</p><p>If you have a shield equipped and Block is not on cooldown, any blockable damage that is greater than 33% of your block value (before resistances) will have a 36% chance to instantly activate Block.</p><p>The flat damage reduction will increase with your defense.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Control your movements to increase your defenses. This allows you to shrug off minor damage and, if you have a shield equipped, preemptively Block in reaction to incoming damage.  </p><p>While this talent is activated, you are globally slowed by 5.0% and all damage you take is reduced by a flat 21.2.</p><p>If you have a shield equipped and Block is not on cooldown, any blockable damage that is greater than 33% of your block value (before resistances) will have a 40% chance to instantly activate Block.</p><p>The flat damage reduction will increase with your defense.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Pace Yourself",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>When the going gets tough, you get tougher. You gain 1.9 Stamina regen per enemy in sight, and beginning at talent level 3 and above, you also gain 6.2 life regen per enemy. The bonuses cap at 4 enemies.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_SKIRMISHER_DAUNTLESS_CHALLENGER",
+      "image": "skirmisher_dauntless_challenger.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>When the going gets tough, you get tougher. You gain 1.5 Stamina regen per enemy in sight, and beginning at talent level 3 and above, you also gain 5.0 life regen per enemy. The bonuses cap at 4 enemies.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>When the going gets tough, you get tougher. You gain 1.9 Stamina regen per enemy in sight, and beginning at talent level 3 and above, you also gain 6.2 life regen per enemy. The bonuses cap at 4 enemies.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Dauntless Challenger",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>For each turn you spend stamina, you gain 3.0% resist all and 0.7% all resistances cap for 3 turns. The buff stacks up to 5 times, and each new application refreshes the duration.</p><p>Additionally, at talent level 5 and above, Breathing Room and Dauntless Challenger are 19% more effective.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_SKIRMISHER_THE_ETERNAL_WARRIOR",
+      "image": "skirmisher_the_eternal_warrior.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>For each turn you spend stamina, you gain 2.5% resist all and 0.6% all resistances cap for 3 turns. The buff stacks up to 5 times, and each new application refreshes the duration.</p><p>Additionally, at talent level 5 and above, Breathing Room and Dauntless Challenger are 19% more effective.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>For each turn you spend stamina, you gain 3.0% resist all and 0.7% all resistances cap for 3 turns. The buff stacks up to 5 times, and each new application refreshes the duration.</p><p>Additionally, at talent level 5 and above, Breathing Room and Dauntless Challenger are 19% more effective.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "The Eternal Warrior",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

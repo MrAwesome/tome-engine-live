@@ -1,0 +1,126 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Nature heals and cleans you.",
+    "generic": true,
+    "id": "wild-gift/harmony",
+    "name": "harmony",
+    "sourceKinds": [
+      "class",
+      "optional-campaign"
+    ],
+    "talentIds": [
+      "T_WATERS_OF_LIFE",
+      "T_ELEMENTAL_HARMONY",
+      "T_ONE_WITH_NATURE",
+      "T_HEALING_NEXUS"
+    ],
+    "type": "wild-gift"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>The waters of life flow through you, purifying any poisons or diseases currently affecting you.</p><p>For 14 turns, all poisons and diseases will heal you instead of damaging you.</p><p>When activated, it also heals you for 46 life for each disease or poison you have.</p><p>The healing per disease/poison will increase with your Willpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_WATERS_OF_LIFE",
+      "image": "waters_of_life.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>The waters of life flow through you, purifying any poisons or diseases currently affecting you.</p><p>For 12 turns, all poisons and diseases will heal you instead of damaging you.</p><p>When activated, it also heals you for 42 life for each disease or poison you have.</p><p>The healing per disease/poison will increase with your Willpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>The waters of life flow through you, purifying any poisons or diseases currently affecting you.</p><p>For 14 turns, all poisons and diseases will heal you instead of damaging you.</p><p>When activated, it also heals you for 46 life for each disease or poison you have.</p><p>The healing per disease/poison will increase with your Willpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Waters of Life",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Befriend the natural elements that constitute nature. Each time you are hit by one of the elements, you gain a special effect for 5 turns. This can only happen every 5 turns.</p><p>Fire: +35% global speed</p><p>Cold: +30 Armour</p><p>Lightning: +24 to all stats</p><p>Acid: +49.31 life regen</p><p>Nature: +18% to all resists</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_ELEMENTAL_HARMONY",
+      "image": "elemental_harmony.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Befriend the natural elements that constitute nature. Each time you are hit by one of the elements, you gain a special effect for 5 turns. This can only happen every 5 turns.</p><p>Fire: +29% global speed</p><p>Cold: +25 Armour</p><p>Lightning: +20 to all stats</p><p>Acid: +40.00 life regen</p><p>Nature: +15% to all resists</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Befriend the natural elements that constitute nature. Each time you are hit by one of the elements, you gain a special effect for 5 turns. This can only happen every 5 turns.</p><p>Fire: +35% global speed</p><p>Cold: +30 Armour</p><p>Lightning: +24 to all stats</p><p>Acid: +49.31 life regen</p><p>Nature: +18% to all resists</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Elemental Harmony",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Commune with nature, removing the infusion saturation effect and reducing the cooldown of 4 infusions by 5 turns.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_ONE_WITH_NATURE",
+      "image": "one_with_nature.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Commune with nature, removing the infusion saturation effect and reducing the cooldown of 4 infusions by 5 turns.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Commune with nature, removing the infusion saturation effect and reducing the cooldown of 4 infusions by 5 turns.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "One with Nature",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>A wave of natural energies flow around you in a radius of 7.  All creatures in the area will be affected by the Healing Nexus effect for 10 turns.</p><p>On you, this effect causes each heal received to restore 11 equilibrium and be 170% effective.</p><p>On other creatures, all healing is intercepted and redirected to you at 70% efficiency.</p><p>Only direct healing (not normal regeneration) is affected.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_HEALING_NEXUS",
+      "image": "healing_nexus.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>A wave of natural energies flow around you in a radius of 6.  All creatures in the area will be affected by the Healing Nexus effect for 9 turns.</p><p>On you, this effect causes each heal received to restore 10 equilibrium and be 164% effective.</p><p>On other creatures, all healing is intercepted and redirected to you at 64% efficiency.</p><p>Only direct healing (not normal regeneration) is affected.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>A wave of natural energies flow around you in a radius of 7.  All creatures in the area will be affected by the Healing Nexus effect for 10 turns.</p><p>On you, this effect causes each heal received to restore 11 equilibrium and be 170% effective.</p><p>On other creatures, all healing is intercepted and redirected to you at 70% efficiency.</p><p>Only direct healing (not normal regeneration) is affected.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Healing Nexus",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

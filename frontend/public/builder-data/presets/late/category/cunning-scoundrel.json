@@ -1,0 +1,147 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      0.9,
+      1.0,
+      1.3
+    ],
+    "description": "The use of ungentlemanly techniques.",
+    "generic": true,
+    "id": "cunning/scoundrel",
+    "name": "scoundrel",
+    "sourceKinds": [
+      "class",
+      "optional-prodigy"
+    ],
+    "talentIds": [
+      "T_LACERATING_STRIKES",
+      "T_SCOUNDREL",
+      "T_MISDIRECTION",
+      "T_FUMBLE"
+    ],
+    "type": "cunning"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Your melee and ranged attacks have a 54% chance to shred enemies inflicting an additional 100% of the damage dealt as a bleed over 4 turns.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_LACERATING_STRIKES",
+      "image": "lacerating_strikes.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Your melee and ranged attacks have a 49% chance to shred enemies inflicting an additional 100% of the damage dealt as a bleed over 4 turns.</p>",
+          "effectiveLevel": 4.5,
+          "mastery": 0.9
+        },
+        {
+          "description": "<p>Your melee and ranged attacks have a 50% chance to shred enemies inflicting an additional 100% of the damage dealt as a bleed over 4 turns.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Your melee and ranged attacks have a 54% chance to shred enemies inflicting an additional 100% of the damage dealt as a bleed over 4 turns.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Lacerating Strikes",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Your melee and ranged attacks inflict distracting wounds that reduce the target’s critical strike multiplier by 60% for 5 turns. </p><p>In addition, your attacks have a 35% chance to inflict a painful wound that causes them to forget a random talent for 4 turns.  The last effect cannot occur more than once per turn per target.</p><p></p>",
+      "effectiveLevel": 6.5,
+      "id": "T_SCOUNDREL",
+      "image": "scoundrel.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Your melee and ranged attacks inflict distracting wounds that reduce the target’s critical strike multiplier by 51% for 5 turns. </p><p>In addition, your attacks have a 28% chance to inflict a painful wound that causes them to forget a random talent for 4 turns.  The last effect cannot occur more than once per turn per target.</p><p></p>",
+          "effectiveLevel": 4.5,
+          "mastery": 0.9
+        },
+        {
+          "description": "<p>Your melee and ranged attacks inflict distracting wounds that reduce the target’s critical strike multiplier by 53% for 5 turns. </p><p>In addition, your attacks have a 30% chance to inflict a painful wound that causes them to forget a random talent for 4 turns.  The last effect cannot occur more than once per turn per target.</p><p></p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Your melee and ranged attacks inflict distracting wounds that reduce the target’s critical strike multiplier by 60% for 5 turns. </p><p>In addition, your attacks have a 35% chance to inflict a painful wound that causes them to forget a random talent for 4 turns.  The last effect cannot occur more than once per turn per target.</p><p></p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Scoundrel's Strategies",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Your abilities in sowing confusion and chaos have reached their peak.  Whenever a foe attempts to apply a detrimental physical effect to you, they have a 35% chance to fail. If there is an adjacent enemy to you, you misdirect your foe into applying it to them at 55% duration.</p><p>You gain 46 defense.</p><p>The chance to apply status effects increases with your Accuracy and the Defense with your Cunning.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_MISDIRECTION",
+      "image": "misdirection.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Your abilities in sowing confusion and chaos have reached their peak.  Whenever a foe attempts to apply a detrimental physical effect to you, they have a 30% chance to fail. If there is an adjacent enemy to you, you misdirect your foe into applying it to them at 48% duration.</p><p>You gain 40 defense.</p><p>The chance to apply status effects increases with your Accuracy and the Defense with your Cunning.</p>",
+          "effectiveLevel": 4.5,
+          "mastery": 0.9
+        },
+        {
+          "description": "<p>Your abilities in sowing confusion and chaos have reached their peak.  Whenever a foe attempts to apply a detrimental physical effect to you, they have a 31% chance to fail. If there is an adjacent enemy to you, you misdirect your foe into applying it to them at 50% duration.</p><p>You gain 42 defense.</p><p>The chance to apply status effects increases with your Accuracy and the Defense with your Cunning.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Your abilities in sowing confusion and chaos have reached their peak.  Whenever a foe attempts to apply a detrimental physical effect to you, they have a 35% chance to fail. If there is an adjacent enemy to you, you misdirect your foe into applying it to them at 55% duration.</p><p>You gain 46 defense.</p><p>The chance to apply status effects increases with your Accuracy and the Defense with your Cunning.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Misdirection",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Your melee and ranged attacks leave your foes unable to focus on any complex actions, giving them a stacking 3% chance of failure the next time they try to use a talent (to a maximum of 45%).</p><p>If any effect causes the target's turn to fail they fumble and injure themself, taking 260.31 physical damage.</p><p>If the turn loss was caused by this effect then Fumble is removed.</p><p>The damage dealt increases with your Cunning.</p><p></p>",
+      "effectiveLevel": 6.5,
+      "id": "T_FUMBLE",
+      "image": "fumble.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Your melee and ranged attacks leave your foes unable to focus on any complex actions, giving them a stacking 3% chance of failure the next time they try to use a talent (to a maximum of 39%).</p><p>If any effect causes the target's turn to fail they fumble and injure themself, taking 224.42 physical damage.</p><p>If the turn loss was caused by this effect then Fumble is removed.</p><p>The damage dealt increases with your Cunning.</p><p></p>",
+          "effectiveLevel": 4.5,
+          "mastery": 0.9
+        },
+        {
+          "description": "<p>Your melee and ranged attacks leave your foes unable to focus on any complex actions, giving them a stacking 3% chance of failure the next time they try to use a talent (to a maximum of 39%).</p><p>If any effect causes the target's turn to fail they fumble and injure themself, taking 234.11 physical damage.</p><p>If the turn loss was caused by this effect then Fumble is removed.</p><p>The damage dealt increases with your Cunning.</p><p></p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Your melee and ranged attacks leave your foes unable to focus on any complex actions, giving them a stacking 3% chance of failure the next time they try to use a talent (to a maximum of 45%).</p><p>If any effect causes the target's turn to fail they fumble and injure themself, taking 260.31 physical damage.</p><p>If the turn loss was caused by this effect then Fumble is removed.</p><p>The damage dealt increases with your Cunning.</p><p></p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Fumble",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

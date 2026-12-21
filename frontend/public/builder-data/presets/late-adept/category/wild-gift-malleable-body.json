@@ -1,0 +1,74 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0
+    ],
+    "description": "Your body's anatomy is starting to blur.",
+    "generic": false,
+    "id": "wild-gift/malleable-body",
+    "name": "malleable body",
+    "sourceKinds": [],
+    "talentIds": [
+      "T_AZDADAZDAZDAZD",
+      "T_ERVEVEV",
+      "T_ZECZCZECZEC",
+      "T_INDISCERNIBLE_ANATOMYBLABLA"
+    ],
+    "type": "wild-gift"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Your body is more like that of an ooze, you can split into two for 13 turns.</p><p>Your original self has the original ooze aspect while your mitosis gains the acid aspect.</p><p>If you know the Oozing Blades tree all the talents inside are exchanged for those of the Corrosive Blades tree.</p><p>Your two selves share the same healthpool.</p><p>While you are split both of you gain 25% all resistances.</p><p>Resistances will increase with Mindpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_AZDADAZDAZDAZD",
+      "image": "azdadazdazdazd.png",
+      "mastery": 1.0,
+      "name": "azdadazdazdazd",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Improve your fungus to allow it to take a part of any healing you receive and improve it.</p><p>Each time you are healed you get a regeneration effect for 6 turns that heals you of 61% of the direct heal you received.</p><p>The effect will increase with your Mindpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_ERVEVEV",
+      "image": "ervevev.png",
+      "mastery": 1.0,
+      "name": "ervevev",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Both of you swap place in an instant, creatures attacking one will target the other.</p><p>While swaping you briefly merge together, boosting all your nature and acid damage by 39% for 6 turns and healing you for 282.</p><p>Damage and healing increase with Mindpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_ZECZCZECZEC",
+      "image": "zeczczeczec.png",
+      "mastery": 1.0,
+      "name": "zeczczeczec",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Your body's internal organs are melted together, making it much harder to suffer critical hits.</p><p>All direct critical hits (physical, mental, spells) against you have a 75% chance to instead do their normal damage.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_INDISCERNIBLE_ANATOMYBLABLA",
+      "image": "indiscernible_anatomyblabla.png",
+      "mastery": 1.0,
+      "name": "Indiscernible Anatomyblabla",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

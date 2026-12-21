@@ -25,6 +25,10 @@ import {
   type CharacterRecord,
   type CharacterSummary,
 } from "../../../db/index";
+import {
+  CharacterIdentity,
+  identityForSavedSummary,
+} from "../identity/identity";
 import "./saved-characters.css";
 
 const defaultList = () => listCharacters();
@@ -46,10 +50,11 @@ export interface SavedCharactersProps {
   rename?: (id: string, name: string) => Promise<unknown>;
   onOpen?: (record: CharacterRecord) => void | Promise<void>;
   onResetToVault?: (id: string) => void | Promise<unknown>;
+  onReloadFromVault?: (id: string) => void | Promise<unknown>;
   onEndgamify?: (id: string) => void | Promise<unknown>;
 }
 
-type PendingKind = "delete" | "reset" | "endgamify";
+type PendingKind = "delete" | "reset" | "reload" | "endgamify";
 
 interface PendingAction {
   kind: PendingKind;
@@ -86,7 +91,9 @@ function updatedLabel(value: string): string {
 function confirmVerb(kind: PendingKind): string {
   switch (kind) {
     case "reset":
-      return "reset to vault";
+      return "reset to saved vault";
+    case "reload":
+      return "reload from te4.org vault";
     case "endgamify":
       return "endgamify";
     default:
@@ -102,6 +109,7 @@ export function SavedCharacters({
   rename = defaultRename,
   onOpen,
   onResetToVault,
+  onReloadFromVault,
   onEndgamify,
 }: SavedCharactersProps) {
   const headingId = useId();
@@ -136,6 +144,21 @@ export function SavedCharacters({
 
   useEffect(() => {
     void refresh();
+  }, [refresh]);
+
+  useEffect(() => {
+    function refreshOnSignal(): void {
+      void refresh();
+    }
+    function refreshWhenVisible(): void {
+      if (document.visibilityState === "visible") refreshOnSignal();
+    }
+    window.addEventListener("focus", refreshOnSignal);
+    document.addEventListener("visibilitychange", refreshWhenVisible);
+    return () => {
+      window.removeEventListener("focus", refreshOnSignal);
+      document.removeEventListener("visibilitychange", refreshWhenVisible);
+    };
   }, [refresh]);
 
   useEffect(() => {
@@ -246,7 +269,17 @@ export function SavedCharacters({
       void perform(
         key,
         () => Promise.resolve(reset(row.id)),
-        `Reset ${row.name} to the original vault import.`,
+        `Reset ${row.name} to the saved vault import.`,
+      );
+      return;
+    }
+    if (kind === "reload") {
+      const reload = onReloadFromVault;
+      if (!reload) return;
+      void perform(
+        key,
+        () => Promise.resolve(reload(row.id)),
+        `Reloaded ${row.name} from te4.org vault.`,
       );
       return;
     }
@@ -275,15 +308,6 @@ export function SavedCharacters({
             first
           </p>
         </div>
-        <button
-          type="button"
-          disabled={disabled}
-          onClick={() => {
-            void refresh();
-          }}
-        >
-          Refresh saved characters
-        </button>
       </header>
 
       {loading ? (
@@ -366,11 +390,22 @@ export function SavedCharacters({
                         </p>
                       ) : null}
                     </form>
+                  ) : onOpen ? (
+                    <button
+                      type="button"
+                      className="saved-characters__identity"
+                      aria-label={`Use ${row.name}`}
+                      disabled={disabled}
+                      onClick={() => handleOpen(row)}
+                    >
+                      <CharacterIdentity view={identityForSavedSummary(row)} />
+                    </button>
                   ) : (
-                    <p className="saved-characters__name">{row.name}</p>
+                    <CharacterIdentity view={identityForSavedSummary(row)} />
                   )}
                   <p className="saved-characters__meta">
-                    Level {row.level} · {originLabel(row.origin)} · updated{" "}
+                    {isRenaming ? `Level ${row.level} · ` : null}
+                    {originLabel(row.origin)} · updated{" "}
                     <time dateTime={row.updatedAt}>
                       {updatedLabel(row.updatedAt)}
                     </time>
@@ -392,10 +427,11 @@ export function SavedCharacters({
                   {onOpen ? (
                     <button
                       type="button"
+                      title={`Use ${row.name}`}
                       disabled={disabled}
                       onClick={() => handleOpen(row)}
                     >
-                      Open {row.name}
+                      Use
                     </button>
                   ) : null}
                   <button
@@ -413,7 +449,20 @@ export function SavedCharacters({
                         setPending({ kind: "reset", row })
                       }
                     >
-                      Reset to vault for {row.name}
+                      Reset to saved vault for {row.name}
+                    </button>
+                  ) : null}
+                  {row.origin === "vault" &&
+                  row.vaultUrl &&
+                  onReloadFromVault ? (
+                    <button
+                      type="button"
+                      disabled={disabled}
+                      onClick={() =>
+                        setPending({ kind: "reload", row })
+                      }
+                    >
+                      Reload from te4.org vault for {row.name}
                     </button>
                   ) : null}
                   {onEndgamify ? (
@@ -444,10 +493,12 @@ export function SavedCharacters({
                   >
                     <p>
                       {pendingHere.kind === "reset"
-                        ? "This discards local edits and reloads the original vault sheet."
-                        : pendingHere.kind === "endgamify"
-                          ? "This sets level 50, stats 100, every modelled permanent action, and four orbs. It cannot be undone."
-                          : "This removes the saved character and its draft."}
+                        ? "This discards local edits and restores the saved vault import."
+                        : pendingHere.kind === "reload"
+                          ? "This downloads the current te4.org vault sheet and replaces the saved character."
+                          : pendingHere.kind === "endgamify"
+                            ? "This sets level 50, stats 100, every modelled permanent action, and four orbs. It cannot be undone."
+                            : "This removes the saved character and its draft."}
                     </p>
                     <div className="saved-characters__confirm-actions">
                       <button

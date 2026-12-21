@@ -26,12 +26,8 @@
   --color-success: #7fd4a0;
   --color-warning: #f0b45f;
 
-  /* Talent point colours, mirrors the renderer's 1-5 spans */
-  --color-point-1: #8fb8ff;
-  --color-point-2: #8fe0a1;
-  --color-point-3: #f0d27f;
-  --color-point-4: #f0a46a;
-  --color-point-5: #ef8f8f;
+  /* Talent point values in advanced-display descriptions */
+  --color-talent-point: #00a000;
 
   /* Spacing scale */
   --space-0: 0;

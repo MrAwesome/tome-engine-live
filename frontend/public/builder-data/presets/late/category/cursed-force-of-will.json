@@ -1,0 +1,125 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Invoke the powerful force of your will.",
+    "generic": false,
+    "id": "cursed/force-of-will",
+    "name": "force of will",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_WILLFUL_STRIKE",
+      "T_DEFLECTION",
+      "T_BLAST",
+      "T_UNSEEN_FORCE"
+    ],
+    "type": "cursed"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Focusing your hate, you strike your foe with unseen force for 217 damage and 2 knockback.</p><p>In addition, your ability to channel force with this talent increases all critical damage by 17% (currently: 0%)</p><p>Damage increases with your Mindpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_WILLFUL_STRIKE",
+      "image": "willful_strike.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Focusing your hate, you strike your foe with unseen force for 191 damage and 2 knockback.</p><p>In addition, your ability to channel force with this talent increases all critical damage by 15% (currently: 0%)</p><p>Damage increases with your Mindpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Focusing your hate, you strike your foe with unseen force for 217 damage and 2 knockback.</p><p>In addition, your ability to channel force with this talent increases all critical damage by 17% (currently: 0%)</p><p>Damage increases with your Mindpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Willful Strike",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Create a barrier that siphons hate from you at the rate of 0.2 a turn. The barrier will deflect 50% of incoming damage with the force of your will, up to 314 damage. The barrier charges at a rate of 1/10 of its maximum charge per turn.</p><p>In addition, your ability to channel force with this talent increases all critical damage by 17% (currently: 0%)</p><p>The maximum damage deflected increases with your Mindpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_DEFLECTION",
+      "image": "deflection.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Create a barrier that siphons hate from you at the rate of 0.2 a turn. The barrier will deflect 50% of incoming damage with the force of your will, up to 278 damage. The barrier charges at a rate of 1/12 of its maximum charge per turn.</p><p>In addition, your ability to channel force with this talent increases all critical damage by 15% (currently: 0%)</p><p>The maximum damage deflected increases with your Mindpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Create a barrier that siphons hate from you at the rate of 0.2 a turn. The barrier will deflect 50% of incoming damage with the force of your will, up to 314 damage. The barrier charges at a rate of 1/10 of its maximum charge per turn.</p><p>In addition, your ability to channel force with this talent increases all critical damage by 17% (currently: 0%)</p><p>The maximum damage deflected increases with your Mindpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Deflection",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You rage coalesces at a single point, and then explodes outward, blasting enemies within a radius of 4 in all directions. The blast causes 233 damage and 2 knockback at the center, that decreases with distance. Anyone caught in the explosion will also be dazed for 3 turns.</p><p>In addition, your ability to channel force with this talent increases all critical damage by 17% (currently: 0%)</p><p>Damage increases with your Mindpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_BLAST",
+      "image": "blast.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You rage coalesces at a single point, and then explodes outward, blasting enemies within a radius of 3 in all directions. The blast causes 206 damage and 2 knockback at the center, that decreases with distance. Anyone caught in the explosion will also be dazed for 3 turns.</p><p>In addition, your ability to channel force with this talent increases all critical damage by 15% (currently: 0%)</p><p>Damage increases with your Mindpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You rage coalesces at a single point, and then explodes outward, blasting enemies within a radius of 4 in all directions. The blast causes 233 damage and 2 knockback at the center, that decreases with distance. Anyone caught in the explosion will also be dazed for 3 turns.</p><p>In addition, your ability to channel force with this talent increases all critical damage by 17% (currently: 0%)</p><p>Damage increases with your Mindpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Blast",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Your fury becomes an unseen force that randomly lashes out at foes around you. For 11 turns you strike 2 (81% chance for 3) nearby target(s) within range 5 doing 105 damage and 2 knockback. The number of extra strikes increases at higher talent levels.</p><p>In addition, your ability to channel force with this talent increases all critical damage by 17% (currently: 0%)</p><p>Damage increases with your Mindpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_UNSEEN_FORCE",
+      "image": "unseen_force.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Your fury becomes an unseen force that randomly lashes out at foes around you. For 10 turns you strike 2 (50% chance for 3) nearby target(s) within range 5 doing 93 damage and 2 knockback. The number of extra strikes increases at higher talent levels.</p><p>In addition, your ability to channel force with this talent increases all critical damage by 15% (currently: 0%)</p><p>Damage increases with your Mindpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Your fury becomes an unseen force that randomly lashes out at foes around you. For 11 turns you strike 2 (81% chance for 3) nearby target(s) within range 5 doing 105 damage and 2 knockback. The number of extra strikes increases at higher talent levels.</p><p>In addition, your ability to channel force with this talent increases all critical damage by 17% (currently: 0%)</p><p>Damage increases with your Mindpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Unseen Force",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

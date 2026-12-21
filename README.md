@@ -21,34 +21,59 @@ renders talent descriptions on demand.
   orchestrator playbook.
 - [`docs/interesting-statistics.md`](docs/interesting-statistics.md) —
   generated ToME content/mastery statistics.
+- [`docs/deployment.md`](docs/deployment.md) — Fly, GitHub Pages, and
+  self-contained backend image topologies.
+- [`docs/hosting-todo.md`](docs/hosting-todo.md) — phased hosting and
+  distribution todo, starting with a northern-hemisphere test deployment.
 
-## Codespace setup
+## Live deployment
 
-From this checkout on the host:
+The live test has two pieces:
+
+- Backend and same-origin fallback: <https://tome-live.fly.dev/>
+- Primary frontend: <https://mrawesome.github.io/tome-live/>
+
+The default deploy for runtime changes is:
 
 ```sh
-scripts/init-codespace.sh
+scripts/deploy-live.sh
 ```
 
-The script finds or creates a Codespace for this repository, uploads
-`~/te4-plus-dlc.tar.zstd`, and extracts it into `~/t-engine4` in the Codespace.
-The default machine is `standardLinux32gb` (4 cores, 16 GB); override the
-defaults with `CODESPACE`, `MACHINE`, `TARBALL`, or `REPO`.
+It builds the Fly frontend, appends the working-tree backend and frontend to
+the existing Fly base image with `crane`, deploys the app, publishes Pages, and
+restores `frontend/dist` for same-origin local use. It needs `flyctl`, Node, and
+Git, but no local Docker daemon. If it succeeds, print its last two lines.
 
-Then inside the Codespace:
+The overlay path does not rebuild the base image. If the ToME/DLC tree, doll
+images, or a base-image Dockerfile changes, first rebuild the base with
+`scripts/deploy-fly-test.sh` on a Docker/buildx host. The Fly Free plan without
+a card still stops Machines after 5 minutes; add a card or upgrade to Pay As You
+Go for continuous uptime.
+
+Local development uses the direct runner:
 
 ```sh
-cd /workspaces/tome-engine-live/backend
+cd backend
 ./start.sh
 ```
 
 `start.sh` installs LuaJIT and LPeg if needed, then runs the API on
-`0.0.0.0:8000`. Make the port public if you want to call it from outside the
-Codespace:
+`0.0.0.0:8000`. Build the frontend with `cd frontend && npm run build` to have
+`server.py` serve it at `/`. The legacy Codespace scripts remain at
+`scripts/init-codespace.sh` and `scripts/sync-codespace.sh`.
+
+For a portable backend container with the ToME tree and doll layers baked in
+(no bind mounts), build `backend/Dockerfile.selfhosted`:
 
 ```sh
-gh codespace ports visibility 8000:public -c "$CODESPACE_NAME"
+scripts/build-backend-image.sh --tag tome-live-backend:selfhosted
+docker run --rm -p 8000:8000 tome-live-backend:selfhosted
 ```
+
+Set `TOME_ROOT` / `DOLL_IMAGES_DIR` if they are not `~/t-engine4` and
+`backend/.runtime/images`. See
+[`docs/deployment.md`](docs/deployment.md#self-contained-backend-image) for
+registry, architecture, HTTPS, and GitHub Pages details.
 
 ## Builder frontend
 
@@ -67,33 +92,29 @@ npm run build       # writes frontend/dist, served by server.py at /
 npm run dev         # optional; Vite proxies /builder, /talents, /vault to :8000
 ```
 
-`server.py` serves `frontend/dist` when present and keeps
-`frontend-legacy/` as the fallback. Build the builder once before relying on
-`http://localhost:8000/`; the legacy files remain intentionally until the
-builder reaches parity on every old workflow.
+Talent icons (`frontend/public/images/talents/`) and class icons
+(`frontend/public/images/class-icons/`) are committed with the frontend, so a
+build without the ToME tree still has the icons the builder needs. The catalog
+and Late/Late-Adept preset bundles are committed under
+`frontend/public/builder-data/` and are copied into `dist/` as static assets.
+Doll layers are **backend-served**: `npm run build` first runs the `prebuild`
+guard `python3 ../scripts/check-no-doll-images.py`, which fails if a stale
+`frontend/public/images/gfx-*` tree exists, so dolls cannot leak into `dist`.
+Generate the backend set with `npm run sync:player-images` (writes
+`backend/.runtime/images`, or pass `--dest`); the full set is about 20,505
+files / 167.8 MiB and is not part of the frontend build. Refresh tracked icons
+with `npm run sync:talent-icons` and both sets with `npm run sync:images`;
+`--check` stays strict when the engine is absent. There is deliberately no
+`predev` hook: the doll sync hashes about 20k files and would slow every dev
+start. See [`docs/deployment.md`](docs/deployment.md) for the Fly/Pages
+topology and the `VITE_API_BASE`/`VITE_IMAGE_BASE`/base-path settings.
 
-The bullets below describe the legacy UI in `frontend-legacy/`:
-
-- Search autocompletes both talent categories and individual talents.
-- Selecting a category renders every talent in it; selecting a talent opens its
-  whole category and highlights the chosen one.
-- Paste a te4.org vault link, or enter a te4.org username to pick from that
-  user's recent characters. The vault parser supplies the character context.
-- Physical, spell, and mind power are visible by default. The advanced panel
-  exposes every accepted `player` and `derived` field.
-- Category mastery and per-talent points/effective levels are editable. Vault
-  talent levels are applied automatically when the vault sheet exposes them.
-- By default the category view shows descriptions for talent levels 1–5 at
-  once, with each point level colour-coded. Toggle **1–5 points** off to edit a
-  single points/effective level instead.
-- The **Adept** checkbox beside the category mastery selector applies the
-  prodigy's `+1.5` talent levels. It is off by default.
+`server.py` serves `frontend/dist` when present. Build the builder once before
+relying on `http://localhost:8000/`.
 
 The username flow works through the main service: `GET /players/...` is proxied
 to the te4.org listing, so no second process is needed. The separate
-player-character service on port `8001` still exists for standalone use; set
-its URL under **Connection** only if you want the UI to call it directly. The
-override is stored in `localStorage`.
+player-character service on port `8001` still exists for standalone use.
 
 Anyone embedding the API elsewhere can override the static directory with
 `FRONTEND_DIR=/path/to/site ./start.sh`.
@@ -104,7 +125,7 @@ Full character request schema: [`API.md`](API.md).
 
 | Method | Path | Description |
 | --- | --- | --- |
-| `GET` | `/` | `frontend/dist` when built, else `frontend-legacy/`, else endpoint index |
+| `GET` | `/` | `frontend/dist` when built, else endpoint index |
 | `GET` | `/health` | Worker status, talent count, cache stats, uptime |
 | `GET` | `/talents` | Talent index; accepts `q`, `type`, `limit`, `offset` |
 | `GET` | `/talents/{id}` | Full rendered description; accepts `mastery` |
@@ -213,8 +234,6 @@ defaults to `1.3`; valid values are `0.8`, `1.0`, `1.1`, `1.2`, `1.3`, and
 - `frontend/` — React + Vite + TypeScript builder; `frontend/dist` is served by
   the API at `/`. Search, Character, Sheet, Talents, and Prodigies share one
   app state provider (`frontend/src/app/builder-state.tsx`).
-- `frontend-legacy/` — previous build-free UI, kept as the served fallback and
-  as a working reference implementation.
 - `backend/server.py` — stdlib Python HTTP server, CORS, request validation.
 - `backend/vault.py` — te4.org character vault fetcher/parser for `/vault`.
 - `backend/player_characters.py` — te4.org player listing fetcher/parser.

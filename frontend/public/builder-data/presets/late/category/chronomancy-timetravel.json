@@ -1,0 +1,125 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Directly manipulate the flow of time",
+    "generic": false,
+    "id": "chronomancy/timetravel",
+    "name": "timetravel",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_TEMPORAL_BOLT",
+      "T_TIME_SKIP",
+      "T_TEMPORAL_REPRIEVE",
+      "T_ECHOES_FROM_THE_PAST"
+    ],
+    "type": "chronomancy"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Pull a bolt of temporal energy back through time.  The bolt will home in on your location, dealing 120.07 temporal damage to targets, and reducing the cooldown of one chronomancy talent on cooldown by one turn per enemy hit.</p><p>The bolt gains 5% damage each time it moves and the damage will scale with your Spellpower.</p><p>At talent level five cooldowns are reduced by two.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_TEMPORAL_BOLT",
+      "image": "temporal_bolt.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Pull a bolt of temporal energy back through time.  The bolt will home in on your location, dealing 106.13 temporal damage to targets, and reducing the cooldown of one chronomancy talent on cooldown by one turn per enemy hit.</p><p>The bolt gains 5% damage each time it moves and the damage will scale with your Spellpower.</p><p>At talent level five cooldowns are reduced by two.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Pull a bolt of temporal energy back through time.  The bolt will home in on your location, dealing 120.07 temporal damage to targets, and reducing the cooldown of one chronomancy talent on cooldown by one turn per enemy hit.</p><p>The bolt gains 5% damage each time it moves and the damage will scale with your Spellpower.</p><p>At talent level five cooldowns are reduced by two.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Temporal Bolt",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Inflicts 216.01 temporal damage.  If your target survives, it may be removed from time for 5 turns.</p><p>The damage will scale with your Spellpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_TIME_SKIP",
+      "image": "time_skip.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Inflicts 190.92 temporal damage.  If your target survives, it may be removed from time for 5 turns.</p><p>The damage will scale with your Spellpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Inflicts 216.01 temporal damage.  If your target survives, it may be removed from time for 5 turns.</p><p>The damage will scale with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Time Skip",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Transport yourself to a safe place for 7 turns.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_TEMPORAL_REPRIEVE",
+      "image": "temporal_reprieve.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Transport yourself to a safe place for 6 turns.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Transport yourself to a safe place for 7 turns.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Temporal Reprieve",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Creates a temporal echo in a radius of 5 around you.  Affected targets take 184.19 temporal damage, as well as up to 40% of the difference between their current life and max life as additional temporal damage.</p><p>The additional damage will be divided by the target's rank and the damage scales with your Spellpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_ECHOES_FROM_THE_PAST",
+      "image": "echoes_from_the_past.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Creates a temporal echo in a radius of 4 around you.  Affected targets take 162.79 temporal damage, as well as up to 36% of the difference between their current life and max life as additional temporal damage.</p><p>The additional damage will be divided by the target's rank and the damage scales with your Spellpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Creates a temporal echo in a radius of 5 around you.  Affected targets take 184.19 temporal damage, as well as up to 40% of the difference between their current life and max life as additional temporal damage.</p><p>The additional damage will be divided by the target's rank and the damage scales with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Echoes From The Past",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

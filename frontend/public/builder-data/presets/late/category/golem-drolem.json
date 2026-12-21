@@ -1,0 +1,43 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0
+    ],
+    "description": "Drolem basic capacity.",
+    "generic": false,
+    "id": "golem/drolem",
+    "name": "drolem",
+    "sourceKinds": [
+      "optional-campaign"
+    ],
+    "talentIds": [
+      "T_DROLEM_POISON_BREATH"
+    ],
+    "type": "golem"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Breathe poison on your foes, doing 265 damage over a few turns.</p><p>The damage will increase with your Magic.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_DROLEM_POISON_BREATH",
+      "image": "poison_breath.png",
+      "mastery": 1.0,
+      "name": "Poison Breath",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

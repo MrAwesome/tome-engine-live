@@ -1,0 +1,125 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Control the stone itself and bring it alive in the form of dreadful vines.",
+    "generic": false,
+    "id": "wild-gift/earthen-vines",
+    "name": "earthen vines",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_STONE_VINES",
+      "T_ELDRITCH_VINES",
+      "T_ROCKWALK",
+      "T_ROCKSWALLOW"
+    ],
+    "type": "wild-gift"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>From the ground around you, you form living stone vines extending from your feet.</p><p>Each turn, the vines will attempt to seize a random target within radius 7.</p><p>Affected creatures are pinned to the ground and take 68.1 nature damage each turn for 11 turns.</p><p>A creature entangled by the vines will have a chance to break free each turn, and will automatically succeed if it is more than 11 grids away from you.</p><p>The chance to affect targets and damage increase with talent level and Willpower.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_STONE_VINES",
+      "image": "stone_vines.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>From the ground around you, you form living stone vines extending from your feet.</p><p>Each turn, the vines will attempt to seize a random target within radius 7.</p><p>Affected creatures are pinned to the ground and take 61.1 nature damage each turn for 10 turns.</p><p>A creature entangled by the vines will have a chance to break free each turn, and will automatically succeed if it is more than 11 grids away from you.</p><p>The chance to affect targets and damage increase with talent level and Willpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>From the ground around you, you form living stone vines extending from your feet.</p><p>Each turn, the vines will attempt to seize a random target within radius 7.</p><p>Affected creatures are pinned to the ground and take 68.1 nature damage each turn for 11 turns.</p><p>A creature entangled by the vines will have a chance to break free each turn, and will automatically succeed if it is more than 11 grids away from you.</p><p>The chance to affect targets and damage increase with talent level and Willpower.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Stone Vines",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Each time one of your stone vines deals damage to a creature it will restore 1.7 equilibrium and 2.4 mana.</p><p>Your vines also become infused with eldritch energies, dealing an additional 68.1 arcane damage.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_ELDRITCH_VINES",
+      "image": "eldritch_vines.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Each time one of your stone vines deals damage to a creature it will restore 1.5 equilibrium and 2.0 mana.</p><p>Your vines also become infused with eldritch energies, dealing an additional 61.1 arcane damage.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Each time one of your stone vines deals damage to a creature it will restore 1.7 equilibrium and 2.4 mana.</p><p>Your vines also become infused with eldritch energies, dealing an additional 68.1 arcane damage.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Eldritch Vines",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Merge with one of your stone vines, traversing it to emerge near an entangled creature (maximum range 20).</p><p>Merging with the stone is beneficial for you, healing 533.81 life (increases with Willpower).</p><p>This will not break Body of Stone.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_ROCKWALK",
+      "image": "rockwalk.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Merge with one of your stone vines, traversing it to emerge near an entangled creature (maximum range 20).</p><p>Merging with the stone is beneficial for you, healing 489.99 life (increases with Willpower).</p><p>This will not break Body of Stone.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Merge with one of your stone vines, traversing it to emerge near an entangled creature (maximum range 20).</p><p>Merging with the stone is beneficial for you, healing 533.81 life (increases with Willpower).</p><p>This will not break Body of Stone.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Rockwalk",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Merge your target (within range 20) with one of your stone vines that has seized it, forcing it to traverse the vine and reappear near you.</p><p>Merging with the stone is detrimental for the target, dealing 324.0 nature damage.</p><p>The damage will increases with your Willpower.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_ROCKSWALLOW",
+      "image": "rockswallow.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Merge your target (within range 20) with one of your stone vines that has seized it, forcing it to traverse the vine and reappear near you.</p><p>Merging with the stone is detrimental for the target, dealing 299.2 nature damage.</p><p>The damage will increases with your Willpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Merge your target (within range 20) with one of your stone vines that has seized it, forcing it to traverse the vine and reappear near you.</p><p>Merging with the stone is detrimental for the target, dealing 324.0 nature damage.</p><p>The damage will increases with your Willpower.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Rockswallow",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

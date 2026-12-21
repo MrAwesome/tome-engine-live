@@ -82,6 +82,19 @@ export function prodigyCostLabel(prodigyId: string, mode: ProdigyMode): string {
 }
 
 /**
+ * Badge text for a prodigy row. The ordinary one-point cost is implied by the
+ * tab, so it renders no badge; ring slots and preset bundles still need one.
+ */
+export function prodigyCostBadge(
+  prodigyId: string,
+  mode: ProdigyMode,
+): string | null {
+  const cost = prodigyCost(prodigyId, mode);
+  if (cost === 1) return null;
+  return cost === 0 ? "Preset bundle" : `${cost} prodigy points`;
+}
+
+/**
  * Prodigies are ordinary talents under `uber/*`. Adept is deliberately not a
  * `toggle` op: contract §CharacterDoc requires `learn_talent`/`unlearn_talent`
  * for `T_ADEPT`, which is exactly what the generic prodigy ops produce.
@@ -106,7 +119,7 @@ export interface ProdigyView {
   ringGranted: string | null;
   /** Ring enabled and not yet occupied. */
   ringSlotFree: boolean;
-  /** A learn is possible: an unspent point or a free ring slot. */
+  /** A learn is possible; point-pool estimates never block the action. */
   canLearn: boolean;
 }
 
@@ -118,8 +131,9 @@ function viewFromSnapshot(prodigies: Snapshot["prodigies"]): ProdigyView {
     .slice()
     .sort();
   // `points` already accounts for level-slot spends; Christmas is the fake
-  // point the engine pool does not add yet.
-  const remaining = Math.max(0, prodigies.points + (slots.christmas ? 1 : 0));
+  // point the engine pool does not add yet. Keep the value signed so a plan
+  // that overspends shows how far it has gone negative.
+  const remaining = prodigies.points + (slots.christmas ? 1 : 0);
   const ringSlotFree = slots.ring && ringGranted === null;
 
   return {
@@ -129,7 +143,7 @@ function viewFromSnapshot(prodigies: Snapshot["prodigies"]): ProdigyView {
     known,
     ringGranted,
     ringSlotFree,
-    canLearn: remaining > 0 || ringSlotFree,
+    canLearn: true,
   };
 }
 
@@ -175,7 +189,7 @@ function viewFromDoc(
     doc.toggles.writhing_ring,
   );
   const known = prodigyIds ? knownProdigiesFromDoc(doc, prodigyIds) : [];
-  const remaining = Math.max(0, slots.paidCount - known.length);
+  const remaining = slots.paidCount - known.length;
   const overpaid = Math.max(0, known.length - slots.paidCount);
 
   return {
@@ -185,7 +199,7 @@ function viewFromDoc(
     known,
     ringGranted: null,
     ringSlotFree: slots.ring && overpaid === 0,
-    canLearn: remaining > 0 || (slots.ring && overpaid === 0),
+    canLearn: true,
   };
 }
 

@@ -8,8 +8,9 @@
  * selecting a talent is still an explicit click.
  */
 
-import { useId } from "react";
+import { useEffect, useId, useState } from "react";
 
+import { staticImageUrl } from "../../../lib/assets";
 import type { SearchHit } from "../index/types";
 import { GROUP_THRESHOLD, groupSearchHits } from "./grouping";
 import "./results.css";
@@ -17,8 +18,52 @@ import "./results.css";
 /** A hit may carry the catalog image file name used by the talent icon. */
 export type SearchResultHit = SearchHit & { image?: string };
 
-function talentImageUrl(image: string): string {
-  return `/images/talents/${image}`;
+/** Catalog images are bare file names; icons are served under /images/talents. */
+export function talentImageUrl(image: string): string {
+  return staticImageUrl(`/images/talents/${image}`);
+}
+
+export interface TalentIconProps {
+  /** Catalog image file name; absent while a hit is still being enriched. */
+  image?: string;
+  /** Talent name used for the one-letter fallback tile. */
+  name: string;
+  className?: string;
+}
+
+/**
+ * Talent icon shared by result rows and the detail header.
+ *
+ * A hit can lose its catalog `image` on a later render while the row stays
+ * mounted, so the last non-empty image is retained. An image that fails is
+ * replaced by the initial tile for that source and is never retried, which
+ * stops a missing icon from flashing between the image and the fallback.
+ */
+export function TalentIcon({ image, name, className }: TalentIconProps) {
+  const [retainedImage, setRetainedImage] = useState(image);
+  const [failedImage, setFailedImage] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (image) setRetainedImage(image);
+  }, [image]);
+
+  const source = image || retainedImage;
+  const initial = name.charAt(0).toUpperCase();
+
+  return (
+    <span className={className} aria-hidden="true">
+      {source && source !== failedImage ? (
+        <img
+          src={talentImageUrl(source)}
+          alt=""
+          loading="lazy"
+          onError={() => setFailedImage(source)}
+        />
+      ) : (
+        initial
+      )}
+    </span>
+  );
 }
 
 export interface SearchResultsProps {
@@ -75,17 +120,11 @@ function ResultRow({
         onFocus={() => onHoverTalent?.(hit)}
         onBlur={() => onHoverTalent?.(null)}
       >
-        <span className="results__icon" aria-hidden="true">
-          {hit.image ? (
-            <img
-              src={talentImageUrl(hit.image)}
-              alt=""
-              loading="lazy"
-            />
-          ) : (
-            hit.label.charAt(0).toUpperCase()
-          )}
-        </span>
+        <TalentIcon
+          className="results__icon"
+          image={hit.image}
+          name={hit.label}
+        />
         <span className="results__label">{hit.label}</span>
         <span className="results__meta">
           {showCategoryLink ? (

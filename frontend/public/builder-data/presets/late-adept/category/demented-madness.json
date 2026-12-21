@@ -1,0 +1,125 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Spread the madness of the void to your enemies.",
+    "generic": false,
+    "id": "demented/madness",
+    "name": "madness",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_DARK_WHISPERS",
+      "T_HIDEOUS_VISIONS",
+      "T_SANITY_WARP",
+      "T_CACOPHONY"
+    ],
+    "type": "demented"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Terrible visions and maddening voices fill the minds of enemies within a radius 3 area, inflicting 27.90 darkness damage each turn for 5 turns. In addition, this distraction will reduce physical, spell and mindpower of those affected by 15.</p><p>The power loss caused by this spell can stack, to a maximum of 45 powers.</p><p>The effect will increase with your Spellpower.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_DARK_WHISPERS",
+      "image": "dark_whispers.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Terrible visions and maddening voices fill the minds of enemies within a radius 3 area, inflicting 24.63 darkness damage each turn for 5 turns. In addition, this distraction will reduce physical, spell and mindpower of those affected by 13.</p><p>The power loss caused by this spell can stack, to a maximum of 39 powers.</p><p>The effect will increase with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Terrible visions and maddening voices fill the minds of enemies within a radius 3 area, inflicting 27.90 darkness damage each turn for 5 turns. In addition, this distraction will reduce physical, spell and mindpower of those affected by 15.</p><p>The power loss caused by this spell can stack, to a maximum of 45 powers.</p><p>The effect will increase with your Spellpower.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Dark Whispers",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Each time an enemy takes damage from Dark Whispers, there is a 10% chance for one of their visions to manifest in an adjacent tile for 3 turns. This vision takes no actions but the victim will deal 36% reduced damage to all other targets until the vision is slain.</p><p>A target cannot have more than one hallucination at a time.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_HIDEOUS_VISIONS",
+      "image": "hideous_visions.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Each time an enemy takes damage from Dark Whispers, there is a 10% chance for one of their visions to manifest in an adjacent tile for 3 turns. This vision takes no actions but the victim will deal 35% reduced damage to all other targets until the vision is slain.</p><p>A target cannot have more than one hallucination at a time.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Each time an enemy takes damage from Dark Whispers, there is a 10% chance for one of their visions to manifest in an adjacent tile for 3 turns. This vision takes no actions but the victim will deal 36% reduced damage to all other targets until the vision is slain.</p><p>A target cannot have more than one hallucination at a time.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Hideous Visions",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>When a hallucination from Hideous Visions is slain, it unleashes a psychic shriek dealing 50.75 darkness damage to enemies in radius 3.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_SANITY_WARP",
+      "image": "sanity_warp.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>When a hallucination from Hideous Visions is slain, it unleashes a psychic shriek dealing 44.79 darkness damage to enemies in radius 3.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>When a hallucination from Hideous Visions is slain, it unleashes a psychic shriek dealing 50.75 darkness damage to enemies in radius 3.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Sanity Warp",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Raise your Dark Whispers in radius 10 to a deafening crescendo for 6 turns, applying another stack and drowning out all thought. </p><p>Targets afflicted by Dark Whispers will have 20% higher chance to spawn hallucinations, and each time they take damage from your Dark Whispers or Sanity Warp they will take an additional 153% damage as temporal damage.</p><p>The damage will improve with your Spellpower.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_CACOPHONY",
+      "image": "cacophony.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Raise your Dark Whispers in radius 10 to a deafening crescendo for 6 turns, applying another stack and drowning out all thought. </p><p>Targets afflicted by Dark Whispers will have 20% higher chance to spawn hallucinations, and each time they take damage from your Dark Whispers or Sanity Warp they will take an additional 135% damage as temporal damage.</p><p>The damage will improve with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Raise your Dark Whispers in radius 10 to a deafening crescendo for 6 turns, applying another stack and drowning out all thought. </p><p>Targets afflicted by Dark Whispers will have 20% higher chance to spawn hallucinations, and each time they take damage from your Dark Whispers or Sanity Warp they will take an additional 153% damage as temporal damage.</p><p>The damage will improve with your Spellpower.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Cacophony",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0
+    ],
+    "description": "Combine the power of steamtech and arcane forces to destroy your foes.",
+    "generic": false,
+    "id": "spell/other-technomancy",
+    "min_lev": 10,
+    "name": "other technomancy",
+    "sourceKinds": [],
+    "talentIds": [
+      "T_ELECTRON_INCANTATION"
+    ],
+    "type": "spell"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>After casting a technomancy spell you store some of its energies that you can then use to overload your arcane dynamo, increasing the steam it generates per 10 mana spent by 4 for 4 turns.</p><p>In addition the energies spills outward in radius 3, dealing 219.19 damage (damage type based on the type of technomancy spell used).</p><p>This spell is only usable after casting a technomancy spell and until you use any other spell or talent.</p><p>The damage will increase with your Spellpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_ELECTRON_INCANTATION",
+      "image": "electron_incantation.png",
+      "mastery": 1.0,
+      "name": "Electron Incantation",
+      "points": 1,
+      "rawLevel": 5
+    }
+  ]
+}

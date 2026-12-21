@@ -1,0 +1,74 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0
+    ],
+    "description": "Enhance your body and tentacle with new attacks and horrific growths.",
+    "generic": false,
+    "id": "demented/writhing-body",
+    "name": "writhing body",
+    "sourceKinds": [],
+    "talentIds": [
+      "T_MUTATED_HERERAGEGAND",
+      "T_LASH_OUTRTHRTHRTH",
+      "T_PIERCING_TENTACLE",
+      "T_TENTACLESRSTHRHRHRH_GROUND"
+    ],
+    "type": "demented"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>\t\tAlso increases Physical Power by 30, and increases weapon damage by 50% for your tentacles attacks.</p><p></p><p>Your tentacle hand currently has those stats:</p><p>Base power: 40.0 - 56.0</p><p>Uses stat: 100% Mag</p><p>Damage type: <span style=\"color: #ffffff\"><span class=\"tstr-color-WHITE\">Physical</span></span></p><p>Mastery: <span style=\"color: #ffd700\"><span class=\"tstr-color-GOLD\">Mutated Hand</span></span></p><p>Armour Penetration: <span style=\"color: #00ff00\"><span class=\"tstr-color-LIGHT_GREEN\">+10</span></span></p><p>Crit. chance: <span style=\"color: #00ff00\"><span class=\"tstr-color-LIGHT_GREEN\">+10.2%</span></span></p><p>Attack speed: <span style=\"color: #00ff00\"><span class=\"tstr-color-LIGHT_GREEN\">100%</span></span></p><p></p>",
+      "effectiveLevel": 5.0,
+      "id": "T_MUTATED_HERERAGEGAND",
+      "image": "mutated_hereragegand.png",
+      "mastery": 1.0,
+      "name": "Mutated Hereragegand",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Spin around, extending your weapon and damaging all targets around you for 210% weapon damage while your tentacle hand extends and hits all targets in radius 3 for 190% tentacle damage.</p><p></p>",
+      "effectiveLevel": 5.0,
+      "id": "T_LASH_OUTRTHRTHRTH",
+      "image": "lash_outrthrthrth.png",
+      "mastery": 1.0,
+      "name": "Lash Outrthrthrth",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You quickly extend your tentacle hand up to range 1, impaling all creatures in the way.</p><p>Impaled creatures take 170% tentacle damage and get sick, gaining a random disease for 10 turns that deals 23.54 blight damage per turn and reduces strength, dexterity or constitution by 17.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_PIERCING_TENTACLE",
+      "image": "piercing_tentacle.png",
+      "mastery": 1.0,
+      "name": "Piercing Tentacle",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Infects the target with a very contagious disease, doing 48.04 damage per turn for 6 turns.</p><p>If any blight damage from non-diseases hits the target, the epidemic may activate and spread a random disease to nearby targets within a radius 2 ball.</p><p>The chance to spread increases with the blight damage dealt and is 100% if it is at least 19% of the target's maximum life.</p><p>Creatures suffering from that disease will also suffer healing reduction (73%) and diseases immunity reduction (55%).</p><p>Epidemic is an extremely potent disease; as such, it fully ignores the target's diseases immunity.</p><p>The damage will increase with your Spellpower, and the spread chance increases with the amount of blight damage dealt.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_TENTACLESRSTHRHRHRH_GROUND",
+      "image": "tentaclesrsthrhrhrh_ground.png",
+      "mastery": 1.0,
+      "name": "Tentaclesrsthrhrhrh Ground",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

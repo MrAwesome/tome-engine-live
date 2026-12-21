@@ -1,0 +1,126 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Bind the brilliant powers into glyphs to trap your foes.",
+    "generic": false,
+    "id": "celestial/glyphs",
+    "min_lev": 10,
+    "name": "glyphs",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_GLYPHS",
+      "T_GLYPHS_OF_FURY",
+      "T_DIVINE_GLYPHS",
+      "T_TWILIGHT_GLYPH"
+    ],
+    "type": "celestial"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>When one of your spells goes critical, you bind glyphs in radius 1 centered on a random target in range 10 at the cost of 5 positive and 5 negative energy.</p><p>Glyphs last for 5 turns and cause various effects when an enemy enters their grid.</p><p>Glyphs will only spawn on enemies that aren't adjacent to an existing glyph.</p><p>This can only happen every 4 game turns.</p><p>Glyph effects will scale with your Spellpower.</p><p></p><p>Available glyphs are:</p><p><span style=\"color: #FFD700\"><span class=\"tstr-color-FFD700\">Glyph of Sunlight</span></span>:  Bind sunlight into a glyph. When triggered it will release a brilliant light, dealing 0.00 light damage and healing you for 80.</p><p><span style=\"color: #7F7F7F\"><span class=\"tstr-color-7F7F7F\">Glyph of Moonlight</span></span>:  Bind moonlight into a glyph. When triggered it will release a fatiguing darkness,  dealing 0.00 darkness damage and reducing the foes damage dealt by 79% for 2 turns.</p><p><span style=\"color: #9D9DC9\"><span class=\"tstr-color-9D9DC9\">Glyph of Twilight</span></span>:  Bind twilight into a glyph. When triggered it will release a burst of twilight, dealing 0.00 light and 0.00 darkness damage and knocking the foe back 1 tiles.</p><p></p>",
+      "effectiveLevel": 8.45,
+      "id": "T_GLYPHS",
+      "image": "glyphs.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>When one of your spells goes critical, you bind glyphs in radius 1 centered on a random target in range 10 at the cost of 5 positive and 5 negative energy.</p><p>Glyphs last for 5 turns and cause various effects when an enemy enters their grid.</p><p>Glyphs will only spawn on enemies that aren't adjacent to an existing glyph.</p><p>This can only happen every 4 game turns.</p><p>Glyph effects will scale with your Spellpower.</p><p></p><p>Available glyphs are:</p><p><span style=\"color: #FFD700\"><span class=\"tstr-color-FFD700\">Glyph of Sunlight</span></span>:  Bind sunlight into a glyph. When triggered it will release a brilliant light, dealing 0.00 light damage and healing you for 70.</p><p><span style=\"color: #7F7F7F\"><span class=\"tstr-color-7F7F7F\">Glyph of Moonlight</span></span>:  Bind moonlight into a glyph. When triggered it will release a fatiguing darkness,  dealing 0.00 darkness damage and reducing the foes damage dealt by 70% for 2 turns.</p><p><span style=\"color: #9D9DC9\"><span class=\"tstr-color-9D9DC9\">Glyph of Twilight</span></span>:  Bind twilight into a glyph. When triggered it will release a burst of twilight, dealing 0.00 light and 0.00 darkness damage and knocking the foe back 1 tiles.</p><p></p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>When one of your spells goes critical, you bind glyphs in radius 1 centered on a random target in range 10 at the cost of 5 positive and 5 negative energy.</p><p>Glyphs last for 5 turns and cause various effects when an enemy enters their grid.</p><p>Glyphs will only spawn on enemies that aren't adjacent to an existing glyph.</p><p>This can only happen every 4 game turns.</p><p>Glyph effects will scale with your Spellpower.</p><p></p><p>Available glyphs are:</p><p><span style=\"color: #FFD700\"><span class=\"tstr-color-FFD700\">Glyph of Sunlight</span></span>:  Bind sunlight into a glyph. When triggered it will release a brilliant light, dealing 0.00 light damage and healing you for 80.</p><p><span style=\"color: #7F7F7F\"><span class=\"tstr-color-7F7F7F\">Glyph of Moonlight</span></span>:  Bind moonlight into a glyph. When triggered it will release a fatiguing darkness,  dealing 0.00 darkness damage and reducing the foes damage dealt by 79% for 2 turns.</p><p><span style=\"color: #9D9DC9\"><span class=\"tstr-color-9D9DC9\">Glyph of Twilight</span></span>:  Bind twilight into a glyph. When triggered it will release a burst of twilight, dealing 0.00 light and 0.00 darkness damage and knocking the foe back 1 tiles.</p><p></p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Glyphs",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Your glyphs are imbued with celestial fury; they last 5 turns longer and when triggered they will deal damage.</p><p><span style=\"color: #FFD700\"><span class=\"tstr-color-FFD700\">Glyph of Sunlight</span></span>:  Deals 80.37 light damage.</p><p><span style=\"color: #7F7F7F\"><span class=\"tstr-color-7F7F7F\">Glyph of Moonlight</span></span>:  Deals 80.37 darkness damage.</p><p><span style=\"color: #9D9DC9\"><span class=\"tstr-color-9D9DC9\">Glyph of Twilight</span></span>:  Deals 40.18 light and 40.18 darkness damage.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_GLYPHS_OF_FURY",
+      "image": "glyphs_of_fury.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Your glyphs are imbued with celestial fury; they last 5 turns longer and when triggered they will deal damage.</p><p><span style=\"color: #FFD700\"><span class=\"tstr-color-FFD700\">Glyph of Sunlight</span></span>:  Deals 70.93 light damage.</p><p><span style=\"color: #7F7F7F\"><span class=\"tstr-color-7F7F7F\">Glyph of Moonlight</span></span>:  Deals 70.93 darkness damage.</p><p><span style=\"color: #9D9DC9\"><span class=\"tstr-color-9D9DC9\">Glyph of Twilight</span></span>:  Deals 35.46 light and 35.46 darkness damage.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Your glyphs are imbued with celestial fury; they last 5 turns longer and when triggered they will deal damage.</p><p><span style=\"color: #FFD700\"><span class=\"tstr-color-FFD700\">Glyph of Sunlight</span></span>:  Deals 80.37 light damage.</p><p><span style=\"color: #7F7F7F\"><span class=\"tstr-color-7F7F7F\">Glyph of Moonlight</span></span>:  Deals 80.37 darkness damage.</p><p><span style=\"color: #9D9DC9\"><span class=\"tstr-color-9D9DC9\">Glyph of Twilight</span></span>:  Deals 40.18 light and 40.18 darkness damage.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Glyphs of Fury",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Up to 3 times per turn when one of your glyphs triggers you feel a surge of celestial power, increasing your darkness and light resistance and affinity by 5% for 7 turns, stacking up to 5 times.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_DIVINE_GLYPHS",
+      "image": "divine_glyphs.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Up to 3 times per turn when one of your glyphs triggers you feel a surge of celestial power, increasing your darkness and light resistance and affinity by 5% for 7 turns, stacking up to 5 times.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Up to 3 times per turn when one of your glyphs triggers you feel a surge of celestial power, increasing your darkness and light resistance and affinity by 5% for 7 turns, stacking up to 5 times.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Empowered Glyphs",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Destabilize your glyphs, triggering every glyph in radius 10 with an enemy standing on it.</p><p>At talent level 2 glyphs triggered this way will leave a residue of themselves on the ground, dealing damage each turn for 7 turns.</p><p><span style=\"color: #FFD700\"><span class=\"tstr-color-FFD700\">Sunlight</span></span>:  54.96 light damage.</p><p><span style=\"color: #7F7F7F\"><span class=\"tstr-color-7F7F7F\">Moonlight</span></span>:  54.96 darkness damage.</p><p><span style=\"color: #9D9DC9\"><span class=\"tstr-color-9D9DC9\">Twilight</span></span>:  27.48 light and 27.48 darkness damage</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_TWILIGHT_GLYPH",
+      "image": "twilight_glyph.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Destabilize your glyphs, triggering every glyph in radius 10 with an enemy standing on it.</p><p>At talent level 2 glyphs triggered this way will leave a residue of themselves on the ground, dealing damage each turn for 6 turns.</p><p><span style=\"color: #FFD700\"><span class=\"tstr-color-FFD700\">Sunlight</span></span>:  48.50 light damage.</p><p><span style=\"color: #7F7F7F\"><span class=\"tstr-color-7F7F7F\">Moonlight</span></span>:  48.50 darkness damage.</p><p><span style=\"color: #9D9DC9\"><span class=\"tstr-color-9D9DC9\">Twilight</span></span>:  24.25 light and 24.25 darkness damage</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Destabilize your glyphs, triggering every glyph in radius 10 with an enemy standing on it.</p><p>At talent level 2 glyphs triggered this way will leave a residue of themselves on the ground, dealing damage each turn for 7 turns.</p><p><span style=\"color: #FFD700\"><span class=\"tstr-color-FFD700\">Sunlight</span></span>:  54.96 light damage.</p><p><span style=\"color: #7F7F7F\"><span class=\"tstr-color-7F7F7F\">Moonlight</span></span>:  54.96 darkness damage.</p><p><span style=\"color: #9D9DC9\"><span class=\"tstr-color-9D9DC9\">Twilight</span></span>:  27.48 light and 27.48 darkness damage</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Destabilize Glyphs",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

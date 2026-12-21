@@ -62,15 +62,50 @@ tasks.
   of reading whole files. End with the ≤10-line handoff format from the task
   board.
 
+## Live deployment
+
+The live test is Fly + Pages:
+
+* Backend and same-origin fallback: Fly app `tome-live` in `iad`, private image
+  `registry.fly.io/tome-live:latest`.
+* Primary frontend: <https://mrawesome.github.io/tome-live/>, published from
+  the separate `~/mrawesome.github.io` checkout.
+
+When a task changes runtime behavior — `frontend/`, backend runtime code,
+committed builder/static data, `fly.toml`, or a deploy script — the final
+action is:
+
+```sh
+scripts/deploy-live.sh
+```
+
+It builds the Fly frontend, appends the working-tree backend and frontend to
+the existing Fly base image with `crane`, deploys the app, publishes Pages, and
+restores the same-origin `frontend/dist`. It needs `flyctl`, Node, and Git, but
+no local Docker daemon. If it succeeds, print the last two lines of its output.
+
+Do not run it for documentation-only, test-only, fixture-only, or talent
+scaling extraction changes. The overlay path does not rebuild the base image;
+if the ToME/DLC tree, doll images, or a base-image Dockerfile
+(`backend/Dockerfile.selfhosted` or `.fly`) change, first rebuild the base with
+`scripts/deploy-fly-test.sh` on a Docker/buildx host.
+
+The Fly organization is on the no-card Free plan until a card is added, so
+Machines stop after 5 minutes of continuous runtime. Deploys still work, but
+idle visitors see a cold start.
+
 ## Run
 
-Inside the Codespace, after `scripts/init-codespace.sh` has extracted ToME into
-`~/t-engine4`:
+Local development, after ToME is extracted into `~/t-engine4`:
 
 ```sh
 cd backend
 ./start.sh
 ```
+
+The same command serves the repository's ToME working tree on the dev machine.
+The live test uses Fly + Pages; see
+[`docs/deployment.md`](docs/deployment.md).
 
 Local overrides:
 
@@ -94,6 +129,20 @@ npm run build
 ```
 
 `npm run build` writes `frontend/dist`, which the backend serves at `/`.
+Talent icons (`frontend/public/images/talents/`) and class icons
+(`frontend/public/images/class-icons/`) are committed, so a frontend build does
+not need the ToME tree. The catalog and Late/Late-Adept bundles under
+`frontend/public/builder-data/` are committed static data. The `prebuild` hook
+runs `python3 ../scripts/check-no-doll-images.py` and fails if a stale
+`frontend/public/images/gfx-*` tree exists; doll layers are backend-served from
+`DOLL_IMAGES_DIR` (default `backend/.runtime/images`), never copied into
+`dist`. Generate them with `npm run sync:player-images` (or `--dest`); the full
+set is about 167.8 MiB. There is no `predev` hook because the sync hashes ~20k
+doll files. Refresh tracked icons with `npm run sync:talent-icons`, both sets
+with `npm run sync:images`, and verify with `npm run sync:images -- --check`
+(`--check` stays strict when the engine is missing). Deployment topologies,
+Pages variables, and CORS/HTTPS notes live in
+[`docs/deployment.md`](docs/deployment.md).
 
 ## Architecture
 
@@ -102,8 +151,8 @@ HTTP: `backend/server.py` (Python stdlib only)
 - Serves `/health`, `/talents`, `/talents/{id}`, `/categories`, `/vault`, and
   the builder endpoints (`/builder/catalog`, `/builder/snapshot`,
   `/builder/random-character`, `/builder/presets/*`).
-- Serves the built builder UI from `frontend/dist` at `/` when it exists, else
-  the legacy PoC in `frontend-legacy/` (`FRONTEND_DIR` overrides the path).
+- Serves the built builder UI from `frontend/dist` at `/` when it exists
+  (`FRONTEND_DIR` overrides the path).
 - Adds CORS headers.
 - Builds `backend/.runtime` on startup: symlinks `engine`, `mod`, `data`,
   `thirdparty`, and every detected ToME DLC into a fake version directory.
@@ -126,7 +175,7 @@ Renderer: `backend/lua/tome_descriptions.lua`
   table with character context for POST requests.
 - Engine bootstrap is in `backend/lua/tip/`.
 
-Frontend: `frontend/` (builder) and `frontend-legacy/`
+Frontend: `frontend/`
 
 - `frontend/` is the React + Vite + TypeScript builder app described in
   `docs/builder-plan.md`; `frontend/dist` is what `server.py` serves at `/`.
@@ -135,20 +184,6 @@ Frontend: `frontend/` (builder) and `frontend-legacy/`
   `frontend/src/app/builder-state.tsx`.
 - `frontend/e2e/` holds mocked Playwright flows; `docs/builder-perf.md` records
   request budgets and the icon audit.
-- `frontend-legacy/` is the former build-free `index.html`, `styles.css`,
-  `app.js` UI (commit `ea2e5a5`). It is still served when `frontend/dist` is
-  absent, so the talent browser keeps working during the build-out.
-- Legacy behavior: loads the whole `/talents` index once, groups it client-side
-  by the `category` field, and autocompletes categories plus talents.
-- Legacy category view uses `POST /talents` with one shared character context
-  and per-talent `mastery`, `raw_level`, and `effective_level`.
-- Vault responses supply `player`, `derived`, `talents`, and
-  `talent_categories`; the legacy UI maps them onto the selected category.
-- Legacy descriptions are sanitized with `DOMParser` before insertion; engine
-  colour markup is preserved.
-- Legacy character listing calls the main service's
-  `/players/{username}/characters` proxy by default; the Connection field can
-  point at the separate service on port `8001` instead.
 
 ## Vault import
 
@@ -224,7 +259,8 @@ request (or one batch), then render a single fixed variant:
 - `getByTalentLevel()` returns one value instead of the 9-variant range.
 - `show_points: true` renders five variants for talent levels 1–5 while keeping
   the character context fixed. Differing values become `span.talent-point`
-  elements (`talent-point-1` … `talent-point-5`); fixed values stay plain.
+  elements (`talent-point-1` … `talent-point-5`); fixed values stay plain. The
+  detail panel bolds the span matching the current raw level.
 - `adept: true` simulates the Adept prodigy by setting
   `player.all_talents_bonus_level = 1.5`. The UI includes the resulting
   `1.5 * mastery` bonus in `effective_level`; the backend adds it only when
@@ -303,6 +339,7 @@ long tail up to tens of ms. Cached lookups are much faster.
   old `tometips` `versions.lua`.
 - Addon name/version and ToME version are discovered from source files; changing
   the tarball layout may require updating `discover_addons()`.
-- `scripts/init-codespace.sh` uses `gh codespace` and the Codespaces REST start
-  endpoint because the installed `gh` version has no `codespace start`
-  subcommand.
+- `scripts/init-codespace.sh` and `scripts/sync-codespace.sh` are legacy; use
+  `scripts/deploy-live.sh` for the live test.
+- The no-card Fly Free plan stops the machine after 5 minutes; see
+  `docs/deployment.md` for the card/Pay As You Go note.

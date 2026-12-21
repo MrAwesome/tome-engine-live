@@ -19,7 +19,8 @@ import { formatSheetNumber, parseNumberInput } from "./helpers";
 
 export interface NumberFieldProps {
   label: string;
-  value: number;
+  /** `null` renders an honest “Unknown” value instead of a fake zero. */
+  value: number | null;
   onCommit: (value: number) => void;
   min?: number;
   max?: number;
@@ -28,7 +29,8 @@ export interface NumberFieldProps {
   suffix?: string;
   disabled?: boolean;
   overridden?: boolean;
-  computedValue?: number;
+  overrideLabel?: string;
+  computedValue?: number | null;
   hint?: ReactNode;
   onReset?: () => void;
   resetLabel?: string;
@@ -46,6 +48,7 @@ export function NumberField({
   suffix,
   disabled = false,
   overridden = false,
+  overrideLabel = "Override",
   computedValue,
   hint,
   onReset,
@@ -54,17 +57,23 @@ export function NumberField({
 }: NumberFieldProps) {
   const inputId = useId();
   const descriptionId = useId();
-  const [draft, setDraft] = useState(() => formatSheetNumber(value));
+  const known = value !== null;
+  const [draft, setDraft] = useState(() =>
+    value === null ? "" : formatSheetNumber(value),
+  );
 
   useEffect(() => {
-    setDraft(formatSheetNumber(value));
+    setDraft(value === null ? "" : formatSheetNumber(value));
   }, [value]);
 
   const labelText = suffix ? `${label} (${suffix})` : label;
   const hasDescription =
-    Boolean(hint) || (overridden && computedValue !== undefined);
+    Boolean(hint) ||
+    !known ||
+    (overridden && computedValue !== null && computedValue !== undefined);
 
   function commit(): void {
+    if (value === null) return;
     const parsed = parseNumberInput(draft);
     if (parsed === null) {
       setDraft(formatSheetNumber(value));
@@ -85,7 +94,7 @@ export function NumberField({
       commit();
     } else if (event.key === "Escape") {
       event.preventDefault();
-      setDraft(formatSheetNumber(value));
+      setDraft(value === null ? "" : formatSheetNumber(value));
     }
   }
 
@@ -113,19 +122,23 @@ export function NumberField({
           min={min}
           max={max}
           step={step}
-          disabled={disabled}
+          placeholder={known ? undefined : "Unknown"}
+          disabled={disabled || !known}
           aria-describedby={hasDescription ? descriptionId : undefined}
           onChange={(event) => setDraft(event.target.value)}
           onBlur={commit}
           onKeyDown={handleKeyDown}
         />
+        {!known ? (
+          <span className="sheet-number__unknown">Unknown</span>
+        ) : null}
         {suffix ? (
           <span className="sheet-number__suffix" aria-hidden="true">
             {suffix}
           </span>
         ) : null}
         {overridden ? (
-          <span className="sheet-number__badge">Override</span>
+          <span className="sheet-number__badge">{overrideLabel}</span>
         ) : null}
         {overridden && onReset ? (
           <button
@@ -140,7 +153,10 @@ export function NumberField({
       </div>
       {hasDescription ? (
         <p id={descriptionId} className="sheet-number__hint">
-          {overridden && computedValue !== undefined
+          {!known
+            ? "Unknown value; no snapshot or imported value is available. "
+            : null}
+          {overridden && computedValue !== null && computedValue !== undefined
             ? `Computed value ${formatSheetNumber(computedValue)}. `
             : null}
           {hint}

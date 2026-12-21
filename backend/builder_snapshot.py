@@ -54,6 +54,14 @@ PERMANENT_ACTIONS = frozenset(
         "elixir_foundations",
         "elixir_brawn",
         "elixir_stoneskin",
+        "elixir_fox",
+        "elixir_avoidance",
+        "elixir_precision",
+        "elixir_mysticism",
+        "elixir_savior",
+        "elixir_mastery",
+        "elixir_explosive_force",
+        "elixir_serendipity",
         "antimagic",
         "antimagic_adept",
         "orb_undeath",
@@ -416,6 +424,10 @@ def validate_character_doc(value: Any) -> dict[str, Any]:
     for talent_id, raw in base["talents"].items():
         if raw < 0:
             _fail(f"character.base.talents.{talent_id}", "must be >= 0")
+    if "healing_factor" in base_in:
+        base["healing_factor"] = _require_number(
+            base_in["healing_factor"], "character.base.healing_factor"
+        )
     permanent_in = _require_list(
         base_in.get("permanent_items", []), "character.base.permanent_items"
     )
@@ -462,6 +474,14 @@ def validate_character_doc(value: Any) -> dict[str, Any]:
         "elixir_foundations",
         "elixir_brawn",
         "elixir_stoneskin",
+        "elixir_fox",
+        "elixir_avoidance",
+        "elixir_precision",
+        "elixir_mysticism",
+        "elixir_savior",
+        "elixir_mastery",
+        "elixir_explosive_force",
+        "elixir_serendipity",
     ):
         if key in toggles_in:
             toggles[key] = _require_bool(toggles_in[key], f"character.toggles.{key}")

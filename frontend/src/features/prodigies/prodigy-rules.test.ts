@@ -9,6 +9,7 @@ import {
   learnProdigyOp,
   plainProdigyText,
   prodigyCost,
+  prodigyCostBadge,
   prodigyCostLabel,
   prodigyView,
   slotsForLevel,
@@ -54,6 +55,14 @@ function makeDoc(overrides: Partial<CharacterDoc> = {}): CharacterDoc {
       elixir_foundations: false,
       elixir_brawn: false,
       elixir_stoneskin: false,
+      elixir_fox: false,
+      elixir_avoidance: false,
+      elixir_precision: false,
+      elixir_mysticism: false,
+      elixir_savior: false,
+      elixir_mastery: false,
+      elixir_explosive_force: false,
+      elixir_serendipity: false,
     },
     meta: {
       createdAt: "2026-01-01T00:00:00.000Z",
@@ -122,6 +131,11 @@ describe("prodigy cost and ops", () => {
     expect(prodigyCost("T_FALLEN", "preset")).toBe(1);
     expect(prodigyCostLabel(ADEPT_PRODIGY, "character")).toBe("1 prodigy point");
     expect(prodigyCostLabel(ADEPT_PRODIGY, "preset")).toBe("Preset bundle");
+  });
+
+  it("omits the implied one-point badge but keeps unusual costs", () => {
+    expect(prodigyCostBadge("T_FALLEN", "character")).toBeNull();
+    expect(prodigyCostBadge(ADEPT_PRODIGY, "preset")).toBe("Preset bundle");
   });
 
   it("learns and forgets Adept with the normal talent ops, never a toggle", () => {
@@ -208,7 +222,17 @@ describe("prodigyView", () => {
     expect(view?.slots.paidCount).toBe(1);
     expect(view?.known).toEqual([ADEPT_PRODIGY]);
     expect(view?.remaining).toBe(0);
-    expect(view?.canLearn).toBe(false);
+    expect(view?.canLearn).toBe(true);
+  });
+
+  it("keeps a negative snapshot prodigy pool learnable", () => {
+    const overspent: Snapshot = {
+      ...snapshot,
+      prodigies: { ...snapshot.prodigies, known: [ADEPT_PRODIGY], points: -1 },
+    };
+    const view = prodigyView({ snapshot: overspent });
+    expect(view?.remaining).toBe(-1);
+    expect(view?.canLearn).toBe(true);
   });
 
   it("gives Christmas one extra estimated point", () => {

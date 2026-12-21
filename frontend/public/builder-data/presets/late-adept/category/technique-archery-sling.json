@@ -1,0 +1,74 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0
+    ],
+    "description": "Specialized sling techniques.",
+    "generic": false,
+    "id": "technique/archery-sling",
+    "name": "archery - slings",
+    "sourceKinds": [],
+    "talentIds": [
+      "T_SLING_MASTERY",
+      "T_EYE_SHOT",
+      "T_INERTIAL_SHOT",
+      "T_MULTISHOT"
+    ],
+    "type": "technique"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Increases weapon damage by 76% and physical power by 30 when using slings.</p><p>Also, increases your reload rate by 3.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_SLING_MASTERY",
+      "image": "sling_mastery.png",
+      "mastery": 1.0,
+      "name": "Sling Mastery",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You fire a shot into your target's eyes, blinding it for 8 turns and doing 157% damage.</p><p>The blind chance increases with your Accuracy.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_EYE_SHOT",
+      "image": "eye_shot.png",
+      "mastery": 1.0,
+      "name": "Eye Shot",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You fire a mighty shot at your target, doing 157% damage and knocking it back.</p><p>The knockback chance increases with your Accuracy.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_INERTIAL_SHOT",
+      "image": "inertial_shot.png",
+      "mastery": 1.0,
+      "name": "Inertial Shot",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You fire an average of 4.5 shots at your target, doing 75% damage with each shot.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_MULTISHOT",
+      "image": "multishot.png",
+      "mastery": 1.0,
+      "name": "Multishot",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

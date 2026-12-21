@@ -1,5 +1,5 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import catalogJson from "../../../../fixtures/catalog.json";
 import type { Catalog } from "../../../lib/types";
@@ -8,6 +8,12 @@ import type { SearchHit } from "../index/types";
 import { SearchResults, type SearchResultHit } from "./results-list";
 
 const catalog = catalogJson as unknown as Catalog;
+
+const originalBase = import.meta.env.BASE_URL;
+
+afterEach(() => {
+  import.meta.env.BASE_URL = originalBase;
+});
 
 function fakeTalentHit(
   id: string,
@@ -176,6 +182,103 @@ describe("SearchResults", () => {
     const icon = row?.querySelector<HTMLImageElement>(".results__icon img");
     expect(icon?.getAttribute("src")).toBe("/images/talents/flame.png");
     expect(icon?.getAttribute("alt")).toBe("");
+  });
+
+  it("prefixes talent icons with a project-style BASE_URL", () => {
+    import.meta.env.BASE_URL = "/tome-builder/";
+    const hits: SearchResultHit[] = [
+      {
+        ...fakeTalentHit("T_FLAME", "spell/fire", "fire", 500),
+        image: "flame.png",
+      },
+    ];
+
+    render(
+      <SearchResults
+        hits={hits}
+        query="flame"
+        onSelectTalent={() => {}}
+        onSelectCategory={() => {}}
+      />,
+    );
+
+    const row = screen.getByText("T_FLAME").closest("button");
+    const icon = row?.querySelector<HTMLImageElement>(".results__icon img");
+    expect(icon?.getAttribute("src")).toBe(
+      "/tome-builder/images/talents/flame.png",
+    );
+  });
+
+  it("keeps a resolved icon when a later render omits the catalog image", () => {
+    const withImage: SearchResultHit[] = [
+      {
+        ...fakeTalentHit("T_FLAME", "spell/fire", "fire", 500),
+        image: "flame.png",
+      },
+    ];
+    const withoutImage = [fakeTalentHit("T_FLAME", "spell/fire", "fire", 500)];
+
+    const { rerender } = render(
+      <SearchResults
+        hits={withImage}
+        query="flame"
+        onSelectTalent={() => {}}
+        onSelectCategory={() => {}}
+      />,
+    );
+
+    rerender(
+      <SearchResults
+        hits={withoutImage}
+        query="flame"
+        onSelectTalent={() => {}}
+        onSelectCategory={() => {}}
+      />,
+    );
+
+    const row = screen.getByText("T_FLAME").closest("button");
+    const icon = row?.querySelector<HTMLImageElement>(".results__icon img");
+    expect(icon?.getAttribute("src")).toBe("/images/talents/flame.png");
+  });
+
+  it("falls back once when an icon fails and stays stable on rerender", () => {
+    const hits: SearchResultHit[] = [
+      {
+        ...fakeTalentHit("T_FLAME", "spell/fire", "fire", 500),
+        image: "missing.png",
+      },
+    ];
+
+    const { rerender } = render(
+      <SearchResults
+        hits={hits}
+        query="flame"
+        onSelectTalent={() => {}}
+        onSelectCategory={() => {}}
+      />,
+    );
+
+    const row = screen.getByText("T_FLAME").closest("button");
+    const icon = row?.querySelector(".results__icon");
+    const image = icon?.querySelector<HTMLImageElement>("img");
+    expect(image).not.toBeNull();
+
+    fireEvent.error(image as HTMLImageElement);
+
+    expect(icon).toHaveTextContent("F");
+    expect(icon?.querySelector("img")).toBeNull();
+
+    rerender(
+      <SearchResults
+        hits={hits}
+        query="flame"
+        onSelectTalent={() => {}}
+        onSelectCategory={() => {}}
+      />,
+    );
+
+    expect(icon).toHaveTextContent("F");
+    expect(icon?.querySelector("img")).toBeNull();
   });
 
   it("falls back to an initial tile when a talent has no image", () => {

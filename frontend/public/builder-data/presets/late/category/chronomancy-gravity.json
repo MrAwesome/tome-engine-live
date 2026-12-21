@@ -1,0 +1,125 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Call upon the force of gravity to crush, push, and pull your foes.",
+    "generic": false,
+    "id": "chronomancy/gravity",
+    "name": "gravity",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_REPULSION_BLAST",
+      "T_GRAVITY_SPIKE",
+      "T_GRAVITY_LOCUS",
+      "T_GRAVITY_WELL"
+    ],
+    "type": "chronomancy"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Sends out a blast wave of gravity in a radius 7 cone, dealing 175.49 base physical (gravity) damage and knocking back targets caught in the area.</p><p>Targets knocked into walls or other targets take 25% additional damage and deal 25% damage to targets they're knocked into.</p><p>Closer targets will be knocked back further and the damage will scale with your Spellpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_REPULSION_BLAST",
+      "image": "repulsion_blast.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Sends out a blast wave of gravity in a radius 6 cone, dealing 155.10 base physical (gravity) damage and knocking back targets caught in the area.</p><p>Targets knocked into walls or other targets take 25% additional damage and deal 25% damage to targets they're knocked into.</p><p>Closer targets will be knocked back further and the damage will scale with your Spellpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Sends out a blast wave of gravity in a radius 7 cone, dealing 175.49 base physical (gravity) damage and knocking back targets caught in the area.</p><p>Targets knocked into walls or other targets take 25% additional damage and deal 25% damage to targets they're knocked into.</p><p>Closer targets will be knocked back further and the damage will scale with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Repulsion Blast",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Creates a gravity spike in a radius of 4 that moves all targets towards the spell's center and inflicts 198.07 physical (gravity) damage.</p><p>Each target moved beyond the first increases the damage by 24.76 (up to a maximum of 99.04 bonus damage).</p><p>Targets take reduced damage the further they are from the epicenter (20% less per tile).</p><p>The damage dealt will scale with your Spellpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_GRAVITY_SPIKE",
+      "image": "gravity_spike.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Creates a gravity spike in a radius of 3 that moves all targets towards the spell's center and inflicts 175.06 physical (gravity) damage.</p><p>Each target moved beyond the first increases the damage by 21.88 (up to a maximum of 87.53 bonus damage).</p><p>Targets take reduced damage the further they are from the epicenter (20% less per tile).</p><p>The damage dealt will scale with your Spellpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Creates a gravity spike in a radius of 4 that moves all targets towards the spell's center and inflicts 198.07 physical (gravity) damage.</p><p>Each target moved beyond the first increases the damage by 24.76 (up to a maximum of 99.04 bonus damage).</p><p>Targets take reduced damage the further they are from the epicenter (20% less per tile).</p><p>The damage dealt will scale with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Gravity Spike",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Create a gravity field around you that converts 40% all damage you deal into physical damage, slows incoming projectiles by 50%, and protects you from all gravity damage and effects.</p><p>Additionally, damage dealt by Repulsion Blast has a 75% chance to reduce the target's knockback resistance by half for two turns.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_GRAVITY_LOCUS",
+      "image": "gravity_locus.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Create a gravity field around you that converts 34% all damage you deal into physical damage, slows incoming projectiles by 43%, and protects you from all gravity damage and effects.</p><p>Additionally, damage dealt by Repulsion Blast has a 66% chance to reduce the target's knockback resistance by half for two turns.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Create a gravity field around you that converts 40% all damage you deal into physical damage, slows incoming projectiles by 50%, and protects you from all gravity damage and effects.</p><p>Additionally, damage dealt by Repulsion Blast has a 75% chance to reduce the target's knockback resistance by half for two turns.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Gravity Locus",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Increases local gravity in a radius of 4 for 9 turns, dealing 44.79 physical (gravity) damage as well as decreasing the global speed of all affected targets by 29%.</p><p>The damage done will scale with your Spellpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_GRAVITY_WELL",
+      "image": "gravity_well.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Increases local gravity in a radius of 4 for 8 turns, dealing 39.59 physical (gravity) damage as well as decreasing the global speed of all affected targets by 26%.</p><p>The damage done will scale with your Spellpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Increases local gravity in a radius of 4 for 9 turns, dealing 44.79 physical (gravity) damage as well as decreasing the global speed of all affected targets by 29%.</p><p>The damage done will scale with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Gravity Well",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

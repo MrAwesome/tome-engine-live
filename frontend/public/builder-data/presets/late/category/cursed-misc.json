@@ -1,0 +1,41 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0
+    ],
+    "description": "Talents of the various entities of the world.",
+    "generic": false,
+    "id": "cursed/misc",
+    "name": "misc",
+    "sourceKinds": [],
+    "talentIds": [
+      "T_SHADOW_EMPATHY"
+    ],
+    "type": "cursed"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>You are linked to your shadows for 10 turns, diverting 30% of all damage you take to a random shadow.</p><p>Effect increases with Mindpower.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_SHADOW_EMPATHY",
+      "image": "shadow_empathy.png",
+      "mastery": 1.0,
+      "name": "Shadow Empathy",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

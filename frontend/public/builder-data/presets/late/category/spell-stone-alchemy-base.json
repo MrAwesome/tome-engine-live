@@ -1,0 +1,41 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0
+    ],
+    "description": "Manipulate gems, and imbue their powers into other objects.",
+    "generic": false,
+    "id": "spell/stone-alchemy-base",
+    "name": "stone alchemy",
+    "sourceKinds": [],
+    "talentIds": [
+      "T_CREATE_ALCHEMIST_GEMS"
+    ],
+    "type": "spell"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Carve 40 to 80 alchemist gems out of a natural gemstone.</p><p>Alchemist gems are used for many other spells, and each gem type creates a different effect.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_CREATE_ALCHEMIST_GEMS",
+      "image": "create_alchemist_gems.png",
+      "mastery": 1.0,
+      "name": "Create Alchemist Gems",
+      "points": 1,
+      "rawLevel": 5
+    }
+  ]
+}

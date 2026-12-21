@@ -1,0 +1,126 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "The knowledge of poisons and how to apply them to 'good' effects.",
+    "generic": false,
+    "id": "cunning/poisons",
+    "name": "poisons",
+    "sourceKinds": [
+      "class",
+      "optional-trainer"
+    ],
+    "talentIds": [
+      "T_APPLY_POISON",
+      "T_TOXIC_DEATH",
+      "T_VILE_POISONS",
+      "T_VENOMOUS_STRIKE"
+    ],
+    "type": "cunning"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Learn how to coat your melee weapons, throwing knives, sling and bow ammo with poison, giving your attacks a 54% chance to poison the target for 39 nature damage per turn for 8 turns. Every application of the poison stacks, up to a maximum of 157 nature damage per turn.</p><p>The damage scales with your Cunning.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_APPLY_POISON",
+      "image": "apply_poison.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Learn how to coat your melee weapons, throwing knives, sling and bow ammo with poison, giving your attacks a 50% chance to poison the target for 36 nature damage per turn for 7 turns. Every application of the poison stacks, up to a maximum of 144 nature damage per turn.</p><p>The damage scales with your Cunning.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Learn how to coat your melee weapons, throwing knives, sling and bow ammo with poison, giving your attacks a 54% chance to poison the target for 39 nature damage per turn for 8 turns. Every application of the poison stacks, up to a maximum of 157 nature damage per turn.</p><p>The damage scales with your Cunning.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Apply Poison",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>When you kill a creature, all of your poisons affecting it will spread to foes in a radius of 5.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_TOXIC_DEATH",
+      "image": "toxic_death.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>When you kill a creature, all of your poisons affecting it will spread to foes in a radius of 4.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>When you kill a creature, all of your poisons affecting it will spread to foes in a radius of 5.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Toxic Death",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Learn how to enhance your Deadly Poison, adding additional effects. Each level, you will learn a new kind of poison enhancement:</p><ul><li>Level 1: Numbing Poison</li><li>Level 2: Insidious Poison</li><li>Level 3: Crippling Poison</li><li>Level 4: Leeching Poison</li><li>Level 5: Volatile Poison</li></ul><p>New poison enhancements can also be learned from special teachers in the world.</p><p>Also increases the effectiveness of your poisons by 169%. (The effect varies for each poison.)</p><p>Adjusting your weapon coating takes no time and does not break stealth.</p><p>You may only have two poison enhancements active at once; applying a third will randomly cause one of the existing ones to be cancelled.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_VILE_POISONS",
+      "image": "vile_poisons.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Learn how to enhance your Deadly Poison, adding additional effects. Each level, you will learn a new kind of poison enhancement:</p><ul><li>Level 1: Numbing Poison</li><li>Level 2: Insidious Poison</li><li>Level 3: Crippling Poison</li><li>Level 4: Leeching Poison</li><li>Level 5: Volatile Poison</li></ul><p>New poison enhancements can also be learned from special teachers in the world.</p><p>Also increases the effectiveness of your poisons by 130%. (The effect varies for each poison.)</p><p>Adjusting your weapon coating takes no time and does not break stealth.</p><p>You may only have two poison enhancements active at once; applying a third will randomly cause one of the existing ones to be cancelled.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Learn how to enhance your Deadly Poison, adding additional effects. Each level, you will learn a new kind of poison enhancement:</p><ul><li>Level 1: Numbing Poison</li><li>Level 2: Insidious Poison</li><li>Level 3: Crippling Poison</li><li>Level 4: Leeching Poison</li><li>Level 5: Volatile Poison</li></ul><p>New poison enhancements can also be learned from special teachers in the world.</p><p>Also increases the effectiveness of your poisons by 169%. (The effect varies for each poison.)</p><p>Adjusting your weapon coating takes no time and does not break stealth.</p><p>You may only have two poison enhancements active at once; applying a third will randomly cause one of the existing ones to be cancelled.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Vile Poisons",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You strike your target with your melee or ranged weapon, doing 237% weapon damage as nature and inflicting additional effects based on your active vile poisons:</p><p></p><p>Numbing Poison - Reduces global speed by 37% for 5 turns.</p><p>Insidious Poison - Applies a standard poison that deals 384.61 nature damage over 5 turns.</p><p>Crippling Poison - Places 4 talents on cooldown for 6 turns.</p><p>Leeching Poison - Heals you for 384.</p><p>Volatile Poison - Deals a further 230.77 nature damage to foes in a radius 4 ball.</p><p></p><p>Learning this talent in addition to the Throwing Knives talent allows you to learn the Venomous Throw talent, which can be used to throw poisoned daggers at your foes, but is put on cooldown when this talent is used.</p><p></p>",
+      "effectiveLevel": 8.45,
+      "id": "T_VENOMOUS_STRIKE",
+      "image": "venomous_strike.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You strike your target with your melee or ranged weapon, doing 222% weapon damage as nature and inflicting additional effects based on your active vile poisons:</p><p></p><p>Numbing Poison - Reduces global speed by 35% for 5 turns.</p><p>Insidious Poison - Applies a standard poison that deals 345.69 nature damage over 5 turns.</p><p>Crippling Poison - Places 4 talents on cooldown for 6 turns.</p><p>Leeching Poison - Heals you for 345.</p><p>Volatile Poison - Deals a further 207.41 nature damage to foes in a radius 4 ball.</p><p></p><p>Learning this talent in addition to the Throwing Knives talent allows you to learn the Venomous Throw talent, which can be used to throw poisoned daggers at your foes, but is put on cooldown when this talent is used.</p><p></p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You strike your target with your melee or ranged weapon, doing 237% weapon damage as nature and inflicting additional effects based on your active vile poisons:</p><p></p><p>Numbing Poison - Reduces global speed by 37% for 5 turns.</p><p>Insidious Poison - Applies a standard poison that deals 384.61 nature damage over 5 turns.</p><p>Crippling Poison - Places 4 talents on cooldown for 6 turns.</p><p>Leeching Poison - Heals you for 384.</p><p>Volatile Poison - Deals a further 230.77 nature damage to foes in a radius 4 ball.</p><p></p><p>Learning this talent in addition to the Throwing Knives talent allows you to learn the Venomous Throw talent, which can be used to throw poisoned daggers at your foes, but is put on cooldown when this talent is used.</p><p></p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Venomous Strike",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

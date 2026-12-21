@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import catalogJson from "../../fixtures/catalog.json";
 import lateFireJson from "../../fixtures/preset-late-category-spell-fire.json";
 import lateIndexJson from "../../fixtures/preset-late.json";
+import { ApiError } from "../lib/api";
 import type {
   Catalog,
   PresetCategory,
@@ -16,12 +17,22 @@ import { useBuilderState, type BuilderStateValue } from "./builder-state";
 import {
   categoryHref,
   categoryPathFromHash,
+  DEFAULT_ROUTE,
+  isRouteLockedByPreset,
+  navHref,
   navigate,
+  NAV_ROUTES,
   parseHash,
+  ROUTES,
   routeFromHash,
+  Router,
   searchHref,
   talentHref,
   talentIdFromHash,
+  talentsCategoryHref,
+  talentsCategoryPathFromHash,
+  talentsTalentHref,
+  talentsTalentIdFromHash,
 } from "./router";
 import { SearchScreen } from "./screens/search";
 
@@ -86,6 +97,9 @@ function builderValue(): BuilderStateValue {
       seedOpCount: 0,
     },
     characterStore: {} as BuilderStateValue["characterStore"],
+    saveCurrentCharacter: vi.fn(async () => true),
+    revertCurrentCharacter: vi.fn(async () => true),
+    savedRevision: 0,
     snapshot: null,
     snapshotState: { loading: false, error: null },
     snapshotStale: false,
@@ -93,6 +107,12 @@ function builderValue(): BuilderStateValue {
     settings: { ...DEFAULT_SETTINGS },
     updateSettings: vi.fn(() => ({ ...DEFAULT_SETTINGS })),
     resetSettings: vi.fn(() => ({ ...DEFAULT_SETTINGS })),
+    backendStatus: "up",
+    backendAvailable: true,
+    staticContexts: ["late", "late-adept"],
+    engineMismatch: false,
+    health: null,
+    reportBackendFailure: vi.fn(),
   };
 }
 
@@ -119,6 +139,105 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+});
+
+describe("search landing route", () => {
+  it("defaults empty hashes and unknown top-level paths to Search", () => {
+    expect(DEFAULT_ROUTE).toBe("/search");
+    expect(NAV_ROUTES.map((route) => route.label)).toEqual([
+      "Search",
+      "Character",
+      "Charsheet",
+      "Talents",
+      "Prodigies",
+    ]);
+
+    for (const hash of ["", "#", "#/"]) {
+      expect(routeFromHash(hash).id).toBe("search");
+    }
+
+    expect(routeFromHash("#/nope").id).toBe("search");
+    expect(routeFromHash("#/talent/T_FLAME").id).toBe("search");
+    expect(routeFromHash("#/search?q=fire").id).toBe("search");
+    expect(routeFromHash("#/character/8a4f").id).toBe("character");
+  });
+
+  it("resolves the legacy import URL to Character without a stale route", () => {
+    const location = parseHash("#/import");
+
+    expect(location.route.id).toBe("character");
+    expect(location.path).toBe("/character");
+    expect(location.segments).toEqual(["character"]);
+    expect(routeFromHash("#/import").id).toBe("character");
+    expect(ROUTES.some((route) => route.id === "import")).toBe(false);
+  });
+
+  it("renders Search at the landing route", () => {
+    window.location.hash = "";
+
+    render(createElement(Router));
+
+    expect(screen.getByRole("searchbox")).toBeInTheDocument();
+  });
+});
+
+describe("preset-locked navigation", () => {
+  const route = (id: string) => ROUTES.find((entry) => entry.id === id)!;
+
+  it("locks Sheet, Talents, and Prodigies while only a preset is active", () => {
+    for (const id of ["sheet", "talents", "prodigies"]) {
+      expect(isRouteLockedByPreset(id, true)).toBe(true);
+      expect(navHref(route(id), true)).toBe("#/character");
+    }
+    expect(isRouteLockedByPreset("character", true)).toBe(false);
+    expect(isRouteLockedByPreset("search", true)).toBe(false);
+    expect(navHref(route("character"), true)).toBe("#/character");
+  });
+
+  it("unlocks the routes once a character document exists", () => {
+    for (const id of ["sheet", "talents", "prodigies"]) {
+      expect(isRouteLockedByPreset(id, false)).toBe(false);
+      expect(navHref(route(id), false)).toBe(`#${route(id).path}`);
+    }
+  });
+});
+
+describe("backend outage routing", () => {
+  it("keeps Character mounted while the backend is down", () => {
+    window.history.replaceState(null, "", "#/character");
+    useBuilderStateMock.mockReturnValue({
+      ...builderValue(),
+      backendStatus: "down",
+      backendAvailable: false,
+    });
+
+    render(createElement(Router));
+
+    expect(
+      screen.getByRole("tablist", { name: "Character sections" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText(/Character tools are unavailable/),
+    ).not.toBeInTheDocument();
+  });
+
+  it("keeps a guarded route mounted while the first probe is unknown", () => {
+    window.history.replaceState(null, "", "#/talents");
+    useBuilderStateMock.mockReturnValue({
+      ...builderValue(),
+      backendStatus: "unknown",
+      backendAvailable: false,
+    });
+
+    render(createElement(Router));
+
+    expect(
+      screen.getByRole("link", { name: "Start or import a character" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByText("Checking backend availability…"),
+    ).not.toBeInTheDocument();
+  });
 });
 
 describe("search deep-link parsing", () => {
@@ -167,6 +286,52 @@ describe("search deep-link parsing", () => {
   });
 });
 
+describe("Talents deep-link parsing", () => {
+  it("keeps talent and category links on the Talents screen", () => {
+    expect(routeFromHash("#/talents").id).toBe("talents");
+    expect(routeFromHash("#/talents/talent/T_FLAME").id).toBe("talents");
+    expect(routeFromHash("#/talents/category/spell/fire").id).toBe("talents");
+  });
+
+  it("extracts a decoded Talents talent id", () => {
+    expect(
+      talentsTalentIdFromHash(parseHash("#/talents/talent/T_FLAME")),
+    ).toBe("T_FLAME");
+    expect(
+      talentsTalentIdFromHash(parseHash("#/talents/talent/T%20FLAME")),
+    ).toBe("T FLAME");
+    expect(talentsTalentIdFromHash(parseHash("#/talents"))).toBeNull();
+    expect(talentsTalentIdFromHash(parseHash("#/talent/T_FLAME"))).toBeNull();
+  });
+
+  it("rejoins slash-separated and encoded Talents category paths", () => {
+    expect(
+      talentsCategoryPathFromHash(
+        parseHash("#/talents/category/spell/fire"),
+      ),
+    ).toBe("spell/fire");
+    expect(
+      talentsCategoryPathFromHash(
+        parseHash("#/talents/category/wild-gift%2Ffire"),
+      ),
+    ).toBe("wild-gift/fire");
+    expect(
+      talentsCategoryPathFromHash(parseHash("#/talents/category")),
+    ).toBeNull();
+    expect(
+      talentsCategoryPathFromHash(parseHash("#/search/category/spell/fire")),
+    ).toBeNull();
+  });
+
+  it("builds canonical Talents hrefs", () => {
+    expect(talentsTalentHref("T_FLAME")).toBe("#/talents/talent/T_FLAME");
+    expect(talentsTalentHref("T FIRE")).toBe("#/talents/talent/T%20FIRE");
+    expect(talentsCategoryHref("spell/fire")).toBe(
+      "#/talents/category/spell/fire",
+    );
+  });
+});
+
 describe("SearchScreen deep links", () => {
   it("opens a talent inside its expanded category", async () => {
     window.history.replaceState(null, "", "#/talent/T_FLAME");
@@ -207,23 +372,14 @@ describe("SearchScreen deep links", () => {
     );
   });
 
-  it("updates the category hash when a category is selected", async () => {
+  it("labels the detail pane with the category type and name", async () => {
     window.history.replaceState(null, "", "#/talent/T_FLAME");
     render(createElement(SearchScreen));
 
     await screen.findByRole("heading", { name: "Flame" });
-    fireEvent.click(
-      within(screen.getByTestId("search-detail")).getByRole("button", {
-        name: "fire",
-      }),
-    );
-
-    await waitFor(() => {
-      expect(window.location.hash).toBe("#/search/category/spell/fire");
-    });
-    expect(
-      await screen.findByTestId("browse-category-spell/fire"),
-    ).toHaveAttribute("aria-expanded", "true");
+    const detail = screen.getByTestId("search-detail");
+    expect(within(detail).getByText("Spell / fire")).toBeInTheDocument();
+    expect(within(detail).queryByRole("button", { name: "Fire" })).toBeNull();
   });
 
   it("shows a not-found state for an unknown talent and clears the old view", async () => {
@@ -355,5 +511,34 @@ describe("SearchScreen deep links", () => {
     });
     expect(screen.queryByTestId("search-detail")).not.toBeInTheDocument();
     expect(screen.getByTestId("search-results")).not.toHaveAttribute("hidden");
+  });
+
+  it("re-probes /health when the detail loader hits a backend failure", async () => {
+    // A talent outside the focused Browse index keeps the category-browser
+    // body out of this path; the scroll restoration offset also skips its
+    // category fetch so only the detail loader calls the failing transport.
+    window.history.replaceState(
+      { searchScroll: { browse: 0 } },
+      "",
+      "#/talent/T_ABDUCTION",
+    );
+    const value = builderValue();
+    const reportBackendFailure = vi.fn();
+    value.reportBackendFailure = reportBackendFailure;
+    value.loadPresetCategory = vi.fn<BuilderStateValue["loadPresetCategory"]>(
+      async () => {
+        throw new ApiError(
+          { error: "network request failed", code: "network_error" },
+          0,
+        );
+      },
+    );
+    useBuilderStateMock.mockReturnValue(value);
+
+    render(createElement(SearchScreen));
+
+    await waitFor(() => {
+      expect(reportBackendFailure).toHaveBeenCalledTimes(1);
+    });
   });
 });

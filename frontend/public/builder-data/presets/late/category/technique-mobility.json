@@ -1,0 +1,125 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Training and techniques to improve mobility and evade your enemies.  On the battlefield, positioning is paramount.",
+    "generic": true,
+    "id": "technique/mobility",
+    "name": "mobility",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_DISENGAGE",
+      "T_EVASION",
+      "T_TUMBLE",
+      "T_TRAINED_REACTIONS"
+    ],
+    "type": "technique"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Jump back up to 7 grids from your target, springing over any creatures in your way. </p><p>You must disengage in a nearly straight line directly away from your target (which you must be able to see).</p><p>After moving, you gain 216% increased movement speed for 3 turns (which ends if you take any actions other than movement), and you may reload your ammo (if any).</p><p>The extra speed and maximum distance you can move are reduced by your Fatigue level.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_DISENGAGE",
+      "image": "disengage.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Jump back up to 6 grids from your target, springing over any creatures in your way. </p><p>You must disengage in a nearly straight line directly away from your target (which you must be able to see).</p><p>After moving, you gain 200% increased movement speed for 3 turns (which ends if you take any actions other than movement), and you may reload your ammo (if any).</p><p>The extra speed and maximum distance you can move are reduced by your Fatigue level.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Jump back up to 7 grids from your target, springing over any creatures in your way. </p><p>You must disengage in a nearly straight line directly away from your target (which you must be able to see).</p><p>After moving, you gain 216% increased movement speed for 3 turns (which ends if you take any actions other than movement), and you may reload your ammo (if any).</p><p>The extra speed and maximum distance you can move are reduced by your Fatigue level.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Disengage",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Your quick wit and reflexes allow you to anticipate attacks against you, granting you a 38% chance to evade melee and ranged attacks and 66 increased defense for 4 turns.</p><p>The chance to evade and defense bonus increase with your Dexterity.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_EVASION",
+      "image": "evasion.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Your quick wit and reflexes allow you to anticipate attacks against you, granting you a 37% chance to evade melee and ranged attacks and 55 increased defense for 4 turns.</p><p>The chance to evade and defense bonus increase with your Dexterity.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Your quick wit and reflexes allow you to anticipate attacks against you, granting you a 38% chance to evade melee and ranged attacks and 66 increased defense for 4 turns.</p><p>The chance to evade and defense bonus increase with your Dexterity.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Evasion",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>In an extreme feat of agility, you move to a spot you can see within range, bounding around, over, or through any enemies in the way.</p><p>This talent cannot be used while wearing heavy armor, and leaves you exhausted.  The exhaustion increases the cost of your activated Mobility talents by 40% (stacking), but fades over 15 turns.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_TUMBLE",
+      "image": "tumble.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>In an extreme feat of agility, you move to a spot you can see within range, bounding around, over, or through any enemies in the way.</p><p>This talent cannot be used while wearing heavy armor, and leaves you exhausted.  The exhaustion increases the cost of your activated Mobility talents by 44% (stacking), but fades over 17 turns.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>In an extreme feat of agility, you move to a spot you can see within range, bounding around, over, or through any enemies in the way.</p><p>This talent cannot be used while wearing heavy armor, and leaves you exhausted.  The exhaustion increases the cost of your activated Mobility talents by 40% (stacking), but fades over 15 turns.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Tumble",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You have trained to be very light on your feet and have conditioned your reflexes to react faster than thought to damage you take.</p><p>While this talent is active, you instantly react to any direct damage (not from status effects, etc.) that would hit you for at least 13% of your maximum life.</p><p>This requires 5.4 stamina and reduces the damage by 31%.</p><p>Your reactions are too slow for this if you are wearing heavy armour.</p><p>The damage reduction improves with your Defense.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_TRAINED_REACTIONS",
+      "image": "trained_reactions.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You have trained to be very light on your feet and have conditioned your reflexes to react faster than thought to damage you take.</p><p>While this talent is active, you instantly react to any direct damage (not from status effects, etc.) that would hit you for at least 15% of your maximum life.</p><p>This requires 5.0 stamina and reduces the damage by 28%.</p><p>Your reactions are too slow for this if you are wearing heavy armour.</p><p>The damage reduction improves with your Defense.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You have trained to be very light on your feet and have conditioned your reflexes to react faster than thought to damage you take.</p><p>While this talent is active, you instantly react to any direct damage (not from status effects, etc.) that would hit you for at least 13% of your maximum life.</p><p>This requires 5.4 stamina and reduces the damage by 31%.</p><p>Your reactions are too slow for this if you are wearing heavy armour.</p><p>The damage reduction improves with your Defense.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Trained Reactions",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

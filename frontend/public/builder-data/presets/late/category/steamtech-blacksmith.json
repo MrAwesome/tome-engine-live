@@ -1,0 +1,146 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.1,
+      1.2
+    ],
+    "description": "All this metalworking has improved you.",
+    "generic": true,
+    "id": "steamtech/blacksmith",
+    "name": "blacksmith",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_MASSIVE_PHYSIQUE",
+      "T_ENDLESS_ENDURANCE",
+      "T_LIFE_IN_THE_FLAMES",
+      "T_CRAFTS_EYE"
+    ],
+    "type": "steamtech"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Working iron has honed your body into an amazing shape, granting 20 strength and constitution.</p><p>At talent level 5, you are so incredibly built that you gain one size category.</p>",
+      "effectiveLevel": 6.0,
+      "id": "T_MASSIVE_PHYSIQUE",
+      "image": "massive_physique.png",
+      "mastery": 1.2,
+      "masteryVariants": [
+        {
+          "description": "<p>Working iron has honed your body into an amazing shape, granting 17 strength and constitution.</p><p>At talent level 5, you are so incredibly built that you gain one size category.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Working iron has honed your body into an amazing shape, granting 19 strength and constitution.</p><p>At talent level 5, you are so incredibly built that you gain one size category.</p>",
+          "effectiveLevel": 5.5,
+          "mastery": 1.1
+        },
+        {
+          "description": "<p>Working iron has honed your body into an amazing shape, granting 20 strength and constitution.</p><p>At talent level 5, you are so incredibly built that you gain one size category.</p>",
+          "effectiveLevel": 6.0,
+          "mastery": 1.2
+        }
+      ],
+      "name": "Massive Physique",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Working long hours at a forge has made you incredibly slow to tire and given you endless vitality.</p><p>Your healing factor is increased by 19% and your life regeneration by 8.28.</p><p>Stopping you is nearly impossible; your pinning resistance is increased by 49%.</p>",
+      "effectiveLevel": 6.0,
+      "id": "T_ENDLESS_ENDURANCE",
+      "image": "endless_endurance.png",
+      "mastery": 1.2,
+      "masteryVariants": [
+        {
+          "description": "<p>Working long hours at a forge has made you incredibly slow to tire and given you endless vitality.</p><p>Your healing factor is increased by 17% and your life regeneration by 7.50.</p><p>Stopping you is nearly impossible; your pinning resistance is increased by 46%.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Working long hours at a forge has made you incredibly slow to tire and given you endless vitality.</p><p>Your healing factor is increased by 18% and your life regeneration by 7.90.</p><p>Stopping you is nearly impossible; your pinning resistance is increased by 48%.</p>",
+          "effectiveLevel": 5.5,
+          "mastery": 1.1
+        },
+        {
+          "description": "<p>Working long hours at a forge has made you incredibly slow to tire and given you endless vitality.</p><p>Your healing factor is increased by 19% and your life regeneration by 8.28.</p><p>Stopping you is nearly impossible; your pinning resistance is increased by 49%.</p>",
+          "effectiveLevel": 6.0,
+          "mastery": 1.2
+        }
+      ],
+      "name": "Endless Endurance",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Slaving for many years at the forge has made you more resilient to physical pain and fire burns.</p><p>Your fire resistance is increased by 25% and your physical resistance by 20%.</p><p>At talent level 5, you are so accustomed to the flames that you become immune to the fireburn effect.</p>",
+      "effectiveLevel": 6.0,
+      "id": "T_LIFE_IN_THE_FLAMES",
+      "image": "life_in_the_flames.png",
+      "mastery": 1.2,
+      "masteryVariants": [
+        {
+          "description": "<p>Slaving for many years at the forge has made you more resilient to physical pain and fire burns.</p><p>Your fire resistance is increased by 22% and your physical resistance by 17%.</p><p>At talent level 5, you are so accustomed to the flames that you become immune to the fireburn effect.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Slaving for many years at the forge has made you more resilient to physical pain and fire burns.</p><p>Your fire resistance is increased by 23% and your physical resistance by 18%.</p><p>At talent level 5, you are so accustomed to the flames that you become immune to the fireburn effect.</p>",
+          "effectiveLevel": 5.5,
+          "mastery": 1.1
+        },
+        {
+          "description": "<p>Slaving for many years at the forge has made you more resilient to physical pain and fire burns.</p><p>Your fire resistance is increased by 25% and your physical resistance by 20%.</p><p>At talent level 5, you are so accustomed to the flames that you become immune to the fireburn effect.</p>",
+          "effectiveLevel": 6.0,
+          "mastery": 1.2
+        }
+      ],
+      "name": "Life in the Flames",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You can easily see the weak points in your enemy's defenses. After all, you know to look for the same flaws in your own work.</p><p>This grants 15 armour penetration and 25% critical strike multiplier.</p><p>At talent level 5, you can also fight stealthed and invisible creatures without penalty.</p>",
+      "effectiveLevel": 6.0,
+      "id": "T_CRAFTS_EYE",
+      "image": "crafts_eye.png",
+      "mastery": 1.2,
+      "masteryVariants": [
+        {
+          "description": "<p>You can easily see the weak points in your enemy's defenses. After all, you know to look for the same flaws in your own work.</p><p>This grants 14 armour penetration and 22% critical strike multiplier.</p><p>At talent level 5, you can also fight stealthed and invisible creatures without penalty.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You can easily see the weak points in your enemy's defenses. After all, you know to look for the same flaws in your own work.</p><p>This grants 14 armour penetration and 23% critical strike multiplier.</p><p>At talent level 5, you can also fight stealthed and invisible creatures without penalty.</p>",
+          "effectiveLevel": 5.5,
+          "mastery": 1.1
+        },
+        {
+          "description": "<p>You can easily see the weak points in your enemy's defenses. After all, you know to look for the same flaws in your own work.</p><p>This grants 15 armour penetration and 25% critical strike multiplier.</p><p>At talent level 5, you can also fight stealthed and invisible creatures without penalty.</p>",
+          "effectiveLevel": 6.0,
+          "mastery": 1.2
+        }
+      ],
+      "name": "Craftsman's Eye",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

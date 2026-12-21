@@ -1,0 +1,125 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Using various enhancements of your cloak you are able to manage incoming damage.",
+    "generic": false,
+    "id": "steamtech/avoidance",
+    "name": "avoidance",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_AUTOMATED_CLOAK_TESSELLATION",
+      "T_CLOAK_GESTURE",
+      "T_EMBEDDED_RESTORATION_SYSTEMS",
+      "T_CLOAK"
+    ],
+    "type": "steamtech"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>You tessellate your cloak with small pieces of metal, providing 27 damage reduction against all attacks.</p><p>The myriad metal scraps also help against incoming projectiles, providing a 35% chance of deflecting them to a nearby spot.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_AUTOMATED_CLOAK_TESSELLATION",
+      "image": "automated_cloak_tessellation.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You tessellate your cloak with small pieces of metal, providing 24 damage reduction against all attacks.</p><p>The myriad metal scraps also help against incoming projectiles, providing a 33% chance of deflecting them to a nearby spot.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You tessellate your cloak with small pieces of metal, providing 27 damage reduction against all attacks.</p><p>The myriad metal scraps also help against incoming projectiles, providing a 35% chance of deflecting them to a nearby spot.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Automated Cloak Tessellation",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>With a gesture of your cloak, you drop a small incendiary device in front of you, creating a wall of thick steam of 9 length that burns creatures passing it for 177.86 fire damage and blocks sight for 5 turns.</p><p>At level 5 the action is so perfect that your foes even lose track of you entirely.</p><p>Damage increases with your steampower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_CLOAK_GESTURE",
+      "image": "cloak_gesture.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>With a gesture of your cloak, you drop a small incendiary device in front of you, creating a wall of thick steam of 7 length that burns creatures passing it for 157.20 fire damage and blocks sight for 5 turns.</p><p>At level 5 the action is so perfect that your foes even lose track of you entirely.</p><p>Damage increases with your steampower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>With a gesture of your cloak, you drop a small incendiary device in front of you, creating a wall of thick steam of 9 length that burns creatures passing it for 177.86 fire damage and blocks sight for 5 turns.</p><p>At level 5 the action is so perfect that your foes even lose track of you entirely.</p><p>Damage increases with your steampower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Cloak Gesture",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Your cloak is lined with an automated health system that activate when no enemies are visible.</p><p>When it triggers, you will be healed for 210 life.</p><p>At talent level 3, it will also remove one detrimental physical effect.</p><p>The system can only trigger once every 5 turns.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_EMBEDDED_RESTORATION_SYSTEMS",
+      "image": "embedded_restoration_systems.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Your cloak is lined with an automated health system that activate when no enemies are visible.</p><p>When it triggers, you will be healed for 185 life.</p><p>At talent level 3, it will also remove one detrimental physical effect.</p><p>The system can only trigger once every 6 turns.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Your cloak is lined with an automated health system that activate when no enemies are visible.</p><p>When it triggers, you will be healed for 210 life.</p><p>At talent level 3, it will also remove one detrimental physical effect.</p><p>The system can only trigger once every 5 turns.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Embedded Restoration Systems",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Trigger an array of small mirrors to appear all over your cloak.</p><p>The mirrors are positioned to reflect all light shining on you, granting 110 stealth power for 10 turns.</p><p>Stealth power increases with your steampower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_CLOAK",
+      "image": "cloak.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Trigger an array of small mirrors to appear all over your cloak.</p><p>The mirrors are positioned to reflect all light shining on you, granting 97 stealth power for 10 turns.</p><p>Stealth power increases with your steampower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Trigger an array of small mirrors to appear all over your cloak.</p><p>The mirrors are positioned to reflect all light shining on you, granting 110 stealth power for 10 turns.</p><p>Stealth power increases with your steampower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Cloaking Device",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

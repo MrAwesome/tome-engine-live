@@ -1,0 +1,126 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Take advantage of speed and shield to fight in close quarters.",
+    "generic": false,
+    "id": "technique/agility",
+    "min_lev": 10,
+    "name": "agility",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_AGILE_DEFENSE",
+      "T_VAULT",
+      "T_BULL_SHOT",
+      "T_RAPID_SHOT"
+    ],
+    "type": "technique"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>You are trained in an agile, mobile fighting technique combining sling and shield. This allows shields to be equipped, using Dexterity instead of Strength as a requirement.</p><p>While you have a shield equip and your Block talent is not on cooldown, you have a 52% chance to deflect any incoming damage, reducing it by 50% of your shield’s block value.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_AGILE_DEFENSE",
+      "image": "agile_defense.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You are trained in an agile, mobile fighting technique combining sling and shield. This allows shields to be equipped, using Dexterity instead of Strength as a requirement.</p><p>While you have a shield equip and your Block talent is not on cooldown, you have a 45% chance to deflect any incoming damage, reducing it by 50% of your shield’s block value.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You are trained in an agile, mobile fighting technique combining sling and shield. This allows shields to be equipped, using Dexterity instead of Strength as a requirement.</p><p>While you have a shield equip and your Block talent is not on cooldown, you have a 52% chance to deflect any incoming damage, reducing it by 50% of your shield’s block value.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Agile Defense",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Leap onto an adjacent target with your shield, striking them for 321% damage and dazing them for 2 turns, then using them as a springboard to leap to a tile within range 5.</p><p>The shield bash will use Dexterity instead of Strength for the shield's bonus damage.</p><p>At talent level 5, you will immediately enter a blocking stance on landing.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_VAULT",
+      "image": "vault.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Leap onto an adjacent target with your shield, striking them for 300% damage and dazing them for 2 turns, then using them as a springboard to leap to a tile within range 5.</p><p>The shield bash will use Dexterity instead of Strength for the shield's bonus damage.</p><p>At talent level 5, you will immediately enter a blocking stance on landing.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Leap onto an adjacent target with your shield, striking them for 321% damage and dazing them for 2 turns, then using them as a springboard to leap to a tile within range 5.</p><p>The shield bash will use Dexterity instead of Strength for the shield's bonus damage.</p><p>At talent level 5, you will immediately enter a blocking stance on landing.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Vault",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You rush toward your foe, readying your shot. If you reach the enemy, you release the shot, imbuing it with great power.</p><p>The shot does 236% weapon damage and knocks back your target by 2.</p><p>The cooldown of this talent is reduced by 1 each time you move.</p><p>This requires a sling to use.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_BULL_SHOT",
+      "image": "bull_shot.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You rush toward your foe, readying your shot. If you reach the enemy, you release the shot, imbuing it with great power.</p><p>The shot does 220% weapon damage and knocks back your target by 2.</p><p>The cooldown of this talent is reduced by 1 each time you move.</p><p>This requires a sling to use.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You rush toward your foe, readying your shot. If you reach the enemy, you release the shot, imbuing it with great power.</p><p>The shot does 236% weapon damage and knocks back your target by 2.</p><p>The cooldown of this talent is reduced by 1 each time you move.</p><p>This requires a sling to use.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Bull Shot",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Enter a fluid, mobile shooting stance that excels at close combat. Your ranged attack speed is increased by 30% and each time you shoot you gain 56% increased movement speed for 2 turns.</p><p>Ranged attacks against targets will also grant you up to 12% of a turn. This is 100% effective against targets within 3 tiles, and decreases by 20% for each tile beyond that (to 0% at 8 tiles). This cannot occur more than once per turn.</p><p>Requires a sling to use.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_RAPID_SHOT",
+      "image": "rapid_shot.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Enter a fluid, mobile shooting stance that excels at close combat. Your ranged attack speed is increased by 28% and each time you shoot you gain 50% increased movement speed for 2 turns.</p><p>Ranged attacks against targets will also grant you up to 10% of a turn. This is 100% effective against targets within 3 tiles, and decreases by 20% for each tile beyond that (to 0% at 8 tiles). This cannot occur more than once per turn.</p><p>Requires a sling to use.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Enter a fluid, mobile shooting stance that excels at close combat. Your ranged attack speed is increased by 30% and each time you shoot you gain 56% increased movement speed for 2 turns.</p><p>Ranged attacks against targets will also grant you up to 12% of a turn. This is 100% effective against targets within 3 tiles, and decreases by 20% for each tile beyond that (to 0% at 8 tiles). This cannot occur more than once per turn.</p><p>Requires a sling to use.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Rapid Shot",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

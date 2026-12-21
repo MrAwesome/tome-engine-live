@@ -1,0 +1,168 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      0.9,
+      1.0,
+      1.2,
+      1.3
+    ],
+    "description": "The knowledge of the dangers of the world, and how to best avoid them.",
+    "generic": true,
+    "id": "cunning/survival",
+    "name": "survival",
+    "sourceKinds": [
+      "class",
+      "optional-escort"
+    ],
+    "talentIds": [
+      "T_HEIGHTENED_SENSES",
+      "T_DEVICE_MASTERY",
+      "T_TRACK",
+      "T_DANGER_SENSE"
+    ],
+    "type": "cunning"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>You notice the small things others do not notice, allowing you to \"see\" creatures in a 11 radius even outside of light radius.</p><p>This is not telepathy, however, and it is still limited to line of sight.</p><p>Also, your attention to detail increases stealth detection and invisibility detection by 94, and you gain the ability to detect traps (+90 detect 'power').</p><p>The detection abilities improve with Cunning.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_HEIGHTENED_SENSES",
+      "image": "heightened_senses.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You notice the small things others do not notice, allowing you to \"see\" creatures in a 9 radius even outside of light radius.</p><p>This is not telepathy, however, and it is still limited to line of sight.</p><p>Also, your attention to detail increases stealth detection and invisibility detection by 84, and you gain the ability to detect traps (+79 detect 'power').</p><p>The detection abilities improve with Cunning.</p>",
+          "effectiveLevel": 5.85,
+          "mastery": 0.9
+        },
+        {
+          "description": "<p>You notice the small things others do not notice, allowing you to \"see\" creatures in a 10 radius even outside of light radius.</p><p>This is not telepathy, however, and it is still limited to line of sight.</p><p>Also, your attention to detail increases stealth detection and invisibility detection by 87, and you gain the ability to detect traps (+82 detect 'power').</p><p>The detection abilities improve with Cunning.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You notice the small things others do not notice, allowing you to \"see\" creatures in a 10 radius even outside of light radius.</p><p>This is not telepathy, however, and it is still limited to line of sight.</p><p>Also, your attention to detail increases stealth detection and invisibility detection by 92, and you gain the ability to detect traps (+88 detect 'power').</p><p>The detection abilities improve with Cunning.</p>",
+          "effectiveLevel": 7.8,
+          "mastery": 1.2
+        },
+        {
+          "description": "<p>You notice the small things others do not notice, allowing you to \"see\" creatures in a 11 radius even outside of light radius.</p><p>This is not telepathy, however, and it is still limited to line of sight.</p><p>Also, your attention to detail increases stealth detection and invisibility detection by 94, and you gain the ability to detect traps (+90 detect 'power').</p><p>The detection abilities improve with Cunning.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Heightened Senses",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Your cunning manipulations allow you to use charms (wands, totems and torques) more efficiently, reducing their cooldowns and the power cost of all usable items by 50%.</p><p>In addition your knowledge of devices allows you to disarm known traps (109 disarm 'power', improves with Cunning).</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_DEVICE_MASTERY",
+      "image": "device_mastery.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Your cunning manipulations allow you to use charms (wands, totems and torques) more efficiently, reducing their cooldowns and the power cost of all usable items by 43%.</p><p>In addition your knowledge of devices allows you to disarm known traps (95 disarm 'power', improves with Cunning).</p>",
+          "effectiveLevel": 5.85,
+          "mastery": 0.9
+        },
+        {
+          "description": "<p>Your cunning manipulations allow you to use charms (wands, totems and torques) more efficiently, reducing their cooldowns and the power cost of all usable items by 45%.</p><p>In addition your knowledge of devices allows you to disarm known traps (99 disarm 'power', improves with Cunning).</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Your cunning manipulations allow you to use charms (wands, totems and torques) more efficiently, reducing their cooldowns and the power cost of all usable items by 48%.</p><p>In addition your knowledge of devices allows you to disarm known traps (106 disarm 'power', improves with Cunning).</p>",
+          "effectiveLevel": 7.8,
+          "mastery": 1.2
+        },
+        {
+          "description": "<p>Your cunning manipulations allow you to use charms (wands, totems and torques) more efficiently, reducing their cooldowns and the power cost of all usable items by 50%.</p><p>In addition your knowledge of devices allows you to disarm known traps (109 disarm 'power', improves with Cunning).</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Device Mastery",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Sense foes around you in a radius of 42 for 10 turns.</p><p>The radius will increase with your Cunning.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_TRACK",
+      "image": "track.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Sense foes around you in a radius of 35 for 8 turns.</p><p>The radius will increase with your Cunning.</p>",
+          "effectiveLevel": 5.85,
+          "mastery": 0.9
+        },
+        {
+          "description": "<p>Sense foes around you in a radius of 37 for 9 turns.</p><p>The radius will increase with your Cunning.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Sense foes around you in a radius of 40 for 9 turns.</p><p>The radius will increase with your Cunning.</p>",
+          "effectiveLevel": 7.8,
+          "mastery": 1.2
+        },
+        {
+          "description": "<p>Sense foes around you in a radius of 42 for 10 turns.</p><p>The radius will increase with your Cunning.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Track",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You have an enhanced sense of self preservation, and your keen intuition allows you to sense dangers others miss.</p><p>Your ability to detect traps is enhanced (+42 detect 'power').</p><p>Critical attacks against you have 16.6% reduced bonus damage, and damage bonuses attackers gain against you for being unseen are reduced by 41%.</p><p>You also gain an additional chance (at your normal save -7, effective) to resist detrimental status effects that can be resisted.</p><p>The detection and additional save chance improve with Cunning.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_DANGER_SENSE",
+      "image": "danger_sense.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You have an enhanced sense of self preservation, and your keen intuition allows you to sense dangers others miss.</p><p>Your ability to detect traps is enhanced (+37 detect 'power').</p><p>Critical attacks against you have 13.3% reduced bonus damage, and damage bonuses attackers gain against you for being unseen are reduced by 35%.</p><p>You also gain an additional chance (at your normal save -9, effective) to resist detrimental status effects that can be resisted.</p><p>The detection and additional save chance improve with Cunning.</p>",
+          "effectiveLevel": 5.85,
+          "mastery": 0.9
+        },
+        {
+          "description": "<p>You have an enhanced sense of self preservation, and your keen intuition allows you to sense dangers others miss.</p><p>Your ability to detect traps is enhanced (+38 detect 'power').</p><p>Critical attacks against you have 14.2% reduced bonus damage, and damage bonuses attackers gain against you for being unseen are reduced by 36%.</p><p>You also gain an additional chance (at your normal save -8, effective) to resist detrimental status effects that can be resisted.</p><p>The detection and additional save chance improve with Cunning.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You have an enhanced sense of self preservation, and your keen intuition allows you to sense dangers others miss.</p><p>Your ability to detect traps is enhanced (+41 detect 'power').</p><p>Critical attacks against you have 15.8% reduced bonus damage, and damage bonuses attackers gain against you for being unseen are reduced by 39%.</p><p>You also gain an additional chance (at your normal save -8, effective) to resist detrimental status effects that can be resisted.</p><p>The detection and additional save chance improve with Cunning.</p>",
+          "effectiveLevel": 7.8,
+          "mastery": 1.2
+        },
+        {
+          "description": "<p>You have an enhanced sense of self preservation, and your keen intuition allows you to sense dangers others miss.</p><p>Your ability to detect traps is enhanced (+42 detect 'power').</p><p>Critical attacks against you have 16.6% reduced bonus damage, and damage bonuses attackers gain against you for being unseen are reduced by 41%.</p><p>You also gain an additional chance (at your normal save -7, effective) to resist detrimental status effects that can be resisted.</p><p>The detection and additional save chance improve with Cunning.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Danger Sense",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

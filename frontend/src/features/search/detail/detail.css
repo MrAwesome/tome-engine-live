@@ -17,6 +17,114 @@
   gap: var(--space-1);
 }
 
+/* Category view used by Search: every talent in tier order. */
+.talent-category__header {
+  padding-bottom: var(--space-1);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.talent-category__count {
+  color: var(--color-accent-strong);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+/* Shared category detail pane used by Search and Talents. */
+.category-detail__header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.category-detail__heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.category-detail__heading-main {
+  min-width: 0;
+}
+
+.category-detail__controls {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.category-detail__mastery {
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+
+.category-detail__mastery-control {
+  display: inline-flex;
+  align-items: center;
+}
+
+.category-detail__description {
+  max-width: 60ch;
+}
+
+.category-detail__talent-link,
+.category-detail__category-link {
+  min-width: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+}
+
+/* Catalog category names are lowercase; match Browse's display casing. */
+.category-detail__category-link {
+  text-transform: capitalize;
+}
+
+.category-detail__talent-link:hover,
+.category-detail__category-link:hover {
+  background: none;
+  color: var(--color-accent-strong);
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.category-detail__talent-link:focus-visible,
+.category-detail__category-link:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}
+
+
+.talent-category__talent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid transparent;
+  border-top-color: var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.talent-category__talent:first-of-type {
+  border-top-color: transparent;
+}
+
+.talent-category__talent[data-active="true"] {
+  background: color-mix(in srgb, var(--color-accent) 8%, transparent);
+  border-color: var(--color-accent);
+}
+
+.talent-category__talent .talent-detail__title {
+  font-size: var(--text-lg);
+}
+
 .talent-detail__heading {
   display: flex;
   align-items: flex-start;
@@ -84,11 +192,6 @@
   font-size: var(--text-xs);
 }
 
-.talent-detail__effective {
-  color: var(--color-text-muted);
-  font-size: var(--text-sm);
-}
-
 .talent-detail__status {
   color: var(--color-text-muted);
 }
@@ -113,69 +216,110 @@
   margin: 0;
 }
 
-.talent-detail__description .talent-point {
-  font-weight: 600;
+.talent-detail__description acronym.talent-points {
+  color: var(--color-talent-point);
+  border-bottom: 1px dotted color-mix(in srgb, currentColor 55%, transparent);
+  cursor: help;
+  text-decoration: underline dotted;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.16em;
 }
 
-.talent-detail__description .talent-point-1 {
-  color: var(--color-point-1);
+.talent-detail__description--raw-1 acronym.talent-points .talent-point-1,
+.talent-detail__description--raw-2 acronym.talent-points .talent-point-2,
+.talent-detail__description--raw-3 acronym.talent-points .talent-point-3,
+.talent-detail__description--raw-4 acronym.talent-points .talent-point-4,
+.talent-detail__description--raw-5 acronym.talent-points .talent-point-5 {
+  font-weight: 700;
 }
 
-.talent-detail__description .talent-point-2 {
-  color: var(--color-point-2);
+.talent-detail__mechanics {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-bg-sunken);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
 }
 
-.talent-detail__description .talent-point-3 {
-  color: var(--color-point-3);
+.talent-detail__mechanic-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
 }
 
-.talent-detail__description .talent-point-4 {
-  color: var(--color-point-4);
+.talent-detail__mechanic {
+  display: grid;
+  grid-template-columns: minmax(6.5rem, auto) 1fr;
+  gap: var(--space-2);
 }
 
-.talent-detail__description .talent-point-5 {
-  color: var(--color-point-5);
+.talent-detail__mechanic dt {
+  color: var(--color-text-muted);
+}
+
+.talent-detail__mechanic dd {
+  min-width: 0;
+}
+
+.talent-detail__mechanics--raw-1
+  .talent-detail__mechanic-value[data-multi="true"]
+  .talent-point-1,
+.talent-detail__mechanics--raw-2
+  .talent-detail__mechanic-value[data-multi="true"]
+  .talent-point-2,
+.talent-detail__mechanics--raw-3
+  .talent-detail__mechanic-value[data-multi="true"]
+  .talent-point-3,
+.talent-detail__mechanics--raw-4
+  .talent-detail__mechanic-value[data-multi="true"]
+  .talent-point-4,
+.talent-detail__mechanics--raw-5
+  .talent-detail__mechanic-value[data-multi="true"]
+  .talent-point-5 {
+  font-weight: 700;
+}
+
+.talent-detail__requirements ul {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.talent-detail__effective-levels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: baseline;
+}
+
+.talent-detail__effective-levels-label {
+  flex: 0 0 auto;
+  color: var(--color-text-muted);
+}
+
+.talent-detail__effective-level-values {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.talent-detail__effective-level--current {
+  color: var(--color-accent-strong);
+}
+
+.talent-detail__unlearn {
+  color: var(--color-warning);
+  font-size: var(--text-xs);
 }
 
 .talent-detail__empty-description,
 .talent-detail__placeholder {
   color: var(--color-text-muted);
-}
-
-.talent-detail__point-legend {
-  display: flex;
-  gap: var(--space-1);
-}
-
-.talent-detail__point {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 1.5rem;
-  min-height: 1.5rem;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-pill);
-  font-size: var(--text-xs);
-}
-
-.talent-detail__point--1 {
-  color: var(--color-point-1);
-}
-
-.talent-detail__point--2 {
-  color: var(--color-point-2);
-}
-
-.talent-detail__point--3 {
-  color: var(--color-point-3);
-}
-
-.talent-detail__point--4 {
-  color: var(--color-point-4);
-}
-
-.talent-detail__point--5 {
-  color: var(--color-point-5);
 }
 
 .talent-detail__warnings {

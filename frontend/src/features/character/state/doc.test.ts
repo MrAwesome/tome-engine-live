@@ -14,6 +14,7 @@ import {
   normalizeCharacterDoc,
 } from "./doc";
 import { appendOp } from "./ops";
+import { PRESET_SEEDS, presetSeedStats } from "../../../data/presets/seed";
 
 const FIXED_NOW = "2026-11-29T12:00:00.000Z";
 const LATER_NOW = "2026-11-29T12:05:00.000Z";
@@ -150,6 +151,43 @@ describe("materialisePreset", () => {
     });
     expect(doc.meta.createdAt).toBe(FIXED_NOW);
     expect(doc.meta.updatedAt).toBe(FIXED_NOW);
+  });
+});
+
+describe("preset tier seeds", () => {
+  it("pins the backend preset levels and stats", () => {
+    expect(PRESET_SEEDS).toEqual({
+      early: { level: 10, stat: 10 },
+      mid: { level: 25, stat: 50 },
+      late: { level: 50, stat: 100 },
+    });
+  });
+
+  it.each([
+    ["early", 10],
+    ["mid", 25],
+    ["late", 50],
+  ] as const)("materialises the %s tier with %i in each core stat", (preset, level) => {
+    const seed = PRESET_SEEDS[preset];
+    const doc = materialisePreset({
+      preset,
+      adept: false,
+      level: seed.level,
+      base: { stats: presetSeedStats(preset) },
+      id: `${preset}-seed`,
+      now: FIXED_NOW,
+    });
+
+    expect(doc.level).toBe(level);
+    expect(doc.base.stats).toEqual({
+      str: seed.stat,
+      dex: seed.stat,
+      mag: seed.stat,
+      wil: seed.stat,
+      cun: seed.stat,
+      con: seed.stat,
+    });
+    expect(doc.base.stats.lck).toBeUndefined();
   });
 });
 

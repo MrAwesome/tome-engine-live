@@ -1,0 +1,125 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Annihilate your foes with pure void energy.",
+    "generic": false,
+    "id": "demented/nether",
+    "name": "nether",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_NETHERBLAST",
+      "T_RIFT_CUTTER",
+      "T_SPATIAL_DISTORTION",
+      "T_HALO_OF_RUIN"
+    ],
+    "type": "demented"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Fire a burst of unstable void energy, dealing 134.19 darkness and 134.19 temporal damage to the target. The power of this spell inflicts entropic backlash on you, causing you to take 26 damage over 8 turns. This damage counts as entropy for the purpose of Entropic Gift.</p><p>The damage will increase with your Spellpower.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_NETHERBLAST",
+      "image": "netherblast.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Fire a burst of unstable void energy, dealing 120.19 darkness and 120.19 temporal damage to the target. The power of this spell inflicts entropic backlash on you, causing you to take 24 damage over 8 turns. This damage counts as entropy for the purpose of Entropic Gift.</p><p>The damage will increase with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Fire a burst of unstable void energy, dealing 134.19 darkness and 134.19 temporal damage to the target. The power of this spell inflicts entropic backlash on you, causing you to take 26 damage over 8 turns. This damage counts as entropy for the purpose of Entropic Gift.</p><p>The damage will increase with your Spellpower.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Netherblast",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Fire a beam of energy that rakes across the ground, dealing 143.89 darkness damage to enemies within and leaving behind an unstable rift. After 3 turns the rift detonates, dealing 143.89 temporal damage to adjacent enemies.</p><p>Targets cannot be struck by more than a single rift explosion at once.</p><p>The power of this spell inflicts entropic backlash on you, causing you to take 115 damage over 8 turns. This damage counts as entropy for the purpose of Entropic Gift.</p><p>The damage will increase with your Spellpower.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_RIFT_CUTTER",
+      "image": "rift_cutter.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Fire a beam of energy that rakes across the ground, dealing 126.99 darkness damage to enemies within and leaving behind an unstable rift. After 3 turns the rift detonates, dealing 126.99 temporal damage to adjacent enemies.</p><p>Targets cannot be struck by more than a single rift explosion at once.</p><p>The power of this spell inflicts entropic backlash on you, causing you to take 101 damage over 8 turns. This damage counts as entropy for the purpose of Entropic Gift.</p><p>The damage will increase with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Fire a beam of energy that rakes across the ground, dealing 143.89 darkness damage to enemies within and leaving behind an unstable rift. After 3 turns the rift detonates, dealing 143.89 temporal damage to adjacent enemies.</p><p>Targets cannot be struck by more than a single rift explosion at once.</p><p>The power of this spell inflicts entropic backlash on you, causing you to take 115 damage over 8 turns. This damage counts as entropy for the purpose of Entropic Gift.</p><p>The damage will increase with your Spellpower.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Rift Cutter",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Briefly open a radius 5 rift in spacetime that teleports those within to the targeted location. Enemies will take 94.50 darkness and 94.50 temporal damage.</p><p>The power of this spell inflicts entropic backlash on you, causing you to take 189 damage over 8 turns. This damage counts as entropy for the purpose of Entropic Gift.</p><p>The damage will improve with your Spellpower.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_SPATIAL_DISTORTION",
+      "image": "spatial_distortion.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Briefly open a radius 4 rift in spacetime that teleports those within to the targeted location. Enemies will take 83.40 darkness and 83.40 temporal damage.</p><p>The power of this spell inflicts entropic backlash on you, causing you to take 166 damage over 8 turns. This damage counts as entropy for the purpose of Entropic Gift.</p><p>The damage will improve with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Briefly open a radius 5 rift in spacetime that teleports those within to the targeted location. Enemies will take 94.50 darkness and 94.50 temporal damage.</p><p>The power of this spell inflicts entropic backlash on you, causing you to take 189 damage over 8 turns. This damage counts as entropy for the purpose of Entropic Gift.</p><p>The damage will improve with your Spellpower.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Spatial Distortion",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Each time you cast a non-instant Demented spell, a nether spark begins orbiting around you for 10 turns, to a maximum of 5. Each spark increases your critical strike chance by 2%, and on reaching 5 sparks your next Nether spell will consume all sparks to empower itself:</p><p><span style=\"color: #80008b\"><span class=\"tstr-color-PURPLE\">Netherblast:</span></span> Becomes a deadly lance of void energy, piercing through enemies and dealing an additional 254% damage over 5 turns.</p><p><span style=\"color: #80008b\"><span class=\"tstr-color-PURPLE\">Rift Cutter:</span></span> Those in the rift will be pinned for 8 turns, take 116.84 temporal damage each turn, and the rift explosion has 2 increased radius.</p><p><span style=\"color: #80008b\"><span class=\"tstr-color-PURPLE\">Spatial Distortion:</span></span> An Entropic Maw will be summoned at the rift's exit for 7 turns, pulling in and taunting nearby targets with it's tendrils.</p><p>The damage will increase with your Spellpower.  Entropic Maw stats will increase with level and your Magic stat.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_HALO_OF_RUIN",
+      "image": "halo_of_ruin.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Each time you cast a non-instant Demented spell, a nether spark begins orbiting around you for 10 turns, to a maximum of 5. Each spark increases your critical strike chance by 2%, and on reaching 5 sparks your next Nether spell will consume all sparks to empower itself:</p><p><span style=\"color: #80008b\"><span class=\"tstr-color-PURPLE\">Netherblast:</span></span> Becomes a deadly lance of void energy, piercing through enemies and dealing an additional 225% damage over 5 turns.</p><p><span style=\"color: #80008b\"><span class=\"tstr-color-PURPLE\">Rift Cutter:</span></span> Those in the rift will be pinned for 8 turns, take 103.11 temporal damage each turn, and the rift explosion has 2 increased radius.</p><p><span style=\"color: #80008b\"><span class=\"tstr-color-PURPLE\">Spatial Distortion:</span></span> An Entropic Maw will be summoned at the rift's exit for 7 turns, pulling in and taunting nearby targets with it's tendrils.</p><p>The damage will increase with your Spellpower.  Entropic Maw stats will increase with level and your Magic stat.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Each time you cast a non-instant Demented spell, a nether spark begins orbiting around you for 10 turns, to a maximum of 5. Each spark increases your critical strike chance by 2%, and on reaching 5 sparks your next Nether spell will consume all sparks to empower itself:</p><p><span style=\"color: #80008b\"><span class=\"tstr-color-PURPLE\">Netherblast:</span></span> Becomes a deadly lance of void energy, piercing through enemies and dealing an additional 254% damage over 5 turns.</p><p><span style=\"color: #80008b\"><span class=\"tstr-color-PURPLE\">Rift Cutter:</span></span> Those in the rift will be pinned for 8 turns, take 116.84 temporal damage each turn, and the rift explosion has 2 increased radius.</p><p><span style=\"color: #80008b\"><span class=\"tstr-color-PURPLE\">Spatial Distortion:</span></span> An Entropic Maw will be summoned at the rift's exit for 7 turns, pulling in and taunting nearby targets with it's tendrils.</p><p>The damage will increase with your Spellpower.  Entropic Maw stats will increase with level and your Magic stat.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Halo of Ruin",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

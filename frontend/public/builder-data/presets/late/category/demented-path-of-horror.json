@@ -1,0 +1,125 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Continue your journey on the side of horror.",
+    "generic": false,
+    "id": "demented/path-of-horror",
+    "name": "path of horror",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_CARRION_FEET",
+      "T_DECAYING_GUTS",
+      "T_CULTS_OVERGROWTH",
+      "T_WRITHING_ONE"
+    ],
+    "type": "demented"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Your feet start to continuously produce carrion worms that are constantly crushed as you walk, passively increasing movement speed by 49%.</p><p>You can also activate this talent to instantly destroy more worms, letting you jump in range 11 to visible terrain.</p><p>Upon landing you crush more worms, creating a radius 2 cone of gore; any creatures caught inside deals 70% less damage for one turn.</p><p>If at least 1 enemy is effected by the cone you gain an additional 20 insanity.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_CARRION_FEET",
+      "image": "carrion_feet.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Your feet start to continuously produce carrion worms that are constantly crushed as you walk, passively increasing movement speed by 40%.</p><p>You can also activate this talent to instantly destroy more worms, letting you jump in range 10 to visible terrain.</p><p>Upon landing you crush more worms, creating a radius 2 cone of gore; any creatures caught inside deals 70% less damage for one turn.</p><p>If at least 1 enemy is effected by the cone you gain an additional 20 insanity.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Your feet start to continuously produce carrion worms that are constantly crushed as you walk, passively increasing movement speed by 49%.</p><p>You can also activate this talent to instantly destroy more worms, letting you jump in range 11 to visible terrain.</p><p>Upon landing you crush more worms, creating a radius 2 cone of gore; any creatures caught inside deals 70% less damage for one turn.</p><p>If at least 1 enemy is effected by the cone you gain an additional 20 insanity.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Carrion Feet",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Your mutations have enhanced your offense even farther.</p><p>You gain 39 Accuracy and 39 Spellpower.</p><p>The effects will increase with your Magic stat.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_DECAYING_GUTS",
+      "image": "decaying_guts.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Your mutations have enhanced your offense even farther.</p><p>You gain 35 Accuracy and 35 Spellpower.</p><p>The effects will increase with your Magic stat.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Your mutations have enhanced your offense even farther.</p><p>You gain 39 Accuracy and 39 Spellpower.</p><p>The effects will increase with your Magic stat.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Horrific Evolution",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You trigger a cascade of rapidly mutating cells in your body for 8 turns.</p><p>Your body grows much bigger, gaining 2 size categories, making you able to walk through walls and increasing all your damage by 35% and all your resistances by 35%.</p><p>Each time you take a step your monstrous form causes a small quake destroying and rearranging nearby terrain.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_CULTS_OVERGROWTH",
+      "image": "cults_overgrowth.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You trigger a cascade of rapidly mutating cells in your body for 7 turns.</p><p>Your body grows much bigger, gaining 2 size categories, making you able to walk through walls and increasing all your damage by 30% and all your resistances by 30%.</p><p>Each time you take a step your monstrous form causes a small quake destroying and rearranging nearby terrain.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You trigger a cascade of rapidly mutating cells in your body for 8 turns.</p><p>Your body grows much bigger, gaining 2 size categories, making you able to walk through walls and increasing all your damage by 35% and all your resistances by 35%.</p><p>Each time you take a step your monstrous form causes a small quake destroying and rearranging nearby terrain.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Overgrowth",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>At last you unlock the true power of your mutated body!</p><p>You gain 49% stun immunity, 58% chances to ignore critical strikes and your darkness and blight damage are increased by 18%.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_WRITHING_ONE",
+      "image": "writhing_one.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>At last you unlock the true power of your mutated body!</p><p>You gain 44% stun immunity, 50% chances to ignore critical strikes and your darkness and blight damage are increased by 14%.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>At last you unlock the true power of your mutated body!</p><p>You gain 49% stun immunity, 58% chances to ignore critical strikes and your darkness and blight damage are increased by 18%.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Writhing One",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

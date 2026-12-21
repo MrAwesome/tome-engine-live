@@ -1,0 +1,125 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Call the dream-forge hammer to smite your foes.",
+    "generic": false,
+    "id": "psionic/dream-smith",
+    "name": "Dream Smith",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_DREAM_HAMMER",
+      "T_HAMMER_TOSS",
+      "T_DREAM_CRUSHER",
+      "T_FORGE_ECHOES"
+    ],
+    "type": "psionic"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Craft a hammer from the dream forge and strike an adjacent foe, inflicting 219% weapon damage. If the attack hits, it will bring one random Dream Smith talent off cooldown.</p><p>At talent level 5, you'll bring a second random talent off cooldown.</p><p>The base power, Accuracy, Armour penetration, and critical strike chance of the weapon will scale with your Mindpower.</p><p></p><p>Current Dream Hammer Stats:</p><p>Base power: 59.8 - 89.6</p><p>Uses stat: 120% Wil</p><p>Damage type: <span style=\"color: #ffffff\"><span class=\"tstr-color-WHITE\">Physical</span></span></p><p>Mastery: <span style=\"color: #ffd700\"><span class=\"tstr-color-GOLD\">Dream Crusher</span></span></p><p>Accuracy is based on willpower for this weapon.</p><p>Accuracy: <span style=\"color: #00ff00\"><span class=\"tstr-color-LIGHT_GREEN\">+13</span></span></p><p>Armour Penetration: <span style=\"color: #00ff00\"><span class=\"tstr-color-LIGHT_GREEN\">+13</span></span></p><p>Crit. chance: <span style=\"color: #00ff00\"><span class=\"tstr-color-LIGHT_GREEN\">+14.0%</span></span></p><p>Attack speed: <span style=\"color: #00ff00\"><span class=\"tstr-color-LIGHT_GREEN\">100%</span></span></p><p></p>",
+      "effectiveLevel": 6.5,
+      "id": "T_DREAM_HAMMER",
+      "image": "dream_hammer.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Craft a hammer from the dream forge and strike an adjacent foe, inflicting 210% weapon damage. If the attack hits, it will bring one random Dream Smith talent off cooldown.</p><p>At talent level 5, you'll bring a second random talent off cooldown.</p><p>The base power, Accuracy, Armour penetration, and critical strike chance of the weapon will scale with your Mindpower.</p><p></p><p>Current Dream Hammer Stats:</p><p>Base power: 54.7 - 82.0</p><p>Uses stat: 120% Wil</p><p>Damage type: <span style=\"color: #ffffff\"><span class=\"tstr-color-WHITE\">Physical</span></span></p><p>Mastery: <span style=\"color: #ffd700\"><span class=\"tstr-color-GOLD\">Dream Crusher</span></span></p><p>Accuracy is based on willpower for this weapon.</p><p>Accuracy: <span style=\"color: #00ff00\"><span class=\"tstr-color-LIGHT_GREEN\">+12</span></span></p><p>Armour Penetration: <span style=\"color: #00ff00\"><span class=\"tstr-color-LIGHT_GREEN\">+12</span></span></p><p>Crit. chance: <span style=\"color: #00ff00\"><span class=\"tstr-color-LIGHT_GREEN\">+12.3%</span></span></p><p>Attack speed: <span style=\"color: #00ff00\"><span class=\"tstr-color-LIGHT_GREEN\">100%</span></span></p><p></p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Craft a hammer from the dream forge and strike an adjacent foe, inflicting 219% weapon damage. If the attack hits, it will bring one random Dream Smith talent off cooldown.</p><p>At talent level 5, you'll bring a second random talent off cooldown.</p><p>The base power, Accuracy, Armour penetration, and critical strike chance of the weapon will scale with your Mindpower.</p><p></p><p>Current Dream Hammer Stats:</p><p>Base power: 59.8 - 89.6</p><p>Uses stat: 120% Wil</p><p>Damage type: <span style=\"color: #ffffff\"><span class=\"tstr-color-WHITE\">Physical</span></span></p><p>Mastery: <span style=\"color: #ffd700\"><span class=\"tstr-color-GOLD\">Dream Crusher</span></span></p><p>Accuracy is based on willpower for this weapon.</p><p>Accuracy: <span style=\"color: #00ff00\"><span class=\"tstr-color-LIGHT_GREEN\">+13</span></span></p><p>Armour Penetration: <span style=\"color: #00ff00\"><span class=\"tstr-color-LIGHT_GREEN\">+13</span></span></p><p>Crit. chance: <span style=\"color: #00ff00\"><span class=\"tstr-color-LIGHT_GREEN\">+14.0%</span></span></p><p>Attack speed: <span style=\"color: #00ff00\"><span class=\"tstr-color-LIGHT_GREEN\">100%</span></span></p><p></p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Dream Smith's Hammer",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Throw your Dream Hammer at a distant location, inflicting 157% weapon damage on all targets between you and it.  After reaching its destination, the Dream Hammer will return, potentially hitting targets a second time.</p><p>Learning this talent increases the Accuracy of your Dream Hammer by 65.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_HAMMER_TOSS",
+      "image": "hammer_toss.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Throw your Dream Hammer at a distant location, inflicting 150% weapon damage on all targets between you and it.  After reaching its destination, the Dream Hammer will return, potentially hitting targets a second time.</p><p>Learning this talent increases the Accuracy of your Dream Hammer by 50.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Throw your Dream Hammer at a distant location, inflicting 157% weapon damage on all targets between you and it.  After reaching its destination, the Dream Hammer will return, potentially hitting targets a second time.</p><p>Learning this talent increases the Accuracy of your Dream Hammer by 65.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Hammer Toss",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Crush your enemy with your Dream Hammer, inflicting 157% weapon damage.  If the attack hits, the target is stunned for 8 turns.</p><p>Stun chance improves with your Mindpower.  Learning this talent increases your Physical Power for Dream Hammer damage calculations by 30 and all damage with Dream Hammer attacks by 76%.</p><p></p>",
+      "effectiveLevel": 6.5,
+      "id": "T_DREAM_CRUSHER",
+      "image": "dream_crusher.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Crush your enemy with your Dream Hammer, inflicting 150% weapon damage.  If the attack hits, the target is stunned for 7 turns.</p><p>Stun chance improves with your Mindpower.  Learning this talent increases your Physical Power for Dream Hammer damage calculations by 30 and all damage with Dream Hammer attacks by 66%.</p><p></p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Crush your enemy with your Dream Hammer, inflicting 157% weapon damage.  If the attack hits, the target is stunned for 8 turns.</p><p>Stun chance improves with your Mindpower.  Learning this talent increases your Physical Power for Dream Hammer damage calculations by 30 and all damage with Dream Hammer attacks by 76%.</p><p></p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Dream Crusher",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Strike an adjacent target with a mighty blow from the forge, inflicting 157% weapon damage.  If the attack hits, the echo of the attack will lash out at all enemies in a 4 radius of the impact.</p><p>Learning this talent adds 19.44 mind damage and 19.44 burning damage to your Dream Hammer strikes.</p><p>The mind and fire damage will scale with your Mindpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_FORGE_ECHOES",
+      "image": "forge_echoes.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Strike an adjacent target with a mighty blow from the forge, inflicting 150% weapon damage.  If the attack hits, the echo of the attack will lash out at all enemies in a 3 radius of the impact.</p><p>Learning this talent adds 17.19 mind damage and 17.19 burning damage to your Dream Hammer strikes.</p><p>The mind and fire damage will scale with your Mindpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Strike an adjacent target with a mighty blow from the forge, inflicting 157% weapon damage.  If the attack hits, the echo of the attack will lash out at all enemies in a 4 radius of the impact.</p><p>Learning this talent adds 19.44 mind damage and 19.44 burning damage to your Dream Hammer strikes.</p><p>The mind and fire damage will scale with your Mindpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Forge Echoes",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

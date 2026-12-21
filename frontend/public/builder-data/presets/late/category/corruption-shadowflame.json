@@ -1,0 +1,125 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Harness the power of the demonic shadowflame.",
+    "generic": false,
+    "id": "corruption/shadowflame",
+    "name": "Shadowflame",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_WRAITHFORM",
+      "T_DARKFIRE",
+      "T_FLAME_OF_URH_ROK",
+      "T_DEMON_PLANE"
+    ],
+    "type": "corruption"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Turn into a wraith, allowing you to walk through walls and removing the need to breath for 10 turns.</p><p>Also increases your defense and armour by 23 and 18, respectively.</p><p>If you are still in a wall when the effect ends you will randomly teleport.</p><p></p>",
+      "effectiveLevel": 6.5,
+      "id": "T_WRAITHFORM",
+      "image": "wraithform.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Turn into a wraith, allowing you to walk through walls and removing the need to breath for 9 turns.</p><p>Also increases your defense and armour by 20 and 16, respectively.</p><p>If you are still in a wall when the effect ends you will randomly teleport.</p><p></p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Turn into a wraith, allowing you to walk through walls and removing the need to breath for 10 turns.</p><p>Also increases your defense and armour by 23 and 18, respectively.</p><p>If you are still in a wall when the effect ends you will randomly teleport.</p><p></p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Wraithform",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Conjures up a bolt of shadowflame that moves toward the target and explodes into a flash of darkness and fire, doing 95.95 fire damage and 95.95 darkness damage in a radius of 7.</p><p>The damage will increase with your Spellpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_DARKFIRE",
+      "image": "darkfire.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Conjures up a bolt of shadowflame that moves toward the target and explodes into a flash of darkness and fire, doing 84.80 fire damage and 84.80 darkness damage in a radius of 6.</p><p>The damage will increase with your Spellpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Conjures up a bolt of shadowflame that moves toward the target and explodes into a flash of darkness and fire, doing 95.95 fire damage and 95.95 darkness damage in a radius of 7.</p><p>The damage will increase with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Darkfire",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Call upon the essence of the supreme demon overlord Urh'Rok to turn into a demon.</p><p>While in demon form, you gain 23% fire resistance, 27% darkness resistance, and your global speed is increased by 19%.</p><p>The flames of the Fearscape will heal you while in demon form.</p><p>The resistances and heal will increase with your Spellpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_FLAME_OF_URH_ROK",
+      "image": "flame_of_urh_rok.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Call upon the essence of the supreme demon overlord Urh'Rok to turn into a demon.</p><p>While in demon form, you gain 20% fire resistance, 24% darkness resistance, and your global speed is increased by 16%.</p><p>The flames of the Fearscape will heal you while in demon form.</p><p>The resistances and heal will increase with your Spellpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Call upon the essence of the supreme demon overlord Urh'Rok to turn into a demon.</p><p>While in demon form, you gain 23% fire resistance, 27% darkness resistance, and your global speed is increased by 19%.</p><p>The flames of the Fearscape will heal you while in demon form.</p><p>The resistances and heal will increase with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Flame of Urh'Rok",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Summon a part of the Fearscape to intersect with the current level.</p><p>You and your target are taken to the Fearscape, trapped there until you end the spell or until your target dies.</p><p>While inside, a constant aura of flames will burn both of you for 109.61 fire damage (demons are healed instead) each turn.</p><p>When the spell ends, only you and the target (if still alive) plus any loose objects are taken back to your home plane; all summons are left in the Fearscape.</p><p>This powerful spell drains 5 vim per turn initially, increasing by +1 for each turn it has been active, and ends when your vim is depleted.</p><p>It has no effect if cast from within the Fearscape.</p><p>The damage will increase with your Spellpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_DEMON_PLANE",
+      "image": "demon_plane.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Summon a part of the Fearscape to intersect with the current level.</p><p>You and your target are taken to the Fearscape, trapped there until you end the spell or until your target dies.</p><p>While inside, a constant aura of flames will burn both of you for 96.88 fire damage (demons are healed instead) each turn.</p><p>When the spell ends, only you and the target (if still alive) plus any loose objects are taken back to your home plane; all summons are left in the Fearscape.</p><p>This powerful spell drains 5 vim per turn initially, increasing by +1 for each turn it has been active, and ends when your vim is depleted.</p><p>It has no effect if cast from within the Fearscape.</p><p>The damage will increase with your Spellpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Summon a part of the Fearscape to intersect with the current level.</p><p>You and your target are taken to the Fearscape, trapped there until you end the spell or until your target dies.</p><p>While inside, a constant aura of flames will burn both of you for 109.61 fire damage (demons are healed instead) each turn.</p><p>When the spell ends, only you and the target (if still alive) plus any loose objects are taken back to your home plane; all summons are left in the Fearscape.</p><p>This powerful spell drains 5 vim per turn initially, increasing by +1 for each turn it has been active, and ends when your vim is depleted.</p><p>It has no effect if cast from within the Fearscape.</p><p>The damage will increase with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Fearscape",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0
+    ],
+    "description": "Spell abilities of the various objects of the world.",
+    "generic": false,
+    "id": "spell/objects",
+    "name": "object spells",
+    "sourceKinds": [],
+    "talentIds": [
+      "T_ARCANE_SUPREMACY",
+      "T_COMMAND_STAFF",
+      "T_SHIV_LORD"
+    ],
+    "type": "spell"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Removes up to 5 detrimental magical effects and empowers you with arcane energy for ten turns, increasing spellpower and spell save by 5 plus 5 per effect removed.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_ARCANE_SUPREMACY",
+      "image": "arcane_supremacy.png",
+      "mastery": 1.0,
+      "name": "Arcane Supremacy",
+      "points": 1,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Alter the flow of energies through a staff.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_COMMAND_STAFF",
+      "image": "command_staff.png",
+      "mastery": 1.0,
+      "name": "Command Staff",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You absorb latent cold around you, turning into an ice elemental - a shivgoroth - for 9 turns.</p><p>While transformed, you do not need to breathe, gain access to the Ice Storm talent at level 5, gain 87% resistance to cuts and stuns, gain 43% cold resistance, and all cold damage heals you for 137% of the damage done.</p><p>The power will increase with your Spellpower.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_SHIV_LORD",
+      "image": "shivgoroth_form.png",
+      "mastery": 1.0,
+      "name": "Shivgoroth Form",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

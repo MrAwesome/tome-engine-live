@@ -9,10 +9,12 @@
 import { useEffect, useRef, useState } from "react";
 
 import { useBuilderState } from "../app/builder-state";
-import { listCharacters, loadCharacter } from "../db";
+import { navigate, routeFromHash } from "../app/router";
+import { listCharacters, loadCharacter, saveCharacter } from "../db";
 import type { CharacterSummary } from "../db";
 import type { CharacterDoc, PresetId } from "../lib/types";
 import { CharacterAvatar } from "../features/character/avatar/avatar";
+import { isVaultUrl } from "../features/character/import/vault";
 import { PRESET_OPTIONS } from "./preset-selector";
 
 type RowKind = "preset" | "imported" | "created";
@@ -24,6 +26,7 @@ interface CharacterRow {
   presetId?: PresetId;
   savedId?: string;
   current?: boolean;
+  vaultUrl?: string;
 }
 
 function resetDoc(doc: CharacterDoc, origin: CharacterDoc["origin"]): CharacterDoc {
@@ -51,15 +54,26 @@ export function CharacterChip() {
   useEffect(() => {
     if (typeof indexedDB === "undefined") return undefined;
     let cancelled = false;
-    listCharacters()
-      .then((next) => {
-        if (!cancelled) setSaved(next);
-      })
-      .catch(() => {
-        // A blocked or unavailable database only hides saved rows.
-      });
+    const refresh = () => {
+      listCharacters()
+        .then((next) => {
+          if (!cancelled) setSaved(next);
+        })
+        .catch(() => {
+          // A blocked or unavailable database only hides saved rows.
+        });
+    };
+    refresh();
+    // A save/import in another tab is only visible to this one on wake.
+    window.addEventListener("focus", refresh);
+    const onVisibilityChange = () => {
+      if (document.visibilityState !== "hidden") refresh();
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
     return () => {
       cancelled = true;
+      window.removeEventListener("focus", refresh);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
     };
   }, [doc?.id, character.docHash]);
 
@@ -99,7 +113,7 @@ export function CharacterChip() {
   const presetRows: CharacterRow[] = PRESET_OPTIONS.map((option) => ({
     key: `preset:${option.id}`,
     kind: "preset",
-    label: `${option.label} preset`,
+    label: option.label,
     presetId: option.id,
     current: !doc && preset === option.id,
   }));
@@ -112,6 +126,7 @@ export function CharacterChip() {
       label: `${row.name || "Unnamed"} · level ${row.level}`,
       savedId: row.id,
       current: doc?.id === row.id,
+      vaultUrl: row.vaultUrl,
     }));
   if (doc?.origin === "vault" && !savedIds.has(doc.id)) {
     importedRows.unshift({
@@ -119,6 +134,7 @@ export function CharacterChip() {
       kind: "imported",
       label: `${doc.name || "Unnamed"} · level ${doc.level}`,
       current: true,
+      vaultUrl: doc.vault?.url,
     });
   }
 
@@ -144,14 +160,24 @@ export function CharacterChip() {
     });
   }
 
+  const presetOption = PRESET_OPTIONS.find((option) => option.id === preset);
+  const presetName = presetOption?.label ?? preset;
+
   const currentLabel = doc
     ? `${doc.name || "Unnamed"} · level ${doc.level}`
-    : "No character";
+    : presetName;
+  const triggerHeading = doc ? "Character:" : "Preset:";
 
   const selectRow = (row: CharacterRow) => {
     if (row.kind === "preset" && row.presetId) {
-      setPreset(row.presetId);
+      const applied = setPreset(row.presetId);
       close();
+      void applied.then((ok) => {
+        if (!ok) return;
+        if (routeFromHash(window.location.hash).id !== "search") {
+          navigate("#/search");
+        }
+      });
       return;
     }
     if (row.savedId) {
@@ -182,21 +208,26 @@ export function CharacterChip() {
       .catch(() => close());
   };
 
-  const resetToVault = (row: CharacterRow) => {
-    const resetLoaded = (source: CharacterDoc) => {
-      characterStore.load(resetDoc(source, "vault"));
-      close();
-    };
+  const resetToSavedVault = (row: CharacterRow) => {
     if (row.savedId) {
       void loadCharacter(row.savedId)
-        .then((record) => {
-          if (record) resetLoaded(record.doc);
-          else close();
+        .then(async (record) => {
+          if (!record) {
+            close();
+            return;
+          }
+          const next = resetDoc(record.doc, "vault");
+          await saveCharacter(next);
+          characterStore.load(next);
+          close();
         })
         .catch(() => close());
       return;
     }
-    if (row.current && doc?.vault) resetLoaded(doc);
+    if (row.current && doc?.vault) {
+      characterStore.importDoc(resetDoc(doc, "vault"), { dirty: true });
+      close();
+    }
   };
 
   const canResetSaved = (row: CharacterRow) =>
@@ -205,7 +236,7 @@ export function CharacterChip() {
         (row.current && savedIdForDoc),
     );
 
-  const canResetVault = (row: CharacterRow) =>
+  const canResetSavedVault = (row: CharacterRow) =>
     row.kind === "imported" &&
     Boolean(row.savedId || (row.current && doc?.vault));
 
@@ -251,6 +282,20 @@ export function CharacterChip() {
                 role="group"
                 aria-label={`Actions for ${row.label}`}
               >
+                {row.kind === "imported" &&
+                row.vaultUrl &&
+                isVaultUrl(row.vaultUrl) ? (
+                  <a
+                    className="character-chip__vault-link"
+                    href={row.vaultUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Go to vault for ${row.label}`}
+                    onClick={close}
+                  >
+                    Go to vault
+                  </a>
+                ) : null}
                 <button
                   type="button"
                   className="character-chip__action"
@@ -270,10 +315,10 @@ export function CharacterChip() {
                 <button
                   type="button"
                   className="character-chip__action"
-                  disabled={!canResetVault(row)}
-                  onClick={() => resetToVault(row)}
+                  disabled={!canResetSavedVault(row)}
+                  onClick={() => resetToSavedVault(row)}
                 >
-                  Reset to vault
+                  Reset to saved vault
                 </button>
               </div>
             ) : null}
@@ -297,7 +342,7 @@ export function CharacterChip() {
         aria-haspopup="true"
         aria-expanded={open}
         aria-controls="character-menu"
-        aria-label={`Character: ${currentLabel}`}
+        aria-label={`${triggerHeading} ${currentLabel}`}
         onClick={() => {
           setOpen((current) => !current);
           setActionsFor(null);
@@ -309,11 +354,12 @@ export function CharacterChip() {
             subrace={doc.identity.subrace}
             characterClass={doc.identity.subclass || doc.identity.class}
             sex={doc.identity.sex}
+            layers={doc.vault?.icon_layers}
             size={24}
             label={currentLabel}
           />
         ) : null}
-        <span className="character-chip__label">Character:</span>
+        <span className="character-chip__label">{triggerHeading}</span>
         <span className="character-chip__value">{currentLabel}</span>
         <span className="character-chip__caret" aria-hidden="true">
           ▾

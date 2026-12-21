@@ -1,0 +1,126 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Mastery of telekinetic forces.",
+    "generic": false,
+    "id": "psionic/kinetic-mastery",
+    "min_lev": 10,
+    "name": "kinetic mastery",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_TRANSCENDENT_TELEKINESIS",
+      "T_KINETIC_SURGE",
+      "T_DEFLECT_PROJECTILES",
+      "T_IMPLODE"
+    ],
+    "type": "psionic"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>For 5 turns your telekinesis transcends your normal limits, increasing your Physical damage by 22% and your Physical resistance penetration by 14%.</p><p>In addition:</p><p>The cooldowns of Kinetic Shield, Kinetic Leech, Kinetic Aura, Kinetic Strike and Mindlash are reset.</p><p>Kinetic Aura effects will have their radius increased by 1.</p><p>Your Kinetic Shield will have 100% absorption efficiency and will absorb twice the normal amount of damage.</p><p>Mindlash will also inflict stun.</p><p>Kinetic Leech will put enemies to sleep.</p><p>Kinetic Strike will hit 2 adjacent enemies in a sweeping attack.</p><p>The damage bonus and resistance penetration scale with your Mindpower.</p><p>Only one Transcendent talent may be in effect at a time.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_TRANSCENDENT_TELEKINESIS",
+      "image": "transcendent_telekinesis.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>For 5 turns your telekinesis transcends your normal limits, increasing your Physical damage by 20% and your Physical resistance penetration by 13%.</p><p>In addition:</p><p>The cooldowns of Kinetic Shield, Kinetic Leech, Kinetic Aura, Kinetic Strike and Mindlash are reset.</p><p>Kinetic Aura effects will have their radius increased by 1.</p><p>Your Kinetic Shield will have 100% absorption efficiency and will absorb twice the normal amount of damage.</p><p>Mindlash will also inflict stun.</p><p>Kinetic Leech will put enemies to sleep.</p><p>Kinetic Strike will hit 2 adjacent enemies in a sweeping attack.</p><p>The damage bonus and resistance penetration scale with your Mindpower.</p><p>Only one Transcendent talent may be in effect at a time.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>For 5 turns your telekinesis transcends your normal limits, increasing your Physical damage by 22% and your Physical resistance penetration by 14%.</p><p>In addition:</p><p>The cooldowns of Kinetic Shield, Kinetic Leech, Kinetic Aura, Kinetic Strike and Mindlash are reset.</p><p>Kinetic Aura effects will have their radius increased by 1.</p><p>Your Kinetic Shield will have 100% absorption efficiency and will absorb twice the normal amount of damage.</p><p>Mindlash will also inflict stun.</p><p>Kinetic Leech will put enemies to sleep.</p><p>Kinetic Strike will hit 2 adjacent enemies in a sweeping attack.</p><p>The damage bonus and resistance penetration scale with your Mindpower.</p><p>Only one Transcendent talent may be in effect at a time.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Transcendent Telekinesis",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Build telekinetic power and dump it into an adjacent creature or yourself.</p><p>This will launch them to a targeted location in radius 9.</p><p></p><p>Launched enemies take 155.0 Physical damage and are stunned for 4 turns upon landing.</p><p>When the target lands, creatures within radius 2 take 77.5 Physical damage and are knocked away from you.</p><p>This talent ignores 44% of the knockback resistance of the thrown target, which takes half damage if it resists being thrown.</p><p></p><p>When used on yourself, you will launch in a straight line, knocking enemies flying and doing 155.0 Physical damage to each.</p><p>You can break through 4 walls while doing this.</p><p>The damage and range increases with Mindpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_KINETIC_SURGE",
+      "image": "telekinetic_throw.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Build telekinetic power and dump it into an adjacent creature or yourself.</p><p>This will launch them to a targeted location in radius 8.</p><p></p><p>Launched enemies take 137.0 Physical damage and are stunned for 4 turns upon landing.</p><p>When the target lands, creatures within radius 2 take 68.5 Physical damage and are knocked away from you.</p><p>This talent ignores 41% of the knockback resistance of the thrown target, which takes half damage if it resists being thrown.</p><p></p><p>When used on yourself, you will launch in a straight line, knocking enemies flying and doing 137.0 Physical damage to each.</p><p>You can break through 4 walls while doing this.</p><p>The damage and range increases with Mindpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Build telekinetic power and dump it into an adjacent creature or yourself.</p><p>This will launch them to a targeted location in radius 9.</p><p></p><p>Launched enemies take 155.0 Physical damage and are stunned for 4 turns upon landing.</p><p>When the target lands, creatures within radius 2 take 77.5 Physical damage and are knocked away from you.</p><p>This talent ignores 44% of the knockback resistance of the thrown target, which takes half damage if it resists being thrown.</p><p></p><p>When used on yourself, you will launch in a straight line, knocking enemies flying and doing 155.0 Physical damage to each.</p><p>You can break through 4 walls while doing this.</p><p>The damage and range increases with Mindpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Kinetic Surge",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You learn to devote a portion of your attention to mentally swatting, grabbing, or otherwise deflecting incoming projectiles.</p><p>All projectiles targeting you have a 40% chance to instead target another spot within radius 2 and move 40% slower.</p><p>If you choose, you can use your mind to grab all projectiles within radius 10 of you and hurl them toward any location within range 8 of you, but this will break your concentration.</p><p>To do this, deactivate this sustained talent.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_DEFLECT_PROJECTILES",
+      "image": "deflect_projectiles.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>You learn to devote a portion of your attention to mentally swatting, grabbing, or otherwise deflecting incoming projectiles.</p><p>All projectiles targeting you have a 36% chance to instead target another spot within radius 2 and move 36% slower.</p><p>If you choose, you can use your mind to grab all projectiles within radius 10 of you and hurl them toward any location within range 8 of you, but this will break your concentration.</p><p>To do this, deactivate this sustained talent.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>You learn to devote a portion of your attention to mentally swatting, grabbing, or otherwise deflecting incoming projectiles.</p><p>All projectiles targeting you have a 40% chance to instead target another spot within radius 2 and move 40% slower.</p><p>If you choose, you can use your mind to grab all projectiles within radius 10 of you and hurl them toward any location within range 8 of you, but this will break your concentration.</p><p>To do this, deactivate this sustained talent.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Deflect Projectiles",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Bind the target mercilessly with constant, bone-shattering pressure, pinning and slowing it by 50% for 5 turns and dealing 131.0 Physical damage each turn.</p><p>The duration and damage improve with Mindpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_IMPLODE",
+      "image": "implode.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Bind the target mercilessly with constant, bone-shattering pressure, pinning and slowing it by 50% for 4 turns and dealing 116.0 Physical damage each turn.</p><p>The duration and damage improve with Mindpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Bind the target mercilessly with constant, bone-shattering pressure, pinning and slowing it by 50% for 5 turns and dealing 131.0 Physical damage each turn.</p><p>The duration and damage improve with Mindpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Implode",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

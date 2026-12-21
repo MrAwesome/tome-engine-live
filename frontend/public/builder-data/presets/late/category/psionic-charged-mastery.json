@@ -1,0 +1,126 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Mastery of electrokinetic forces.",
+    "generic": false,
+    "id": "psionic/charged-mastery",
+    "min_lev": 10,
+    "name": "charged mastery",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_TRANSCENDENT_ELECTROKINESIS",
+      "T_THOUGHT_SENSE",
+      "T_STATIC_NET",
+      "T_HEARTSTART"
+    ],
+    "type": "psionic"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>For 5 turns your electrokinesis transcends your normal limits, increasing your Lightning damage by 22% and your Lightning resistance penetration by 14%.</p><p>In addition:</p><p>The cooldowns of Charged Shield, Charged Leech, Charged Aura, Charged Strike and Brainstorm are reset.</p><p>Charged Aura effects will have their radius increased by 1.</p><p>Your Charged Shield will have 100% absorption efficiency and will absorb twice the normal amount of damage.</p><p>Brainstorm will also inflict blindness.</p><p>Charge Leech will also inflict confusion (35% effect).</p><p>Charged Strike will have its secondary lightning burst chain to up to 3 targets in a radius of 3.</p><p>The damage bonus and resistance penetration scale with your Mindpower.</p><p>Only one Transcendent talent may be in effect at a time.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_TRANSCENDENT_ELECTROKINESIS",
+      "image": "transcendent_electrokinesis.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>For 5 turns your electrokinesis transcends your normal limits, increasing your Lightning damage by 20% and your Lightning resistance penetration by 13%.</p><p>In addition:</p><p>The cooldowns of Charged Shield, Charged Leech, Charged Aura, Charged Strike and Brainstorm are reset.</p><p>Charged Aura effects will have their radius increased by 1.</p><p>Your Charged Shield will have 100% absorption efficiency and will absorb twice the normal amount of damage.</p><p>Brainstorm will also inflict blindness.</p><p>Charge Leech will also inflict confusion (31% effect).</p><p>Charged Strike will have its secondary lightning burst chain to up to 3 targets in a radius of 3.</p><p>The damage bonus and resistance penetration scale with your Mindpower.</p><p>Only one Transcendent talent may be in effect at a time.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>For 5 turns your electrokinesis transcends your normal limits, increasing your Lightning damage by 22% and your Lightning resistance penetration by 14%.</p><p>In addition:</p><p>The cooldowns of Charged Shield, Charged Leech, Charged Aura, Charged Strike and Brainstorm are reset.</p><p>Charged Aura effects will have their radius increased by 1.</p><p>Your Charged Shield will have 100% absorption efficiency and will absorb twice the normal amount of damage.</p><p>Brainstorm will also inflict blindness.</p><p>Charge Leech will also inflict confusion (35% effect).</p><p>Charged Strike will have its secondary lightning burst chain to up to 3 targets in a radius of 3.</p><p>The damage bonus and resistance penetration scale with your Mindpower.</p><p>Only one Transcendent talent may be in effect at a time.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Transcendent Electrokinesis",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Detect the mental activity of creatures in a radius of 15 for 13 turns.</p><p>This reveals their location and boosts your defense by 32.</p><p>The defense scales with you Mindpower and the range with your Willpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_THOUGHT_SENSE",
+      "image": "thought_sense.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Detect the mental activity of creatures in a radius of 15 for 12 turns.</p><p>This reveals their location and boosts your defense by 28.</p><p>The defense scales with you Mindpower and the range with your Willpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Detect the mental activity of creatures in a radius of 15 for 13 turns.</p><p>This reveals their location and boosts your defense by 32.</p><p>The defense scales with you Mindpower and the range with your Willpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Thought Sense",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Cast a net of static electricity in a radius of 4 for 6 turns.</p><p>Enemies standing in the net will take 84.6 Lightning damage and be slowed by 35%.</p><p>When you move through the net, a static charge will accumulate on your weapon which will add 38.9 additional Lightning damage to your next attack for each turn you spend within its area.</p><p>These effects scale with your Mindpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_STATIC_NET",
+      "image": "static_net.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Cast a net of static electricity in a radius of 4 for 6 turns.</p><p>Enemies standing in the net will take 74.8 Lightning damage and be slowed by 33%.</p><p>When you move through the net, a static charge will accumulate on your weapon which will add 34.4 additional Lightning damage to your next attack for each turn you spend within its area.</p><p>These effects scale with your Mindpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Cast a net of static electricity in a radius of 4 for 6 turns.</p><p>Enemies standing in the net will take 84.6 Lightning damage and be slowed by 35%.</p><p>When you move through the net, a static charge will accumulate on your weapon which will add 38.9 additional Lightning damage to your next attack for each turn you spend within its area.</p><p>These effects scale with your Mindpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Static Net",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Store an electric charge for saving your life at a later time.</p><p>If you are reduced to less than zero life while this is active, it will deactivate, cure you of all stun/daze/freeze effects and allow you to survive with up to 293 negative health for 6 turns.</p><p>The negative health limit scales with your Mindpower and maxium life.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_HEARTSTART",
+      "image": "heartstart.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Store an electric charge for saving your life at a later time.</p><p>If you are reduced to less than zero life while this is active, it will deactivate, cure you of all stun/daze/freeze effects and allow you to survive with up to 257 negative health for 5 turns.</p><p>The negative health limit scales with your Mindpower and maxium life.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Store an electric charge for saving your life at a later time.</p><p>If you are reduced to less than zero life while this is active, it will deactivate, cure you of all stun/daze/freeze effects and allow you to survive with up to 293 negative health for 6 turns.</p><p>The negative health limit scales with your Mindpower and maxium life.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Heartstart",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

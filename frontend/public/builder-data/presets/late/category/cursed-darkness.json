@@ -1,0 +1,125 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Harness the power of darkness to envelop your foes.",
+    "generic": false,
+    "id": "cursed/darkness",
+    "name": "darkness",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_CREEPING_DARKNESS",
+      "T_DARK_VISION",
+      "T_DARK_TORRENT",
+      "T_DARK_TENDRILS"
+    ],
+    "type": "cursed"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Creeping dark slowly spreads from the target location and 6 spots in a radius of 3 around the targeted location. The dark deals 43.75 darkness damage each turn to anything in its area, and blocks the sight of any who do not possess Dark Vision or some other magical means of seeing. The darkness seeps into adjacent tiles at random and slowly dissipates over time.</p><p>The damage will increase with your Mindpower. You do +17% damage to anything that has entered your creeping dark.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_CREEPING_DARKNESS",
+      "image": "creeping_darkness.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Creeping dark slowly spreads from the target location and 6 spots in a radius of 3 around the targeted location. The dark deals 38.67 darkness damage each turn to anything in its area, and blocks the sight of any who do not possess Dark Vision or some other magical means of seeing. The darkness seeps into adjacent tiles at random and slowly dissipates over time.</p><p>The damage will increase with your Mindpower. You do +17% damage to anything that has entered your creeping dark.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Creeping dark slowly spreads from the target location and 6 spots in a radius of 3 around the targeted location. The dark deals 43.75 darkness damage each turn to anything in its area, and blocks the sight of any who do not possess Dark Vision or some other magical means of seeing. The darkness seeps into adjacent tiles at random and slowly dissipates over time.</p><p>The damage will increase with your Mindpower. You do +17% damage to anything that has entered your creeping dark.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Creeping Darkness",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Your eyes penetrate the darkness to find anyone that may be hiding there. This allows you to see through creeping darkness out to a radius of 10. You can also find your way through the darkness with greater speed (+304% movement into creeping darkness).</p><p>You do +17% damage to anything that has entered your creeping dark.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_DARK_VISION",
+      "image": "dark_vision.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Your eyes penetrate the darkness to find anyone that may be hiding there. This allows you to see through creeping darkness out to a radius of 10. You can also find your way through the darkness with greater speed (+250% movement into creeping darkness).</p><p>You do +17% damage to anything that has entered your creeping dark.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Your eyes penetrate the darkness to find anyone that may be hiding there. This allows you to see through creeping darkness out to a radius of 10. You can also find your way through the darkness with greater speed (+304% movement into creeping darkness).</p><p>You do +17% damage to anything that has entered your creeping dark.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Dark Vision",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Sends a torrent of searing darkness through your foes, doing 217 darkness damage. There is a 25% chance the rushing darkness will blind them for 3 turns and cause them to lose track of their target.</p><p>If you know the Creeping Darkness talent, a short-lived trail of darkness is left in the beam's wake. Its damage is identical to that of Creeping Darkness's.</p><p>The damage will increase with your Mindpower. You do +17% damage to anything that has entered your creeping dark.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_DARK_TORRENT",
+      "image": "dark_torrent.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Sends a torrent of searing darkness through your foes, doing 191 darkness damage. There is a 25% chance the rushing darkness will blind them for 3 turns and cause them to lose track of their target.</p><p>If you know the Creeping Darkness talent, a short-lived trail of darkness is left in the beam's wake. Its damage is identical to that of Creeping Darkness's.</p><p>The damage will increase with your Mindpower. You do +17% damage to anything that has entered your creeping dark.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Sends a torrent of searing darkness through your foes, doing 217 darkness damage. There is a 25% chance the rushing darkness will blind them for 3 turns and cause them to lose track of their target.</p><p>If you know the Creeping Darkness talent, a short-lived trail of darkness is left in the beam's wake. Its damage is identical to that of Creeping Darkness's.</p><p>The damage will increase with your Mindpower. You do +17% damage to anything that has entered your creeping dark.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Dark Torrent",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Spawn tendrils of darkness to pursue a single target for up to 12 turns, leaving behind a trail of creeping darkness as they move. Targets seized by the tendrils are pinned for 5 turns and shrouded in darkness. The darkness deals 59.01 damage per turn to those within.</p><p>The damage will increase with your Mindpower. You do +17% damage to anything that has entered your creeping dark.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_DARK_TENDRILS",
+      "image": "dark_tendrils.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Spawn tendrils of darkness to pursue a single target for up to 12 turns, leaving behind a trail of creeping darkness as they move. Targets seized by the tendrils are pinned for 4 turns and shrouded in darkness. The darkness deals 52.16 damage per turn to those within.</p><p>The damage will increase with your Mindpower. You do +17% damage to anything that has entered your creeping dark.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Spawn tendrils of darkness to pursue a single target for up to 12 turns, leaving behind a trail of creeping darkness as they move. Targets seized by the tendrils are pinned for 5 turns and shrouded in darkness. The darkness deals 59.01 damage per turn to those within.</p><p>The damage will increase with your Mindpower. You do +17% damage to anything that has entered your creeping dark.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Dark Tendrils",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

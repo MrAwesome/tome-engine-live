@@ -7,7 +7,13 @@
  * dependency. A React binding can be added later with `subscribe`.
  */
 
-import type { CharacterDoc, CharacterOp, PresetId } from "../../../lib/types";
+import { postSnapshot } from "../../../lib/api";
+import type {
+  CharacterDoc,
+  CharacterOp,
+  PresetId,
+  Snapshot,
+} from "../../../lib/types";
 import {
   createCharacter,
   docHash as hashDoc,
@@ -35,6 +41,10 @@ import {
   type PoolMode,
   type ToggleName,
 } from "./ops";
+import {
+  applyVaultBaseline,
+  clearVaultDerivedField,
+} from "./vault-derived";
 
 export type CharacterMode = "preset" | "character" | "saved";
 
@@ -70,6 +80,11 @@ export interface CharacterStoreOptions {
   now?: () => string;
   /** Injectable UUID source for deterministic tests. */
   idFactory?: () => string;
+  /**
+   * Snapshot loader used once after a vault import to record the import-time
+   * engine baseline. Tests inject a fake; the app uses `/builder/snapshot`.
+   */
+  snapshotLoader?: (doc: CharacterDoc) => Promise<Snapshot>;
 }
 
 export interface CharacterStore {
@@ -105,6 +120,9 @@ export function createCharacterStore(
 ): CharacterStore {
   const now = options.now ?? (() => new Date().toISOString());
   const idFactory = options.idFactory ?? newCharacterId;
+  const automaticSnapshotLoader =
+    import.meta.env?.MODE === "test" ? undefined : postSnapshot;
+  const snapshotLoader = options.snapshotLoader ?? automaticSnapshotLoader;
 
   let state: CharacterStoreState = {
     mode: "preset",
@@ -137,6 +155,34 @@ export function createCharacterStore(
   function commitOp(result: { doc: CharacterDoc; index: number }): number {
     commit(result.doc, { dirty: true, lastOpIndex: result.index });
     return result.index;
+  }
+
+  /**
+   * Capture the engine snapshot once per imported vault document. The snapshot
+   * is the "at import" baseline used by the sheet projection; it must be taken
+   * before any later talent change moves the values.
+   */
+  function requestVaultBaseline(source: CharacterDoc): void {
+    if (!snapshotLoader || !source.vaultDerived || source.vaultDerived.baseline) {
+      return;
+    }
+    void snapshotLoader(source)
+      .then((snapshot) => {
+        const current = state.doc;
+        if (
+          !current ||
+          current.id !== source.id ||
+          !current.vaultDerived ||
+          current.vaultDerived.baseline
+        ) {
+          return;
+        }
+        commit(applyVaultBaseline(current, snapshot.context.derived), {});
+      })
+      .catch(() => {
+        // A missing baseline only leaves the vault anchor unadjusted; never
+        // invent a replacement number.
+      });
   }
 
   return {
@@ -177,6 +223,7 @@ export function createCharacterStore(
         lastOpIndex: doc.ops.length ? doc.ops.length - 1 : null,
         seedOpCount: 0,
       });
+      requestVaultBaseline(doc);
       return doc;
     },
 
@@ -189,6 +236,7 @@ export function createCharacterStore(
         lastOpIndex: doc.ops.length ? doc.ops.length - 1 : null,
         seedOpCount: 0,
       });
+      requestVaultBaseline(doc);
       return doc;
     },
 
@@ -254,7 +302,18 @@ export function createCharacterStore(
     },
 
     clearOverride(target, id) {
-      return commitOp(appendClearOverride(requireDoc(), target, id, now()));
+      const doc = requireDoc();
+      if (
+        target === "derived" &&
+        typeof doc.overrides.derived[id] !== "number"
+      ) {
+        const withoutAnchor = clearVaultDerivedField(doc, id);
+        if (withoutAnchor) {
+          commit(withoutAnchor, { dirty: true });
+          return state.lastOpIndex ?? -1;
+        }
+      }
+      return commitOp(appendClearOverride(doc, target, id, now()));
     },
 
     setPoolMode(mode, values) {

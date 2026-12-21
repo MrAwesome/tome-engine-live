@@ -1,10 +1,11 @@
 /**
  * Preset bundle client loader.
  *
- * Contract: `docs/builder-contract.md` §Preset bundles, plan §4.4. Load the
- * index once, then request category bundles on demand. Bundles are cached in
- * memory and every category request is stamped with the index `engineKey` so
- * the service can serve immutable, versioned responses.
+ * Contract: `docs/builder-contract.md` §Preset bundles, §Static frontend data.
+ * The client owns caching, in-flight deduplication, and result mapping; the
+ * injected `PresetTransport` decides whether bytes come from the backend or
+ * from static `builder-data/`. The default transport keeps the backend
+ * endpoints for Early/Mid fallback and diagnostics.
  *
  * Presets are static bundles. This module must never post a character snapshot:
  * pattern browsing must keep working without a character (and without the
@@ -26,7 +27,7 @@ import type {
 } from "../../lib/types";
 import { engineKeyOf, resolvePresetBundle } from "./context";
 
-export type PresetLoadSource = "network" | "cache";
+export type PresetLoadSource = "network" | "static" | "cache";
 
 export interface PresetReady<T> {
   status: "ready";
@@ -39,6 +40,13 @@ export interface PresetReady<T> {
 /** The index could not be fetched and no cached index exists. */
 export interface PresetBackendDown {
   status: "backend-down";
+  context: PresetContext;
+  error: ApiErrorBody;
+}
+
+/** A static-manifest context has no bundle in this build (Early/Mid). */
+export interface PresetStaticMiss {
+  status: "static-miss";
   context: PresetContext;
   error: ApiErrorBody;
 }
@@ -61,6 +69,7 @@ export interface PresetRequestError {
 export type PresetIndexLoadResult =
   | PresetReady<PresetIndex>
   | PresetBackendDown
+  | PresetStaticMiss
   | PresetRequestError;
 
 export type PresetCategoryLoadResult =
@@ -78,6 +87,63 @@ export interface PresetLoadOptions {
   /** Bypass the in-memory cache read for this call. */
   force?: boolean;
 }
+
+export interface PresetTransportOptions {
+  /** Network-mode version stamp; static mode uses the manifest dataVersion. */
+  engineKey?: string;
+}
+
+/**
+ * Thrown by transports when a context is not part of the current data source
+ * (for example an Early/Mid context missing from the static manifest).
+ */
+export class PresetContextUnavailableError extends Error {
+  readonly context: PresetContext;
+
+  constructor(context: PresetContext) {
+    super(`preset context is unavailable: ${context}`);
+    this.name = "PresetContextUnavailableError";
+    this.context = context;
+  }
+}
+
+export interface PresetCategoryRequest {
+  context: PresetContext;
+  categoryId: string;
+  /** Authoritative relative URL from the index entry. */
+  bundle: string;
+  index: PresetIndex;
+}
+
+/**
+ * Data source behind `PresetBundleClient`.
+ *
+ * The client owns caching, in-flight deduplication, and result mapping; a
+ * transport only knows how to fetch an index or category for one backend.
+ */
+export interface PresetTransport {
+  /** Reported on `ready` results. */
+  readonly source?: "network" | "static";
+  loadIndex(
+    context: PresetContext,
+    options?: PresetTransportOptions,
+  ): Promise<PresetIndex>;
+  loadCategory(request: PresetCategoryRequest): Promise<PresetCategory>;
+}
+
+/** Backend preset endpoints, retained for Early/Mid fallback and diagnostics. */
+export const networkPresetTransport: PresetTransport = {
+  source: "network",
+  loadIndex(context, options = {}) {
+    return getPresetIndex(context, options.engineKey);
+  },
+  loadCategory({ context, bundle, index }) {
+    return getPresetCategory(
+      resolvePresetBundle(context, bundle),
+      engineKeyOf(index.engine),
+    );
+  },
+};
 
 const BACKEND_DOWN_STATUSES = new Set([0, 502, 503, 504]);
 const BACKEND_DOWN_CODES = new Set(["network_error", "timeout", "worker_unavailable"]);
@@ -107,11 +173,34 @@ function readyResult<T extends { engine: EngineIdentity }>(
   };
 }
 
+export interface PresetBundleClientConfig {
+  /** Defaults to the backend preset endpoints. */
+  transport?: PresetTransport;
+}
+
+function isPresetTransport(
+  config: PresetTransport | PresetBundleClientConfig,
+): config is PresetTransport {
+  return typeof (config as PresetTransport).loadIndex === "function";
+}
+
+function transportFrom(
+  config: PresetTransport | PresetBundleClientConfig,
+): PresetTransport {
+  if (isPresetTransport(config)) return config;
+  return config.transport ?? networkPresetTransport;
+}
+
 export class PresetBundleClient {
+  private readonly transport: PresetTransport;
   private readonly indexCache = new Map<PresetContext, PresetIndex>();
   private readonly categoryCache = new Map<string, PresetCategory>();
   private readonly indexInflight = new Map<PresetContext, Promise<PresetIndexLoadResult>>();
   private readonly categoryInflight = new Map<string, Promise<PresetCategoryLoadResult>>();
+
+  constructor(config: PresetTransport | PresetBundleClientConfig = {}) {
+    this.transport = transportFrom(config);
+  }
 
   getCachedIndex(context: PresetContext): PresetIndex | undefined {
     return this.indexCache.get(context);
@@ -182,10 +271,21 @@ export class PresetBundleClient {
     engineKey?: string,
   ): Promise<PresetIndexLoadResult> {
     try {
-      const index = await getPresetIndex(context, engineKey);
+      const index = await this.transport.loadIndex(context, { engineKey });
       this.indexCache.set(context, index);
-      return readyResult(index, context, "network");
+      return readyResult(
+        index,
+        context,
+        this.transport.source ?? "network",
+      );
     } catch (error) {
+      if (error instanceof PresetContextUnavailableError) {
+        return {
+          status: "static-miss",
+          context,
+          error: { error: error.message, code: "static_context_unavailable" },
+        };
+      }
       if (isBackendDown(error)) {
         return {
           status: "backend-down",
@@ -203,6 +303,9 @@ export class PresetBundleClient {
     engineKey?: string,
   ): Promise<PresetCategoryLoadResult> {
     const indexResult = await this.loadIndex(context, { engineKey });
+    if (indexResult.status === "static-miss") {
+      return { status: "error", error: indexResult.error };
+    }
     if (indexResult.status !== "ready") return indexResult;
 
     const entry = indexResult.data.categories.find(
@@ -219,12 +322,18 @@ export class PresetBundleClient {
     }
 
     try {
-      const category = await getPresetCategory(
-        resolvePresetBundle(context, entry.bundle),
-        indexResult.engineKey,
-      );
+      const category = await this.transport.loadCategory({
+        context,
+        categoryId,
+        bundle: entry.bundle,
+        index: indexResult.data,
+      });
       this.categoryCache.set(categoryKey(context, categoryId), category);
-      return readyResult(category, context, "network");
+      return readyResult(
+        category,
+        context,
+        this.transport.source ?? "network",
+      );
     } catch (error) {
       const body = normalizeApiError(error);
       if (!isBackendDown(error)) return { status: "error", error: body };

@@ -1,0 +1,76 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0
+    ],
+    "description": "Liches innate abilities.",
+    "generic": true,
+    "id": "undead/lich",
+    "name": "lich",
+    "sourceKinds": [
+      "optional-prodigy"
+    ],
+    "talentIds": [
+      "T_NEVERENDING_UNLIFE",
+      "T_FRIGHTENING_PRESENCE",
+      "T_DOOMED_FOR_ETERNITY",
+      "T_COMMANDER_OF_THE_DEAD"
+    ],
+    "type": "undead"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>A Lich's body is extremely hard to fully destroy. You only die with your life reaches -100.</p><p>In addition even when destroyed your body regenerates to full life.</p><p>The first time this happens, your transformation into a Lich is completed, granting you all the powers of Lichdom.</p><p>Any further death will still regenerate you but you will need to consume the essence of a creature of unique/boss/elite boss or more rank within 130 turns to sustain yourself.</p><p>If you have not killed one when the duration expires or if you are killed again in this duration, you die permanently.</p><p>If this happens this power can never re-activate, even if you managed to resurrect by other means.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_NEVERENDING_UNLIFE",
+      "image": "lichform.png",
+      "mastery": 1.0,
+      "name": "Neverending Unlife",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Your mere presence is terrying to any foes that dare stand against you.</p><p>Every turn all foes in radius 10 must make a mental save against your spellpower/physical power (whichever is highest) or become frightened (bypassing fear immunity), reducing all their saves by 48, all damage by 29% and movement speed by 30%.</p><p>If they successfully resist, they are immune for 9 turns.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_FRIGHTENING_PRESENCE",
+      "image": "frightening_presence.png",
+      "mastery": 1.0,
+      "name": "Frightening Presence",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>While this ability is active, you will continually call up to 3 level 50 shadows to aid you in battle. Shadows are weak combatants that can: Use Arcane Reconstruction to heal themselves (level 5), Blindside their opponents (level 5), and Phase Door from place to place.</p><p>Shadows ignore 100% of the damage dealt to them by their master.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_DOOMED_FOR_ETERNITY",
+      "image": "doomed_for_eternity.png",
+      "mastery": 1.0,
+      "name": "Doomed For Eternity",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You are so full with power that it overflows out of you whenever you cast a spell.</p><p>Upon spell cast you have 29% chances to boost the physical power, spellpower, mindpower and all saves of all friendly undeads in sight (including yourself) by 60 for 4 turns.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_COMMANDER_OF_THE_DEAD",
+      "image": "commander_of_the_dead.png",
+      "mastery": 1.0,
+      "name": "Commander of the Dead",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

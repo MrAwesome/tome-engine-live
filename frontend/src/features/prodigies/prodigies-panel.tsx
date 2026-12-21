@@ -22,7 +22,7 @@ import {
   forgetProdigyOp,
   learnProdigyOp,
   plainProdigyText,
-  prodigyCostLabel,
+  prodigyCostBadge,
   prodigyView,
   type ProdigyMode,
   type ProdigyView,
@@ -113,8 +113,12 @@ function ProdigyRow({
     !known && !ring && view.remaining === 0 && view.ringSlotFree;
   const cost = ringWouldPay
     ? "Writhing Ring slot"
-    : prodigyCostLabel(prodigy.id, mode);
-  const canLearn = !known && !ring && view.canLearn;
+    : isAdeptProdigy(prodigy.id) && mode === "preset"
+      ? "Included in preset"
+      : prodigyCostBadge(prodigy.id, mode);
+  // Pool estimates never block the learn action; the snapshot may still end up
+  // reporting a negative point total after the op.
+  const canLearn = !known && !ring;
   const grantedTalents = prodigy.grantedTalents ?? [];
   const grantedCategories = prodigy.grantedCategories ?? [];
 
@@ -133,10 +137,9 @@ function ProdigyRow({
             </span>
           ) : null}
           {known ? <span className="prodigies__badge">Known</span> : null}
-          {isAdeptProdigy(prodigy.id) ? (
-            <span className="prodigies__badge">Normal prodigy</span>
+          {cost ? (
+            <span className="prodigies__badge prodigies__badge--cost">{cost}</span>
           ) : null}
-          <span className="prodigies__badge prodigies__badge--cost">{cost}</span>
         </span>
       </div>
 
@@ -200,11 +203,6 @@ function ProdigyRow({
             className="prodigies__action"
             aria-label={`Learn ${name}`}
             disabled={readOnly || !canLearn}
-            title={
-              canLearn
-                ? undefined
-                : "No unspent prodigy points and no free Writhing Ring slot."
-            }
             onClick={() => onOperation?.(learnProdigyOp(prodigy.id))}
           >
             Learn
@@ -287,7 +285,7 @@ export function ProdigiesPanel({
         ) : null}
         {mode === "preset" ? (
           <p className="prodigies__hint">
-            Preset characters are read-only. Materialise the preset to learn or
+            Preset characters are read-only. Start this preset to learn or
             forget prodigies.
           </p>
         ) : null}
@@ -298,12 +296,6 @@ export function ProdigiesPanel({
           </p>
         ) : null}
       </header>
-
-      {view && !view.canLearn ? (
-        <p className="prodigies__hint">
-          No unspent prodigy points and no free Writhing Ring slot.
-        </p>
-      ) : null}
 
       <div className="prodigies__groups">
         {groups.map((group) => {
@@ -319,8 +311,8 @@ export function ProdigiesPanel({
                   {group.name}
                 </h3>
                 <span className="prodigies__group-count">
-                  {group.items.length} prodigy
-                  {group.items.length === 1 ? "" : "s"}
+                  {group.items.length}{" "}
+                  {group.items.length === 1 ? "prodigy" : "prodigies"}
                 </span>
               </header>
               <ul className="prodigies__list" role="list">

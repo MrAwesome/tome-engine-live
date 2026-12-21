@@ -1,0 +1,125 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Your face is the stuff of nightmares!",
+    "generic": false,
+    "id": "demented/disfigured-face",
+    "name": "disfigured face",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_DISEASED_TONGUE",
+      "T_DISSOLVED_FACE",
+      "T_WRITHING_HAIRS",
+      "T_GLIMPSE_OF_TRUE_HORROR"
+    ],
+    "type": "demented"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Your tongue turns into a diseased tentacle that you use to <span style=\"font-style: italic\"><span class=\"tstr-font-italic\">lick</span></span> enemies in a cone.</p><p>Licked creatures take 100% tentacle damage that ignores armor and get sick, gaining a random disease for 6 turns that deals 25.98 blight damage per turn and reduces strength, dexterity or constitution by 19.</p><p></p><p>If at least one enemy is hit you gain 10 insanity.</p><p></p><p>Disease damage will increase with your Spellpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_DISEASED_TONGUE",
+      "image": "diseased_tongue.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Your tongue turns into a diseased tentacle that you use to <span style=\"font-style: italic\"><span class=\"tstr-font-italic\">lick</span></span> enemies in a cone.</p><p>Licked creatures take 100% tentacle damage that ignores armor and get sick, gaining a random disease for 6 turns that deals 23.54 blight damage per turn and reduces strength, dexterity or constitution by 17.</p><p></p><p>If at least one enemy is hit you gain 10 insanity.</p><p></p><p>Disease damage will increase with your Spellpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Your tongue turns into a diseased tentacle that you use to <span style=\"font-style: italic\"><span class=\"tstr-font-italic\">lick</span></span> enemies in a cone.</p><p>Licked creatures take 100% tentacle damage that ignores armor and get sick, gaining a random disease for 6 turns that deals 25.98 blight damage per turn and reduces strength, dexterity or constitution by 19.</p><p></p><p>If at least one enemy is hit you gain 10 insanity.</p><p></p><p>Disease damage will increase with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Diseased Tongue",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Your face melts, exploding in a targeted gush of blood and gore dealing 75.65 darkness damage (378.23 total) in a cone over 5 turns.</p><p>Each turn the target will be dealt an additional 52.95 blight damage per disease.</p><p>Damage will increase with your Spellpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_DISSOLVED_FACE",
+      "image": "disolved_face.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Your face melts, exploding in a targeted gush of blood and gore dealing 66.86 darkness damage (334.29 total) in a cone over 5 turns.</p><p>Each turn the target will be dealt an additional 46.80 blight damage per disease.</p><p>Damage will increase with your Spellpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Your face melts, exploding in a targeted gush of blood and gore dealing 75.65 darkness damage (378.23 total) in a cone over 5 turns.</p><p>Each turn the target will be dealt an additional 52.95 blight damage per disease.</p><p>Damage will increase with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Dissolved Face",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>For a brief moment horrific hairs grow on your head, each of them ending with a creepy eye.</p><p>You use those eyes to gaze upon a target area, creatures caught inside partially turn to stone reducing their movement speed by 70% and making them brittle for 7 turns.</p><p>Brittle targets have a 35% chance for any damage they take to be increased by 67%.</p><p>This cannot be saved against.</p><p></p>",
+      "effectiveLevel": 6.5,
+      "id": "T_WRITHING_HAIRS",
+      "image": "writhing_hairs.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>For a brief moment horrific hairs grow on your head, each of them ending with a creepy eye.</p><p>You use those eyes to gaze upon a target area, creatures caught inside partially turn to stone reducing their movement speed by 64% and making them brittle for 7 turns.</p><p>Brittle targets have a 35% chance for any damage they take to be increased by 60%.</p><p>This cannot be saved against.</p><p></p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>For a brief moment horrific hairs grow on your head, each of them ending with a creepy eye.</p><p>You use those eyes to gaze upon a target area, creatures caught inside partially turn to stone reducing their movement speed by 70% and making them brittle for 7 turns.</p><p>Brittle targets have a 35% chance for any damage they take to be increased by 67%.</p><p>This cannot be saved against.</p><p></p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Writhing Hairs",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Whenever you use a disfigured face power you show a glimpse of what True Horror is.</p><p>If the affected targets fail a spell save they become frightened for 2 turns, giving them a 24% chances to fail using talents.</p><p>When a target becomes afraid it bolsters you to see their anguish, increasing your darkness and blight damage penetration by 36% for 2 turns.</p><p>The values will increase with your Spellpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_GLIMPSE_OF_TRUE_HORROR",
+      "image": "glimpse_of_true_horror.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Whenever you use a disfigured face power you show a glimpse of what True Horror is.</p><p>If the affected targets fail a spell save they become frightened for 2 turns, giving them a 21% chances to fail using talents.</p><p>When a target becomes afraid it bolsters you to see their anguish, increasing your darkness and blight damage penetration by 31% for 2 turns.</p><p>The values will increase with your Spellpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Whenever you use a disfigured face power you show a glimpse of what True Horror is.</p><p>If the affected targets fail a spell save they become frightened for 2 turns, giving them a 24% chances to fail using talents.</p><p>When a target becomes afraid it bolsters you to see their anguish, increasing your darkness and blight damage penetration by 36% for 2 turns.</p><p>The values will increase with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Glimpse of True Horror",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

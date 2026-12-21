@@ -1,0 +1,125 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Subtle applications of the psionic arts.",
+    "generic": true,
+    "id": "psionic/finer-energy-manipulations",
+    "name": "finer energy manipulations",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_REALIGN",
+      "T_FORM_AND_FUNCTION",
+      "T_MATTER_IS_ENERGY",
+      "T_RESONANT_FOCUS"
+    ],
+    "type": "psionic"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Realign and readjust your body with the power of your mind, curing up to 3 detrimental physical effects and healing you for 330 life.</p><p>The life healed increases with your Mindpower.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_REALIGN",
+      "image": "realign.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Realign and readjust your body with the power of your mind, curing up to 3 detrimental physical effects and healing you for 295 life.</p><p>The life healed increases with your Mindpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Realign and readjust your body with the power of your mind, curing up to 3 detrimental physical effects and healing you for 330 life.</p><p>The life healed increases with your Mindpower.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Realign",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Manipulate forces on the molecular level to realign, rebalance, and synergize equipment you wear to your form and function.</p><p>The accuracy and damage of any weapon will act as if it were 20 higher. (Mindstars cannot be manipulated in this way because they are already in an ideal natural state.)</p><p>Your total armour will increase by 16 and your fatigue will decrease by 7 for each body armour and shield worn.</p><p>The effects increase with your Mindpower.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_FORM_AND_FUNCTION",
+      "image": "reshape_weapon.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Manipulate forces on the molecular level to realign, rebalance, and synergize equipment you wear to your form and function.</p><p>The accuracy and damage of any weapon will act as if it were 18 higher. (Mindstars cannot be manipulated in this way because they are already in an ideal natural state.)</p><p>Your total armour will increase by 14 and your fatigue will decrease by 6 for each body armour and shield worn.</p><p>The effects increase with your Mindpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Manipulate forces on the molecular level to realign, rebalance, and synergize equipment you wear to your form and function.</p><p>The accuracy and damage of any weapon will act as if it were 20 higher. (Mindstars cannot be manipulated in this way because they are already in an ideal natural state.)</p><p>Your total armour will increase by 16 and your fatigue will decrease by 7 for each body armour and shield worn.</p><p>The effects increase with your Mindpower.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Form and Function",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Matter is energy, as any good Mindslayer knows. Unfortunately, the various bonds and particles involved are just too numerous and complex to make the conversion feasible in most cases. The ordered, crystalline structure of a gem, however, make it possible to transform a small percentage of its matter into usable energy.</p><p>This talent consumes one gem and grants 34 psi per turn for between 5 and 13 turns, depending on the quality of the gem used.</p><p>This process also creates a resonance field that provides the (imbued) effects of the gem to you while this effect lasts.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_MATTER_IS_ENERGY",
+      "image": "matter_is_energy.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Matter is energy, as any good Mindslayer knows. Unfortunately, the various bonds and particles involved are just too numerous and complex to make the conversion feasible in most cases. The ordered, crystalline structure of a gem, however, make it possible to transform a small percentage of its matter into usable energy.</p><p>This talent consumes one gem and grants 30 psi per turn for between 5 and 13 turns, depending on the quality of the gem used.</p><p>This process also creates a resonance field that provides the (imbued) effects of the gem to you while this effect lasts.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Matter is energy, as any good Mindslayer knows. Unfortunately, the various bonds and particles involved are just too numerous and complex to make the conversion feasible in most cases. The ordered, crystalline structure of a gem, however, make it possible to transform a small percentage of its matter into usable energy.</p><p>This talent consumes one gem and grants 34 psi per turn for between 5 and 13 turns, depending on the quality of the gem used.</p><p>This process also creates a resonance field that provides the (imbued) effects of the gem to you while this effect lasts.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Matter is Energy",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>By carefully synchronizing your mind to the resonant frequencies of your psionic focus, you strengthen its effects.</p><p>For conventional weapons, this increases the percentage of your willpower and cunning that is used in place of strength and dexterity for all weapon attacks, from 60% to 116%.</p><p>For mindstars, this increases the chance to pull enemies to you by +56%.</p><p>For gems, this increases the bonus stats by 12.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_RESONANT_FOCUS",
+      "image": "resonant_focus.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>By carefully synchronizing your mind to the resonant frequencies of your psionic focus, you strengthen its effects.</p><p>For conventional weapons, this increases the percentage of your willpower and cunning that is used in place of strength and dexterity for all weapon attacks, from 60% to 107%.</p><p>For mindstars, this increases the chance to pull enemies to you by +47%.</p><p>For gems, this increases the bonus stats by 10.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>By carefully synchronizing your mind to the resonant frequencies of your psionic focus, you strengthen its effects.</p><p>For conventional weapons, this increases the percentage of your willpower and cunning that is used in place of strength and dexterity for all weapon attacks, from 60% to 116%.</p><p>For mindstars, this increases the chance to pull enemies to you by +56%.</p><p>For gems, this increases the bonus stats by 12.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Resonant Focus",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

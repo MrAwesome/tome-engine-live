@@ -9,9 +9,11 @@ import type {
   Campaign,
   Catalog,
   CharacterDoc,
+  EngineIdentity,
   PresetCategory,
   PresetContext,
   PresetIndex,
+  PresetRenderContext,
   RandomCharacter,
   Snapshot,
 } from "./types";
@@ -60,6 +62,18 @@ function isErrorBody(value: unknown): value is ApiErrorBody {
   );
 }
 
+/**
+ * `/vault` predates the builder contract and returns `{"error": "..."}` without
+ * a `code`, so keep its message instead of showing the raw JSON body.
+ */
+function errorMessage(value: unknown, text: string, statusText: string): string {
+  if (typeof value === "object" && value !== null) {
+    const error = (value as { error?: unknown }).error;
+    if (typeof error === "string" && error.trim()) return error;
+  }
+  return text || statusText || "request failed";
+}
+
 function withQuery(path: string, params: Record<string, string | number | undefined>): string {
   const search = new URLSearchParams();
   for (const [key, value] of Object.entries(params)) {
@@ -98,7 +112,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
     const body = isErrorBody(payload)
       ? payload
       : {
-          error: text || response.statusText || "request failed",
+          error: errorMessage(payload, text, response.statusText),
           code: `http_${response.status}`,
         };
     throw new ApiError(body, response.status);
@@ -111,6 +125,32 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 
 export function getCatalog(engineKey?: string): Promise<Catalog> {
   return request<Catalog>(withQuery("/builder/catalog", { v: engineKey }));
+}
+
+/** Health payload used to gate backend-only builder features. */
+export interface HealthResponse {
+  status?: string;
+  version?: string;
+  engine?: EngineIdentity;
+  workers?: number;
+  [key: string]: unknown;
+}
+
+/**
+ * Probe `/health` with a bounded timeout. Callers map failures to
+ * `backendAvailable = false`; this never throws on abort.
+ */
+export async function getHealth(timeoutMs = 2500): Promise<HealthResponse> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await request<HealthResponse>("/health", {
+      signal: controller.signal,
+      cache: "no-store",
+    });
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 export function postSnapshot(character: CharacterDoc): Promise<Snapshot> {
@@ -132,6 +172,23 @@ export function getPresetIndex(
 ): Promise<PresetIndex> {
   return request<PresetIndex>(
     withQuery(`/builder/presets/${encodeURIComponent(context)}/index.json`, {
+      v: engineKey,
+    }),
+  );
+}
+
+/**
+ * Fetch the synthetic render context for one preset.
+ *
+ * Advanced-display descriptions need `player`/`derived` values so `/talents`
+ * can render all five raw levels against the selected preset.
+ */
+export function getPresetRenderContext(
+  context: PresetContext,
+  engineKey?: string,
+): Promise<PresetRenderContext> {
+  return request<PresetRenderContext>(
+    withQuery(`/builder/presets/${encodeURIComponent(context)}/context.json`, {
       v: engineKey,
     }),
   );
@@ -173,6 +230,9 @@ export interface TalentListResponse {
   talents: TalentSummary[];
 }
 
+/** Engine use mode, serialized from `t.mode` by `serialize_talent`. */
+export type TalentUseMode = "activated" | "sustained" | "passive";
+
 export interface TalentDescription {
   id: string;
   name: string;
@@ -183,6 +243,26 @@ export interface TalentDescription {
   show_points?: boolean;
   adept?: boolean;
   warnings?: string[];
+  /**
+   * Serialized talent fields (`serialize_talent`, backend/lua/tome_descriptions.lua).
+   * `range`, `cooldown`, and `cost` are pre-rendered display HTML when
+   * `show_points` is set, so sanitize before inserting them.
+   */
+  type?: [string, string];
+  mode?: TalentUseMode;
+  points?: number;
+  /** Present when the last learned class talents cannot be unlearned. */
+  no_unlearn_last?: boolean;
+  /** One description per raw level, e.g. `"Level 1, Willpower 12"`. */
+  require?: string[];
+  multi_require?: boolean;
+  range?: string | number;
+  cooldown?: string | number;
+  cost?: string;
+  use_speed?: string;
+  image?: string;
+  dlc?: string;
+  source_code?: string;
   [key: string]: unknown;
 }
 
@@ -201,6 +281,8 @@ export interface CharacterTalentRequest {
   raw_level?: number;
   show_points?: boolean;
   adept?: boolean;
+  /** Display name for the `show_points` tooltip; defaults to "current character". */
+  character_name?: string;
 }
 
 export interface TalentBatchItem {

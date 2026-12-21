@@ -1,0 +1,125 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "",
+    "generic": false,
+    "id": "celestial/cosmic",
+    "name": "Cosmic",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_LUNAR_ORB",
+      "T_ASTRAL_PATH",
+      "T_GALACTIC_PULSE",
+      "T_SUPERNOVA"
+    ],
+    "type": "celestial"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Fires out a bolt of cosmic energy in the target direction. The projectile continues until it hits a wall or the edge of the map, dealing 210.38 dark damage to enemies hit and restoring 13 negative energy. The negative energy gained is reduced by 25% per enemy hit, restoring a maximum of 52. Enemies hit will become aware of you.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_LUNAR_ORB",
+      "image": "lunar_orb.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Fires out a bolt of cosmic energy in the target direction. The projectile continues until it hits a wall or the edge of the map, dealing 185.94 dark damage to enemies hit and restoring 12 negative energy. The negative energy gained is reduced by 25% per enemy hit, restoring a maximum of 48. Enemies hit will become aware of you.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Fires out a bolt of cosmic energy in the target direction. The projectile continues until it hits a wall or the edge of the map, dealing 210.38 dark damage to enemies hit and restoring 13 negative energy. The negative energy gained is reduced by 25% per enemy hit, restoring a maximum of 52. Enemies hit will become aware of you.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Lunar Orb",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Fire an orb of negative energy towards a spot within range 8.</p><p>When the orb reaches its destination, it will teleport you to its location.</p><p>The speed of the projectile (432%) increases with your movement speed</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_ASTRAL_PATH",
+      "image": "astral_path.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Fire an orb of negative energy towards a spot within range 7.</p><p>When the orb reaches its destination, it will teleport you to its location.</p><p>The speed of the projectile (400%) increases with your movement speed</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Fire an orb of negative energy towards a spot within range 8.</p><p>When the orb reaches its destination, it will teleport you to its location.</p><p>The speed of the projectile (432%) increases with your movement speed</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Astral Path",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Sends out a slow-moving spiral of cosmic energy towards a target location within range 8.</p><p>As the cosmic energy moves, it pulls in targets adjacent to it, dealing 76.19 darkness damage and granting you 1 negative energy per hit.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_GALACTIC_PULSE",
+      "image": "galactic_pulse.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Sends out a slow-moving spiral of cosmic energy towards a target location within range 8.</p><p>As the cosmic energy moves, it pulls in targets adjacent to it, dealing 67.34 darkness damage and granting you 1 negative energy per hit.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Sends out a slow-moving spiral of cosmic energy towards a target location within range 8.</p><p>As the cosmic energy moves, it pulls in targets adjacent to it, dealing 76.19 darkness damage and granting you 1 negative energy per hit.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Galactic Pulse",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Expend all of your negative energy to create a massive burst of dark energy (radius 1) at a target location within range 6.</p><p>This deals 120.07 darkness damage and pins targets hit for 2 turns.</p><p>The damage and pin chance increase with your spellpower, and the damage, radius and pin duration all increase with negative energy and talent level</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_SUPERNOVA",
+      "image": "supernova.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Expend all of your negative energy to create a massive burst of dark energy (radius 1) at a target location within range 6.</p><p>This deals 106.12 darkness damage and pins targets hit for 2 turns.</p><p>The damage and pin chance increase with your spellpower, and the damage, radius and pin duration all increase with negative energy and talent level</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Expend all of your negative energy to create a massive burst of dark energy (radius 1) at a target location within range 6.</p><p>This deals 120.07 darkness damage and pins targets hit for 2 turns.</p><p>The damage and pin chance increase with your spellpower, and the damage, radius and pin duration all increase with negative energy and talent level</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Supernova",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

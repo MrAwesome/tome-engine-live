@@ -1,0 +1,125 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Force enemies into a deep sleep.",
+    "generic": false,
+    "id": "psionic/slumber",
+    "name": "slumber",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_SLUMBER",
+      "T_RESTLESS_NIGHT",
+      "T_SANDMAN",
+      "T_DREAMSCAPE"
+    ],
+    "type": "psionic"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Puts the target into a deep sleep for 5 turns, rendering it unable to act.  Every 80 points of damage the target suffers will reduce the effect duration by one turn.</p><p>When Slumber ends, the target will suffer from Insomnia for a number of turns equal to the amount of time it was asleep (up to ten turns max), granting it 20% sleep immunity for each turn of the Insomnia effect.</p><p>The damage threshold will scale with your Mindpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_SLUMBER",
+      "image": "slumber.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Puts the target into a deep sleep for 5 turns, rendering it unable to act.  Every 71 points of damage the target suffers will reduce the effect duration by one turn.</p><p>When Slumber ends, the target will suffer from Insomnia for a number of turns equal to the amount of time it was asleep (up to ten turns max), granting it 20% sleep immunity for each turn of the Insomnia effect.</p><p>The damage threshold will scale with your Mindpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Puts the target into a deep sleep for 5 turns, rendering it unable to act.  Every 80 points of damage the target suffers will reduce the effect duration by one turn.</p><p>When Slumber ends, the target will suffer from Insomnia for a number of turns equal to the amount of time it was asleep (up to ten turns max), granting it 20% sleep immunity for each turn of the Insomnia effect.</p><p>The damage threshold will scale with your Mindpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Slumber",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Targets you have slept take 29.82 mind damage each turn for five turns upon waking.</p><p>The damage will scale with your Mindpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_RESTLESS_NIGHT",
+      "image": "restless_night.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Targets you have slept take 26.35 mind damage each turn for five turns upon waking.</p><p>The damage will scale with your Mindpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Targets you have slept take 29.82 mind damage each turn for five turns upon waking.</p><p>The damage will scale with your Mindpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Restless Night",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Increases the amount of damage you can deal to sleeping targets before reducing the effect duration by 50%, and reduces the sleep immunity of your Insomnia effects by 10%.</p><p>These effects will be directly reflected in the appropriate talent descriptions.</p><p>The damage threshold bonus will scale with your Mindpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_SANDMAN",
+      "image": "sandman.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Increases the amount of damage you can deal to sleeping targets before reducing the effect duration by 43%, and reduces the sleep immunity of your Insomnia effects by 9%.</p><p>These effects will be directly reflected in the appropriate talent descriptions.</p><p>The damage threshold bonus will scale with your Mindpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Increases the amount of damage you can deal to sleeping targets before reducing the effect duration by 50%, and reduces the sleep immunity of your Insomnia effects by 10%.</p><p>These effects will be directly reflected in the appropriate talent descriptions.</p><p>The damage threshold bonus will scale with your Mindpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Sandman",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Enter a sleeping target's dreams for 15 turns.  While in the Dreamscape, you'll encounter the target's invulnerable sleeping form as well as dream projections that it will spawn every other turn to defend its mind.</p><p>Projections inflict 50% less damage than the original, unless the target has Lucid Dreamer active.</p><p>When the Dreamscape ends, for each projection destroyed, the target's life will be reduced by 10% and it will be brainlocked for one turn.</p><p>In the Dreamscape, your damage will be improved by 79%.</p><p>The damage bonus will improve with your Mindpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_DREAMSCAPE",
+      "image": "dreamscape.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Enter a sleeping target's dreams for 13 turns.  While in the Dreamscape, you'll encounter the target's invulnerable sleeping form as well as dream projections that it will spawn every other turn to defend its mind.</p><p>Projections inflict 50% less damage than the original, unless the target has Lucid Dreamer active.</p><p>When the Dreamscape ends, for each projection destroyed, the target's life will be reduced by 10% and it will be brainlocked for one turn.</p><p>In the Dreamscape, your damage will be improved by 70%.</p><p>The damage bonus will improve with your Mindpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Enter a sleeping target's dreams for 15 turns.  While in the Dreamscape, you'll encounter the target's invulnerable sleeping form as well as dream projections that it will spawn every other turn to defend its mind.</p><p>Projections inflict 50% less damage than the original, unless the target has Lucid Dreamer active.</p><p>When the Dreamscape ends, for each projection destroyed, the target's life will be reduced by 10% and it will be brainlocked for one turn.</p><p>In the Dreamscape, your damage will be improved by 79%.</p><p>The damage bonus will improve with your Mindpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Dreamscape",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

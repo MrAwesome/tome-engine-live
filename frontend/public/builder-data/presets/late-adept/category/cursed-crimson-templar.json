@@ -1,0 +1,76 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0
+    ],
+    "description": "Blood is power. Let the rivers run red.",
+    "generic": false,
+    "id": "cursed/crimson-templar",
+    "name": "Crimson Templar",
+    "sourceKinds": [
+      "optional-prodigy"
+    ],
+    "talentIds": [
+      "T_SHARED_AGONY",
+      "T_SPLATTER_SIGILS",
+      "T_MARK_OF_THE_VAMPIRE",
+      "T_ROSEBLOOM"
+    ],
+    "type": "cursed"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>You displace 24% of any damage you receive onto a random bleeding enemy within range 5. This redirected damage is amplified by 200%.</p><p></p><p><span style=\"font-style: italic\"><span class=\"tstr-font-italic\">All living things are linked by blood. It is one river, flowing through all.</span></span></p>",
+      "effectiveLevel": 6.5,
+      "id": "T_SHARED_AGONY",
+      "image": "shared_agony.png",
+      "mastery": 1.0,
+      "name": "Shared Agony",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>When you kill an enemy, their death forms a cursed magical pattern on the ground. This creates a circle of radius 3 which blinds enemies and deals them 20.81 light damage, while giving you 2 positive energy per turn. The circle lasts for 9 turns.</p><p>The damage will increase with your Spellpower.</p><p>The duration of the circle can be increased by a critical hit.</p><p>The blind chance increases with your Spellpower.</p><p>You can activate this talent to draw the pattern in your own blood, creating it underneath you at the cost of 5% of your maximum life.</p><p></p>",
+      "effectiveLevel": 6.5,
+      "id": "T_SPLATTER_SIGILS",
+      "image": "splatter_sigils.png",
+      "mastery": 1.0,
+      "name": "Splatter Sigils",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Dooms all enemies within a radius 2 ball for 20 turns. Each time an affected target uses a talent, it takes 73.38 physical damage as its life is drawn out. In addition, any bleed applied to the target will have its power increased by 58%.</p><p>The damage will increase with your Spellpower.</p><p>The chance to apply will increase with your Spellpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_MARK_OF_THE_VAMPIRE",
+      "image": "mark_of_the_vampire.png",
+      "mastery": 1.0,
+      "name": "Mark of the Vampire",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Draw on the wounds of enemies within range 10, healing yourself and putting them into a merciful sleep.</p><p>The sleep chance increases with your Spellpower.</p><p>You are healed for 20% of the remaining damage of bleed effects on enemies in range (minimum 28 per bleed). Enemies fall asleep for 5 turns longer than their longest-lasting bleed, rendering them unable to act. The strength of the sleep effect is based on the strength of the bleed. Excess damage will reduce their sleep duration.</p><p></p><p>When the sleep ends, each target will benefit from Insomnia for a number of turns equal to the amount of time it was asleep (up to ten turns max), granting it 50% sleep immunity.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_ROSEBLOOM",
+      "image": "rosebloom.png",
+      "mastery": 1.0,
+      "name": "Rosebloom",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

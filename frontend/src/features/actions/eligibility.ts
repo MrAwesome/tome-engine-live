@@ -39,6 +39,14 @@ export const PERMANENT_ACTION_GROUPS: readonly PermanentActionGroup[] = [
       "elixir_foundations",
       "elixir_brawn",
       "elixir_stoneskin",
+      "elixir_fox",
+      "elixir_avoidance",
+      "elixir_precision",
+      "elixir_mysticism",
+      "elixir_savior",
+      "elixir_mastery",
+      "elixir_explosive_force",
+      "elixir_serendipity",
     ],
   },
   {
@@ -278,7 +286,15 @@ export function getPermanentActionAvailability(
     case "elixir_focus":
     case "elixir_foundations":
     case "elixir_brawn":
-    case "elixir_stoneskin": {
+    case "elixir_stoneskin":
+    case "elixir_fox":
+    case "elixir_avoidance":
+    case "elixir_precision":
+    case "elixir_mysticism":
+    case "elixir_savior":
+    case "elixir_mastery":
+    case "elixir_explosive_force":
+    case "elixir_serendipity": {
       const completed = doc.toggles[action] || hasPermanentOp(doc, action);
       if (completed) {
         return disabled(action, completedReason, { ...extras, completed: true });

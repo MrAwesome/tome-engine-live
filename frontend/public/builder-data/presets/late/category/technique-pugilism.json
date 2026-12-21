@@ -1,0 +1,125 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Unarmed Boxing techniques that may not be practiced in massive armor or while a weapon or shield is equipped.",
+    "generic": false,
+    "id": "technique/pugilism",
+    "name": "pugilism",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_DOUBLE_STRIKE",
+      "T_SPINNING_BACKHAND",
+      "T_AXE_KICK",
+      "T_FLURRY_OF_FISTS"
+    ],
+    "type": "technique"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Deliver two quick punches that deal 84% damage each, and switch your stance to Striking Stance. If you already have Striking Stance active and Double Strike isn't on cooldown, this talent will automatically replace your normal attacks (and trigger the cooldown).</p><p>If either jab connects, you earn one combo point. At talent level 4 or greater, if both jabs connect, you'll earn two combo points.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_DOUBLE_STRIKE",
+      "image": "double_strike.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Deliver two quick punches that deal 80% damage each, and switch your stance to Striking Stance. If you already have Striking Stance active and Double Strike isn't on cooldown, this talent will automatically replace your normal attacks (and trigger the cooldown).</p><p>If either jab connects, you earn one combo point. At talent level 4 or greater, if both jabs connect, you'll earn two combo points.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Deliver two quick punches that deal 84% damage each, and switch your stance to Striking Stance. If you already have Striking Stance active and Double Strike isn't on cooldown, this talent will automatically replace your normal attacks (and trigger the cooldown).</p><p>If either jab connects, you earn one combo point. At talent level 4 or greater, if both jabs connect, you'll earn two combo points.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Double Strike",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Attack your foes in a frontal arc with a spinning backhand, doing 179% damage. If you're not adjacent to the target, you'll step forward as you spin, gaining up to 56% bonus damage, which increases the farther you move.</p><p>This attack will remove any grapples you're maintaining, and earn one combo point (or one combo point per attack that connects, if the talent level is 4 or greater).</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_SPINNING_BACKHAND",
+      "image": "spinning_backhand.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Attack your foes in a frontal arc with a spinning backhand, doing 170% damage. If you're not adjacent to the target, you'll step forward as you spin, gaining up to 56% bonus damage, which increases the farther you move.</p><p>This attack will remove any grapples you're maintaining, and earn one combo point (or one combo point per attack that connects, if the talent level is 4 or greater).</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Attack your foes in a frontal arc with a spinning backhand, doing 179% damage. If you're not adjacent to the target, you'll step forward as you spin, gaining up to 56% bonus damage, which increases the farther you move.</p><p>This attack will remove any grapples you're maintaining, and earn one combo point (or one combo point per attack that connects, if the talent level is 4 or greater).</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Spinning Backhand",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Deliver a devastating axe kick dealing 216% damage. If the blow connects your target is brain damaged, causing all talents to fail for 4 turns and earning 2 combo points.</p><p>This effect cannot be saved against, though it can be dodged and checks confusion immunity.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_AXE_KICK",
+      "image": "axe_kick.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Deliver a devastating axe kick dealing 200% damage. If the blow connects your target is brain damaged, causing all talents to fail for 3 turns and earning 2 combo points.</p><p>This effect cannot be saved against, though it can be dodged and checks confusion immunity.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Deliver a devastating axe kick dealing 216% damage. If the blow connects your target is brain damaged, causing all talents to fail for 4 turns and earning 2 combo points.</p><p>This effect cannot be saved against, though it can be dodged and checks confusion immunity.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Axe Kick",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Lashes out at the target with three quick punches that each deal 109% damage.</p><p>Earns one combo point. If your talent level is 4 or greater, this instead earns one combo point per blow that connects.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_FLURRY_OF_FISTS",
+      "image": "flurry_of_fists.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Lashes out at the target with three quick punches that each deal 100% damage.</p><p>Earns one combo point. If your talent level is 4 or greater, this instead earns one combo point per blow that connects.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Lashes out at the target with three quick punches that each deal 109% damage.</p><p>Earns one combo point. If your talent level is 4 or greater, this instead earns one combo point per blow that connects.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Flurry of Fists",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

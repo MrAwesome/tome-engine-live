@@ -14,6 +14,7 @@ export {
   categoryMatchesScope,
   filterCategoriesForScope,
   filterTalentsForScope,
+  hasTalentDisplayName,
   preferredSourceKind,
   sourceKindRank,
   talentMatchesScope,
@@ -34,3 +35,5 @@ export type {
 } from "./use-search-scope";
 export { SearchScopeControls } from "./search-scope-controls";
 export type { SearchScopeControlsProps } from "./search-scope-controls";
+export { AdeptToggle } from "./adept-toggle";
+export type { AdeptToggleProps } from "./adept-toggle";

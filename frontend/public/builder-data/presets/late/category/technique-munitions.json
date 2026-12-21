@@ -1,0 +1,75 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0
+    ],
+    "description": "Equip specialised ammunition.",
+    "generic": false,
+    "id": "technique/munitions",
+    "min_lev": 10,
+    "name": "munitions",
+    "sourceKinds": [],
+    "talentIds": [
+      "T_EXOTIC_MUNITIONS",
+      "T_EXPLOSIVE_SHOT",
+      "T_ENHANCED_MUNITIONS",
+      "T_ALLOYED_MUNITIONS"
+    ],
+    "type": "technique"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>You have learned to create and equip specialist ammunition:</p><p>Incendiary - Shots deal an additional 40% weapon damage as fire in a radius 2 ball. This cannot occur more than once per turn.</p><p>Venomous - Shots deal 26.43 nature damage and inflict numbing poison, dealing a further 132.13 nature damage over 5 turns and reducing all damage dealt by 18%.</p><p>Piercing - Shots reduce armor and saves by 22 for 3 turns, and your physical penetration is increased by 22%.</p><p>You can only have 1 type of ammunition loaded at a time.</p><p>The poison damage dealt, armor penetration and save reduction will increase with your Physical Power.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_EXOTIC_MUNITIONS",
+      "image": "exotic_munitions.png",
+      "mastery": 1.0,
+      "name": "Exotic Munitions",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Fires a special shot based on your currently loaded ammo:</p><p>Incendiary - Fire a shot that deals 150% weapon damage as fire and covers targets in radius 2 in sticky pitch for 5 turns, reducing global speed by 22% and increasing fire damage taken by 40%.</p><p>Venomous - Fire a shot that deals 150% weapon damage as nature and explodes into a radius 2 cloud of crippling poison for 5 turns, dealing 69.61 nature damage each turn and giving affected targets a 35% chance to fail talent usage.</p><p>Piercing - Fire a shot that explodes into a radius 2 burst of shredding shrapnel, dealing 150% weapon damage as physical and removing 2 beneficial physical effects or sustains.</p><p>The poison damage dealt increases with your Physical Power, and status chance increases with your Accuracy.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_EXPLOSIVE_SHOT",
+      "image": "explosive_shot.png",
+      "mastery": 1.0,
+      "name": "Explosive Shot",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You create enhanced versions of your ammunition, granting them additional effects.</p><p>Incendiary - The explosion radius is increased by 1, and the ground beneath is ignited dealing an additional 67.34 fire damage each turn for 3 turns.</p><p>Venomous - Inflicts leeching poison, dealing 185.94 nature damage over 3 turns and causing you to heal for 100% of all damage the poison deals to the target.</p><p>Piercing - Punctures the target’s armor, increasing all damage they take by 22% for 3 turns.</p><p>You only have a limited amount of this ammo, causing this talent to have a cooldown.</p><p>The damage dealt will increase with your Physical Power, and status chance increases with your Accuracy.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_ENHANCED_MUNITIONS",
+      "image": "enhanced_munitions.png",
+      "mastery": 1.0,
+      "name": "Enhanced Munitions",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>You mix together your munitions, leading to powerful new effects:</p><p>Incendiary - Targets struck by the explosion have their armor and saves reduced by 22 for 3 turns, and your physical and fire penetration is increased by 22%.</p><p>Venomous - Shots deal an additional 40% weapon damage as nature in a radius 2 ball, which applies numbing poison as per Exotic Munitions. This cannot occur more than once per turn.</p><p>Piercing - Shots deal 26.43 physical damage and maim the target, bleeding them for a further 132.13 physical damage over 5 turns and reducing all damage dealt by 18%.</p><p>The physical damage dealt, armor penetration and save reduction will increase with your Physical Power.</p>",
+      "effectiveLevel": 5.0,
+      "id": "T_ALLOYED_MUNITIONS",
+      "image": "alloyed_munitions.png",
+      "mastery": 1.0,
+      "name": "Alloyed Munitions",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

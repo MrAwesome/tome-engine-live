@@ -46,10 +46,16 @@ function mergeBase(
 ): CharacterDoc["base"] {
   return {
     stats: { ...(base?.stats ?? {}) },
+    ...(base?.base_stats && Object.keys(base.base_stats).length > 0
+      ? { base_stats: { ...base.base_stats } }
+      : {}),
     inc_stats: { ...(base?.inc_stats ?? {}) },
     talents: { ...(base?.talents ?? {}) },
     talents_types: { ...(base?.talents_types ?? {}) },
     permanent_items: [...(base?.permanent_items ?? [])],
+    ...(typeof base?.healing_factor === "number"
+      ? { healing_factor: base.healing_factor }
+      : {}),
   };
 }
 

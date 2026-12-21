@@ -30,8 +30,24 @@ function indexFor(context: string): MockPresetIndex {
   };
 }
 
+/** Engine identity matching the committed Wave 6A static data manifest. */
+export const staticEngine = {
+  version: "1.7.6",
+  dlcs: [
+    "ashes-urhrok-1.1.4",
+    "cults-1.0.12",
+    "orcs-1.1.10",
+    "possessors-1.7.4",
+  ],
+  dlcHash: "56056ea6",
+};
+
 /** Mock every builder endpoint the shell needs; no Python worker involved. */
 export async function mockBuilderApi(page: Page): Promise<void> {
+  await page.route("**/health", (route) =>
+    route.fulfill({ json: { status: "ok", engine: staticEngine } }),
+  );
+
   await page.route("**/builder/catalog*", async (route) => {
     await route.fulfill({ json: catalog });
   });

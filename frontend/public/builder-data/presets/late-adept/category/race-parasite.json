@@ -1,0 +1,76 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0
+    ],
+    "description": "The various racial bonuses a character can have.. when its head is cut off and replaced with a parasite.",
+    "generic": true,
+    "id": "race/parasite",
+    "name": "parasite",
+    "sourceKinds": [
+      "optional-trainer"
+    ],
+    "talentIds": [
+      "T_TAKE_A_BITE",
+      "T_ULTRA_INSTINCT",
+      "T_CORRUPTING_INFLUENCE",
+      "T_HORROR_SHELL"
+    ],
+    "type": "race"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>You try to bite off your foe with your <span style=\"font-style: italic\"><span class=\"tstr-font-italic\">head</span></span> for 150% blight weapon damage.</p><p>If the target falls under 20% life you have 70% chances to outright kill it (bosses are immune).</p><p>Whenever you succesfully bite a foe you regenerate 25.0 life per turn for 5 turns.</p><p>Instant kill chances and regeneration increase with your Constitution stat and weapon damage increases with the highest of your Strength, Dexterity or Magic stat.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_TAKE_A_BITE",
+      "image": "take_a_bite.png",
+      "mastery": 1.0,
+      "name": "Take a Bite",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Without the distraction of <span style=\"font-weight: bold\"><span class=\"tstr-font-bold\">thoughts</span></span> or <span style=\"font-weight: bold\"><span class=\"tstr-font-bold\">self</span></span> your body reacts faster and better to aggressions.</p><p>Increases global speed by 25%.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_ULTRA_INSTINCT",
+      "image": "ultra_instinct.png",
+      "mastery": 1.0,
+      "name": "Ultra Instinct",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>The parasite corruption seeps into your body, strengthening it.</p><p>Increases blight, darkness, temporal and acid resistances by 40% but decreases nature and light resistances by 13%.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_CORRUPTING_INFLUENCE",
+      "image": "corrupting_influence.png",
+      "mastery": 1.0,
+      "name": "Corrupting Influence",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Creates a shell around you, absorbing 720 damage. Lasts for 10 turns.</p><p>The total damage the shield can absorb increases with your Constitution.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_HORROR_SHELL",
+      "image": "horror_shell.png",
+      "mastery": 1.0,
+      "name": "Horror Shell",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

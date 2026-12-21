@@ -5,11 +5,10 @@
  * §CharacterOp; plan §6.5 and §7.4. Everything here is pure so the React tab can
  * stay a projection of one snapshot plus a callback that appends ops.
  *
- * Protection note: ToME's `no_unlearn_last` is not part of the catalog contract
- * yet. The generated fixtures therefore contain no flag, but this module reads
- * the engine spelling (`no_unlearn_last`) and the camel-case alias when a future
- * generator adds it. Plan §7.4 only protects class/race-granted last points;
- * other flagged talents stay editable with a warning.
+ * Protection: a known (`raw > 0`) talent carrying `no_unlearn_last` is
+ * informational only. The engine cannot refund it in-game, but the builder
+ * allows unlearning so users can plan alternate builds; the mechanics panel
+ * explains the in-game restriction.
  */
 
 import type {
@@ -24,18 +23,19 @@ export const MASTERY_STEP = 0.2;
 
 const MASTERY_EPSILON = 1e-9;
 
-type CatalogTalent = Catalog["talents"][number] & {
-  /** Engine spelling; optional until the catalog generator emits it. */
-  no_unlearn_last?: boolean;
-  /** Forward-compatible alias used by newer generators. */
-  noUnlearnLast?: boolean;
-};
+type CatalogTalent = Catalog["talents"][number];
 
 type CatalogCategory = Catalog["categories"][number];
 type OptionalCategory = Catalog["optionalCategories"][number];
 
-export type TalentProtection = "none" | "protected" | "warning";
+export type TalentProtection = "none" | "protected";
 export type PointDirection = "add" | "remove";
+export type TalentPool = "class" | "generic";
+export type TalentTileState =
+  | "zero"
+  | "learned"
+  | "maxed"
+  | "unaffordable";
 
 export interface TalentView {
   id: string;
@@ -49,9 +49,16 @@ export interface TalentView {
   image?: string;
   generic: boolean;
   hidden: boolean;
+  /** Mirrors the game's `levelup_screen_break_line` row break. */
+  breakLine: boolean;
   sourceKinds: SourceKind[];
+  /** Pool this talent charges when its raw level rises. */
+  pool: TalentPool;
+  poolRemaining: number;
+  state: TalentTileState;
   canAdd: boolean;
   canRemove: boolean;
+  addBlockedReason: string | null;
   protection: TalentProtection;
   protectionMessage: string | null;
 }
@@ -128,20 +135,20 @@ function isAdvancedCategory(categoryId: string): boolean {
   );
 }
 
-/** Display-only names that should not become new source kinds. */
-const CATEGORY_NAME_OVERRIDES: Readonly<Record<string, string>> = {
+/**
+ * Display-only trainer name for one category. Do not use this as a category
+ * name; it replaces only the trainer word in that category's header prose.
+ */
+const TRAINER_LABEL_OVERRIDES: Readonly<Record<string, string>> = {
   "race/parasite": "omnomnom",
 };
 
-export function displayCategoryName(
-  categoryId: string,
-  fallback: string,
-): string {
-  return CATEGORY_NAME_OVERRIDES[categoryId] ?? fallback;
-}
+export function sourceLabel(kind: SourceKind, categoryId?: string): string {
+  const fallback = SOURCE_LABELS[kind] ?? kind;
+  if (kind !== "optional-trainer" || !categoryId) return fallback;
 
-export function sourceLabel(kind: SourceKind): string {
-  return SOURCE_LABELS[kind] ?? kind;
+  const override = TRAINER_LABEL_OVERRIDES[categoryId];
+  return override ? `Optional · ${override}` : fallback;
 }
 
 export function formatMastery(mastery: number): string {
@@ -150,39 +157,26 @@ export function formatMastery(mastery: number): string {
 }
 
 export function hasNoUnlearnLast(talent: CatalogTalent): boolean {
-  return talent.no_unlearn_last === true || talent.noUnlearnLast === true;
+  return talent.no_unlearn_last === true;
 }
 
 /**
- * Last-point protection.
- *
- * Only raw level 1 is protected. A talent is "class/race granted" when either
- * the talent or its category carries a class/race source kind. Optional-only
- * grants remain removable, with a warning shown in the tab.
+ * A known `no_unlearn_last` talent carries the informational in-game
+ * restriction. Source kinds never change this: Heavy Armour Training,
+ * Solipsism, and every optional/DLC talent with the engine flag follow the same
+ * rule.
  */
 export function talentProtection(
   talent: CatalogTalent,
-  category: CatalogCategory | undefined,
+  _category: CatalogCategory | undefined,
   raw: number,
 ): TalentProtection {
-  if (raw > 1 || !hasNoUnlearnLast(talent)) return "none";
-
-  const kinds = new Set<SourceKind>([
-    ...talent.sourceKinds,
-    ...(category?.sourceKinds ?? []),
-  ]);
-  return kinds.has("class") || kinds.has("race") ? "protected" : "warning";
+  if (raw <= 0 || !hasNoUnlearnLast(talent)) return "none";
+  return "protected";
 }
 
 export function protectionMessage(protection: TalentProtection): string | null {
-  switch (protection) {
-    case "protected":
-      return "The last point is protected: this talent is granted by a class or race category.";
-    case "warning":
-      return "This talent normally cannot be unlearned below 1 in game; removing its last point is a builder-only change.";
-    default:
-      return null;
-  }
+  return protection === "protected" ? "Normally can't be unlearned." : null;
 }
 
 export function categoryIsKnown(
@@ -193,6 +187,66 @@ export function categoryIsKnown(
   const fromSnapshot = snapshot.known.categories[categoryId];
   if (fromSnapshot) return fromSnapshot.known;
   return doc.base.talents_types[categoryId]?.known ?? false;
+}
+
+/**
+ * Vault imports used the catalog display label to resolve category names. When
+ * two engine categories share a label, the first catalog entry (an empty
+ * placeholder such as `cunning/stealth-base`) could claim it. Copy that
+ * knowledge onto the category that actually owns the talents so previously
+ * imported characters still show their known categories.
+ */
+function aliasPlaceholderKnowledge(
+  catalog: Catalog,
+  snapshot: Snapshot,
+  doc: CharacterDoc,
+): { snapshot: Snapshot; doc: CharacterDoc } {
+  const categoriesById = new Map(
+    catalog.categories.map((category) => [category.id, category]),
+  );
+  const knownIds = new Set<string>();
+  for (const [id, entry] of Object.entries(snapshot.known.categories)) {
+    if (entry.known) knownIds.add(id);
+  }
+  for (const [id, entry] of Object.entries(doc.base.talents_types)) {
+    if (entry?.known) knownIds.add(id);
+  }
+
+  const aliases = new Map<string, string>();
+  for (const id of knownIds) {
+    const category = categoriesById.get(id);
+    if (!category || category.talentIds.length > 0) continue;
+    const canonical = catalog.categories.find(
+      (candidate) =>
+        candidate.id !== id &&
+        candidate.type === category.type &&
+        candidate.name === category.name &&
+        candidate.talentIds.length > 0,
+    );
+    if (canonical) aliases.set(canonical.id, id);
+  }
+  if (aliases.size === 0) return { snapshot, doc };
+
+  const categories = { ...snapshot.known.categories };
+  const types = { ...doc.base.talents_types };
+  for (const [canonicalId, placeholderId] of aliases) {
+    const snapshotAlias = categories[placeholderId];
+    const baseAlias = types[placeholderId];
+    if (!categories[canonicalId] && (snapshotAlias || baseAlias)) {
+      categories[canonicalId] = {
+        known: true,
+        mastery: snapshotAlias?.mastery ?? baseAlias?.mastery ?? 1,
+      };
+    }
+    if (!types[canonicalId] && baseAlias) {
+      types[canonicalId] = baseAlias;
+    }
+  }
+
+  return {
+    snapshot: { ...snapshot, known: { ...snapshot.known, categories } },
+    doc: { ...doc, base: { ...doc.base, talents_types: types } },
+  };
 }
 
 function currentMastery(
@@ -255,7 +309,8 @@ function buildTalentViews(
   return ordered.map((talent) => {
     const raw = snapshot.known.talents[talent.id] ?? 0;
     const protection = talentProtection(talent, category, raw);
-    return {
+    const pool: TalentPool = category.generic ? "generic" : "class";
+    const view: TalentView = {
       id: talent.id,
       name: talent.name,
       categoryId: category.id,
@@ -267,12 +322,27 @@ function buildTalentViews(
       image: talent.image,
       generic: talent.generic,
       hidden: talent.hidden,
+      breakLine: talent.levelup_screen_break_line === true,
       sourceKinds: talent.sourceKinds,
-      canAdd: categoryKnown && raw < talent.points,
-      canRemove: raw > 0 && protection !== "protected",
+      pool,
+      poolRemaining: snapshot.pools[pool],
+      state: raw === 0 ? "zero" : "learned",
+      canAdd: false,
+      canRemove: false,
+      addBlockedReason: null,
       protection,
       protectionMessage: protectionMessage(protection),
     };
+
+    // Derive both capabilities from the same planner the tab uses, so the tile
+    // state, the disabled controls, and the click handler never disagree.
+    const addPlan = planTalentPoint(view, "add");
+    const removePlan = planTalentPoint(view, "remove");
+    view.canAdd = addPlan.op !== null;
+    view.addBlockedReason = addPlan.reason;
+    view.canRemove = removePlan.op !== null;
+    view.state = talentTileState(view);
+    return view;
   });
 }
 
@@ -289,7 +359,7 @@ function makeCategoryView(
   const baseMastery = defaultMastery(doc, category);
   return {
     id: category.id,
-    name: displayCategoryName(category.id, category.name),
+    name: category.name,
     type: category.type,
     generic: category.generic,
     description: category.description,
@@ -339,9 +409,12 @@ function categoryOrder(
     order.push(id);
   };
 
+  // The catalog keeps the engine's talent-type load order, which is the order
+  // the in-game level-up and character sheets use. Document/snapshot ids are
+  // only a fallback for a category the catalog no longer carries.
+  for (const category of catalog.categories) add(category.id);
   for (const id of Object.keys(doc.base.talents_types)) add(id);
   for (const id of Object.keys(snapshot.known.categories)) add(id);
-  for (const category of catalog.categories) add(category.id);
 
   return order;
 }
@@ -351,6 +424,9 @@ export function buildTalentBoard(
   snapshot: Snapshot,
   doc: CharacterDoc,
 ): TalentBoard {
+  const knowledge = aliasPlaceholderKnowledge(catalog, snapshot, doc);
+  snapshot = knowledge.snapshot;
+  doc = knowledge.doc;
   const talentsById = new Map<string, CatalogTalent>(
     catalog.talents.map((talent) => [talent.id, talent as CatalogTalent]),
   );
@@ -386,6 +462,9 @@ export function buildTalentBoard(
       talentsById,
       catalog.talents as CatalogTalent[],
     );
+    // Engine placeholder types (`cunning/stealth-base`, `chronomancy/paradox`,
+    // ...) declare no talents. Showing them would only add an empty card.
+    if (view.talents.length === 0) continue;
     remember(view);
 
     if (view.known) {
@@ -410,6 +489,7 @@ export function buildTalentBoard(
       talentsById,
       catalog.talents as CatalogTalent[],
     );
+    if (view.talents.length === 0) continue;
     remember(view);
     if (view.known) {
       known.push(view);
@@ -437,6 +517,15 @@ export function buildTalentBoard(
 /** Hidden talents stay out of the ordinary list unless the character knows one. */
 export function visibleTalents(category: CategoryView): TalentView[] {
   return category.talents.filter((talent) => !talent.hidden || talent.raw > 0);
+}
+
+/** Visual state for one grid tile. Blocked addition wins over passive styling. */
+export function talentTileState(talent: TalentView): TalentTileState {
+  if (talent.points > 0 && talent.raw >= talent.points) return "maxed";
+  if (talent.categoryKnown && talent.raw < talent.points && !talent.canAdd) {
+    return "unaffordable";
+  }
+  return talent.raw === 0 ? "zero" : "learned";
 }
 
 export function planTalentPoint(
@@ -474,13 +563,6 @@ export function planTalentPoint(
       reason: "This talent has no points to remove.",
     };
   }
-  if (talent.protection === "protected") {
-    return {
-      op: null,
-      nextRaw: talent.raw,
-      reason: talent.protectionMessage,
-    };
-  }
 
   const nextRaw = talent.raw - 1;
   const op: CharacterOp =
@@ -509,6 +591,23 @@ export function exactMasteryOp(categoryId: string, mastery: number): CharacterOp
   };
 }
 
+/**
+ * One `−0.2` refund clamped to the saved/default mastery.
+ *
+ * This changes mastery only. The builder's category pool is derived from
+ * character level, so refunding here does not claim a category-pool change.
+ */
+export function refundMasteryOp(category: CategoryView): CharacterOp | null {
+  if (category.mastery <= category.defaultMastery + MASTERY_EPSILON) {
+    return null;
+  }
+  const next = Math.max(
+    category.defaultMastery,
+    Math.round((category.mastery - MASTERY_STEP) * 100) / 100,
+  );
+  return { op: "set_mastery", id: category.id, mastery: next };
+}
+
 export function resetCategoryOp(categoryId: string): CharacterOp {
   return { op: "reset_category", id: categoryId };
 }
@@ -520,13 +619,26 @@ export function splitCategories(board: TalentBoard): {
   genericKnown: CategoryView[];
   genericUnknown: CategoryView[];
 } {
-  const isClass = (category: CategoryView) =>
-    !category.generic && !category.isOptional;
+  // The catalog `generic` flag alone decides the pane for known and unlearned
+  // categories. Optional source metadata (for example `spell/undead-drake`)
+  // affects the learn affordance and header prose, never the pane.
+  const isClass = (category: CategoryView) => !category.generic;
+
+  // Dedupe so a category that appears in both lists is only spent once.
+  const seen = new Set<string>();
+  const classUnknown: CategoryView[] = [];
+  const genericUnknown: CategoryView[] = [];
+  for (const category of [...board.unknown, ...board.optional]) {
+    if (seen.has(category.id)) continue;
+    seen.add(category.id);
+    if (isClass(category)) classUnknown.push(category);
+    else genericUnknown.push(category);
+  }
 
   return {
     classKnown: board.known.filter(isClass),
-    classUnknown: board.unknown.filter(isClass),
+    classUnknown,
     genericKnown: board.known.filter((category) => !isClass(category)),
-    genericUnknown: board.unknown.filter((category) => !isClass(category)),
+    genericUnknown,
   };
 }

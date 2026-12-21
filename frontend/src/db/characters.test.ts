@@ -63,6 +63,14 @@ function makeDoc(
       elixir_foundations: false,
       elixir_brawn: false,
       elixir_stoneskin: false,
+      elixir_fox: false,
+      elixir_avoidance: false,
+      elixir_precision: false,
+      elixir_mysticism: false,
+      elixir_savior: false,
+      elixir_mastery: false,
+      elixir_explosive_force: false,
+      elixir_serendipity: false,
     },
     meta: {
       createdAt: CREATED_AT,
@@ -123,6 +131,45 @@ describe("saved characters", () => {
     expect((await listCharacters({ database: db })).map((row) => row.id)).toEqual([
       "uuid-newer",
     ]);
+  });
+
+  it("projects a vault URL into the summary without changing the schema", async () => {
+    const vaultUrl = "https://te4.org/characters/369201/tome/example";
+    const imported: CharacterDoc = {
+      ...makeDoc("uuid-vault", "Vault Hero", "2026-11-29T12:15:00.000Z"),
+      origin: "vault",
+      vault: {
+        url: vaultUrl,
+        raw_label: "Vault Hero",
+        game_version: "1.7.6",
+        addons: [],
+        imported_at: "2026-11-29T12:15:00.000Z",
+      },
+    };
+
+    await saveCharacter(imported, { database: db });
+
+    const [summary] = await listCharacters({ database: db });
+    expect(summary).toMatchObject({
+      id: "uuid-vault",
+      origin: "vault",
+      schema: 1,
+      vaultUrl,
+    });
+    expect(await loadCharacter("uuid-vault", { database: db })).toMatchObject({
+      schema: 1,
+      doc: imported,
+    });
+  });
+
+  it("omits vaultUrl for saved characters without a vault source", async () => {
+    await saveCharacter(
+      makeDoc("uuid-created", "Created", "2026-11-29T12:20:00.000Z"),
+      { database: db },
+    );
+
+    const [summary] = await listCharacters({ database: db });
+    expect(summary).not.toHaveProperty("vaultUrl");
   });
 
   it("clears the matching draft when an explicit save wins", async () => {

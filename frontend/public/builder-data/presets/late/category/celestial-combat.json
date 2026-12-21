@@ -1,0 +1,125 @@
+{
+  "adept": false,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Your devotion allows you to combat your foes with indomitable determination.",
+    "generic": false,
+    "id": "celestial/combat",
+    "name": "combat",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_WEAPON_OF_LIGHT",
+      "T_WAVE_OF_POWER",
+      "T_WEAPON_OF_WRATH",
+      "T_SECOND_LIFE"
+    ],
+    "type": "celestial"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Infuse your weapon with the power of the Sun, adding 48.6 light damage on each melee hit.</p><p>Additionally, if you have a temporary damage shield active, melee hits will increase its power by 48 and set its duration to 2 (if not already higher), once per turn.</p><p>The damage dealt and shield bonus will increase with your Spellpower.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_WEAPON_OF_LIGHT",
+      "image": "weapon_of_light.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Infuse your weapon with the power of the Sun, adding 41.1 light damage on each melee hit.</p><p>Additionally, if you have a temporary damage shield active, melee hits will increase its power by 41 and set its duration to 2 (if not already higher), once per turn.</p><p>The damage dealt and shield bonus will increase with your Spellpower.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Infuse your weapon with the power of the Sun, adding 48.6 light damage on each melee hit.</p><p>Additionally, if you have a temporary damage shield active, melee hits will increase its power by 48 and set its duration to 2 (if not already higher), once per turn.</p><p>The damage dealt and shield bonus will increase with your Spellpower.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Weapon of Light",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>In a pure display of power, you project a ranged melee attack, doing 215% weapon damage.</p><p>If the target is outside of melee range, you have a chance to project a second attack against it for 140% weapon damage.</p><p>The second strike chance (which increases with distance) is 34.6% at range 2 and 77.0% at the maximum range of 10.</p><p>The range will increase with your Strength.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_WAVE_OF_POWER",
+      "image": "wave_of_power.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>In a pure display of power, you project a ranged melee attack, doing 200% weapon damage.</p><p>If the target is outside of melee range, you have a chance to project a second attack against it for 121% weapon damage.</p><p>The second strike chance (which increases with distance) is 29.2% at range 2 and 70.0% at the maximum range of 10.</p><p>The range will increase with your Strength.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>In a pure display of power, you project a ranged melee attack, doing 215% weapon damage.</p><p>If the target is outside of melee range, you have a chance to project a second attack against it for 140% weapon damage.</p><p>The second strike chance (which increases with distance) is 34.6% at range 2 and 77.0% at the maximum range of 10.</p><p>The range will increase with your Strength.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Wave of Power",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Your weapon attacks burn with righteous fury, dealing 105% of your lost HP as additional Fire damage (up to 322, Current:  0).</p><p>Targets struck are also afflicted with a Martyrdom effect that causes them to take 24% of all damage they deal for 4 turns.</p><p>The bonus damage can only occur once per turn.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_WEAPON_OF_WRATH",
+      "image": "weapon_of_wrath.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Your weapon attacks burn with righteous fury, dealing 95% of your lost HP as additional Fire damage (up to 284, Current:  0).</p><p>Targets struck are also afflicted with a Martyrdom effect that causes them to take 22% of all damage they deal for 4 turns.</p><p>The bonus damage can only occur once per turn.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Your weapon attacks burn with righteous fury, dealing 105% of your lost HP as additional Fire damage (up to 322, Current:  0).</p><p>Targets struck are also afflicted with a Martyrdom effect that causes them to take 24% of all damage they deal for 4 turns.</p><p>The bonus damage can only occur once per turn.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Weapon of Wrath",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Any attack that would drop you below 1 hit point instead triggers Second Life, deactivating the talent, setting your hit points to 1, then healing you for 549.</p>",
+      "effectiveLevel": 6.5,
+      "id": "T_SECOND_LIFE",
+      "image": "second_life.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Any attack that would drop you below 1 hit point instead triggers Second Life, deactivating the talent, setting your hit points to 1, then healing you for 483.</p>",
+          "effectiveLevel": 5.0,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Any attack that would drop you below 1 hit point instead triggers Second Life, deactivating the talent, setting your hit points to 1, then healing you for 549.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Second Life",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

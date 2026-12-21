@@ -1,0 +1,125 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Slings! Pow Pow!",
+    "generic": false,
+    "id": "technique/skirmisher-slings",
+    "name": "Skirmisher - Slings",
+    "sourceKinds": [
+      "class"
+    ],
+    "talentIds": [
+      "T_SKIRMISHER_SLING_SUPREMACY",
+      "T_SKIRMISHER_SWIFT_SHOT",
+      "T_SKIRMISHER_HURRICANE_SHOT",
+      "T_SKIRMISHER_BOMBARDMENT"
+    ],
+    "type": "technique"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Increases weapon damage by 86% and physical power by 30 when using slings.</p><p>Also, increases your reload rate by 3.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_SKIRMISHER_SLING_SUPREMACY",
+      "image": "sling_mastery.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Increases weapon damage by 76% and physical power by 30 when using slings.</p><p>Also, increases your reload rate by 3.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Increases weapon damage by 86% and physical power by 30 when using slings.</p><p>Also, increases your reload rate by 3.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Sling Supremacy",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Fire off a quick sling bullet for 196% damage at double your normal attack speed, as well as increasing your attack speed by 32% for 5 turns.</p><p>Each time you move, the cooldown of this talent is reduced by 1.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_SKIRMISHER_SWIFT_SHOT",
+      "image": "skirmisher_swift_shot.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Fire off a quick sling bullet for 176% damage at double your normal attack speed, as well as increasing your attack speed by 30% for 5 turns.</p><p>Each time you move, the cooldown of this talent is reduced by 1.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Fire off a quick sling bullet for 196% damage at double your normal attack speed, as well as increasing your attack speed by 32% for 5 turns.</p><p>Each time you move, the cooldown of this talent is reduced by 1.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Swift Shot",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Take aim and unload up to 18 shots for 144% weapon damage each against random enemies inside a cone. Each enemy can only be hit once (twice for talent level 3 and higher). Using Swift Shot lowers the cooldown by 1.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_SKIRMISHER_HURRICANE_SHOT",
+      "image": "skirmisher_hurricane_shot.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Take aim and unload up to 17 shots for 131% weapon damage each against random enemies inside a cone. Each enemy can only be hit once (twice for talent level 3 and higher). Using Swift Shot lowers the cooldown by 1.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Take aim and unload up to 18 shots for 144% weapon damage each against random enemies inside a cone. Each enemy can only be hit once (twice for talent level 3 and higher). Using Swift Shot lowers the cooldown by 1.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Hurricane Shot",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Your Shoot talent now costs 20 stamina but fires 3 times for 75% damage per shot.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_SKIRMISHER_BOMBARDMENT",
+      "image": "skirmisher_bombardment.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Your Shoot talent now costs 20 stamina but fires 3 times for 67% damage per shot.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Your Shoot talent now costs 20 stamina but fires 3 times for 75% damage per shot.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Bombardment",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

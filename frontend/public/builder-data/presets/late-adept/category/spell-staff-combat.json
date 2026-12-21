@@ -1,0 +1,126 @@
+{
+  "adept": true,
+  "category": {
+    "commonMasteries": [
+      1.0,
+      1.3
+    ],
+    "description": "Harness the power of magical staves.",
+    "generic": true,
+    "id": "spell/staff-combat",
+    "name": "staff combat",
+    "sourceKinds": [
+      "class",
+      "optional-trainer"
+    ],
+    "talentIds": [
+      "T_CHANNEL_STAFF",
+      "T_STAFF_MASTERY",
+      "T_DEFENSIVE_POSTURE",
+      "T_BLUNT_THRUST"
+    ],
+    "type": "spell"
+  },
+  "engine": {
+    "dlcHash": "56056ea6",
+    "dlcs": [
+      "ashes-urhrok-1.1.4",
+      "cults-1.0.12",
+      "orcs-1.1.10",
+      "possessors-1.7.4"
+    ],
+    "version": "1.7.6"
+  },
+  "preset": "late",
+  "schema": 1,
+  "talents": [
+    {
+      "description": "<p>Channel raw mana through your staff, projecting a bolt of your staff's damage type, doing 131% staff damage.</p><p>The bolt will only hurt hostile targets, and pass safely through friendly ones.</p><p>This attack always has a 100% chance to hit, and ignores the target's Armour.</p><p>When projecting a bolt with your staff its damage modifier is increased by 20%.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_CHANNEL_STAFF",
+      "image": "channel_staff.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Channel raw mana through your staff, projecting a bolt of your staff's damage type, doing 119% staff damage.</p><p>The bolt will only hurt hostile targets, and pass safely through friendly ones.</p><p>This attack always has a 100% chance to hit, and ignores the target's Armour.</p><p>When projecting a bolt with your staff its damage modifier is increased by 20%.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Channel raw mana through your staff, projecting a bolt of your staff's damage type, doing 131% staff damage.</p><p>The bolt will only hurt hostile targets, and pass safely through friendly ones.</p><p>This attack always has a 100% chance to hit, and ignores the target's Armour.</p><p>When projecting a bolt with your staff its damage modifier is increased by 20%.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Channel Staff",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Increases weapon damage by 86% and physical power by 30 when using staves.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_STAFF_MASTERY",
+      "image": "staff_mastery.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Increases weapon damage by 76% and physical power by 30 when using staves.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Increases weapon damage by 86% and physical power by 30 when using staves.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Staff Mastery",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Adopt a defensive posture, increasing your Defense and Armour by 16.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_DEFENSIVE_POSTURE",
+      "image": "defensive_posture.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Adopt a defensive posture, increasing your Defense and Armour by 14.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Adopt a defensive posture, increasing your Defense and Armour by 16.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Defensive Posture",
+      "points": 5,
+      "rawLevel": 5
+    },
+    {
+      "description": "<p>Hit a target for 165% melee damage and stun it for 8 turns.</p><p>Stun chance will improve with Spellpower.</p><p>At level 5, this attack cannot miss.</p>",
+      "effectiveLevel": 8.45,
+      "id": "T_BLUNT_THRUST",
+      "image": "blunt_thrust.png",
+      "mastery": 1.3,
+      "masteryVariants": [
+        {
+          "description": "<p>Hit a target for 157% melee damage and stun it for 7 turns.</p><p>Stun chance will improve with Spellpower.</p><p>At level 5, this attack cannot miss.</p>",
+          "effectiveLevel": 6.5,
+          "mastery": 1.0
+        },
+        {
+          "description": "<p>Hit a target for 165% melee damage and stun it for 8 turns.</p><p>Stun chance will improve with Spellpower.</p><p>At level 5, this attack cannot miss.</p>",
+          "effectiveLevel": 8.45,
+          "mastery": 1.3
+        }
+      ],
+      "name": "Blunt Thrust",
+      "points": 5,
+      "rawLevel": 5
+    }
+  ]
+}

@@ -58,6 +58,33 @@ class DataFileTests(unittest.TestCase):
             self.assertIn(action["kind"], builder_catalog.PERMANENT_ACTION_KINDS)
             self.assertTrue(action["description"])
 
+    def test_all_twelve_brotherhood_elixirs_are_present(self) -> None:
+        elixirs = {
+            action["id"]
+            for action in self.data.permanent_actions
+            if action["id"].startswith("elixir_")
+        }
+        self.assertEqual(
+            elixirs,
+            {
+                "elixir_focus",
+                "elixir_foundations",
+                "elixir_brawn",
+                "elixir_stoneskin",
+                "elixir_fox",
+                "elixir_avoidance",
+                "elixir_precision",
+                "elixir_mysticism",
+                "elixir_savior",
+                "elixir_mastery",
+                "elixir_explosive_force",
+                "elixir_serendipity",
+            },
+        )
+        for action in self.data.permanent_actions:
+            if action["id"].startswith("elixir_"):
+                self.assertEqual(action["kind"], "consumable")
+
     def test_missing_data_file_is_a_typed_error(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             with self.assertRaises(builder_catalog.CatalogDataError):
@@ -130,6 +157,10 @@ class MergeTests(unittest.TestCase):
         self.assertIn("celestial/dark-sun", fallen["grantedCategories"])
         self.assertNotIn("grantedTalents", by_id["T_ADEPT"])
         self.assertNotIn("grantedCategories", by_id["T_ADEPT"])
+        self.assertEqual(by_id["T_HIGH_THAUMATURGIST"]["classEvolution"], "Archmage")
+        self.assertEqual(by_id["T_FALLEN"]["classEvolution"], "Sun Paladin")
+        # Race evolutions are not class-gated.
+        self.assertNotIn("classEvolution", by_id["T_LICH"])
         for prodigy in self.catalog["prodigies"]:
             for talent_id in prodigy.get("grantedTalents", []):
                 self.assertIn(talent_id, self.talent_ids)
@@ -151,12 +182,20 @@ class MergeTests(unittest.TestCase):
         ids = [action["id"] for action in self.catalog["permanentActions"]]
         self.assertEqual(sorted(ids), sorted(builder_catalog.PERMANENT_ACTION_IDS))
 
+    def test_catalog_lists_twelve_elixir_actions(self) -> None:
+        ids = [
+            action["id"]
+            for action in self.catalog["permanentActions"]
+            if action["id"].startswith("elixir_")
+        ]
+        self.assertEqual(len(ids), 12)
+        self.assertEqual(ids, sorted(ids))
+
     def test_stable_ordering(self) -> None:
         self.assertEqual(
             [entry["id"] for entry in self.catalog["campaigns"]], ["Maj'Eyal", "Orcs"]
         )
         for key in (
-            "categories",
             "talents",
             "prodigies",
             "optionalCategories",
@@ -165,6 +204,26 @@ class MergeTests(unittest.TestCase):
         ):
             ids = [entry["id"] for entry in self.catalog[key]]
             self.assertEqual(ids, sorted(ids), key)
+
+        # Categories keep the engine's talent-type load order, which is the
+        # order the in-game level-up and character sheets use.
+        self.assertEqual(
+            [entry["id"] for entry in self.catalog["categories"]][:3],
+            ["base/class", "base/race", "inscriptions/infusions"],
+        )
+        combat = self.category_by_id["technique/combat-training"]
+        self.assertEqual(
+            combat["talentIds"][:3],
+            ["T_THICK_SKIN", "T_ARMOUR_TRAINING", "T_LIGHT_ARMOUR_TRAINING"],
+        )
+        talents = {talent["id"]: talent for talent in self.catalog["talents"]}
+        self.assertTrue(
+            talents["T_LIGHT_ARMOUR_TRAINING"]["levelup_screen_break_line"]
+        )
+        # `no_unlearn_last` is absolute: the generated catalog must preserve it
+        # for both class-granted and psionic talents.
+        self.assertTrue(talents["T_ARMOUR_TRAINING"]["no_unlearn_last"])
+        self.assertTrue(talents["T_SOLIPSISM"]["no_unlearn_last"])
         for key, child_key in (("races", "subraces"), ("classes", "subclasses")):
             names = [entry["name"] for entry in self.catalog[key]]
             self.assertEqual(names, sorted(names), key)
