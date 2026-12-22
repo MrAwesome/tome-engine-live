@@ -16,6 +16,7 @@ import {
 
 import type { Catalog, CharacterDoc, Snapshot, Stat } from "../../lib/types";
 import { AttackPanel, DefensePanel } from "./combat-panels";
+import { AttributesPanel } from "./attributes-panel";
 import { EquipmentPanel } from "./equipment-panel";
 import { GeneralPanel } from "./general-panel";
 import { TalentsPanel } from "./talents-panel";
@@ -23,6 +24,7 @@ import "./sheet.css";
 
 export type SheetSubtab =
   | "general"
+  | "attributes"
   | "attack"
   | "defense"
   | "talents"
@@ -47,11 +49,14 @@ export interface SheetTabProps {
   ) => void;
   onSetDerivedOverride?: (id: string, value: number) => void;
   onClearDerivedOverride?: (id: string) => void;
+  onSetPlayerOverride?: (id: string, value: number) => void;
+  onClearPlayerOverride?: (id: string) => void;
   onOpenTalents?: () => void;
 }
 
 const TABS: ReadonlyArray<{ id: SheetSubtab; label: string }> = [
   { id: "general", label: "General" },
+  { id: "attributes", label: "Attributes" },
   { id: "attack", label: "Attack" },
   { id: "defense", label: "Defense" },
   { id: "talents", label: "Talents" },
@@ -78,6 +83,8 @@ export function SheetTab({
   onSetPoolMode,
   onSetDerivedOverride,
   onClearDerivedOverride,
+  onSetPlayerOverride,
+  onClearPlayerOverride,
   onOpenTalents,
 }: SheetTabProps) {
   const [active, setActive] = useState<SheetSubtab>(initialTab);
@@ -111,6 +118,8 @@ export function SheetTab({
     onSetPoolMode,
     onSetDerivedOverride,
     onClearDerivedOverride,
+    onSetPlayerOverride,
+    onClearPlayerOverride,
     onOpenTalents,
   };
 
@@ -200,6 +209,14 @@ export function SheetTab({
             onSetLevel={panelProps.onSetLevel}
             onSetStat={panelProps.onSetStat}
             onSetPoolMode={panelProps.onSetPoolMode}
+          />
+        ) : null}
+        {active === "attributes" ? (
+          <AttributesPanel
+            doc={doc}
+            snapshot={snapshot}
+            onSetPlayerOverride={onSetPlayerOverride}
+            onClearPlayerOverride={onClearPlayerOverride}
           />
         ) : null}
         {active === "attack" ? (

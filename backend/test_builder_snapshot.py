@@ -151,6 +151,32 @@ class ValidationTests(unittest.TestCase):
         with self.assertRaises(builder_snapshot.SnapshotValidationError):
             builder_snapshot.validate_character_doc(doc)
 
+    def test_player_override_accepts_known_attributes(self) -> None:
+        doc = copy.deepcopy(self.doc)
+        doc["overrides"]["player"] = {"life_regen": 1.5, "max_life": 900}
+        doc["ops"] = [
+            {"op": "set_override", "target": "player", "id": "life_regen", "value": 2},
+            {"op": "clear_override", "target": "player", "id": "life_regen"},
+        ]
+        clean = builder_snapshot.validate_character_doc(doc)
+        self.assertEqual(
+            clean["overrides"]["player"], {"life_regen": 1.5, "max_life": 900}
+        )
+        self.assertEqual(clean["ops"][0]["target"], "player")
+
+    def test_player_override_rejects_unknown_attributes(self) -> None:
+        doc = copy.deepcopy(self.doc)
+        doc["overrides"]["player"] = {"not_an_attribute": 1}
+        with self.assertRaises(builder_snapshot.SnapshotValidationError):
+            builder_snapshot.validate_character_doc(doc)
+
+        doc = copy.deepcopy(self.doc)
+        doc["ops"] = [
+            {"op": "set_override", "target": "player", "id": "not_an_attribute", "value": 1}
+        ]
+        with self.assertRaises(builder_snapshot.SnapshotValidationError):
+            builder_snapshot.validate_character_doc(doc)
+
     def test_op_shapes_are_checked(self) -> None:
         bad_ops = [
             "not an object",
@@ -435,6 +461,24 @@ class EngineSnapshotTests(unittest.TestCase):
         self.assertEqual(
             response.document["context"]["player"]["healing_factor"], 1.25
         )
+        self.assert_flame_renders()
+
+    def test_raw_player_attribute_overrides_reach_the_snapshot_context(self) -> None:
+        doc = character_doc()
+        doc["ops"] = [
+            {"op": "set_override", "target": "player", "id": "life_regen", "value": 1.5},
+            {"op": "set_override", "target": "player", "id": "max_life", "value": 900},
+            {"op": "set_override", "target": "player", "id": "mana_regen", "value": 2},
+        ]
+        service = builder_snapshot.SnapshotService(
+            self.request, permanent_items=builder_snapshot.load_permanent_items()
+        )
+        response = service.handle({"character": doc})
+        self.assertEqual(response.status, 200, response.body)
+        player = response.document["context"]["player"]
+        self.assertEqual(player["life_regen"], 1.5)
+        self.assertEqual(player["max_life"], 900)
+        self.assertEqual(player["mana_regen"], 2)
         self.assert_flame_renders()
 
     def test_permanent_actions_update_pools_and_context(self) -> None:

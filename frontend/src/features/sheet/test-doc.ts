@@ -35,7 +35,7 @@ export function makeDoc(patch: Partial<CharacterDoc> = {}): CharacterDoc {
       permanent_items: [],
     },
     ops: [],
-    overrides: { derived: {}, effective_levels: {}, mastery: {} },
+    overrides: { derived: {}, effective_levels: {}, mastery: {}, player: {} },
     pools: { mode: "computed", manual: {} },
     toggles: {
       adept: false,

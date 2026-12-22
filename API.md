@@ -345,6 +345,7 @@ Prefer either the top-level aliases or `stats`, not both.
 | Fields | Type | Notes |
 | --- | --- | --- |
 | `level`, `life`, `max_life`, `life_regen` | number | Character state. |
+| `mana_regen`, `stamina_regen`, `psi_regen`, `equilibrium_regen`, `vim_regen`, `positive_regen`, `negative_regen`, `hate_regen`, `paradox_regen`, `soul_regen`, `steam_regen`, `insanity_regen`, `air_regen` | number | Per-turn resource regeneration. |
 | `global_speed`, `movement_speed` | number | Speed multipliers. |
 | `size_category`, `rank` | number | Actor size/rank. |
 | `sight`, `lite`, `infravision` | number | Vision. |

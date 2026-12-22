@@ -38,6 +38,12 @@ export function SheetScreen() {
         onClearDerivedOverride={(id) =>
           characterStore.clearOverride("derived", id)
         }
+        onSetPlayerOverride={(id, value) =>
+          characterStore.setOverride("player", id, value)
+        }
+        onClearPlayerOverride={(id) =>
+          characterStore.clearOverride("player", id)
+        }
         onOpenTalents={() => {
           window.location.hash = "#/talents";
         }}

@@ -31,6 +31,8 @@ function renderSheet(
     | "onSetPoolMode"
     | "onSetDerivedOverride"
     | "onClearDerivedOverride"
+    | "onSetPlayerOverride"
+    | "onClearPlayerOverride"
     | "onOpenTalents"
   > = {
     onSetLevel: vi.fn(),
@@ -38,6 +40,8 @@ function renderSheet(
     onSetPoolMode: vi.fn(),
     onSetDerivedOverride: vi.fn(),
     onClearDerivedOverride: vi.fn(),
+    onSetPlayerOverride: vi.fn(),
+    onClearPlayerOverride: vi.fn(),
     onOpenTalents: vi.fn(),
   };
 
@@ -87,6 +91,75 @@ describe("SheetTab derived overrides", () => {
       screen.getByRole("button", { name: "Reset Physical power" }),
     );
     expect(onClearDerivedOverride).toHaveBeenCalledWith("physicalpower");
+  });
+});
+
+describe("SheetTab player attributes", () => {
+  it("shows the Attributes subtab and commits raw player overrides", () => {
+    const onSetPlayerOverride = vi.fn<(id: string, value: number) => void>();
+    const onClearPlayerOverride = vi.fn<(id: string) => void>();
+    const view = renderSheet(makeDoc(), {
+      initialTab: "attributes",
+      onSetPlayerOverride,
+      onClearPlayerOverride,
+    });
+
+    expect(screen.getByRole("tab", { name: "Attributes" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    expect(screen.getByRole("spinbutton", { name: "Life regen" })).toHaveValue(
+      0.25,
+    );
+    expect(
+      screen.getByRole("spinbutton", { name: "Global speed (%)" }),
+    ).toHaveValue(100);
+
+    const lifeRegen = screen.getByRole("spinbutton", { name: "Life regen" });
+    fireEvent.change(lifeRegen, { target: { value: "1.5" } });
+    fireEvent.blur(lifeRegen);
+    expect(onSetPlayerOverride).toHaveBeenCalledWith("life_regen", 1.5);
+
+    const globalSpeed = screen.getByRole("spinbutton", {
+      name: "Global speed (%)",
+    });
+    fireEvent.change(globalSpeed, { target: { value: "150" } });
+    fireEvent.blur(globalSpeed);
+    expect(onSetPlayerOverride).toHaveBeenCalledWith("global_speed", 1.5);
+
+    fireEvent.click(screen.getByText("Resource regeneration"));
+    const manaRegen = screen.getByRole("spinbutton", { name: "Mana regen" });
+    expect(manaRegen).toHaveValue(0.5);
+    fireEvent.change(manaRegen, { target: { value: "2" } });
+    fireEvent.blur(manaRegen);
+    expect(onSetPlayerOverride).toHaveBeenCalledWith("mana_regen", 2);
+
+    const overriddenDoc = makeDoc({
+      overrides: {
+        derived: {},
+        effective_levels: {},
+        mastery: {},
+        player: { life_regen: 1.5, global_speed: 1.5 },
+      },
+    });
+    view.rerender(
+      <SheetTab
+        doc={overriddenDoc}
+        snapshot={snapshot}
+        initialTab="attributes"
+        onSetPlayerOverride={onSetPlayerOverride}
+        onClearPlayerOverride={onClearPlayerOverride}
+      />,
+    );
+
+    expect(screen.getAllByText("Override").length).toBeGreaterThan(0);
+    expect(
+      screen.getByRole("spinbutton", { name: "Global speed (%)" }),
+    ).toHaveValue(150);
+    fireEvent.click(
+      screen.getByRole("button", { name: "Reset Life regen" }),
+    );
+    expect(onClearPlayerOverride).toHaveBeenCalledWith("life_regen");
   });
 });
 

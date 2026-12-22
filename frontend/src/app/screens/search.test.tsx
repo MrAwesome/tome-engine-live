@@ -209,11 +209,59 @@ function installDeferredFetch(): DeferredFetch {
 interface AdvancedFetch {
   calls: string[];
   posts: Array<{ path: string; body: Record<string, unknown> }>;
+  snapshotBodies: Array<Record<string, unknown>>;
 }
 
-function installAdvancedFetch(): AdvancedFetch {
+interface AdvancedFetchOptions {
+  catalog?: Catalog;
+  snapshot?:
+    | Record<string, unknown>
+    | ((body: Record<string, unknown>) => Record<string, unknown>);
+}
+
+const defaultSnapshotResponse = {
+  schema: 1,
+  engine,
+  contextKey: "known-zero-points",
+  context: {
+    player: { level: 10 },
+    derived: { spellpower: 10 },
+  },
+  known: {
+    talents: {},
+    categories: { "spell/fire": { known: true, mastery: 1.3 } },
+  },
+  effectiveLevels: {},
+  pools: {
+    stats: 0,
+    class: 0,
+    generic: 0,
+    category: 0,
+    prodigy: 0,
+    manualApplied: false,
+    sources: {},
+  },
+  prodigies: {
+    known: [],
+    ringGranted: null,
+    points: 0,
+    slots: {
+      level25: false,
+      level42: false,
+      christmas: false,
+      ring: false,
+    },
+  },
+  items: { permanent: [] },
+  warnings: [],
+};
+
+function installAdvancedFetch(
+  options: AdvancedFetchOptions = {},
+): AdvancedFetch {
   const calls: string[] = [];
   const posts: Array<{ path: string; body: Record<string, unknown> }> = [];
+  const snapshotBodies: Array<Record<string, unknown>> = [];
   const fetchImpl = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     const path = pathOf(input);
     const method = init?.method ?? "GET";
@@ -221,7 +269,9 @@ function installAdvancedFetch(): AdvancedFetch {
 
     if (path === "/health") return jsonResponse({ status: "ok", engine });
     if (path === "/builder-data/manifest.json") return jsonResponse(manifest);
-    if (path === "/builder-data/catalog.json") return jsonResponse(catalog);
+    if (path === "/builder-data/catalog.json") {
+      return jsonResponse(options.catalog ?? catalog);
+    }
     if (path === "/builder-data/presets/late/index.json") {
       return jsonResponse(index("late"));
     }
@@ -259,42 +309,16 @@ function installAdvancedFetch(): AdvancedFetch {
       });
     }
     if (path === "/builder/snapshot" && method === "POST") {
-      return jsonResponse({
-        schema: 1,
-        engine,
-        contextKey: "known-zero-points",
-        context: {
-          player: { level: 10 },
-          derived: { spellpower: 10 },
-        },
-        known: {
-          talents: {},
-          categories: { "spell/fire": { known: true, mastery: 1.3 } },
-        },
-        effectiveLevels: {},
-        pools: {
-          stats: 0,
-          class: 0,
-          generic: 0,
-          category: 0,
-          prodigy: 0,
-          manualApplied: false,
-          sources: {},
-        },
-        prodigies: {
-          known: [],
-          ringGranted: null,
-          points: 0,
-          slots: {
-            level25: false,
-            level42: false,
-            christmas: false,
-            ring: false,
-          },
-        },
-        items: { permanent: [] },
-        warnings: [],
-      });
+      const body = JSON.parse(String(init?.body ?? "{}")) as Record<
+        string,
+        unknown
+      >;
+      snapshotBodies.push(body);
+      const snapshotBody =
+        typeof options.snapshot === "function"
+          ? options.snapshot(body)
+          : options.snapshot;
+      return jsonResponse(snapshotBody ?? defaultSnapshotResponse);
     }
     if (path === "/talents/T_FLAME" && method === "POST") {
       const body = JSON.parse(String(init?.body ?? "{}")) as Record<string, unknown>;
@@ -319,7 +343,7 @@ function installAdvancedFetch(): AdvancedFetch {
 
   vi.stubGlobal("fetch", fetchImpl);
   (staticData as unknown as { fetchImpl: unknown }).fetchImpl = fetchImpl;
-  return { calls, posts };
+  return { calls, posts, snapshotBodies };
 }
 
 function installClipboard() {
@@ -374,6 +398,43 @@ function StartKnownCharacter() {
   }, [character.doc, characterStore]);
 
   return null;
+}
+
+function StartUnlearnedCharacter() {
+  const { character, characterStore } = useBuilderState();
+
+  useEffect(() => {
+    if (character.doc) return;
+    characterStore.create({
+      name: "Fresh Character",
+      identity: {
+        race: "Cornac",
+        subrace: "Cornac",
+        class: "Adventurer",
+        subclass: "Adventurer",
+        sex: "Female",
+      },
+      campaign: {
+        world: "Maj'Eyal",
+        difficulty: "Insane",
+        permadeath: "Roguelike",
+      },
+      level: 10,
+      base: {
+        talents_types: {},
+      },
+    });
+  }, [character.doc, characterStore]);
+
+  return null;
+}
+
+function lastSnapshotOp(fetch: AdvancedFetch): Record<string, unknown> | undefined {
+  const body = fetch.snapshotBodies.at(-1);
+  const character = body?.character as
+    | { ops?: Array<Record<string, unknown>> }
+    | undefined;
+  return character?.ops?.at(-1);
 }
 
 async function flushPromises(): Promise<void> {
@@ -794,6 +855,303 @@ describe("Search detail context keying", () => {
 
     expect(await screen.findByText("Adept description")).toBeInTheDocument();
     expect(screen.queryByText("Normal description")).not.toBeInTheDocument();
+  });
+});
+
+describe("Search detail character context menus", () => {
+  it("does not offer learning or point actions in preset mode", async () => {
+    installAdvancedFetch();
+
+    render(
+      <BuilderProvider initialPreset="late">
+        <SearchScreen />
+      </BuilderProvider>,
+    );
+
+    expect(
+      await screen.findByRole("heading", { level: 3, name: "Flame" }),
+    ).toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "More actions for Fire category" }),
+    );
+    expect(
+      screen.queryByRole("menuitem", { name: "Learn category" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("menuitem", { name: /cat point|mastery/i }),
+    ).not.toBeInTheDocument();
+
+    fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
+    fireEvent.click(
+      screen.getByRole("button", { name: "More actions for Flame" }),
+    );
+    expect(
+      screen.queryByRole("menuitem", { name: "Learn talent" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("menuitem", { name: /point/i }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("offers Learn talent for an unknown talent and appends learn_talent", async () => {
+    const fetch = installAdvancedFetch();
+
+    render(
+      <BuilderProvider initialPreset="late">
+        <StartKnownCharacter />
+        <SearchScreen />
+      </BuilderProvider>,
+    );
+
+    await waitFor(() =>
+      expect(fetch.snapshotBodies.length).toBeGreaterThan(0),
+    );
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "More actions for Flame" }),
+    );
+    const learn = await screen.findByRole("menuitem", {
+      name: "Learn talent",
+    });
+    expect(
+      screen.queryByRole("menuitem", { name: "Add 1 point" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("menuitem", { name: "Remove 1 point" }),
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(learn);
+    await waitFor(() => {
+      expect(lastSnapshotOp(fetch)).toEqual({
+        op: "learn_talent",
+        id: "T_FLAME",
+        level: 1,
+      });
+    });
+  });
+
+  it("offers the category Talents controls for a known category", async () => {
+    const fetch = installAdvancedFetch();
+
+    render(
+      <BuilderProvider initialPreset="late">
+        <StartKnownCharacter />
+        <SearchScreen />
+      </BuilderProvider>,
+    );
+
+    await waitFor(() =>
+      expect(fetch.snapshotBodies.length).toBeGreaterThan(0),
+    );
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "More actions for Fire category" }),
+    );
+    const invest = await screen.findByRole("menuitem", {
+      name: /^Invest cat point \(\+0\.2\)$/,
+    });
+    expect(
+      screen.queryByRole("menuitem", { name: /^Refund cat point/ }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("menuitem", { name: "Set exact mastery" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("menuitem", { name: "Reset category" }),
+    ).toBeInTheDocument();
+
+    fireEvent.click(invest);
+    await waitFor(() => {
+      expect(lastSnapshotOp(fetch)).toEqual({
+        op: "set_mastery",
+        id: "spell/fire",
+        mastery: 1.5,
+      });
+    });
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "More actions for Fire category" }),
+    );
+    fireEvent.click(
+      await screen.findByRole("menuitem", { name: "Set exact mastery" }),
+    );
+    fireEvent.change(screen.getByLabelText("Set exact mastery"), {
+      target: { value: "1.25" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+    await waitFor(() => {
+      expect(lastSnapshotOp(fetch)).toEqual({
+        op: "set_mastery",
+        id: "spell/fire",
+        mastery: 1.25,
+      });
+    });
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "More actions for Fire category" }),
+    );
+    fireEvent.click(
+      await screen.findByRole("menuitem", { name: "Reset category" }),
+    );
+    await waitFor(() => {
+      expect(lastSnapshotOp(fetch)).toEqual({
+        op: "reset_category",
+        id: "spell/fire",
+      });
+    });
+  });
+
+  it("offers Refund cat point when mastery is above the default", async () => {
+    const fetch = installAdvancedFetch({
+      snapshot: {
+        ...defaultSnapshotResponse,
+        known: {
+          talents: {},
+          categories: { "spell/fire": { known: true, mastery: 1.5 } },
+        },
+      },
+    });
+
+    render(
+      <BuilderProvider initialPreset="late">
+        <StartKnownCharacter />
+        <SearchScreen />
+      </BuilderProvider>,
+    );
+
+    await waitFor(() =>
+      expect(fetch.snapshotBodies.length).toBeGreaterThan(0),
+    );
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "More actions for Fire category" }),
+    );
+    const refund = await screen.findByRole("menuitem", {
+      name: /^Refund cat point \(-0\.2\)$/,
+    });
+    expect(
+      screen.queryByRole("menuitem", { name: /^Invest cat point/ }),
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(refund);
+    await waitFor(() => {
+      expect(lastSnapshotOp(fetch)).toEqual({
+        op: "set_mastery",
+        id: "spell/fire",
+        mastery: 1.3,
+      });
+    });
+  });
+
+  it("offers Learn category for an unknown category and appends learn_category", async () => {
+    const fetch = installAdvancedFetch({
+      snapshot: {
+        ...defaultSnapshotResponse,
+        known: { talents: {}, categories: {} },
+      },
+    });
+
+    render(
+      <BuilderProvider initialPreset="late">
+        <StartUnlearnedCharacter />
+        <SearchScreen />
+      </BuilderProvider>,
+    );
+
+    await waitFor(() =>
+      expect(fetch.snapshotBodies.length).toBeGreaterThan(0),
+    );
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "More actions for Fire category" }),
+    );
+    const learn = await screen.findByRole("menuitem", {
+      name: "Learn category",
+    });
+    expect(
+      screen.queryByRole("menuitem", { name: /cat point|mastery/i }),
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(learn);
+    await waitFor(() => {
+      expect(lastSnapshotOp(fetch)).toEqual({
+        op: "learn_category",
+        id: "spell/fire",
+      });
+    });
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "More actions for Flame" }),
+    );
+    expect(
+      await screen.findByRole("menuitem", { name: "Learn talent" }),
+    ).toBeInTheDocument();
+  });
+
+  it("offers Add and Remove point actions for a known talent", async () => {
+    const catalogWithPoints = {
+      ...catalog,
+      talents: catalog.talents.map((talent) =>
+        talent.id === "T_FLAME" ? { ...talent, points: 3 } : talent,
+      ),
+    } as unknown as Catalog;
+    const fetch = installAdvancedFetch({
+      catalog: catalogWithPoints,
+      snapshot: {
+        ...defaultSnapshotResponse,
+        known: {
+          talents: { T_FLAME: 1 },
+          categories: { "spell/fire": { known: true, mastery: 1.3 } },
+        },
+      },
+    });
+
+    render(
+      <BuilderProvider initialPreset="late">
+        <StartKnownCharacter />
+        <SearchScreen />
+      </BuilderProvider>,
+    );
+
+    await waitFor(() =>
+      expect(fetch.snapshotBodies.length).toBeGreaterThan(0),
+    );
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "More actions for Flame" }),
+    );
+    expect(
+      await screen.findByRole("menuitem", { name: "Add 1 point" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("menuitem", { name: "Remove 1 point" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("menuitem", { name: "Learn talent" }),
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("menuitem", { name: "Add 1 point" }));
+    await waitFor(() => {
+      expect(lastSnapshotOp(fetch)).toEqual({
+        op: "set_talent",
+        id: "T_FLAME",
+        raw: 2,
+      });
+    });
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "More actions for Flame" }),
+    );
+    fireEvent.click(
+      await screen.findByRole("menuitem", { name: "Remove 1 point" }),
+    );
+    await waitFor(() => {
+      expect(lastSnapshotOp(fetch)).toEqual({
+        op: "unlearn_talent",
+        id: "T_FLAME",
+      });
+    });
   });
 });
 

@@ -6,10 +6,13 @@ import {
   bumpedPoolValues,
   carriedItems,
   currentPoolValues,
+  effectiveLifeRegen,
   isOrbItem,
   optionalPlayerNumber,
   parseNumberInput,
+  playerAttributeOverride,
   poolValue,
+  resolvedPlayerAttribute,
   resolvedDerived,
   resolvedDerivedMap,
   statSoftCaps,
@@ -56,6 +59,33 @@ describe("sheet numeric helpers", () => {
     expect(optionalPlayerNumber(snapshot, "healing_factor")).toBe(1);
     expect(optionalPlayerNumber(snapshot, "not_a_field")).toBeNull();
     expect(optionalPlayerNumber(null, "healing_factor")).toBeNull();
+  });
+
+  it("resolves raw player attribute overrides and effective life regen", () => {
+    const doc = makeDoc({
+      overrides: {
+        derived: {},
+        effective_levels: {},
+        mastery: {},
+        player: { life_regen: 2, healing_factor: 1.5 },
+      },
+    });
+
+    expect(playerAttributeOverride(doc, "life_regen")).toBe(2);
+    expect(resolvedPlayerAttribute(doc, snapshot, "life_regen", 0.25)).toEqual({
+      computed: 0.25,
+      override: 2,
+      value: 2,
+      source: "manual",
+    });
+    expect(resolvedPlayerAttribute(doc, snapshot, "mana_regen", 0.5)).toEqual({
+      computed: null,
+      override: null,
+      value: 0.5,
+      source: "default",
+    });
+    expect(effectiveLifeRegen(doc, snapshot)).toBe(3);
+    expect(effectiveLifeRegen(makeDoc(), null)).toBeNull();
   });
 });
 

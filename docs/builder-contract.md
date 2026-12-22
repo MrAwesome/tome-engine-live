@@ -111,6 +111,8 @@ interface CharacterDoc {
     derived: Record<string, number>;
     effective_levels: Record<string, number>;
     mastery: Record<string, number>;
+    /** Raw actor attribute overrides applied before the snapshot is read. */
+    player?: Record<string, number>;
   };
   pools: {
     mode: "computed" | "manual";
@@ -169,7 +171,17 @@ Rules:
   elixirs, Antimagic, and orbs use `permanent_action`; Adept uses
   `learn_talent`/`unlearn_talent` for `T_ADEPT`.
 - `pools.mode = "manual"` replaces displayed remaining values only.
-- `overrides` never pretend to be engine state.
+- `overrides` never pretend to be engine state. `overrides.derived` overrides
+  final renderer accessor outputs; `overrides.player` is applied to the replay
+  actor as raw input before the snapshot context is read. Allowed player
+  attributes are the character sheet attributes: `life`, `max_life`,
+  `life_regen`, `healing_factor`, `healing_factor_max`, `global_speed`,
+  `movement_speed`, `combat_physspeed`, `combat_spellspeed`,
+  `combat_mindspeed`, `lite`, `sight`, `infravision`, `stealth`, `invisible`,
+  `see_stealth`, `see_invisible`, `esp_range`, and the resource regen fields
+  `mana_regen`, `stamina_regen`, `psi_regen`, `equilibrium_regen`,
+  `vim_regen`, `positive_regen`, `negative_regen`, `hate_regen`,
+  `paradox_regen`, `soul_regen`, `steam_regen`, `insanity_regen`, `air_regen`.
 - `vaultDerived` is optional import metadata: `anchor` holds the vault's final
   displayed derived values and `baseline` the engine snapshot captured at
   import. Display uses `anchor + (current snapshot - baseline)`; the field is
@@ -178,6 +190,10 @@ Rules:
 - `base.healing_factor` is the vault's raw healing multiplier, applied to the
   replay actor so talent descriptions and regeneration math see it. It is not
   a derived display value.
+- `overrides.player` holds manual raw actor attributes (life regen, healing
+  modifier, speeds, vision, resource regen). The replay applies these after
+  `ops` and before building `context.player` / `context.derived`; `clear_override`
+  removes one and falls back to the engine value.
 - `vault.icon_layers` stores the vault charsheet doll images already translated
   to local `/images/gfx-*` paths; the character avatar uses them verbatim when
   present and falls back to the race/class projection otherwise.
@@ -265,8 +281,8 @@ type CharacterOp =
         | "antimagic" | "antimagic_adept"
         | "orb_undeath" | "orb_dragon" | "orb_elements" | "orb_destruction";
       roll?: number[] }
-  | { op: "set_override"; target: "derived" | "effective_levels" | "mastery"; id: string; value: number }
-  | { op: "clear_override"; target: "derived" | "effective_levels" | "mastery"; id: string }
+  | { op: "set_override"; target: "derived" | "effective_levels" | "mastery" | "player"; id: string; value: number }
+  | { op: "clear_override"; target: "derived" | "effective_levels" | "mastery" | "player"; id: string }
   | { op: "set_pool_mode"; mode: "computed" | "manual"; values?: CharacterDoc["pools"]["manual"] };
 ```
 

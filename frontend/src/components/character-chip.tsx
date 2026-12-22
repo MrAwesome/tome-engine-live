@@ -13,6 +13,7 @@ import { navigate, routeFromHash } from "../app/router";
 import { listCharacters, loadCharacter, saveCharacter } from "../db";
 import type { CharacterSummary } from "../db";
 import type { CharacterDoc, PresetId } from "../lib/types";
+import { emptyOverrides } from "../features/character/state/ops";
 import { CharacterAvatar } from "../features/character/avatar/avatar";
 import { isVaultUrl } from "../features/character/import/vault";
 import { PRESET_OPTIONS } from "./preset-selector";
@@ -34,7 +35,7 @@ function resetDoc(doc: CharacterDoc, origin: CharacterDoc["origin"]): CharacterD
     ...doc,
     origin,
     ops: [],
-    overrides: { derived: {}, effective_levels: {}, mastery: {} },
+    overrides: emptyOverrides(),
     pools: { mode: "computed", manual: {} },
     meta: { ...doc.meta, updatedAt: new Date().toISOString() },
   };

@@ -85,7 +85,16 @@ CHARACTER_OPS = {
     "set_pool_mode",
 }
 TOGGLE_NAMES = {"christmas", "writhing_ring", "adept_passive_fix"}
-OVERRIDE_TARGETS = {"derived", "effective_levels", "mastery"}
+OVERRIDE_TARGETS = {"derived", "effective_levels", "mastery", "player"}
+PLAYER_ATTRIBUTE_FIELDS = {
+    "life", "max_life", "life_regen", "healing_factor", "healing_factor_max",
+    "global_speed", "movement_speed", "combat_physspeed", "combat_spellspeed",
+    "combat_mindspeed", "lite", "sight", "infravision", "stealth", "invisible",
+    "see_stealth", "see_invisible", "esp_range", "mana_regen", "stamina_regen",
+    "psi_regen", "equilibrium_regen", "vim_regen", "positive_regen",
+    "negative_regen", "hate_regen", "paradox_regen", "soul_regen",
+    "steam_regen", "insanity_regen", "air_regen",
+}
 POOL_MODES = {"computed", "manual"}
 TALENT_MODES = {"activated", "sustained", "passive"}
 
@@ -280,6 +289,8 @@ def check_character_op(check: Checker, value, path: str) -> None:
     if name in {"set_override", "clear_override"}:
         check.enum(op, "target", path, OVERRIDE_TARGETS)
         check.string(op, "id", path)
+        if op.get("target") == "player":
+            check.enum(op, "id", path, PLAYER_ATTRIBUTE_FIELDS)
         if name == "set_override":
             check.number(op, "value", path)
     if name == "set_pool_mode":
@@ -336,6 +347,11 @@ def check_character_doc(check: Checker, value, path: str = "$") -> None:
         check.number_map(overrides.get("derived"), f"{overrides_path}.derived")
         check.number_map(overrides.get("effective_levels"), f"{overrides_path}.effective_levels")
         check.number_map(overrides.get("mastery"), f"{overrides_path}.mastery")
+        if "player" in overrides:
+            check.number_map(overrides.get("player"), f"{overrides_path}.player")
+            for key in (overrides.get("player") or {}):
+                if key not in PLAYER_ATTRIBUTE_FIELDS:
+                    check.fail(f"{overrides_path}.player.{key}", "unknown player attribute")
 
     pools_path = f"{path}.pools"
     pools = check.obj(doc.get("pools"), pools_path)

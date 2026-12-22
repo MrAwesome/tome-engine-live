@@ -52,6 +52,8 @@ export interface CharacterDoc {
     derived: Record<string, number>;
     effective_levels: Record<string, number>;
     mastery: Record<string, number>;
+    /** Manual raw player attribute overrides (life_regen, speeds, ...). */
+    player?: Record<string, number>;
   };
   pools: {
     mode: "computed" | "manual";
@@ -123,8 +125,8 @@ export type CharacterOp =
         | "antimagic" | "antimagic_adept"
         | "orb_undeath" | "orb_dragon" | "orb_elements" | "orb_destruction";
       roll?: number[] }
-  | { op: "set_override"; target: "derived" | "effective_levels" | "mastery"; id: string; value: number }
-  | { op: "clear_override"; target: "derived" | "effective_levels" | "mastery"; id: string }
+  | { op: "set_override"; target: "derived" | "effective_levels" | "mastery" | "player"; id: string; value: number }
+  | { op: "clear_override"; target: "derived" | "effective_levels" | "mastery" | "player"; id: string }
   | { op: "set_pool_mode"; mode: "computed" | "manual"; values?: CharacterDoc["pools"]["manual"] };
 
 export interface Snapshot {

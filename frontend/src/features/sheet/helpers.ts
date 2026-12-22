@@ -69,8 +69,8 @@ export interface DerivedFieldSpec {
 
 /** Scalar attack values with flat override keys (contract §CharacterOp). */
 export const ATTACK_FIELDS: readonly DerivedFieldSpec[] = [
-  { id: "attack", label: "Attack" },
-  { id: "attack_ranged", label: "Ranged attack" },
+  { id: "attack", label: "Accuracy" },
+  { id: "attack_ranged", label: "Ranged accuracy" },
   { id: "physicalpower", label: "Physical power" },
   { id: "spellpower", label: "Spell power" },
   { id: "mindpower", label: "Mind power" },
@@ -232,6 +232,81 @@ function vaultAnchorNumber(doc: CharacterDoc, id: string): number | null {
 
 function vaultBaselineNumber(doc: CharacterDoc, id: string): number | null {
   return readOptionalNumber(doc.vaultDerived?.baseline ?? undefined, id);
+}
+
+export type AttributeValueSource = "manual" | "computed" | "default" | "unknown";
+
+export interface AttributeFieldSpec {
+  id: string;
+  label: string;
+  /** Display value is raw * scale; commit stores display / scale. */
+  scale?: number;
+  suffix?: string;
+  /** Engine default used when an older snapshot omits the field. */
+  fallback?: number;
+  min?: number;
+  max?: number;
+  integer?: boolean;
+  step?: number | "any";
+  hint?: string;
+}
+
+export interface ResolvedAttribute {
+  computed: number | null;
+  override: number | null;
+  value: number | null;
+  source: AttributeValueSource;
+}
+
+export function playerAttributeOverride(
+  doc: CharacterDoc,
+  id: string,
+): number | null {
+  const value = doc.overrides.player?.[id];
+  return typeof value === "number" && Number.isFinite(value) ? value : null;
+}
+
+/** Resolve one raw actor attribute (life_regen, speeds, vision, ...). */
+export function resolvedPlayerAttribute(
+  doc: CharacterDoc,
+  snapshot: Snapshot | null,
+  id: string,
+  fallback?: number,
+): ResolvedAttribute {
+  const computed = snapshot ? optionalPlayerNumber(snapshot, id) : null;
+  const override = playerAttributeOverride(doc, id);
+
+  if (override !== null) {
+    return { computed, override, value: override, source: "manual" };
+  }
+  if (computed !== null) {
+    return { computed, override: null, value: computed, source: "computed" };
+  }
+  if (snapshot && fallback !== undefined) {
+    return { computed: null, override: null, value: fallback, source: "default" };
+  }
+  return { computed: null, override: null, value: null, source: "unknown" };
+}
+
+export function effectiveLifeRegen(
+  doc: CharacterDoc,
+  snapshot: Snapshot | null,
+): number | null {
+  const regen = resolvedPlayerAttribute(doc, snapshot, "life_regen", 0.25).value;
+  const healing = resolvedPlayerAttribute(
+    doc,
+    snapshot,
+    "healing_factor",
+    1,
+  ).value;
+  const cap = resolvedPlayerAttribute(
+    doc,
+    snapshot,
+    "healing_factor_max",
+    2.5,
+  ).value;
+  if (regen === null || healing === null || cap === null) return null;
+  return regen * Math.min(Math.max(healing, 0), Math.max(cap, 0));
 }
 
 export type DerivedValueSource = "manual" | "vault" | "computed" | "unknown";

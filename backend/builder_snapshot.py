@@ -41,7 +41,42 @@ SEXES = frozenset({"Male", "Female"})
 CAMPAIGNS = frozenset({"Maj'Eyal", "Orcs"})
 TOGGLE_NAMES = frozenset({"christmas", "writhing_ring", "adept_passive_fix"})
 HEART_STATES = frozenset({"none", "corrupted", "eaten", "corrupted_eaten"})
-OVERRIDE_TARGETS = frozenset({"derived", "effective_levels", "mastery"})
+OVERRIDE_TARGETS = frozenset({"derived", "effective_levels", "mastery", "player"})
+PLAYER_ATTRIBUTE_FIELDS = frozenset(
+    {
+        "life",
+        "max_life",
+        "life_regen",
+        "healing_factor",
+        "healing_factor_max",
+        "global_speed",
+        "movement_speed",
+        "combat_physspeed",
+        "combat_spellspeed",
+        "combat_mindspeed",
+        "lite",
+        "sight",
+        "infravision",
+        "stealth",
+        "invisible",
+        "see_stealth",
+        "see_invisible",
+        "esp_range",
+        "mana_regen",
+        "stamina_regen",
+        "psi_regen",
+        "equilibrium_regen",
+        "vim_regen",
+        "positive_regen",
+        "negative_regen",
+        "hate_regen",
+        "paradox_regen",
+        "soul_regen",
+        "steam_regen",
+        "insanity_regen",
+        "air_regen",
+    }
+)
 POOL_MODES = frozenset({"computed", "manual"})
 POOL_KEYS = ("stats", "class", "generic", "category", "prodigy")
 PERMANENT_ACTIONS = frozenset(
@@ -351,6 +386,8 @@ def _validate_op(value: Any, index: int) -> dict[str, Any]:
             op.get("target"), f"{where}.target", choices=OVERRIDE_TARGETS
         )
         ident()
+        if out["target"] == "player" and out["id"] not in PLAYER_ATTRIBUTE_FIELDS:
+            _fail(f"{where}.id", f"unknown player attribute {out['id']!r}")
         if name == "set_override":
             out["value"] = _require_number(op.get("value"), f"{where}.value")
     elif name == "set_pool_mode":
@@ -449,6 +486,11 @@ def validate_character_doc(value: Any) -> dict[str, Any]:
             overrides_in.get("effective_levels", {}), "character.overrides.effective_levels"
         ),
         "mastery": _number_map(overrides_in.get("mastery", {}), "character.overrides.mastery"),
+        "player": _number_map(
+            overrides_in.get("player", {}),
+            "character.overrides.player",
+            allowed_keys=PLAYER_ATTRIBUTE_FIELDS,
+        ),
     }
 
     pools_in = _require_object(doc.get("pools", {}), "character.pools")
