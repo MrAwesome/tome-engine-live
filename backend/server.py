@@ -519,14 +519,16 @@ def detect_version(root: Path) -> str:
     init = root / "game/modules/tome/init.lua"
     try:
         text = init.read_text(encoding="utf-8", errors="replace")
-    except OSError:
-        return os.environ.get("TOME_VERSION", "1.7.6")
+    except OSError as exc:
+        raise SystemExit(f"Unable to read ToME version from {init}") from exc
 
     match = re.search(r"^\s*version\s*=\s*\{([^}]*)\}", text, re.MULTILINE)
     if not match:
-        return os.environ.get("TOME_VERSION", "1.7.6")
+        raise SystemExit(f"Unable to determine ToME version from {init}")
     parts = [p.strip() for p in match.group(1).split(",") if p.strip()]
-    return ".".join(parts) if parts else os.environ.get("TOME_VERSION", "1.7.6")
+    if not parts:
+        raise SystemExit(f"Unable to determine ToME version from {init}")
+    return ".".join(parts)
 
 
 def parse_lua_string(text: str, field: str) -> str | None:

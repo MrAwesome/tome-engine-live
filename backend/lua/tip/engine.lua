@@ -20,6 +20,7 @@ end
 require 'tip.utils'
 
 -- T-Engine's C core.  Unimplemented as much as possible.
+local native_os_exit = os.exit
 local surface_metatable = { __index = {} }
 local font_metatable = { __index = {} }
 __uids = {}
@@ -37,7 +38,38 @@ core = {
         end,
     },
     fov = {},
-    game = {},
+    game = {
+        -- 2.0 engine modules query these at load time and while rendering
+        -- descriptions.  Headless/offline probe defaults are all false/zero.
+        VERSION = tip.version == "2.0.0" and 48 or 17,
+        getTime = function() return 0 end,
+        getFrameTime = function() return 0 end,
+        setRealtime = function() end,
+        setFPS = function() end,
+        isMobile = function() return false end,
+        isTablet = function() return false end,
+        isHeadless = function() return true end,
+        platform = function() return "Linux" end,
+        exit_engine = function(code) native_os_exit(code or 0) end,
+    },
+    renderer = {
+        -- 2.0 UI modules capture renderer hooks during module loading.  The
+        -- description/probe paths never draw; return inert display nodes.
+        textconf = {
+            defaultOutline = function() end,
+        },
+        fromTextureTable = function() return {} end,
+        container = function()
+            return {
+                add = function() end,
+                clear = function() end,
+                translate = function() end,
+                remove = function() end,
+            }
+        end,
+        text = function() return {} end,
+        vertexes = function() return {} end,
+    },
     shader = {},
 }
 fs = {
@@ -70,6 +102,21 @@ game = {
     level = {
         data = {},
         entities = {},
+        -- 2.0 DLC info helpers query map effects/entities even for a
+        -- headless description render.  Read-only queries answer false/nil;
+        -- there is no map to modify.
+        map = setmetatable({
+            w = 0,
+            h = 0,
+            hasEffectType = function() return nil end,
+            checkEntity = function() return false end,
+            checkAllEntities = function() return false end,
+            attrs = function() return nil end,
+            lites = function() return false end,
+            opaque = function() return false end,
+        }, {
+            __call = function() return nil end,
+        }),
     },
     party = {
         hasMember = function(actor) return false end,
@@ -104,7 +151,15 @@ end
 
 local old_loadfile = loadfile
 local extra_load_prefixes = {}
+local function engine_path(file)
+    if type(file) ~= "string" or file == "" then return file end
+    if file:sub(1, 1) ~= "/" and file:sub(1, 1) ~= "." then
+        return "/" .. file
+    end
+    return file
+end
 loadfile = function(file)
+    file = engine_path(file)
     for _, prefix in ipairs(extra_load_prefixes) do
         local f, err = old_loadfile(prefix .. file)
         if f then return f end
@@ -121,7 +176,7 @@ load = loadfile_and_execute
 
 local old_dofile = dofile
 dofile = function(file)
-    return old_dofile(tip.version .. file)
+    return old_dofile(tip.version .. engine_path(file))
 end
 
 -- Newer versions expect the I18N helpers to be available before game data
@@ -328,6 +383,12 @@ for i, v in ipairs(tip.raw_resources) do
 end
 
 local Actor = require 'mod.class.Actor'
+-- 2.0 ToME content reads the current life through a getter.  Older actor
+-- classes exposed `life` directly; supply the trivial accessor for the
+-- sandboxed player and description context.
+if not Actor.getLife then
+    function Actor:getLife() return self.life end
+end
 local player = Actor.new{
     combat_mindcrit = 0, -- Shouldn't be needed; see http://forums.te4.org/viewtopic.php?f=42&t=39888
     body = { INVEN = 1000, QS_MAINHAND = 1, QS_OFFHAND = 1, MAINHAND = 1, OFFHAND = 1, FINGER = 2, NECK = 1, LITE = 1, BODY = 1, HEAD = 1, CLOAK = 1, HANDS = 1, BELT = 1, FEET = 1, TOOL = 1, QUIVER = 1, QS_QUIVER = 1 },

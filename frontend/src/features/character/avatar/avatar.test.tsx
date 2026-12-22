@@ -8,6 +8,9 @@ import {
   CharacterAvatar,
   classIconCandidates,
   DEFAULT_AVATAR_DOLLS,
+  imagePackForSource,
+  imagePackRoot,
+  type AvatarDollData,
   type AvatarImagePack,
 } from "./avatar";
 
@@ -34,11 +37,10 @@ function imageSources(container: HTMLElement): string[] {
 }
 
 function expectedPack(source: string): AvatarImagePack {
-  if (source.includes("tome-ashes-urhrok")) return "ashes";
-  if (source.includes("tome-cults")) return "cults";
-  if (source.includes("tome-orcs")) return "orcs";
-  if (source.includes("tome-possessors")) return "possessors";
-  return "tome";
+  const match = source.match(/(?:^|\/)game\/addons\/([^/]+)(?:\/|$)/);
+  if (!match) return "tome";
+  const shortName = match[1].replace(/^tome-/, "");
+  return shortName === "ashes-urhrok" ? "ashes" : shortName.split("-")[0];
 }
 
 describe("CharacterAvatar", () => {
@@ -274,6 +276,41 @@ describe("CharacterAvatar", () => {
       "/tome-builder/images/class-icons/berserker_128_bg.png",
     ]);
   });
+
+  it("supports a new addon image pack without hardcoded pack tables", () => {
+    expect(
+      imagePackForSource("game/addons/tome-newdlc/data/birth/races/new.lua"),
+    ).toBe("newdlc");
+    expect(imagePackRoot("newdlc")).toBe("/images/gfx-newdlc/shockbolt");
+
+    const data: AvatarDollData = {
+      ...DEFAULT_AVATAR_DOLLS,
+      packs: ["tome", "newdlc"],
+      races: {
+        NewRace: {
+          pack: "newdlc",
+          subraces: {
+            NewSubrace: {
+              maleDir: "new_male",
+              femaleDir: "new_female",
+              nude: true,
+              pack: "newdlc",
+            },
+          },
+        },
+      },
+    };
+    const layers = buildAvatarLayers({
+      race: "NewRace",
+      subrace: "NewSubrace",
+      sex: "Male",
+      data,
+    });
+    expect(layers[0]?.candidates).toEqual([
+      "/images/gfx-newdlc/shockbolt/player/new_male/base_shadow_01.png",
+      "/images/gfx-tome/shockbolt/player/new_male/base_shadow_01.png",
+    ]);
+  });
 });
 
 describe("DEFAULT_AVATAR_DOLLS projection", () => {
@@ -359,6 +396,21 @@ describe("DEFAULT_AVATAR_DOLLS projection", () => {
       expect(Boolean(projected.sexless), name).toBe(orphan.sexless);
       expect(projected.pack ?? "tome", name).toBe(expectedPack(orphan.source));
     }
+  });
+
+  it("derives the ordered image pack list from birth_dolls.json sources", () => {
+    const sources = [
+      ...birthDolls.sources.race_files,
+      ...birthDolls.sources.class_files,
+      ...birthDolls.sources.attachments,
+      ...birthDolls.sources.resolvers,
+    ];
+    const expected = Array.from(new Set(sources.map(expectedPack)));
+    expect(DEFAULT_AVATAR_DOLLS.packs).toContain("tome");
+    expect(new Set(DEFAULT_AVATAR_DOLLS.packs)).toEqual(new Set(["tome", ...expected]));
+    expect(new Set(DEFAULT_AVATAR_DOLLS.packs).size).toBe(
+      DEFAULT_AVATAR_DOLLS.packs.length,
+    );
   });
 
   it("matches every class_equipment layer set and class_icons slug", () => {

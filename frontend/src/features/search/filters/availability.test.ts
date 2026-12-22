@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import internalTalents from "../../../../../backend/data/internal_talents.json";
 import catalogJson from "../../../../fixtures/catalog.json";
 import type {
   Campaign,
@@ -355,8 +356,11 @@ describe("buildSearchAvailability", () => {
     ).toBe(true);
   });
 
-  it("pins the internal talent id list copied from the backend fixture", () => {
-    expect(INTERNAL_TALENT_IDS.size).toBe(249);
+  it("derives the internal talent id list from the backend fixture", () => {
+    expect(INTERNAL_TALENT_IDS.size).toBe(internalTalents.talents.length);
+    expect(Array.from(INTERNAL_TALENT_IDS).sort()).toEqual(
+      [...internalTalents.talents].sort(),
+    );
     expect(INTERNAL_TALENT_IDS.has("T_MANA_POOL")).toBe(true);
     expect(INTERNAL_TALENT_IDS.has("T_IMPLANT:_MEDICAL_INJECTOR_6")).toBe(true);
   });

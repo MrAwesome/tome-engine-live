@@ -7,7 +7,7 @@
 # Defaults:
 #   manifest: backend/talent_scaling/fixtures/sample-v1.json
 #   out-dir:  /tmp/opencode/sample-v1
-#   engine:   $TOME_ROOT or the pinned 1.7.6 worktree
+#   engine:   $TOME_ROOT or ~/t-engine4
 #
 # The manifest is the only input; the engine and the wiki cache are read-only.
 set -euo pipefail
@@ -15,7 +15,7 @@ set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 MANIFEST="${1:-$REPO_ROOT/backend/talent_scaling/fixtures/sample-v1.json}"
 OUT_DIR="${2:-/tmp/opencode/sample-v1}"
-TOME_ROOT="${TOME_ROOT:-/home/glenn/code/t-engine4-worktrees/tome-1.7.6}"
+TOME_ROOT="${TOME_ROOT:-$HOME/t-engine4}"
 
 cd "$REPO_ROOT/backend"
 

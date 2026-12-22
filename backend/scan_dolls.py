@@ -18,9 +18,9 @@ Source rules (verified against the engine, not re-derived here):
 * ``Birther.lua`` ``setSubclassIcon``: ``class-icons/`` + slug + ``_32_bg.png``,
   slug = name lowercased with every non ``[a-z0-9]`` replaced by ``_``;
   ``unknown_32_bg.png`` when the file is missing.
-* ``game/modules/tome/data/gfx/shockbolt/attachements.lua`` (and
-  ``game/addons/tome-orcs/.../attachements-orcs.lua``) hold the ``dolls.*``
-  spot tables and their ``base`` cell size.
+* ``game/modules/tome/data/gfx/shockbolt/attachements.lua`` (and addon copies
+  under ``overload/data/gfx/shockbolt/``) hold the ``dolls.*`` spot tables and
+  their ``base`` cell size.
 * ``game/modules/tome/class/Actor.lua`` ``updateModdableTile`` fixes the layer
   order (shadow, base, weapon backs, feet, lower body, upper body, head, head
   underwear, hands, quiver, mainhand, offhand).  Hair, horns and the other
@@ -84,11 +84,36 @@ DEFAULTS = {
     "icon_fallback": "unknown_32_bg.png",
 }
 
-# game/modules/tome/resolvers.lua resolvers.calc.moddable_tile (lines ~794-829)
-# plus game/addons/tome-orcs/.../data/resolvers.lua orcs_moddable_tile
-# (lines ~24-48).  Each value is a material-level list (index 0 = level 1);
-# "%s" is replaced with "right"/"left" by Actor:updateModdableTile.
+# game/modules/tome/resolvers.lua resolvers.calc.moddable_tile
+# plus addon data/resolvers.lua resolvers.calc.orcs_moddable_tile.
+# Each value is a material-level list (index 0 = level 1); "%s" is replaced
+# with "right"/"left" by Actor:updateModdableTile.
 MODDABLE_TILE_SLOTS: dict[str, dict[str, list[str]]] = {
+    "cloak": {
+        "main": [
+            "cloak_%s_07",
+            "cloak_%s_08",
+            "cloak_%s_08",
+            "cloak_%s_09",
+            "cloak_%s_09",
+        ],
+    },
+    "massive": {
+        "main": [
+            "upper_body_20",
+            "upper_body_21",
+            "upper_body_22",
+            "upper_body_24",
+            "upper_body_23",
+        ],
+        "lower": [
+            "lower_body_09",
+            "lower_body_10",
+            "lower_body_11",
+            "lower_body_13",
+            "lower_body_12",
+        ],
+    },
     "light": {
         "main": [
             "upper_body_29",
@@ -148,6 +173,12 @@ MODDABLE_TILE_SLOTS: dict[str, dict[str, list[str]]] = {
             "%s_hand_08_05",
         ],
     },
+    "leather_boots": {
+        "main": ["feet_04", "feet_10", "feet_10", "feet_11", "feet_11"],
+    },
+    "gloves": {
+        "main": ["hands_02", "hands_02", "hands_08", "hands_08", "hands_09"],
+    },
     "sword": {
         "main": [
             "%s_hand_04_01",
@@ -166,6 +197,21 @@ MODDABLE_TILE_SLOTS: dict[str, dict[str, list[str]]] = {
             "%s_2hsword_05",
         ],
     },
+    "wizard_hat": {
+        "main": ["head_21", "head_21", "head_22", "head_22", "head_23"],
+    },
+    "trident": {
+        "main": [
+            "%s_hand_13_01",
+            "%s_hand_13_02",
+            "%s_hand_13_03",
+            "%s_hand_13_04",
+            "%s_hand_13_05",
+        ],
+    },
+    "whip": {
+        "main": ["%s_hand_09"],
+    },
     "mace": {
         "main": [
             "%s_hand_05_01",
@@ -173,6 +219,15 @@ MODDABLE_TILE_SLOTS: dict[str, dict[str, list[str]]] = {
             "%s_hand_05_03",
             "%s_hand_05_04",
             "%s_hand_05_05",
+        ],
+    },
+    "2hmace": {
+        "main": [
+            "%s_2hmace_01",
+            "%s_2hmace_02",
+            "%s_2hmace_03",
+            "%s_2hmace_04",
+            "%s_2hmace_05",
         ],
     },
     "axe": {
@@ -230,6 +285,12 @@ MODDABLE_TILE_SLOTS: dict[str, dict[str, list[str]]] = {
         ],
     },
     "helm": {"main": ["head_05", "head_06", "head_08", "head_10", "head_09"]},
+    "leather_cap": {
+        "main": ["head_03", "head_03", "head_19", "head_19", "head_20"],
+    },
+    "mummy_wrapping": {
+        "main": ["special/mummy_wrappings"],
+    },
     "gauntlets": {
         "main": ["hands_03", "hands_04", "hands_05", "hands_07", "hands_06"],
     },
@@ -246,6 +307,40 @@ MODDABLE_TILE_SLOTS: dict[str, dict[str, list[str]]] = {
             "shotbag_03",
             "shotbag_04",
             "shotbag_05",
+        ],
+    },
+    "gembag": {
+        "main": [
+            "gembag_01",
+            "gembag_02",
+            "gembag_03",
+            "gembag_04",
+            "gembag_05",
+        ],
+    },
+    "steamgun": {
+        "main": [
+            "%s_steamgun_front_iron",
+            "%s_steamgun_front_steel",
+            "%s_steamgun_front_dsteel",
+            "%s_steamgun_front_stralite",
+            "%s_steamgun_front_voratun",
+        ],
+        "back": [
+            "%s_steamgun_back_iron",
+            "%s_steamgun_back_steel",
+            "%s_steamgun_back_dsteel",
+            "%s_steamgun_back_stralite",
+            "%s_steamgun_back_voratun",
+        ],
+    },
+    "leather_hat": {
+        "main": [
+            "gunslinger_hat_rough",
+            "gunslinger_hat_rough",
+            "gunslinger_hat_hardened",
+            "gunslinger_hat_rough",
+            "gunslinger_hat_drakeskin",
         ],
     },
     "steamsaw": {
@@ -596,6 +691,56 @@ def _icon_dirs(root: Path) -> list[Path]:
             seen.add(resolved)
             unique.append(path)
     return unique
+
+
+_MODDABLE_RESOLVER_DEF = re.compile(
+    r"function\s+resolvers\.calc\.(?:moddable_tile|orcs_moddable_tile)\b"
+)
+
+
+def _resolver_source_files(root: Path) -> list[str]:
+    """Return the core and addon resolver files that define doll slots."""
+    core = root / "game/modules/tome/resolvers.lua"
+    paths: list[Path] = [core] if core.is_file() else []
+    addons = root / "game/addons"
+    addon_paths: list[Path] = []
+    if addons.is_dir():
+        for addon in sorted(addons.iterdir()):
+            if not addon.is_dir():
+                continue
+            for path in sorted(addon.rglob("data/resolvers.lua")):
+                if not path.is_file():
+                    continue
+                text = path.read_text(encoding="utf-8", errors="replace")
+                if _MODDABLE_RESOLVER_DEF.search(text):
+                    addon_paths.append(path)
+    paths.extend(sorted(addon_paths, key=lambda path: _relative(root, path)))
+    unique: list[Path] = []
+    seen: set[Path] = set()
+    for path in paths:
+        resolved = path.resolve()
+        if resolved not in seen:
+            seen.add(resolved)
+            unique.append(path)
+    return [_relative(root, path) for path in unique]
+
+
+def _attachment_source_files(root: Path) -> list[str]:
+    """Return core and addon ``dolls.*`` attachment tables in stable order."""
+    core = root / "game/modules/tome/data/gfx/shockbolt/attachements.lua"
+    paths: list[Path] = [core] if core.is_file() else []
+    addon_paths: list[Path] = []
+    for directory in _addon_dirs(root, "overload/data/gfx/shockbolt"):
+        addon_paths.extend(sorted(directory.glob("attachements*.lua")))
+    paths.extend(sorted(addon_paths, key=lambda path: _relative(root, path)))
+    unique: list[Path] = []
+    seen: set[Path] = set()
+    for path in paths:
+        resolved = path.resolve()
+        if resolved not in seen:
+            seen.add(resolved)
+            unique.append(path)
+    return [_relative(root, path) for path in unique]
 
 
 # ---------------------------------------------------------------------------
@@ -1164,15 +1309,8 @@ def scan_engine(engine_root: Path | str) -> dict[str, Any]:
     sources = {
         "birther": "game/modules/tome/dialogs/Birther.lua",
         "actor_layers": "game/modules/tome/class/Actor.lua",
-        "resolvers": [
-            "game/modules/tome/resolvers.lua",
-            "game/addons/tome-orcs/tome-orcs/data/resolvers.lua",
-        ],
-        "attachments": [
-            "game/modules/tome/data/gfx/shockbolt/attachements.lua",
-            "game/addons/tome-orcs/tome-orcs/overload/data/gfx/shockbolt/"
-            "attachements-orcs.lua",
-        ],
+        "resolvers": _resolver_source_files(root),
+        "attachments": _attachment_source_files(root),
         "race_files": sorted(
             {_relative(root, race["path"]) for race in races.values()}
             | {_relative(root, sub["path"]) for sub in subraces.values()}

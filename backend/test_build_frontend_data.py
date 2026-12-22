@@ -315,6 +315,39 @@ class BuildFrontendDataTest(unittest.TestCase):
                 problems,
             )
 
+    def test_description_error_gate_allows_only_unknown_talent_warnings(self) -> None:
+        files = build_files()
+        self.assertEqual(bfd.description_error_problems(files), [])
+
+        path = "presets/late/category/spell-fire.json"
+        document = json.loads(files[path].decode("utf-8"))
+        document["talents"][0]["warnings"] = ["unknown talent: T_INTERNAL"]
+        files[path] = bfd.canonical_json(document)
+        self.assertEqual(bfd.description_error_problems(files), [])
+
+        document["talents"][0]["description"] = "<p>Error while processing.</p>"
+        files[path] = bfd.canonical_json(document)
+        problems = bfd.description_error_problems(files)
+        self.assertTrue(any("Error while processing" in item for item in problems), problems)
+
+        document["talents"][0]["description"] = "<p>ok</p>"
+        document["talents"][0]["warnings"] = ["attempt to index a nil value"]
+        files[path] = bfd.canonical_json(document)
+        problems = bfd.description_error_problems(files)
+        self.assertTrue(any("warning: attempt to index" in item for item in problems), problems)
+
+    def test_verify_detects_render_error_description(self) -> None:
+        files = build_files()
+        path = "presets/late/category/spell-fire.json"
+        document = json.loads(files[path].decode("utf-8"))
+        document["talents"][0]["description"] = "<p>Error while processing.</p>"
+        files[path] = bfd.canonical_json(document)
+        with self.write(files) as directory:
+            problems = bfd.verify_dataset(Path(directory), ["late", "late-adept"])
+        self.assertTrue(
+            any("Error while processing" in problem for problem in problems), problems
+        )
+
     def test_verify_cli_exit_codes(self) -> None:
         files = build_files()
         with self.write(files) as directory:

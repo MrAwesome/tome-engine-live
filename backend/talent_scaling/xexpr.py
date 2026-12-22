@@ -28,9 +28,7 @@ from typing import Any, Mapping, Sequence
 # ``record.calls[*].caller.source`` is ``@<version>/<path>`` relative to the
 # module root (``game/modules/tome``).  Engine frames use ``@<version>/mod/...``
 # which resolves under the same module root.
-DEFAULT_TOME_ROOT = Path(
-    "/home/glenn/code/t-engine4-worktrees/tome-1.7.6"
-)
+DEFAULT_TOME_ROOT = Path.home() / "t-engine4"
 SOURCE_DIR = Path("game/modules/tome")
 STAT_NAMES = {
     "str": "Str",

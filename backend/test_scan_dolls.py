@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -240,8 +241,139 @@ class EngineScanTests(unittest.TestCase):
         self.assertEqual(first, second)
         self.assertEqual(first, DATA_PATH.read_bytes())
 
+    def test_new_2_0_starting_kits_use_new_slots(self) -> None:
+        scanned = scan_dolls.scan_engine(self.root)
+        if "Fiend" not in scanned["class_equipment"]:
+            self.skipTest("pre-2.0 tree has no new starting kits")
+        unresolved = [
+            warning
+            for warning in scanned["warnings"]
+            if "starting item not found" in warning
+            or "starting item has no slot" in warning
+        ]
+        self.assertEqual(unresolved, [])
+        self.assertIn(
+            {"role": "hands", "tile": "hands_02.png"},
+            scanned["class_equipment"]["Fiend"]["layers"],
+        )
+        self.assertIn(
+            {"role": "mainhand", "tile": "right_2hmace_01.png"},
+            scanned["class_equipment"]["Praetor"]["layers"],
+        )
+
 
 class HelperTests(unittest.TestCase):
+    def test_all_moddable_tile_slots_resolve(self) -> None:
+        cases = {
+            "cloak": ("cloak_%s_07", None, None),
+            "massive": ("upper_body_20", "lower_body_09", None),
+            "leather_boots": ("feet_04", None, None),
+            "gloves": ("hands_02", None, None),
+            "wizard_hat": ("head_21", None, None),
+            "trident": ("%s_hand_13_01", None, None),
+            "whip": ("%s_hand_09", None, None),
+            "2hmace": ("%s_2hmace_01", None, None),
+            "leather_cap": ("head_03", None, None),
+            "mummy_wrapping": ("special/mummy_wrappings", None, None),
+            "gembag": ("gembag_01", None, None),
+            "steamgun": (
+                "%s_steamgun_front_iron",
+                None,
+                "%s_steamgun_back_iron",
+            ),
+            "leather_hat": ("gunslinger_hat_rough", None, None),
+        }
+        for slot, (main, lower, back) in cases.items():
+            entries = {
+                "moddable_tile": f'resolvers.moddable_tile("{slot}")',
+                "slot": '"MAINHAND"',
+            }
+            if slot in ("steamgun", "leather_hat"):
+                entries["moddable_tile"] = (
+                    f'resolvers.orcs_moddable_tile("{slot}")'
+                )
+            resolved = scan_dolls._resolve_entity(entries, {})
+            self.assertEqual(resolved["tile"], main, slot)
+            self.assertEqual(resolved["tile2"], lower, slot)
+            self.assertEqual(resolved["tile_back"], back, slot)
+
+    def test_slot_material_levels_and_formatting(self) -> None:
+        entries = {
+            "moddable_tile": 'resolvers.moddable_tile("leather_cap")',
+            "material_level": "5",
+            "slot": '"HEAD"',
+        }
+        resolved = scan_dolls._resolve_entity(entries, {})
+        self.assertEqual(resolved["tile"], "head_20")
+        self.assertEqual(
+            scan_dolls._format_tile("%s_hand_09", "left"), "left_hand_09"
+        )
+
+    def test_source_files_follow_flat_and_nested_addon_layouts(self) -> None:
+        with tempfile.TemporaryDirectory(prefix="dolls-sources-") as tmp:
+            root = Path(tmp)
+            core = root / "game/modules/tome/resolvers.lua"
+            core.parent.mkdir(parents=True)
+            core.write_text(
+                "function resolvers.calc.moddable_tile(t, e) end\n",
+                encoding="utf-8",
+            )
+            core_attachments = (
+                root / "game/modules/tome/data/gfx/shockbolt/attachements.lua"
+            )
+            core_attachments.parent.mkdir(parents=True)
+            core_attachments.write_text("dolls = {}\n", encoding="utf-8")
+
+            flat = root / "game/addons/tome-flat"
+            (flat / "data").mkdir(parents=True)
+            (flat / "data/resolvers.lua").write_text(
+                "function resolvers.calc.orcs_moddable_tile(t, e) end\n",
+                encoding="utf-8",
+            )
+            flat_attachments = flat / "overload/data/gfx/shockbolt"
+            flat_attachments.mkdir(parents=True)
+            (flat_attachments / "attachements-flat.lua").write_text(
+                "dolls = {}\n", encoding="utf-8"
+            )
+
+            nested = root / "game/addons/tome-old/tome-old"
+            (nested / "data").mkdir(parents=True)
+            (nested / "data/resolvers.lua").write_text(
+                "function resolvers.calc.moddable_tile(t, e) end\n",
+                encoding="utf-8",
+            )
+            nested_attachments = nested / "overload/data/gfx/shockbolt"
+            nested_attachments.mkdir(parents=True)
+            (nested_attachments / "attachements-old.lua").write_text(
+                "dolls = {}\n", encoding="utf-8"
+            )
+
+            wrapper = root / "game/addons/tome-wrapper/data"
+            wrapper.mkdir(parents=True)
+            (wrapper / "resolvers.lua").write_text(
+                "function resolvers.calc.wrapper_replacer(t, e) end\n",
+                encoding="utf-8",
+            )
+
+            self.assertEqual(
+                scan_dolls._resolver_source_files(root),
+                [
+                    "game/modules/tome/resolvers.lua",
+                    "game/addons/tome-flat/data/resolvers.lua",
+                    "game/addons/tome-old/tome-old/data/resolvers.lua",
+                ],
+            )
+            self.assertEqual(
+                scan_dolls._attachment_source_files(root),
+                [
+                    "game/modules/tome/data/gfx/shockbolt/attachements.lua",
+                    "game/addons/tome-flat/overload/data/gfx/shockbolt/"
+                    "attachements-flat.lua",
+                    "game/addons/tome-old/tome-old/overload/data/gfx/shockbolt/"
+                    "attachements-old.lua",
+                ],
+            )
+
     def test_slug_matches_birther(self) -> None:
         self.assertEqual(
             scan_dolls._ICON_SLUG.sub("_", "Writhing One".lower()),

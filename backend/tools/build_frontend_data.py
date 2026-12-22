@@ -313,6 +313,65 @@ def canonicalize_category_document(document: Mapping[str, Any]) -> None:
 
 
 
+_DESCRIPTION_ERROR_MARKER = "Error while processing"
+_ALLOWED_TALENT_WARNING_PREFIXES = ("unknown talent: ",)
+
+
+def description_error_problems(files: Mapping[str, bytes]) -> list[str]:
+    """Return deterministic failures for swallowed engine render errors.
+
+    ``tome_descriptions.lua`` turns an exception in a talent ``info`` function
+    into an ``"Error while processing."`` description and a warning; a failed
+    ``describe_many`` row carries an empty description plus a warning.  The
+    only intentional preset warning is the raw internal-talent lookup fallback
+    (``unknown talent: T_...``); every other warning is a render failure.
+    """
+    problems: list[str] = []
+    for relpath in sorted(files):
+        if not relpath.endswith(".json") or "/category/" not in relpath:
+            continue
+        try:
+            document = json.loads(files[relpath].decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            continue
+        if not isinstance(document, Mapping):
+            continue
+        talents = document.get("talents")
+        if not isinstance(talents, list):
+            continue
+        for row in talents:
+            if not isinstance(row, Mapping):
+                continue
+            talent_id = str(row.get("id", "<unknown>"))
+            variants: list[Mapping[str, Any]] = [row]
+            mastery_variants = row.get("masteryVariants")
+            if isinstance(mastery_variants, list):
+                variants.extend(
+                    variant
+                    for variant in mastery_variants
+                    if isinstance(variant, Mapping)
+                )
+            for variant in variants:
+                description = variant.get("description")
+                if isinstance(description, str) and _DESCRIPTION_ERROR_MARKER in description:
+                    problems.append(
+                        f"{relpath}: talent {talent_id!r} rendered "
+                        f"{_DESCRIPTION_ERROR_MARKER!r}"
+                    )
+                warnings = variant.get("warnings")
+                if isinstance(warnings, list):
+                    for warning in warnings:
+                        text = str(warning)
+                        if _DESCRIPTION_ERROR_MARKER in text or not any(
+                            text.startswith(prefix)
+                            for prefix in _ALLOWED_TALENT_WARNING_PREFIXES
+                        ):
+                            problems.append(
+                                f"{relpath}: talent {talent_id!r} warning: {text}"
+                            )
+    return problems
+
+
 # ---------------------------------------------------------------------------
 # Assemble a complete dataset from already-rendered documents
 # ---------------------------------------------------------------------------
@@ -497,13 +556,22 @@ def generate_engine_files(
                     file=sys.stderr,
                 )
 
-        return assemble_files(
+        files = assemble_files(
             catalog=catalog,
             catalog_bytes=catalog_bytes,
             contexts=ordered_contexts,
             indexes=indexes,
             categories=category_documents,
         )
+        problems = description_error_problems(files)
+        if problems:
+            preview = "; ".join(problems[:10])
+            suffix = "" if len(problems) <= 10 else f" (+{len(problems) - 10} more)"
+            raise ValueError(
+                f"rendered descriptions contain {len(problems)} error(s): "
+                f"{preview}{suffix}"
+            )
+        return files
     finally:
         worker.close()
 
@@ -988,6 +1056,8 @@ def verify_dataset(
     actual_paths = json_files(root)
     for relpath in sorted(actual_paths - tracked_paths):
         problems.append(f"{relpath}: orphan file (not listed in manifest)")
+
+    problems.extend(description_error_problems(verified_files))
 
     declared_version = manifest.get("dataVersion")
     if not isinstance(declared_version, str) or not declared_version:

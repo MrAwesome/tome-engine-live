@@ -3,7 +3,7 @@
 
 Usage::
 
-    TOME_ROOT=/path/to/tome-1.7.6 \
+    TOME_ROOT=/path/to/tome-source \
       python3 backend/tools/extract_talent_scaling.py extract \
         --talent T_THICK_SKIN --talent T_FLAME \
         --tome-root "$TOME_ROOT" \

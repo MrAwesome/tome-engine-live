@@ -21,21 +21,21 @@ curated wiki edits are published.
 
 ## Reference source
 
-Default source root for this subproject:
+Default source root is selected by `TOME_ROOT` (fallback `~/t-engine4`):
 
 ```text
-TOME_ROOT=/home/glenn/code/t-engine4-worktrees/tome-1.7.6
+TOME_ROOT=/home/glenn/code/te4-sdlgpu
 ```
 
-That worktree is detached at tag `tome-1.7.6` (commit `624a67329f`). Confirm
-before relying on it:
+The legacy baseline worktree is detached at tag `tome-1.7.6` (commit
+`624a67329f`); confirm whichever tree is selected before relying on it:
 
 ```sh
 git -C "$TOME_ROOT" describe --tags --always --dirty
 git -C "$TOME_ROOT" rev-parse HEAD
 ```
 
-The worktree is read-only. The extractor may read it and generate runtime
+The source tree is read-only. The extractor may read it and generate runtime
 symlinks, but must not edit tracked source.
 
 ### Wiki page cache

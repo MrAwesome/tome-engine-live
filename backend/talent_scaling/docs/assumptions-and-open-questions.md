@@ -1,7 +1,7 @@
 # Assumptions, caveats, and open questions
 
 Status: living document
-Last updated: 2026-12-20
+Last updated: 2026-12-22
 
 This is the working memory for the talent scaling extraction subproject. Update
 it when a scope decision, engine fact, or unresolved question would otherwise
@@ -16,14 +16,16 @@ live only in chat or a commit message.
   notices and attribution are preserved.
 - The extractor lives in `tome-engine-live`; the engine is a read-only
   dependency, not a fork.
-- The first supported source is the `tome-1.7.6` worktree at
+- The original supported source is the `tome-1.7.6` worktree at
   `/home/glenn/code/t-engine4-worktrees/tome-1.7.6` (tag `tome-1.7.6`, commit
-  `624a67329f`).
+  `624a67329f`); the 2.0 migration target is `~/code/te4-sdlgpu`. `TOME_ROOT`
+  selects the source (fallback `~/t-engine4`); no version-pinned default is
+  embedded in the extractor.
 - The first pass may be incomplete. Coverage must still be explicit.
 - Official DLCs are first-class and are added incrementally when their source
   and wiki templates are verified.
-- The runtime service and builder are out of scope. No shared renderer or API
-  changes are part of the extraction work.
+- The runtime service and builder are out of scope except shared Lua harness
+  compatibility changes needed to make the extractor work against ToME 2.0.
 - Extraction uses real engine output as the source of truth. Static Lua
   analysis and LLM output are supporting evidence only.
 - A formula that cannot be validated is emitted as sampled/unresolved with a
@@ -342,6 +344,30 @@ answers are recorded in the decision log. What remains:
   C1 starts only after B2 and a wiki-batch go-ahead.
 
 ## Decision log
+
+### 2026-12-22
+
+- ToME 2.0 loads UI modules that read `core.renderer.*` before the standalone
+  description harness loads `engine/renderer.lua` (`game/engines/default/engine/ui/Base.lua:309`
+  via `engine/init.lua:23`), so `backend/lua/tip/engine.lua` installs inert
+  renderer and headless `core.game` stubs before requiring engine UI modules.
+- ToME 2.0 `class/Actor.lua` calls `self:getLife()` (for example
+  `data/talents/techniques/battle-tactics.lua:122`, `class/interface/ActorLife.lua:46`)
+  but defines only `getMaxLife`/`getMinLife`; the harness supplies the trivial
+  `Actor:getLife() return self.life` accessor.
+- DLC info helpers can query `game.level.map:hasEffectType` during tooltip
+  rendering (`game/addons/tome-ashes-urhrok/data/talents/corruptions/corruptions.lua:276`,
+  `T_CORRUPT_REACH`); the headless harness provides an inert callable map stub
+  whose query methods return false/nil.
+- ToME 2.0's new official addon uses the flat `game/addons/tome-<short>/init.lua`
+  layout, declares module version `2.0.0`, and carries `id_dlc`; the three
+  retained DLCs stay nested-compatible but still declare module version
+  `1.7.4` (`game/addons/tome-*/init.lua`). Addon discovery accepts the explicit
+  legacy allowlist with a 2.0.0/1.7.4 compatibility carry-over and native
+  2.0 official DLCs identified by `id_dlc` at the engine's major version.
+- Talent-scaling defaults no longer pin a `tome-1.7.6` worktree or fixed
+  addon directory: `TOME_ROOT` (fallback `~/t-engine4`) selects the source and
+  `--addons-source` defaults to `<tome-root>/game/addons`.
 
 ### 2026-12-20
 

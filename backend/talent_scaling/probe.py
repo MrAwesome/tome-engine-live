@@ -27,8 +27,8 @@ from pathlib import Path
 from typing import Any, Mapping, Sequence
 
 PROTOCOL_VERSION = 1
-DEFAULT_TOME_ROOT = Path("/home/glenn/code/t-engine4-worktrees/tome-1.7.6")
-DEFAULT_ADDONS_SOURCE = Path.home() / "code/t-engine4/game/addons"
+DEFAULT_TOME_ROOT = Path.home() / "t-engine4"
+DEFAULT_ADDONS_SOURCE = DEFAULT_TOME_ROOT / "game/addons"
 OFFICIAL_ADDON_ALLOWLIST = ("ashes-urhrok", "cults", "orcs", "possessors")
 MAX_LINE_BYTES = 64 * 1024 * 1024
 
@@ -42,7 +42,12 @@ class ProbeTimeout(ProbeError):
 
 
 def default_tome_root() -> Path:
-    return Path(os.environ.get("TOME_ROOT", str(DEFAULT_TOME_ROOT))).expanduser()
+    return Path(os.environ.get("TOME_ROOT") or str(DEFAULT_TOME_ROOT)).expanduser()
+
+
+def default_addons_source(tome_root: Path | None = None) -> Path:
+    root = Path(tome_root).expanduser() if tome_root is not None else default_tome_root()
+    return root / "game/addons"
 
 
 def detect_version(root: Path) -> str:
@@ -50,13 +55,15 @@ def detect_version(root: Path) -> str:
     init = Path(root) / "game/modules/tome/init.lua"
     try:
         text = init.read_text(encoding="utf-8", errors="replace")
-    except OSError:
-        return os.environ.get("TOME_VERSION", "1.7.6")
+    except OSError as exc:
+        raise ProbeError(f"unable to read ToME version from {init}") from exc
     match = re.search(r"^\s*version\s*=\s*\{([^}]*)\}", text, re.MULTILINE)
     if not match:
-        return os.environ.get("TOME_VERSION", "1.7.6")
+        raise ProbeError(f"unable to determine ToME version from {init}")
     parts = [part.strip() for part in match.group(1).split(",") if part.strip()]
-    return ".".join(parts) if parts else os.environ.get("TOME_VERSION", "1.7.6")
+    if not parts:
+        raise ProbeError(f"unable to determine ToME version from {init}")
+    return ".".join(parts)
 
 
 def parse_lua_string(text: str, field: str) -> str | None:
@@ -82,17 +89,21 @@ def _version_tuple(value: str) -> tuple[int, ...] | None:
 
 
 def versions_compatible(engine_version: str, module_version: str) -> bool:
-    """Match T-Engine's addon compatibility rule.
+    """Match T-Engine's addon compatibility rule plus the 2.0 DLC carry-over.
 
     ``engine.version_nearly_same`` (engine/version.lua:90) accepts an addon
     whose major version equals the engine's when either the minor versions
     match and the engine patch is at least the addon patch, or the engine minor
-    is newer.  Addons declaring a newer minor or a different major are rejected.
+    is newer.  Addons declaring a newer minor or a different major are rejected,
+    except that the ToME 2.0 release retains the official DLCs whose module
+    version was left at 1.7.4.
     """
     engine = _version_tuple(engine_version)
     addon = _version_tuple(module_version)
     if not engine or not addon or len(engine) < 3 or len(addon) < 3:
         return False
+    if engine[0] == 2 and tuple(addon[:3]) == (1, 7, 4):
+        return True
     if engine[0] != addon[0]:
         return False
     if engine[1] == addon[1] and engine[2] >= addon[2]:
@@ -185,6 +196,8 @@ def _scan_addons_dir(
         short_name = parse_lua_string(text, "short_name")
         module_version = parse_lua_version(text, "version")
         addon_version = parse_lua_version(text, "addon_version")
+        module_tuple = _version_tuple(module_version) if module_version else None
+        engine_tuple = _version_tuple(engine_version)
         if module != "tome":
             skipped.append(
                 {
@@ -203,7 +216,20 @@ def _scan_addons_dir(
                 }
             )
             continue
-        if short_name not in allowed:
+        # ToME 2.0 ships a new official DLC whose short_name was not in the
+        # legacy tuple.  Recognize bundled official DLC metadata (id_dlc) at
+        # the engine's own major version without hard-coding that release's
+        # name; the legacy allowlist remains the explicit gate for older DLCs.
+        native_official_dlc = (
+            module_tuple is not None
+            and engine_tuple is not None
+            and len(module_tuple) >= 3
+            and len(engine_tuple) >= 1
+            and module_tuple[0] == engine_tuple[0]
+            and module_tuple[0] >= 2
+            and re.search(r"^\s*id_dlc\s*=\s*\{", text, re.MULTILINE) is not None
+        )
+        if short_name not in allowed and not native_official_dlc:
             skipped.append(
                 {
                     "short_name": short_name,

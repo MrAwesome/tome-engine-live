@@ -1,7 +1,7 @@
 # Render scope and coverage
 
-Status: first-pass policy; DLC baseline frozen 2026-12-07
-Last updated: 2026-12-07
+Status: first-pass policy; DLC baseline frozen 2026-12-07; 2.0 migration in progress
+Last updated: 2026-12-22
 
 This document defines what the scaling extractor renders, what it excludes, and
 how the output proves that nothing was silently dropped. The first pass is
@@ -27,7 +27,9 @@ For each candidate, record:
 
 ## First-pass inclusion
 
-The first pass targets the base game from the pinned `tome-1.7.6` worktree.
+The first pass targets the base game from the selected `TOME_ROOT` (the
+frozen 2026-12-07 baseline used the `tome-1.7.6` worktree; the 2.0 migration
+target is `~/code/te4-sdlgpu`).
 
 Default include predicate:
 
@@ -58,9 +60,15 @@ one-off investigation.
 
 ### Allowlist
 
-`backend/talent_scaling/probe.py` accepts only these short names. Unknown names
-and `for_module != "tome"` addons are skipped and recorded under
-`engine.addons_skipped`; the run never silently loads `game/addons`.
+`backend/talent_scaling/probe.py` accepts the legacy short-name allowlist
+below plus native official DLCs whose declared module major matches a 2.x
+engine and that carry `id_dlc` metadata. Unknown names and `for_module !=
+"tome"` addons are skipped and recorded under `engine.addons_skipped`; the run
+never silently loads `game/addons`.
+
+The hashes below are the frozen 1.7.6 baseline. 2.0 runs record their own
+addon versions/hashes in the manifest; the target tree's three retained DLCs
+keep module version `1.7.4` while its new 2.0 official DLC declares `2.0.0`.
 
 | `addon_id` | `addon_version` | `module_version` | `content_hash` |
 | --- | --- | --- | --- |
@@ -80,7 +88,9 @@ for example `possessors-1.7.4`.
 The pinned source stays read-only. A DLC run passes `--addons` plus
 `--overlay-root`; `build_addon_overlay` writes a generated root under `/tmp/`
 and never copies or edits the pinned worktree. `--addons-source` defaults to
-`~/code/t-engine4/game/addons`; pass it explicitly for reproducibility.
+`<tome-root>/game/addons`; pass it explicitly for reproducibility across trees.
+The target tree uses the flat `game/addons/tome-*/init.lua` layout, while the
+legacy tree nests an extra module directory; discovery accepts both.
 
 ```text
 /tmp/opencode/ts3-a2/overlay/
@@ -107,9 +117,12 @@ run.
 `probe.versions_compatible` mirrors the engine's `version_nearly_same`
 (`game/engines/default/engine/version.lua:90`): same major version, and either
 the same minor with the engine patch at least the addon patch, or a greater
-engine minor. All four loaded addons declare module version `1.7.4` against the
-engine's `1.7.6`, so all pass. Incompatible or malformed addons are skipped and
-listed in `engine.addons_skipped` with a reason.
+engine minor. All four legacy loaded addons declare module version `1.7.4`
+against the engine's `1.7.6`, so all pass. ToME `2.0.0` retains those official
+DLCs even though they still declare `1.7.4`; compatibility accepts that exact
+module version on the `2.x` engine as an explicit carry-over. Incompatible or
+malformed addons are skipped and listed in `engine.addons_skipped` with a
+reason.
 
 ### Load order
 

@@ -2,7 +2,7 @@
  * Created-character avatar (T4.15).
  *
  * Renders the Birther's back-to-front doll layers from `/images/gfx-<pack>/...`.
- * The table below is a compact projection of `backend/data/birth_dolls.json`
+ * `DEFAULT_AVATAR_DOLLS` is derived directly from `backend/data/birth_dolls.json`
  * (schema 1), not a second source of truth:
  *
  * - `layerOrder` mirrors the JSON `layer_order` array verbatim.
@@ -14,21 +14,20 @@
  *   ordered by `layer_order`.
  * - `defaults` mirrors the JSON `defaults` object; `iconFallback` mirrors
  *   `defaults.icon_fallback` for the class-icon fallback.
- *
- * When `birth_dolls.json` is copied into `frontend/fixtures/`, replace
- * `DEFAULT_AVATAR_DOLLS` with a loader over that fixture; the public types are
- * deliberately the same shape so callers can pass the full data slice.
+ * - Image packs and roots are derived from source metadata, so new addons do
+ *   not need frontend table edits.
  */
 
 import { useState, type CSSProperties } from "react";
 
+import birthDollsJson from "../../../../../backend/data/birth_dolls.json";
 import { dollImageUrl, staticImageUrl } from "../../../lib/assets";
 import "./avatar.css";
 
 export type AvatarSex = "Male" | "Female";
 
-/** Image pack keys; paths follow `scripts/sync-images.py`. */
-export type AvatarImagePack = "tome" | "ashes" | "cults" | "orcs" | "possessors";
+/** Image pack keys are derived from birth-data source metadata. */
+export type AvatarImagePack = string;
 
 export interface AvatarDollDefaults {
   shadow: string;
@@ -79,339 +78,162 @@ export interface AvatarLayer {
   candidates: readonly string[];
 }
 
-const PACK_ROOTS: Record<AvatarImagePack, string> = {
-  tome: "/images/gfx-tome/shockbolt",
-  ashes: "/images/gfx-ashes/shockbolt",
-  cults: "/images/gfx-cults/shockbolt",
-  orcs: "/images/gfx-orcs/shockbolt",
-  possessors: "/images/gfx-possessors/shockbolt",
-};
-
-const HUMAN = { maleDir: "human_male", femaleDir: "human_female" };
-const DWARF = { maleDir: "dwarf_male", femaleDir: "dwarf_female" };
-const ELF = { maleDir: "elf_male", femaleDir: "elf_female" };
-const OGRE = { maleDir: "ogre_male", femaleDir: "ogre_female" };
-const HALFLING = { maleDir: "halfling_male", femaleDir: "halfling_female" };
-const ORC = { maleDir: "orc_male", femaleDir: "orc_female" };
-
-function sexlessDirs(dir: string): Pick<AvatarDollSubrace, "maleDir" | "femaleDir"> {
-  return { maleDir: dir, femaleDir: dir };
+interface BirthDollSubraceJson {
+  source: string;
+  moddable_tile: { male?: string | null; female?: string | null };
+  base_image: string;
+  lower_underwear: string;
+  upper_underwear: string;
+  head_underwear?: string | null;
+  nude?: boolean;
+  sexless?: boolean;
 }
 
-/** `class_equipment[*].layers` from `backend/data/birth_dolls.json`. */
-const CLASS_LAYERS: Record<string, readonly AvatarDollLayer[]> = {
-  Adventurer: [],
-  Alchemist: [
-    { role: "body_upper", file: "upper_body_34.png" },
-    { role: "mainhand", file: "right_hand_08_01.png" },
-  ],
-  Annihilator: [],
-  Anorithil: [
-    { role: "body_upper", file: "upper_body_34.png" },
-    { role: "mainhand", file: "right_hand_08_01.png" },
-  ],
-  "Arcane Blade": [
-    { role: "body_lower", file: "lower_body_03.png" },
-    { role: "body_upper", file: "upper_body_29.png" },
-    { role: "mainhand", file: "right_2hsword_01.png" },
-  ],
-  Archer: [
-    { role: "body_lower", file: "lower_body_03.png" },
-    { role: "body_upper", file: "upper_body_29.png" },
-    { role: "quiver", file: "quiver_01.png" },
-    { role: "mainhand", file: "right_hand_01_01.png" },
-  ],
-  Archmage: [
-    { role: "body_upper", file: "upper_body_34.png" },
-    { role: "mainhand", file: "right_hand_08_01.png" },
-  ],
-  Berserker: [
-    { role: "body_lower", file: "lower_body_16.png" },
-    { role: "body_upper", file: "upper_body_25.png" },
-    { role: "mainhand", file: "right_2hsword_01.png" },
-  ],
-  Brawler: [
-    { role: "body_lower", file: "lower_body_03.png" },
-    { role: "body_upper", file: "upper_body_29.png" },
-    { role: "hands", file: "hands_03.png" },
-  ],
-  Bulwark: [
-    { role: "body_lower", file: "lower_body_16.png" },
-    { role: "body_upper", file: "upper_body_25.png" },
-    { role: "mainhand", file: "right_hand_04_01.png" },
-    { role: "offhand", file: "left_hand_10_01.png" },
-  ],
-  Corruptor: [
-    { role: "body_upper", file: "upper_body_34.png" },
-    { role: "mainhand", file: "right_hand_08_01.png" },
-  ],
-  "Cultist of Entropy": [
-    { role: "body_lower", file: "cults/cults_pants.png" },
-    { role: "body_upper", file: "cults/cults_shirt.png" },
-    { role: "mainhand", file: "right_hand_08_01.png" },
-  ],
-  Cursed: [
-    { role: "body_lower", file: "lower_body_16.png" },
-    { role: "body_upper", file: "upper_body_25.png" },
-    { role: "mainhand", file: "right_2haxe_01.png" },
-  ],
-  Demonologist: [
-    { role: "body_lower", file: "lower_body_16.png" },
-    { role: "body_upper", file: "upper_body_25.png" },
-    { role: "mainhand", file: "right_hand_04_01.png" },
-    { role: "offhand", file: "left_hand_10_01.png" },
-  ],
-  Doombringer: [],
-  Doomed: [
-    { role: "body_upper", file: "upper_body_34.png" },
-    { role: "mainhand", file: "mindstar_mossy_right_01.png" },
-    { role: "offhand", file: "mindstar_mossy_left_01.png" },
-  ],
-  Empyreal: [],
-  Gunslinger: [],
-  Marauder: [
-    { role: "body_lower", file: "lower_body_03.png" },
-    { role: "body_upper", file: "upper_body_29.png" },
-    { role: "head", file: "head_05.png" },
-    { role: "mainhand", file: "right_hand_03_01.png" },
-    { role: "offhand", file: "left_hand_03_01.png" },
-  ],
-  Mindslayer: [
-    { role: "body_upper", file: "upper_body_34.png" },
-    { role: "mainhand", file: "right_2hsword_01.png" },
-  ],
-  Necromancer: [
-    { role: "body_upper", file: "upper_body_34.png" },
-    { role: "mainhand", file: "right_hand_08_01.png" },
-  ],
-  None: [],
-  Oozemancer: [
-    { role: "body_upper", file: "upper_body_34.png" },
-    { role: "mainhand", file: "mindstar_mossy_right_01.png" },
-    { role: "offhand", file: "mindstar_mossy_left_01.png" },
-  ],
-  "Paradox Mage": [
-    { role: "body_upper", file: "upper_body_34.png" },
-    { role: "mainhand", file: "right_hand_08_01.png" },
-  ],
-  Possessor: [
-    { role: "body_upper", file: "upper_body_34.png" },
-    { role: "mainhand", file: "right_hand_05_01.png" },
-    { role: "offhand", file: "mindstar_mossy_left_01.png" },
-  ],
-  Psyshot: [],
-  Reaver: [
-    { role: "body_lower", file: "lower_body_16.png" },
-    { role: "body_upper", file: "upper_body_25.png" },
-    { role: "mainhand", file: "right_hand_06_01.png" },
-  ],
-  Rogue: [
-    { role: "body_lower", file: "lower_body_03.png" },
-    { role: "body_upper", file: "upper_body_29.png" },
-    { role: "mainhand", file: "right_hand_03_01.png" },
-    { role: "offhand", file: "left_hand_03_01.png" },
-  ],
-  Sawbutcher: [
-    { role: "mainhand_back", file: "right_steamsaw_back_iron.png" },
-    { role: "offhand_back", file: "left_steamsaw_back_iron.png" },
-    { role: "feet", file: "feet_06.png" },
-    { role: "body_lower", file: "lower_body_16.png" },
-    { role: "body_upper", file: "upper_body_25.png" },
-    { role: "hands", file: "hands_03.png" },
-    { role: "mainhand", file: "right_steamsaw_front_iron.png" },
-    { role: "offhand", file: "left_steamsaw_front_iron.png" },
-  ],
-  Shadowblade: [
-    { role: "body_lower", file: "lower_body_03.png" },
-    { role: "body_upper", file: "upper_body_29.png" },
-    { role: "mainhand", file: "right_hand_03_01.png" },
-    { role: "offhand", file: "left_hand_03_01.png" },
-  ],
-  Skirmisher: [
-    { role: "body_lower", file: "lower_body_03.png" },
-    { role: "body_upper", file: "upper_body_29.png" },
-    { role: "quiver", file: "shotbag_01.png" },
-    { role: "mainhand", file: "right_hand_02_01.png" },
-    { role: "offhand", file: "left_hand_10_01.png" },
-  ],
-  Solipsist: [
-    { role: "body_upper", file: "upper_body_34.png" },
-    { role: "mainhand", file: "mindstar_mossy_right_01.png" },
-    { role: "offhand", file: "mindstar_mossy_left_01.png" },
-  ],
-  "Stone Warden": [
-    { role: "body_lower", file: "lower_body_16.png" },
-    { role: "body_upper", file: "upper_body_25.png" },
-    { role: "offhand", file: "left_hand_10_01.png" },
-  ],
-  Summoner: [
-    { role: "body_lower", file: "lower_body_03.png" },
-    { role: "body_upper", file: "upper_body_29.png" },
-    { role: "mainhand", file: "mindstar_mossy_right_01.png" },
-    { role: "offhand", file: "mindstar_mossy_left_01.png" },
-  ],
-  "Sun Paladin": [
-    { role: "body_lower", file: "lower_body_16.png" },
-    { role: "body_upper", file: "upper_body_25.png" },
-    { role: "mainhand", file: "right_hand_05_01.png" },
-    { role: "offhand", file: "left_hand_10_01.png" },
-  ],
-  "Temporal Warden": [
-    { role: "body_lower", file: "lower_body_03.png" },
-    { role: "body_upper", file: "upper_body_29.png" },
-    { role: "quiver", file: "quiver_01.png" },
-    { role: "mainhand", file: "right_hand_01_01.png" },
-  ],
-  "Tutorial Adventurer": [],
-  Wanderer: [],
-  "Writhing One": [],
-  Wyrmic: [
-    { role: "body_lower", file: "lower_body_16.png" },
-    { role: "body_upper", file: "upper_body_25.png" },
-    { role: "mainhand", file: "right_2haxe_01.png" },
-  ],
+interface BirthDollsJson {
+  layer_order: string[];
+  defaults: {
+    shadow: string;
+    base: string;
+    lower_underwear: string;
+    upper_underwear: string;
+    icon_fallback: string;
+  };
+  sources: {
+    race_files?: string[];
+    class_files?: string[];
+    attachments?: string[];
+    resolvers?: string[];
+  };
+  race_dolls: Record<
+    string,
+    { source?: string; subraces: Record<string, BirthDollSubraceJson> }
+  >;
+  orphan_subraces: Record<string, BirthDollSubraceJson>;
+  class_icons: Record<string, { slug: string }>;
+  class_equipment: Record<
+    string,
+    { layers: { role: string; tile: string }[] }
+  >;
+}
+
+const ADDON_SOURCE_RE = /(?:^|\/)game\/addons\/([^/]+)(?:\/|$)/;
+const ADDON_PACK_ALIASES: Record<string, string> = {
+  "ashes-urhrok": "ashes",
 };
 
-/** Compact projection of `race_dolls` + `orphan_subraces`. */
-export const DEFAULT_AVATAR_DOLLS: AvatarDollData = {
-  layerOrder: [
-    "shadow",
-    "base",
-    "mainhand_back",
-    "offhand_back",
-    "feet",
-    "body_lower",
-    "body_upper",
-    "head",
-    "head_underwear",
-    "hands",
-    "quiver",
-    "mainhand",
-    "offhand",
-  ],
-  defaults: {
-    shadow: "base_shadow_01.png",
-    base: "base_01.png",
-    lowerUnderwear: "lower_body_01.png",
-    upperUnderwear: "upper_body_01.png",
-    iconFallback: "class-icons/unknown_32_bg.png",
-  },
-  packs: ["tome", "ashes", "cults", "orcs", "possessors"],
-  classIcons: {
-    Adventurer: "adventurer",
-    Alchemist: "alchemist",
-    Annihilator: "annihilator",
-    Anorithil: "anorithil",
-    "Arcane Blade": "arcane_blade",
-    Archer: "archer",
-    Archmage: "archmage",
-    Berserker: "berserker",
-    Brawler: "brawler",
-    Bulwark: "bulwark",
-    Corruptor: "corruptor",
-    "Cultist of Entropy": "cultist_of_entropy",
-    Cursed: "cursed",
-    Demonologist: "demonologist",
-    Doombringer: "doombringer",
-    Doomed: "doomed",
-    Empyreal: "empyreal",
-    Gunslinger: "gunslinger",
-    Marauder: "marauder",
-    Mindslayer: "mindslayer",
-    Necromancer: "necromancer",
-    None: "none",
-    Oozemancer: "oozemancer",
-    "Paradox Mage": "paradox_mage",
-    Possessor: "possessor",
-    Psyshot: "psyshot",
-    Reaver: "reaver",
-    Rogue: "rogue",
-    Sawbutcher: "sawbutcher",
-    Shadowblade: "shadowblade",
-    Skirmisher: "skirmisher",
-    Solipsist: "solipsist",
-    "Stone Warden": "stone_warden",
-    Summoner: "summoner",
-    "Sun Paladin": "sun_paladin",
-    "Temporal Warden": "temporal_warden",
-    "Tutorial Adventurer": "tutorial_adventurer",
-    Wanderer: "wanderer",
-    "Writhing One": "writhing_one",
-    Wyrmic: "wyrmic",
-  },
-  races: {
-    Construct: {
-      subraces: {
-        "Runic Golem": { ...sexlessDirs("runic_golem"), nude: true, sexless: true },
-      },
+function packFromAddonDir(dirName: string): string {
+  const shortName = dirName.replace(/^tome-/, "");
+  return ADDON_PACK_ALIASES[shortName] ?? shortName.split("-")[0];
+}
+
+/** Derive the image pack key from a `birth_dolls.json` source path. */
+export function imagePackForSource(
+  source: string | null | undefined,
+): AvatarImagePack {
+  if (!source) return "tome";
+  const match = source.match(ADDON_SOURCE_RE);
+  return match ? packFromAddonDir(match[1]) : "tome";
+}
+
+/** Pack root used by `scripts/sync-images.py` and the backend image server. */
+export function imagePackRoot(pack: AvatarImagePack): string {
+  return `/images/gfx-${pack}/shockbolt`;
+}
+
+function projectSubrace(raw: BirthDollSubraceJson): AvatarDollSubrace {
+  return {
+    maleDir: raw.moddable_tile.male ?? raw.moddable_tile.female ?? "",
+    femaleDir: raw.moddable_tile.female ?? raw.moddable_tile.male ?? "",
+    base: raw.base_image,
+    lowerUnderwear: raw.lower_underwear,
+    upperUnderwear: raw.upper_underwear,
+    ...(raw.head_underwear ? { headUnderwear: raw.head_underwear } : {}),
+    nude: Boolean(raw.nude),
+    sexless: Boolean(raw.sexless),
+    pack: imagePackForSource(raw.source),
+  };
+}
+
+function collectPacks(raw: BirthDollsJson): AvatarImagePack[] {
+  const addonDirs = new Set<string>();
+  const consider = (source: string | undefined) => {
+    const match = source?.match(ADDON_SOURCE_RE);
+    if (match) addonDirs.add(match[1]);
+  };
+  for (const source of [
+    ...(raw.sources.race_files ?? []),
+    ...(raw.sources.class_files ?? []),
+    ...(raw.sources.attachments ?? []),
+    ...(raw.sources.resolvers ?? []),
+  ]) {
+    consider(source);
+  }
+  for (const race of Object.values(raw.race_dolls)) {
+    consider(race.source);
+    for (const subrace of Object.values(race.subraces)) consider(subrace.source);
+  }
+  for (const orphan of Object.values(raw.orphan_subraces)) {
+    consider(orphan.source);
+  }
+  const packs = ["tome"];
+  for (const dirName of Array.from(addonDirs).sort()) {
+    const pack = packFromAddonDir(dirName);
+    if (!packs.includes(pack)) packs.push(pack);
+  }
+  return packs;
+}
+
+function buildAvatarDollData(raw: BirthDollsJson): AvatarDollData {
+  const races: Record<string, AvatarDollRace> = {};
+  for (const [raceName, race] of Object.entries(raw.race_dolls)) {
+    const subraces: Record<string, AvatarDollSubrace> = {};
+    for (const [subraceName, subrace] of Object.entries(race.subraces)) {
+      subraces[subraceName] = projectSubrace(subrace);
+    }
+    const pack = imagePackForSource(race.source);
+    races[raceName] = pack === "tome" ? { subraces } : { pack, subraces };
+  }
+
+  const orphanSubraces: Record<string, AvatarDollSubrace> = {};
+  for (const [name, orphan] of Object.entries(raw.orphan_subraces)) {
+    orphanSubraces[name] = projectSubrace(orphan);
+  }
+
+  const classes: Record<string, readonly AvatarDollLayer[]> = {};
+  for (const [name, equipment] of Object.entries(raw.class_equipment)) {
+    classes[name] = equipment.layers.map((layer) => ({
+      role: layer.role,
+      file: layer.tile,
+    }));
+  }
+
+  const classIcons: Record<string, string> = {};
+  for (const [name, icon] of Object.entries(raw.class_icons)) {
+    classIcons[name] = icon.slug;
+  }
+
+  return {
+    layerOrder: raw.layer_order,
+    defaults: {
+      shadow: raw.defaults.shadow,
+      base: raw.defaults.base,
+      lowerUnderwear: raw.defaults.lower_underwear,
+      upperUnderwear: raw.defaults.upper_underwear,
+      iconFallback: raw.defaults.icon_fallback,
     },
-    Dwarf: {
-      subraces: {
-        Drem: { ...DWARF, base: "base_drem_01.png", pack: "cults" },
-        Dwarf: { ...DWARF },
-      },
-    },
-    Elf: {
-      subraces: {
-        Doomelf: { ...ELF, base: "demonic_01.png", pack: "ashes" },
-        Shalore: { ...ELF },
-        Thalore: { ...ELF },
-      },
-    },
-    Giant: {
-      subraces: {
-        Krog: { ...OGRE, base: "krog_base_01.png", pack: "cults" },
-        Ogre: { ...OGRE },
-      },
-    },
-    Halfling: { subraces: { Halfling: { ...HALFLING } } },
-    Human: {
-      subraces: {
-        Cornac: { ...HUMAN },
-        Higher: { ...HUMAN },
-      },
-    },
-    MinotaurUndead: {
-      subraces: {
-        Whitehoof: { ...sexlessDirs("whitehoof"), nude: true, sexless: true, pack: "orcs" },
-      },
-    },
-    Orc: {
-      pack: "orcs",
-      subraces: { Orc: { ...ORC } },
-    },
-    "Tutorial Human": { subraces: {} },
-    Undead: {
-      subraces: {
-        Ghoul: { ...sexlessDirs("ghoul"), nude: true, sexless: true },
-        Skeleton: { ...sexlessDirs("skeleton"), nude: true, sexless: true },
-      },
-    },
-    Yeek: {
-      subraces: {
-        Yeek: { ...sexlessDirs("yeek"), nude: true, sexless: true },
-      },
-    },
-    Yeti: {
-      pack: "orcs",
-      subraces: {
-        "Kruk Yeti": {
-          ...sexlessDirs("yeti"),
-          lowerUnderwear: "fur_legs.png",
-          upperUnderwear: "fur_body.png",
-          headUnderwear: "fur_head.png",
-          sexless: true,
-        },
-      },
-    },
-  },
-  orphanSubraces: {
-    Lich: { ...sexlessDirs("skeleton"), base: "base_lich_01.png", nude: true, sexless: true },
-    "Tutorial Basic": { ...HUMAN, base: "base_cornac_01.png" },
-    "Tutorial Stats": { ...HUMAN, base: "base_cornac_01.png" },
-  },
-  classes: CLASS_LAYERS,
-};
+    packs: collectPacks(raw),
+    races,
+    orphanSubraces,
+    classes,
+    classIcons,
+  };
+}
+
+const BIRTH_DOLLS = birthDollsJson as unknown as BirthDollsJson;
+
+/** Derived directly from `backend/data/birth_dolls.json` (no hand tables). */
+export const DEFAULT_AVATAR_DOLLS: AvatarDollData =
+  buildAvatarDollData(BIRTH_DOLLS);
 
 export interface CharacterAvatarProps {
   race?: string | null;
@@ -423,7 +245,7 @@ export interface CharacterAvatarProps {
    * When present these exact layers win over the race/class projection.
    */
   layers?: readonly string[];
-  /** Override the compact projection with a full `birth_dolls.json` slice. */
+  /** Override the generated projection with a full `birth_dolls.json` slice. */
   data?: AvatarDollData;
   /** Pixel size; defaults to the CSS token size. */
   size?: number;
@@ -482,7 +304,7 @@ function imageCandidates(
   for (const pack of packs) {
     if (seen.has(pack)) continue;
     seen.add(pack);
-    candidates.push(`${PACK_ROOTS[pack]}/player/${dir}/${file}`);
+    candidates.push(`${imagePackRoot(pack)}/player/${dir}/${file}`);
   }
   return candidates;
 }

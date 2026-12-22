@@ -1453,7 +1453,7 @@ def build_parser() -> argparse.ArgumentParser:
     extract.add_argument(
         "--tome-root",
         default=os.environ.get("TOME_ROOT", str(probe_module.DEFAULT_TOME_ROOT)),
-        help="ToME source tree (default: $TOME_ROOT or the pinned 1.7.6 worktree)",
+        help="ToME source tree (default: $TOME_ROOT or ~/t-engine4)",
     )
     extract.add_argument(
         "--out",
@@ -1499,8 +1499,8 @@ def build_parser() -> argparse.ArgumentParser:
     )
     extract.add_argument(
         "--addons-source",
-        default=str(probe_module.DEFAULT_ADDONS_SOURCE),
-        help="directory holding the official DLC addon directories",
+        default=None,
+        help="directory holding the official DLC addon directories (default: <tome-root>/game/addons)",
     )
     extract.add_argument(
         "--overlay-root",
@@ -1710,7 +1710,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     addons: list[probe_module.Addon] = []
     skipped_addons: list[Mapping[str, Any]] = []
     if args.addons:
-        addons_source = Path(args.addons_source).expanduser()
+        addons_source = (
+            Path(args.addons_source).expanduser()
+            if args.addons_source
+            else probe_module.default_addons_source(tome_root)
+        )
         overlay_root = (
             Path(args.overlay_root).expanduser()
             if args.overlay_root

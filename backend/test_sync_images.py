@@ -94,5 +94,50 @@ class ScopeTest(unittest.TestCase):
         self.assertEqual(all_stale, sorted(stale_paths))
 
 
+class AddonDiscoveryTests(unittest.TestCase):
+    def test_discovers_flat_and_nested_addons_with_generic_prefix(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            flat = root / "game" / "addons" / "tome-newdlc"
+            flat.mkdir(parents=True)
+            (flat / "init.lua").write_text(
+                'short_name = "newdlc"\nfor_module = "tome"\n'
+                'version = {2, 0, 0}\naddon_version = {0, 7, 0}\n',
+                encoding="utf-8",
+            )
+            (flat / "overload" / "data" / "gfx").mkdir(parents=True)
+            (flat / "data" / "gfx").mkdir(parents=True)
+            nested = (
+                root
+                / "game"
+                / "addons"
+                / "tome-demo"
+                / "tome-demo"
+            )
+            nested.mkdir(parents=True)
+            (nested / "init.lua").write_text(
+                'short_name = "demo"\nfor_module = "tome"\n'
+                'version = {1, 7, 4}\naddon_version = {1, 2, 3}\n',
+                encoding="utf-8",
+            )
+
+            found = sync_images.discover_addons(root)
+            gfx_roots = sync_images.addon_gfx_roots(flat)
+
+        self.assertEqual(
+            found,
+            [
+                ("demo", "demo-1.2.3", nested),
+                ("newdlc", "newdlc-0.7.0", flat),
+            ],
+        )
+        self.assertEqual(sync_images.addon_prefix("ashes-urhrok"), "gfx-ashes")
+        self.assertEqual(sync_images.addon_prefix("newdlc"), "gfx-newdlc")
+        self.assertEqual(
+            gfx_roots,
+            [flat / "overload" / "data" / "gfx", flat / "data" / "gfx"],
+        )
+
+
 if __name__ == "__main__":
     unittest.main()

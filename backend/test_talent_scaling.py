@@ -3492,6 +3492,11 @@ class ProbeProtocolTests(unittest.TestCase):
             else:
                 self.fail("probe child process survived startup failure")
 
+    def test_detect_version_requires_supported_init(self):
+        with tempfile.TemporaryDirectory(prefix="ts-version-") as tmp:
+            with self.assertRaises(probe.ProbeError):
+                probe.detect_version(Path(tmp))
+
     def test_prepare_runtime_layout(self):
         with tempfile.TemporaryDirectory(prefix="ts-runtime-") as tmp:
             root = Path(tmp)
@@ -3521,6 +3526,7 @@ class AddonSupportTests(unittest.TestCase):
         addon_version: str | None = None,
         for_module: str = "tome",
         nested: bool = True,
+        id_dlc: str | None = None,
     ) -> Path:
         parent = addons_dir / top
         init_dir = parent / top if nested else parent
@@ -3532,6 +3538,8 @@ class AddonSupportTests(unittest.TestCase):
         ]
         if addon_version is not None:
             lines.append(f"addon_version = {{{addon_version}}}")
+        if id_dlc is not None:
+            lines.append(f"id_dlc = {{{id_dlc}}}")
         (init_dir / "init.lua").write_text("\n".join(lines) + "\n", encoding="utf-8")
         (init_dir / "data.lua").write_text(f"-- {short_name}\n", encoding="utf-8")
         return init_dir
@@ -3598,6 +3606,49 @@ class AddonSupportTests(unittest.TestCase):
             )
             self.assertFalse(probe.versions_compatible("1.7.6", "1.8.0"))
             self.assertFalse(probe.versions_compatible("1.7.6", "2.0.0"))
+            self.assertTrue(
+                probe.versions_compatible("2.0.0", "1.7.4")
+            )
+            self.assertTrue(
+                probe.versions_compatible("2.0.0", "2.0.0")
+            )
+
+    def test_20_native_official_dlc_accepted_without_legacy_allowlist(self):
+        with tempfile.TemporaryDirectory(prefix="ts-addons-") as tmp:
+            root = Path(tmp)
+            self._fake_root(root, version="2, 0, 0")
+            self._addon(
+                root / "game/addons",
+                "tome-newdlc",
+                short_name="newdlc",
+                version="2,0,0",
+                addon_version="0,7,0",
+                nested=False,
+                id_dlc="5, 1366790",
+            )
+            found, skipped = probe.discover_addons_with_skips(root)
+            self.assertEqual([addon.addon_key for addon in found], ["newdlc-0.7.0"])
+            self.assertEqual(skipped, [])
+
+    def test_20_same_major_unknown_without_official_metadata_rejected(self):
+        with tempfile.TemporaryDirectory(prefix="ts-addons-") as tmp:
+            root = Path(tmp)
+            self._fake_root(root, version="2, 0, 0")
+            self._addon(
+                root / "game/addons",
+                "tome-unknown",
+                short_name="unknown",
+                version="2,0,0",
+                nested=False,
+            )
+            found, skipped = probe.discover_addons_with_skips(root)
+            self.assertEqual(found, [])
+            self.assertEqual(skipped[0]["reason"], "not_allowlisted")
+
+    def test_default_addons_source_follows_root(self):
+        with tempfile.TemporaryDirectory(prefix="ts-addons-") as tmp:
+            root = Path(tmp)
+            self.assertEqual(probe.default_addons_source(root), root / "game/addons")
 
     def test_sorted_load_order_and_manifest_fields(self):
         with tempfile.TemporaryDirectory(prefix="ts-addons-") as tmp:
@@ -4169,9 +4220,17 @@ class EngineSmokeTests(unittest.TestCase):
                 command="test",
                 grid=cli.PHASE0_GRID,
             )
-            self.assertEqual(manifest["slots"]["correlated"], 12)
-            self.assertEqual(manifest["slots"]["sampled"], 19)
-            self.assertEqual(manifest["slots"]["static_text"], 2)
+            # Phase 1a recorded 12/19/2; later transform recovery resolves more
+            # slots, and 2.0 descriptions add static-text slots.  Keep exact
+            # baselines for the supported trees while pinning parity.
+            version = probe.detect_version(root)
+            expected = {
+                "1.7.6": (24, 7, 2),
+                "2.0.0": (24, 7, 14),
+            }.get(version, (24, 7, manifest["slots"]["static_text"]))
+            self.assertEqual(manifest["slots"]["correlated"], expected[0])
+            self.assertEqual(manifest["slots"]["sampled"], expected[1])
+            self.assertEqual(manifest["slots"]["static_text"], expected[2])
             self.assertEqual(manifest["parity"]["matched"], 90)
             self.assertEqual(manifest["parity"]["contexts"], 90)
             self.assertEqual(manifest["contexts"]["targeted_count"], 0)

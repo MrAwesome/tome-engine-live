@@ -452,3 +452,15 @@ one cited line here rather than leaving it in a chat or a commit message.
   talent order is each type's `talents` array insertion order
   (`engine/interface/ActorTalents.lua` `newTalentType`/`newTalent`); the catalog
   must preserve that order rather than sorting by id or tier.
+- ToME 2.0 content calls `self:getLife()` (`class/Actor.lua:1717`,
+  `data/talents/techniques/battle-tactics.lua:122`) although `class/Actor.lua`
+  defines only `getMaxLife`/`getMinLife`; the description harness supplies
+  `Actor:getLife() return self.life` (`backend/lua/tip/engine.lua`).
+- ToME 2.0 UI modules capture `core.renderer` at load time
+  (`engine/ui/Base.lua:309`, loaded before `engine/renderer.lua` in the full
+  engine's `engine/init.lua:23`); the standalone harness installs inert
+  `core.renderer` and headless `core.game` stubs before requiring UI modules.
+- ToME 2.0 DLC talent info calls map-effect queries during tooltip rendering
+  (`game/addons/tome-ashes-urhrok/.../corruptions.lua:276`,
+  `game.level.map:hasEffectType`); the headless harness supplies an inert
+  callable `game.level.map` returning false/nil (`backend/lua/tip/engine.lua`).

@@ -242,6 +242,32 @@ class ImageServerTest(unittest.TestCase):
         self.assertEqual(payload["engine"]["dlcs"], ["demo-1.2.3"])
         self.assertRegex(payload["engine"]["dlcHash"], r"^[0-9a-f]{8}$")
 
+    def test_discover_addons_supports_flat_and_nested_layouts(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            flat = root / "game" / "addons" / "tome-newdlc"
+            flat.mkdir(parents=True)
+            (flat / "init.lua").write_text(
+                'short_name = "newdlc"\nfor_module = "tome"\n'
+                "version = {2, 0, 0}\naddon_version = {0, 7, 0}\n",
+                encoding="utf-8",
+            )
+            nested = root / "game" / "addons" / "tome-demo" / "tome-demo"
+            nested.mkdir(parents=True)
+            (nested / "init.lua").write_text(
+                'short_name = "demo"\nfor_module = "tome"\n'
+                "version = {1, 7, 4}\naddon_version = {1, 2, 3}\n",
+                encoding="utf-8",
+            )
+
+            self.assertEqual(
+                server.discover_addons(root),
+                [
+                    ("demo-1.2.3", nested),
+                    ("newdlc-0.7.0", flat),
+                ],
+            )
+
     def test_static_talent_and_class_icons_still_served(self) -> None:
         write_png(self.web_dir / "images" / "talents" / "flame.png", b"talent")
         write_png(
