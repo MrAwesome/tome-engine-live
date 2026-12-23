@@ -63,6 +63,12 @@ import sys
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
+BACKEND_DIR = REPO_ROOT / "backend"
+if str(BACKEND_DIR) not in sys.path:
+    sys.path.insert(0, str(BACKEND_DIR))
+
+import data_version  # noqa: E402
+
 PUBLIC_IMAGES = REPO_ROOT / "frontend" / "public" / "images"
 MANAGED_FLAT_DIRS = ("talents", "class-icons")
 MANAGED_PLAYER_SUFFIX = Path("shockbolt") / "player"
@@ -358,6 +364,19 @@ def main(argv: list[str] | None = None) -> int:
         player_dest = Path(os.environ["DOLL_IMAGES_DIR"]).expanduser().resolve()
     else:
         player_dest = PUBLIC_IMAGES
+
+    if not args.check:
+        outputs = []
+        if args.scope != SCOPE_PLAYER:
+            outputs.append(PUBLIC_IMAGES)
+        if args.scope != SCOPE_STATIC:
+            outputs.append(player_dest)
+        data_version.ensure_output_allowed(
+            "sync-images",
+            data_version.engine_version(root),
+            outputs,
+            [PUBLIC_IMAGES],
+        )
 
     pairs = collect_pairs(root, scope=args.scope, player_dest=player_dest)
     planned_bytes = sum(src.stat().st_size for src, _ in pairs)

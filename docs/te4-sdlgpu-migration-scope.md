@@ -8,9 +8,11 @@ Worktree basis: `te4-sdlgpu-testing` at `bf22607`, which merges current
 tree includes both the main builder/runtime and `backend/talent_scaling/`, so
 the runtime/builder and the talent-scaling extractor are tested together.
 
-The checked-in generated data and fixtures reflect ToME `1.7.6`. Code work
-should land first with synthetic/unit coverage and temporary outputs; the
-coordinated data/fixture refresh is a separate stage.
+The checked-in generated data and fixtures remain ToME `1.7.6`. Do not
+replace them or commit generated 2.0.0 artifacts before release: test 2.0.0
+locally with explicit temporary outputs (and `scripts/check-local-2.0.py`).
+Generated-data tools refuse to overwrite checked-in paths when the selected
+engine tree reports a different version.
 
 ## Combined baseline
 
@@ -67,7 +69,7 @@ remains.
   categories, 68 prodigies, 17 races, 49 optional categories, and 252 internal
   talent ids after scanner/data refresh.
 
-### Stage A code-only follow-up (2026-12-22, uncommitted; no generated data refreshed)
+### Stage A code-only follow-up (2026-12-22, committed in `8565c6f`; no generated data refreshed)
 
 - `backend/scan_dolls.py`: added all 13 missing `MODDABLE_TILE_SLOTS` entries
   and dynamic resolver/attachment source discovery for both flat 2.0 and nested
@@ -92,6 +94,39 @@ remains.
   generic addon prefix (`newdlc -> gfx-newdlc`) covered.
 - Frontend: **659 tests pass**, typecheck passes, production build passes.
 
+### Post-Stage-B restoration (2026-12-23)
+
+- Reverted all generated 2.0.0 data/fixtures/static-data from Stage B; tracked
+  generated artifacts are back on 1.7.6 (`catalog.json`, `backend/data/*`,
+  `talent_names.json`, presets/snapshot, frontend fixtures, and static builder
+  data).
+- Removed leaked unreleased-addon content references from tracked tests/docs;
+  added the unreleased 2.0 addon policy to `AGENTS.md` and
+  `backend/talent_scaling/AGENTS.md`.
+- Added `.githooks/pre-commit` + `scripts/check-unreleased-dlc.py` to block
+  staged paths/content containing the restricted addon codenames (encoded so
+  the guard itself has no literal reference). Enabled locally with
+  `git config core.hooksPath .githooks`.
+- Added `backend/data_version.py` guards to scanner/generator/frontend-build/
+  preset/image/fixture tools: when the selected engine tree reports a version
+  other than the checked-in catalog fixture version, writes under checked-in
+  artifact paths are refused. Explicit temp outputs remain available.
+- Added `scripts/check-local-2.0.py` for local-only 2.0.0 verification (target
+  unit tests, engine snapshot tests, temp scanner/catalog/snapshot/talent-name
+  generation, temp static builder-data build + strict description gate +
+  `--verify`, temp stats report). With `--full-scaling`, also runs full
+  base+DLC talent-scaling extraction into the temporary output.
+- Retained generic renderer compatibility fixes in `tome_descriptions.lua`
+  (tformat argument recovery and neutral raw-material default) without
+  naming unreleased add-on content.
+- Verified after restoration: target backend **1,026 pass** (11 skipped);
+  legacy 1.7.6 backend **1,026 pass** (9 skipped); engine snapshot test passes
+  on 2.0.0; `scripts/check-local-2.0.py` passes end to end on the target tree;
+  frontend **659 Vitest pass**. Pre-existing checked-in stale checks
+  (`frontend/fixtures/snapshot-late.json` vs backend export and
+  `docs/interesting-statistics.md` scan-stats output) remain untouched to avoid
+  changing 1.7.6 fixtures/tests in this restoration.
+
 ## Remaining blockers
 
 ### 1. Lua engine bootstrap and extractor configuration — resolved in working tree
@@ -102,30 +137,41 @@ suites when touching shared Lua or addon discovery.
 
 ### 2. Description extraction
 
-Target base and base+DLC extraction have zero failed talents. `T_CORRUPT_REACH`
-previously hit a nil `game.level.map` during DLC info rendering and is fixed by
-the inert map query stub. The strict `description_error_problems` gate now
-guards generated preset descriptions and `--verify`; keep Stage B generation
-passing it. Material-conditional handling (`T_NECROTIC_REINFORCEMENT`) remains
-a policy item if target content reaches it.
+Target base and base+DLC extraction have zero failed talents. a
+2.0 DLC info function previously hit a nil `game.level.map` during tooltip
+rendering and is fixed by the inert map query stub. The strict
+`description_error_problems` gate now guards generated preset descriptions and
+`--verify`; keep generation passing it. Material-conditional description
+handling has a deterministic default in `tome_descriptions.lua` without
+storing unreleased add-on names in repository artifacts.
 
-### 3. Checked-in data refresh (Stage B)
+### 3. Checked-in data refresh (deferred until 2.0 release)
 
-- `scan_dolls.py` code is fixed; the target tree scans cleanly in memory but
-  checked-in `backend/data/birth_dolls.json` is still 1.7.6.
-- `scan_prodigies.py` and `scan_categories.py` already scan the target tree:
-  68 prodigies, 49 optional categories, 269 mastery entries; checked-in JSON
-  and the catalog fixture are still 1.7.6.
-- `scan_stats.py --check` is stale on both trees (pre-existing).
-- Catalog fixture regeneration and dependent preset/snapshot/frontend fixtures
-  remain for the coordinated data stage.
+- `scan_dolls.py` code is fixed; the target tree scans cleanly in memory, but
+  checked-in `backend/data/*.json`, `backend/talent_names.json`,
+  `backend/fixtures/*`, `frontend/fixtures/*`, and
+  `frontend/public/builder-data` remain 1.7.6.
+- Any 2.0.0 scan/build output must go to an explicit temporary path; the tools
+  reject writes under checked-in artifact paths when the selected engine
+  version differs from the catalog fixture version.
+- Run `python3 scripts/check-local-2.0.py` (optional `--out-dir` to keep files
+  or `--full-scaling`) for local 2.0.0 compatibility verification.
 
 ### 4. Frontend/data assumptions
 
-- Avatar and internal-talent data are now generated from the backend JSON
-  files; Stage B catalog/birth data refresh will automatically flow through.
-- Static fixture/e2e tests still assert `1.7.6`, old counts, and old DLC
-  identity; update them with the refreshed fixtures.
+- Avatar and internal-talent data derive from the checked-in 1.7.6 backend
+  JSON files; a later local 2.0.0 generation can exercise them in a temp tree.
+- Frontend fixtures and e2e mocks remain on 1.7.6 until release. The local
+  2.0.0 check script builds the target static data into a temp directory only.
+
+### 5. Unreleased addon guard
+
+- `AGENTS.md` and `backend/talent_scaling/AGENTS.md` forbid recording the
+  unreleased 2.0 add-on's name or content in repository artifacts.
+- `.githooks/pre-commit` runs `scripts/check-unreleased-dlc.py --staged`; enable
+  with `git config core.hooksPath .githooks`. The guard blocks staged paths and
+  file contents referencing the restricted codenames while allowing deletion
+  of leaked files.
 
 ## Work packages
 
@@ -136,7 +182,7 @@ the `talent-scaling-extraction` (`5d95c21`) base. Preserved both sides'
 additions in the three conflicting docs/config files; 1,007 backend tests pass
 on the 1.7.6 tree (8 skipped).
 
-### A. Shared Lua bootstrap and description rendering (P0) — items 1-4,6-7 done; 5 open
+### A. Shared Lua bootstrap and description rendering (P0) — done
 
 Files: `backend/lua/tip/engine.lua`, `backend/lua/tome_descriptions.lua`,
 `backend/lua/builder_state.lua` (only where engine calls require shims).
@@ -150,10 +196,10 @@ Files: `backend/lua/tip/engine.lua`, `backend/lua/tome_descriptions.lua`,
 4. Extend the renderer sandbox with read-only `game.level.map` query stubs
    (`hasEffectType`, `lites`, `attrs`, iteration/index access as needed) that
    return false/nil without side effects.
-5. Resolve material-conditional description handling (`T_NECROTIC_REINFORCEMENT`)
-   with a deterministic default/variant policy; make format handling robust to
-   malformed upstream args and log a structured warning rather than silently
-   producing a placeholder.
+5. Resolve material-conditional description handling with a deterministic
+   default/variant policy; make format handling robust to malformed upstream
+   args and log a structured warning rather than silently producing a
+   placeholder.
 6. Add a strict build/render test asserting zero `Error while processing`
    lines for the full talent index.
 7. Update `server.py` fallback version defaults and preset/snapshot identity
@@ -163,7 +209,7 @@ Acceptance: worker starts on the target tree, `/health` reports `2.0.0`, all
 talents render with zero per-talent errors, and the existing `1.7.6` test suite
 continues to pass under `TOME_ROOT=~/code/t-engine4`.
 
-### B. Backend data tools and generated data refresh (P0/P1) — items 1-2 done; refresh open
+### B. Backend data tools and generated data refresh (P0/P1) — code done; 2.0 refresh local-only until release
 
 Files: `backend/scan_dolls.py`, `backend/scan_categories.py`,
 `backend/scan_prodigies.py`, `backend/scan_stats.py`,
@@ -277,35 +323,31 @@ Files: `backend/talent_scaling/AGENTS.md`, `backend/talent_scaling/docs/*`,
 2. **Stage A (code only):** bootstrap/description fixes, scanner fixes,
    data-driven frontend changes, talent-scaling probe/config changes; run
    unit/Lua tests with synthetic/temporary roots.
-3. **Stage B (coordinated data/fixture refresh):** regenerate backend data,
-   fixtures, static builder data, fixtures/e2e mocks, docs stats; run full
-   extraction baselines with temporary outputs; update remaining exact-count
-   tests.
-4. **Stage C (images/deploy):** refresh icons/player layers, rebuild base
-   image, deploy live, verify health/API/UI.
+3. **Stage B (local-only until 2.0 release):** do not commit regenerated
+   backend/frontend data for 2.0.0; run `scripts/check-local-2.0.py` against
+   the target tree with temporary outputs. The 1.7.6 checked-in data/fixtures
+   stay in place.
+4. **Stage C (deferred until release):** refresh icons/player layers, rebuild
+   base image, deploy live, verify health/API/UI. The unreleased 2.0 addon
+   content must stay out of the repo.
 
-Core acceptance commands:
+Core acceptance commands (local target checks write only to temp paths):
 
 ```sh
-# Runtime backend and scanners
-TOME_ROOT=~/code/te4-sdlgpu python3 -m unittest discover -s backend -p 'test_*.py'
-TOME_ROOT=~/code/te4-sdlgpu python3 backend/scan_categories.py --check
-TOME_ROOT=~/code/te4-sdlgpu python3 backend/scan_prodigies.py --check
-TOME_ROOT=~/code/te4-sdlgpu python3 backend/scan_dolls.py --check
-TOME_ROOT=~/code/te4-sdlgpu python3 backend/scan_stats.py --check
-TOME_ROOT=~/code/te4-sdlgpu python3 backend/generate_talent_names.py
-TOME_ROOT=~/code/te4-sdlgpu TOME_VERSION=2.0.0 TOME_ENGINE_TESTS=1 \
-  python3 -m unittest backend.test_builder_snapshot
-TOME_ROOT=~/code/te4-sdlgpu python3 backend/tools/build_frontend_data.py --check
-python3 backend/tools/build_frontend_data.py --verify
-python3 backend/tools/export_frontend_fixtures.py --check
-python3 backend/tools/validate_fixtures.py --check
-TOME_ROOT=~/code/te4-sdlgpu python3 scripts/sync-images.py --check --static-only
+# Local 2.0.0 compatibility (no checked-in artifact changes)
+python3 scripts/check-local-2.0.py
+python3 scripts/check-local-2.0.py --skip-tests --full-scaling
 
-# Frontend
+# Checked-in 1.7.6 tree checks
+TOME_ROOT=~/code/t-engine4 python3 -m unittest discover -s backend -p 'test_*.py'
+TOME_ROOT=~/code/t-engine4 python3 backend/scan_categories.py --check
+TOME_ROOT=~/code/t-engine4 python3 backend/scan_prodigies.py --check
+TOME_ROOT=~/code/t-engine4 python3 backend/scan_dolls.py --check
+python3 backend/tools/build_frontend_data.py --verify
+python3 backend/tools/validate_fixtures.py --check
 cd frontend && npm test -- --run && npm run build && npm run test:e2e
 
-# Talent scaling (temporary --out paths)
+# Talent scaling (temporary --out path only)
 TOME_ROOT=~/code/te4-sdlgpu python3 backend/tools/extract_talent_scaling.py extract \
   --all --tome-root ~/code/te4-sdlgpu --addons --out /tmp/scaling-2.0.0
 TOME_ROOT=~/code/te4-sdlgpu TOME_ENGINE_TESTS=1 \

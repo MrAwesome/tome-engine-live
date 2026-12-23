@@ -71,6 +71,7 @@ for _path in (BACKEND_DIR, TOOLS_DIR):
         sys.path.insert(0, str(_path))
 
 import builder_presets  # noqa: E402  (path setup has to happen first)
+import data_version as data_version_guard  # noqa: E402
 import validate_fixtures  # noqa: E402
 
 DEFAULT_OUT_DIR = REPO_ROOT / "frontend" / "public" / "builder-data"
@@ -500,6 +501,7 @@ def generate_engine_files(
     version: str | None = None,
     luajit: str = "luajit",
     snapshot_path: str | Path | None = None,
+    data_dir: str | Path | None = None,
     verbose: bool = False,
 ) -> dict[str, bytes]:
     """Boot one Lua worker and render the complete static dataset."""
@@ -522,6 +524,7 @@ def generate_engine_files(
         generated_at = FIXED_GENERATED_AT
         catalog_service = CatalogService(
             worker.request,
+            data_dir=data_dir,
             clock=lambda: generated_at,
         )
         preset_service = PresetService(
@@ -1154,6 +1157,12 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         help="preset snapshot fallback (default: backend/fixtures/snapshot-late.json)",
     )
+    parser.add_argument(
+        "--data-dir",
+        default=os.environ.get("TOME_BUILDER_DATA_DIR"),
+        help="builder data directory override for local version testing "
+        "(default: backend/data)",
+    )
     parser.add_argument("--luajit", default=os.environ.get("LUAJIT", "luajit"))
     parser.add_argument("--verbose", action="store_true", help="show generation progress")
     args = parser.parse_args(argv)
@@ -1179,6 +1188,12 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     started = time.monotonic()
+    data_version_guard.ensure_output_allowed(
+        "build_frontend_data",
+        args.version or data_version_guard.engine_version(args.tome_root),
+        [out_dir],
+        [DEFAULT_OUT_DIR],
+    )
     try:
         files = generate_engine_files(
             tome_root=args.tome_root,
@@ -1186,6 +1201,7 @@ def main(argv: list[str] | None = None) -> int:
             version=args.version,
             luajit=args.luajit,
             snapshot_path=args.snapshot,
+            data_dir=args.data_dir,
             verbose=args.verbose,
         )
     except (OSError, RuntimeError, ValueError) as exc:

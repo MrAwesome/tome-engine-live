@@ -5,6 +5,15 @@ and the character builder. Its purpose is to generate private, engine-validated
 scaling annotations for the official ToME wiki. Artifacts stay private; only
 curated wiki edits are published.
 
+## Unreleased 2.0 addon policy
+
+One ToME 2.0 official addon is not released yet. Never put its name, aliases,
+or any of its content, identifiers, descriptions, assets, or generated data
+into this repository, tests, docs, or commit history. Keep 2.0.0 extraction
+outputs in a temporary `--out` path; do not create or commit 2.0.0 artifacts or
+overwrite the checked-in 1.7.6 generated data. Root `AGENTS.md` documents the
+pre-commit guard (`git config core.hooksPath .githooks`).
+
 ## Boundaries
 
 - Do not modify `backend/server.py`, `backend/lua/worker.lua`,
@@ -146,6 +155,9 @@ python3 backend/tools/extract_talent_scaling.py extract \
   --out backend/talent_scaling/.artifacts/1.7.6
 
 python3 -m unittest discover -s backend -p 'test_*.py'
+
+# Local-only 2.0.0 compatibility run (temporary outputs; nothing committed)
+python3 scripts/check-local-2.0.py --skip-tests --full-scaling
 ```
 
 Engine-dependent tests are gated with `TOME_ENGINE_TESTS=1`, matching the

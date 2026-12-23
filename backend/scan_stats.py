@@ -31,6 +31,8 @@ from collections import Counter
 from pathlib import Path
 from typing import Any, Iterable
 
+import data_version
+
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_CATALOG = REPO_ROOT / "frontend" / "fixtures" / "catalog.json"
 DEFAULT_MASTERIES = REPO_ROOT / "backend" / "data" / "category_masteries.json"
@@ -874,6 +876,14 @@ def main(argv: list[str] | None = None) -> int:
 
     text, warnings = build_report(args.catalog, args.masteries)
     payload = text.encode("utf-8")
+
+    if not args.check:
+        data_version.ensure_output_allowed(
+            "scan_stats",
+            data_version.catalog_engine_version(args.catalog),
+            [args.output],
+            [DEFAULT_OUTPUT],
+        )
 
     if args.check:
         try:

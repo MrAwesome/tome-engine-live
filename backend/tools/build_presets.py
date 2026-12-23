@@ -39,6 +39,7 @@ if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
 import builder_presets  # noqa: E402  (path setup has to happen first)
+import data_version  # noqa: E402
 
 # The probe deliberately mirrors the catalog shape: one entry per engine
 # talent type plus rendered descriptions for spell/fire.  Both late variants
@@ -404,6 +405,12 @@ def main(argv: list[str] | None = None) -> int:
     root = Path(args.tome_root).expanduser().resolve()
     snapshot_path = Path(args.snapshot).expanduser().resolve()
     out_dir = Path(args.out_dir).expanduser().resolve()
+    data_version.ensure_output_allowed(
+        "build_presets",
+        data_version.engine_version(root),
+        [out_dir],
+        [FIXTURE_DIR],
+    )
     snapshot = _load_snapshot(snapshot_path)
     engine = snapshot["engine"]
     version = args.version or engine["version"]

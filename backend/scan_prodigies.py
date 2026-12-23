@@ -41,6 +41,8 @@ from collections import Counter
 from pathlib import Path
 from typing import Any, Iterable, Iterator
 
+import data_version
+
 SCHEMA = 1
 DATA_FILENAME = "prodigy_grants.json"
 
@@ -409,7 +411,7 @@ def main(argv: Iterable[str] | None = None) -> int:
     parser.add_argument(
         "--output",
         type=Path,
-        default=DEFAULT_OUTPUT,
+        default=None,
         help=f"output file (default: {DEFAULT_OUTPUT})",
     )
     parser.add_argument(
@@ -420,31 +422,55 @@ def main(argv: Iterable[str] | None = None) -> int:
     parser.add_argument(
         "--strip-catalog",
         action="store_true",
-        help="strip ToME colour markup from the catalog fixtures and rewrite "
-        "both canonical copies",
+        help="strip ToME colour markup from catalog fixtures and rewrite them",
+    )
+    parser.add_argument(
+        "--catalog",
+        action="append",
+        type=Path,
+        default=None,
+        help="catalog fixture path for --strip-catalog (repeatable); "
+        "defaults to both checked-in copies",
     )
     args = parser.parse_args(list(argv) if argv is not None else None)
 
     if args.strip_catalog:
-        write_catalog_fixtures()
+        catalogs = args.catalog or list(CATALOG_PATHS)
+        data_version.ensure_output_allowed(
+            "scan_prodigies --strip-catalog",
+            data_version.catalog_engine_version(catalogs[0]),
+            catalogs,
+            [
+                _REPO_BACKEND / "fixtures",
+                _REPO_BACKEND.parent / "frontend" / "fixtures",
+            ],
+        )
+        write_catalog_fixtures(catalogs)
         return 0
 
     root = args.engine_root or _engine_root()
+    output = args.output or DEFAULT_OUTPUT
+    data_version.ensure_output_allowed(
+        "scan_prodigies",
+        data_version.engine_version(root),
+        [output],
+        [DEFAULT_OUTPUT.parent],
+    )
     payload = canonical_json(scan_engine(root))
 
     if args.check:
         try:
-            current = args.output.read_bytes()
+            current = output.read_bytes()
         except FileNotFoundError:
-            print(f"missing: {args.output}", file=sys.stderr)
+            print(f"missing: {output}", file=sys.stderr)
             return 1
         if current != payload:
-            print(f"out of date: {args.output}", file=sys.stderr)
+            print(f"out of date: {output}", file=sys.stderr)
             return 1
         return 0
 
-    args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_bytes(payload)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_bytes(payload)
     return 0
 
 

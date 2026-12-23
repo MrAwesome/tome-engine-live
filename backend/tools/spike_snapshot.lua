@@ -29,8 +29,15 @@ require 'tip.engine'
 local state = require 'builder_state'
 local Actor = require 'mod.class.Actor'
 
+local version = assert(os.getenv('TOME_VERSION'), 'TOME_VERSION is not set')
 local out_path = os.getenv('TOME_SNAPSHOT_OUT')
-    or (backend .. '/../fixtures/snapshot-late.json')
+if not out_path or out_path == '' then
+    if version ~= '1.7.6' then
+        error('spike_snapshot: set TOME_SNAPSHOT_OUT for ToME ' .. version
+            .. ' local testing; checked-in fixture targets 1.7.6')
+    end
+    out_path = backend .. '/../fixtures/snapshot-late.json'
+end
 
 -- A late-game Cornac Adventurer. `base` is the birth-seeded state (Cornac
 -- stats are 10 + 2, Adventurer starts with Shoot and Combat Training), and the

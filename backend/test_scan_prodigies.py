@@ -11,9 +11,14 @@ from pathlib import Path
 BACKEND_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(BACKEND_DIR))
 
+import data_version  # noqa: E402
 import scan_prodigies  # noqa: E402
 
 DATA_PATH = BACKEND_DIR / "data" / "prodigy_grants.json"
+
+
+def checked_in_fixture_version() -> str:
+    return data_version.checked_in_engine_version()
 
 
 def engine_root() -> Path:
@@ -65,6 +70,13 @@ class EngineScanTests(unittest.TestCase):
         self.root = root
 
     def test_scan_matches_checked_in_data(self) -> None:
+        fixture_version = checked_in_fixture_version()
+        root_version = data_version.engine_version(self.root)
+        if root_version != fixture_version:
+            self.skipTest(
+                f"checked-in prodigy data targets ToME {fixture_version}; "
+                f"engine root {self.root} reports {root_version}"
+            )
         scanned = scan_prodigies.scan_engine(self.root)
         current = json.loads(DATA_PATH.read_text(encoding="utf-8"))
         self.assertEqual(scanned, current)

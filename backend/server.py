@@ -1311,8 +1311,9 @@ def main() -> int:
     server.tome_root = root
     server.started_at = time.monotonic()
     server.characters_timeout = args.characters_timeout
-    server.catalog = CatalogService(worker.request)
-    server.snapshot = SnapshotService(worker.request)
+    data_dir = os.environ.get("TOME_BUILDER_DATA_DIR") or None
+    server.catalog = CatalogService(worker.request, data_dir=data_dir)
+    server.snapshot = SnapshotService(worker.request, data_dir=data_dir)
     server.presets = PresetService(
         worker.request,
         lambda: server.catalog.get().body,

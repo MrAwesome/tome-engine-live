@@ -38,6 +38,22 @@ On the dev machine:
   `docs/character-model.md`: talent level vs mastery, level-up point grants,
   birth descriptors, derived-stat formulas, and renderer integration traps.
 
+## Unreleased 2.0 addon policy
+
+One ToME 2.0 official addon has not been released yet. Do not write its name,
+aliases, or any of its content, assets, identifiers, descriptions, data, or
+generated artifacts into this repository or its commit history. Do not commit
+generated 2.0.0 data/fixtures for now: keep checked-in generated data on 1.7.6
+and write local 2.0 test outputs only to temporary paths outside tracked trees.
+
+- Enable the repository guard once per clone with
+  `git config core.hooksPath .githooks`; `.githooks/pre-commit` blocks staged
+  paths/content that reference the restricted addon codenames.
+- If a leak is found, remove it from the working tree and stage the deletion;
+  deletion-only changes are allowed by the guard.
+- Keep 2.0 compatibility checks local until release; the priority is validating
+  the talent-scaling extractor against the 2.0.0 test tree.
+
 ## Documentation rule
 
 Keep `docs/character-model.md` current. When you learn a non-obvious engine fact

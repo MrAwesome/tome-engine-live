@@ -38,7 +38,10 @@ import sys
 from pathlib import Path
 from typing import Iterable, Iterator
 
+import data_version
+
 SCHEMA = 1
+DEFAULT_OUTPUT_DIR = Path(__file__).resolve().parent / "data"
 
 SOURCE_ORDER = (
     "optional-prodigy",
@@ -774,7 +777,7 @@ def main(argv: Iterable[str] | None = None) -> int:
     parser.add_argument(
         "--output-dir",
         type=Path,
-        default=Path(__file__).resolve().parent / "data",
+        default=None,
         help="output directory (default: backend/data)",
     )
     parser.add_argument(
@@ -789,12 +792,19 @@ def main(argv: Iterable[str] | None = None) -> int:
         help="do not write; exit 1 if an output file is out of date",
     )
     args = parser.parse_args(list(argv) if argv is not None else None)
+    output_dir = args.output_dir or DEFAULT_OUTPUT_DIR
+    data_version.ensure_output_allowed(
+        "scan_categories",
+        data_version.engine_version(args.engine_root),
+        [output_dir],
+        [DEFAULT_OUTPUT_DIR],
+    )
 
     optional, masteries = scan_engine(args.engine_root)
     outputs = {
-        args.output_dir / "optional_categories.json": optional,
-        args.output_dir / "category_masteries.json": masteries,
-        args.output_dir / "internal_talents.json": scan_internal_talents(args.catalog),
+        output_dir / "optional_categories.json": optional,
+        output_dir / "category_masteries.json": masteries,
+        output_dir / "internal_talents.json": scan_internal_talents(args.catalog),
     }
     if args.check:
         for path, value in outputs.items():

@@ -9,6 +9,86 @@ require 'tip.engine'
 local Actor = require 'mod.class.Actor'
 local ActorTalents = require 'engine.interface.ActorTalents'
 
+-- Some newer rendering paths pass arguments in the wrong order for their
+-- format specifiers.  Keep normal renders on the engine path; only a failed
+-- string.tformat retries by matching numeric/string arguments to conversion
+-- slots, and reports the recovery once per format string.
+local base_tformat = string.tformat
+local tformat_warned = {}
+
+local function tformat_slots(fmt)
+    if type(fmt) ~= 'string' or fmt:find('%%%d+%$') then return nil end
+    local slots, index = {}, 1
+    while index <= #fmt do
+        if fmt:sub(index, index) ~= '%' then
+            index = index + 1
+        elseif fmt:sub(index + 1, index + 1) == '%' then
+            index = index + 2
+        else
+            local scan = index + 1
+            while scan <= #fmt and not fmt:sub(scan, scan):match('[diouxXeEfgGcqs]') do
+                if fmt:sub(scan, scan):match('%d') and fmt:sub(scan + 1, scan + 1) == '$' then
+                    return nil
+                end
+                scan = scan + 1
+            end
+            if scan > #fmt then return nil end
+            local conv = fmt:sub(scan, scan)
+            slots[#slots + 1] = (conv == 's' or conv == 'q') and 's' or 'n'
+            index = scan + 1
+        end
+    end
+    return slots
+end
+
+local function recover_tformat(fmt, args, count)
+    local slots = tformat_slots(fmt)
+    if not slots then return nil end
+    local numbers, strings = {}, {}
+    for i = 1, count do
+        local value = args[i]
+        if type(value) == 'number' then
+            numbers[#numbers + 1] = value
+        elseif type(value) == 'string' then
+            strings[#strings + 1] = value
+        end
+    end
+    local ordered, ni, si = {}, 0, 0
+    for _, slot in ipairs(slots) do
+        if slot == 'n' then
+            ni = ni + 1
+            if numbers[ni] == nil then return nil end
+            ordered[#ordered + 1] = numbers[ni]
+        else
+            si = si + 1
+            if strings[si] == nil then return nil end
+            ordered[#ordered + 1] = strings[si]
+        end
+    end
+    local ok, output = pcall(string.format, fmt, unpack(ordered))
+    if ok then return output end
+    return nil
+end
+
+if base_tformat then
+    string.tformat = function(fmt, ...)
+        local args_count = select('#', ...)
+        local ok, result = pcall(base_tformat, fmt, ...)
+        if ok then return result end
+        local args = {...}
+        local recovered = recover_tformat(fmt, args, args_count)
+        if recovered ~= nil then
+            if type(fmt) == 'string' and not tformat_warned[fmt] then
+                tformat_warned[fmt] = true
+                local preview = fmt:gsub('%s+', ' '):sub(1, 120)
+                io.stderr:write(('Warning: recovered malformed tformat arguments: %s\n'):format(preview))
+            end
+            return recovered
+        end
+        error(result, 0)
+    end
+end
+
 masteries = { 0.8, 1.0, 1.1, 1.2, 1.3, 1.5 }
 
 spoilers = {
@@ -955,6 +1035,14 @@ local function render_talent(tid, mastery, opts)
     local t = table.clone(orig_t)
     spoilers.active.talent_id = tid
 
+    -- Headless renders have no birth pass.  Preserve a caller-supplied raw
+    -- material selector, otherwise supply a deterministic neutral default for
+    -- info functions that branch on it.
+    local saved_vessel_material = rawget(player, 'vessel_material')
+    if saved_vessel_material == nil then
+        rawset(player, 'vessel_material', 'steel')
+    end
+
     spoilers.active.alt_talent = false
     spoilers.active.alt_talent_fake_id = nil
     if spoilers.alt_talent[tid] then
@@ -1062,6 +1150,9 @@ local function render_talent(tid, mastery, opts)
         end):toString()
     end
 
+    if saved_vessel_material == nil then
+        rawset(player, 'vessel_material', nil)
+    end
     if not spoilers.character and t.id == Actor.T_EXTRACT_GEMS then
         spoilers.active.talent_level = 5
         t.info_text = t.info(player, t):escapeHtml()

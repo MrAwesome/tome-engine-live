@@ -239,10 +239,17 @@ Notes:
 
 ## Regenerating static data
 
-Committed data is generated; never hand-edit it.
+Committed data is generated; never hand-edit it. The checked-in generated data
+and fixtures remain on ToME 1.7.6 for now. Do not regenerate or commit 2.0.0
+generated artifacts before release; run `python3 scripts/check-local-2.0.py`
+for local 2.0.0 compatibility checks using temporary outputs. The generators
+reject writes under checked-in artifact paths when the selected engine version
+differs from the checked-in catalog fixture.
+
+To refresh the current checked-in version:
 
 ```sh
-# Requires the ToME tree + all four DLCs
+# Requires the matching ToME tree + all four DLCs
 TOME_ROOT=~/t-engine4 python3 backend/tools/build_frontend_data.py
 
 # No engine needed: manifest/hash/layout/contract checks
@@ -251,6 +258,11 @@ python3 backend/tools/build_frontend_data.py --verify
 # Requires ToME: byte-compare a fresh render with the checked-in tree
 TOME_ROOT=~/t-engine4 python3 backend/tools/build_frontend_data.py --check
 ```
+
+The backend scanners also support `--check`; `scan_categories.py`,
+`scan_prodigies.py`, `scan_dolls.py`, `generate_talent_names.py`, and
+`scan_stats.py` write only to explicit temporary outputs when testing a
+different engine version.
 
 Initial coverage is `late,late-adept`. Add contexts with `--contexts` only after
 the size budget is re-measured; Early/Mid currently fall back to the backend

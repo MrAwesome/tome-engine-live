@@ -12,9 +12,14 @@ from pathlib import Path
 BACKEND_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(BACKEND_DIR))
 
+import data_version  # noqa: E402
 import scan_dolls  # noqa: E402
 
 DATA_PATH = BACKEND_DIR / "data" / "birth_dolls.json"
+
+
+def checked_in_fixture_version() -> str:
+    return data_version.checked_in_engine_version()
 
 
 def engine_root() -> Path:
@@ -230,7 +235,17 @@ class EngineScanTests(unittest.TestCase):
             self.skipTest(f"ToME engine not found at {root}")
         self.root = root
 
+    def require_checked_in_engine(self) -> None:
+        fixture_version = checked_in_fixture_version()
+        root_version = data_version.engine_version(self.root)
+        if root_version != fixture_version:
+            self.skipTest(
+                f"checked-in birth data targets ToME {fixture_version}; "
+                f"engine root {self.root} reports {root_version}"
+            )
+
     def test_scan_matches_checked_in_data(self) -> None:
+        self.require_checked_in_engine()
         scanned = scan_dolls.scan_engine(self.root)
         current = json.loads(DATA_PATH.read_text(encoding="utf-8"))
         self.assertEqual(scanned, current)
@@ -239,11 +254,21 @@ class EngineScanTests(unittest.TestCase):
         first = scan_dolls.canonical_json(scan_dolls.scan_engine(self.root))
         second = scan_dolls.canonical_json(scan_dolls.scan_engine(self.root))
         self.assertEqual(first, second)
+        self.require_checked_in_engine()
         self.assertEqual(first, DATA_PATH.read_bytes())
 
     def test_new_2_0_starting_kits_use_new_slots(self) -> None:
         scanned = scan_dolls.scan_engine(self.root)
-        if "Fiend" not in scanned["class_equipment"]:
+        layer_pairs = {
+            (layer["role"], layer["tile"])
+            for kit in scanned["class_equipment"].values()
+            for layer in kit["layers"]
+        }
+        has_new_kits = {
+            ("hands", "hands_02.png"),
+            ("mainhand", "right_2hmace_01.png"),
+        }
+        if not has_new_kits.issubset(layer_pairs):
             self.skipTest("pre-2.0 tree has no new starting kits")
         unresolved = [
             warning
@@ -252,14 +277,8 @@ class EngineScanTests(unittest.TestCase):
             or "starting item has no slot" in warning
         ]
         self.assertEqual(unresolved, [])
-        self.assertIn(
-            {"role": "hands", "tile": "hands_02.png"},
-            scanned["class_equipment"]["Fiend"]["layers"],
-        )
-        self.assertIn(
-            {"role": "mainhand", "tile": "right_2hmace_01.png"},
-            scanned["class_equipment"]["Praetor"]["layers"],
-        )
+        for layer in sorted(has_new_kits):
+            self.assertIn(layer, layer_pairs)
 
 
 class HelperTests(unittest.TestCase):

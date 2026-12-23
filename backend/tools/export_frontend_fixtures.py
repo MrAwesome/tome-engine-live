@@ -33,6 +33,11 @@ from typing import Iterable
 REPO_ROOT = Path(__file__).resolve().parents[2]
 BACKEND_FIXTURES = REPO_ROOT / "backend" / "fixtures"
 FRONTEND_FIXTURES = REPO_ROOT / "frontend" / "fixtures"
+BACKEND_DIR = REPO_ROOT / "backend"
+if str(BACKEND_DIR) not in sys.path:
+    sys.path.insert(0, str(BACKEND_DIR))
+
+import data_version  # noqa: E402
 
 # Source name -> frontend name.  Keep the contract names: frontend fixtures use
 # the same filename patterns as the validator in backend/tools/validate_fixtures.py.
@@ -176,6 +181,14 @@ def main(argv: list[str] | None = None) -> int:
     if not src_dir.is_dir():
         print(f"error: fixture directory not found: {src_dir}", file=sys.stderr)
         return 2
+
+    if not args.check:
+        data_version.ensure_output_allowed(
+            "export_frontend_fixtures",
+            data_version.catalog_engine_version(src_dir / "catalog.json"),
+            [dest_dir],
+            [FRONTEND_FIXTURES],
+        )
 
     exports = regenerate(src_dir)
     if args.check:
