@@ -4947,6 +4947,108 @@ class WikiExportTests(unittest.TestCase):
         self.assertEqual(built["text"], "Deals #slot{T_X:0} damage and 3 more.")
         self.assertEqual(built["layout"], "verified")
 
+    def test_duplicate_literal_token_does_not_shift_splice(self):
+        row = {
+            "talent_id": "T_ILLUMINATE",
+            "name": "Illuminate",
+            "formats": {
+                "baseline": [
+                    {
+                        "ordinal": 1,
+                        "format": "(%s vs %s)",
+                        "args": ["spellpower", "physical save"],
+                        "spans": [
+                            {
+                                "arg_index": 1,
+                                "kind": "text",
+                                "token": "spellpower",
+                            },
+                            {
+                                "arg_index": 2,
+                                "kind": "text",
+                                "token": "physical save",
+                            },
+                        ],
+                    },
+                    {
+                        "ordinal": 2,
+                        "format": (
+                            "Creates a globe of pure light within a radius of %d "
+                            "that illuminates the area and deals %0.2f damage to "
+                            "all creatures.\n\t\tAt level 3, it also blinds all "
+                            "who see it (except the caster) for %d turns %s."
+                        ),
+                        "args": [
+                            7,
+                            102.35568865008,
+                            3,
+                            "(spellpower vs physical save)",
+                        ],
+                        "spans": [
+                            {
+                                "arg_index": 1,
+                                "token": "7",
+                                "start": 50,
+                                "finish": 50,
+                            },
+                            {
+                                "arg_index": 2,
+                                "token": "102.36",
+                                "start": 88,
+                                "finish": 93,
+                            },
+                            {
+                                "arg_index": 3,
+                                "token": "3",
+                                "start": 188,
+                                "finish": 188,
+                            },
+                            {
+                                "arg_index": 4,
+                                "token": "(spellpower vs physical save)",
+                            },
+                        ],
+                    },
+                ]
+            },
+            "texts": {
+                "baseline": {
+                    "record": (
+                        "<p>Creates a globe of pure light within a radius of 7 "
+                        "that illuminates the area and deals 102.36 damage to "
+                        "all creatures.</p><p>At level 3, it also blinds all who "
+                        "see it (except the caster) for 3 turns (spellpower vs "
+                        "physical save).</p>"
+                    )
+                }
+            },
+            "slots": [],
+        }
+        built = export.build_description(
+            row,
+            "baseline",
+            {
+                2: {
+                    1: "#slot{T_ILLUMINATE:0}",
+                    2: "#slot{T_ILLUMINATE:1}",
+                    3: "#slot{T_ILLUMINATE:2}",
+                }
+            },
+        )
+        self.assertEqual(
+            built["text"],
+            (
+                "<p>Creates a globe of pure light within a radius of "
+                "#slot{T_ILLUMINATE:0} that illuminates the area and deals "
+                "#slot{T_ILLUMINATE:1} damage to all creatures.</p>"
+                "<p>At level 3, it also blinds all who see it (except the "
+                "caster) for #slot{T_ILLUMINATE:2} turns (spellpower vs "
+                "physical save).</p>"
+            ),
+        )
+        self.assertEqual(built["layout"], "token_order")
+        self.assertEqual(built["placeholders"], 3)
+
     def test_sampled_slots_are_still_listed(self):
         rows = [
             {

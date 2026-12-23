@@ -277,6 +277,50 @@ def build_description(
     }
 
 
+def _token_occurrence_before_span(
+    event_text: str,
+    spans: Sequence[Mapping[str, Any]],
+    index: int,
+    token: str,
+) -> int:
+    """Count token occurrences in the event text before directive ``index``.
+
+    Recorded descriptions can contain the same literal token before the
+    directive that produced it (for example ``At level 3 ... for 3 turns``).
+    Span offsets are 1-based inclusive positions in the event's formatted
+    output; mask earlier directive spans so their repeated tokens are not
+    counted as literal context.
+    """
+    if not 0 < index <= len(spans):
+        return 0
+    span = spans[index - 1] or {}
+    start = span.get("start")
+    finish = span.get("finish")
+    if not isinstance(start, int) or not isinstance(finish, int):
+        return 0
+    if start < 1 or finish < start or start > len(event_text):
+        return 0
+    chars = list(event_text[: start - 1])
+    for other_index, other in enumerate(spans, start=1):
+        if other_index == index or not isinstance(other, Mapping):
+            continue
+        other_start = other.get("start")
+        other_finish = other.get("finish")
+        if (
+            not isinstance(other_start, int)
+            or not isinstance(other_finish, int)
+            or other_finish >= start
+            or other_start < 1
+            or other_finish < other_start
+        ):
+            continue
+        for position in range(
+            max(0, other_start - 1), min(len(chars), other_finish)
+        ):
+            chars[position] = "\0"
+    return "".join(chars).count(token)
+
+
 def _splice_recorded(
     recorded: str,
     events: Sequence[Mapping[str, Any]],
@@ -286,8 +330,8 @@ def _splice_recorded(
 
     Used when the format rebuild and the recorded description differ (some
     talents concatenate text outside ``tformat``).  The span token is the exact
-    string the engine printed, so an in-order search is stable for the review
-    sample; a miss is reported instead of guessed.
+    string the engine printed; span offsets disambiguate repeated literal
+    tokens, and a miss is reported instead of guessed.
     """
     text = recorded
     cursor = 0
@@ -296,6 +340,7 @@ def _splice_recorded(
     for event in events:
         placeholders = by_ordinal.get(int(event.get("ordinal", 0)), {})
         spans = event.get("spans") or []
+        event_text = render_format(event, {})
         for index in sorted(placeholders):
             total += 1
             token = ""
@@ -303,7 +348,17 @@ def _splice_recorded(
                 token = str((spans[index - 1] or {}).get("token") or "")
             if not token:
                 continue
-            position = text.find(token, cursor)
+            skip = _token_occurrence_before_span(event_text, spans, index, token)
+            position = -1
+            search_from = cursor
+            for _ in range(skip + 1):
+                found = text.find(token, search_from)
+                if found < 0:
+                    break
+                position = found
+                search_from = found + len(token)
+            if position < 0:
+                position = text.find(token, cursor)
             if position < 0:
                 position = text.find(token)
             if position < 0:
