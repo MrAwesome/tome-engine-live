@@ -289,7 +289,10 @@ def _token_occurrence_before_span(
     directive that produced it (for example ``At level 3 ... for 3 turns``).
     Span offsets are 1-based inclusive positions in the event's formatted
     output; mask earlier directive spans so their repeated tokens are not
-    counted as literal context.
+    counted as literal context.  Only literal occurrences after the previous
+    directive span boundary count, because ``_splice_recorded`` searches from
+    the recorded cursor after that previous placeholder (a literal token
+    before an earlier span is already behind the cursor).
     """
     if not 0 < index <= len(spans):
         return 0
@@ -301,6 +304,7 @@ def _token_occurrence_before_span(
     if start < 1 or finish < start or start > len(event_text):
         return 0
     chars = list(event_text[: start - 1])
+    lower = 0
     for other_index, other in enumerate(spans, start=1):
         if other_index == index or not isinstance(other, Mapping):
             continue
@@ -314,11 +318,12 @@ def _token_occurrence_before_span(
             or other_finish < other_start
         ):
             continue
+        lower = max(lower, other_finish)
         for position in range(
             max(0, other_start - 1), min(len(chars), other_finish)
         ):
             chars[position] = "\0"
-    return "".join(chars).count(token)
+    return "".join(chars[lower:]).count(token)
 
 
 def _splice_recorded(

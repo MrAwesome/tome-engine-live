@@ -6182,8 +6182,12 @@ SOURCE_REVIEWED_EXPRESSION_CARRIERS: dict[str, dict[str, Any]] = {
 # Phase 11 P11-3 (2026-12-19): reviewed source-backed notation for the 22
 # non-canonical ``ctwd`` rows and the unparenthesized percent/unit formulas.
 # Each row is exact-id guarded and shape-checked against the recorded call
-# arguments/transform (or sampled reason); foreign ids, shapes, and reasons
-# fall through to the existing fail-closed paths.  No new template is added:
+# arguments/transform (or sampled reason); a missing exact id (for example a
+# shifted slot ordinal after a new 2.0 format event) may use the same row only
+# when the exact talent id and correlated call shape match one reviewed row
+# uniquely; sampled reason-only rows stay exact-id only.  Foreign talent ids,
+# altered shapes/reasons, and ambiguous shapes fall through to the existing
+# fail-closed paths.  No new template is added:
 # genuine percentage ``ctwd`` rows use the wiki percentage parameter convention
 # with the remaining structural factor kept visible, while misattributed
 # ``ctwd`` fragments are routed to their exact source literal/variable/formula.
@@ -6632,31 +6636,67 @@ def _notation_args_equal(actual: Any, expected: Sequence[Any]) -> bool:
     return True
 
 
-def _reviewed_notation(
-    slot_id: str, slot: Mapping[str, Any], base: Mapping[str, Any]
-) -> dict[str, Any] | None:
-    """Apply an exact-id, shape-guarded P11-3 notation disposition."""
-    review = SOURCE_REVIEWED_NOTATION_CARRIERS.get(slot_id)
-    if review is None:
-        return None
+def _reviewed_notation_guards(
+    slot: Mapping[str, Any], review: Mapping[str, Any]
+) -> bool:
+    """Check the raw status and call/reason shape guards for one row."""
     source_status = review.get("source_status")
     if slot.get("status") != source_status:
-        return None
+        return False
     if source_status == "correlated":
         call = slot.get("call") or {}
         if call.get("fn") != review.get("call_fn") or call.get("kind") != "primitive":
-            return None
+            return False
         if not _notation_args_equal(slot.get("call_args"), review.get("call_args", ())):
-            return None
+            return False
         if _transform_chain(slot) != list(review.get("transform") or ()):
-            return None
-    else:
-        reason = slot.get("reason_code") or slot.get("reason_detail")
-        guards = review.get("from_reason") or ()
-        if isinstance(guards, str):
-            guards = (guards,)
-        if reason not in guards:
-            return None
+            return False
+        return True
+    reason = slot.get("reason_code") or slot.get("reason_detail")
+    guards = review.get("from_reason") or ()
+    if isinstance(guards, str):
+        guards = (guards,)
+    return reason in guards
+
+
+def _find_reviewed_notation(
+    slot_id: str, slot: Mapping[str, Any]
+) -> Mapping[str, Any] | None:
+    """Resolve the exact reviewed row, or a unique replaceable-ordinal match.
+
+    Exact ids stay authoritative and fail closed if their shape changes.  If
+    the exact id is absent (for example a shifted slot ordinal after a new
+    format event), the same talent's correlated reviewed rows are matched by
+    their raw status, call function/kind, call args, and transform.  Sampled
+    reason-only rows do not have that call-shape guard and stay exact-id only.
+    The fallback only applies when exactly one reviewed row matches, so
+    ambiguous shared shapes fail closed.
+    """
+    if slot_id in SOURCE_REVIEWED_NOTATION_CARRIERS:
+        review = SOURCE_REVIEWED_NOTATION_CARRIERS[slot_id]
+        return review if _reviewed_notation_guards(slot, review) else None
+    talent_id, separator, _ = slot_id.partition(":")
+    if not separator:
+        return None
+    matches = [
+        review
+        for key, review in SOURCE_REVIEWED_NOTATION_CARRIERS.items()
+        if key.partition(":")[0] == talent_id
+        and review.get("source_status") == "correlated"
+        and _reviewed_notation_guards(slot, review)
+    ]
+    if len(matches) == 1:
+        return matches[0]
+    return None
+
+
+def _reviewed_notation(
+    slot_id: str, slot: Mapping[str, Any], base: Mapping[str, Any]
+) -> dict[str, Any] | None:
+    """Apply an exact-id or unique-shape-guarded P11-3 notation disposition."""
+    review = _find_reviewed_notation(slot_id, slot)
+    if review is None:
+        return None
     notes = list(base.get("notes") or []) + list(review.get("notes") or [])
     result_status = review.get("result_status")
     if result_status == "ok":

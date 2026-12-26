@@ -1,7 +1,7 @@
 # Assumptions, caveats, and open questions
 
 Status: living document
-Last updated: 2026-12-22
+Last updated: 2026-12-26
 
 This is the working memory for the talent scaling extraction subproject. Update
 it when a scope decision, engine fact, or unresolved question would otherwise
@@ -344,6 +344,23 @@ answers are recorded in the decision log. What remains:
   C1 starts only after B2 and a wiki-batch go-ahead.
 
 ## Decision log
+
+### 2026-12-26
+
+- ToME 2.0 `Desc.vs` arguments add separate format events before the main
+  description (for example `techniques/finishing-moves.lua:65-70`,
+  `techniques/archery.lua:650-660`), which shifts numeric slot ordinals after
+  1.7.6. `wiki._find_reviewed_notation` keeps exact reviewed slot ids
+  authoritative (shape mismatch still fails closed) and allows a fallback only
+  for the same exact talent id whose raw status and correlated call
+  function/kind, `call_args`, and transform match exactly one reviewed row;
+  sampled reason-only rows stay exact-id only. Foreign talent ids, altered
+  args/transforms, and ambiguous shapes fail closed.
+- `export._token_occurrence_before_span` counts repeated literal tokens only
+  after the previous directive span boundary, matching `_splice_recorded`'s
+  recorded-text cursor; a literal token before an earlier span (for example
+  `range 3` before the first `%d` in `T_TERRIBLE_SIGHT`) must not shift a
+  later placeholder onto a later repeated token.
 
 ### 2026-12-22
 

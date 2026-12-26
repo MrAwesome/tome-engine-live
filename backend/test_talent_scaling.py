@@ -5049,6 +5049,99 @@ class WikiExportTests(unittest.TestCase):
         self.assertEqual(built["layout"], "token_order")
         self.assertEqual(built["placeholders"], 3)
 
+    def test_literal_token_before_previous_placeholder_does_not_shift_splice(self):
+        fmt = (
+            "While within range 3 of your Worm that Walks you can project an "
+            "aura of terror.\n\t\tAt the sight of two maddening horrors "
+            "fighting together all your foes in radius %d will be stunned for "
+            "%d turns %s.\n\n\t\tAdditionally your Shared Insanity effect will "
+            "cause enemies in radius 3 to lose %d spell save and %d defense "
+            "for 3 turns %s."
+        )
+        args = [4, 3, "(spellpower vs physical save)", 23, 23, "(bypass saves)"]
+        event = {
+            "ordinal": 2,
+            "format": fmt,
+            "args": args,
+            "spans": [],
+        }
+        plain = export.render_format(event, {})
+
+        def span(token, marker):
+            start = plain.index(marker) + len(marker) + 1
+            return {
+                "token": token,
+                "start": start,
+                "finish": start + len(token) - 1,
+            }
+
+        event["spans"] = [
+            {**span("4", "foes in radius "), "arg_index": 1},
+            {**span("3", "stunned for "), "arg_index": 2},
+            {"arg_index": 3, "token": "(spellpower vs physical save)"},
+            {**span("23", "to lose "), "arg_index": 4},
+            {**span("23", "save and "), "arg_index": 5},
+            {"arg_index": 6, "token": "(bypass saves)"},
+        ]
+        row = {
+            "talent_id": "T_TERRIBLE_SIGHT",
+            "formats": {
+                "baseline": [
+                    {
+                        "ordinal": 1,
+                        "format": "(%s vs %s)",
+                        "args": ["spellpower", "physical save"],
+                        "spans": [],
+                    },
+                    event,
+                ]
+            },
+            "texts": {
+                "baseline": {
+                    "record": (
+                        "<p>While within range 3 of your Worm that Walks you "
+                        "can project an aura of terror.</p><p>At the sight of "
+                        "two maddening horrors fighting together all your foes "
+                        "in radius 4 will be stunned for 3 turns (spellpower "
+                        "vs physical save).</p><p></p><p>Additionally your "
+                        "Shared Insanity effect will cause enemies in radius 3 "
+                        "to lose 23 spell save and 23 defense for 3 turns "
+                        "(bypass saves).</p>"
+                    )
+                }
+            },
+            "slots": [],
+        }
+        built = export.build_description(
+            row,
+            "baseline",
+            {
+                2: {
+                    1: "#slot{T_TERRIBLE_SIGHT:2}",
+                    2: "#slot{T_TERRIBLE_SIGHT:3}",
+                    4: "#slot{T_TERRIBLE_SIGHT:5}",
+                    5: "#slot{T_TERRIBLE_SIGHT:6}",
+                }
+            },
+        )
+        self.assertEqual(
+            built["text"],
+            (
+                "<p>While within range 3 of your Worm that Walks you can "
+                "project an aura of terror.</p><p>At the sight of two "
+                "maddening horrors fighting together all your foes in radius "
+                "#slot{T_TERRIBLE_SIGHT:2} will be stunned for "
+                "#slot{T_TERRIBLE_SIGHT:3} turns (spellpower vs physical "
+                "save).</p><p></p><p>Additionally your Shared Insanity effect "
+                "will cause enemies in radius 3 to lose "
+                "#slot{T_TERRIBLE_SIGHT:5} spell save and "
+                "#slot{T_TERRIBLE_SIGHT:6} defense for 3 turns (bypass "
+                "saves).</p>"
+            ),
+        )
+        self.assertEqual(built["layout"], "token_order")
+        self.assertEqual(built["placeholders"], 4)
+
     def test_sampled_slots_are_still_listed(self):
         rows = [
             {
@@ -26002,6 +26095,24 @@ class Phase11P3NotationNormalizationTests(unittest.TestCase):
         )
         self.assertNotIn("T_STEAMGUN_TURRET:2", wiki.SOURCE_REVIEWED_NOTATION_CARRIERS)
 
+    def test_shifted_ordinals_use_unique_reviewed_shape(self):
+        for shifted_id, source_id in (
+            ("T_UPPERCUT:3", "T_UPPERCUT:1"),
+            ("T_CALLED_SHOTS:9", "T_CALLED_SHOTS:2"),
+        ):
+            expected = self.CORRELATED[source_id]
+            with self.subTest(slot=shifted_id):
+                rendered = wiki.render_slot(
+                    shifted_id.split(":", 1)[0],
+                    self._correlated(shifted_id, expected),
+                )
+                self.assertEqual(rendered["status"], "ok")
+                self.assertEqual(rendered["fragment"], expected["fragment"])
+                self.assertEqual(rendered["template"], expected["template"])
+                self.assertEqual(rendered["args"], expected["args"])
+                self.assertEqual(rendered["rounding"], expected["rounding"])
+                self.assertEqual(rendered["source"], expected["source"])
+
     def test_exact_id_shape_and_reason_guards_fail_closed(self):
         blindside = self.CORRELATED["T_BLINDSIDE:1"]
         altered_shape = self._correlated("T_BLINDSIDE:1", blindside)
@@ -26009,12 +26120,59 @@ class Phase11P3NotationNormalizationTests(unittest.TestCase):
         rendered = wiki.render_slot("T_BLINDSIDE", altered_shape)
         self.assertNotEqual(rendered.get("fragment"), blindside["fragment"])
         self.assertIsNone(rendered.get("source"))
-        altered_id = wiki.render_slot(
+        altered_transform = self._correlated("T_BLINDSIDE:1", blindside)
+        altered_transform["transform"] = ["scale:31"]
+        rendered = wiki.render_slot("T_BLINDSIDE", altered_transform)
+        self.assertNotEqual(rendered.get("fragment"), blindside["fragment"])
+        self.assertIsNone(rendered.get("source"))
+        # A shifted ordinal with the exact reviewed shape may use the unique
+        # shape fallback; a foreign talent id never does.
+        shifted = wiki.render_slot(
             "T_BLINDSIDE",
             self._correlated("T_BLINDSIDE:99", blindside),
         )
-        self.assertNotEqual(altered_id.get("fragment"), blindside["fragment"])
-        self.assertIsNone(altered_id.get("source"))
+        self.assertEqual(shifted.get("fragment"), blindside["fragment"])
+        self.assertEqual(shifted.get("source"), blindside["source"])
+        foreign_talent = wiki.render_slot(
+            "T_FOREIGN",
+            self._correlated("T_FOREIGN:1", blindside),
+        )
+        self.assertNotEqual(foreign_talent.get("fragment"), blindside["fragment"])
+        self.assertIsNone(foreign_talent.get("source"))
+        altered_shifted = self._correlated("T_BLINDSIDE:99", blindside)
+        altered_shifted["call_args"] = ["T_BLINDSIDE", 0.7, 2.0]
+        rendered = wiki.render_slot("T_BLINDSIDE", altered_shifted)
+        self.assertNotEqual(rendered.get("fragment"), blindside["fragment"])
+        self.assertIsNone(rendered.get("source"))
+        # Sampled reason-only rows stay exact-id only.
+        sampled_shifted = wiki.render_slot(
+            "T_ALCHEMIST_PROTECTION",
+            self._sampled("T_ALCHEMIST_PROTECTION:99", "no_transform_fit"),
+        )
+        self.assertEqual(sampled_shifted["status"], "no_annotation")
+        self.assertIsNone(sampled_shifted.get("fragment"))
+        self.assertIsNone(sampled_shifted.get("source"))
+        # Ambiguous shared correlated shapes stay fail-closed.
+        with mock.patch.dict(
+            wiki.SOURCE_REVIEWED_NOTATION_CARRIERS,
+            {
+                "T_X:1": {**blindside, "call_args": ["T_X", 0.7, 1.9]},
+                "T_X:2": {**blindside, "call_args": ["T_X", 0.7, 1.9]},
+            },
+        ):
+            ambiguous = wiki.render_slot(
+                "T_X",
+                self._correlated(
+                    "T_X:99",
+                    {
+                        "fn": blindside["fn"],
+                        "call_args": ["T_X", 0.7, 1.9],
+                        "transform": blindside["transform"],
+                    },
+                ),
+            )
+        self.assertNotEqual(ambiguous.get("fragment"), blindside["fragment"])
+        self.assertIsNone(ambiguous.get("source"))
 
         for slot_id in ("T_DETONATE:11", "T_GOLEM_MOLTEN_SKIN:1"):
             expected = self.PERCENT[slot_id][0]
