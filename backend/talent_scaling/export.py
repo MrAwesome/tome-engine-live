@@ -116,6 +116,11 @@ _TOKEN = re.compile(
     r"(?P<conv>[diouxXeEfgGscq%])"
 )
 _TAG = re.compile(r"<[^>]+>")
+_MARKUP = re.compile(
+    r"<[^>]+>"
+    r"|#[A-Za-z0-9_]+#"
+    r"|&(?:#[0-9]+|#x[0-9A-Fa-f]+|[A-Za-z][A-Za-z0-9]+);"
+)
 
 
 def _value(event: Mapping[str, Any], index: int) -> Any:
@@ -277,6 +282,37 @@ def build_description(
     }
 
 
+def _visible_mask(text: str) -> list[bool]:
+    """Return per-character visibility, masking HTML and engine markup.
+
+    Recorded descriptions carry HTML tags/style attributes (`#6FFF83` in a
+    color span) while formatted event text carries the engine's pseudo markup
+    (`#6FFF83#...`).  Numeric tokens inside either markup are never the visible
+    scaling span and must not be matched or counted by the splice.
+    """
+    mask = [True] * len(text)
+    for match in _MARKUP.finditer(text):
+        for position in range(match.start(), match.end()):
+            mask[position] = False
+    return mask
+
+
+def _find_visible_token(text: str, token: str, start: int) -> int:
+    """Find the first fully visible ``token`` at or after raw offset ``start``."""
+    if not token:
+        return -1
+    mask = _visible_mask(text)
+    position = max(0, start)
+    while True:
+        found = text.find(token, position)
+        if found < 0:
+            return -1
+        end = found + len(token)
+        if all(mask[index] for index in range(found, end)):
+            return found
+        position = found + 1
+
+
 def _token_occurrence_before_span(
     event_text: str,
     spans: Sequence[Mapping[str, Any]],
@@ -303,7 +339,12 @@ def _token_occurrence_before_span(
         return 0
     if start < 1 or finish < start or start > len(event_text):
         return 0
-    chars = list(event_text[: start - 1])
+    prefix = event_text[: start - 1]
+    chars = list(prefix)
+    visible = _visible_mask(prefix)
+    for position in range(len(chars)):
+        if not visible[position]:
+            chars[position] = "\0"
     lower = 0
     for other_index, other in enumerate(spans, start=1):
         if other_index == index or not isinstance(other, Mapping):
@@ -357,15 +398,15 @@ def _splice_recorded(
             position = -1
             search_from = cursor
             for _ in range(skip + 1):
-                found = text.find(token, search_from)
+                found = _find_visible_token(text, token, search_from)
                 if found < 0:
                     break
                 position = found
                 search_from = found + len(token)
             if position < 0:
-                position = text.find(token, cursor)
+                position = _find_visible_token(text, token, cursor)
             if position < 0:
-                position = text.find(token)
+                position = _find_visible_token(text, token, 0)
             if position < 0:
                 continue
             placeholder = placeholders[index]

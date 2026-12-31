@@ -3272,7 +3272,7 @@ SOURCE_REVIEWED_SQRT: dict[str, dict[str, Any]] = {
     },
     "T_UNARMED_MASTERY:0": {
         "literal": {
-            "text": "100 * sqrt(Talent Level / 5) / 1.5",
+            "text": "(100 * sqrt(Talent Level / 5) / 1.5)",
             "source": "game/modules/tome/data/talents/techniques/unarmed-training.lua:67",
         },
     },
@@ -3930,7 +3930,7 @@ SOURCE_REVIEWED_EXACT_LITERALS: dict[str, dict[str, Any]] = {
     "T_OVERRUN:2": {
         "from_reason": ("expression_unverified", "no_transform_fit"),
         "literal": {
-            "text": "100 * sqrt(Talent Level / 5) / 1.5",
+            "text": "(100 * sqrt(Talent Level / 5) / 1.5)",
             "source": (
                 "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
                 "mecharachnid.lua:714,777"
@@ -6176,6 +6176,21 @@ SOURCE_REVIEWED_EXPRESSION_CARRIERS: dict[str, dict[str, Any]] = {
             "22-24,35,191-197,262"
         ),
     },
+    # ``getHaste`` is ``math.min(0.5, combatTalentSpellDamage(t, 0.1, 0.4))``
+    # and info prints it as ``* 100`` (``celestial/sun.lua:193,204``).  The
+    # constant-grid discovery character cannot distinguish the display *100
+    # from a spurious ``0.25 * Max Life`` product, so this exact source form
+    # pins the call, the display factor and the min cap.
+    "T_SUNCLOAK:0": {
+        "from_reason": ("expression_unverified", "no_transform_fit"),
+        "fragment": "min(50, {{ctspd|10|40}})",
+        "template": "ctspd",
+        "args": ["10", "40"],
+        "rounding": None,
+        "source": (
+            "game/modules/tome/data/talents/celestial/sun.lua:193,204"
+        ),
+    },
 }
 
 
@@ -6293,6 +6308,27 @@ SOURCE_REVIEWED_NOTATION_CARRIERS: dict[str, dict[str, Any]] = {
         "source": (
             "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
             "other.lua:1554,1563-1567"
+        ),
+    },
+    # Warp Mines detection is ``max(1, trapPower) * 0.8`` where trapPower wraps
+    # ``combatScale`` in ``math.max(1, ...)`` (spacetime-folding.lua:217,235).
+    # The raw call/transform cannot express the unobserved clamp, so pin the
+    # source form without outer parentheses (the sentence already supplies them).
+    "T_WARP_MINES:2": {
+        "source_status": "correlated",
+        "call_fn": "combatScale",
+        "call_args": [12, 0, 0, 75, 75],
+        "transform": ["scale:4/5"],
+        "result_status": "ok",
+        "fragment": (
+            "max(1, {{cs|Talent Level * 0.15 * Mag|0|0|75|75}}) * 0.8"
+        ),
+        "template": "cs",
+        "args": ["Talent Level * 0.15 * Mag", "0", "0", "75", "75"],
+        "rounding": None,
+        "source": (
+            "game/modules/tome/data/talents/chronomancy/"
+            "spacetime-folding.lua:217,235"
         ),
     },
     "T_VOLLEY:2": {
@@ -7260,6 +7296,17 @@ SOURCE_REVIEWED_LOOSE_PARENTHESES: dict[str, dict[str, Any]] = {
         "args": ["10", "40"],
         "source": "game/modules/tome/data/talents/gifts/call.lua:79",
     },
+    # Quick50 follow-up (2026-12-26): ``getDam`` is
+    # ``5 + combatTalentSpellDamage(t, 10, 250) / 10`` (deeprock.lua:70), which
+    # is displayed as ``0.1 * {{ctspd|10|250}} + 5`` before the sentence percent.
+    "T_VOLCANIC_ROCK:10": {
+        "source_status": "sampled",
+        "reason_code": "no_transform_fit",
+        "fragment": "0.1 * {{ctspd|10|250}} + 5",
+        "template": "ctspd",
+        "args": ["10", "250"],
+        "source": "game/modules/tome/data/talents/spells/deeprock.lua:70",
+    },
 }
 
 
@@ -7515,7 +7562,7 @@ SOURCE_REVIEWED_VARIABLE: dict[str, dict[str, Any]] = {
     "T_THROW_BOMB:0": {
         "from_reason": "equipment_state",
         "variable": {
-            "text": "gem-dependent",
+            "text": "a gem-dependent amount of",
             "source": (
                 "game/modules/tome/data/talents/spells/explosives.lua:140-143"
             ),
@@ -10324,6 +10371,41 @@ SOURCE_REVIEWED_TEXT: dict[str, dict[str, Any]] = {
             }
         ],
     },
+    # P13-1 Throw Bomb damage-type review (2026-12-26).  ``computeDamage``
+    # selects the damage type from the active Acid/Lightning/Frost/Fire
+    # Infusion (physical when none is active), while info defaults to fire only
+    # when no alchemist ammo is equipped (``spells/explosives.lua:44-56,140-147``).
+    # The baseline ``fire`` text argument is therefore state-dependent and must
+    # not be emitted as an unconditional damage type.
+    "T_THROW_BOMB:1": {
+        "from_baseline": "fire",
+        "variable": {
+            "text": "infusion-dependent",
+            "source": (
+                "game/modules/tome/data/talents/spells/explosives.lua:44-56,"
+                "140-147"
+            ),
+        },
+        "notes": [
+            {
+                "text": (
+                    "The damage type is selected by computeDamage from the "
+                    "active Acid, Lightning, Frost or Fire Infusion (physical "
+                    "otherwise); the baseline fire type is only the no-ammo "
+                    "info default "
+                    "(game/modules/tome/data/talents/spells/explosives.lua:"
+                    "44-56,140-147)."
+                ),
+                "kind": "equipment_state",
+                "evidence": None,
+                "source": "source_reviewed",
+                "source_ref": (
+                    "game/modules/tome/data/talents/spells/explosives.lua:"
+                    "44-56,140-147"
+                ),
+            }
+        ],
+    },
 }
 
 
@@ -11240,6 +11322,7 @@ def render_trap_fragment(
     divisor: Any = 1,
     rounding: Any = None,
     mode: Any = None,
+    parenthesize: bool = True,
 ) -> dict[str, Any]:
     """Render one trap-effectiveness value against the ``trap`` template.
 
@@ -11341,8 +11424,10 @@ def render_trap_fragment(
             fragment = f"(({body}) / {_num(divisor_value)})"
     elif offset_value == 0 and coefficient_value == 1:
         fragment = call
-    else:
+    elif parenthesize:
         fragment = f"({body})"
+    else:
+        fragment = body
     return {
         "status": "ok",
         "template": TRAP_TEMPLATE,
@@ -11498,6 +11583,10 @@ TRAP_SLOTS: dict[str, dict[str, Any]] = {
         "offset": 10,
         "divisor": 1,
         "rounding": None,
+        # The engine sentence already wraps this slot in parentheses
+        # (``(%0.2f nature damage over 5 turns)``); adding another wrapper at
+        # render time produces ``((...))``.
+        "parenthesize": False,
         "source": "game/modules/tome/data/talents/cunning/traps.lua:1407",
     },
     # Phase 6 cohort v2 trap-template extension (P6-4, 2026-12-15).
@@ -11664,6 +11753,7 @@ def _trap_slot(
         offset=spec["offset"],
         divisor=spec["divisor"],
         rounding=spec.get("rounding"),
+        parenthesize=spec.get("parenthesize", True),
     )
     if rendered.get("status") != "ok":
         return rendered

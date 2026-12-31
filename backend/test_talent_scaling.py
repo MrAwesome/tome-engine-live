@@ -4745,7 +4745,7 @@ class TrapSlotRecoveryTests(unittest.TestCase):
         "T_FREEZING_TRAP:1": "((10 + {{trap|25|100|Cun}} * 15) / 3)",
         "T_NIGHTSHADE_TRAP:0": "(20 + {{trap|25|100|Cun}} * 35)",
         "T_NIGHTSHADE_TRAP:1": "((20 + {{trap|25|100|Cun}} * 35) / 10)",
-        "T_POISON_GAS_TRAP:0": "(10 + {{trap|25|100|Cun}} * 25)",
+        "T_POISON_GAS_TRAP:0": "10 + {{trap|25|100|Cun}} * 25",
         "T_DISARMING_TRAP:0": "(10 + {{trap|25|100|Cun}} * 30)",
         "T_GRAVITIC_TRAP:0": "(10 + {{trap|25|100|Mag}} * 10)",
     }
@@ -11935,7 +11935,7 @@ class SqrtSourceReviewTests(unittest.TestCase):
             "game/modules/tome/data/talents/spells/staff-combat.lua:100",
         ),
         "T_UNARMED_MASTERY:0": (
-            "100 * sqrt(Talent Level / 5) / 1.5",
+            "(100 * sqrt(Talent Level / 5) / 1.5)",
             "game/modules/tome/data/talents/techniques/unarmed-training.lua:67",
         ),
         "T_STRENGTH_OF_PURPOSE:0": (
@@ -12758,7 +12758,7 @@ class ExactLiteralSourceReviewTests(unittest.TestCase):
             "calamity.lua:98-106,120,122",
         ),
         "T_OVERRUN:2": (
-            "100 * sqrt(Talent Level / 5) / 1.5",
+            "(100 * sqrt(Talent Level / 5) / 1.5)",
             "game/addons/tome-orcs/tome-orcs/data/talents/steam/"
             "mecharachnid.lua:714,777",
         ),
@@ -17607,7 +17607,7 @@ class F2cLiteralSourceReviewTests(unittest.TestCase):
             "T_KNIFE_MASTERY:0": "100 * sqrt(Talent Level / 5) / 1.5",
             "T_SLING_MASTERY:0": "100 * sqrt(Talent Level / 5) / 1.5",
             "T_STAFF_MASTERY:0": "100 * sqrt(Talent Level / 5) / 1.5",
-            "T_UNARMED_MASTERY:0": "100 * sqrt(Talent Level / 5) / 1.5",
+            "T_UNARMED_MASTERY:0": "(100 * sqrt(Talent Level / 5) / 1.5)",
             "T_STRENGTH_OF_PURPOSE:0": "100 * sqrt(Talent Level / 5) / 1.5",
             "T_STEAMSAW_MASTERY:0": "100 * sqrt(Talent Level / 5) / 1.5",
             "T_PSIBLADES:0": "1.076 + 0.324 * sqrt(Talent Level)",
@@ -17749,7 +17749,7 @@ class F2dVariableTextTests(unittest.TestCase):
         },
         "T_THROW_BOMB:0": {
             "reasons": ("equipment_state",),
-            "text": "gem-dependent",
+            "text": "a gem-dependent amount of",
             "source": (
                 "game/modules/tome/data/talents/spells/explosives.lua:140-143"
             ),
@@ -18068,7 +18068,7 @@ class F2dVariableTextTests(unittest.TestCase):
         )
         self.assertEqual(
             pagegen.render_description(talent, payload["slots"]),
-            "Efficiency inscription-dependent%.",
+            "Efficiency inscription-dependent.",
         )
 
     def test_existing_status_buckets_are_unchanged(self):
@@ -18438,7 +18438,7 @@ class F3HardTailTests(unittest.TestCase):
             payload["talents"]["T_ANOMALY_FLAWED_DESIGN"],
             payload["slots"],
         )
-        self.assertIn("by a randomized value%", flawed_desc)
+        self.assertIn("by a randomized value.", flawed_desc)
         self.assertNotIn("#slot{", flawed_desc)
         shaloren_desc = pagegen.render_description(
             payload["talents"]["T_SHALOREN_SPEED"],
@@ -18680,7 +18680,7 @@ class F4LastSixPagesTests(unittest.TestCase):
                 "Learning this talent also increases your solipsism threshold "
                 "by 10% (currently #slot{T_BALANCE:2}%).",
                 "T_BALANCE:2",
-                "currently the accumulated solipsism threshold%",
+                "currently the accumulated solipsism threshold",
             ),
             "T_BLOCK": (
                 "Reducing all non-Mind damage by #slot{T_BLOCK:0}.",
@@ -18935,12 +18935,14 @@ class Phase6VariableTextTests(unittest.TestCase):
                     },
                     {slot_id: rendered},
                 )
-                self.assertEqual(
-                    page_text,
-                    expected["description"].replace(
-                        f"#slot{{{slot_id}}}", text
-                    ),
-                )
+                expected_text = expected["description"]
+                token = f"#slot{{{slot_id}}}"
+                if token + "%" in expected_text and rendered["status"] == "variable":
+                    expected_text = expected_text.replace(
+                        token + "%", text.rstrip()
+                    )
+                expected_text = expected_text.replace(token, text)
+                self.assertEqual(page_text, expected_text)
                 self.assertNotIn(expected["note"], page_text)
                 self.assertNotIn(expected["source"], page_text)
                 self.assertNotIn("#slot", page_text)
@@ -19973,12 +19975,14 @@ class Phase7CohortV3VariableTextTests(unittest.TestCase):
                     },
                     {slot_id: rendered},
                 )
-                self.assertEqual(
-                    page_text,
-                    expected["description"].replace(
-                        f"#slot{{{slot_id}}}", text
-                    ),
-                )
+                expected_text = expected["description"]
+                token = f"#slot{{{slot_id}}}"
+                if token + "%" in expected_text and rendered["status"] == "variable":
+                    expected_text = expected_text.replace(
+                        token + "%", text.rstrip()
+                    )
+                expected_text = expected_text.replace(token, text)
+                self.assertEqual(page_text, expected_text)
                 self.assertNotIn(expected["note"], page_text)
                 self.assertNotIn(expected["source"], page_text)
                 self.assertNotIn("#slot", page_text)
@@ -20406,12 +20410,14 @@ class Phase8CohortV4VariableTextTests(unittest.TestCase):
                     },
                     {slot_id: rendered},
                 )
-                self.assertEqual(
-                    page_text,
-                    expected["description"].replace(
-                        f"#slot{{{slot_id}}}", text
-                    ),
-                )
+                expected_text = expected["description"]
+                token = f"#slot{{{slot_id}}}"
+                if token + "%" in expected_text and rendered["status"] == "variable":
+                    expected_text = expected_text.replace(
+                        token + "%", text.rstrip()
+                    )
+                expected_text = expected_text.replace(token, text)
+                self.assertEqual(page_text, expected_text)
                 self.assertNotIn(expected["note"], page_text)
                 self.assertNotIn(expected["source"], page_text)
                 self.assertNotIn("#slot", page_text)
@@ -22462,12 +22468,14 @@ class Phase9CohortV5VariableTextTests(unittest.TestCase):
                     },
                     {slot_id: rendered},
                 )
-                self.assertEqual(
-                    page_text,
-                    expected["description"].replace(
-                        f"#slot{{{slot_id}}}", text
-                    ),
-                )
+                expected_text = expected["description"]
+                token = f"#slot{{{slot_id}}}"
+                if token + "%" in expected_text and rendered["status"] == "variable":
+                    expected_text = expected_text.replace(
+                        token + "%", text.rstrip()
+                    )
+                expected_text = expected_text.replace(token, text)
+                self.assertEqual(page_text, expected_text)
                 note = rendered["notes"][0]["text"]
                 self.assertNotIn(note, page_text)
                 self.assertNotIn(expected["source"], page_text)
@@ -23134,22 +23142,22 @@ class Phase9CohortV5VariableTextIITests(unittest.TestCase):
                 "(up to a mana- and sustain-dependent value, capped at the max)."
             ),
             "T_PLASMA_BOLT:3": (
-                "reduced by a current-energy-dependent value% and"
+                "reduced by a current-energy-dependent value and"
             ),
             "T_SOLIPSISM:5": (
-                "(currently a learned-talent-based value%), reducing"
+                "(currently a learned-talent-based value), reducing"
             ),
             "T_UNSEEN_FORCE:8": (
-                "(currently: a live critical damage bonus%)"
+                "(currently: a live critical damage bonus)"
             ),
             "T_HEAVY_WEAPON_EXPERTISE:0": (
-                "dealing a Flame Jet-dependent value% steamgun damage"
+                "dealing a Flame Jet-dependent value steamgun damage"
             ),
             "T_HEAVY_WEAPON_EXPERTISE:3": (
-                "deals a Stormstrike-dependent value% shockstaff damage"
+                "deals a Stormstrike-dependent value shockstaff damage"
             ),
             "T_HEAVY_WEAPON_EXPERTISE:6": (
-                "dealing a Flechette Burst-dependent value% steamgun damage"
+                "dealing a Flechette Burst-dependent value steamgun damage"
             ),
         }
         for slot_id, expected in self.VARIABLES.items():
@@ -23188,9 +23196,12 @@ class Phase9CohortV5VariableTextIITests(unittest.TestCase):
                 description = expected["description"]
                 rendered = description
                 for other_id, other in self.VARIABLES.items():
-                    rendered = rendered.replace(
-                        f"#slot{{{other_id}}}", other["text"]
-                    )
+                    token = f"#slot{{{other_id}}}"
+                    if token + "%" in rendered:
+                        rendered = rendered.replace(
+                            token + "%", other["text"].rstrip()
+                        )
+                    rendered = rendered.replace(token, other["text"])
                 self.assertEqual(page_text, rendered)
 
     def test_variable_text_rejects_template_markup_x_and_placeholders(self):
@@ -23853,7 +23864,7 @@ class Phase10CohortV6KnifeVariablesTests(unittest.TestCase):
         "Net Damage: a live character-dependent minimum - "
         "a live character-dependent maximum\n\n"
         "Accuracy: a live character-dependent accuracy (knife)\n\n"
-        "Crit Chance: a live character-dependent crit chance%"
+        "Crit Chance: a live character-dependent crit chance"
     )
 
     VARIABLES = {
@@ -23981,7 +23992,7 @@ class Phase10CohortV6KnifeVariablesTests(unittest.TestCase):
                 "Combat.lua:1445-1459",
             ),
             "phrase": (
-                "Crit Chance: a live character-dependent crit chance%"
+                "Crit Chance: a live character-dependent crit chance"
             ),
         },
     }
@@ -24785,6 +24796,7 @@ class BaselineTextRepairTests(unittest.TestCase):
         "T_REVELATION:3": "the selected prophecy",
         "T_TWIST_FATE:1": "the held anomaly",
         "T_TWOFOLD_CURSE:1": "the selected prophecy",
+        "T_THROW_BOMB:1": "infusion-dependent",
     }
 
     @staticmethod
@@ -25129,6 +25141,10 @@ class Phase11P2ExpressionRepairTests(unittest.TestCase):
                 "22-24,35,191-197,262"
             ),
         ),
+        "T_SUNCLOAK:0": (
+            "min(50, {{ctspd|10|40}})",
+            "game/modules/tome/data/talents/celestial/sun.lua:193,204",
+        ),
     }
 
     @staticmethod
@@ -25170,9 +25186,13 @@ class Phase11P2ExpressionRepairTests(unittest.TestCase):
                     self.assertEqual(rendered["status"], "ok")
                     self.assertEqual(rendered["fragment"], fragment)
                     self.assertEqual(rendered["source"], source)
-                    self.assertEqual(rendered["args"], ["0.2", "1", "0.75"]
-                                     if slot_id != "T_SKIRMISHER_TRAINED_REACTIONS:2"
-                                     else ["18", "3", "10"])
+                    if slot_id == "T_SKIRMISHER_TRAINED_REACTIONS:2":
+                        expected_args = ["18", "3", "10"]
+                    elif slot_id == "T_SUNCLOAK:0":
+                        expected_args = ["10", "40"]
+                    else:
+                        expected_args = ["0.2", "1", "0.75"]
+                    self.assertEqual(rendered["args"], expected_args)
                     self.assertIsNone(rendered["rounding"])
                     self.assertIsNone(rendered.get("reason"))
                     self.assertIsNone(rendered.get("literal"))
@@ -25773,6 +25793,22 @@ class Phase11P3NotationNormalizationTests(unittest.TestCase):
             "rounding": None,
             "source": "game/addons/tome-orcs/tome-orcs/data/talents/steam/other.lua:1554,1563-1567",
         },
+        "T_WARP_MINES:2": {
+            "fn": "combatScale",
+            "call_args": [12, 0, 0, 75, 75],
+            "transform": ["scale:4/5"],
+            "status": "ok",
+            "fragment": (
+                "max(1, {{cs|Talent Level * 0.15 * Mag|0|0|75|75}}) * 0.8"
+            ),
+            "template": "cs",
+            "args": ["Talent Level * 0.15 * Mag", "0", "0", "75", "75"],
+            "rounding": None,
+            "source": (
+                "game/modules/tome/data/talents/chronomancy/"
+                "spacetime-folding.lua:217,235"
+            ),
+        },
         "T_VOLLEY:2": {
             "fn": "combatTalentWeaponDamage",
             "call_args": ["T_VOLLEY", 0.6, 1.4],
@@ -25977,12 +26013,12 @@ class Phase11P3NotationNormalizationTests(unittest.TestCase):
             "arg_values": {},
         }
 
-    def test_reviewed_notation_map_accounts_for_all_33_changed_rows(self):
+    def test_reviewed_notation_map_accounts_for_all_34_changed_rows(self):
         self.assertEqual(
             set(wiki.SOURCE_REVIEWED_NOTATION_CARRIERS),
             set(self.CORRELATED) | set(self.PERCENT),
         )
-        self.assertEqual(len(self.CORRELATED), 19)
+        self.assertEqual(len(self.CORRELATED), 20)
         self.assertEqual(len(self.PERCENT), 14)
         for slot_id, review in wiki.SOURCE_REVIEWED_NOTATION_CARRIERS.items():
             with self.subTest(slot=slot_id):
@@ -26191,7 +26227,7 @@ class Phase11P3NotationNormalizationTests(unittest.TestCase):
             for review in wiki.SOURCE_REVIEWED_NOTATION_CARRIERS.values()
             if review.get("template")
         }
-        self.assertEqual(templates, {"ctwd", "cts"})
+        self.assertEqual(templates, {"ctwd", "cts", "cs"})
         allowed = set(wiki.TEMPLATE_BY_FN.values()) | {"trap"}
         self.assertTrue(templates <= allowed)
 
@@ -27181,7 +27217,7 @@ class Phase12P2LooseArithmeticParenthesesTests(unittest.TestCase):
         "T_RESONANT_FOCUS:0 T_SAWWHEELS:0 T_SET_UP:2 T_SKATE:1 "
         "T_SKIRMISHER:0 T_SLIME_SPIT:2 T_STEADY_SHOT:1 T_THICK_FUR:0 "
         "T_THICK_FUR:1 T_THROWING_KNIVES:14 T_TRICK_SHOT:2 "
-        "T_TRICK_SHOT:4 T_WARDEN_S_CALL:1"
+        "T_TRICK_SHOT:4 T_VOLCANIC_ROCK:10 T_WARDEN_S_CALL:1"
     ).split()
     MEASURED_POINTS = (
         "T_ARROW_THREADING:0 T_CHARGED_SHIELD:2 T_CHARGED_SHIELD:3 "
@@ -27238,6 +27274,15 @@ class Phase12P2LooseArithmeticParenthesesTests(unittest.TestCase):
                     "line": 36,
                 }
             ]
+        elif slot_id == "T_VOLCANIC_ROCK:10":
+            calls = [
+                {
+                    "fn": "combatTalentSpellDamage",
+                    "args": ["T_VOLCANIC_ROCK", 10, 250],
+                    "source": "@1.7.6/data/talents/spells/deeprock.lua",
+                    "line": 70,
+                }
+            ]
         return expr.Resolution(
             True,
             expression=review["fragment"],
@@ -27274,15 +27319,15 @@ class Phase12P2LooseArithmeticParenthesesTests(unittest.TestCase):
             return ", and more."
         return "%."
 
-    def test_map_accounts_for_exact_42_reviewed_rows_and_sources(self):
+    def test_map_accounts_for_exact_43_reviewed_rows_and_sources(self):
         expected = (
             set(self.MEASURED_PERCENT)
             | set(self.MEASURED_POINTS)
             | set(self.MEDITATION_SIBLINGS)
         )
-        self.assertEqual(len(self.MEASURED_PERCENT), 32)
+        self.assertEqual(len(self.MEASURED_PERCENT), 33)
         self.assertEqual(len(self.MEASURED_POINTS), 8)
-        self.assertEqual(len(expected), 42)
+        self.assertEqual(len(expected), 43)
         self.assertEqual(self.targets, expected)
         for slot_id, review in wiki.SOURCE_REVIEWED_LOOSE_PARENTHESES.items():
             with self.subTest(slot=slot_id):
@@ -28232,6 +28277,729 @@ class Phase13P1TalentSymbolLinkTests(unittest.TestCase):
             "[[Resilience (talent)|Resilience]]-dependent.",
         )
         self.assertEqual(slots, before_slots)
+
+
+class FollowupParenthesesTests(unittest.TestCase):
+    """Quick50 defect 5: reviewed parentheses, clamp, and no double wrappers."""
+
+    @staticmethod
+    def _sampled(slot_id, reason="no_transform_fit"):
+        return {
+            "slot_id": slot_id,
+            "kind": "numeric",
+            "status": "sampled",
+            "reason_code": reason,
+            "transform": [],
+            "call": None,
+            "arg_values": {},
+        }
+
+    def test_overrun_and_unarmed_mastery_render_parenthesized_percent(self):
+        cases = {
+            "T_OVERRUN:2": (
+                "no_transform_fit",
+                "Deals #slot{T_OVERRUN:2}% damage.",
+                "Deals (100 * sqrt(Talent Level / 5) / 1.5)% damage.",
+            ),
+            "T_UNARMED_MASTERY:0": (
+                "conditional_value",
+                "Increases all unarmed damage by "
+                "#slot{T_UNARMED_MASTERY:0}%.",
+                "Increases all unarmed damage by "
+                "(100 * sqrt(Talent Level / 5) / 1.5)%.",
+            ),
+        }
+        for slot_id, (reason, description, expected) in cases.items():
+            with self.subTest(slot=slot_id):
+                rendered = wiki.render_slot(
+                    slot_id.split(":", 1)[0], self._sampled(slot_id, reason)
+                )
+                self.assertEqual(rendered["status"], "literal")
+                self.assertTrue(rendered["literal"]["text"].startswith("("))
+                self.assertTrue(rendered["literal"]["text"].endswith(")"))
+                desc = pagegen.render_description(
+                    {"talent_id": slot_id.split(":", 1)[0], "description": description},
+                    {slot_id: rendered},
+                )
+                self.assertEqual(desc, expected)
+
+    def test_volcanic_rock_getdam_is_parenthesized_before_percent(self):
+        slot = self._sampled("T_VOLCANIC_ROCK:10")
+        rendered = wiki.render_slot("T_VOLCANIC_ROCK", slot)
+        self.assertEqual(rendered["status"], "no_annotation")
+        resolution = expr.Resolution(
+            True,
+            expression="0.1 * {{ctspd|10|250}} + 5",
+            checked=1,
+            calls=[
+                {
+                    "fn": "combatTalentSpellDamage",
+                    "args": ["T_VOLCANIC_ROCK", 10, 250],
+                    "source": "@1.7.6/data/talents/spells/deeprock.lua",
+                    "line": 70,
+                }
+            ],
+            candidate="0.1 * {{ctspd|10|250}} + 5",
+        )
+        with mock.patch.object(wiki.expr_module, "resolve", return_value=resolution):
+            result = wiki.verify_expression(
+                "T_VOLCANIC_ROCK",
+                rendered,
+                slot,
+                {"talent_id": "T_VOLCANIC_ROCK"},
+                {"baseline": {}},
+                source_root=Path("/nonexistent"),
+            )
+        self.assertEqual(result["status"], "ok")
+        self.assertEqual(
+            result["fragment"], "(0.1 * {{ctspd|10|250}} + 5)"
+        )
+        desc = pagegen.render_description(
+            {
+                "talent_id": "T_VOLCANIC_ROCK",
+                "description": "Deals #slot{T_VOLCANIC_ROCK:10}% damage.",
+            },
+            {"T_VOLCANIC_ROCK:10": result},
+        )
+        self.assertEqual(desc, "Deals (0.1 * {{ctspd|10|250}} + 5)% damage.")
+
+    def test_poison_gas_trap_does_not_double_parentheses(self):
+        rendered = wiki.render_slot(
+            "T_POISON_GAS_TRAP", self._sampled("T_POISON_GAS_TRAP:0")
+        )
+        self.assertEqual(rendered["status"], "ok")
+        self.assertEqual(
+            rendered["fragment"], "10 + {{trap|25|100|Cun}} * 25"
+        )
+        desc = pagegen.render_description(
+            {
+                "talent_id": "T_POISON_GAS_TRAP",
+                "description": (
+                    "Each turn, the cloud poisons all within "
+                    "(#slot{T_POISON_GAS_TRAP:0} nature damage over 5 turns)."
+                ),
+            },
+            {"T_POISON_GAS_TRAP:0": rendered},
+        )
+        self.assertEqual(
+            desc,
+            "Each turn, the cloud poisons all within "
+            "(10 + {{trap|25|100|Cun}} * 25 nature damage over 5 turns).",
+        )
+        self.assertNotIn("((", desc)
+
+    def test_warp_mines_restores_max_one_clamp_and_avoids_double_parens(self):
+        slot = {
+            "slot_id": "T_WARP_MINES:2",
+            "kind": "numeric",
+            "status": "correlated",
+            "call": {"fn": "combatScale", "kind": "primitive", "ordinal": 3},
+            "call_args": [12, 0, 0, 75, 75],
+            "call_args_stable": False,
+            "call_args_unstable": [0],
+            "transform": ["scale:4/5"],
+            "arg_values": {},
+        }
+        rendered = wiki.render_slot("T_WARP_MINES", slot)
+        self.assertEqual(rendered["status"], "ok")
+        self.assertEqual(
+            rendered["fragment"],
+            "max(1, {{cs|Talent Level * 0.15 * Mag|0|0|75|75}}) * 0.8",
+        )
+        self.assertEqual(rendered["template"], "cs")
+        self.assertEqual(
+            rendered["args"],
+            ["Talent Level * 0.15 * Mag", "0", "0", "75", "75"],
+        )
+        self.assertEqual(
+            rendered["source"],
+            "game/modules/tome/data/talents/chronomancy/"
+            "spacetime-folding.lua:217,235",
+        )
+        desc = pagegen.render_description(
+            {
+                "talent_id": "T_WARP_MINES",
+                "description": "Hidden traps (#slot{T_WARP_MINES:2} detection).",
+            },
+            {"T_WARP_MINES:2": rendered},
+        )
+        self.assertEqual(
+            desc,
+            "Hidden traps (max(1, {{cs|Talent Level * 0.15 * Mag|0|0|75|75}}) "
+            "* 0.8 detection).",
+        )
+        self.assertNotIn("((max", desc)
+        altered = dict(slot, call_args=[13, 0, 0, 75, 75])
+        rejected = wiki.render_slot("T_WARP_MINES", altered)
+        self.assertNotEqual(rejected.get("fragment"), rendered["fragment"])
+        self.assertIsNone(rejected.get("source"))
+
+
+class ThrowBombVariableTextTests(unittest.TestCase):
+    """Quick50 defect 4: Throw Bomb must not assert a fixed fire type."""
+
+    def test_text_and_numeric_slots_flow_through_export_and_pagegen(self):
+        row = {
+            "talent_id": "T_THROW_BOMB",
+            "name": "Throw Bomb",
+            "formats": {
+                "baseline": [
+                    {
+                        "ordinal": 1,
+                        "format": "The gem will explode for %0.1f %s damage.",
+                        "args": [1.0, "fire"],
+                        "spans": [
+                            {"arg_index": 1, "token": "1.0"},
+                            {"arg_index": 2, "token": "fire", "kind": "text"},
+                        ],
+                    }
+                ]
+            },
+            "texts": {
+                "baseline": {
+                    "record": "The gem will explode for 1.0 fire damage."
+                }
+            },
+            "slots": [
+                {
+                    "slot_id": "T_THROW_BOMB:0",
+                    "kind": "numeric",
+                    "status": "sampled",
+                    "reason_code": "assumed_static",
+                    "format_ordinal": 1,
+                    "arg_index": 1,
+                    "arg_values": {"baseline": 1},
+                    "call": None,
+                    "transform": [],
+                },
+                {
+                    "slot_id": "T_THROW_BOMB:1",
+                    "kind": "text",
+                    "status": "static",
+                    "format_ordinal": 1,
+                    "arg_index": 2,
+                    "arg_values": {"baseline": "fire"},
+                    "values": {"baseline": "fire"},
+                    "call": None,
+                    "transform": None,
+                    "arg_transform": None,
+                    "transform_candidates": [],
+                },
+            ],
+        }
+        payload = export.build_export([row], ["T_THROW_BOMB"])
+        talent = payload["talents"]["T_THROW_BOMB"]
+        self.assertEqual(
+            talent["description"],
+            "The gem will explode for #slot{T_THROW_BOMB:0} "
+            "#slot{T_THROW_BOMB:1} damage.",
+        )
+        self.assertEqual(
+            payload["slots"]["T_THROW_BOMB:0"]["status"], "variable"
+        )
+        self.assertEqual(
+            payload["slots"]["T_THROW_BOMB:0"]["variable"]["text"],
+            "a gem-dependent amount of",
+        )
+        self.assertEqual(
+            talent["text_slots"]["T_THROW_BOMB:1"]["status"], "variable"
+        )
+        self.assertEqual(
+            talent["text_slots"]["T_THROW_BOMB:1"]["variable"]["text"],
+            "infusion-dependent",
+        )
+        desc = pagegen.render_description(talent, payload["slots"])
+        self.assertEqual(
+            desc,
+            "The gem will explode for a gem-dependent amount of "
+            "infusion-dependent damage.",
+        )
+        self.assertNotIn("fire", desc.lower())
+        notes = pagegen.assemble_page(talent, payload["slots"])["notes"]
+        self.assertEqual(len(notes), 2)
+        self.assertTrue(any("computeDamage" in note["text"] for note in notes))
+
+
+class VariableUnitSuffixTests(unittest.TestCase):
+    """Quick50 defect 3: variable prose must not keep a dangling percent."""
+
+    @staticmethod
+    def _reviewed_slot(slot_id):
+        review = wiki.SOURCE_REVIEWED_VARIABLE[slot_id]
+        reason = review.get("from_reason")
+        if isinstance(reason, (list, tuple, set)):
+            reason = next(iter(reason))
+        if reason is None:
+            reason = "state_dependent"
+        slot = {
+            "slot_id": slot_id,
+            "kind": "numeric",
+            "status": "sampled",
+            "reason_code": reason,
+            "transform": [],
+            "call": None,
+            "arg_values": {},
+        }
+        rendered = wiki.render_slot(slot_id.split(":", 1)[0], slot)
+        if rendered is None or rendered.get("status") != "variable":
+            raise AssertionError(f"{slot_id}: {rendered}")
+        return rendered
+
+    def test_balance_and_incinerating_blows_drop_dangling_percent(self):
+        cases = {
+            "T_BALANCE:2": (
+                "Learning this talent also increases your solipsism threshold "
+                "by 10% (currently #slot{T_BALANCE:2}%).",
+                "Learning this talent also increases your solipsism threshold "
+                "by 10% (currently the accumulated solipsism threshold).",
+            ),
+            "T_INCINERATING_BLOWS:1": (
+                "Every time you attack, there is a "
+                "#slot{T_INCINERATING_BLOWS:1}% chance of releasing a burst.",
+                "Every time you attack, there is a form-dependent chance of "
+                "releasing a burst.",
+            ),
+        }
+        for slot_id, (description, expected) in cases.items():
+            with self.subTest(slot=slot_id):
+                rendered = pagegen.render_description(
+                    {"talent_id": slot_id.split(":", 1)[0], "description": description},
+                    {slot_id: self._reviewed_slot(slot_id)},
+                )
+                self.assertEqual(rendered, expected)
+                self.assertNotIn("%)", rendered)
+                self.assertNotIn(" %", rendered)
+                self.assertNotIn("  ", rendered)
+
+    def test_systemic_variable_rows_drop_dangling_percent(self):
+        cases = {
+            "T_SOLIPSISM:5": (
+                "Threshold by 20% (currently #slot{T_SOLIPSISM:5}%), then.",
+                "Threshold by 20% (currently a learned-talent-based value), then.",
+            ),
+            "T_DEFLECTION:3": (
+                "Critical damage bonus: #slot{T_DEFLECTION:3}%.",
+                "Critical damage bonus: character-dependent.",
+            ),
+            "T_UNSEEN_FORCE:8": (
+                "Critical damage by 7% (currently: #slot{T_UNSEEN_FORCE:8}%)",
+                "Critical damage by 7% (currently: a live critical damage bonus)",
+            ),
+            "T_WILLFUL_STRIKE:3": (
+                "Critical damage by 7% (currently: #slot{T_WILLFUL_STRIKE:3}%)",
+                "Critical damage by 7% (currently: your live critical damage bonus)",
+            ),
+            "T_BLAST:4": (
+                "Critical damage by 7% (currently: #slot{T_BLAST:4}%)",
+                "Critical damage by 7% (currently: your live critical damage bonus)",
+            ),
+        }
+        for slot_id, (description, expected) in cases.items():
+            with self.subTest(slot=slot_id):
+                rendered = pagegen.render_description(
+                    {"talent_id": slot_id.split(":", 1)[0], "description": description},
+                    {slot_id: self._reviewed_slot(slot_id)},
+                )
+                self.assertEqual(rendered, expected)
+                self.assertNotIn("%)", rendered)
+                self.assertNotIn(" %", rendered)
+                self.assertNotIn("  ", rendered)
+
+    def test_every_variable_row_consumes_percent_and_numeric_keeps_it(self):
+        for slot_id, review in wiki.SOURCE_REVIEWED_VARIABLE.items():
+            with self.subTest(slot=slot_id):
+                slot = self._reviewed_slot(slot_id)
+                description = f"Value #slot{{{slot_id}}}%."
+                self.assertEqual(
+                    pagegen.render_description(
+                        {"talent_id": slot_id.split(":", 1)[0], "description": description},
+                        {slot_id: slot},
+                    ),
+                    f"Value {review['variable']['text'].rstrip()}.",
+                )
+        ok_slot = {
+            "slot_id": "T_X:0",
+            "status": "ok",
+            "fragment": "{{cts|1|4}}",
+        }
+        self.assertEqual(
+            pagegen.render_description(
+                {"talent_id": "T_X", "description": "Value #slot{T_X:0}%."},
+                {"T_X:0": ok_slot},
+            ),
+            "Value {{cts|1|4}}%.",
+        )
+
+
+class MarkupAwareSpliceTests(unittest.TestCase):
+    """Quick50 defect 2: placeholder splices ignore HTML/engine markup."""
+
+    @staticmethod
+    def _row(events, recorded):
+        return {
+            "talent_id": "T_TEST",
+            "name": "Test",
+            "formats": {"baseline": events},
+            "texts": {"baseline": {"record": recorded}},
+            "slots": [],
+        }
+
+    def test_color_hex_token_collision_does_not_take_volcanic_rock_slot(self):
+        event = {
+            "ordinal": 1,
+            "format": "Summons a small raging volcano for %d turns.",
+            "args": [8],
+            "spans": [{"arg_index": 1, "token": "8"}],
+        }
+        recorded = (
+            '<p><span style="color: #6FFF83"><span '
+            'class="tstr-color-6FFF83">Colorful omen</span></span></p>'
+            "<p>Summons a small raging volcano for 8 turns.</p>"
+        )
+        built = export.build_description(
+            self._row([event], recorded),
+            "baseline",
+            {1: {1: "#slot{T_VOLCANIC_ROCK:6}"}},
+        )
+        self.assertEqual(built["layout"], "token_order")
+        self.assertIn('<span style="color: #6FFF83">', built["text"])
+        self.assertIn(
+            "Summons a small raging volcano for "
+            "#slot{T_VOLCANIC_ROCK:6} turns.",
+            built["text"],
+        )
+        self.assertNotIn("#6FFF#slot", built["text"])
+        self.assertNotIn("for #slot{T_VOLCANIC_ROCK:6}3", built["text"])
+
+    def test_color_hex_token_collision_does_not_take_heavy_weapon_slot(self):
+        event = {
+            "ordinal": 1,
+            "format": "Fire %d boltgun shots.",
+            "args": [4],
+            "spans": [{"arg_index": 1, "token": "4"}],
+        }
+        recorded = (
+            '<p><span style="color: #7fffd4">Boltgun</span>: '
+            "Fire 4 boltgun shots.</p>"
+        )
+        built = export.build_description(
+            self._row([event], recorded),
+            "baseline",
+            {1: {1: "#slot{T_HEAVY_WEAPON_EXPERTISE:5}"}},
+        )
+        self.assertEqual(built["layout"], "token_order")
+        self.assertIn('<span style="color: #7fffd4">', built["text"])
+        self.assertIn(
+            "Fire #slot{T_HEAVY_WEAPON_EXPERTISE:5} boltgun shots.",
+            built["text"],
+        )
+        self.assertNotIn("#7fffd#slot", built["text"])
+
+    def test_nested_format_events_keep_one_volcano_block(self):
+        nested = "Summons a small raging volcano for 8 turns."
+        events = [
+            {
+                "ordinal": 1,
+                "format": "Summons a small raging volcano for %d turns.",
+                "args": [8],
+                "spans": [{"arg_index": 1, "token": "8"}],
+            },
+            {
+                "ordinal": 2,
+                "format": "Arcane damage is increased by %0.1f%%:\n\t\t%s",
+                "args": [15.9, nested],
+                "spans": [
+                    {"arg_index": 1, "token": "15.9"},
+                    {"arg_index": 2, "token": nested, "kind": "text"},
+                ],
+            },
+        ]
+        recorded = (
+            "<p>Arcane damage is increased by 15.9%:</p>"
+            '<p><span style="color: #6FFF83">'
+            "Summons a small raging volcano for 8 turns.</p>"
+        )
+        built = export.build_description(
+            self._row(events, recorded),
+            "baseline",
+            {
+                1: {1: "#slot{T_VOLCANIC_ROCK:6}"},
+                2: {1: "#slot{T_VOLCANIC_ROCK:10}"},
+            },
+        )
+        self.assertEqual(built["layout"], "token_order")
+        self.assertEqual(built["text"].count("Summons a small raging volcano"), 1)
+        self.assertIn(
+            "Summons a small raging volcano for "
+            "#slot{T_VOLCANIC_ROCK:6} turns.",
+            built["text"],
+        )
+        self.assertIn(
+            "Arcane damage is increased by "
+            "#slot{T_VOLCANIC_ROCK:10}%:",
+            built["text"],
+        )
+        self.assertIn('<span style="color: #6FFF83">', built["text"])
+
+    def test_repeated_numeric_token_outside_markup_still_splices_in_order(self):
+        plain = "At level 3, lasts for 3 turns and hits 3 foes."
+        starts = []
+        position = 0
+        while True:
+            found = plain.find("3", position)
+            if found < 0:
+                break
+            starts.append(found + 1)
+            position = found + 1
+        self.assertEqual(len(starts), 3)
+        event = {
+            "ordinal": 1,
+            "format": "At level %d, lasts for %d turns and hits %d foes.",
+            "args": [3, 3, 3],
+            "spans": [
+                {"arg_index": index, "token": "3", "start": start, "finish": start}
+                for index, start in enumerate(starts, start=1)
+            ],
+        }
+        built = export.build_description(
+            self._row([event], f"<p>Extra note.</p><p>{plain}</p>"),
+            "baseline",
+            {
+                1: {
+                    1: "#slot{T_X:0}",
+                    2: "#slot{T_X:1}",
+                    3: "#slot{T_X:2}",
+                }
+            },
+        )
+        self.assertEqual(built["layout"], "token_order")
+        self.assertEqual(
+            built["text"],
+            "<p>Extra note.</p><p>At level #slot{T_X:0}, lasts for "
+            "#slot{T_X:1} turns and hits #slot{T_X:2} foes.</p>",
+        )
+
+
+class ConstantMaxLifeAuditTests(unittest.TestCase):
+    """Quick50 defect 1: constant-grid Max Life products need source review."""
+
+    @staticmethod
+    def _contexts(max_life=400):
+        return {
+            f"c{index}": {
+                "context_id": f"c{index}",
+                "effective_level": 2.0,
+                "raw_level": 2.0,
+                "mastery": 1.0,
+                "player": {
+                    "level": 25,
+                    "max_life": max_life,
+                    "life": max_life,
+                    "stats": {
+                        "str": 20,
+                        "dex": 20,
+                        "mag": 20,
+                        "wil": 20,
+                        "cun": 20,
+                        "con": 20,
+                    },
+                },
+                "derived": {
+                    "mindpower": 50,
+                    "spellpower": 50,
+                    "physicalpower": 50,
+                    "steampower": 50,
+                },
+            }
+            for index in range(4)
+        }
+
+    @staticmethod
+    def _render_call(fn, args):
+        fragment = wiki._call_fragment(fn, args)
+        return None if fragment is None else fragment[0]
+
+    def _resolve(
+        self,
+        slot_id,
+        fn,
+        args,
+        source,
+        line,
+        values,
+        targets,
+        *,
+        source_root,
+        max_life=400,
+    ):
+        contexts = self._contexts(max_life=max_life)
+        context_ids = list(contexts)
+        calls = {}
+        arg_values = {}
+        for index, value in enumerate(values):
+            context_id = context_ids[index]
+            calls[context_id] = [
+                {
+                    "fn": fn,
+                    "ordinal": 1,
+                    "result": float(value),
+                    "args": list(args),
+                    "argc": len(args),
+                    "caller": {"source": source, "line": line},
+                }
+            ]
+            arg_values[context_id] = float(targets[index])
+        slot = {
+            "slot_id": slot_id,
+            "kind": "numeric",
+            "status": "sampled",
+            "reason_code": "no_transform_fit",
+            "arg_values": arg_values,
+        }
+        row = {
+            "talent_id": slot_id.split(":", 1)[0],
+            "contexts": context_ids,
+            "calls": calls,
+            "slots": [slot],
+        }
+        return expr.resolve(
+            slot,
+            row,
+            contexts,
+            render_call=self._render_call,
+            accept_call=lambda fn, args: wiki._call_fragment(fn, args) is not None,
+            source_root=source_root,
+        )
+
+    def test_suncloak_constant_grid_shape_fails_closed_without_review(self):
+        values = (0.11, 0.17, 0.23, 0.58)
+        targets = tuple(min(50.0, 100.0 * value) for value in values)
+        resolution = self._resolve(
+            "T_SUNCLOAK:0",
+            "combatTalentSpellDamage",
+            ("T_SUNCLOAK", 0.1, 0.4),
+            "@1.7.6/data/talents/celestial/sun.lua",
+            193,
+            values,
+            targets,
+            source_root=Path("/nonexistent"),
+        )
+        self.assertFalse(resolution.verified)
+        self.assertEqual(resolution.reason, expr.REASON_UNVERIFIED)
+        self.assertIsNone(resolution.expression)
+        self.assertIn("Max Life is constant", resolution.detail)
+        self.assertIn("Max Life", resolution.candidate or "")
+
+    def test_suncloak_exact_reviewed_carrier_emits_source_expression(self):
+        slot = {
+            "slot_id": "T_SUNCLOAK:0",
+            "kind": "numeric",
+            "status": "sampled",
+            "reason_code": "no_transform_fit",
+            "transform": [],
+            "call": None,
+            "arg_values": {"baseline": 12.366479588},
+        }
+        rendered = wiki.render_slot("T_SUNCLOAK", slot)
+        self.assertEqual(rendered["status"], "ok")
+        self.assertEqual(rendered["fragment"], "min(50, {{ctspd|10|40}})")
+        self.assertEqual(rendered["template"], "ctspd")
+        self.assertEqual(rendered["args"], ["10", "40"])
+        self.assertEqual(
+            rendered["source"],
+            "game/modules/tome/data/talents/celestial/sun.lua:193,204",
+        )
+        self.assertNotIn("Max Life", rendered["fragment"])
+
+        wrong_reason = dict(slot, reason_code="conditional_value")
+        rejected = wiki.render_slot("T_SUNCLOAK", wrong_reason)
+        self.assertNotEqual(rejected.get("fragment"), rendered["fragment"])
+        wrong_id = dict(slot, slot_id="T_SUNCLOAK:99")
+        rejected_id = wiki.render_slot("T_SUNCLOAK", wrong_id)
+        self.assertNotEqual(rejected_id.get("fragment"), rendered["fragment"])
+
+    def test_suncloak_export_and_pagegen_use_reviewed_expression(self):
+        row = {
+            "talent_id": "T_SUNCLOAK",
+            "name": "Suncloak",
+            "formats": {
+                "baseline": [
+                    {
+                        "ordinal": 1,
+                        "format": "Spell speed: %d%%.",
+                        "args": [12],
+                        "spans": [{"token": "12"}],
+                    }
+                ]
+            },
+            "texts": {"baseline": {"record": "Spell speed: 12%."}},
+            "slots": [
+                {
+                    "slot_id": "T_SUNCLOAK:0",
+                    "kind": "numeric",
+                    "status": "sampled",
+                    "reason_code": "no_transform_fit",
+                    "format_ordinal": 1,
+                    "arg_index": 1,
+                    "arg_values": {"baseline": 12},
+                    "call": None,
+                    "transform": [],
+                }
+            ],
+        }
+        payload = export.build_export([row], ["T_SUNCLOAK"])
+        talent = payload["talents"]["T_SUNCLOAK"]
+        slot = payload["slots"]["T_SUNCLOAK:0"]
+        self.assertEqual(talent["description"], "Spell speed: #slot{T_SUNCLOAK:0}%.")
+        self.assertEqual(slot["fragment"], "min(50, {{ctspd|10|40}})")
+        self.assertEqual(
+            pagegen.render_description(talent, payload["slots"]),
+            "Spell speed: min(50, {{ctspd|10|40}})%.",
+        )
+
+    def test_source_audited_max_life_rows_still_verify(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        root = Path(directory.name)
+        source = root / "game/modules/tome/data/talents/gifts/ooze.lua"
+        source.parent.mkdir(parents=True)
+        source.write_text(
+            "local function get(self, t)\n"
+            "\treturn self.max_life * self:combatTalentLimit(t, .25, .035, .125)\n"
+            "end\n",
+            encoding="utf-8",
+        )
+        values = (0.004, 0.009, 0.014, 0.020, 0.026, 0.012, 0.007, 0.023)
+        targets = tuple(400.0 * value for value in values)
+        # The helper fixture has four contexts; use four matching values.
+        values = values[:4]
+        targets = targets[:4]
+        for slot_id in ("T_BONE_ARMOUR:0", "T_MITOSIS:0"):
+            with self.subTest(slot=slot_id):
+                resolution = self._resolve(
+                    slot_id,
+                    "combatTalentLimit",
+                    ("T_MITOSIS", 0.25, 0.035, 0.125),
+                    "@1.7.6/data/talents/gifts/ooze.lua",
+                    2,
+                    values,
+                    targets,
+                    source_root=root,
+                )
+                self.assertTrue(resolution.verified, resolution)
+                self.assertIn("Max Life", resolution.expression)
+        foreign = self._resolve(
+            "T_UNPROVEN:0",
+            "combatTalentLimit",
+            ("T_MITOSIS", 0.25, 0.035, 0.125),
+            "@1.7.6/data/talents/gifts/ooze.lua",
+            2,
+            values,
+            targets,
+            source_root=root,
+        )
+        self.assertFalse(foreign.verified)
+        self.assertIsNone(foreign.expression)
 
 
 if __name__ == "__main__":

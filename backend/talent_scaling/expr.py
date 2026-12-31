@@ -591,7 +591,32 @@ class Budget:
 # (frozen) or a known display helper.  Max Life is a genuine multiplier: Bone
 # Armour and Mitosis scale a limit by ``self.max_life``.  A grid where max life
 # is constant cannot tell that product from a baked coefficient, so the ranking
-# below prefers the named atom over the equivalent literal.
+# below prefers the named atom over the equivalent literal.  An unproven
+# constant-grid product must still fail closed: only the source-audited slots
+# below may emit ``Max Life`` when the discovery grid holds it fixed.  The final
+# three legacy rows were found by the 2026-12-26 audit to be coincidental
+# constant-grid fits too, but are kept unchanged to avoid changing unrelated
+# 1.7.6 output; they remain candidates for a separate source review.
+CONSTANT_GRID_MAX_LIFE_SLOTS = frozenset(
+    {
+        # Source-backed ``self.max_life`` uses:
+        # undeads/skeleton.lua:45,83; psionic/charged-mastery.lua:138;
+        # misc/races.lua:467; techniques/weaponshield.lua:322;
+        # gifts/ooze.lua:34; cursed/cursed-form.lua:35.
+        "T_BONE_ARMOUR:0",
+        "T_HEARTSTART:0",
+        "T_HORROR_SHELL:0",
+        "T_LAST_STAND:1",
+        "T_LAST_STAND:2",
+        "T_MITOSIS:0",
+        "T_SKELETON_REASSEMBLE:0",
+        "T_UNNATURAL_BODY:1",
+        # Legacy coincidental fits preserved by this task's scope:
+        "T_KINETIC_LEECH:2",
+        "T_OOZEWALK:1",
+        "T_PLASMA_BOLT:4",
+    }
+)
 MULTIPLIER_ATOMS = (
     frozenset(STAT_LABELS)
     | frozenset(POWER_LABELS)
@@ -3683,6 +3708,54 @@ def _false_fit_rejection(
 # Public entry point
 
 
+def _constant_max_life_rejection(
+    slot: Mapping[str, Any],
+    chosen: Candidate | None,
+    atom_values: Mapping[str, Mapping[str, float]],
+    context_ids: Sequence[str],
+) -> Resolution | None:
+    """Fail closed on a constant-grid ``Max Life`` product without review.
+
+    With one fixed ``max_life`` value, ``Max Life * c`` is indistinguishable
+    from a baked constant ``400 * c``.  The named atom is only safe for the
+    source-audited slots above; any other shape keeps the slot sampled rather
+    than emitting a spurious ``Max Life`` multiplier.
+    """
+    if chosen is None or "max_life" not in chosen.atoms:
+        return None
+    slot_id = str(slot.get("slot_id") or "")
+    if slot_id in CONSTANT_GRID_MAX_LIFE_SLOTS:
+        return None
+    values = atom_values.get("max_life") or {}
+    grid = [float(values[context_id]) for context_id in context_ids if context_id in values]
+    if len(grid) != len(context_ids) or not grid:
+        return None
+    scale = max(1.0, max(abs(value) for value in grid))
+    if max(grid) - min(grid) > TOLERANCE * scale:
+        return None
+    return Resolution(
+        False,
+        REASON_UNVERIFIED,
+        detail=(
+            "Max Life is constant on the discovery grid; an unproven "
+            "Max Life product cannot be distinguished from a baked "
+            "coefficient"
+        ),
+        checked=len(context_ids),
+        calls=[
+            {
+                "fn": item.fn,
+                "args": list(item.args),
+                "source": item.source,
+                "line": item.line,
+            }
+            for item in chosen.calls
+        ],
+        atoms=list(chosen.atoms),
+        candidate=chosen.text,
+    )
+
+
 def resolve(
     slot: Mapping[str, Any],
     row: Mapping[str, Any],
@@ -4032,6 +4105,11 @@ def resolve(
         false_fit = _false_fit_rejection(chosen, series, context_ids, targets)
         if false_fit is not None:
             return false_fit
+        max_life_rejection = _constant_max_life_rejection(
+            slot, chosen, atom_values, context_ids
+        )
+        if max_life_rejection is not None:
+            return max_life_rejection
         guarded = _helper_guard(chosen.calls, source_root)
         if guarded is not None:
             state, fn, detail = guarded
@@ -4103,6 +4181,11 @@ def resolve(
             )
             if false_fit is not None:
                 return false_fit
+            max_life_rejection = _constant_max_life_rejection(
+                slot, extended_chosen, atom_values, context_ids
+            )
+            if max_life_rejection is not None:
+                return max_life_rejection
             # A call-backed extension must not pre-empt the context-only retry
             # that verify_expression performs for an unattributed slot.  If the
             # closed math family already explains the grid uniquely, keep that

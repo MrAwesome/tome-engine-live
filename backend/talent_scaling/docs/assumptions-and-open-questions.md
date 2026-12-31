@@ -361,6 +361,38 @@ answers are recorded in the decision log. What remains:
   recorded-text cursor; a literal token before an earlier span (for example
   `range 3` before the first `%d` in `T_TERRIBLE_SIGHT`) must not shift a
   later placeholder onto a later repeated token.
+- Quick50 wiki-output fixes: `expr.resolve` now fails closed on a constant-grid
+  `Max Life` product unless the exact slot is source-audited
+  (`CONSTANT_GRID_MAX_LIFE_SLOTS`); `T_SUNCLOAK:0` is an exact reviewed
+  expression `min(50, {{ctspd|10|40}})` (`celestial/sun.lua:193,204`).
+  The 2026-12-26 audit also found three pre-existing coincidental constant-grid
+  fits (`T_KINETIC_LEECH:2`, `T_OOZEWALK:1`, `T_PLASMA_BOLT:4`) kept in the
+  legacy allowlist so unrelated 1.7.6 outputs stay unchanged; they remain
+  candidates for a separate source review.
+- `export._find_visible_token` and `_token_occurrence_before_span` mask HTML
+  tags/entities and engine `#... #` color markers, so recorded-text splices
+  ignore numeric tokens inside color HEX markup (`#6FFF83`, `#7fffd4`) while
+  preserving repeated visible-token order (`T_VOLCANIC_ROCK:6`,
+  `T_HEAVY_WEAPON_EXPERTISE:5`, `T_SUDDEN_GROWTH:1`); nested format events
+  still emit one Volcano block.
+- `pagegen` consumes a literal `%` immediately after a `variable` status
+  substitution (trimming trailing prose whitespace), while `ok`/numeric
+  fragments keep the suffix; this removes dangling prose forms such as
+  `threshold%)` / `form-dependent %` across all reviewed variable rows.
+- `T_THROW_BOMB` keeps `T_THROW_BOMB:0` variable (`a gem-dependent amount of`)
+  and adds reviewed text slot `T_THROW_BOMB:1` = `infusion-dependent`, since
+  `computeDamage` chooses damage type from active infusions
+  (`spells/explosives.lua:44-56,140-147`); baseline `fire` is only the no-ammo
+  info default.
+- Exact reviewed arithmetic follow-ups: `T_OVERRUN:2` and
+  `T_UNARMED_MASTERY:0` literals are parenthesized before `%`;
+  `T_VOLCANIC_ROCK:10` is in `SOURCE_REVIEWED_LOOSE_PARENTHESES`
+  (`spells/deeprock.lua:70`); `T_POISON_GAS_TRAP:0` opts out of the trap
+  template's outer wrapper because source prose already supplies parentheses
+  (`cunning/traps.lua:1407`); and `T_WARP_MINES:2` has an exact reviewed
+  notation carrier `max(1, {{cs|Talent Level * 0.15 * Mag|0|0|75|75}}) * 0.8`
+  restoring the `math.max(1, ...)` clamp
+  (`chronomancy/spacetime-folding.lua:217,235`).
 
 ### 2026-12-22
 

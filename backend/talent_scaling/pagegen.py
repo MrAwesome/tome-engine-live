@@ -72,6 +72,10 @@ from typing import Any, Mapping
 from . import wikitext
 
 PLACEHOLDER_RE = re.compile(r"#slot\{([^{}]+)\}")
+# A variable-status replacement is prose, not a numeric token, so an adjacent
+# literal percent suffix belongs to the missing numeric slot and is consumed
+# with it.  Numeric fragments still keep the suffix.
+PLACEHOLDER_SUFFIX_RE = re.compile(r"#slot\{([^{}]+)\}(%)?")
 UNRESOLVED_MARKER = "<x>"
 LITERAL_STATUS = "literal"
 VARIABLE_STATUS = "variable"
@@ -263,9 +267,14 @@ def _render(
         if slot_id not in seen:
             seen.add(slot_id)
             used.append(resolved)
-        return wikitext.link_talent_symbols(resolved["text"])
+        suffix = match.group(2) or ""
+        text = resolved["text"]
+        if resolved["kind"] == "variable" and suffix:
+            text = text.rstrip()
+            suffix = ""
+        return wikitext.link_talent_symbols(text) + suffix
 
-    rendered = PLACEHOLDER_RE.sub(replace, description)
+    rendered = PLACEHOLDER_SUFFIX_RE.sub(replace, description)
     if PLACEHOLDER_RE.search(rendered):
         raise PageAssemblyError(talent_id, "description still has a #slot placeholder")
     if FORBIDDEN_DESC_SENTINEL in rendered:
