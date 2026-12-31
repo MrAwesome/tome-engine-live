@@ -275,6 +275,7 @@ local function initialise_base(player, character, warnings)
         derived = copy(overrides.derived or {}),
         effective_levels = copy(overrides.effective_levels or {}),
         mastery = copy(overrides.mastery or {}),
+        player = copy(overrides.player or {}),
     }
     local pools = character.pools or {}
     player._builder_pools = {
@@ -840,6 +841,10 @@ end
 
 local PLAYER_SCALARS = {
     'level', 'life', 'max_life', 'life_regen',
+    'mana_regen', 'stamina_regen', 'psi_regen', 'equilibrium_regen',
+    'vim_regen', 'positive_regen', 'negative_regen', 'hate_regen',
+    'paradox_regen', 'soul_regen', 'steam_regen', 'insanity_regen',
+    'air_regen',
     'global_speed', 'movement_speed',
     'combat_physspeed', 'combat_spellspeed', 'combat_mindspeed',
     'combat_physcrit', 'combat_spellcrit', 'combat_mindcrit',
@@ -866,11 +871,23 @@ local PLAYER_SCALARS = {
     'steam', 'max_steam', 'soul', 'max_soul',
 }
 
+local PLAYER_SCALAR_DEFAULTS = {
+    healing_factor_max = 2.5,
+    infravision = 0,
+    stealth = 0,
+    see_stealth = 0,
+    invisible = 0,
+    see_invisible = 0,
+}
+
 local function player_context(player)
     local out = {}
     for _, field in ipairs(PLAYER_SCALARS) do
         local value = number_or_nil(player[field])
         if value ~= nil then out[field] = value end
+    end
+    for field, default in pairs(PLAYER_SCALAR_DEFAULTS) do
+        if out[field] == nil then out[field] = default end
     end
 
     out.stats = named_stats(player.stats)
@@ -1031,8 +1048,12 @@ local function build_snapshot(character)
 
     local toggles = player._builder_toggles or {}
     local overrides = player._builder_overrides or {
-        derived = {}, effective_levels = {}, mastery = {},
+        derived = {}, effective_levels = {}, mastery = {}, player = {},
     }
+    for _, id in ipairs(sorted_keys(overrides.player or {})) do
+        local value = tonumber(overrides.player[id])
+        if value then player[id] = value end
+    end
     local pools = pools_context(player, character)
 
     local context = {

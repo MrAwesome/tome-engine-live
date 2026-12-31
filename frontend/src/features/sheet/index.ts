@@ -2,6 +2,8 @@ export { SheetTab } from "./sheet-tab";
 export type { SheetSubtab, SheetTabProps } from "./sheet-tab";
 export { GeneralPanel } from "./general-panel";
 export type { GeneralPanelProps } from "./general-panel";
+export { AttributesPanel } from "./attributes-panel";
+export type { AttributesPanelProps } from "./attributes-panel";
 export { AttackPanel, DefensePanel } from "./combat-panels";
 export type { DerivedPanelProps } from "./combat-panels";
 export { TalentsPanel } from "./talents-panel";
@@ -22,13 +24,16 @@ export {
   currentPoolValues,
   derivedNumber,
   derivedOverride,
+  effectiveLifeRegen,
   formatSheetNumber,
   isOrbItem,
   knownCategoryRows,
   knownTalentRows,
   numericMap,
   parseNumberInput,
+  playerAttributeOverride,
   poolValue,
+  resolvedPlayerAttribute,
   resourceRows,
   resolvedDerived,
   resolvedDerivedMap,
@@ -36,10 +41,13 @@ export {
   statValue,
 } from "./helpers";
 export type {
+  AttributeFieldSpec,
+  AttributeValueSource,
   CarriedItem,
   DerivedFieldSpec,
   DerivedValueSource,
   KnownCategoryRow,
+  ResolvedAttribute,
   ResolvedDerived,
   KnownTalentRow,
   PoolId,

@@ -6,6 +6,11 @@ export {
   mechanicsFromDescription,
 } from "./mechanics";
 export {
+  ContextMenu,
+  type ContextMenuAction,
+  type ContextMenuProps,
+} from "./context-menu";
+export {
   CategoryDetailPanel,
   sortCategoryTalents,
   type CategoryDetailPanelProps,

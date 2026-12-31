@@ -236,6 +236,21 @@ format, which is why the vault parser can only recover a lossy subset.
 Use it as the field-name reference when extending the API, but prefer live
 engine values when accuracy matters.
 
+- `derived.attack` / `derived.attack_ranged` are Accuracy / Ranged Accuracy
+  (`player:combatAttack` / `player:combatAttackRanged`), not attack speed
+  (`backend/lua/builder_state.lua:derived_context`,
+  `class/interface/Combat.lua:combatAttack`,
+  `frontend/src/features/sheet/helpers.ts:ATTACK_FIELDS`).
+- Raw player attributes (`life_regen`, `healing_factor`, speeds, vision, resource
+  regen) are edited through `CharacterDoc.overrides.player`; the replay applies
+  them to the fake actor before reading the snapshot context, while
+  `overrides.derived` only replaces final renderer accessor values
+  (`backend/lua/builder_state.lua:build_snapshot`,
+  `docs/builder-contract.md` §CharacterDoc).
+- Effective life regeneration is
+  `life_regen * clamp(healing_factor, 0, healing_factor_max or 2.5)`; the cap
+  defaults to `2.5` when unset (`class/Actor.lua:regenLife`,
+  `dialogs/CharacterSheet.lua`).
 - Vault charsheets keep the English table headings but localise damage-type
   labels to the uploading player's game language; a missing alias drops the row
   and `derived_damage_value` then falls back to the `all` value

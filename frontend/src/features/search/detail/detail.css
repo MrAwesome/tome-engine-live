@@ -399,3 +399,34 @@
   color: var(--color-text-faint);
   cursor: default;
 }
+
+.context-menu__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-1);
+}
+
+.context-menu__form-label {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.context-menu__form-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.context-menu__form input {
+  width: 5rem;
+  min-height: var(--tap-target);
+  padding: 0 var(--space-2);
+}
+
+.context-menu__submit,
+.context-menu__back {
+  min-height: var(--tap-target);
+  padding: 0 var(--space-2);
+  font-size: var(--text-xs);
+}

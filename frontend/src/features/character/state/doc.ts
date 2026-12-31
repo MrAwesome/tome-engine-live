@@ -7,7 +7,13 @@
  */
 
 import type { CharacterDoc, CharacterOp, PresetId } from "../../../lib/types";
-import { ADEPT_TALENT, emptyPools, emptyToggles, projectCharacter } from "./ops";
+import {
+  ADEPT_TALENT,
+  emptyOverrides,
+  emptyPools,
+  emptyToggles,
+  projectCharacter,
+} from "./ops";
 
 export const PRESET_TRANSITION_NOTICE =
   "Custom presets may be slower than cached presets because descriptions are rendered for this character.";
@@ -124,7 +130,7 @@ export function normalizeCharacterDoc(source: CharacterDoc): CharacterDoc {
     ...doc,
     base: mergeBase(doc.base),
     ops: Array.isArray(doc.ops) ? doc.ops : [],
-    overrides: { derived: {}, effective_levels: {}, mastery: {} },
+    overrides: emptyOverrides(),
     pools: emptyPools(),
     meta: {
       createdAt: doc.meta?.createdAt ?? updatedAt,
@@ -158,7 +164,7 @@ export function createCharacter(input: CreateCharacterInput): CharacterDoc {
     level: input.level,
     base: mergeBase(input.base),
     ops: [],
-    overrides: { derived: {}, effective_levels: {}, mastery: {} },
+    overrides: emptyOverrides(),
     pools: emptyPools(),
     toggles: emptyToggles(),
     meta: makeMeta(now, input.engine),
@@ -203,7 +209,7 @@ export function materialisePreset(
     level: input.level ?? 1,
     base: mergeBase(input.base),
     ops,
-    overrides: { derived: {}, effective_levels: {}, mastery: {} },
+    overrides: emptyOverrides(),
     pools: emptyPools(),
     toggles: emptyToggles(),
     meta: makeMeta(now, input.engine),

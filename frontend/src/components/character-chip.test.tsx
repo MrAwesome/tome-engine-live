@@ -259,6 +259,7 @@ describe("CharacterChip vault links", () => {
       derived: {},
       effective_levels: {},
       mastery: {},
+      player: {},
     });
     expect(next.pools).toEqual({ mode: "computed", manual: {} });
     expect(load).toHaveBeenCalledWith(next);

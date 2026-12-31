@@ -48,7 +48,7 @@ export const DEFAULT_TOGGLES: Readonly<CharacterDoc["toggles"]> = Object.freeze(
 });
 
 export function emptyOverrides(): CharacterDoc["overrides"] {
-  return { derived: {}, effective_levels: {}, mastery: {} };
+  return { derived: {}, effective_levels: {}, mastery: {}, player: {} };
 }
 
 export function emptyPools(): CharacterDoc["pools"] {
@@ -132,12 +132,16 @@ export function projectCharacter(doc: CharacterDoc): CharacterDoc {
       case "permanent_action":
         projectPermanentAction(toggles, op.action);
         break;
-      case "set_override":
-        overrides[op.target][op.id] = op.value;
+      case "set_override": {
+        const target = overrides[op.target];
+        if (target) target[op.id] = op.value;
         break;
-      case "clear_override":
-        delete overrides[op.target][op.id];
+      }
+      case "clear_override": {
+        const target = overrides[op.target];
+        if (target) delete target[op.id];
         break;
+      }
       case "set_pool_mode":
         pools = { mode: op.mode, manual: op.values ? { ...op.values } : {} };
         break;

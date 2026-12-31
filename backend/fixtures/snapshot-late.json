@@ -76,6 +76,7 @@
       "steampower": 12
     },
     "player": {
+      "air_regen": 3,
       "combat_apr": 0,
       "combat_armor": 0,
       "combat_armor_hardiness": 0,
@@ -116,6 +117,7 @@
         "world": "Maj'Eyal"
       },
       "equilibrium": 0,
+      "equilibrium_regen": 0,
       "esp_range": 10,
       "fatigue": 0,
       "flat_damage_armor": {
@@ -134,7 +136,9 @@
       },
       "global_speed": 1,
       "hate": 100,
+      "hate_regen": 0,
       "healing_factor": 1,
+      "healing_factor_max": 2.5,
       "inc_damage": {
         "ACID": 0,
         "ARCANE": 0,
@@ -158,12 +162,16 @@
         "str": 0,
         "wil": 0
       },
+      "infravision": 0,
       "insanity": 100,
+      "insanity_regen": 0,
+      "invisible": 0,
       "level": 50,
       "life": 660,
       "life_regen": 0.25,
       "lite": 0,
       "mana": 100,
+      "mana_regen": 0.5,
       "max_hate": 100,
       "max_insanity": 100,
       "max_life": 660,
@@ -177,9 +185,13 @@
       "max_vim": 100,
       "movement_speed": 1,
       "negative": 0,
+      "negative_regen": 0.5,
       "paradox": 300,
+      "paradox_regen": 0,
       "positive": 0,
+      "positive_regen": 0.5,
       "psi": 100,
+      "psi_regen": 0.2,
       "rank": 2,
       "resists": {
         "ACID": 0,
@@ -223,11 +235,15 @@
         "PHYSICAL": 0,
         "TEMPORAL": 0
       },
+      "see_invisible": 0,
+      "see_stealth": 0,
       "sight": 10,
       "size_category": 3,
       "soul": 1,
+      "soul_regen": 0,
       "spell_cooldown_reduction": 0,
       "stamina": 100,
+      "stamina_regen": 0.3,
       "stats": {
         "con": 12,
         "cun": 12,
@@ -237,11 +253,14 @@
         "str": 12,
         "wil": 12
       },
+      "stealth": 0,
       "steam": 100,
-      "vim": 100
+      "steam_regen": 0,
+      "vim": 100,
+      "vim_regen": 0
     }
   },
-  "contextKey": "1.7.6:56056ea6:b5b328b7",
+  "contextKey": "1.7.6:56056ea6:ee2a5b3f",
   "effectiveLevels": {
     "T_ADEPT": 2.5,
     "T_EQUILIBRIUM_POOL": 2.5,

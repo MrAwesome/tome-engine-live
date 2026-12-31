@@ -77,6 +77,33 @@ describe("appendOp", () => {
     expect(second.doc.overrides.mastery).not.toHaveProperty("spell/fire");
   });
 
+  it("projects raw player attribute overrides and clears them", () => {
+    const base = baseDoc();
+    const first = appendSetOverride(
+      base,
+      "player",
+      "life_regen",
+      1.5,
+      LATER_NOW,
+    );
+
+    expect(first.doc.ops[0]).toEqual({
+      op: "set_override",
+      target: "player",
+      id: "life_regen",
+      value: 1.5,
+    });
+    expect(first.doc.overrides.player?.life_regen).toBe(1.5);
+
+    const cleared = appendClearOverride(
+      first.doc,
+      "player",
+      "life_regen",
+      LATER_NOW,
+    );
+    expect(cleared.doc.overrides.player).not.toHaveProperty("life_regen");
+  });
+
   it("appends generic ops without changing the seed/base fields", () => {
     const base = baseDoc();
     const result = appendOp(

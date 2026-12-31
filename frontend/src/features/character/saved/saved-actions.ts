@@ -16,7 +16,7 @@ import type {
 } from "../../../db/index";
 import { getVault } from "../../../lib/api";
 import type { CharacterDoc, CharacterOp, Stat } from "../../../lib/types";
-import { appendOp, type PermanentAction } from "../state/ops";
+import { appendOp, emptyOverrides, type PermanentAction } from "../state/ops";
 import type { CharacterStore } from "../state/store";
 import type { VaultLoader } from "../import/types";
 import {
@@ -174,7 +174,7 @@ function resetDoc(doc: CharacterDoc, now: string): CharacterDoc {
     ...doc,
     origin: "vault",
     ops: [],
-    overrides: { derived: {}, effective_levels: {}, mastery: {} },
+    overrides: emptyOverrides(),
     pools: { mode: "computed", manual: {} },
     meta: { ...doc.meta, updatedAt: now },
   };

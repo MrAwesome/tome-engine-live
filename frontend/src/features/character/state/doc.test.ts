@@ -116,6 +116,7 @@ describe("materialisePreset", () => {
       derived: {},
       effective_levels: {},
       mastery: {},
+      player: {},
     });
     expect(doc.pools).toEqual({ mode: "computed", manual: {} });
   });

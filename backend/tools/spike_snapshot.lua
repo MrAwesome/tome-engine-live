@@ -84,6 +84,7 @@ local character = {
         derived = {},
         effective_levels = {},
         mastery = {},
+        player = {},
     },
     pools = {
         mode = 'computed',

@@ -177,6 +177,7 @@ describe("saved-character store actions", () => {
       derived: {},
       effective_levels: {},
       mastery: {},
+      player: {},
     });
     expect(result.doc.pools).toEqual({ mode: "computed", manual: {} });
     expect(result.doc.meta.updatedAt).toBe(RESET_AT);

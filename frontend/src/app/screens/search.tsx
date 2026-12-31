@@ -43,8 +43,18 @@ import {
   CategoryDetailPanel,
   mechanicsFromDescription,
   talentImageUrl,
+  type ContextMenuAction,
   type DetailTalent,
 } from "../../features/search/detail";
+import {
+  buildTalentBoard,
+  exactMasteryOp,
+  learnCategoryOp,
+  planTalentPoint,
+  refundMasteryOp,
+  resetCategoryOp,
+  trainMasteryOp,
+} from "../../features/talents/model";
 import {
   adeptContextKey,
   engineKeyOf,
@@ -511,6 +521,7 @@ export function SearchScreen() {
     setPreset,
     loadPresetCategory,
     character,
+    characterStore,
     snapshot,
     snapshotStale,
     fuzzyIndex,
@@ -609,6 +620,13 @@ export function SearchScreen() {
   const availability = useMemo(
     () => (catalog ? buildSearchAvailability(catalog, character.doc, scope) : null),
     [catalog, character.doc, scope],
+  );
+  const characterBoard = useMemo(
+    () =>
+      catalog && snapshot && character.doc
+        ? buildTalentBoard(catalog, snapshot, character.doc)
+        : null,
+    [catalog, snapshot, character.doc],
   );
   const visibleCatalog = useMemo(
     () => (catalog && availability ? filterCatalogForScope(catalog, availability) : catalog),
@@ -1099,6 +1117,132 @@ export function SearchScreen() {
     inputRef.current?.focus();
   };
 
+  const categoryMenuActions = (categoryId: string): ContextMenuAction[] => {
+    const actions: ContextMenuAction[] = [];
+    const category = characterBoard?.categoryById[categoryId];
+
+    if (character.doc && characterBoard && category) {
+      if (!category.known) {
+        actions.push({
+          id: `learn-category-${category.id}`,
+          label: "Learn category",
+          onSelect: () => characterStore.append(learnCategoryOp(category.id)),
+        });
+      } else {
+        if (category.canTrainMastery) {
+          const op = trainMasteryOp(category);
+          if (op) {
+            actions.push({
+              id: `invest-category-${category.id}`,
+              label: "Invest cat point (+0.2)",
+              onSelect: () => characterStore.append(op),
+            });
+          }
+        }
+        const refund = refundMasteryOp(category);
+        if (refund) {
+          actions.push({
+            id: `refund-category-${category.id}`,
+            label: "Refund cat point (-0.2)",
+            onSelect: () => characterStore.append(refund),
+          });
+        }
+        actions.push({
+          id: `exact-mastery-${category.id}`,
+          label: "Set exact mastery",
+          kind: "number",
+          value: category.mastery,
+          min: 0,
+          max: 5,
+          step: 0.05,
+          onSubmit: (mastery) => {
+            const op = exactMasteryOp(category.id, mastery);
+            if (op) characterStore.append(op);
+          },
+        });
+        if (category.canReset) {
+          actions.push({
+            id: `reset-category-${category.id}`,
+            label: "Reset category",
+            onSelect: () =>
+              characterStore.append(resetCategoryOp(category.id)),
+          });
+        }
+      }
+    }
+
+    actions.push(
+      {
+        id: "copy-category-link",
+        label: "Copy deep link",
+        onSelect: () => {
+          void copyDeepLink(categoryHref(categoryId));
+        },
+      },
+      {
+        id: "view-category-in-talents",
+        label: "View in Talents page",
+        onSelect: () => navigate(talentsCategoryHref(categoryId)),
+      },
+    );
+    return actions;
+  };
+
+  const talentMenuActions = (talent: DetailTalent): ContextMenuAction[] => {
+    const actions: ContextMenuAction[] = [];
+    const view = characterBoard?.talentById[talent.id];
+
+    if (character.doc && characterBoard && snapshot && view) {
+      if (view.raw <= 0) {
+        actions.push({
+          id: `learn-talent-${talent.id}`,
+          label: "Learn talent",
+          onSelect: () =>
+            characterStore.append({
+              op: "learn_talent",
+              id: talent.id,
+              level: 1,
+            }),
+        });
+      } else {
+        const addPlan = planTalentPoint(view, "add");
+        actions.push({
+          id: `add-point-${talent.id}`,
+          label: "Add 1 point",
+          disabled: addPlan.op === null,
+          onSelect: () => {
+            if (addPlan.op) characterStore.append(addPlan.op);
+          },
+        });
+        const removePlan = planTalentPoint(view, "remove");
+        actions.push({
+          id: `remove-point-${talent.id}`,
+          label: "Remove 1 point",
+          disabled: removePlan.op === null,
+          onSelect: () => {
+            if (removePlan.op) characterStore.append(removePlan.op);
+          },
+        });
+      }
+    }
+
+    actions.push(
+      {
+        id: "copy-talent-link",
+        label: "Copy deep link",
+        onSelect: () => {
+          void copyDeepLink(talentHref(talent.id));
+        },
+      },
+      {
+        id: "view-talent-in-talents",
+        label: "View in Talents page",
+        onSelect: () => navigate(talentsTalentHref(talent.id)),
+      },
+    );
+    return actions;
+  };
+
   return (
     <section className="screen search-screen" aria-label="Search">
       <header className="screen__header search-screen__header">
@@ -1258,35 +1402,8 @@ export function SearchScreen() {
                   onFocusCategory={() =>
                     focusBrowseCategory(selected.categoryId)
                   }
-                  categoryActions={[
-                    {
-                      id: "copy-category-link",
-                      label: "Copy deep link",
-                      onSelect: () => {
-                        void copyDeepLink(categoryHref(selected.categoryId));
-                      },
-                    },
-                    {
-                      id: "view-category-in-talents",
-                      label: "View in Talents page",
-                      onSelect: () =>
-                        navigate(talentsCategoryHref(selected.categoryId)),
-                    },
-                  ]}
-                  talentActions={(talent) => [
-                    {
-                      id: "copy-talent-link",
-                      label: "Copy deep link",
-                      onSelect: () => {
-                        void copyDeepLink(talentHref(talent.id));
-                      },
-                    },
-                    {
-                      id: "view-talent-in-talents",
-                      label: "View in Talents page",
-                      onSelect: () => navigate(talentsTalentHref(talent.id)),
-                    },
-                  ]}
+                  categoryActions={categoryMenuActions(selected.categoryId)}
+                  talentActions={talentMenuActions}
                 />
               ) : (
                 <p className="talent-detail__placeholder">

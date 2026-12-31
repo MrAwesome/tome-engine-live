@@ -91,6 +91,10 @@ PLAYER_STAT_FIELDS = {"str", "dex", "mag", "wil", "cun", "con", "lck"}
 
 PLAYER_SCALAR_FIELDS = {
     "level", "life", "max_life", "life_regen",
+    "mana_regen", "stamina_regen", "psi_regen", "equilibrium_regen",
+    "vim_regen", "positive_regen", "negative_regen", "hate_regen",
+    "paradox_regen", "soul_regen", "steam_regen", "insanity_regen",
+    "air_regen",
     "global_speed", "movement_speed",
     "combat_physspeed", "combat_spellspeed", "combat_mindspeed",
     "combat_physcrit", "combat_spellcrit", "combat_mindcrit",
